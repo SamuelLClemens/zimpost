@@ -9,6 +9,7 @@ Each check exists because the failure it catches actually shipped in an earlier 
                Compares the full rebuilt map, so new and deleted shipped files also fail.
   - secrets:   organisation rule: no keys, tokens or private calendar links in the repo.
                My Day handles a Google "secret iCal address", which is a read password.
+  - contrast:  a look change shipped stripe or label colours that failed WCAG on the cream or navy ground.
 Add a new check only when a real failure ships; document it here.
 """
 import importlib.util, json, os, re, shutil, subprocess, sys
@@ -147,8 +148,15 @@ def check_secrets():
                     errs.append(f"{rel(f)}:{lineno}: looks like a {name}; remove it (value not printed)")
     return errs
 
+def check_contrast():
+    """Light and dark tokens meet the contrast floors in PLAN section 7 (scripts/check_contrast.py)."""
+    spec = importlib.util.spec_from_file_location("check_contrast", ROOT / "scripts" / "check_contrast.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.measure()
+
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("manifest", check_manifest), ("secrets", check_secrets)]
+          ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast)]
 
 def main():
     failed = 0
