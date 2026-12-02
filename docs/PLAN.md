@@ -11,9 +11,9 @@ Screen and always up to date. Later it grows into rich news (images, maps, conte
 history), stocks, a daily "learn one thing", notes, a kitchen-wall view and boards for
 other people.
 
-**Milestone 1** (the brief's done criterion): weather, news and today's calendar on one
-screen, installed on the owner's iPhone Home Screen, updating itself. Reached at the end
-of slice 3.
+**Milestone 1** (the brief's done criterion, widened 2026-12-02): weather, news, today's
+calendar and stocks on one screen, installed on the owner's iPhone Home Screen from
+zimpost.com, updating itself. Reached at the end of slice 3b.
 
 ## 2. Interview answers (2026-11-30)
 Categories only. The actual places, city, tickers and calendar links are personal and are
@@ -33,7 +33,7 @@ typed on the phone in Settings, never stored in this public-safe repo.
 | Weather place | Defaulted (not asked): a city the owner types. No phone location. |
 
 ## 3. Out of scope for v1 (Milestone 1)
-Stocks, teachings, notes, maps, AI notes, tablet layout, other people's boards,
+Teachings, notes, maps, AI notes, tablet layout, other people's boards,
 sharing, push notifications, accounts or logins for other people, analytics of any kind.
 
 ## 4. Decisions (with reasons)
@@ -80,6 +80,19 @@ sharing, push notifications, accounts or logins for other people, analytics of a
 12. **Guards from the first commit** (see `scripts/check.py`): parse, size, bytes, a
     manifest check that compares the full rebuilt map (new, changed and deleted files), and
     a secrets check (organisation security rule: no keys or private links committed).
+13. **zimpost.com is the production address** (owner, 2026-12-02). The owner owns the
+    domain and it is already on Cloudflare, so Pages adds it as a custom domain with DNS
+    created automatically. It is attached in slice 1, before any install, so the Home
+    Screen app is installed from `https://zimpost.com/` and `start_url` never needs a
+    redirect from a `pages.dev` address. `feat/*` previews stay on `pages.dev`.
+14. **The BetterVolunteer test site does not live on zimpost.com** (owner, 2026-12-02).
+    BV is a Django app on Cloud Run (`BetterVolunteer/CLAUDE.md`), so Pages cannot serve
+    it. A `zimpost.com/bv` path would need a Worker proxy plus Django path-prefix changes,
+    and this app's service worker (scope `/`) would also claim that path. Chosen:
+    `test.bettervolunteer.org`, a subdomain in BV's own Cloudflare zone, mapped to a
+    Cloud Run service. The work belongs to the BetterVolunteer project (`docs/OPS.md`,
+    `docs/GO-LIVE.md`), not to My Day. Nothing in this repo changes for it.
+15. **Stocks move into Milestone 1** (owner, 2026-12-02), as slice 3b.
 
 ## 5. Sources
 Verify terms, limits and response shape at the start of the slice that uses each one.
@@ -122,6 +135,9 @@ Follows the phone's light or dark mode.
 - GitHub: create a **private** repo `myday` and push `main` (slice 1; Claude asks first).
 - Cloudflare Pages: connect the repo; production branch `main`; build command none; output
   directory `site` (slice 1, owner clicks, one step per message).
+- Custom domain: in the Pages project, Custom domains, add `zimpost.com` (slice 1, before
+  installing on the phone). The domain is already in the owner's Cloudflare account, so
+  DNS is created automatically. Optional: `www.zimpost.com` redirecting to the apex.
 - Merges to `main` that ship to the phone: owner approves each one (slice 1 has two).
 - `APP_KEY` Pages secret and the same key in phone Settings (slice 2, owner types it).
 - Google Calendar secret iCal link pasted into phone Settings (slice 3, owner only).
@@ -149,7 +165,7 @@ the real screen (375px headless Chrome screenshot, plus the iPhone where stated)
   updates itself.
 - Done: installed from the production address, the iPhone Home Screen app shows weather for
   the owner's city and a version line; after the second merge deploys, returning to the
-  app shows the new version without reinstalling. Production address recorded in section 9.
+  app shows the new version without reinstalling. Production address is `https://zimpost.com/` (decision 13), confirmed in section 9.
 - Verify: guards; headless Chrome at 375px and desktop on the preview address; owner's phone
   shows version A, second merge deploys, owner reopens the app, version line shows B.
 
@@ -162,7 +178,7 @@ the real screen (375px headless Chrome screenshot, plus the iPhone where stated)
   401; no personal value appears in any URL.
 - Verify: guards; Pages preview deploy; curl without key returns 401; screenshot at 375px.
 
-### Slice 3: today's calendar, work and personal as one list (Milestone 1)
+### Slice 3: today's calendar, work and personal as one list
 - Goal: today's Google (personal) and Outlook (work) events merged into one list on the
   main screen, sorted by time, with a colour mark per source (decision 10).
 - Read also: decisions 5, 6 and 10.
@@ -173,9 +189,22 @@ the real screen (375px headless Chrome screenshot, plus the iPhone where stated)
   source), `js/screens/today.js` (calendar section), Settings fields for both links.
 - Done: the main screen on the iPhone shows weather, news and today's events from both
   calendars in one view; one calendar failing still shows the other with a small notice;
-  Milestone 1 reached.
+  Milestone 1 now ends at slice 3b.
 - Verify: guards; compare the app's list with the Google Calendar and Outlook apps for
   today; screenshot at 375px; no calendar link appears in any URL or log.
+
+### Slice 3b: stocks (Milestone 1)
+- Goal: the owner's picks and the big market numbers (S&P 500, Nasdaq) as a compact strip
+  on the main screen. This is the former slice 6, pulled forward (decision 15).
+- Files: `functions/api/stocks.js`, `js/screens/today.js` (strip), Settings for tickers.
+- Read also: section 5 (stock quotes row), decisions 4 and 6.
+- First step of the session: choose the source (Finnhub free tier or Stooq CSV), check its
+  terms, delay and limits, and record the choice in section 5. Any key is a Pages secret.
+- Done: the iPhone Home Screen app shows weather, news, today's events and stocks in one
+  view; prices carry the day's change and say when they were last updated and whether
+  delayed; tickers are typed on the phone and appear in no URL, log or commit; Milestone 1
+  reached.
+- Verify: guards; compare prices with the source site; screenshot at 375px.
 
 ### Slice 4: rich news (images, maps, under-covered places)
 - Goal: image on each card where available; a small map for the story's place; a feed of
@@ -193,10 +222,8 @@ the real screen (375px headless Chrome screenshot, plus the iPhone where stated)
 - Done: a story shows a Wikipedia summary with attribution and a labelled AI note; a
   repeat view is served from cache.
 
-### Slice 6: stocks
-- Goal: the owner's picks and the big market numbers as a compact strip.
-- Files: `functions/api/stocks.js`, `js/screens/today.js` (strip), Settings for tickers.
-- Done: prices with the day's change; source chosen and recorded here; any key is a secret.
+### Slice 6: (moved)
+- Stocks moved to slice 3b on 2026-12-02. Number 6 is kept unchanged.
 
 ### Slice 7: learn one thing (teachings)
 - Goal: one small lesson or fact a day from the Wikimedia feed, with attribution.
@@ -224,4 +251,5 @@ the real screen (375px headless Chrome screenshot, plus the iPhone where stated)
   Planning session first.
 
 ## 9. Start addresses (for redirects)
-- None yet. Record the Pages production address here in slice 1.
+- Planned production address: `https://zimpost.com/` (decision 13). Confirm it here in slice 1.
+- `*.pages.dev` addresses are previews only and never installed on the Home Screen.

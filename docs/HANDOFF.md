@@ -15,6 +15,14 @@
 - Note for the owner: news images, maps and under-covered places arrive in slice 4; the
   first news cards (slice 2) are mostly text.
 
+## 2026-12-02: domain, stocks, BV test site (docs only)
+- Decided with the owner: zimpost.com (already in the owner's Cloudflare) is the production
+  address, attached as a Pages custom domain in slice 1 (PLAN decision 13). Stocks moved
+  into Milestone 1 as slice 3b (decision 15). The BetterVolunteer test site goes on
+  `test.bettervolunteer.org`, not on zimpost.com (decision 14); that is BetterVolunteer
+  project work, not My Day.
+- Not done: no code; no GitHub remote or Pages project yet.
+
 ## Next: slice 1
 Open a new session **in `/Users/zim/Claude Code/MyDay`** on **Sonnet**, then paste:
 
@@ -23,8 +31,8 @@ Open a new session **in `/Users/zim/Claude Code/MyDay`** on **Sonnet**, then pas
 Slice 1 of docs/PLAN.md: installable shell, weather, self-update. Read CLAUDE.md, this
 handoff, and in docs/PLAN.md only section 8 slice 1, section 6 and decisions 4, 7, 8.
 Branch feat/1-shell-weather. Owner steps (private GitHub repo, Cloudflare Pages with
-output directory site) one tiny step per message, asked with AskUserQuestion. Install on
-the iPhone only from the production address; ask the owner to approve each merge to main.
+output directory site, then custom domain zimpost.com) one tiny step per message, asked with AskUserQuestion. Install on
+the iPhone only from https://zimpost.com/ (decision 13); ask the owner to approve each merge to main.
 Done when the Home Screen app shows weather for the owner's city and picks up a second
 merged change on return. Start no other sessions.
 ```
