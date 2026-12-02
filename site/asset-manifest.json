@@ -1,5 +1,5 @@
 {
- "version": "572e7dfb60",
+ "version": "063c19ada9",
  "files": {
   "index.html": "180f5451ed72",
   "sw.js": "411fbc6caf91",
@@ -14,8 +14,8 @@
   "js/screens/settings.js": "82b9b59a7847",
   "js/screens/today.js": "24f134fab4b9",
   "manifest.webmanifest": "a449bababe86",
-  "icons/apple-touch-icon.png": "34ac82c95258",
-  "icons/icon-192.png": "8c6a263ea5aa",
-  "icons/icon-512.png": "62b156ef47a1"
+  "icons/apple-touch-icon.png": "cd1d27bfa74e",
+  "icons/icon-192.png": "857cac139bf1",
+  "icons/icon-512.png": "bdd5f3926e4c"
  }
 }
