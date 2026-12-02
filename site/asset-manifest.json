@@ -1,6 +1,21 @@
 {
- "version": "aace46c1f0",
+ "version": "d805177ec1",
  "files": {
-  "js/app.js": "f95fda4d4cbe"
+  "index.html": "509cfd7b0898",
+  "sw.js": "411fbc6caf91",
+  "css/app.css": "1bdbeb0a29a3",
+  "css/tokens.css": "477ef772a0df",
+  "js/app.js": "904703b6a3b4",
+  "js/lib/dom.js": "80fee8b3d545",
+  "js/lib/icons.js": "6c52acf95424",
+  "js/lib/store.js": "e5b0df6b97ac",
+  "js/lib/update.js": "4d800c15600a",
+  "js/lib/weather.js": "0bd995ba328d",
+  "js/screens/settings.js": "82b9b59a7847",
+  "js/screens/today.js": "24f134fab4b9",
+  "manifest.webmanifest": "dd6976fc446c",
+  "icons/apple-touch-icon.png": "34ac82c95258",
+  "icons/icon-192.png": "8c6a263ea5aa",
+  "icons/icon-512.png": "62b156ef47a1"
  }
 }

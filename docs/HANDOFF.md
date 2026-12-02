@@ -23,7 +23,16 @@
   project work, not My Day.
 - Not done: no code; no GitHub remote or Pages project yet.
 
-## Next: slice 1
+## 2026-12-02: slice 1 code built (branch feat/1-shell-weather, PR open)
+- Built: installable shell, weather by typed city (Open-Meteo), Settings, self-update
+  (sw.js?v=<manifest version>, reload only when no input is unsaved, else "Update ready").
+- Verified locally: guards, `jsc -m` on every JS file, weather rendered at 375x812 with no
+  horizontal overflow, a simulated deploy reloaded the page to the new version and removed
+  the old cache, an unsaved Settings edit blocked the reload and showed the chip.
+- Not done (owner steps): Cloudflare Pages project, zimpost.com custom domain, install on
+  the iPhone from https://zimpost.com/, then a second merge to prove the update on the phone.
+
+## Next: finish slice 1 (owner steps)
 Open a new session **in `/Users/zim/Claude Code/MyDay`** on **Sonnet**, then paste:
 
 ```text
