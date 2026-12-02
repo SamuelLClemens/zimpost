@@ -1,21 +1,35 @@
+/* Zimpost tokens: retro-modern. Cream poster paper by day, navy night poster at night.
+   Source of the look: Mekong DESIGN_SYSTEM.md (grounds, inks, sun orange). Names from slice 1 are kept.
+   scripts/check_contrast.py reads this file: keep the --name: #hex form. */
 :root {
-  --bg: #F6F4EF; --surface: #FFFFFF; --text: #1B1F2A; --muted: #5D6475;
-  --line: rgba(27, 31, 42, 0.10);
-  --accent-weather: #F2A93B; --accent-calendar: #2E9E6B; --accent-news: #3B6FE0;
-  --danger: #B3261E;
+  --bg: #F3EBDA; --surface: #FBF7EE; --surface-2: #EDE3CF; --text: #17203A; --muted: #4A5470;
+  --line: #DDD1B9; --border-strong: #6E7488;
+  /* The one primary-action colour (sun orange) and its label ink. Red means danger only. */
+  --accent-fill: #E8632A; --on-accent: #17203A; --accent: #A8420E;
+  --danger: #B0103A;
+  /* Four-stripe band: today, money, world, home. "me" uses a hairline. */
+  --stripe-today: #AF7C0C; --stripe-money: #0E6461; --stripe-world: #904B7E; --stripe-home: #5C8F5E;
+  --stripe-h: 6px;
+  /* Slice 1 names, kept so existing screens keep working. */
+  --accent-weather: #E05C24; --accent-calendar: #5C8F5E; --accent-news: #0E6461;
   --fs-s: 13px; --fs-m: 15px; --fs-l: 17px; --fs-xl: 22px; --fs-2xl: 34px; --fs-hero: 56px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
   --r-card: 12px; --r-hero: 20px;
-  --shadow: 0 1px 2px rgba(27, 31, 42, 0.06), 0 8px 24px rgba(27, 31, 42, 0.06);
+  --shadow: 0 1px 2px rgba(23, 32, 58, 0.08), 0 8px 24px rgba(23, 32, 58, 0.07);
   --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --t-fast: 150ms; --t-slow: 250ms;
+  --stripes: linear-gradient(to right,
+    var(--stripe-today) 0 25%, var(--stripe-money) 25% 50%,
+    var(--stripe-world) 50% 75%, var(--stripe-home) 75% 100%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0F1420; --surface: #1A2133; --text: #EEF1F7; --muted: #9AA3B8;
-    --line: rgba(238, 241, 247, 0.12);
-    --accent-weather: #FFC15E; --accent-calendar: #4CD39A; --accent-news: #7AA2FF;
-    --danger: #FF8A80;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --bg: #131A2E; --surface: #1C2541; --surface-2: #243050; --text: #F3E8D2; --muted: #B8B3A8;
+    --line: #34405E; --border-strong: #8A93AE;
+    --accent-fill: #E8632A; --on-accent: #131A2E; --accent: #FF8A4C;
+    --danger: #FF6B81;
+    --stripe-today: #FACE6C; --stripe-money: #4FC1BD; --stripe-world: #C77BB2; --stripe-home: #7FCB6A;
+    --accent-weather: #E8632A; --accent-calendar: #7FCB6A; --accent-news: #4FC1BD;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 }
