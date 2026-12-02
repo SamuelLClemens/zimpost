@@ -21,6 +21,16 @@
   not recorded anywhere; confirm it first.
 - Old slice numbers map to new ones (PLAN section 10, renumbering note).
 
+## Session board (2026-12-02)
+- zimpost-plan: finished; PR 4 merged (plan, CLAUDE.md, handoff).
+- zimpost-cloudflare: in progress. Pages deploy succeeded (17 files). The `*.pages.dev` address
+  is not recorded and a survey found `zimpost.com` does not resolve (no DNS answer), although
+  PLAN section 13 says the domain step is done. Verify before slice 2.
+- Slice 2 session: not started (needs the owner's go).
+- Outstanding: slice 1 iPhone install and second-merge update proof; PLAN section 12 decisions
+  (defaults 18 to 21, stripe hues and font, admin-parent visibility, invite codes, work-calendar
+  IT policy). Legal questions: Omer Hanegbi or Omri Siri.
+
 ## Next: slice 2, retro-modern look
 Open a new session **in `/Users/zim/Claude Code/MyDay`** on **Sonnet**, then paste:
 
