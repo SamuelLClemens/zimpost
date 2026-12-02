@@ -4,6 +4,7 @@ A personal phone dashboard (PWA) for one owner. One screen, little scrolling: we
 for the owner's chosen places, today's calendar. Later: rich news (images, maps, context),
 stocks, "learn one thing", notes, a kitchen-wall tablet view, boards for other people.
 
+Milestone 1 = weather, news, calendars and stocks (slice 3b).
 Plan and slice roadmap: `docs/PLAN.md`. Last session and next prompt: `docs/HANDOFF.md`.
 Start each session from this file, `docs/HANDOFF.md` and the files the slice names. Never
 read the whole repo.
@@ -26,6 +27,9 @@ read the whole repo.
 - Hosting: Cloudflare Pages, connected to a private GitHub repo; output directory `site`,
   no build command. Server code lives in `functions/api/*.js` at the repo root (Pages
   Functions, same origin, so no CORS).
+- Production address: `https://zimpost.com/` (Pages custom domain, owner's Cloudflare zone).
+- The BetterVolunteer test site is NOT hosted here: it goes on `test.bettervolunteer.org`
+  (PLAN decision 14). Never add a path or proxy for it to this app.
 - Production deploys only from `main`. Install the iPhone app only from the production
   address; `feat/*` preview addresses are for testing, never for the Home Screen.
 - `package.json` exists only to mark `.js` as ES modules for `node --check` in CI.
