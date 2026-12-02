@@ -1,7 +1,7 @@
 {
-  "name": "My Day",
-  "short_name": "My Day",
-  "description": "A personal daily dashboard.",
+  "name": "Zimpost",
+  "short_name": "Zimpost",
+  "description": "A personal widget dashboard.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

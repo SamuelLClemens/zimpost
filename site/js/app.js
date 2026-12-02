@@ -1,9 +1,9 @@
-// My Day router (at most 300 lines). Screens live in js/screens/, helpers in js/lib/.
+// Zimpost router (at most 300 lines). Screens live in js/screens/, helpers in js/lib/.
 import { initUpdates } from "./lib/update.js";
 import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
 
-export const APP_NAME = "My Day";
+export const APP_NAME = "Zimpost";
 const routes = { "/": today, "/settings": settings };
 const root = document.getElementById("screen");
 
