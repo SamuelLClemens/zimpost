@@ -1,87 +1,123 @@
-# My Day: single source of truth
+# Zimpost: single source of truth
 
-A personal phone dashboard (PWA) for one owner. One screen, little scrolling: weather, news
-for the owner's chosen places, today's calendar. Later: rich news (images, maps, context),
-stocks, "learn one thing", notes, a kitchen-wall tablet view, boards for other people.
+A phone-first widget platform (PWA) the owner opens every day. Every widget is a card that can
+be minimized, moved and edited. Personal first; later the household shares pieces "like Lego".
+Formerly "My Day"; the folder and repo history keep that name.
 
-Milestone 1 = weather, news, calendars and stocks (slice 3b).
-Plan and slice roadmap: `docs/PLAN.md`. Last session and next prompt: `docs/HANDOFF.md`.
-Start each session from this file, `docs/HANDOFF.md` and the files the slice names. Never
-read the whole repo.
+Milestones: M1 daily use (slice 13), M2 personal complete (15), M3 household (20).
+Plan and slice roadmap: `docs/PLAN.md`. Research: `docs/RESEARCH.md`. Last session and next
+prompt: `docs/HANDOFF.md`. Start each session from this file, the handoff and the files the
+slice names. Never read the whole repo.
 
 ## Owner
 - Not technical, visual learner, ADHD. Short text, pictures, one small step per message.
 - Every question to the owner goes in one AskUserQuestion form with a "You decide" option.
 - Owner steps (accounts, sign-ins, secrets) are done by the owner. Claude never types or
-  sees passwords, API keys, the calendar link or the app key.
+  sees passwords, API keys, calendar links, the app key or recovery codes.
+- Legal, consent, contract or child-data questions go to Omer Hanegbi or Omri Siri.
 
 ## Stack (no build step)
 - Everything the phone loads lives in `site/`, the only folder Cloudflare Pages publishes.
   Docs, scripts and `functions/` stay outside it. Paths below are inside `site/`.
 - Plain ES modules. `index.html` loads `js/app.js` (router, at most 300 lines), which loads
-  `js/screens/<name>.js` (one per screen) and helpers in `js/lib/`.
-- Styling: `css/tokens.css` (colour, type, spacing, radius, light and dark) + `css/app.css`.
+  screens from `js/screens/`, widgets from `js/widgets/` and helpers from `js/lib/`.
+- Styling: `css/tokens.css` (colour, type, spacing, radius, light and dark) plus per-area CSS.
   No inline styles. System font stack; no web-font CDN.
-- Third-party code is vendored in `js/vendor/` (exempt from size checks). No CDN for
-  anything the UI needs to work. External images and map tiles degrade gracefully.
-- Hosting: Cloudflare Pages, connected to a private GitHub repo; output directory `site`,
-  no build command. Server code lives in `functions/api/*.js` at the repo root (Pages
-  Functions, same origin, so no CORS).
-- Production address: `https://zimpost.com/` (Pages custom domain, owner's Cloudflare zone).
-- The BetterVolunteer test site is NOT hosted here: it goes on `test.bettervolunteer.org`
-  (PLAN decision 14). Never add a path or proxy for it to this app.
-- Production deploys only from `main`. Install the iPhone app only from the production
-  address; `feat/*` preview addresses are for testing, never for the Home Screen.
+- Third-party code is vendored in `js/vendor/` (exempt from size checks). No CDN for anything
+  the UI needs. External images and map tiles degrade gracefully.
+- Hosting: Cloudflare Pages from the private GitHub repo; output directory `site`, no build
+  command. Server code lives in `functions/api/*.js` and `functions/_lib/` at the repo root
+  (Pages Functions, same origin, no CORS).
+- Production address: `https://zimpost.com/`. Production deploys only from `main`. Install the
+  iPhone app only from production; `feat/*` preview addresses are never installed.
+- The BetterVolunteer test site is NOT hosted here (`test.bettervolunteer.org`, PLAN decision 14).
 - `package.json` exists only to mark `.js` as ES modules for `node --check` in CI.
+
+## Widget platform rules (PLAN section 6)
+- One ES module per widget: `js/widgets/<id>.js` exporting `manifest` and `render(host, ctx)`.
+  The core loads widgets lazily from the registry and never imports one directly.
+- A widget touches only `host` and `ctx`: storage through `ctx.piece`, network through
+  `ctx.api()`, no globals. A thrown error shows "This card could not load. Retry"; the rest of
+  the page keeps working.
+- The card shell (core) owns minimize, move, edit sheet, add gallery and remove with 30-day undo.
+  Edit forms come from `manifest.configFields`; no per-widget form code.
+- Layout and data are separate: layout (`layout.v1`: cards, order, collapsed, size, span) is
+  personal and per device; a piece's data is the sync and sharing unit. One ordered list feeds
+  the phone stack and the wide grid.
+- Layouts never reset on an update. Migrations are additive and numbered. An unknown widget
+  type is kept and shown as "Update needed".
+- Every record carries `pid`, `sid`, `level` from the first widget, fixed to personal values
+  (`sid: "me"`, `level: "private"`) until slice 16.
+- Presets and quiz answers are data in `js/lib/presets.js`, not code.
+
+## Look (PLAN section 7)
+- Retro-modern, from `Mekong/DESIGN_SYSTEM.md`: cream and navy ground, four-stripe band that
+  marks card groups, sun orange as the only primary-action colour, red for danger only.
+- Contrast 4.5:1 for text, 3:1 for stripes and chart colours; 44 px targets; reduced motion honoured.
 
 ## Data and privacy (hard rules)
 - No secrets in code, logs, URLs, commits or chat. Keys live as Cloudflare Pages secrets
   (`env.*`). `scripts/check.py` fails on common key and private-calendar-link patterns.
-- The repo holds no personal values: no home city, places, tickers or calendar links. They
-  are typed on the phone in Settings and stored on the device only (`js/lib/store.js`).
+- The repo holds no personal values: no home city, places, tickers or calendar links. They are
+  typed on the phone and stored on the device only (`js/lib/store.js`, IndexedDB for pieces).
 - Personal values travel to `/api/*` in a POST body, never a query string.
-- `/api/*` functions: host allowlist, no logging of request bodies, an app-key header
-  checked against `env.APP_KEY`, edge caching of public feeds.
+- `/api/*` functions: host allowlist, no logging of request bodies, an app-key header checked
+  against `env.APP_KEY`, edge caching of public feeds.
 - No new data collection (location, analytics, accounts) without the owner's decision.
-  Weather uses a city the owner types, not phone location.
+- A calendar link is a secret. Sharing a calendar shares events, never the link.
 - AI text is labelled "AI note, may be wrong". Wikipedia text keeps its attribution.
+
+## Sharing and sync rules (PLAN section 9)
+- Device storage is the source of truth. Sync is optional, off by default, and stores one
+  encrypted blob per piece in Cloudflare KV. The server never holds plaintext content.
+- Encryption is in the browser (Web Crypto): per-piece AES-GCM key, per-device ECDH key pair,
+  keys wrapped per member. No crypto library, no key or token in any file, log or chat.
+- Members join by a one-time invite code; no email, password or personal data. Revoking a
+  member rotates the piece keys. Export and import (optionally passphrase protected) always work.
+- `doc` pieces merge last-write-wins with a visible conflict copy; `log` pieces are append-only
+  with tombstones. Nothing a user typed is silently dropped.
+- No child account before the legal contacts have answered.
+
+## Stocks advice rules (PLAN section 8, widget 3)
+- Show only third-party consensus with provider and "as of" date, plus user-configured
+  mechanical indicators labelled "indicator". No own buy or sell call, no ranking, no
+  affiliate links, a standing "Information only, may be delayed" line. Tickers never go in a
+  URL, log or commit. `scripts/check_advice.py` (slice 12) enforces the wording.
 
 ## Update delivery (global rule 9)
 - `sw.js` reads `asset-manifest.json`; its `version` names the cache. Never bump by hand:
   run `python3 scripts/build-manifest.py` after any change to shipped files.
-- On return to the app (`visibilitychange` to visible): `registration.update()` and a
-  no-store fetch of `asset-manifest.json`. iOS has no install prompt; this is the path.
+- On return to the app (`visibilitychange` to visible): `registration.update()` and a no-store
+  fetch of `asset-manifest.json`. iOS has no install prompt; this is the path.
 - Reload to a new version only when no input is unsaved; otherwise show "Update ready".
-- A version line is always visible (footer of the main screen).
-- Start address is fixed in `manifest.webmanifest` (`start_url: "./"`). If it ever moves,
-  the old address redirects (`_redirects`) and the change is recorded in PLAN.md.
-- Storage: `store.js` has a schema version and migrations from v1. Changes are additive.
-  User data never lives in the release cache.
+- A version line is always visible. Start address is fixed in `manifest.webmanifest`
+  (`start_url: "./"`); a move needs a redirect and a PLAN entry.
+- `store.js` has a schema version and additive migrations. User data never lives in the release cache.
 
 ## Guards (`python3 scripts/check.py`, run before every commit; CI runs it on every PR)
 - parse: every JS file in `site/js/` and `functions/` parses (`jsc -m` locally, `node --check` in CI).
 - size: source files at most 1,500 lines and 100 KB. Split by feature before adding more.
-- bytes: `CLAUDE.md` 12 KB, `docs/PLAN.md` 60 KB, `docs/HANDOFF.md` 6 KB.
-- manifest: `site/asset-manifest.json` equals a fresh rebuild (new, changed or deleted files).
+- bytes: `CLAUDE.md` 12 KB and 150 lines, `docs/PLAN.md` 60 KB, `docs/HANDOFF.md` 6 KB.
+- manifest: `site/asset-manifest.json` equals a fresh rebuild.
 - secrets: no key, token or private calendar link patterns in tracked text files.
 - Guards green is not a parse check of the logic; also test on the real screen.
 
 ## Verification (proof, not claims)
-- Layout and screenshots: headless Chrome over CDP at 375px and desktop. The built-in
-  browser pane is always `document.hidden`; use it only for `javascript_tool` numbers.
-- A slice is done only when its done criterion is shown on the real rendered screen, and
-  for install or update work, on the owner's iPhone Home Screen.
-- Local preview: `.claude/launch.json` entry `myday` (python static server for `site/`, port 8765).
+- Layout and screenshots: headless Chrome over CDP at 375px and desktop. The built-in browser
+  pane is always `document.hidden`; use it only for `javascript_tool` numbers.
+- A slice is done only when its done criterion is shown on the real rendered screen, and for
+  install, update or touch work, on the owner's iPhone Home Screen.
+- Local preview: `.claude/launch.json` entry `myday` (static server for `site/`, port 8765).
   Pages Functions do not run locally without Node; test `/api/*` on a Pages preview deploy.
 
 ## Git
-- `main` is the integration branch. Work on `feat/<slice>` branches, PR into `main`.
+- `main` is the integration branch. Work on `feat/<n>-<name>` branches, PR into `main`.
   Never commit to `main` directly unless the owner authorises it in-session.
 - Stage named files only (never `git add -A`). Check branch and status before committing.
 - Push finished feature branches without asking; never merge without the owner.
-- Delete branches after merge. `asset-manifest.json` is a shared hot line: branches that
-  change shipped files are stacked, not parallel.
+- Delete branches after merge. `asset-manifest.json` is a shared hot line: branches that change
+  shipped files are stacked, not parallel.
 
 ## Sessions
-- One slice per session. Open the session in this folder (`/Users/zim/Claude Code/MyDay`),
-  on Sonnet for building, Opus for planning. Run `/slice`, finish with `/handoff`.
+- One slice per session, in `/Users/zim/Claude Code/MyDay`. Sonnet for building, Opus for
+  design (slices 16 and the crypto reviews). Run `/slice`, finish with `/handoff`.

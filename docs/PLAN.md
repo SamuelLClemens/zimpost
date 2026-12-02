@@ -1,255 +1,535 @@
-# My Day: plan
+# Zimpost: plan
 
-Kickoff: 2026-11-30 (Opus). One of four active projects (with Better Volunteer, Mekong,
-Nomadic Almanac). A later idea reuses it: an old tablet on the kitchen wall showing the
-dashboard.
+Kickoff as "My Day": 2026-11-30 (Opus). Rewritten as a widget platform: 2026-12-02. Production
+address: `https://zimpost.com/`. Folder: `/Users/zim/Claude Code/MyDay`. Research behind this plan:
+`docs/RESEARCH.md`. Items marked **DEFAULT** are recommended answers the owner has not yet
+confirmed; they hold until the owner says otherwise.
 
 ## 1. Goal
-One beautiful phone screen the owner opens every morning: weather, news for the places
-they care about, and today's calendar, with little scrolling. Installed on the iPhone Home
-Screen and always up to date. Later it grows into rich news (images, maps, context and
-history), stocks, a daily "learn one thing", notes, a kitchen-wall view and boards for
-other people.
+Zimpost is a phone-first widget platform the owner opens every day. Every widget is a card that
+can be minimized, moved and edited. It works fully for the owner alone, on the owner's device,
+before any sharing exists. Later the wife and children are looped into any or all pieces, or get
+their own spaces, inside one shared household structure, like Lego bricks on one baseplate.
 
-**Milestone 1** (the brief's done criterion, widened 2026-12-02): weather, news, today's
-calendar and stocks on one screen, installed on the owner's iPhone Home Screen from
-zimpost.com, updating itself. Reached at the end of slice 3b.
+Principles (from the lessons in `docs/RESEARCH.md`):
+- Own the data: device storage is the source of truth; export and import always work.
+- Layouts never reset on an update; unknown widgets and fields are preserved.
+- No paywall, no ads, no algorithmic feed: only what the owner chose, with a bounded
+  "done for today" end.
+- Short setup: a quiz plus working defaults, never a blank dashboard.
 
-## 2. Interview answers (2026-11-30)
-Categories only. The actual places, city, tickers and calendar links are personal and are
-typed on the phone in Settings, never stored in this public-safe repo.
+## 2. Milestones
+| Milestone | Reached at | Meaning |
+|---|---|---|
+| M0 | slice 1 (merged) | Installable shell, weather, self-update. |
+| M1 Daily use | end of slice 13 | Quiz, stack, weather ring, news, stocks, calendar, notes, shopping list, retro look. Personal only. |
+| M2 Personal complete | end of slice 15 | Plus personal calendar with logging and expense logging. |
+| M3 Household | end of slice 20 | Encrypted sync, members, shared pieces, own spaces, child role, revocation. |
+
+## 3. Interview answers (kept, 2026-11-30 to 2026-12-02)
+Categories only. Places, city, tickers and links are personal and typed on the phone.
 
 | Topic | Answer |
 |---|---|
-| News places | Home city + country, other places the owner cares about, world headlines; mix left to Claude. |
-| News style | More images and maps; context and history where needed; news about places that are not often covered. |
-| Context source | Both: free Wikipedia background and free AI notes. |
-| Calendar | Google Calendar (personal) and Outlook (work). |
+| News places | Home city and country, other places the owner cares about, world headlines. |
+| News style | Images and maps, context and history, under-covered places. |
+| Context source | Free Wikipedia background and optional free AI notes. |
+| Calendar | Google (personal) and Outlook (work), merged into one list. |
 | Phone | iPhone. |
-| Look and feel | Sleek, beautiful, fun to look at, not much scrolling. |
-| Stocks | A few companies the owner picks plus big market numbers (S&P 500, Nasdaq). |
-| Teachings | "Learn one thing": a small lesson or fact each day. |
-| Cloudflare | Owner has an account. |
-| Weather place | Defaulted (not asked): a city the owner types. No phone location. |
+| Look | Sleek, beautiful, little scrolling. Widened 2026-12-02: retro-modern, navy and cream, 1970s emblem feel (section 7). |
+| Stocks | A few picks plus market numbers, now with charts, tables and sourced analyst consensus. |
+| Reach | Personal first; later wife and children, Lego style (decision 25). |
+| Weather place | A city the owner types. No phone location. |
 
-## 3. Out of scope for v1 (Milestone 1)
-Teachings, notes, maps, AI notes, tablet layout, other people's boards,
-sharing, push notifications, accounts or logins for other people, analytics of any kind.
+## 4. Out of scope until the owner decides
+Push notifications, analytics of any kind, ads, a public release or any non-family user, buy or
+sell recommendations of our own, brokerage or bank connections, location tracking.
 
-## 4. Decisions (with reasons)
-1. **Static plain-JS PWA, no build step** (kickoff default). Nothing to compile; any session
-   can read any file. No Node on the owner's Mac.
-2. **Cloudflare Pages + Pages Functions** instead of GitHub Pages. The owner has Cloudflare;
-   Pages deploys from GitHub on push with no local tooling; the repo can stay private;
-   `functions/api/*` runs on the same origin, so no CORS proxy domain; secrets live in
-   Pages settings; Workers AI is available as a binding (free AI, no key in code).
-   The Pages output directory is `site/`, so `CLAUDE.md`, `docs/` and `scripts/` are never
-   published; `functions/` stays at the repo root, where Pages expects it.
-3. **Brief's slice 1 split into slices 1-3.** Weather + install + self-update, then news,
-   then calendar. Each is one session. The first slice needs no server code or key.
-4. **Personal values on the device only.** A typed city, places, tickers and the calendar
-   link live in `localStorage` via `js/lib/store.js`. They reach `/api/*` in POST bodies,
-   never query strings (query strings end up in logs).
-5. **The calendar link is a password.** Google's "secret address in iCal format" gives full
-   read access to the calendar. The owner pastes it into the app's Settings on the phone;
-   it is never pasted into chat, committed, or logged. The function fetches it server-side.
-6. **`/api/*` is not an open proxy.** Host allowlist; an `X-App-Key` header checked against
-   the `APP_KEY` Pages secret (the owner types the key once in Settings on the phone);
-   request bodies are never logged; public feeds are edge-cached.
-7. **Update delivery for iOS.** No install prompt exists on iPhone; the owner adds the app
-   with Share, then Add to Home Screen. Updates: on `visibilitychange` to visible, call
-   `registration.update()` and fetch `asset-manifest.json` with `cache: "no-store"`. A new
-   service worker takes over on the next safe moment (no unsaved input); otherwise an
-   "Update ready" chip appears. A version line is always visible.
-8. **Fixed start address.** `start_url` is `./` on the Pages production address. Any future
-   move gets a redirect from the old address, recorded here. Pages deploys `main` to the
-   production address and `feat/*` branches to preview addresses only, so the Home Screen
-   app is installed from production, and shipping to the phone needs a merge to `main`
-   that the owner approves.
-9. **Weather from a typed city**, geocoded by Open-Meteo. Phone location would be new data
-   collection and needs the owner's decision first.
-10. **Work and personal calendars as one list, in slice 3** (owner, 2026-12-01). The app
-    reads the Google and Outlook links and merges today's events, with a colour mark per
-    source. Precondition: the owner confirms with their work IT team that publishing the
-    work calendar is allowed. If only busy times are allowed, Outlook publishes
-    availability only and the app shows "Busy (work)". If it is not allowed, slice 3 ships
-    Google only and the work calendar waits.
-11. **One-screen layout.** Weather strip at the top, today's events as a compact list, news
-    as swipeable image cards (horizontal), so the main screen fits a 375x812 iPhone
-    without vertical scrolling for the first view.
-12. **Guards from the first commit** (see `scripts/check.py`): parse, size, bytes, a
-    manifest check that compares the full rebuilt map (new, changed and deleted files), and
-    a secrets check (organisation security rule: no keys or private links committed).
-13. **zimpost.com is the production address** (owner, 2026-12-02). The owner owns the
-    domain and it is already on Cloudflare, so Pages adds it as a custom domain with DNS
-    created automatically. It is attached in slice 1, before any install, so the Home
-    Screen app is installed from `https://zimpost.com/` and `start_url` never needs a
-    redirect from a `pages.dev` address. `feat/*` previews stay on `pages.dev`.
-14. **The BetterVolunteer test site does not live on zimpost.com** (owner, 2026-12-02).
-    BV is a Django app on Cloud Run (`BetterVolunteer/CLAUDE.md`), so Pages cannot serve
-    it. A `zimpost.com/bv` path would need a Worker proxy plus Django path-prefix changes,
-    and this app's service worker (scope `/`) would also claim that path. Chosen:
-    `test.bettervolunteer.org`, a subdomain in BV's own Cloudflare zone, mapped to a
-    Cloud Run service. The work belongs to the BetterVolunteer project (`docs/OPS.md`,
-    `docs/GO-LIVE.md`), not to My Day. Nothing in this repo changes for it.
-15. **Stocks move into Milestone 1** (owner, 2026-12-02), as slice 3b.
+## 5. Decisions
+Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entry changes them.
 
-## 5. Sources
+1. **Static plain-JS PWA, no build step.** Any session can read any file; no Node on the Mac.
+2. **Cloudflare Pages plus Pages Functions.** Output directory `site/`; server code in
+   `functions/api/*` at the repo root; secrets in Pages settings; KV and Workers AI as bindings.
+3. **Slice size.** Each slice fits one session (section 10).
+4. **Personal values on the device only** until the owner turns sync on (decision 19). They reach
+   `/api/*` in POST bodies, never query strings.
+5. **A calendar link is a password.** Pasted into Settings on the phone only, never chat, commit
+   or log. The Function fetches it server-side. Sharing a calendar shares events, never the link.
+6. **`/api/*` is not an open proxy.** Host allowlist, `X-App-Key` header checked against the
+   `APP_KEY` secret, no body logging, edge cache for public feeds.
+7. **Update delivery for iOS.** `sw.js` reads `asset-manifest.json`; on return to the app it
+   checks for a new version; reload only when no input is unsaved, else an "Update ready" chip;
+   version line always visible. Built in slice 1.
+8. **Fixed start address** `./` on production. A move needs a redirect recorded here.
+9. **Weather from a typed city**, geocoded by Open-Meteo. Phone location needs a decision first.
+10. **Work and personal calendars as one list** (owner, 2026-12-01). See slice 13. Precondition:
+    the owner confirms with the work IT team that publishing the work calendar is allowed; if only
+    busy times are allowed show "Busy (work)"; if not allowed, ship personal only.
+11. **Phone first.** The 375x812 first view must be useful without scrolling: a "Today" summary
+    card on top, other cards collapsed or compact as the quiz presets decide.
+12. **Guards from the first commit** (`scripts/check.py`): parse, size, bytes, manifest, secrets.
+13. **zimpost.com is the production address** (owner, 2026-12-02), attached as a Pages custom
+    domain. `feat/*` previews stay on `pages.dev` and are never installed.
+14. **The BetterVolunteer test site is not hosted here** (owner, 2026-12-02). It goes on
+    `test.bettervolunteer.org`. Nothing in this repo changes for it.
+15. **Stocks are in Milestone 1** (owner, 2026-12-02), now as slices 11 and 12.
+16. **Zimpost is a widget platform** (owner, 2026-12-02). The product is the card system; each
+    feature is a widget behind one contract (section 6). The old "screens" become widgets.
+17. **Widget contract.** One ES module per widget in `site/js/widgets/<id>.js` exporting a
+    manifest and a render function (section 6). The core never imports a widget directly; it
+    loads it lazily from the registry, so a widget can fail without taking the page down.
+18. **DEFAULT: simple reorderable stack first, then a grid.** The phone is a single column of
+    collapsible cards with long-press reorder (slices 3, 4). The wide-screen grid (slice 7) uses
+    the same ordered list and adds only a span per card, so no data model change is needed.
+19. **DEFAULT: local-first with optional encrypted sync.** Device storage is the source of truth.
+    Sync is off until the owner enables it (slice 17) and stores encrypted blobs in Cloudflare KV.
+    The server cannot read content. Export and import work with or without sync.
+20. **DEFAULT: stocks show data, charts and sourced consensus only.** Quotes, history, tables, a
+    third-party analyst consensus with provider and "as of" date, and user-configured mechanical
+    indicators labelled "indicator". No own buy or sell call, no ranking, no affiliate links, a
+    standing "information only, may be delayed" line (advice rules in section 8, widget 3).
+21. **DEFAULT: ICS first for calendars.** Secret ICS links through a Pages Function; OAuth (Google
+    Calendar API, Microsoft Graph) only for a calendar that cannot publish ICS, as a later slice.
+22. **Layout and data are separate.** A member's layout (which cards, order, collapsed, size) is
+    personal and never shared. A piece's data is the sync and sharing unit. This is what lets two
+    people see the same piece in different places (section 9).
+23. **Retro-modern look** from Mekong's design system (section 7), replacing the slice 1 tokens.
+24. **News sources.** GDELT DOC API plus publisher RSS for the owner's places. Google News RSS is
+    dropped (the research rates it risky); NewsAPI is not used (no production use on the free plan).
+25. **Household sharing, Lego style** (owner, 2026-12-02). Wife and children can be looped into
+    any or all pieces, or have their own spaces; pieces are visible to others inside one shared
+    structure (section 9).
+26. **Personal-first path.** Every record carries the sharing fields from the first widget
+    (`pid`, `sid`, `level`), all fixed to personal values until slice 16. Sharing becomes a
+    field change plus a server, never a rewrite.
+27. **Sharing identity without logins.** Members join by a one-time invite code and hold a
+    per-device key pair. No email, password or other personal data is collected. The owner has not
+    decided this; it is the recommended answer and slice 16 confirms it.
+
+## 6. Widget system
+
+### 6.1 The contract
+Each `site/js/widgets/<id>.js` exports:
+```text
+manifest = {
+  id, title, icon, group,            // group = one of today | money | world | home | me
+  sizes: ["compact", "full"],        // what the card can show when expanded
+  defaults: { size, collapsed, config },
+  configFields: [ {key, label, type, hint} ],   // drives the edit sheet, no per-widget form code
+  data: "doc" | "log",               // how it stores and merges (section 9.4)
+  refresh: { visible: true, minutes: 30 },      // when it re-fetches
+  sharing: "private" | "shareable"   // ceiling; the owner may only lower it
+}
+render(host, ctx)   // ctx: config, piece (read, write), api(), t(), summary(), onResize()
+```
+Rules: a widget touches only `host` and `ctx`; no globals; its storage goes through `ctx.piece`;
+network goes through `ctx.api()` (adds the app key, uses POST, handles offline); a thrown error
+renders a small "This card could not load. Retry" body and does not affect other cards.
+
+### 6.2 The card shell (core, not per widget)
+- Header: icon, title, one-line summary when collapsed, chevron to minimize, menu button.
+- Minimize: the collapsed state is stored per card in the layout and survives updates. The
+  collapsed header always shows a useful one-line summary from the widget (`ctx.summary()`).
+- Move: a "Rearrange" toggle and a long-press (about 400 ms) on a header start a drag with pointer
+  events; the page auto-scrolls near the edges; a placeholder shows the drop point. The menu also
+  offers "Move up", "Move down", "Move to top" for people who cannot drag.
+- Edit: the menu opens a bottom sheet generated from `configFields` (title override, size, place,
+  tickers, calendar link, refresh) plus "Remove" and, from slice 19, "Share".
+- Add: an "Add card" gallery lists widgets by group with an empty-state preview.
+- Safety: removing a card asks to confirm, keeps its data for 30 days ("Removed cards", undo),
+  and never deletes a piece other members still use.
+
+### 6.3 Layout model (personal, per device, exported)
+```text
+layout.v1 = { schema, mode: "stack"|"grid", cards: [ {cid, pieceId|null, type, collapsed,
+              size, span, config}, ... ] }     // array order is display order
+```
+- Phone: one column, array order. Wide screens (slice 7): the same array flows into a CSS grid
+  with `span` 1 to 3 columns; drag works in both. There is one list, so a layout moves between
+  devices unchanged.
+- A `type` unknown to this build is kept and shown as "Update needed" (rollback safe).
+- Migrations are additive and numbered; an update may add cards or fields, never reorder or remove.
+
+### 6.4 Onboarding quiz and presets
+Seven short questions, one per screen, tap answers (typing only for places), skippable, and
+re-runnable from Settings (it shows a diff before changing a customised layout).
+
+| # | Question | Sets |
+|---|---|---|
+| 1 | What do you want first each morning? (weather, news, calendar, money, home) | Card order and which start expanded. |
+| 2 | Where do you live, and which other places matter? (typed) | Weather place, news places, place context. |
+| 3 | How much news? (headlines only, with pictures, deep) | News size, images, refresh windows (morning, noon, evening). |
+| 4 | Do you follow stocks? (none, a few, many) | Whether the stocks card is added and its size. |
+| 5 | Which calendars? (Google, Outlook, both, none) | Calendar card and the link fields. |
+| 6 | Notes, lists, spending? (each yes or no) | Notes, shopping list, expenses cards. |
+| 7 | Who is this for? (just me, family later) | Sharing hint cards stay hidden for "just me". |
+
+Presets the quiz picks from: **Morning brief**, **Money watcher**, **Household hub**, **Minimal**.
+A preset is data (a list of cards and defaults in `site/js/lib/presets.js`), so adding one is a
+file edit. "You decide" is always an answer and maps to Morning brief.
+
+## 7. Look: retro-modern
+Source: `Mekong/DESIGN_SYSTEM.md` (navy and cream, 1970s emblem). Reuse its method, not its
+Mekong-specific content.
+- Ground: cream poster paper by day (`#F3EBDA`), navy night poster at night (`#131A2E`), following
+  the phone's light or dark setting. `theme-color` metas for both, scoped by `prefers-color-scheme`.
+- Four-stripe band: Zimpost's stripes mark the card groups (**today**, **money**, **world**, **home**;
+  **me** uses a hairline). It appears under the page header, on group dividers, on empty states
+  and as the tab bar's top edge. Stripe hues are proposed (sun orange, teal, plum, green) and are
+  measured for contrast in slice 2; they are not final until that slice shows them on screen.
+- The sun orange (`#F2A93B` to `#E8632A`, Mekong values) is the only primary-action colour. Red
+  means danger only. A pressed chip is ink, not colour.
+- Calm base, vivid moments: quiet grounds, vivid stripes, plain controls, 44 px targets.
+- Type: system stack by default (rule: no font CDN). Self-hosting Be Vietnam Pro as Mekong does is
+  an open owner choice (section 12). Figures use tabular numerals.
+- Chart colours: eight fixed hues in one order, 3:1 against the card, checked for colour-vision
+  deficiency, following the method in Mekong's S1 notes. Charts are lines, bars and stacks only.
+- Motion 150 to 250 ms, off for reduced motion. Icons: one inline line-icon family in the repo.
+- Slice 1 tokens (`css/tokens.css`) are replaced in slice 2; the token names stay so slice 1
+  screens keep working.
+
+## 8. Widgets
+Each widget lists data source, storage kind, sharing default and what is deliberately left out.
+
+1. **Weather ring.** Open-Meteo, no key, refresh 30 minutes. A ring in the style of Mekong's
+   weather dial: temperature at the centre, the arc shows the day (daylight span, a dot for now),
+   conditions and feels-like beneath, an hourly strip when expanded, a 5-day outlook in the full
+   size. Slice 5 reads Mekong's own ring first and copies its proportions; if unavailable, this
+   description is the spec. Storage: cache only. Sharing: shareable (place and units).
+2. **News by chosen places.** `functions/api/news.js` over GDELT DOC (place queries, social image)
+   and publisher RSS. Refreshed through the day: when the app becomes visible and the last fetch
+   is older than the card's window; the quiz sets three windows (for example 07:00, 12:00, 18:00)
+   and the edge cache holds 15 minutes. Cards swipe horizontally; each story shows source and time.
+   A bounded "done for today" end (about 20 stories) replaces an endless feed. Storage: cache plus
+   "read" marks (log). Sharing: shareable (places list only).
+3. **Stocks.** Source decided in slice 11 (research: Finnhub free key through a Function with
+   caching; verify free-plan quote coverage and the display licence before any build). Parts:
+   picks list with day change and an "as of, delayed" stamp; a self-drawn SVG chart (1 day,
+   1 month, 1 year); a table (price, change, volume, 52-week range); a consensus block from a named
+   third-party provider with its "as of" date; optional user-configured indicators (for example a
+   moving average) labelled "indicator". **Advice rules (hard):** no own buy or sell call, no
+   personalised recommendation, no ranking of picks, no affiliate links, a visible "Information
+   only, may be delayed" line, provider named on every consensus figure. A guard in slice 12 fails
+   the build if the words "buy", "sell" or "recommend" appear in stock widget output outside the
+   quoted provider field. Any public release, money handling or EU users needs a lawyer: ask
+   Omer Hanegbi or Omri Siri first. Storage: picks (doc), quote cache. Sharing: shareable (the
+   picks list), never holdings.
+4. **Place history and context.** Wikipedia and Wikidata REST summaries for the owner's places and
+   a story's place, cached, descriptive User-Agent, CC BY-SA attribution kept. Optional Workers AI
+   note labelled "AI note, may be wrong" (slice 10; check the free allocation first). Pattern from
+   Kagi News: a short timeline plus a context block per story. Storage: cache. Sharing: none.
+5. **Notes.** Quick capture first (one tap, keyboard up), then title and body. Type `doc` per
+   note, with conflict copies on sync (section 9.4). Never lost by an update; no automatic reload
+   while a note is unsaved. Export as Markdown. Sharing: shareable, per note or per notebook.
+6. **Shopping list.** Type `log` (add, tick, remove events), so two people editing at once merge
+   without loss. Quick add, tick, "clear ticked". Sharing: shareable; the first piece the family
+   will use together, so it is built shareable from slice 8.
+7. **One merged calendar.** ICS first (decision 21). `functions/api/calendar.js` fetches each
+   link from the POST body, parses all-day and recurring events and time zones, tags events by
+   source with a colour mark, and returns a window of days. One failing source shows the other plus
+   a small notice. Refresh can lag the source by hours (an ICS limit, stated in the card). Events
+   cache on the device. OAuth is a later slice (decision 21). Links are secrets (decision 5).
+   Sharing: shareable as an events snapshot published by the owner's device, never the link.
+8. **Personal calendar with logging.** Own events stored on the device (type `log`), shown in the
+   merged calendar as another source and exportable as ICS. "Logging": a per-day entry (a short
+   note, a mood or habit tick, what I did) attached to a date, shown in a day view and a month
+   strip. Sharing: shareable per event or per day entry.
+9. **Expense logging.** One-tap entry (amount, category, note, date defaulting to today), integer
+   minor units plus an ISO currency, monthly totals by category as a bar chart and a table, CSV
+   export. Type `log`. Sharing: shareable as a household budget or private; defaults to private.
+   Not a bank connection and not financial advice.
+
+## 9. Household sharing: data model, permissions, sync
+
+### 9.1 Vocabulary
+- **Piece**: one unit of data behind a card (one note, one shopping list, the stocks picks).
+- **Layout**: a member's arrangement of cards on one device (decision 22). Cards reference pieces.
+- **Space**: a named set of pieces with a member list. Each member has a **personal space**
+  (default private) and the household has the **family space** (shared by default).
+- **Household**: the one shared structure: members, spaces, pieces.
+- **Looped in**: a member who can see (viewer) or change (editor) a piece.
+
+### 9.2 Records (all JSON, all versioned with `schema`)
+```text
+household = { hid, name, created, members: [mid] }
+member    = { mid, name, role: "admin"|"adult"|"child"|"guest", pubKey, joined, revoked? }
+space     = { sid, name, kind: "personal"|"family"|"custom", owner: mid, members: [ {mid, level} ] }
+piece     = { pid, type, sid, owner: mid, schema, rev, level: "private"|"viewers"|"editors",
+              grants: [ {mid, level: "view"|"edit"} ], kind: "doc"|"log", updated }
+```
+`level` plus `grants` is the whole permission model: a piece is private to its space owner, or
+visible to the listed members as viewers or editors. A space default (the family space grants
+every adult edit) is applied at creation, then editable per piece. This gives the Lego behaviour:
+any piece can be snapped into the family space, or pulled back, at any time, and a card for it
+appears on each looped-in member's layout in a "Shared with me" group until they move it.
+
+### 9.3 Roles
+| Role | Can |
+|---|---|
+| admin | Everything: invite, revoke, change any grant, see every space including children's (default; open decision 3 in section 12). |
+| adult | Own personal space, edit the family space, share own pieces; cannot invite or revoke. |
+| child | Own space, view and edit what is granted; cannot share outward or invite. Default: an admin can see a child's space, and the child is told so plainly. |
+| guest | View only on named pieces; no space of their own. |
+
+Enforcement has two layers. Server: an access list per piece in KV metadata (member ids and
+levels, not names); requests are checked against it. Cryptographic: only members who hold the
+piece key can read content (9.5). Neither layer is trusted alone.
+
+### 9.4 Storage and sync
+- **Device (source of truth):** `store.js` keeps small settings in `localStorage` (wrapped, since
+  storage can throw); pieces and logs live in IndexedDB (added in slice 3, additive to the
+  existing schema). The app is fully usable offline.
+- **Two merge kinds:** `doc` (a whole object; last write wins by `rev` and `updated`; on a true
+  conflict the loser is kept as a "Conflict copy" the user can merge by hand, so nothing vanishes)
+  and `log` (append-only entries with unique ids and tombstones; merge is set union, so list items
+  and expenses from two phones combine without conflict).
+- **Wire format:** one encrypted blob per piece in Cloudflare KV, key `hh:<hid>:p:<pid>`, value
+  `{v, rev, iv, ct, by, at}`. `log` pieces are chunked (one blob per month) to stay small. Index
+  keys `hh:<hid>:members` and `hh:<hid>:grants` hold only ids and levels.
+- **Server (`functions/api/sync.js`):** GET changes since a revision; PUT a blob with an expected
+  `rev` (rejects stale writes); checks the caller's token against the access list; never logs
+  bodies. KV is eventually consistent and limits writes per key (verify current limits and the
+  free-tier daily write allowance in slice 17; if too tight, move the hot index to a Durable
+  Object). Sync runs on return to the app, on a debounce after a local change, and by manual
+  "Sync now". It is polling, not push.
+- **Export and import:** one JSON file holding layout, pieces and settings, plain or protected by a
+  passphrase (PBKDF2 plus AES-GCM). A weekly reminder to export. Import is additive with a preview
+  and never overwrites without a confirm. This is also the recovery path.
+
+### 9.5 Encryption
+- Each piece has a random AES-GCM 256 key. Content is encrypted on the device before it leaves.
+- Each member device holds an ECDH P-256 key pair; the private key stays on the device
+  (non-extractable where the browser allows). A piece key is wrapped (ECDH plus AES-KW) once for
+  each member who is granted access and stored beside the grant list.
+- Joining: an admin creates a one-time invite code (a QR or short code, expires in 24 hours,
+  single use). The invitee's device registers its public key and receives a random bearer token;
+  the server stores only a hash of it. No email, no password, no personal data.
+- Revoking a member: remove the grant, rotate the piece key, re-encrypt and re-wrap for the
+  remaining members, delete the member's token. Data the member already saw cannot be unseen;
+  the UI says so.
+- Recovery: when sync is enabled the admin gets a recovery code (written down, never stored by
+  us) that rebuilds the household keys on a new device. Losing both device and code loses the
+  encrypted data: the UI says so. The exported backup is the second safety net.
+- Visible to the server: ids, sizes, timestamps and grant lists (member ids and levels). Not
+  visible: titles, text, amounts, names. This metadata leak is accepted and stated to the owner.
+- Child data: collecting data about children has legal weight (consent, retention, region). Ask
+  Omer Hanegbi or Omri Siri before any child account is created. Not answered here.
+
+### 9.6 Personal-first path (nothing above is needed to start)
+Until slice 16, every piece has `sid: "me"`, `level: "private"`, no `grants`, and no server calls
+other than the public-data Functions. The card shell, layout, widgets and export all work. The
+fields exist so slice 17 only adds sync and slices 18 to 20 add people.
+
+## 10. Slice roadmap
+Each slice is one session on a `feat/<n>-<name>` branch, guards green, done criterion shown on the
+real screen (headless Chrome at 375px and desktop, plus the iPhone where stated), then `/handoff`.
+**Model:** Opus for design, Sonnet for build, as noted. Paths are inside `site/` unless they start
+with `functions/`, `scripts/` or `docs/`. Slice 1 is merged and kept. Owner steps are always one
+tiny step per message.
+
+### Slice 1: shell, weather, self-update (merged, PR 2)
+Kept as built: `index.html`, `sw.js`, `js/app.js`, `js/screens/today.js`, `js/screens/settings.js`,
+`js/lib/{store,update,weather,icons,dom}.js`, `css/tokens.css`, `css/app.css`. The old screens
+become widgets in slices 3 and 5. The iPhone install and second-merge update proof from the earlier
+plan is not recorded in the handoff; confirm it at the start of slice 2.
+
+### Slice 2: retro-modern look (Sonnet)
+- Goal: the cream and navy look with the stripe band, on the existing screens.
+- Files: `css/tokens.css`, `css/app.css`, `index.html` (theme-color metas), `js/lib/theme.js`, a
+  contrast checker `scripts/check_contrast.py` (added to `check.py`).
+- Done: light and dark both show the new look at 375px and desktop; contrast pairs pass 4.5:1 for
+  text and 3:1 for stripes and chart colours; the stripe hues are fixed in section 7.
+- Verify: guards, headless screenshots, the owner approves the look on the preview address.
+
+### Slice 3: widget core and minimize (Sonnet)
+- Goal: the contract, registry, card shell, stack, minimize, IndexedDB pieces; weather becomes the
+  first widget.
+- Files: `js/lib/{registry,cards,pieces,layout}.js`, `js/widgets/weather.js`, `js/lib/store.js`
+  (schema 2, additive), `css/cards.css`.
+- Done: the weather card minimizes and expands, the state survives a reload and an update, a
+  widget that throws shows the retry body and the rest still renders; every record carries
+  `pid`, `sid`, `level`.
+- Verify: guards, a throwing test widget, reload and simulated deploy keep the layout, 375px shots.
+
+### Slice 4: move and edit (Sonnet)
+- Goal: long-press reorder, move up and down, edit sheet from `configFields`, add-card gallery,
+  remove with 30-day undo, layout export and import.
+- Files: `js/lib/{drag,sheet,gallery,export}.js`, widget manifests, `css/cards.css`.
+- Done: on the iPhone a card is reordered by long-press and the order survives an update; the edit
+  sheet changes a card; export then import on a fresh browser rebuilds the same layout.
+- Verify: guards, touch-emulated drag in headless Chrome, round-trip import test, iPhone check.
+
+### Slice 5: weather ring (Sonnet)
+- Goal: the Mekong-style ring with hourly strip and 5-day outlook.
+- Files: `js/widgets/weather.js`, `js/lib/ring.js` (inline SVG); read Mekong's ring first.
+- Done: ring correct for day, night, polar and failed-fetch cases; reduced motion honoured.
+- Verify: guards, screenshots at 375px for day, night, rain, error; compare with Open-Meteo values.
+
+### Slice 6: onboarding quiz and presets (Sonnet)
+- Goal: the seven-question quiz sets layout, places and defaults; four presets; re-run with a diff.
+- Files: `js/screens/quiz.js`, `js/lib/presets.js`, `js/lib/layout.js`.
+- Done: a fresh install runs the quiz and ends on a working "Today" with the chosen cards; "You
+  decide" yields Morning brief; skipping works; re-run asks before changing a customised layout.
+- Verify: guards, headless runs through each preset, the owner walks the quiz on the phone.
+
+### Slice 7: wide-screen grid (Sonnet)
+- Goal: the same cards flow into a grid on tablet and desktop with span 1 to 3.
+- Files: `css/grid.css`, `js/lib/layout.js`, `js/lib/drag.js`.
+- Done: at 768 px and wider the grid shows; drag works; the layout moves unchanged between phone
+  and wide screen; a dark tablet view reads from across the room.
+- Verify: guards, screenshots at 375, 768 and 1440 px.
+
+### Slice 8: notes and shopping list (Sonnet)
+- Goal: both widgets, local, built to the `doc` and `log` kinds and exportable.
+- Files: `js/widgets/{notes,shopping}.js`, `js/lib/pieces.js`.
+- Done: notes and list items survive reload and update; no automatic reload while a note is
+  unsaved; Markdown export of notes; shopping items tick, clear and merge in a two-tab test.
+- Verify: guards, reload and deploy test, two-tab log merge test.
+
+### Slice 9: server guard and news by places (Sonnet)
+- Goal: `/api/news` over GDELT and RSS, app-key guard, refresh windows, bounded feed.
+- Files: `functions/_lib/guard.js`, `functions/api/news.js`, `js/lib/api.js`, `js/widgets/news.js`.
+- Owner step: set the `APP_KEY` secret and type it once in Settings.
+- Done: real headlines for each chosen place on the phone; a request without the key returns 401;
+  no personal value in any URL; a "done for today" end shows; refresh follows the windows.
+- Verify: guards, Pages preview deploy, curl without key gives 401, 375px screenshot.
+
+### Slice 10: place history and context (Sonnet)
+- Goal: Wikipedia and Wikidata summaries, optional labelled AI note, cached.
+- Files: `functions/api/context.js`, `js/widgets/place.js`.
+- Owner step: add the `AI` binding if the AI note is wanted.
+- Done: a place shows a summary with attribution and, if enabled, a labelled AI note; a repeat
+  view is served from cache.
+- Verify: guards, preview deploy, cache header check.
+
+### Slice 11: stocks data, charts and tables (Sonnet)
+- Goal: picks, day change, SVG charts (1d, 1m, 1y), a table; the source chosen and recorded.
+- First step: confirm the source's terms, free-plan coverage, delay and display licence; record it
+  in section 11; any key is a Pages secret.
+- Files: `functions/api/stocks.js`, `js/widgets/stocks.js`, `js/lib/chart.js`.
+- Done: on the iPhone the card shows picks with change, "as of" stamp and delay note, the chart and
+  the table; tickers appear in no URL, log or commit.
+- Verify: guards, compare prices with the source site, 375px screenshots.
+
+### Slice 12: sourced consensus, indicators, advice guard (Sonnet; Opus reviews the wording)
+- Goal: third-party consensus with provider and date, optional labelled indicators, the standing
+  disclaimer, and a guard that enforces the advice rules of section 8.
+- Files: `functions/api/stocks.js`, `js/widgets/stocks.js`, `scripts/check_advice.py` (in `check.py`).
+- Done: every consensus figure shows provider and "as of"; no own recommendation text exists; the
+  guard fails on a planted forbidden phrase and passes without it.
+- Verify: guards, planted-phrase test, screenshot.
+
+### Slice 13: merged calendar by ICS (Sonnet), reaches M1
+- Goal: one calendar list from the owner's secret links (decision 10).
+- Precondition: the work IT answer (full, busy only, or not allowed).
+- Files: `functions/api/calendar.js`, `js/widgets/calendar.js`.
+- Done: the card shows today and the next days from both sources with a colour mark; one source
+  failing leaves the other with a notice; the iPhone shows weather, news, stocks, calendar, notes
+  and list from one preset.
+- Verify: guards, compare with the Google and Outlook apps for today, no link in any URL or log.
+
+### Slice 14: personal calendar with logging (Sonnet)
+- Goal: own events and per-day log entries, month strip, ICS export.
+- Files: `js/widgets/mycal.js`, merged into the calendar source list.
+- Done: an event and a day entry persist, appear in the merged calendar and export as valid ICS.
+- Verify: guards, import the ICS into a calendar app, reload and update tests.
+
+### Slice 15: expense logging (Sonnet), reaches M2
+- Goal: one-tap entry, monthly totals chart and table, CSV export.
+- Files: `js/widgets/expenses.js`, `js/lib/money.js`.
+- Done: entries persist; totals equal a hand sum for a test month; amounts use integer minor units;
+  the CSV opens in a spreadsheet.
+- Verify: guards, a unit test for the money maths, CSV round trip.
+
+### Slice 16: sharing design spike (Opus)
+- Goal: confirm or change sections 9.2 to 9.6 by prototyping the crypto and protocol, and settle the
+  owner decisions in section 12.
+- Files: `docs/SHARING.md`, a crypto test page or script with test vectors, a threat model table.
+- Done: wrap and unwrap of a piece key between two simulated devices works; revoke-and-rotate is
+  shown; the legal and child-data questions are named for the owner's contacts; PLAN updated.
+- Verify: the vectors run and pass; no key or token in any file.
+
+### Slice 17: sync engine (Sonnet)
+- Goal: sync across the owner's own devices: change log, revisions, KV functions, recovery code,
+  "Sync now". No other people yet.
+- Files: `functions/api/sync.js`, `functions/_lib/acl.js`, `js/lib/{sync,crypto,recovery}.js`.
+- Owner steps: create and bind the KV namespace; write down the recovery code.
+- Done: a note edited on phone A appears on phone B after return to the app; an offline edit syncs
+  later; a stale write is rejected and kept as a conflict copy; the server holds only ciphertext
+  (checked by reading a stored blob).
+- Verify: guards, two-browser test, blob inspection, KV limits recorded in section 11.
+
+### Slice 18: household and members (Sonnet; Opus reviews the crypto)
+- Goal: household record, invite codes, member join with key pair and token, member list.
+- Files: `functions/api/household.js`, `js/screens/household.js`, `js/lib/members.js`.
+- Done: a second device joins by invite code and appears as a member; an expired or reused code is
+  refused; no personal data is collected.
+- Verify: guards, two-device test, refused-code tests.
+
+### Slice 19: share a piece (Sonnet)
+- Goal: loop members into a piece (viewer or editor), a "Shared with me" group, the family space.
+- Files: `js/lib/grants.js`, `js/lib/sheet.js` (Share), `functions/_lib/acl.js`.
+- Done: a shopping list shared to a second member appears on their layout and merges edits from
+  both; a private piece is invisible to them; a viewer cannot write (the server returns 403).
+- Verify: guards, two-member tests including a forbidden write.
+
+### Slice 20: own spaces, child role, revocation (Sonnet; Opus reviews), reaches M3
+- Goal: personal spaces per member, child role limits, revoke with key rotation, plain messages
+  about what an admin can see.
+- Precondition: the owner's answer on child visibility and the reply of the legal contacts
+  (section 12).
+- Files: `js/lib/spaces.js`, `js/lib/revoke.js`, `functions/api/household.js`.
+- Done: a child has their own space; a revoked member can no longer fetch or decrypt new data; the
+  UI states what the revoked member already saw.
+- Verify: guards, revoke test, a decrypt attempt with the old key fails.
+
+### Later (unnumbered; each needs its own plan entry first)
+Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, calendar OAuth for a source
+that cannot publish ICS, push notifications, a public release (needs the lawyer).
+
+### Renumbering note (2026-12-02)
+Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
+context) fold into 9 and 10; 7 learn one thing is Later; 8 notes is 8; 10 tablet view is 7;
+11 and 12 (boards, sharing) are 16 to 20.
+
+## 11. Sources
 Verify terms, limits and response shape at the start of the slice that uses each one.
 
 | Source | Use | Link | Key | Notes |
 |---|---|---|---|---|
-| Open-Meteo forecast | Weather | https://open-meteo.com/en/docs | None | CORS open; attribution (CC BY 4.0); refresh every 30 min. |
-| Open-Meteo geocoding | City to lat/lon | https://open-meteo.com/en/docs/geocoding-api | None | Run once when the city is set. |
-| Google News RSS | Home, country, world headlines | https://news.google.com/rss | None | No CORS: fetched by `/api/news`. Few images. |
-| GDELT DOC 2.0 API | Under-covered places, images | https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ | None | Article lists with a social image; updates every 15 min. Via `/api/news`. |
-| Wikipedia REST summary | Place and topic background | https://en.wikipedia.org/api/rest_v1/ | None | CC BY-SA: keep attribution and link. |
-| Wikimedia featured feed | "Learn one thing" | https://api.wikimedia.org/wiki/Feed_API | None | Featured article, "on this day". Public-domain or CC text only (no copyrighted quotes). |
-| Workers AI | "Why this matters" notes | https://developers.cloudflare.com/workers-ai/ | Binding | Free daily allocation; check the current limit at slice 5. Cache every note. |
-| Google Calendar secret iCal | Today's events | https://support.google.com/calendar/answer/37648 | The link itself | Treat as a secret (decision 5). Via `/api/calendar`. |
-| Outlook published ICS | Work events | https://support.microsoft.com/office/publish-your-calendar-in-outlook-on-the-web | The link itself | Slice 3, after the employer policy check. Treat as a secret. |
-| OpenStreetMap tiles + Leaflet | News maps | https://operations.osmfoundation.org/policies/tiles/ | None | Leaflet vendored in `js/vendor/`; attribution; light personal use only. |
-| Stock quotes | Picks + indexes | Decide at slice 6 (Finnhub free tier or Stooq CSV) | Maybe | A key, if any, is a Pages secret. |
+| Open-Meteo forecast and geocoding | Weather | https://open-meteo.com/en/docs | None | CC BY 4.0 attribution, non-commercial, limits per IP. MET Norway is the fallback. |
+| GDELT DOC 2.0 API | News by place, images | https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ | None | Via `/api/news`; updates about every 15 minutes. |
+| Publisher RSS | News | per publisher | None | Via `/api/news`; honour each site's terms. |
+| Wikipedia and Wikidata REST | Place context | https://en.wikipedia.org/api/rest_v1/ | None | CC BY-SA; descriptive User-Agent; cache. |
+| Workers AI | Optional place note | https://developers.cloudflare.com/workers-ai/ | Binding | Check the free allocation at slice 10. Cache notes. |
+| Stock quotes and consensus | Stocks | decided at slice 11 (Finnhub free key is the lead candidate) | Likely | Verify coverage and display licence; avoid sources limited to internal use. |
+| Google and Outlook ICS | Calendar | provider help pages | The link | Secret (decision 5). |
+| OSM tiles and Leaflet | Optional maps | https://operations.osmfoundation.org/policies/tiles/ | None | Light use, attribution; vendored Leaflet. |
+| Cloudflare KV | Sync blobs | https://developers.cloudflare.com/kv/ | Binding | Check write limits and free-tier daily writes at slice 17. |
+| Web Crypto | Encryption | https://developer.mozilla.org/docs/Web/API/Web_Crypto_API | n/a | PBKDF2, AES-GCM, ECDH in the browser; no vendored crypto library. |
 
-## 6. Design tokens (decided now; `css/tokens.css` in slice 1)
-Sleek and fun: deep calm base, one bright accent per section, big numbers, soft depth.
-Follows the phone's light or dark mode.
+## 12. Owner decisions still open
+Asked in one batched form with a "You decide" option. Defaults apply if unanswered.
+1. The four **DEFAULT** choices (decisions 18 to 21): stack then grid, local-first with optional
+   sync, stocks data and sourced consensus only, ICS first.
+2. Stripe meaning and hues (decision 23, fixed in slice 2) and whether to self-host Be Vietnam Pro.
+3. Should an admin parent be able to see a child's space (default: yes, shown plainly to the
+   child)? Legal and consent questions go to Omer Hanegbi or Omri Siri.
+4. Invite-code joining with no logins (decision 27) and the recovery-code step.
+5. The work calendar policy answer from IT (slice 13).
 
-| Token | Light | Dark |
-|---|---|---|
-| `--bg` | `#F6F4EF` | `#0F1420` |
-| `--surface` | `#FFFFFF` | `#1A2133` |
-| `--text` | `#1B1F2A` | `#EEF1F7` |
-| `--muted` | `#5D6475` | `#9AA3B8` |
-| `--accent-weather` | `#F2A93B` | `#FFC15E` |
-| `--accent-calendar` | `#2E9E6B` | `#4CD39A` |
-| `--accent-news` | `#3B6FE0` | `#7AA2FF` |
+## 13. Accounts and owner steps
+- Cloudflare Pages and the custom domain `zimpost.com`: done in slice 1.
+- `APP_KEY` secret and the same key typed in phone Settings: slice 9.
+- Calendar links pasted into phone Settings: slice 13, owner only.
+- Work IT answer before slice 13.
+- Workers AI binding `AI`: slice 10 (optional).
+- Stocks key as a Pages secret: slice 11.
+- KV namespace binding and the recovery code: slice 17.
+- Invite codes handed to family in person: slices 18 to 20.
+- Merges to `main`: the owner approves each one.
 
-- Type: system stack (`-apple-system, system-ui, sans-serif`). Scale 13 / 15 / 17 / 22 / 34 / 56 px
-  (56 for the temperature).
-- Spacing 4 / 8 / 12 / 16 / 24 / 32 px. Radius 12 px cards, 20 px hero. Side gutter 16 px.
-- Motion: gentle (150-250 ms), off when `prefers-reduced-motion`.
-- Weather icons: inline SVG drawn in the repo (no icon CDN).
-
-## 7. Accounts and owner steps
-- GitHub: create a **private** repo `myday` and push `main` (slice 1; Claude asks first).
-- Cloudflare Pages: connect the repo; production branch `main`; build command none; output
-  directory `site` (slice 1, owner clicks, one step per message).
-- Custom domain: in the Pages project, Custom domains, add `zimpost.com` (slice 1, before
-  installing on the phone). The domain is already in the owner's Cloudflare account, so
-  DNS is created automatically. Optional: `www.zimpost.com` redirecting to the apex.
-- Merges to `main` that ship to the phone: owner approves each one (slice 1 has two).
-- `APP_KEY` Pages secret and the same key in phone Settings (slice 2, owner types it).
-- Google Calendar secret iCal link pasted into phone Settings (slice 3, owner only).
-- Before slice 3: ask the work IT team whether publishing the work calendar is allowed
-  (full details, busy times only, or not at all).
-- Outlook published calendar link pasted into phone Settings (slice 3, owner only, if
-  allowed).
-- Workers AI binding `AI` on the Pages project (slice 5, owner clicks).
-
-## 8. Slice roadmap
-Each slice: one session on a `feat/<n>-<name>` branch, guards green, done criterion shown on
-the real screen (375px headless Chrome screenshot, plus the iPhone where stated), then
-`/handoff`. File paths for the phone app are inside `site/`; `functions/` is at the root.
-
-### Slice 1: installable shell, weather, self-update
-- Goal: the app installs on the iPhone Home Screen, shows today's weather for a typed city,
-  and picks up a new deploy on its own.
-- Files: `index.html`, `manifest.webmanifest`, `icons/`, `sw.js`, `js/app.js`,
-  `js/screens/today.js`, `js/screens/settings.js`, `js/lib/store.js`, `js/lib/update.js`,
-  `css/tokens.css`, `css/app.css`, `asset-manifest.json` (all in `site/`).
-- Read also: section 6 (tokens) and decisions 4, 7 and 8 (store, update delivery, start
-  address and production deploys).
-- Owner steps: private GitHub repo, Cloudflare Pages connection (section 7); approve the
-  merge that ships the shell to `main`; approve a second small merge that proves the app
-  updates itself.
-- Done: installed from the production address, the iPhone Home Screen app shows weather for
-  the owner's city and a version line; after the second merge deploys, returning to the
-  app shows the new version without reinstalling. Production address is `https://zimpost.com/` (decision 13), confirmed in section 9.
-- Verify: guards; headless Chrome at 375px and desktop on the preview address; owner's phone
-  shows version A, second merge deploys, owner reopens the app, version line shows B.
-
-### Slice 2: news for chosen places
-- Goal: swipeable news cards for home city, country, other places and world.
-- Files: `functions/api/news.js`, `functions/_lib/guard.js` (allowlist, app key),
-  `js/screens/today.js` (news section), `js/lib/api.js`, Settings for places and app key.
-- Owner step: set `APP_KEY` secret and type it in Settings.
-- Done: real headlines for each chosen place on the phone; a request without the key gets
-  401; no personal value appears in any URL.
-- Verify: guards; Pages preview deploy; curl without key returns 401; screenshot at 375px.
-
-### Slice 3: today's calendar, work and personal as one list
-- Goal: today's Google (personal) and Outlook (work) events merged into one list on the
-  main screen, sorted by time, with a colour mark per source (decision 10).
-- Read also: decisions 5, 6 and 10.
-- Precondition: the owner's answer from the work IT team. "Busy times only" shows
-  "Busy (work)" blocks; "not allowed" ships Google only.
-- Files: `functions/api/calendar.js` (fetch each link from the POST body, parse ICS
-  including all-day and recurring events and time zones, return today's events tagged by
-  source), `js/screens/today.js` (calendar section), Settings fields for both links.
-- Done: the main screen on the iPhone shows weather, news and today's events from both
-  calendars in one view; one calendar failing still shows the other with a small notice;
-  Milestone 1 now ends at slice 3b.
-- Verify: guards; compare the app's list with the Google Calendar and Outlook apps for
-  today; screenshot at 375px; no calendar link appears in any URL or log.
-
-### Slice 3b: stocks (Milestone 1)
-- Goal: the owner's picks and the big market numbers (S&P 500, Nasdaq) as a compact strip
-  on the main screen. This is the former slice 6, pulled forward (decision 15).
-- Files: `functions/api/stocks.js`, `js/screens/today.js` (strip), Settings for tickers.
-- Read also: section 5 (stock quotes row), decisions 4 and 6.
-- First step of the session: choose the source (Finnhub free tier or Stooq CSV), check its
-  terms, delay and limits, and record the choice in section 5. Any key is a Pages secret.
-- Done: the iPhone Home Screen app shows weather, news, today's events and stocks in one
-  view; prices carry the day's change and say when they were last updated and whether
-  delayed; tickers are typed on the phone and appear in no URL, log or commit; Milestone 1
-  reached.
-- Verify: guards; compare prices with the source site; screenshot at 375px.
-
-### Slice 4: rich news (images, maps, under-covered places)
-- Goal: image on each card where available; a small map for the story's place; a feed of
-  places that are rarely covered (GDELT).
-- Files: `functions/api/news.js` (GDELT), `js/vendor/leaflet/`, `js/lib/map.js`,
-  `js/screens/story.js`.
-- Done: cards show images; tapping a card opens a story view with a map; broken images or
-  tiles fall back cleanly.
-
-### Slice 5: context and history
-- Goal: Wikipedia background for the story's place or topic, plus a short AI "why this
-  matters" note from Workers AI, both cached.
-- Files: `functions/api/context.js`, `js/screens/story.js`.
-- Owner step: add the `AI` binding.
-- Done: a story shows a Wikipedia summary with attribution and a labelled AI note; a
-  repeat view is served from cache.
-
-### Slice 6: (moved)
-- Stocks moved to slice 3b on 2026-12-02. Number 6 is kept unchanged.
-
-### Slice 7: learn one thing (teachings)
-- Goal: one small lesson or fact a day from the Wikimedia feed, with attribution.
-- Files: `js/screens/learn.js`, `js/screens/today.js` (teaser card).
-- Done: a new item each day; tapping opens the full item.
-
-### Slice 8: notes
-- Goal: quick notes on the device, never lost by an update.
-- Files: `js/screens/notes.js`, `js/lib/store.js` (schema v2 migration). Notes stay on the
-  device; syncing them anywhere is a data decision for the owner.
-- Done: notes survive an update and a reload; no automatic reload while a note is unsaved.
-
-### Slice 9: (moved)
-- The work calendar moved into slice 3 on 2026-12-01. Numbers 10-12 are kept unchanged.
-
-### Slice 10: kitchen-wall tablet view
-- Goal: a landscape layout that scales past phone width, readable from across the room,
-  with a keep-awake-friendly dark mode.
-
-### Slice 11: boards for other people
-- Precondition: owner's data decision (who, what is stored, where). Planning session first.
-
-### Slice 12: sharing chosen parts
-- Precondition: owner's data decision (what is shared, with whom, how it is revoked).
-  Planning session first.
-
-## 9. Start addresses (for redirects)
-- Planned production address: `https://zimpost.com/` (decision 13). Confirm it here in slice 1.
-- `*.pages.dev` addresses are previews only and never installed on the Home Screen.
+## 14. Start addresses (for redirects)
+- Production: `https://zimpost.com/` (confirmed in slice 1). `*.pages.dev` addresses are previews
+  only and never installed on the Home Screen.
