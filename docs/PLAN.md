@@ -175,9 +175,11 @@ Mekong-specific content.
 - Ground: cream poster paper by day (`#F3EBDA`), navy night poster at night (`#131A2E`), following
   the phone's light or dark setting. `theme-color` metas for both, scoped by `prefers-color-scheme`.
 - Four-stripe band: Zimpost's stripes mark the card groups (**today**, **money**, **world**, **home**;
-  **me** uses a hairline). It appears under the page header, on group dividers, on empty states
-  and as the tab bar's top edge. Stripe hues are proposed (sun orange, teal, plum, green) and are
-  measured for contrast in slice 2; they are not final until that slice shows them on screen.
+  **me** uses a hairline). It appears under the page header and on the hero card. Hues fixed in slice 2
+  (measured by `scripts/check_contrast.py`, 3:1 or more on card and page): today marigold
+  (`#AF7C0C` day, `#FACE6C` night), money teal (`#0E6461`, `#4FC1BD`), world plum (`#904B7E`, `#C77BB2`),
+  home green (`#5C8F5E`, `#7FCB6A`). Sun orange is not a stripe: it is the action colour, and a
+  stripe must sit CIE76 25 or more away from it. Owner chose "You decide" (2026-12-02); pending approval on screen.
 - The sun orange (`#F2A93B` to `#E8632A`, Mekong values) is the only primary-action colour. Red
   means danger only. A pressed chip is ink, not colour.
 - Calm base, vivid moments: quiet grounds, vivid stripes, plain controls, 44 px targets.
