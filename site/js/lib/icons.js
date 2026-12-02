@@ -1,0 +1,17 @@
+// Weather icons drawn in this repo (no icon CDN). Colours come from CSS classes.
+const CLOUD = '<path class="cloud-fill" d="M20 46h26a10 10 0 0 0 1-19.9A14 14 0 0 0 20 29a8.5 8.5 0 0 0 0 17z"/>';
+const SUN = '<circle class="sun-fill" cx="32" cy="32" r="11"/><path class="sun-line" d="M32 9v6M32 49v6M9 32h6M49 32h6M16 16l4 4M44 44l4 4M48 16l-4 4M20 44l-4 4"/>';
+const ICONS = {
+  sun: SUN,
+  moon: '<path class="moon-fill" d="M40 10a22 22 0 1 0 14 38A18 18 0 0 1 40 10z"/>',
+  partly: '<circle class="sun-fill" cx="24" cy="24" r="9"/><path class="sun-line" d="M24 6v4M6 24h4M11 11l3 3M37 11l-3 3"/>' + CLOUD,
+  cloud: CLOUD,
+  fog: CLOUD + '<path class="drop" d="M16 52h32M22 58h20"/>',
+  rain: CLOUD + '<path class="drop" d="M24 50l-3 8M34 50l-3 8M44 50l-3 8"/>',
+  snow: CLOUD + '<path class="drop" d="M24 52v4M34 52v4M44 52v4M22 54h4M32 54h4M42 54h4"/>',
+  storm: CLOUD + '<path class="bolt" d="M34 44l-7 10h6l-3 8 10-12h-6z"/>',
+};
+
+export function icon(kind) {
+  return `<svg viewBox="0 0 64 64" role="img" aria-hidden="true">${ICONS[kind] || ICONS.cloud}</svg>`;
+}

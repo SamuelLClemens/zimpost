@@ -1,3 +1,36 @@
-// My Day router. Placeholder from /kickoff so the guards have a file to parse.
-// Lives in site/, the only folder Cloudflare Pages publishes. Slice 1 replaces this with the router (at most 300 lines). See docs/PLAN.md section 8.
+// My Day router (at most 300 lines). Screens live in js/screens/, helpers in js/lib/.
+import { initUpdates } from "./lib/update.js";
+import { render as today } from "./screens/today.js";
+import { render as settings } from "./screens/settings.js";
+
 export const APP_NAME = "My Day";
+const routes = { "/": today, "/settings": settings };
+const root = document.getElementById("screen");
+
+function current() {
+  const path = location.hash.replace(/^#/, "") || "/";
+  return routes[path] ? path : "/";
+}
+
+function route() {
+  const path = current();
+  routes[path](root);
+  document.querySelectorAll("[data-nav]").forEach((a) => {
+    if (a.dataset.nav === path) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
+
+window.addEventListener("hashchange", route);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && current() === "/") route();
+});
+route();
+
+const chip = document.getElementById("update-chip");
+const versionLine = document.getElementById("version");
+initUpdates({
+  onVersion: (v) => { if (v) versionLine.textContent = `Version ${v}`; },
+  onReady: (reload) => { chip.hidden = false; chip.onclick = reload; },
+  isDirty: () => document.querySelector("[data-dirty='1']") !== null,
+});
