@@ -6,9 +6,9 @@ const SCHEMA = 3;
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    return migrate(raw ? JSON.parse(raw) : {});
+    return migratePlaces(migrate(raw ? JSON.parse(raw) : {}));
   } catch (err) {
-    return migrate({});
+    return migratePlaces(migrate({}));
   }
 }
 
@@ -38,6 +38,35 @@ function migrate(data) {
     data.schema = 3;
   }
   data.schema = Math.max(data.schema, SCHEMA);
+  return data;
+}
+
+// Several weather places (2026-12-03). Keyed on the missing "places" list rather than a schema
+// number, because open branches already claim schema 4 and 5; it runs once and is additive.
+// The single "place" is kept (as the first place) so an older build still works after a rollback.
+// The first weather card is bound to that place, so no second card appears.
+export function newId(prefix) {
+  const a = new Uint8Array(6);
+  (globalThis.crypto || { getRandomValues: (x) => x.map(() => Math.floor(Math.random() * 256)) }).getRandomValues(a);
+  return prefix + Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function migratePlaces(data) {
+  if (Array.isArray(data.places)) return data;
+  const place = data.place && typeof data.place === "object" ? { ...data.place, id: data.place.id || newId("pl-") } : null;
+  data.places = place ? [place] : [];
+  if (place) {
+    data.place = place;
+    const cards = data.layout && Array.isArray(data.layout.cards) ? data.layout.cards : [];
+    const first = cards.find((c) => c && c.type === "weather" && !(c.config && c.config.placeId));
+    if (first) first.config = { ...(first.config || {}), placeId: place.id };
+  }
+  // Saved at once, so the new ids never change between visits.
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch (err) {
+    // Storage blocked: the ids hold for this visit.
+  }
   return data;
 }
 

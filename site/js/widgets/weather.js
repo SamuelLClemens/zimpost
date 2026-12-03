@@ -204,11 +204,14 @@ function daysSection(daily, hourly, state, fmt) {
 export async function render(host, ctx) {
   const { place, units } = ctx.config;
   if (!place) {
-    host.innerHTML = `<p>Type your city once in Settings. It stays on this phone and is never saved on a server.</p>
+    if (ctx.title) ctx.title("");
+    host.innerHTML = `<p>Add a place in Settings to see its weather here. It stays on this phone and is never saved on a server.</p>
       <a class="btn" href="#/settings">Open Settings</a>`;
-    ctx.summary("No city yet");
+    ctx.summary("No place yet");
     return;
   }
+  // Each weather card carries its place's name, so several cards read apart when folded.
+  if (ctx.title) ctx.title(place.name);
   const prev = live.get(host);
   if (prev) prev.abort();
   const ac = new AbortController();
@@ -255,7 +258,7 @@ export async function render(host, ctx) {
     }
     const c = v.view.current || {};
     const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
-    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}, ${place.name}`);
+    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}`);
     if (!state.full) {
       host.innerHTML = `<section class="wx-sec wx-wheel" data-slot="viz">${viz(v)}</section>
         <div class="wx-foot">
