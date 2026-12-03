@@ -178,8 +178,10 @@ does so on refresh.
   - No third-party script, image, font or link on the page.
   - `site/_headers` for `/oauth/*`: `Referrer-Policy: no-referrer`, `Cache-Control: no-store`,
     and a content security policy of `default-src 'self'`.
-  - The page is a static file, so no Function runs and no Function log sees the query. A
-    `functions/_routes.json` limits Functions to `/api/*` so a future middleware cannot catch it.
+  - The page is a static file, so no Function runs and no Function log sees the query. A custom
+    `site/_routes.json` (it belongs in the build output directory, beside `_headers` [C4]) pins
+    Functions to `/api/*`. Pages would otherwise generate the file from `functions/`, and a
+    future `_middleware.js` could widen the routes to catch `/oauth/`.
 - The phone's in-scope start address (`./`) covers `/oauth/`, so the page opens inside the
   installed app where iOS allows it (see the iOS risk in 2.6).
 
@@ -508,7 +510,7 @@ For the work account, only after IT approved the app (W1); otherwise keep Show o
 
 ### Slice 13: merged calendar card (Sonnet), reaches M1
 Pulls forward from slice 9 what it needs: `functions/_lib/guard.js`, `js/lib/api.js` (real
-`ctx.api()`), `functions/_routes.json`, and owner steps K1 and K2.
+`ctx.api()`), `site/_routes.json`, and owner steps K1 and K2.
 - Files: `js/widgets/calendar.js` (port of the views, form and reminders), `js/lib/calendar-sources.js`
   (core capability, Show only part), `js/screens/settings.js` (Calendars section),
   `functions/_lib/guard.js`, `functions/api/calendar.js` (Show only), `js/lib/api.js`, `check.py`
@@ -603,6 +605,7 @@ Cloudflare, WebKit, IETF
 - [C1] Pages secrets: https://developers.cloudflare.com/pages/functions/bindings/
 - [C2] Pages Functions logs: https://developers.cloudflare.com/pages/functions/debugging-and-logging/
 - [C3] Workers Logs: https://developers.cloudflare.com/workers/observability/logs/workers-logs/
+- [C4] Pages Functions routing (`_routes.json` placement, generated from `functions/`): https://developers.cloudflare.com/pages/functions/routing/
 - [S1] WebKit 7-day storage cap and Home Screen apps: https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/
 - [S2] WebKit storage policy (persist, quotas): https://webkit.org/blog/14403/updates-to-storage-policy/
 - [B1] OAuth 2.0 Security Best Current Practice (RFC 9700): https://datatracker.ietf.org/doc/html/rfc9700
