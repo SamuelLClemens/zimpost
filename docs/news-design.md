@@ -640,14 +640,14 @@ Also free and outside Zimpost: when the owner opens a foreign outlet's page, Saf
 Translate (address bar menu) can translate the whole page. The link sheet mentions it. Safari itself offers no translation API to web pages, and WebKit has
 given no public signal on one [X12] (**unverified** on WebKit's own status page).
 
-**Recommendation (owner choice 9, not decided yet)**: A, Workers AI `m2m100-1.2b`. It is the
+**Chosen (owner choice 9, decided 2026-12-04)**: A, Workers AI `m2m100-1.2b`. It is the
 only free option that covers the volume, works on the iPhone through the server, adds no new
 company, and sends only public news text. Quality is the risk, so the **first step of slice 9e**
 is a test: 20 real headlines per language, and the owner marks 10 of them per language as
 "understandable" or not. A language under 7 of 10 moves to option C (DeepL Free, headlines
 only, if it needs no card) or shows the original only, with the Safari Translate hint. The
 provider sits behind one module, `functions/_lib/translate.js`, so a later change touches one
-file. You decide.
+file.
 
 ### 6d.5 How translation runs
 - `POST /api/translate` with body `{ feed, ids }`, at most 40 ids. The Function reads that feed
@@ -959,16 +959,17 @@ Decided by the owner (PLAN decision 32):
   an Internet Archive link, kept on the phone for good. No full text (section 6a).
 - **Where**: designed after slice 14, in a docs PR.
 
-Open (asked in one form; the recommended option applies until answered):
+Decided by the owner on 2026-12-04 (the recommended option for each; the other options are kept
+for the record):
 9. **Translation provider**: A Workers AI `m2m100-1.2b` (free, no new company, quality fair),
    B Azure F0 (better, needs an Azure account with a card), C DeepL Free for headlines only
    (best quality, 500,000 characters a month), or no translation (originals with the Safari
-   Translate hint). Recommended: A, kept only for languages that pass the 20 headline test,
-   with C as the fallback for the rest. You decide.
+   Translate hint). Chosen: A, kept only for languages that pass the 20 headline test,
+   with C as the fallback for the rest.
 10. **State-run outlets** (TASS, Xinhua, IRNA, Anadolu; Al Jazeera is state funded): shown with
-    the label, or hidden. Recommended: shown with the label, off until the owner turns on
-    "Add outlets from my places". You decide.
+    the label, or hidden. Chosen: shown with the label, off until the owner turns on
+    "Add outlets from my places".
 11. **Archive lookup for saved stories**: on (the Archive sees the saved link, coming from
-    Cloudflare) or off. Recommended: on, with the first-use note. You decide.
+    Cloudflare) or off. Chosen: on, with the first-use note.
 12. **AI framing note in Compare**: off, or on with the label "AI note, may be wrong".
-    Recommended: off (decision 31 keeps AI off by default). You decide.
+    Chosen: off (decision 31 keeps AI off by default).

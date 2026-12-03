@@ -132,9 +132,10 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     link on the phone for good, with no full text. Trust is shown as facts (outlet and country
     counts, owner, funding, headlines side by side, what only some outlets say), never as one
     score. Stories are joined into threads with a timeline and background, foreign outlets are
-    added in their own languages, and the news card gets more controls. The translation
-    provider, state-run outlets, the archive lookup and an AI framing note are still open
-    (section 12).
+    added in their own languages, and the news card gets more controls. On 2026-12-04 the owner
+    took the recommended option for each open choice: Workers AI `m2m100-1.2b` for languages
+    that pass the 20 headline test, DeepL Free for headlines as the fallback; state-run outlets
+    shown with a label; the archive lookup on; no AI framing note in Compare.
 
 ## 6. Widget system
 
@@ -529,7 +530,7 @@ slice 13, never built in parallel.
   in English.
 - Files: `functions/_lib/feeds.js` (new feeds, `lang`), `functions/_lib/translate.js`,
   `functions/api/translate.js`, `js/lib/news-sources.js`, `js/widgets/news.js`.
-- Owner step: add the `AI` binding (option A) or a provider key as a Pages secret (B or C).
+- Owner step: add the `AI` binding; a DeepL Free key as a Pages secret only if a language falls back.
 - Done: foreign stories show English with "Translated from X by machine" and the original
   (right to left where needed); `translate.js` refuses text, unknown feeds and more than 40 ids;
   a repeat call is served from cache; with translation down, stories show in the original with
@@ -680,7 +681,7 @@ Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push noti
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
 on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow),
 on-device translation (Bergamot WASM on the phone, or the Chrome Translator API on desktop),
-an AI framing note in Compare (owner choice 12).
+an AI framing note in Compare (declined for now, 2026-12-04).
 
 ### ZimplyTax link (owner, 2026-12-03)
 ZimplyTax is a separate app with its own repo, build and Cloudflare Pages project at
@@ -703,14 +704,14 @@ Verify terms, limits and response shape at the start of the slice that uses each
 | Publisher RSS | News | catalogue in `docs/news-design.md` section 1.2 | None | Via `/api/news` with a feed-id allowlist; headline, short summary, link out, no logos; display terms are a legal item. |
 | Wikipedia and Wikidata REST | Place context | https://en.wikipedia.org/api/rest_v1/ | None | CC BY-SA; descriptive User-Agent; cache. |
 | Foreign-language outlet RSS | Many sides (slice 9e) | `docs/news-design.md` section 6d.3 | None | Checked 2026-12-03; funding labels unverified until sourced; terms are a legal item. |
-| Translation provider | Foreign headlines and summaries | `docs/news-design.md` section 6d.4 | Binding or key | Owner choice 9; recommended Workers AI `m2m100-1.2b`; only server-fetched items; cache 7 days. |
+| Translation provider | Foreign headlines and summaries | `docs/news-design.md` section 6d.4 | Binding or key | Owner choice 9: Workers AI `m2m100-1.2b` (chosen 2026-12-04); only server-fetched items; cache 7 days. |
 | Internet Archive Wayback availability API | Archive links for saved stories | https://archive.org/help/wayback_api.php | None | Via `/api/archive` by POST; Save Page Now is a link out only. |
 | Wikimedia Commons API | Place photos with credits | https://commons.wikimedia.org/w/api.php | None | Author and licence from `extmetadata`; no licence, no photo. |
 | Guardian Open Platform | Optional later news source | https://open-platform.theguardian.com/access/ | Developer key | Non-commercial key, 1 call/s, 500/day; legal item before use. |
 | open.er-api.com | Budget currency rates | https://open.er-api.com/v6/latest/USD | None | Via `/api/fx`, 12 h cache; attribution per its terms. |
 | Web Speech (`speechSynthesis`) | Briefing read-aloud | https://caniuse.com/speech-synthesis | n/a | On the phone, free; needs a tap; Home Screen behaviour checked in slice 10b. |
 | MediaRecorder | Voice notes | https://webkit.org/blog/11353/mediarecorder-api/ | n/a | `audio/mp4` on iPhone; microphone re-asked each launch (WebKit bug 215884). |
-| Workers AI | Optional place note, optional briefing voice, translation if owner choice 9 is A | https://developers.cloudflare.com/workers-ai/platform/pricing/ | Binding | 10,000 free neurons a day; MeloTTS and Aura-1 voices only if the owner picks them. Cache notes. |
+| Workers AI | Optional place note, optional briefing voice, translation (slice 9e, decision 32) | https://developers.cloudflare.com/workers-ai/platform/pricing/ | Binding | 10,000 free neurons a day; MeloTTS and Aura-1 voices only if the owner picks them. Cache notes. |
 | Stock quotes and consensus | Stocks | decided at slice 11 (Finnhub free key is the lead candidate) | Likely | Verify coverage and display licence; avoid sources limited to internal use. |
 | Google and Outlook ICS | Calendar "Show only" | provider help pages | The link | Secret (decision 5). |
 | Google Calendar API, Microsoft Graph | Calendar "Connect" | https://developers.google.com/calendar/api , https://learn.microsoft.com/graph/api/resources/calendar | OAuth client | Verify scopes, consent screens and token limits at slice 13a. |
@@ -729,9 +730,8 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 5. The work calendar policy answer from IT (slice 13).
 6. The fifteen legal items in `docs/news-design.md` section 11 (for Omer Hanegbi or Omri Siri).
    Each blocks only the feature it names. (Build order, milestones and the news choices were
-   settled by the owner on 2026-12-03: decisions 30, 31 and 32.)
-7. News second round, `docs/news-design.md` section 13.1: the translation provider (9),
-   state-run outlets (10), the archive lookup (11) and an AI framing note in Compare (12).
+   settled by the owner on 2026-12-03: decisions 30, 31 and 32. The news second round choices
+   were settled on 2026-12-04, recorded in decision 32.)
 
 ## 13. Accounts and owner steps
 - Cloudflare Pages and the custom domain `zimpost.com`: done in slice 1.
@@ -740,8 +740,8 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - Google Cloud OAuth client and Microsoft app registration, secrets as Pages secrets: slices
   13b and 13c, owner only, one step per message from the 13a list.
 - Work IT answer before slice 13.
-- Workers AI binding `AI`: slice 9e if owner choice 9 is A; slice 10 for the optional AI note.
-- Translation key as a Pages secret: slice 9e, only if owner choice 9 is B or C.
+- Workers AI binding `AI`: slice 9e (translation); slice 10 for the optional AI note.
+- DeepL Free key as a Pages secret: slice 9e, only if a language fails the test and falls back.
 - Stocks key as a Pages secret: slice 11.
 - KV namespace binding and the recovery code: slice 17.
 - Invite codes handed to family in person: slices 18 to 20.
