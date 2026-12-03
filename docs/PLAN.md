@@ -618,10 +618,11 @@ Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push noti
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
 on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow).
 
-### ZimplyTax track, slices T1 to T10 (owner, 2026-12-03)
-A private offline tax app for US citizens in Israel, built as the self-contained `site/tax/`
-package behind a door, so it can move to zimplytax.com later. Its plan, decisions, gates and
-slices live in `docs/zimplytax/PLAN.md`; its handoff in `docs/zimplytax/HANDOFF.md`.
+### ZimplyTax link (owner, 2026-12-03)
+ZimplyTax is a separate app with its own repo, build and Cloudflare Pages project at
+`https://zimplytax.zimpost.com/` (zimplytax.com later). Its plan lives in that repo
+(`/Users/zim/Claude Code/ZimplyTax`). ZimPost only gets a "ZimplyTax" link, added by a small PR
+during ZimplyTax slice T1. No tax code or tax data lives in this repo.
 
 ### Renumbering note (2026-12-02)
 Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
@@ -679,4 +680,4 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 ## 14. Start addresses (for redirects)
 - Production: `https://zimpost.com/` (confirmed in slice 1). `*.pages.dev` addresses are previews
   only and never installed on the Home Screen.
-- ZimplyTax: `https://zimpost.com/tax/` (from slice T1). A move to zimplytax.com leaves a redirect here.
+- ZimplyTax is not served from zimpost.com; its addresses are tracked in the ZimplyTax repo.
