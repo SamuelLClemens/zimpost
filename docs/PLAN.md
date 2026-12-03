@@ -89,8 +89,12 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     third-party analyst consensus with provider and "as of" date, and user-configured mechanical
     indicators labelled "indicator". No own buy or sell call, no ranking, no affiliate links, a
     standing "information only, may be delayed" line (advice rules in section 8, widget 3).
-21. **DEFAULT: ICS first for calendars.** Secret ICS links through a Pages Function; OAuth (Google
-    Calendar API, Microsoft Graph) only for a calendar that cannot publish ICS, as a later slice.
+21. **Calendars: sign in where possible, link where not** (owner, 2026-12-03; replaces "ICS
+    first"). Each source (Gmail, Outlook personal, Outlook work) offers "Connect" (Google Calendar
+    API or Microsoft Graph sign-in, can read and add events) and falls back to "Show only" (the
+    secret ICS link, read only) when sign-in is refused, for example by the work IT tenant. Tokens
+    stay on the phone like the link (decision 5); the client secrets are Pages secrets. Slice 13a
+    designs this before any code (Opus).
 22. **Layout and data are separate.** A member's layout (which cards, order, collapsed, size) is
     personal and never shared. A piece's data is the sync and sharing unit. This is what lets two
     people see the same piece in different places (section 9).
@@ -106,6 +110,13 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
 27. **Sharing identity without logins.** Members join by a one-time invite code and hold a
     per-device key pair. No email, password or other personal data is collected. The owner has not
     decided this; it is the recommended answer and slice 16 confirms it.
+28. **Mekonging weather and calendar first** (owner, 2026-12-03). After slices 1 to 3 the live
+    page looked empty; the owner wants the real widgets next. Weather is the whole Mekonging
+    weather (now, hourly, 7 days, multi-model forecast), ported from `Mekong/js/weather.js` and
+    its screen, not redrawn. The calendar looks and works like Mekonging's own calendar, plus
+    Gmail and Outlook in the same list. Build order in section 10.
+29. **The logo is the design guide** (owner, 2026-12-03). Palette and look follow the Zimpost
+    logo (section 7). Slice 2b applies it before the weather port, so new widgets are built once.
 
 ## 6. Widget system
 
@@ -170,8 +181,16 @@ A preset is data (a list of cards and defaults in `site/js/lib/presets.js`), so 
 file edit. "You decide" is always an answer and maps to Morning brief.
 
 ## 7. Look: retro-modern
-Source: `Mekong/DESIGN_SYSTEM.md` (navy and cream, 1970s emblem). Reuse its method, not its
-Mekong-specific content.
+**Owner, 2026-12-03 (decision 29): the Zimpost logo is the design guide and sets the palette.**
+Logo colours (`design/logo-options/B.svg`): ink `#0F1420`, deep navy `#1C2F6B`, sky blue
+`#2B6CC4`, cream `#FFF3D6`, sunflower `#FFC21A`, orange `#F58220`, red `#E63A2E`, purple `#3A1F63`.
+Slice 2b replaces the tokens below with these, keeping the token names. Open points for 2b, shown
+to the owner as pictures: light ground (cream) or dark ground (ink) by default; which logo bands
+mark the four card groups; how logo red fits "red means danger only"; contrast (sunflower and
+orange fail 3:1 on cream, so light mode needs darker shades of the same hues).
+
+Earlier source, kept for method: `Mekong/DESIGN_SYSTEM.md` (navy and cream, 1970s emblem). Reuse
+its method, not its Mekong-specific content. The values below are the slice 2 tokens.
 - Ground: cream poster paper by day (`#F3EBDA`), navy night poster at night (`#131A2E`), following
   the phone's light or dark setting. `theme-color` metas for both, scoped by `prefers-color-scheme`.
 - Four-stripe band: Zimpost's stripes mark the card groups (**today**, **money**, **world**, **home**;
@@ -194,11 +213,11 @@ Mekong-specific content.
 ## 8. Widgets
 Each widget lists data source, storage kind, sharing default and what is deliberately left out.
 
-1. **Weather ring.** Open-Meteo, no key, refresh 30 minutes. A ring in the style of Mekong's
-   weather dial: temperature at the centre, the arc shows the day (daylight span, a dot for now),
-   conditions and feels-like beneath, an hourly strip when expanded, a 5-day outlook in the full
-   size. Slice 5 reads Mekong's own ring first and copies its proportions; if unavailable, this
-   description is the spec. Storage: cache only. Sharing: shareable (place and units).
+1. **Weather, Mekonging port** (decision 28). Open-Meteo, no key. Everything Mekonging's weather
+   shows: current reading, hourly, 7 days, the multi-model forecast and its source switch, in
+   Mekonging's layout. Folded, the card shows one line. Mekong-only parts (city lists, marine,
+   travel spots) are left out; the place comes from Settings. Storage: piece cache. Sharing:
+   shareable (place and units).
 2. **News by chosen places.** `functions/api/news.js` over GDELT DOC (place queries, social image)
    and publisher RSS. Refreshed through the day: when the app becomes visible and the last fetch
    is older than the card's window; the quiz sets three windows (for example 07:00, 12:00, 18:00)
@@ -227,12 +246,13 @@ Each widget lists data source, storage kind, sharing default and what is deliber
 6. **Shopping list.** Type `log` (add, tick, remove events), so two people editing at once merge
    without loss. Quick add, tick, "clear ticked". Sharing: shareable; the first piece the family
    will use together, so it is built shareable from slice 8.
-7. **One merged calendar.** ICS first (decision 21). `functions/api/calendar.js` fetches each
-   link from the POST body, parses all-day and recurring events and time zones, tags events by
-   source with a colour mark, and returns a window of days. One failing source shows the other plus
-   a small notice. Refresh can lag the source by hours (an ICS limit, stated in the card). Events
-   cache on the device. OAuth is a later slice (decision 21). Links are secrets (decision 5).
-   Sharing: shareable as an events snapshot published by the owner's device, never the link.
+7. **One merged calendar, Mekonging style** (decisions 21 and 28). Mekonging's calendar look and
+   own-event entry, plus Gmail and Outlook in one list, each tagged by source with a colour mark.
+   Per source: "Connect" by sign-in (read and add events) or "Show only" by secret ICS link through
+   `functions/api/calendar.js` (link in the POST body; parses all-day, recurring and time zones;
+   can lag hours, stated in the card). One failing source shows the others plus a small notice.
+   Events cache on the device. Links and tokens are secrets (decision 5). Sharing: shareable as
+   an events snapshot published by the owner's device, never a link or token.
 8. **Personal calendar with logging.** Own events stored on the device (type `log`), shown in the
    merged calendar as another source and exportable as ICS. "Logging": a per-day entry (a short
    note, a mood or habit tick, what I did) attached to a date, shown in a day view and a month
@@ -344,7 +364,22 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
   text and 3:1 for stripes and chart colours; the stripe hues are fixed in section 7.
 - Verify: guards, headless screenshots, the owner approves the look on the preview address.
 
-### Slice 3: widget core and minimize (built 2026-12-03, branch feat/3-widget-core)
+### Build order (owner, 2026-12-03, decision 28)
+2b (logo palette, decision 29), 5 (Mekonging weather), 13a (calendar design, Opus), 13 (calendar card with "Show only" links and
+own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhone check), 8, 9,
+10, 11, 12, 6, 7, 14, 15. Sharing slices 16 to 20 stay last.
+
+### Slice 2b: logo palette (Sonnet)
+- Goal: the look follows the logo (decision 29, section 7).
+- Steps: show the owner two or three palette pictures built from the logo colours (light and dark
+  ground, group band choice) in one form with "You decide"; then apply the chosen one.
+- Files: `css/tokens.css`, `index.html` (theme-color metas), `scripts/check_contrast.py` pairs,
+  section 7 of this plan.
+- Done: light and dark show the logo palette at 375px and desktop; every contrast pair passes;
+  the owner approves on zimpost.com.
+- Verify: guards, headless shots next to the logo.
+
+### Slice 3: widget core and minimize (merged, PR 11)
 - Goal: the contract, registry, card shell, stack, minimize, IndexedDB pieces; weather becomes the
   first widget.
 - Files: `js/lib/{registry,cards,pieces,layout}.js`, `js/widgets/weather.js`, `js/lib/store.js`
@@ -362,11 +397,15 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
   sheet changes a card; export then import on a fresh browser rebuilds the same layout.
 - Verify: guards, touch-emulated drag in headless Chrome, round-trip import test, iPhone check.
 
-### Slice 5: weather ring (Sonnet)
-- Goal: the Mekong-style ring with hourly strip and 5-day outlook.
-- Files: `js/widgets/weather.js`, `js/lib/ring.js` (inline SVG); read Mekong's ring first.
-- Done: ring correct for day, night, polar and failed-fetch cases; reduced motion honoured.
-- Verify: guards, screenshots at 375px for day, night, rain, error; compare with Open-Meteo values.
+### Slice 5: Mekonging weather port (Sonnet)
+- Goal: the weather card shows everything Mekonging's weather shows (widget 1).
+- Read first: `Mekong/js/weather.js` (data, multi-model) and the Mekong code that renders its
+  weather screen and widget (`js/ui-widgets.js` and what it calls). Port, then adapt: ES module
+  in `js/widgets/weather.js` plus helpers in `js/lib/`, storage through `ctx.piece`
+  (no raw `localStorage`), tokens from `css/tokens.css`, each file under the size guard.
+- Done: side by side with Mekonging for the same city, the card shows the same readings, hourly,
+  7 days and model switch; folded it shows one line; a failed fetch shows the last reading.
+- Verify: guards, `jsc -m`, 375px and desktop shots in light and dark next to Mekonging's own.
 
 ### Slice 6: onboarding quiz and presets (Sonnet)
 - Goal: the seven-question quiz sets layout, places and defaults; four presets; re-run with a diff.
@@ -422,14 +461,29 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
   guard fails on a planted forbidden phrase and passes without it.
 - Verify: guards, planted-phrase test, screenshot.
 
-### Slice 13: merged calendar by ICS (Sonnet), reaches M1
-- Goal: one calendar list from the owner's secret links (decision 10).
-- Precondition: the work IT answer (full, busy only, or not allowed).
+### Slice 13a: calendar design (Opus, docs only)
+- Goal: a written design for decision 21 before code: Google and Microsoft app registration steps
+  for the owner, scopes (smallest that can add events), where tokens live (phone only, sent in a
+  POST body), refresh and revocation, Google's unverified-app and 7-day testing-token limits,
+  work-tenant admin consent and the "Show only" fallback, and what Mekonging's calendar code
+  gives us to reuse.
+- Done: the design is in this plan and the owner has the one-step-per-message setup list.
+
+### Slice 13: merged calendar card (Sonnet), reaches M1
+- Goal: Mekonging's calendar look with own events, plus "Show only" links for Gmail and Outlook
+  (decision 10). Sign-in follows in 13b and 13c.
+- Precondition for the work calendar: the IT answer (full, busy only, or not allowed).
 - Files: `functions/api/calendar.js`, `js/widgets/calendar.js`.
 - Done: the card shows today and the next days from both sources with a colour mark; one source
   failing leaves the other with a notice; the iPhone shows weather, news, stocks, calendar, notes
   and list from one preset.
 - Verify: guards, compare with the Google and Outlook apps for today, no link in any URL or log.
+
+### Slices 13b and 13c: Gmail and Outlook sign-in (Sonnet; Opus reviews token handling)
+- Goal: "Connect" for each source per the 13a design; adding an event from Zimpost reaches the
+  real calendar; a refused sign-in offers "Show only".
+- Done: an event added in Zimpost appears in the Google and Outlook apps; no token in any URL,
+  log, commit or chat; signing out removes the token from the phone.
 
 ### Slice 14: personal calendar with logging (Sonnet)
 - Goal: own events and per-day log entries, month strip, ICS export.
@@ -487,8 +541,8 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
 - Verify: guards, revoke test, a decrypt attempt with the old key fails.
 
 ### Later (unnumbered; each needs its own plan entry first)
-Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, calendar OAuth for a source
-that cannot publish ICS, push notifications, a public release (needs the lawyer).
+Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a
+public release (needs the lawyer).
 
 ### Renumbering note (2026-12-02)
 Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
@@ -506,15 +560,16 @@ Verify terms, limits and response shape at the start of the slice that uses each
 | Wikipedia and Wikidata REST | Place context | https://en.wikipedia.org/api/rest_v1/ | None | CC BY-SA; descriptive User-Agent; cache. |
 | Workers AI | Optional place note | https://developers.cloudflare.com/workers-ai/ | Binding | Check the free allocation at slice 10. Cache notes. |
 | Stock quotes and consensus | Stocks | decided at slice 11 (Finnhub free key is the lead candidate) | Likely | Verify coverage and display licence; avoid sources limited to internal use. |
-| Google and Outlook ICS | Calendar | provider help pages | The link | Secret (decision 5). |
+| Google and Outlook ICS | Calendar "Show only" | provider help pages | The link | Secret (decision 5). |
+| Google Calendar API, Microsoft Graph | Calendar "Connect" | https://developers.google.com/calendar/api , https://learn.microsoft.com/graph/api/resources/calendar | OAuth client | Verify scopes, consent screens and token limits at slice 13a. |
 | OSM tiles and Leaflet | Optional maps | https://operations.osmfoundation.org/policies/tiles/ | None | Light use, attribution; vendored Leaflet. |
 | Cloudflare KV | Sync blobs | https://developers.cloudflare.com/kv/ | Binding | Check write limits and free-tier daily writes at slice 17. |
 | Web Crypto | Encryption | https://developer.mozilla.org/docs/Web/API/Web_Crypto_API | n/a | PBKDF2, AES-GCM, ECDH in the browser; no vendored crypto library. |
 
 ## 12. Owner decisions still open
 Asked in one batched form with a "You decide" option. Defaults apply if unanswered.
-1. The four **DEFAULT** choices (decisions 18 to 21): stack then grid, local-first with optional
-   sync, stocks data and sourced consensus only, ICS first.
+1. The three **DEFAULT** choices (decisions 18 to 20): stack then grid, local-first with optional
+   sync, stocks data and sourced consensus only. (Decision 21 was settled by the owner, 2026-12-03.)
 2. Stripe meaning and hues (decision 23, fixed in slice 2) and whether to self-host Be Vietnam Pro.
 3. Should an admin parent be able to see a child's space (default: yes, shown plainly to the
    child)? Legal and consent questions go to Omer Hanegbi or Omri Siri.
@@ -525,6 +580,8 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - Cloudflare Pages and the custom domain `zimpost.com`: done in slice 1.
 - `APP_KEY` secret and the same key typed in phone Settings: slice 9.
 - Calendar links pasted into phone Settings: slice 13, owner only.
+- Google Cloud OAuth client and Microsoft app registration, secrets as Pages secrets: slices
+  13b and 13c, owner only, one step per message from the 13a list.
 - Work IT answer before slice 13.
 - Workers AI binding `AI`: slice 10 (optional).
 - Stocks key as a Pages secret: slice 11.

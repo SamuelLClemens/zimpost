@@ -36,7 +36,7 @@
   so buttons carry a 1px `--accent` edge. `zimpost.com` serves main.
 - Owner: iPhone install and update proof NOT done yet ("later today", 2026-12-03).
 
-## 2026-12-03: slice 3 widget core and minimize (branch feat/3-widget-core)
+## 2026-12-03: slice 3 widget core and minimize (merged, PR 11, `b10c247`, live `ba73ea2870`)
 - New: `js/lib/{registry,cards,pieces,layout}.js`, `js/widgets/weather.js`, `css/cards.css`.
   `store.js` schema 2 adds `layout` (one weather card); place, units kept. `today.js` renders the stack.
 - Pieces in IndexedDB `zimpost`/`pieces`, pid `p-<cid>`, `sid: "me"`, `level: "private"`; memory
@@ -48,5 +48,13 @@
   fields, IndexedDB blocked, no overflow at 375 and 1280, light and dark shots.
 - Not verified: real iPhone.
 
-## Next: slice 5 (weather ring), stacked on slice 3
+- GitHub Actions has never run in this repo (0 runs): `guards.yml` does not execute; guards run
+  locally only. Owner settings item.
+
+## 2026-12-03: owner redirect (docs only)
+- Owner: the live page looked empty. New order (PLAN decisions 28, 29, section 10 build order):
+  2b logo palette, 5 full Mekonging weather port, 13a calendar design (Opus), 13 calendar card,
+  13b and 13c Gmail and Outlook sign-in with "Show only" link fallback, then the rest.
+
+## Next: slice 2b (logo palette), then slice 5 (Mekonging weather port)
 Slice 4 (move and edit) needs the owner's iPhone for touch; build it after the phone check.
