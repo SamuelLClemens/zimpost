@@ -95,12 +95,13 @@ function context(el, card, manifest, piece) {
     summary: (text) => summary(el, text),
     // The card's own title, such as a weather place's name. Empty text goes back to the widget's title.
     title: (text) => head(el, text || manifest.title, manifest.icon, manifest.group),
-    // Weather units per family. A toggle redraws every card of this type, so they all agree.
+    // Weather units per family. A toggle tells every card at once ("zim:units"), so they all agree;
+    // each card repaints itself and keeps its open view, pinned hour and open days.
     units: {
       get: units.get,
       toggle: (fam) => {
         units.toggle(fam);
-        remountType(card.type);
+        window.dispatchEvent(new CustomEvent("zim:units"));
       },
     },
     onResize: (fn) => {
@@ -109,24 +110,13 @@ function context(el, card, manifest, piece) {
   };
 }
 
-// Re-mounts every card of one type in place and keeps the scroll position.
-async function remountType(type) {
-  const y = window.scrollY;
-  const els = [...document.querySelectorAll(".wcard")].filter((el) => {
-    const c = layout.cards().find((x) => x.cid === el.dataset.cid);
-    return c && c.type === type;
-  });
-  await Promise.all(els.map((el) => mount(el, el.dataset.cid, true)));
-  window.scrollTo(0, y);
-}
-
 // A weather card shows its own place; the place travels in config like before.
 function resolved(card) {
   if (card.type !== "weather") return card;
   return { ...card, config: { ...(card.config || {}), place: places.forCard(card) } };
 }
 
-async function mount(el, cid, quiet) {
+async function mount(el, cid) {
   const stored = layout.cards().find((c) => c.cid === cid);
   const card = stored && resolved(stored);
   const body = el.querySelector(".wcard-body");
@@ -137,7 +127,7 @@ async function mount(el, cid, quiet) {
     body.innerHTML = '<p class="wcard-note">This card comes from a newer version of Zimpost. It is kept and comes back after the next update.</p>';
     return;
   }
-  if (!quiet) body.innerHTML = '<p class="wcard-note">Loading...</p>';
+  body.innerHTML = '<p class="wcard-note">Loading...</p>';
   try {
     const mod = await registry.load(card.type);
     const m = mod.manifest;
