@@ -26,7 +26,8 @@ questions are not answered here: they are listed in section 11 for Omer Hanegbi 
   voice, which is free. No AI by default.
 - **Voice notes**: record a note on the phone. For text, use the keyboard's dictation button.
 - **Budget**: a port of Mekonging's budget log (quick add, categories, chart, monthly target).
-- **Proposed build order**: notes and voice notes, budget, news core, verification and search,
+- **Proposed build order** (after the calendar slices): notes and voice notes, budget, move and
+  edit (slice 4, needed to pick news topics and places), news core, verification and search,
   places and maps, daily briefing, stocks. The owner decides (section 13).
 
 A news card on the phone (sketch):
@@ -57,13 +58,15 @@ A news card on the phone (sketch):
   No outlet logos and no outlet photos by default.
 
 ### 1.2 Catalogue
-Every feed URL below answered with a valid feed on 2026-12-03 unless marked. The catalogue is a
+Every feed URL below returned HTTP 200 with a feed document (RSS, RDF or Atom) in a curl check
+on 2026-12-03. Short BBC paths such as `news/asia/rss.xml`, `news/tech/rss.xml` or
+`news/science/rss.xml` returned 404 and are not used; the measured BBC paths are listed in full. The catalogue is a
 plain data file in the app, `site/js/lib/news-sources.js`, and the server keeps the same list as
 an allowlist in `functions/_lib/feeds.js`. A feed that is not in the allowlist is never fetched.
 
 | Id prefix | Outlet | Country | Ownership (source) | Feeds (ids) |
 |---|---|---|---|---|
-| `bbc` | BBC News | UK | Public corporation, Royal Charter [F1] | world, uk, asia, mideast, europe, africa, usca, latam, politics, business, science, health, tech, arts (`feeds.bbci.co.uk/news/<section>/rss.xml`); sport (`feeds.bbci.co.uk/sport/rss.xml`) |
+| `bbc` | BBC News | UK | Public corporation, Royal Charter [F1] | Under `feeds.bbci.co.uk/`: world (`news/world/rss.xml`), uk (`news/uk/rss.xml`), asia (`news/world/asia/rss.xml`), mideast (`news/world/middle_east/rss.xml`), europe (`news/world/europe/rss.xml`), africa (`news/world/africa/rss.xml`), usca (`news/world/us_and_canada/rss.xml`), latam (`news/world/latin_america/rss.xml`), politics (`news/politics/rss.xml`), business (`news/business/rss.xml`), science (`news/science_and_environment/rss.xml`), health (`news/health/rss.xml`), tech (`news/technology/rss.xml`), arts (`news/entertainment_and_arts/rss.xml`), sport (`sport/rss.xml`) |
 | `npr` | NPR | US | Non-profit membership organisation [F2] | 1001 news, 1004 world, 1014 politics, 1006 business, 1007 science, 1128 health, 1019 tech, 1008 arts (`feeds.npr.org/<id>/rss.xml`) |
 | `dw` | Deutsche Welle | Germany | Public broadcaster, federal law | top (`rss.dw.com/xml/rss-en-top`), world (`rss.dw.com/rdf/rss-en-world`) |
 | `f24` | France 24 | France | Public, France Medias Monde | top (`www.france24.com/en/rss`), europe (`/en/europe/rss`) |
@@ -257,10 +260,15 @@ news, notes and calendar together. Not part of these slices.
 +-------------------------------------------+
 ```
 - **Map**: Leaflet with OpenStreetMap standard tiles, attribution always visible, the app's
-  Referer sent, no bulk or offline prefetch [P10]. Esri keyless tiles are a legal item
+  Referer sent, no bulk or offline prefetch [P10]. Tiles load directly from the OSM tile host
+  (the policy expects real browser requests with a Referer, so they are not proxied). Esri keyless tiles are a legal item
   (section 11). When tiles fail: "Map unavailable" and the coordinates.
 - **Photo**: the page thumbnail from the Wikipedia REST summary [P11], with author and licence
   read from Wikimedia Commons `extmetadata` [P13]. If no licence is found, no photo is shown.
+  The image file loads directly from `upload.wikimedia.org`; `context.js` returns only JSON.
+- **Who sees what**: the OSM tile host and Wikimedia see the phone's address and which map area
+  or photo was opened, as with any website. The sheet's credit line names both. No outlet host
+  is contacted from the phone.
 - **Facts**: the Wikipedia summary extract and Wikidata population with its date.
 - Data comes through `POST /api/context` with body `{ place }`. The server sends a descriptive
   User-Agent as Wikimedia asks [P14], caches on the edge for 1 day, and the phone keeps a copy
@@ -368,7 +376,8 @@ slice 9b. If it fails, slice 9b records the number and option B becomes an owner
 | T6 | "Reported by N" read as "true" | Wording in 2.4; no "verified" word anywhere |
 | T7 | AI text read as fact | AI off by default; label "AI note, may be wrong" |
 | T8 | Rights of outlets and photographers | Safe default (1.4); credits on every image; section 11 |
-| T9 | Third-party tracking through images or audio | Publisher images off; Wikimedia images through the server; no outlet scripts |
+| T9 | Third-party tracking through images or audio | Publisher images off; only OSM tiles and Wikimedia images load from third-party hosts (5.3); no outlet scripts |
+| T13 | A future Content Security Policy blocks maps or photos | Zimpost has no CSP today (checked `site/index.html` and `site/_headers` on 2026-12-03). If one is added, `img-src` must list the OSM tile host and `upload.wikimedia.org` |
 | T10 | Stories and preferences lost when Safari clears storage | Stories are re-fetchable; `news.prefs` is a normal piece, so it is backed up with the others [P15] |
 | T11 | Voice note audio leaves the phone | Recording stays in the piece; keyboard dictation is the owner's iOS setting |
 | T12 | Upstream rate limits (GDELT 1 per 5 s, Wikimedia etiquette) | Edge caches in 7.2; plain "try again" messages |
@@ -412,7 +421,7 @@ Leave out: trip span, cash withdrawals and ATM fees, country defaults, price ann
 Server: `POST /api/fx` with a 12 hour edge cache. Storage: a `log` piece with amounts in integer
 minor units (cents). Not a bank connection and not financial advice.
 
-## j. Done criteria per slice (part j)
+## 10a. Done criteria per slice (part j)
 Summary in short words: each slice is done only when it is seen working on the owner's iPhone
 and the checks are green. The full entries are in PLAN section 10.
 
@@ -469,6 +478,7 @@ Comparable apps (patterns only):
 - [C5] Kagi News: https://blog.kagi.com/kagi-news
 - [C6] NewsBlur intelligence trainer: https://newsblur.com/features/intelligence-training
 - [C7] BBC News app: https://apps.apple.com/gb/app/bbc-news/id377382255
+- [C8] NPR app (NPR One folded into the NPR app): https://www.npr.org/about-npr/1218775096/npr-unifies-mobile-app-experience-for-listeners-sunsets-npr-one-app
 
 Platform:
 - [P1] speechSynthesis support: https://caniuse.com/speech-synthesis ; speech recognition:
@@ -493,8 +503,9 @@ Platform:
 
 ## 13. Owner choices
 Each has a recommended option. "You decide" is always an answer.
-1. **Build order**: the proposed order (notes and voice notes, budget, news core, verification
-   and search, places and maps, briefing, stocks) or the current PLAN order (decision 28).
+1. **Build order**: the proposed order after the calendar slices (notes and voice notes,
+   budget, move and edit, news core, verification and search, places and maps, briefing,
+   stocks) or the current PLAN order (decision 28).
    Recommended: proposed. You decide.
 2. **Read-aloud voice**: phone voice (free), Workers AI (about free, needs a binding) or a paid
    service. Recommended: phone voice. You decide.

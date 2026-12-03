@@ -645,8 +645,9 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
    child)? Legal and consent questions go to Omer Hanegbi or Omri Siri.
 4. Invite-code joining with no logins (decision 27) and the recovery-code step.
 5. The work calendar policy answer from IT (slice 13).
-6. Build order: the proposed order in section 10 (notes and voice notes, budget, news, places,
-   briefing, stocks) or decision 28. Recommended: proposed.
+6. Build order: the proposed order in section 10 (after the calendar slices: notes and voice
+   notes, budget, move and edit, news, places, briefing, stocks) or decision 28. Recommended:
+   proposed.
 7. M1 wording: the M1 row (section 2) and slice 13's done line list the quiz, news, stocks, notes
    and the shopping list at the end of slice 13, but both orders build those after slice 13.
    Recommended: redefine M1 and M2 in a small docs change once the order is chosen.
