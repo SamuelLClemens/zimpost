@@ -71,7 +71,7 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 | T5 | No analytics | No new data collection without an owner decision |
 | T6 | Own tokens and look, not ZimPost's retro palette | Owner chose bright and playful; keeps the package portable |
 | T7 | Engine figures only from `site/tax/data/tax-2026.json`, each with a source URL | Accuracy; yearly updates touch data, not code |
-| T8 | Door hidden on production until G1 and G2 are signed; previews and a local flag show it (recommended, owner to confirm) | `main` deploys to the public zimpost.com |
+| T8 | Door shown on production from T1 (owner, 2026-12-03). Until G1 and G2 are signed, every tax screen shows a "Practice version, not for filing yet" banner | Owner wants it visible now; the banner keeps unreviewed output from being filed |
 
 Note: ZimPost is a private repo, so "anyone can read the code to check the privacy promise" is not
 available until the move. Network-log proof in every slice stands in for it.
@@ -93,7 +93,7 @@ real screen (headless Chrome over CDP at 375 and 1440) or in test output, PR, th
 - **T1 Skeleton and door (Sonnet).** `site/tax/` with index.html (CSP), tokens, app.js router,
   welcome screen with guide character, version line, own sw.js and manifest builder, update banner
   that never reloads by itself; `scripts/check_tax.py`; add `site/tax/js` to the parse and size
-  guards; the door behind a flag. Done: offline reload works under `/tax/`, ZimPost's cache
+  guards; the visible door and the practice banner (T8). Done: offline reload works under `/tax/`, ZimPost's cache
   unchanged, network log same-origin only, guard fails on a planted `fetch("https://...")`.
 - **T2 Tax data and core engine (Opus).** First resolve every UNVERIFIED item the engine needs
   (Foreign Earned Income Tax Worksheet, Schedule 8812, SALT cap, Article 17(2), totalization, FBAR
@@ -117,7 +117,7 @@ real screen (headless Chrome over CDP at 375 and 1440) or in test output, PR, th
 - **T9 Fun and polish (Sonnet).** Celebrations, character moods, dark mode, accessibility, safe
   areas, reduced motion.
 - **T10 Accuracy and launch gate (Opus).** G1 and G2 signed, disclaimer screen, door shown on
-  production.
+  production, practice banner removed.
 
 ## Later
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
