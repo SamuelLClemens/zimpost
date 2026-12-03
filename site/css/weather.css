@@ -143,3 +143,12 @@
 .wx-sea-foot { margin: var(--sp-2) 0 0; }
 
 @media (prefers-reduced-motion: reduce) { .wx-chev, .wx-cal-fold > summary::after { transition: none; } }
+
+/* Rain in the next hour or two (lib/wx-rain.js). Colours from tokens; --stripe-world passes 3:1 on both surfaces. */
+.wx-rain { margin: 0 0 var(--sp-4); }
+.wx-rain-line { font-size: var(--fs-l); font-weight: 600; margin: 0 0 var(--sp-2); text-align: center; }
+.wx-rain-svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+.wx-rain-bar { fill: var(--stripe-world); }
+.wx-rain-base { stroke: var(--border-strong); stroke-width: 1; }
+.wx-rain-lbl { fill: var(--muted); font-size: 12px; }
+.wx-rain-cap { margin: var(--sp-1) 0 0; text-align: center; }

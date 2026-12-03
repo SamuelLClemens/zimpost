@@ -9,6 +9,9 @@ export const FRESH_MS = 15 * 60 * 1000;
 const AIR_FRESH_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 10000;
 const DAYS = 16; // as Mekonging: the list shows ten, the spare days keep an older reading full
+// Rain in the next hour or two (wx-rain.js). Without forecast_minutely_15 the reply holds 1536 slots
+// (about 150 KB for four models); 16 slots (four hours) is about 3 KB and covers the strip with spare.
+const MINUTELY_SLOTS = 16;
 
 const round = (n) => Math.round(n * 100) / 100;
 
@@ -254,11 +257,25 @@ export function processForecast(d, now = Date.now()) {
       bySource: bySourceHourly(H, i),
     });
   });
-  return { fetchedAt: now, utcOffset: d.utc_offset_seconds || 0, current, daily, hourly };
+  return { fetchedAt: now, utcOffset: d.utc_offset_seconds || 0, current, daily, hourly, minutely: minutelyOf(d) };
+}
+
+// The 15-minute rain, kept per model so wx-rain.js can pick the one with real 15-minute detail.
+// Slot labels are the END of their period. null when the reply has none (an older cached record).
+function minutelyOf(d) {
+  const M = d.minutely_15;
+  if (!M || !Array.isArray(M.time) || !M.time.length) return null;
+  const p = {};
+  WX_MODELS.forEach((m) => {
+    if (Array.isArray(M[`precipitation_${m}`])) p[m] = M[`precipitation_${m}`];
+  });
+  if (!Object.keys(p).length && Array.isArray(M.precipitation)) p.single = M.precipitation;
+  return Object.keys(p).length ? { t: M.time, p } : null;
 }
 
 export async function fetchForecast(place) {
   const url = `${FORECAST}?${where(place)}&current=${CURRENT}&hourly=${HOURLY}&daily=${DAILY}` +
+    `&minutely_15=precipitation&forecast_minutely_15=${MINUTELY_SLOTS}` +
     `&timezone=auto&forecast_days=${DAYS}&models=${WX_MODELS.join(",")}`;
   return processForecast(await getJson(url));
 }
