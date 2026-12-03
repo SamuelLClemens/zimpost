@@ -460,12 +460,15 @@ slice 13, never built in parallel.
 ### Slice 9: server guard and news core (Sonnet; design `docs/news-design.md` sections 1, 7, 8)
 - Goal: the catalogue feeds through `/api/news`, app-key guard, source label sheet, calm card.
 - Files: `functions/_lib/guard.js`, `functions/_lib/feeds.js`, `functions/api/news.js`,
-  `js/lib/api.js`, `js/lib/news-sources.js`, `js/widgets/news.js`.
+  `functions/api/places.js` (GDELT place stories), `js/lib/api.js`, `js/lib/news-sources.js`,
+  `js/widgets/news.js`.
 - Owner step: set the `APP_KEY` secret and type it once in Settings.
 - Done: stories from at least 3 outlets on the phone; headline verbatim, summary about 200
   characters, link out, no logos, publisher photos off; the label sheet shows owner (with source),
   fetched time and corrections link; a request without the key returns 401; a feed id outside
-  the allowlist returns 400; no body in logs; no personal value in any URL; "done for today" end.
+  the allowlist returns 400; real headlines for each chosen place through `/api/places` (POST,
+  catalogue domains by default); no body in logs; no personal value in any URL; "done for
+  today" end.
 - Verify: guards, Pages preview deploy, curl without key gives 401, 375px screenshot.
 
 ### Slice 9b: verification and ranking (Sonnet; design sections 2 and 3)
@@ -499,7 +502,8 @@ slice 13, never built in parallel.
 
 ### Slice 10b: daily briefing (Sonnet; design section 6)
 - Goal: a short written briefing from the top groups, read aloud with the phone voice.
-- Files: `js/widgets/briefing.js`, `js/lib/speak.js`.
+- Files: `js/widgets/briefing.js`, `js/lib/speak.js`; `functions/api/tts.js` only if the owner
+  picks voice option C or D.
 - Done: built on the first open after the briefing time (default 07:00); "Listen" reads it with
   `speechSynthesis` from a tap, tested in the owner's Home Screen app; outlet audio is a link
   out; no AI text unless the owner turned it on, and then labelled "AI note, may be wrong".

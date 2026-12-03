@@ -378,7 +378,7 @@ slice 9b. If it fails, slice 9b records the number and option B becomes an owner
 | T8 | Rights of outlets and photographers | Safe default (1.4); credits on every image; section 11 |
 | T9 | Third-party tracking through images or audio | Publisher images off; only OSM tiles and Wikimedia images load from third-party hosts (5.3); no outlet scripts |
 | T13 | A future Content Security Policy blocks maps or photos | Zimpost has no CSP today (checked `site/index.html` and `site/_headers` on 2026-12-03). If one is added, `img-src` must list the OSM tile host and `upload.wikimedia.org` |
-| T10 | Stories and preferences lost when Safari clears storage | Stories are re-fetchable; `news.prefs` is a normal piece, so it is backed up with the others [P15] |
+| T10 | Stories and preferences lost when Safari clears storage | Stories are re-fetchable; `news.prefs` is a normal piece, so it follows the PLAN 9.4 storage and sync rules; Safari eviction risk per [P15] |
 | T11 | Voice note audio leaves the phone | Recording stays in the piece; keyboard dictation is the owner's iOS setting |
 | T12 | Upstream rate limits (GDELT 1 per 5 s, Wikimedia etiquette) | Edge caches in 7.2; plain "try again" messages |
 
@@ -428,7 +428,7 @@ and the checks are green. The full entries are in PLAN section 10.
 | Slice | Done when |
 |---|---|
 | 8b Voice notes | Record, stop, reopen the app, record again works on the owner's iPhone; playback works; a 10 minute cap stops recording |
-| 9 News core | The card shows stories from at least 3 outlets through `news.js`; a feed id outside the allowlist gets 400; no request body in logs; label sheet shows owner and corrections link |
+| 9 News core | The card shows stories from at least 3 outlets through `news.js`; each chosen place shows real headlines through `places.js`; a feed id outside the allowlist gets 400; no request body in logs; label sheet shows owner and corrections link |
 | 9b Verification and ranking | On the saved fixture, grouping hits and misses are recorded; "Reported by N" and "Single source so far" show; More, Less and Why work and survive a reload; 400 stories group in under 300 ms on the iPhone (or the number is recorded) |
 | 9c Search | Phone search returns results in under 100 ms on 3,000 items; filters work; live search goes by POST and shows the GDELT note once; rate limit message shows |
 | 10 Place context and maps | A place link opens the sheet with map, credited photo and facts; no licence means no photo; "Map unavailable" shows when tiles fail |
