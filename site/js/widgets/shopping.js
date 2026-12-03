@@ -53,8 +53,10 @@ export async function render(host, ctx) {
     try {
       items = log.fold(await ctx.piece.update((cur) => fn(cur || log.emptyLog())));
       note = "";
+      return true;
     } catch (err) {
       note = "Not saved. Check the phone's storage and try again.";
+      return false;
     }
   };
 
@@ -95,9 +97,10 @@ export async function render(host, ctx) {
     const input = root.querySelector("input[type='text']");
     const text = input.value.trim().slice(0, MAX);
     if (!text) { input.focus(); return; }
-    await change((cur) => addOp(cur, text));
-    input.value = "";
-    mark(input);
+    const ok = await change((cur) => addOp(cur, text));
+    // Another tab may have repainted while saving: clear the field only if it still holds this item.
+    const live = root.querySelector("input[type='text']");
+    if (ok && live && live.value.trim().slice(0, MAX) === text) { live.value = ""; mark(live); }
     paint();
     root.querySelector("input[type='text']").focus();
   });
