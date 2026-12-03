@@ -19,6 +19,7 @@ if (channel) {
 }
 
 function announce(pid) {
+  for (const l of [...listeners]) if (l.local && l.pid === pid) l.fn();
   try {
     if (channel) channel.postMessage({ pid });
   } catch (err) {
@@ -162,6 +163,14 @@ export function handle(pid, type, kind) {
       }
     },
   };
+}
+
+// For the core only: calls fn when a piece changes in this tab or another (onChange hears other
+// tabs only). The calendar uses it to follow the My days card. Returns a function that stops it.
+export function watch(pid, fn) {
+  const l = { pid, fn, local: true };
+  listeners.add(l);
+  return () => listeners.delete(l);
 }
 
 // For tests and the export feature later: every piece on this device.

@@ -12,7 +12,7 @@ const dayExtras = () => ({ badge: "M", sub: "5", marks: [{ text: "Holiday", cls:
 const html = timeGrid({
   days: ["2026-12-03", "2026-12-04"], byDate: { "2026-12-03": [ev("x", "09:00", "10:00"), { ...ev("y", "", ""), allDay: true }] },
   today: "2026-12-03", sel: "2026-12-03", nowMin: 600, dayExtras, dayLabel: (d) => d, dayName: () => "Thu",
-  meta: () => ({ cls: "mine", label: "Mine" }), shabbat: (d) => (d === "2026-12-04" ? [{ min: 1000, text: "Candle lighting 16:40" }] : []),
+  meta: () => ({ colour: "sun", label: "Mine" }), shabbat: (d) => (d === "2026-12-04" ? [{ min: 1000, text: "Candle lighting 16:40" }] : []),
 });
 const checks = [
   ["toMin", toMin("09:30") === 570],

@@ -13,6 +13,7 @@
 .cal-c-teal { background: var(--cal-teal); }
 .cal-c-pink { background: var(--cal-pink); }
 .cal-c-slate { background: var(--cal-slate); }
+.cal-c-days { background: var(--src-days); }
 
 .cal { display: grid; gap: var(--sp-3); container-type: inline-size; }
 .cal [hidden] { display: none; }
@@ -120,6 +121,7 @@
 .cal-sets[open] summary::after { content: "\25B4"; }
 .cal-sets summary { list-style: none; }
 .cal-sets summary::-webkit-details-marker { display: none; }
+.cal-export { margin-top: var(--sp-3); }
 
 /* Settings > Calendars: the owner's list (slice 13b) */
 .cal-list { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }
@@ -169,8 +171,13 @@
 .cw-sh-t { position: absolute; top: 1px; right: 2px; font-size: 10px; color: var(--muted); background: var(--bg); padding: 0 2px; border-radius: 2px; }
 /* Blocks stay legible in both themes: neutral fill, a thick edge in the source colour. */
 .cw-pill, .cw-ev { background: var(--surface-2); color: var(--text); border-left: 4px solid var(--text); }
-.cw-pill.src-mine, .cw-ev.src-mine { border-left-color: var(--stripe-today); }
-.cw-pill.src-gmail, .cw-ev.src-gmail { border-left-color: var(--stripe-world); }
-.cw-pill.src-outlook, .cw-ev.src-outlook { border-left-color: var(--stripe-money); }
-.cw-pill.src-work, .cw-ev.src-work { border-left-color: var(--stripe-home); }
+.cw-pill.cw-e-sun, .cw-ev.cw-e-sun { border-left-color: var(--cal-sun); }
+.cw-pill.cw-e-navy, .cw-ev.cw-e-navy { border-left-color: var(--cal-navy); }
+.cw-pill.cw-e-sky, .cw-ev.cw-e-sky { border-left-color: var(--cal-sky); }
+.cw-pill.cw-e-purple, .cw-ev.cw-e-purple { border-left-color: var(--cal-purple); }
+.cw-pill.cw-e-green, .cw-ev.cw-e-green { border-left-color: var(--cal-green); }
+.cw-pill.cw-e-teal, .cw-ev.cw-e-teal { border-left-color: var(--cal-teal); }
+.cw-pill.cw-e-pink, .cw-ev.cw-e-pink { border-left-color: var(--cal-pink); }
+.cw-pill.cw-e-slate, .cw-ev.cw-e-slate { border-left-color: var(--cal-slate); }
+.cw-pill.cw-e-days, .cw-ev.cw-e-days { border-left-color: var(--src-days); }
 @container (min-width: 440px) { .cw-scroll { height: 480px; } .cw-row { grid-template-columns: 48px repeat(var(--cols), minmax(0, 1fr)); } }

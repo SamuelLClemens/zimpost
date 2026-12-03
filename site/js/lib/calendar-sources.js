@@ -7,6 +7,7 @@ import * as store from "./store.js";
 import * as calList from "./cal-list.js";
 import { api } from "./api.js";
 import { ymd, hhmm, addDays } from "./cal-log.js";
+import * as days from "./mycal-source.js";
 
 // The hosts the server accepts for a Show only link (functions/api/calendar.js keeps the same list).
 export const ALLOWED_HOSTS = ["calendar.google.com", "outlook.office365.com", "outlook.live.com"];
@@ -102,4 +103,4 @@ export function load(from, to, onUpdate) {
 }
 
 // What the widget receives as ctx.calendar.
-export const handle = { sources, load };
+export const handle = { sources, load, days: days.handle };
