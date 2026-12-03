@@ -9,6 +9,7 @@
 .src-gmail { background: var(--stripe-world); }
 .src-outlook { background: var(--stripe-money); }
 .src-work { background: var(--stripe-home); }
+.src-days { background: var(--src-days); }
 
 .cal { display: grid; gap: var(--sp-3); container-type: inline-size; }
 .cal [hidden] { display: none; }
@@ -116,3 +117,4 @@
 .cal-sets[open] summary::after { content: "\25B4"; }
 .cal-sets summary { list-style: none; }
 .cal-sets summary::-webkit-details-marker { display: none; }
+.cal-export { margin-top: var(--sp-3); }

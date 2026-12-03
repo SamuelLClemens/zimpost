@@ -11,6 +11,8 @@ import { hebrewOn, hebrewSpan } from "../lib/hebrew-date.js";
 import { localHolidays, SETS } from "../lib/holidays-local.js";
 import * as hebcal from "../lib/hebcal.js";
 import { sunTimes, clock } from "../lib/sun.js";
+import { build as buildIcs } from "../lib/ics.js";
+import { saveText, stamp } from "../lib/download.js";
 
 const DEFAULT_SETS = { usa: true, israel: true, jewish: true, christian: true, muslim: true, parsha: true, shabbat: true };
 
@@ -51,10 +53,13 @@ export async function render(host, ctx) {
     il: typeof cfg.il === "boolean" ? cfg.il : /israel/i.test((cfg.place && cfg.place.country) || ""),
     heb: {}, hebError: "",
     sel: today, y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1,
-    log: null, own: [], remote: [], notices: [], confirm: null, token: 0,
+    log: null, own: [], remote: [], days: [], notices: [], confirm: null, token: 0, dayToken: 0,
   };
   const sources = ctx.calendar ? ctx.calendar.sources() : [];
-  const known = [MINE, ...sources];
+  // My days entries (slice 14), read only, when a My days card is on this device.
+  const daysApi = ctx.calendar && ctx.calendar.days ? ctx.calendar.days : null;
+  const local = daysApi ? daysApi.sources() : [];
+  const known = [MINE, ...sources, ...local];
   const meta = (id) => known.find((s) => s.id === id) || MINE;
   const active = sources.filter((s) => s.mode === "show");
 
@@ -72,7 +77,7 @@ export async function render(host, ctx) {
 
   function items() {
     const own = st.own.map((o) => ({ ...o, source: "mine", own: true }));
-    return [...own, ...st.remote].filter((it) => st.show[it.source] !== false).sort(log.compare);
+    return [...own, ...st.remote, ...st.days].filter((it) => st.show[it.source] !== false).sort(log.compare);
   }
 
   function rows(list) {
@@ -86,7 +91,7 @@ export async function render(host, ctx) {
           ? `<button class="btn-quiet cal-del" type="button" data-act="delok" data-id="${esc(it.id)}">Tap to delete</button><button class="btn-quiet" type="button" data-act="delno">Keep</button>`
           : `<button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button><button class="btn-quiet" type="button" data-act="del" data-id="${esc(it.id)}">Delete</button>`;
       } else {
-        actions = `<a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
+        actions = src.url ? `<a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>` : "";
       }
       return `<li class="cal-item"><span class="cal-mark src-${esc(src.cls)}" aria-hidden="true"></span>
         <div class="cal-body"><strong class="cal-t">${when ? `<span class="cal-when">${esc(when)}</span> ` : ""}${it.own ? `${ICON[it.type] || ICON.event} ` : ""}${esc(it.title)}</strong>
@@ -190,7 +195,7 @@ export async function render(host, ctx) {
     if (!all.length) return "";
     return `<ul class="cal-allday" aria-label="All day">${all.map((it) => {
       const src = meta(it.source);
-      const open = it.own ? "" : ` <a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
+      const open = it.own || !src.url ? "" : ` <a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
       const edit = it.own ? ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button>` : "";
       return `<li class="cal-pill"><span class="cal-dot src-${esc(src.cls)}" aria-hidden="true"></span><strong>${esc(it.title)}</strong><span class="cal-sub">${esc(src.label)}</span>${open}${edit}</li>`;
     }).join("")}</ul>`;
@@ -207,7 +212,7 @@ export async function render(host, ctx) {
   }
 
   function chips() {
-    const shown = [MINE, ...active];
+    const shown = [MINE, ...active, ...local];
     const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="Show on the calendar">${shown.map((s) =>
       `<button class="cal-chip" type="button" data-act="src" data-id="${esc(s.id)}" aria-pressed="${st.show[s.id] !== false}"><span class="cal-dot src-${esc(s.cls)}" aria-hidden="true"></span>${esc(s.label)}</button>`).join("")}</div>` : "";
     const show = `<div class="cal-chips" role="group" aria-label="Also show">
@@ -229,7 +234,7 @@ export async function render(host, ctx) {
 
   function summarise() {
     const now = hhmm(Date.now());
-    const todays = items().filter((it) => it.date === today);
+    const todays = items().filter((it) => it.date === today && it.source !== "days");
     const next = todays.find((it) => it.allDay || !it.time || it.time >= now);
     ctx.summary(next ? `${next.time ? `${next.time} ` : ""}${next.title}` : todays.length ? "Done for today" : "Nothing today");
   }
@@ -262,7 +267,8 @@ export async function render(host, ctx) {
     const hebNote = hebOn() && st.hebError && !st.heb[Number(range()[0].slice(0, 4))] ? `<p class="notice">Jewish holidays could not load. ${esc(NOTICE[st.hebError] || NOTICE.server)}</p>` : "";
     const notes = hebNote + st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
     const setup = !active.length ? '<p class="hint">To see Gmail or Outlook here, add a calendar link in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
-    main.innerHTML = `${chips()}${body}${notes}${comingUp()}${setup}`;
+    const exp = '<div class="cal-export"><button class="btn-quiet" type="button" data-act="ics">Export to a calendar file</button></div>';
+    main.innerHTML = `${chips()}${body}${notes}${comingUp()}${exp}${setup}`;
     summarise();
   }
 
@@ -279,7 +285,28 @@ export async function render(host, ctx) {
     }
   }
 
+  // Day entries come from the My days card on this phone; asked again when the view moves or it changes.
+  function refreshDays() {
+    if (!daysApi || !local.length) return;
+    const [from, to] = range();
+    const token = ++st.dayToken;
+    daysApi.load(from, to).then((list) => {
+      if (token !== st.dayToken) return;
+      st.days = list;
+      if (formZone.hidden) paint();
+    }, () => {});
+  }
+
+  // Own events and My days entries as one .ics file, made on this phone.
+  async function exportIcs() {
+    const own = st.own.map((o) => ({ uid: o.id, date: o.date, allDay: Boolean(o.allDay) || !o.time, time: o.time || "", end: o.end || "",
+      title: o.title, place: o.place || "", note: o.note || "", remind: o.remind }));
+    const mine = daysApi && local.length ? await daysApi.ics() : [];
+    await saveText(`zimpost-calendar-${stamp()}.ics`, buildIcs([...own, ...mine], "Zimpost"), "text/calendar");
+  }
+
   function refreshRemote() {
+    refreshDays();
     if (!ctx.calendar || !active.length) return;
     const [from, to] = range();
     const token = ++st.token;
@@ -341,7 +368,8 @@ export async function render(host, ctx) {
       st.confirm = null;
       await reload();
       paint();
-    } else if (act === "notify") { await rem.requestNotify(); rem.tick(st.own, ctx.device); paint(); }
+    } else if (act === "ics") { await exportIcs(); }
+    else if (act === "notify") { await rem.requestNotify(); rem.tick(st.own, ctx.device); paint(); }
   });
 
   await reload();
@@ -351,4 +379,7 @@ export async function render(host, ctx) {
   if (draft && draft.fields) { st.sel = draft.fields.date || st.sel; showForm({ editId: draft.editId || undefined, fields: draft.fields, restored: true }); }
   refreshHeb();
   refreshRemote();
+  if (daysApi && local.length) {
+    const stop = daysApi.onChange(() => { if (!root.isConnected) { stop(); return; } refreshDays(); });
+  }
 }

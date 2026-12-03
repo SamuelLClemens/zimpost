@@ -5,6 +5,7 @@ import * as secrets from "./secrets.js";
 import * as store from "./store.js";
 import { api } from "./api.js";
 import { ymd, hhmm, addDays } from "./cal-log.js";
+import * as days from "./mycal-source.js";
 
 export const SOURCES = [
   { id: "gmail", label: "Gmail", cls: "gmail", url: "https://calendar.google.com/", open: "Open in Google" },
@@ -92,4 +93,4 @@ export function load(from, to, onUpdate) {
 }
 
 // What the widget receives as ctx.calendar.
-export const handle = { sources, load };
+export const handle = { sources, load, days: days.handle };

@@ -1,7 +1,7 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 5;
+const SCHEMA = 7;
 
 function load() {
   try {
@@ -54,6 +54,16 @@ function migrate(data) {
       cards.push({ cid: "c-budget", pieceId: null, type: "budget", collapsed: false, size: "full", span: 1, config: {} });
     }
     data.schema = 5;
+  }
+  // 6 -> 7 (slice 14): add the My days card at the end, once. Nothing is removed or reordered.
+  // Numbered 7 because slice 13b (PR 30) owns step 6; this PR merges after it. The step is
+  // idempotent (it adds the card only when absent), so an install at 5 runs it safely either way.
+  if (data.schema < 7) {
+    const cards = data.layout.cards;
+    if (!cards.some((c) => c && c.type === "mycal")) {
+      cards.push({ cid: "c-mycal", pieceId: null, type: "mycal", collapsed: false, size: "full", span: 1, config: {} });
+    }
+    data.schema = 7;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;
