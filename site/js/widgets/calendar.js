@@ -1,0 +1,237 @@
+// Calendar widget: Mekonging's calendar, ported. A list of the next days or a month grid with
+// coloured dots, a day panel, quick-add chips, one entry form and a "Coming up" list with
+// reminders. Own events live in this card's `log` piece; Gmail and Outlook "Show only" events come
+// from the core through ctx.calendar (read only, cached on the device). Touches only host and ctx.
+import { esc } from "../lib/dom.js";
+import * as log from "../lib/cal-log.js";
+import * as rem from "../lib/reminders.js";
+import { openForm, blank, ICON } from "../lib/cal-form.js";
+
+export const manifest = {
+  id: "calendar",
+  title: "Calendar",
+  icon: "calendar",
+  group: "today",
+  sizes: ["compact", "full"],
+  defaults: { size: "compact", collapsed: false, config: { show: { mine: true }, days: 4 } },
+  configFields: [{ key: "days", label: "Days in the list", type: "number" }],
+  data: "log",
+  refresh: { visible: true, minutes: 15 },
+  sharing: "shareable",
+  needs: ["calendar-sources"],
+};
+
+const MINE = { id: "mine", label: "Mine", cls: "mine", url: "", open: "" };
+const NOTICE = {
+  no_key: "Add the app key in Settings.", unauthorized: "The app key was not accepted.", offline: "You are offline.",
+  bad_link: "The link is not valid.", not_allowed: "The link host is not allowed.", fetch_failed: "The calendar did not answer.",
+  too_big: "The calendar is too large.", parse_failed: "The calendar could not be read.", server: "The server did not answer.",
+};
+
+const hhmm = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const dayLabel = (s, opts) => log.dateOf(s).toLocaleDateString(undefined, opts);
+
+export async function render(host, ctx) {
+  const cfg = ctx.config || {};
+  const today = log.todayYmd();
+  const days = Math.min(14, Math.max(1, Number(cfg.days) || 4));
+  const st = {
+    view: cfg.view === "month" || cfg.view === "list" ? cfg.view : (ctx.size === "full" ? "month" : "list"),
+    show: { mine: true, ...(cfg.show || {}) },
+    sel: today, y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1,
+    log: null, own: [], remote: [], notices: [], confirm: null, token: 0,
+  };
+  const sources = ctx.calendar ? ctx.calendar.sources() : [];
+  const known = [MINE, ...sources];
+  const meta = (id) => known.find((s) => s.id === id) || MINE;
+  const active = sources.filter((s) => s.mode === "show");
+
+  host.innerHTML = '<div class="cal"><div data-zone="main"></div><div data-zone="form" hidden></div></div>';
+  const root = host.firstChild;
+  const main = root.querySelector("[data-zone='main']");
+  const formZone = root.querySelector("[data-zone='form']");
+
+  async function reload() {
+    const data = await ctx.piece.read();
+    st.log = data && Array.isArray(data.ops) ? data : log.emptyLog();
+    st.own = log.fold(st.log);
+    rem.tick(st.own, ctx.device);
+  }
+
+  function items() {
+    const own = st.own.map((o) => ({ ...o, source: "mine", own: true }));
+    return [...own, ...st.remote].filter((it) => st.show[it.source] !== false).sort(log.compare);
+  }
+
+  function rows(list) {
+    return list.map((it) => {
+      const src = meta(it.source);
+      const when = it.allDay ? "All day" : it.time ? (it.end && it.end !== it.time ? `${it.time} to ${it.end}` : it.time) : "";
+      const sub = [it.place, src.label].filter(Boolean).join(", ");
+      let actions;
+      if (it.own) {
+        actions = st.confirm === it.id
+          ? `<button class="btn-quiet cal-del" type="button" data-act="delok" data-id="${esc(it.id)}">Tap to delete</button><button class="btn-quiet" type="button" data-act="delno">Keep</button>`
+          : `<button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button><button class="btn-quiet" type="button" data-act="del" data-id="${esc(it.id)}">Delete</button>`;
+      } else {
+        actions = `<a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
+      }
+      return `<li class="cal-item"><span class="cal-mark src-${esc(src.cls)}" aria-hidden="true"></span>
+        <div class="cal-body"><strong class="cal-t">${when ? `<span class="cal-when">${esc(when)}</span> ` : ""}${it.own ? `${ICON[it.type] || ICON.event} ` : ""}${esc(it.title)}</strong>
+        <span class="cal-sub">${esc(sub)}</span></div><div class="cal-actions">${actions}</div></li>`;
+    }).join("");
+  }
+
+  const quick = () => `<div class="cal-quick" role="group" aria-label="Add to ${esc(dayLabel(st.sel, { day: "numeric", month: "long" }))}">
+    <button class="btn-quiet" type="button" data-act="add" data-type="event">+ Event</button>
+    <button class="btn-quiet" type="button" data-act="add" data-type="appointment">Appointment</button>
+    <button class="btn-quiet" type="button" data-act="add" data-type="reminder">Reminder</button></div>`;
+
+  function grid(byDate) {
+    const first = new Date(st.y, st.m, 1);
+    const lead = (first.getDay() + 6) % 7; // Monday first
+    const size = new Date(st.y, st.m + 1, 0).getDate();
+    const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+    const cells = Array.from({ length: 7 }, (_, i) => `<div class="cal-wk">${esc(fmt.format(new Date(2024, 0, 1 + i)))}</div>`);
+    for (let i = 0; i < lead; i++) cells.push('<div class="cal-cell cal-empty"></div>');
+    for (let d = 1; d <= size; d++) {
+      const ds = log.ymd(new Date(st.y, st.m, d));
+      const marks = [...new Set((byDate[ds] || []).map((it) => meta(it.source).cls))].slice(0, 4);
+      const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
+      cells.push(`<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${marks.length ? `, ${(byDate[ds] || []).length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
+        <span class="cal-day">${d}</span><span class="cal-dots">${marks.map((c) => `<span class="cal-dot src-${esc(c)}"></span>`).join("")}</span></button>`);
+    }
+    return `<div class="cal-grid" role="group" aria-label="${esc(new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))}">${cells.join("")}</div>`;
+  }
+
+  function comingUp() {
+    const list = rem.upcoming(st.own, 7);
+    const ask = rem.notifySupported() && !rem.notifyGranted() ? '<button class="btn-quiet" type="button" data-act="notify">Turn on alerts</button>' : "";
+    if (!list.length && !ask) return "";
+    const li = list.map((u) => `<li class="cal-item"><span class="cal-mark src-mine" aria-hidden="true"></span><div class="cal-body">
+      <strong class="cal-t">${esc(u.item.title)}</strong><span class="cal-sub">${esc(dayLabel(u.item.date, { weekday: "short", day: "numeric", month: "short" }))}${u.item.time ? ` ${esc(u.item.time)}` : ""}, ${esc(rem.leadLabel(u.item.remind))}</span></div></li>`).join("");
+    return `<section class="cal-up"><h3 class="cal-h">Coming up</h3>${li ? `<ul class="cal-list">${li}</ul>` : '<p class="hint">No reminders in the next 7 days.</p>'}${ask}
+      <p class="hint">Alerts need notifications allowed and the app open. This list is the reliable one.</p></section>`;
+  }
+
+  function chips() {
+    const shown = [MINE, ...active];
+    const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="Show on the calendar">${shown.map((s) =>
+      `<button class="cal-chip" type="button" data-act="src" data-id="${esc(s.id)}" aria-pressed="${st.show[s.id] !== false}"><span class="cal-dot src-${esc(s.cls)}" aria-hidden="true"></span>${esc(s.label)}</button>`).join("")}</div>` : "";
+    return `<div class="cal-top"><div class="cal-seg" role="group" aria-label="View">
+      <button type="button" data-act="view" data-view="list" aria-pressed="${st.view === "list"}">List</button>
+      <button type="button" data-act="view" data-view="month" aria-pressed="${st.view === "month"}">Month</button></div></div>${src}`;
+  }
+
+  function range() {
+    if (st.view === "month") return [log.ymd(new Date(st.y, st.m, 1)), log.ymd(new Date(st.y, st.m + 1, 0))];
+    return [today, log.addDays(today, days - 1)];
+  }
+
+  function summarise() {
+    const now = hhmm(Date.now());
+    const todays = items().filter((it) => it.date === today);
+    const next = todays.find((it) => it.allDay || !it.time || it.time >= now);
+    ctx.summary(next ? `${next.time ? `${next.time} ` : ""}${next.title}` : todays.length ? "Done for today" : "Nothing today");
+  }
+
+  function paint() {
+    const all = items();
+    const byDate = {};
+    all.forEach((it) => { (byDate[it.date] = byDate[it.date] || []).push(it); });
+    let body;
+    if (st.view === "month") {
+      const title = new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      const day = byDate[st.sel] || [];
+      body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous month">&lsaquo;</button>
+        <h3 class="cal-month">${esc(title)}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
+        <button class="btn-quiet" type="button" data-act="today">Today</button></div>${grid(byDate)}
+        <section class="cal-day-panel"><h3 class="cal-h">${esc(dayLabel(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
+        ${day.length ? `<ul class="cal-list">${rows(day)}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
+    } else {
+      const parts = [];
+      for (let i = 0; i < days; i++) {
+        const ds = log.addDays(today, i);
+        const day = byDate[ds] || [];
+        if (i > 0 && !day.length) continue;
+        const name = i === 0 ? "Today" : i === 1 ? "Tomorrow" : dayLabel(ds, { weekday: "long", day: "numeric", month: "short" });
+        parts.push(`<section class="cal-daysec"><h3 class="cal-h">${esc(name)}</h3>${day.length ? `<ul class="cal-list">${rows(day)}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}</section>`);
+      }
+      st.sel = st.sel < today ? today : st.sel;
+      body = `${parts.join("")}${quick()}`;
+    }
+    const notes = st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
+    const setup = !active.length ? '<p class="hint">To see Gmail or Outlook here, add a calendar link in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
+    main.innerHTML = `${chips()}${body}${notes}${comingUp()}${setup}`;
+    summarise();
+  }
+
+  function refreshRemote() {
+    if (!ctx.calendar || !active.length) return;
+    const [from, to] = range();
+    const token = ++st.token;
+    ctx.calendar.load(from, to, (r) => {
+      if (token !== st.token) return;
+      st.remote = r.events;
+      st.notices = r.notices;
+      if (formZone.hidden) paint(); // never repaint under an open form
+    });
+  }
+
+  function closeForm() {
+    formZone.hidden = true;
+    formZone.innerHTML = "";
+    main.hidden = false;
+    paint();
+  }
+
+  function showForm(start) {
+    main.hidden = true;
+    openForm(formZone, start, {
+      onDraft: (d) => ctx.device.set("draft", d),
+      onCancel: closeForm,
+      onSave: async (fields, editId) => {
+        const fresh = await ctx.piece.read();
+        const base = fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog();
+        const next = editId ? log.append(base, { op: "edit", id: editId, patch: fields }) : log.append(base, { op: "add", id: log.newId(), item: fields });
+        await ctx.piece.write(next);
+        await reload();
+        st.sel = fields.date;
+        closeForm();
+      },
+    });
+  }
+
+  root.addEventListener("click", async (event) => {
+    const el = event.target.closest("[data-act]");
+    if (!el || !root.contains(el)) return;
+    const act = el.dataset.act;
+    if (act === "view") { st.view = el.dataset.view; ctx.setConfig({ view: st.view }); paint(); refreshRemote(); }
+    else if (act === "src") { st.show[el.dataset.id] = st.show[el.dataset.id] === false; ctx.setConfig({ show: st.show }); paint(); }
+    else if (act === "pick") { st.sel = el.dataset.day; paint(); }
+    else if (act === "prev" || act === "next") {
+      const d = new Date(st.y, st.m + (act === "next" ? 1 : -1), 1);
+      st.y = d.getFullYear(); st.m = d.getMonth(); st.remote = []; paint(); refreshRemote();
+    } else if (act === "today") { st.y = Number(today.slice(0, 4)); st.m = Number(today.slice(5, 7)) - 1; st.sel = today; st.remote = []; paint(); refreshRemote(); }
+    else if (act === "add") showForm({ fields: blank(st.sel, el.dataset.type, ctx.device.get("defaultLead")) });
+    else if (act === "edit") {
+      const it = st.own.find((o) => o.id === el.dataset.id);
+      if (it) showForm({ editId: it.id, fields: { date: it.date, allDay: Boolean(it.allDay), time: it.time || "", end: it.end || "", type: it.type || "event", title: it.title || "", place: it.place || "", note: it.note || "", remind: it.remind == null ? -1 : it.remind } });
+    } else if (act === "del") { st.confirm = el.dataset.id; paint(); }
+    else if (act === "delno") { st.confirm = null; paint(); }
+    else if (act === "delok") {
+      const fresh = await ctx.piece.read();
+      await ctx.piece.write(log.append(fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog(), { op: "del", id: el.dataset.id }));
+      st.confirm = null;
+      await reload();
+      paint();
+    } else if (act === "notify") { await rem.requestNotify(); rem.tick(st.own, ctx.device); paint(); }
+  });
+
+  await reload();
+  paint();
+  // A draft that was open when the page reloaded comes back as it was typed.
+  const draft = ctx.device.get("draft");
+  if (draft && draft.fields) { st.sel = draft.fields.date || st.sel; showForm({ editId: draft.editId || undefined, fields: draft.fields, restored: true }); }
+  refreshRemote();
+}

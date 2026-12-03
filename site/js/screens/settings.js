@@ -1,6 +1,7 @@
 import * as store from "../lib/store.js";
 import { esc } from "../lib/dom.js";
 import { findPlace } from "../lib/weather.js";
+import { secretsHtml, bindSecrets } from "./settings-secrets.js";
 
 export function render(root) {
   root.dataset.screen = "settings";
@@ -23,7 +24,8 @@ export function render(root) {
       </div>
       <button class="btn" type="submit">Save</button>
       <p class="hint" id="status" role="status"></p>
-    </form>`;
+    </form>${secretsHtml()}`;
+  bindSecrets(root);
   const form = root.querySelector("#settings");
   const city = root.querySelector("#city");
   const status = root.querySelector("#status");

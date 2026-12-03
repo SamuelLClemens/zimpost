@@ -6,6 +6,8 @@ import * as pieces from "./pieces.js";
 import * as store from "./store.js";
 import { esc } from "./dom.js";
 import { icon } from "./icons.js";
+import { api } from "./api.js";
+import * as calendar from "./calendar-sources.js";
 
 const GROUPS = ["today", "money", "world", "home", "me"];
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
@@ -70,7 +72,23 @@ function context(el, card, manifest, piece) {
     config: { place: store.get("place"), units: store.get("units", "c"), ...(manifest.defaults || {}).config, ...card.config },
     size: card.size,
     piece: { read: piece.read, write: piece.write },
-    api: () => Promise.reject(new Error("Server calls arrive with slice 9")),
+    api,
+    // The calendar capability, only for widgets that ask for it (manifest.needs).
+    calendar: (manifest.needs || []).includes("calendar-sources") ? calendar.handle : null,
+    // Device-only state of this card (never part of a piece): reminder fired map, form draft.
+    device: {
+      get: (key, fallback = null) => { const d = store.get(`device.${card.cid}`); return d && key in d ? d[key] : fallback; },
+      set: (key, value) => {
+        const d = { ...(store.get(`device.${card.cid}`) || {}) };
+        if (value === null || value === undefined) delete d[key]; else d[key] = value;
+        store.set(`device.${card.cid}`, d);
+      },
+    },
+    // Per-device card settings (view, which sources show). Saved in the layout, never in a piece.
+    setConfig: (patch) => {
+      const now = layout.cards().find((c) => c.cid === card.cid);
+      layout.update(card.cid, { config: { ...((now && now.config) || {}), ...patch } });
+    },
     t: (text) => text,
     summary: (text) => summary(el, text),
     onResize: (fn) => {

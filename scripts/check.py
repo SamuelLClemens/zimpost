@@ -9,6 +9,7 @@ Each check exists because the failure it catches actually shipped in an earlier 
                Compares the full rebuilt map, so new and deleted shipped files also fail.
   - secrets:   organisation rule: no keys, tokens or private calendar links in the repo.
                My Day handles a Google "secret iCal address", which is a read password.
+  - console:   a Pages Function that logs a request body would leak a secret calendar link into logs.
   - contrast:  a look change shipped stripe or label colours that failed WCAG on the cream or navy ground.
 Add a new check only when a real failure ships; document it here.
 """
@@ -155,8 +156,18 @@ def check_contrast():
     spec.loader.exec_module(mod)
     return mod.measure()
 
+def check_console():
+    """No console output in functions/: a request body or calendar link must never reach a log.
+    A line may opt out with the marker `allow-console`."""
+    errs = []
+    for f in (ROOT / "functions").rglob("*.js") if (ROOT / "functions").exists() else []:
+        for lineno, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if re.search(r"\bconsole\.", line) and "allow-console" not in line:
+                errs.append(f"{rel(f)}:{lineno}: console output in functions/ (a body or link could be logged)")
+    return errs
+
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast)]
+          ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console)]
 
 def main():
     failed = 0

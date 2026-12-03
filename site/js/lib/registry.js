@@ -2,6 +2,7 @@
 // Test-only widgets are never listed here; they live outside site/ and are never published.
 const registry = {
   weather: () => import("../widgets/weather.js"),
+  calendar: () => import("../widgets/calendar.js"),
 };
 
 export function known(type) {

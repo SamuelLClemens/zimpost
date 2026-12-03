@@ -1,7 +1,7 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 2;
+const SCHEMA = 3;
 
 function load() {
   try {
@@ -28,6 +28,14 @@ function migrate(data) {
   if (data.schema < 2) {
     if (!data.layout || !Array.isArray(data.layout.cards)) data.layout = firstLayout();
     data.schema = 2;
+  }
+  // 2 -> 3 (slice 13): add the calendar card under the weather card, once. Nothing is removed or reordered.
+  if (data.schema < 3) {
+    const cards = data.layout.cards;
+    if (!cards.some((c) => c && c.type === "calendar")) {
+      cards.push({ cid: "c-calendar", pieceId: null, type: "calendar", collapsed: false, size: "compact", span: 1, config: {} });
+    }
+    data.schema = 3;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;
