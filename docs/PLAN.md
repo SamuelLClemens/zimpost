@@ -23,7 +23,7 @@ Principles (from the lessons in `docs/RESEARCH.md`):
 |---|---|---|
 | M0 | slice 1 (merged) | Installable shell, weather, self-update. |
 | M1 Daily use | end of slice 15 | Weather, calendar (with Gmail and Outlook sign-in), notes, voice notes, shopping list, budget log, logo look. Personal only (decision 30). |
-| M2 Personal complete | end of slice 14 | Plus move and edit, news (grouping, search, place context, daily briefing), stocks, quiz and presets, wide-screen grid, personal calendar with logging (decision 30). |
+| M2 Personal complete | end of slice 14 | Plus move and edit, news (grouping, search, saved articles, foreign sources with translation, compare coverage, threads and background, place context, daily briefing), stocks, quiz and presets, wide-screen grid, personal calendar with logging (decision 30). |
 | M3 Household | end of slice 20 | Encrypted sync, members, shared pieces, own spaces, child role, revocation. |
 
 ## 3. Interview answers (kept, 2026-11-30 to 2026-12-02)
@@ -127,6 +127,14 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     serif headlines; voice to text by the keyboard's dictation button; live search through GDELT
     on; briefing at 07:00, built on the next open. The legal items in that file's section 11
     still block the features they name until Omer Hanegbi or Omri Siri answer.
+32. **News, second round** (owner, 2026-12-03; `docs/news-design.md` sections 6a to 6e and
+    13.1). Saved articles keep headline, outlet, date, summary, own note and an Internet Archive
+    link on the phone for good, with no full text. Trust is shown as facts (outlet and country
+    counts, owner, funding, headlines side by side, what only some outlets say), never as one
+    score. Stories are joined into threads with a timeline and background, foreign outlets are
+    added in their own languages, and the news card gets more controls. The translation
+    provider, state-run outlets, the archive lookup and an AI framing note are still open
+    (section 12).
 
 ## 6. Widget system
 
@@ -224,7 +232,7 @@ Each widget lists data source, storage kind, sharing default and what is deliber
    Mekonging's layout. Folded, the card shows one line. Mekong-only parts (city lists, marine,
    travel spots) are left out; the place comes from Settings. Storage: piece cache. Sharing:
    shareable (place and units).
-2. **News** (design: `docs/news-design.md`, slices 9 to 9c and 10b). A fixed catalogue of
+2. **News** (design: `docs/news-design.md`, slices 9 to 9f, 10b and 10c). A fixed catalogue of
    outlet RSS feeds (BBC, NPR, DW, France 24, CBC, ABC, RNZ, Al Jazeera, WHO, NASA and others)
    through `functions/api/news.js` with a feed-id allowlist; GDELT DOC for place stories and live
    search. Stories are grouped on the phone into "Reported by N" or "Single source so far"; no
@@ -236,6 +244,12 @@ Each widget lists data source, storage kind, sharing default and what is deliber
    and the last fetch is older than the card's window; edge cache 15 minutes. A bounded "done for
    today" end (about 20 stories). Storage: cache, "read" marks (log), `news.prefs` (doc, private).
    Sharing: shareable (places list only); preferences never.
+   Second round (decision 32): "Save" keeps a story on the phone for good with a note and an
+   Internet Archive link (`news.saved`, log, private); threads join a story across days with a
+   timeline, Wikipedia and Wikidata background and "may be related" links (`news.threads`,
+   private); "Compare" shows each outlet's headline with country, owner and funding, and the
+   words and numbers that differ, with no score; foreign outlets in their own languages are
+   machine translated through `/api/translate`, labelled, with the original one tap away.
 3. **Stocks.** Source decided in slice 11 (research: Finnhub free key through a Function with
    caching; verify free-plan quote coverage and the display licence before any build). Parts:
    picks list with day change and an "as of, delayed" stamp; a self-drawn SVG chart (1 day,
@@ -389,8 +403,9 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
 ### Build order (owner, 2026-12-03, decision 30; replaces the order of decision 28)
 Done: 2b, 5, 13a, 13. Next: 13b (Gmail sign-in), 13c (Outlook sign-in), then 8 and 8b (notes and
 voice notes), 15 (budget, reaches M1), 4 (move and edit, needed for news topics and places),
-9 (news core), 9b and 9c (verification, ranking, search), 10 (place context and maps),
-10b (daily briefing), 11 and 12 (stocks), 6, 7, 14 (reaches M2). Sharing slices 16 to 20 stay
+9 (news core), 9b and 9c (verification, ranking, search), 9d (saved articles), 9e (foreign
+sources and translation), 9f (compare coverage), 10 (place context and maps), 10c (threads and
+background), 10b (daily briefing), 11 and 12 (stocks), 6, 7, 14 (reaches M2). Sharing slices 16 to 20 stay
 last. Every
 slice after 13 touches `site/asset-manifest.json`, so they are stacked one at a time on top of
 slice 13, never built in parallel.
@@ -496,6 +511,42 @@ slice 13, never built in parallel.
   and shows a plain message when rate limited (owner choice 7 can turn live search off).
 - Verify: guards, preview deploy, no query in any Zimpost URL or log.
 
+### Slice 9d: saved articles (Sonnet; design `docs/news-design.md` section 6a)
+- Goal: save a story for good with a note, find it again, and link an Internet Archive copy.
+- Files: `js/lib/news-saved.js`, `functions/api/archive.js`, `js/widgets/news.js`.
+- Done: save, note, remove with Undo, search, filter and export (Markdown and JSON) with import;
+  saved items outlive the 14 day limit, a reload and an app update; persistent storage is asked
+  for and its state shown in Settings; the archive lookup goes by POST, stores `found` or `none`,
+  shows its first-use note and can be turned off (owner choice 11); "Ask the Archive to save"
+  opens the Archive's own page only after the public-copy sheet.
+- Verify: guards, reload and update test, export round trip, no saved link in any Zimpost URL or log.
+
+### Slice 9e: foreign sources and translation (Sonnet; design section 6d)
+- Goal: in-country and international outlets in their own languages, translated into English.
+- First step: the 20 headline test per language with the chosen provider (owner choice 9); the
+  owner marks 10 per language; record the marks in the PR. Also check the provider's language
+  list (he, fa, uk), the free allowance against real volume, and whether GDELT titles come back
+  in English.
+- Files: `functions/_lib/feeds.js` (new feeds, `lang`), `functions/_lib/translate.js`,
+  `functions/api/translate.js`, `js/lib/news-sources.js`, `js/widgets/news.js`.
+- Owner step: add the `AI` binding (option A) or a provider key as a Pages secret (B or C).
+- Done: foreign stories show English with "Translated from X by machine" and the original
+  (right to left where needed); `translate.js` refuses text, unknown feeds and more than 40 ids;
+  a repeat call is served from cache; with translation down, stories show in the original with
+  "Not translated today"; every new outlet's funding has a source link or says unverified;
+  state-run outlets follow owner choice 10.
+- Verify: guards, preview deploy, curl tests for the refusals, 375px screenshot with Hebrew.
+
+### Slice 9f: compare coverage (Sonnet; design section 6c)
+- Goal: headlines side by side with country, owner and funding; differing words and numbers;
+  coverage facts; wire copies counted once. No score.
+- Files: `js/lib/news-compare.js`, `js/widgets/news.js`, a word guard in `scripts/check.py`,
+  a fixture under `scripts/fixtures/`.
+- Done: word marks, differing numbers and coverage facts match the fixture; "Reported by N"
+  counts wire copies once; the guard fails the build on "spin", "bias", "true", "false" or
+  "verified" in news strings; the "headlines and summaries only" line shows.
+- Verify: guards, fixture test, 375px screenshot.
+
 ### Slice 10: place context and maps (Sonnet; design section 5)
 - Goal: Wikipedia and Wikidata summaries for places, and a story place sheet with map, credited
   Commons photo and facts; optional labelled AI note; cached.
@@ -505,6 +556,17 @@ slice 13, never built in parallel.
   photo shows author and licence, and no licence means no photo; "Map unavailable" shows when
   tiles fail; a repeat view is served from cache (1 day edge, 30 days phone).
 - Verify: guards, preview deploy, cache header check, 375px screenshot.
+
+### Slice 10c: threads, timeline and background (Sonnet; design section 6b)
+- Goal: join groups into threads across days, show a timeline, connected threads with their
+  shared names, and background for the top 3 names on tap.
+- Files: `js/lib/news-threads.js`, `functions/api/context.js` (`{ name, kind }`),
+  `js/widgets/news.js`, a 14 day fixture under `scripts/fixtures/`.
+- Done: thread joins on the fixture are recorded in the PR; the timeline lists dated steps
+  oldest first; connections show their shared names and say "may be related"; Background loads
+  only on tap with the Wikipedia description and credit, and "Not this" hides a wrong match;
+  Follow keeps a thread past 90 days; no AI text.
+- Verify: guards, fixture test, cache check, 375px screenshot.
 
 ### Slice 10b: daily briefing (Sonnet; design section 6)
 - Goal: a short written briefing from the top groups, read aloud with the phone voice.
@@ -616,7 +678,9 @@ slice 13, never built in parallel.
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
-on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow).
+on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow),
+on-device translation (Bergamot WASM on the phone, or the Chrome Translator API on desktop),
+an AI framing note in Compare (owner choice 12).
 
 ### ZimplyTax link (owner, 2026-12-03)
 ZimplyTax is a separate app with its own repo, build and Cloudflare Pages project at
@@ -638,12 +702,15 @@ Verify terms, limits and response shape at the start of the slice that uses each
 | GDELT DOC 2.0 API | Place stories, live search | https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ | None | Via `/api/places` and `/api/search`; `artlist` JSON (url, title, seendate, socialimage, domain, language, sourcecountry); at most 1 call per 5 s; terms are a legal item. |
 | Publisher RSS | News | catalogue in `docs/news-design.md` section 1.2 | None | Via `/api/news` with a feed-id allowlist; headline, short summary, link out, no logos; display terms are a legal item. |
 | Wikipedia and Wikidata REST | Place context | https://en.wikipedia.org/api/rest_v1/ | None | CC BY-SA; descriptive User-Agent; cache. |
+| Foreign-language outlet RSS | Many sides (slice 9e) | `docs/news-design.md` section 6d.3 | None | Checked 2026-12-03; funding labels unverified until sourced; terms are a legal item. |
+| Translation provider | Foreign headlines and summaries | `docs/news-design.md` section 6d.4 | Binding or key | Owner choice 9; recommended Workers AI `m2m100-1.2b`; only server-fetched items; cache 7 days. |
+| Internet Archive Wayback availability API | Archive links for saved stories | https://archive.org/help/wayback_api.php | None | Via `/api/archive` by POST; Save Page Now is a link out only. |
 | Wikimedia Commons API | Place photos with credits | https://commons.wikimedia.org/w/api.php | None | Author and licence from `extmetadata`; no licence, no photo. |
 | Guardian Open Platform | Optional later news source | https://open-platform.theguardian.com/access/ | Developer key | Non-commercial key, 1 call/s, 500/day; legal item before use. |
 | open.er-api.com | Budget currency rates | https://open.er-api.com/v6/latest/USD | None | Via `/api/fx`, 12 h cache; attribution per its terms. |
 | Web Speech (`speechSynthesis`) | Briefing read-aloud | https://caniuse.com/speech-synthesis | n/a | On the phone, free; needs a tap; Home Screen behaviour checked in slice 10b. |
 | MediaRecorder | Voice notes | https://webkit.org/blog/11353/mediarecorder-api/ | n/a | `audio/mp4` on iPhone; microphone re-asked each launch (WebKit bug 215884). |
-| Workers AI | Optional place note, optional briefing voice | https://developers.cloudflare.com/workers-ai/platform/pricing/ | Binding | 10,000 free neurons a day; MeloTTS and Aura-1 voices only if the owner picks them. Cache notes. |
+| Workers AI | Optional place note, optional briefing voice, translation if owner choice 9 is A | https://developers.cloudflare.com/workers-ai/platform/pricing/ | Binding | 10,000 free neurons a day; MeloTTS and Aura-1 voices only if the owner picks them. Cache notes. |
 | Stock quotes and consensus | Stocks | decided at slice 11 (Finnhub free key is the lead candidate) | Likely | Verify coverage and display licence; avoid sources limited to internal use. |
 | Google and Outlook ICS | Calendar "Show only" | provider help pages | The link | Secret (decision 5). |
 | Google Calendar API, Microsoft Graph | Calendar "Connect" | https://developers.google.com/calendar/api , https://learn.microsoft.com/graph/api/resources/calendar | OAuth client | Verify scopes, consent screens and token limits at slice 13a. |
@@ -660,9 +727,11 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
    child)? Legal and consent questions go to Omer Hanegbi or Omri Siri.
 4. Invite-code joining with no logins (decision 27) and the recovery-code step.
 5. The work calendar policy answer from IT (slice 13).
-6. The nine legal items in `docs/news-design.md` section 11 (for Omer Hanegbi or Omri Siri).
+6. The fifteen legal items in `docs/news-design.md` section 11 (for Omer Hanegbi or Omri Siri).
    Each blocks only the feature it names. (Build order, milestones and the news choices were
-   settled by the owner on 2026-12-03: decisions 30 and 31.)
+   settled by the owner on 2026-12-03: decisions 30, 31 and 32.)
+7. News second round, `docs/news-design.md` section 13.1: the translation provider (9),
+   state-run outlets (10), the archive lookup (11) and an AI framing note in Compare (12).
 
 ## 13. Accounts and owner steps
 - Cloudflare Pages and the custom domain `zimpost.com`: done in slice 1.
@@ -671,7 +740,8 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - Google Cloud OAuth client and Microsoft app registration, secrets as Pages secrets: slices
   13b and 13c, owner only, one step per message from the 13a list.
 - Work IT answer before slice 13.
-- Workers AI binding `AI`: slice 10 (optional).
+- Workers AI binding `AI`: slice 9e if owner choice 9 is A; slice 10 for the optional AI note.
+- Translation key as a Pages secret: slice 9e, only if owner choice 9 is B or C.
 - Stocks key as a Pages secret: slice 11.
 - KV namespace binding and the recovery code: slice 17.
 - Invite codes handed to family in person: slices 18 to 20.

@@ -1,10 +1,14 @@
-# News design (slices 8b, 9, 9b, 9c, 10, 10b, 15)
+# News design (slices 8b, 9, 9b, 9c, 9d, 9e, 9f, 10, 10b, 10c, 15)
 
 Design for PLAN widgets 2, 4, 9 and 10, written before any news code. Docs only.
 Date: 2026-12-03. Facts about feeds, Cloudflare, Safari, GDELT and Wikimedia were checked on the
 pages listed in section 12 on that date. Anything not stated on those pages is marked
 **unverified** or **inference** and has a check in the slice that needs it. Licensing and terms
 questions are not answered here: they are listed in section 11 for Omer Hanegbi or Omri Siri.
+
+Revised 2026-12-03 (second round, at the owner's request): saved articles, story threads and
+background, compare coverage with trust facts, foreign outlets with machine translation, and
+more controls (sections 6a to 6e, slices 9d, 9e, 9f and 10c).
 
 ## 0. Summary in short words
 - **News card**: calm list of today's stories, like the BBC or NPR apps. Headline, outlet, time,
@@ -21,6 +25,17 @@ questions are not answered here: they are listed in section 11 for Omer Hanegbi 
   searches the wider web of news through GDELT.
 - **Places**: a story about a place can open a small sheet with a map, a photo from Wikimedia
   Commons with its credit, and a few facts from Wikipedia.
+- **Save for later**: saved stories stay on the phone for good, with your note and a link to an
+  Internet Archive copy when one exists (section 6a).
+- **The story so far**: stories that continue over days are joined into a thread with a
+  timeline, background on the main places, people and organisations, and "may be related"
+  links to other threads (section 6b).
+- **Compare coverage**: the same story's headlines side by side, with each outlet's country,
+  owner and funding, the words and numbers that differ, and plain coverage facts. No trust
+  score (section 6c).
+- **Many sides**: outlets from the countries in the news, in their own languages, machine
+  translated into English with the original one tap away (section 6d).
+- **Your controls**: every part can be turned on, off, up or down (section 6e).
 - **Daily briefing**: once a day (default 07:00, shown the next time the app opens), the top
   stories as a short written page. A "Listen" button reads it aloud with the phone's own
   voice, which is free. No AI by default.
@@ -28,7 +43,9 @@ questions are not answered here: they are listed in section 11 for Omer Hanegbi 
 - **Budget**: a port of Mekonging's budget log (quick add, categories, chart, monthly target).
 - **Proposed build order** (after the calendar slices): notes and voice notes, budget, move and
   edit (slice 4, needed to pick news topics and places), news core, verification and search,
-  places and maps, daily briefing, stocks. The owner chose this order (PLAN decision 30).
+  places and maps, daily briefing, stocks. The owner chose this order (PLAN decision 30). The
+  second-round slices fit in as: 9, 9b, 9c, 9d (saved), 9e (foreign and translation), 9f
+  (compare), 10, 10c (threads and background), 10b.
 
 A news card on the phone (sketch):
 
@@ -110,6 +127,9 @@ Left out, with reasons:
 Tapping the outlet name opens a small sheet:
 - Outlet name and country.
 - Owner, with a link to where that fact came from and the date it was checked.
+- Funding (public, state controlled, state funded, commercial, non-profit, primary source),
+  with its source link or **unverified** (6c.3).
+- Language, and whether it is an in-country outlet or an international service (6d.2).
 - "Feed fetched 07:31" (the time this copy was taken).
 - "Corrections page" link, when the outlet has one.
 - "Hide this source" (section 3).
@@ -149,7 +169,7 @@ feeds and records the hit and miss counts in the PR.
 ### 2.3 Labels
 | Label | When | Meaning shown on tap |
 |---|---|---|
-| Reported by N: A, B, C | N of 2 or more different outlets in the group | "N independent outlets in your list report this story." |
+| Reported by N: A, B, C | N of 2 or more different outlets in the group | "N independent outlets in your list report this story." Outlets that likely carry the same wire report count once (6c.3). |
 | Single source so far | Only one outlet | "Only one outlet in your list reports this so far. Others may follow." |
 | Updated | The same link comes back with a different headline | Shows old and new wording, with times. |
 | Correction | The outlet's corrections feed or page lists this link (NPR has a corrections feed [F2]) | Link to the outlet's correction. |
@@ -161,7 +181,8 @@ feeds and records the hit and miss counts in the PR.
   still trace to one wire report. The tap text says so.
 - No bias or reliability scores. Services such as Ground News average third-party ratings
   (AllSides, Ad Fontes, MBFC) [C2]; using those ratings is a licensing question (section 11)
-  and a judgement the owner has not asked for.
+  and a judgement the owner has not asked for. The owner confirmed on 2026-12-03: own facts, no
+  score (section 6c).
 
 ## 3. Ranking and personalisation (part c)
 
@@ -210,7 +231,8 @@ Why this story
 
 ### 4.2 On the phone
 - Keep 14 days of stories, about 3,000 items (title, summary, link, time, outlet, topics,
-  places). Older items are dropped first.
+  places). Older items are dropped first. Saved stories (6a) and the thread index (6b) are
+  kept apart and never dropped by this limit.
 - A small word index (word to story ids) built after each fetch.
 - Filters for topic, place, date (today, 3 days, 14 days) and source.
 - Recent searches are kept on the phone only and can be cleared.
@@ -308,6 +330,377 @@ Recommended default: **A plus B links**. No AI key, no cost, nothing leaves the 
 ### 6.5 Images
 - Only Wikimedia Commons images with author and licence shown under the image (section 5.3).
 
+## 6a. Saved articles (slice 9d)
+
+### 6a.1 Summary in short words
+- Every story has a "Save" button. Saved stories stay on the phone for good, until you remove
+  them.
+- Each saved story keeps the headline, outlet, date, the short summary, your own note and the
+  link (owner choice, 2026-12-03). No full article text is copied.
+- Zimpost looks for a copy at the Internet Archive, so the story can still be read if the outlet
+  moves or deletes it.
+- Asking the Internet Archive to make a new copy is a separate button, because that copy is
+  public.
+
+```
++-------------------------------------------+
+| SAVED (23)             [Search] [Export]  |
+|-------------------------------------------|
+| Floods close main road into Nairobi       |
+| Outlet A . 3 Dec 2026 . Thread: floods    |
+| Heavy rain since Sunday has cut ...       |
+| Your note: check before the trip          |
+| [Open] [Archive copy] [Note] [Remove]     |
+|-------------------------------------------|
+| Central bank holds rates at 4.5%          |
+| Outlet B . 2 Dec 2026 . No archive copy   |
+| [Open] [Ask the Archive to save] [Note]   |
++-------------------------------------------+
+```
+
+### 6a.2 Record and storage
+Saved items live in a private piece `news.saved` (kind `log`, sharing `none`). Saving, notes,
+tags and removal are operations in the log, so edits on two devices merge without loss once sync
+exists (PLAN 9.4).
+
+```js
+{ id: "sv-...", url: "https://...", feed: "bbc-africa", outlet: "BBC News", lang: "en",
+  published: "2026-12-03T05:10:00Z", saved: "2026-12-03T07:42:00Z",
+  title: "...",            // verbatim, in the original language
+  summary: "...",          // the same ~200 characters the card showed
+  titleEn: null, summaryEn: null, translatedBy: null,   // kept when translated (6d)
+  thread: "th-...", tags: [], note: "",
+  archive: { state: "unchecked", url: null, at: null, checked: null } }
+```
+
+- `archive.state` is `unchecked`, `found` (a Wayback copy exists), `none` (no copy when checked)
+  or `off` (lookup turned off).
+- The 14 day story limit (4.2) never removes a saved item. Only the owner's tap removes one, with
+  an Undo for 10 seconds.
+- Storage changes are additive only; an update never drops or rewrites saved items.
+- On the first save the app asks for persistent storage (`navigator.storage.persist()`), and
+  Settings shows whether it was granted.
+- "Export saved" writes a Markdown file and a JSON file; "Import" reads the JSON back. Safari can
+  still clear site data (T10), so the export is the backup until sync (slice 17).
+
+### 6a.3 Internet Archive copy
+- **Lookup (default on, owner choice 11)**: on save, the phone sends `POST /api/archive` with
+  body `{ url }`. The Function calls the Wayback availability API
+  (`archive.org/wayback/available?url=`), which answers with the closest copy
+  (`archived_snapshots.closest` with `url`, `timestamp`, `status`) or an empty object [A1]. The
+  phone stores the copy's address. An item marked `none` is checked once more after 24 hours,
+  then only on a tap.
+- **Who learns what**: the Internet Archive sees the article address coming from Cloudflare, not
+  from the phone. It still learns that someone checked that page, so the first save shows a
+  one-time note, and the lookup can be turned off (T16). The address never goes in a Zimpost URL
+  or a log.
+- **Ask the Archive to save (explicit tap only)**: opens `https://web.archive.org/save/<url>`,
+  the Archive's own page, in Safari. Before it opens, a sheet says: "This asks the Internet
+  Archive to keep a public copy of this page. Anyone can see that it was saved." Zimpost never
+  calls Save Page Now from its server: whether it works without an account, and its limits, could
+  not be confirmed on 2026-12-03 (the API document did not load) [A2]. The next lookup picks up
+  the new copy.
+- The outlet's own page is always the first link; the archive copy is the second.
+
+## 6b. Story threads, timelines and background (slice 10c)
+
+### 6b.1 Summary in short words
+- A **thread** is one story that goes on for days or weeks, such as a war, an election or a
+  trial. Today's group (section 2) is one step in it.
+- Open a thread to see a **timeline**: each step, oldest first, with how many outlets reported
+  it.
+- **Connected stories** are other threads that name the same places, people or organisations.
+  The shared names are shown as the reason. Zimpost says "may be related", never "caused by".
+- **Background** explains what you need to know: short Wikipedia summaries of the main places,
+  people and organisations, dated facts from Wikidata, and the thread's own earlier steps.
+- **Follow** a thread to keep it near the top and keep its timeline for longer.
+
+```
++-------------------------------------------+
+| Thread: Kenya floods            [Follow]  |
+| 9 days . 14 outlets . 4 countries         |
+|-------------------------------------------|
+| TIMELINE                                  |
+| 25 Nov  Heavy rain warning issued    (2)  |
+| 28 Nov  Rivers burst banks in west   (5)  |
+| 01 Dec  Government declares disaster (7)  |
+| 03 Dec  Main road into Nairobi shut  (4)  |
+|-------------------------------------------|
+| BACKGROUND                                |
+| Kenya: country in East Africa ...         |
+|   From Wikipedia, CC BY-SA ->             |
+| Key dates (Wikidata): ...                 |
+|-------------------------------------------|
+| CONNECTED (may be related)                |
+| Somalia drought aid                       |
+|   shares: Kenya, World Food Programme     |
++-------------------------------------------+
+```
+
+### 6b.2 Building threads on the phone
+- Inputs: the groups from 2.2 with their names, places and English words (the translated text
+  for foreign stories, 6d).
+- A group joins a thread when it shares at least two names or places with the thread's steps of
+  the last 7 days, and word overlap is 0.15 or more. This is looser than grouping (0.3 within
+  36 hours) on purpose. Slice 10c tunes both numbers on a saved 14 day fixture and records the
+  hits and misses in the PR.
+- A group belongs to at most one thread. The thread title is the headline of its first group;
+  the owner can rename it.
+- The thread index keeps one small row per step (date, lead headline, outlet count, link, group
+  id) for 90 days, and for good for followed threads and threads that hold a saved story. Full
+  stories still go after 14 days (4.2).
+- Storage: the thread index in the cache; followed, muted and renamed threads in the private
+  piece `news.prefs`.
+
+### 6b.3 Connections
+- Two threads are shown as connected when they share at least two names or places, or one name
+  that is not a country (a country alone is too broad).
+- The line always shows the shared names ("shares: Sudan, UN Security Council"). No connection
+  is shown without its reason.
+- At most 3 connections per thread, the ones with the most shared names first.
+
+### 6b.4 Background
+- Names come from the place list (section 5) plus the capitalised name runs of the thread. Only
+  the top 3 names of a thread are looked up, and only when the owner opens Background.
+- `POST /api/context` grows from `{ place }` to `{ name, kind }`. The Function finds the name in
+  Wikidata (`wbsearchentities`), reads the English Wikipedia summary, and returns the
+  description, the extract, the link and up to 5 dated Wikidata facts (for example inception,
+  start of an event, office holder) with their dates. Same caches as 5.3 (1 day edge, 30 days
+  phone).
+- The Wikipedia description is shown so a wrong match is easy to spot, with a "Not this" button
+  that hides it for that thread.
+- Credit line: "From Wikipedia, CC BY-SA" with the article link. Wikidata facts are CC0 (to
+  confirm, [P12]).
+- No AI text by default (decision 31). An "AI note, may be wrong" stays a later owner choice
+  (PLAN widget 4).
+
+## 6c. Compare coverage and trust facts (slice 9f)
+
+### 6c.1 Summary in short words
+- No trust score (owner choice, 2026-12-03). Zimpost shows the facts and you judge.
+- **Compare**: every outlet's headline side by side, with its country, owner and funding.
+- **Words only some outlets use** are marked, for example "militants" against "fighters", or
+  "killed" against "died".
+- **Numbers that differ** are listed with their outlets, for example "12 killed" and
+  "15 killed".
+- **Coverage facts**: how many outlets and countries, which kinds of funding, who reported first,
+  and whether several outlets seem to carry the same wire report.
+
+The sketch uses placeholder outlets; real outlets and words appear only from real feeds.
+
+```
++-------------------------------------------+
+| [Story] [Compare] [Timeline] [Background] |
+|-------------------------------------------|
+| 5 outlets . 4 countries . 2 translated    |
+| Funding: 2 public, 1 state controlled,    |
+|          2 commercial                     |
+| First: Outlet C at 06:10                  |
+| 2 of these likely carry one wire report   |
+|-------------------------------------------|
+| HOW OUTLETS DESCRIBE IT                   |
+| Outlet A (UK, public)                     |
+|   Strike kills 12 in city centre          |
+| Outlet C (Qatar, state funded)            |
+|   [Massacre] kills 15 in city centre      |
+| Outlet D (country X, state controlled)    |
+|   translated . [Original]                 |
+|   Forces [neutralise] armed [cell]        |
+|-------------------------------------------|
+| NUMBERS THAT DIFFER                       |
+|   12 killed: A, B . 15 killed: C          |
+| ONLY SOME OUTLETS MENTION                 |
+|   "ceasefire": A, B                       |
++-------------------------------------------+
+```
+
+### 6c.2 How it is worked out (on the phone, no AI)
+- **Side by side**: every story in the group, lead first, each with outlet, country, owner,
+  funding and time from the label sheet. Translated headlines show the English text with the
+  original one tap away (6d).
+- **Words only some outlets use**: after normalising (2.2 step 1), a content word or two-word
+  phrase in one headline that no other headline in the group uses is marked, at most 3 per
+  headline. Stop words are dropped per language. The tap text says: "Only this outlet used this
+  word in its headline. It may be a choice of words, or a detail the others left out."
+- **Numbers that differ**: a number with the word after it ("12 killed", "4.5%", "$2 billion")
+  is read from the headline and summary. When the same word comes with different numbers in
+  different outlets, the list shows each number with its outlets.
+- **Only some outlets mention**: names (2.2 step 2) and quoted phrases that appear in fewer than
+  half of the outlets of a group of 3 or more.
+- Feeds give only the headline and about 200 characters, so the view always says: "Based on
+  headlines and summaries only. Read the full articles for the whole picture."
+- Wording rules: the screen never says "spin", "bias", "false", "true" or "verified". The
+  section title is "How outlets describe it". A guard in slice 9f fails the build if those words
+  appear in news widget strings.
+
+### 6c.3 Coverage facts
+| Fact | Worked out from |
+|---|---|
+| Outlets and countries | Group members (2.2), counted by outlet; country from the catalogue |
+| Funding mix | Catalogue `funding`: public, state controlled, state funded, commercial, non-profit, primary source |
+| First report | Earliest publish time in the group |
+| Likely one wire report | Two summaries with word overlap of 0.8 or more, or both crediting the same agency (Reuters, AP, AFP, dpa) in their text |
+| Updates and corrections | Labels from 2.3 |
+| Languages | Catalogue `lang`, for example "3 languages, 2 translated" |
+
+- The label sheet (1.3) gains `funding` and `fundingSource` (a link and the date checked). Until
+  a link is found the field says **unverified**.
+- "Reported by N" counts independent reports: outlets that likely carry the same wire report
+  count once. The tap text says how many were merged.
+
+## 6d. Many sides: foreign sources and translation (slice 9e)
+
+### 6d.1 Summary in short words
+- Zimpost adds outlets from the countries in the news, in their own languages, so you see how
+  each side reports a story.
+- Their headlines and summaries are machine translated into English. The original is always one
+  tap away.
+- Every translated line says so: "Translated from Hebrew by machine".
+- Outlets run by a government can be included, labelled "State controlled", so you see the
+  official line without mistaking it for independent reporting (owner choice 10).
+- You choose the languages and the outlets.
+
+```
++-------------------------------------------+
+| Floods close main road into Nairobi       |
+| Outlet E (Israel) . 2 h                   |
+| Translated from Hebrew by machine         |
+|                 [English] [Original] [Both]|
+| Heavy rain since Sunday has cut ...       |
+|-------------------------------------------|
+| [Both] adds the Hebrew headline under the |
+| English one, right to left, with lang=he  |
++-------------------------------------------+
+```
+
+### 6d.2 Two kinds of foreign voices
+- **In-country outlets** publish in the country they report on, in its language. These are the
+  "other side" voices.
+- **International services in other languages**, such as BBC Persian or DW Arabic, are UK and
+  German public broadcasters writing for a foreign audience. Useful, but not the local view. The
+  label sheet says "International service of BBC (UK)".
+
+### 6d.3 Candidate feeds
+Each feed below answered HTTP 200 with an RSS root in a curl check on 2026-12-03. Funding is from
+general knowledge and is **unverified** until slice 9e adds a source link for each, as in 1.2.
+
+| Id prefix | Outlet | Country | Lang | Kind | Funding (unverified) | Feed |
+|---|---|---|---|---|---|---|
+| `lemonde` | Le Monde | France | fr | in-country | commercial | `www.lemonde.fr/rss/une.xml` |
+| `spiegel` | Der Spiegel | Germany | de | in-country | commercial | `www.spiegel.de/schlagzeilen/index.rss` |
+| `tsch` | Tagesschau (ARD) | Germany | de | in-country | public | `www.tagesschau.de/xml/rss2` |
+| `elpais` | El Pais | Spain | es | in-country | commercial | `feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada` |
+| `ynet` | Ynet | Israel | he | in-country | commercial | `www.ynet.co.il/Integration/StoryRss2.xml` |
+| `haaretz` | Haaretz | Israel | he | in-country | commercial | `www.haaretz.co.il/srv/htz---all-articles` |
+| `ajar` | Al Jazeera Arabic | Qatar | ar | regional | state funded | `www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9` |
+| `upravda` | Ukrainska Pravda | Ukraine | uk | in-country | commercial | `www.pravda.com.ua/rss/` |
+| `meduza` | Meduza | Latvia (Russian, in exile) | ru | independent, in exile | unverified | `meduza.io/rss/all` |
+| `tass` | TASS | Russia | ru | in-country | state controlled | `tass.ru/rss/v2.xml` |
+| `xinhua` | Xinhua | China | zh | in-country | state controlled | `www.xinhuanet.com/politics/news_politics.xml` |
+| `irna` | IRNA | Iran | fa | in-country | state controlled | `www.irna.ir/rss` |
+| `aa` | Anadolu Agency | Turkey | tr | in-country | state run | `www.aa.com.tr/tr/rss/default?cat=guncel` |
+| `nhk` | NHK | Japan | ja | in-country | public | `www3.nhk.or.jp/rss/news/cat0.xml` |
+| `bbcfa`, `bbcar`, `bbcru`, `bbcuk`, `bbctr`, `bbces`, `bbczh` | BBC Persian, Arabic, Russian, Ukrainian, Turkce, Mundo, Chinese | UK | fa, ar, ru, uk, tr, es, zh | international service | public | `feeds.bbci.co.uk/{persian,arabic,russian,ukrainian,turkce,mundo,zhongwen/simp}/rss.xml` |
+| `dwru`, `dwar`, `dwde` | DW Russian, Arabic, German | Germany | ru, ar, de | international service | public | `rss.dw.com/xml/rss-{ru,ar,de}-all` |
+| `f24fr`, `f24ar`, `f24es` | France 24 French, Arabic, Spanish | France | fr, ar, es | international service | public | `www.france24.com/{fr,ar,es}/rss` |
+| `rfi` | RFI | France | fr | international service | public | `www.rfi.fr/fr/rss` |
+
+Not usable on 2026-12-03: Kan (Israel's public broadcaster) answered 403; TRT World answered
+404; DW Ukrainian answered 200 but no feed root was seen, so it is **unconfirmed**. RFE/RL
+answered with RSS, but its language and section were not checked, so it is not listed.
+
+- Some outlets have paywalls (Haaretz is one). The label sheet says "Paywall" once that is
+  checked for each outlet.
+- The default set stays small: for each of the owner's places, up to 2 in-country outlets,
+  picked in Settings. Every feed goes through the same allowlist (`functions/_lib/feeds.js`),
+  now with a `lang` field.
+
+### 6d.4 Translation options (researched 2026-12-03)
+Need: the headline and the ~200 character summary of every foreign story, because grouping
+(2.2), places and search run on English words. Volume: about 200 items a day at about 300
+characters, so about 1.8 million characters a month (**estimate**). The facts below come from
+the pages in section 12 ([X1] to [X12]) as read on 2026-12-03; each slice re-checks the one it
+uses.
+
+| Option | Free allowance | Account or card | Runs where | Quality and languages | Fit |
+|---|---|---|---|---|---|
+| A. Cloudflare Workers AI `m2m100-1.2b` | 10,000 neurons a day; 31,050 neurons per million tokens in, the same out [X1]. About 37,000 to 56,000 neurons a month for 1.8M characters (**inference**), against about 300,000 | The Cloudflare account Zimpost already has, plus an `AI` binding | Server (Pages Function), so every phone | Fair: a 2020 model, weaker than DeepL or Google. Cloudflare's page does not list languages; he, fa, uk **unverified** (the upstream model covers 100 languages) [X2] | Covers the volume; no new company |
+| B. Azure AI Translator F0 | 2,000,000 characters a month [X3] | Azure account with phone and a card at sign-up [X3] | Server, key as a Pages secret | Strong; he and fa **unverified** on its language page | Covers the volume, only just; a new company |
+| C. DeepL API Free | 500,000 characters a month [X4] | Card **unverified** | Server, key as a Pages secret | Best quality here; he, tr, uk confirmed; fa **unverified** | Too small for everything; fits headlines only |
+| D. Google Cloud Translation | 500,000 characters a month as a credit, then $20 per million [X5] | Billing account | Server | Strong | Too small; bills above the credit |
+| E. Amazon Translate | 2,000,000 a month, first 12 months only [X6] | AWS account | Server | Good | Free for one year only |
+| F. Chrome Translator API | Free, on the device | None | Desktop Chrome 138 and later; not on phones; no Persian [X7] | Good | Not on the iPhone |
+| G. On-device WASM (Bergamot, Firefox Translations) | Free | None | Phone, in theory | Good; about 21 to 35 MB per language pair and direction [X8]; iPhone memory and speed **unverified** | Later, as an offline option |
+| H. MyMemory | 5,000 characters a day; 50,000 with an email in each request [X9] | None | Server | Uneven | Too small; the email would be personal data in a URL |
+| I. LibreTranslate | Hosted service needs a key; self-hosting needs a server [X10] | Key or a server | Not on Pages Functions | Fair | Needs a server Zimpost does not have |
+| J. Unofficial Google or Lingva endpoints | None stated | None | Server | Good | Terms risk; not used (legal item 14) |
+| K. GDELT | Free | None | Server | GDELT translates 65 languages for its own search; no translated title field is documented [F6] [X11]. Whether `title` comes back in English was not tested (rate limited on 2026-12-03) | Search, not translation |
+
+Also free and outside Zimpost: when the owner opens a foreign outlet's page, Safari's own
+Translate (address bar menu) can translate the whole page. The link sheet mentions it. Safari itself offers no translation API to web pages, and WebKit has
+given no public signal on one [X12] (**unverified** on WebKit's own status page).
+
+**Recommendation (owner choice 9, not decided yet)**: A, Workers AI `m2m100-1.2b`. It is the
+only free option that covers the volume, works on the iPhone through the server, adds no new
+company, and sends only public news text. Quality is the risk, so the **first step of slice 9e**
+is a test: 20 real headlines per language, and the owner marks 10 of them per language as
+"understandable" or not. A language under 7 of 10 moves to option C (DeepL Free, headlines
+only, if it needs no card) or shows the original only, with the Safari Translate hint. The
+provider sits behind one module, `functions/_lib/translate.js`, so a later change touches one
+file. You decide.
+
+### 6d.5 How translation runs
+- `POST /api/translate` with body `{ feed, ids }`, at most 40 ids. The Function reads that feed
+  from its own 15 minute cache (the same fetch as `news.js`), finds the items by id (a hash of
+  link and title), and translates only their headline and trimmed summary. It never translates
+  text sent by the phone (T14).
+- Each translation is cached at the edge (Cache API, a synthetic key per provider, model and
+  item hash) for 7 days, and on the phone with the story. Saved items keep their translation for
+  good (6a.2). No KV is needed.
+- Answer per item: `{ id, titleEn, summaryEn, provider, model, from }`.
+- Grouping, places, threads and search use `titleEn` and `summaryEn`. The screen shows them
+  labelled, with the original one tap away. Original text carries its `lang` attribute and
+  `dir="auto"`, so Hebrew, Arabic and Persian read right to left.
+- If translation fails, or the day's free allowance is used up, the story shows in its own
+  language with "Not translated today" and still links out. It is not grouped with English
+  stories that day.
+- On translated headlines, "words only some outlets use" (6c) are marked on the English text,
+  and the tap text adds "in the translation", since the machine may choose other words than the
+  outlet did (T15).
+
+## 6e. Your controls
+
+### 6e.1 Summary in short words
+- Every part of the news card can be turned on or off, or made bigger or smaller.
+- A story opens as a sheet with tabs: Story, Compare, Timeline, Background.
+- Your choices stay on the phone, in `news.prefs`.
+
+```
++-------------------------------------------+
+| Floods close main road into Nairobi  [x]  |
+| [Story] [Compare] [Timeline] [Background] |
+|-------------------------------------------|
+| Reported by 4 in 3 countries . 1 transl.  |
+| Heavy rain since Sunday has cut ...       |
+| Part of thread: Kenya floods (day 9) ->   |
+|-------------------------------------------|
+| [Save] [Follow] [More] [Less] [Why?]      |
++-------------------------------------------+
+```
+
+| Control | Where | Choices (default first) |
+|---|---|---|
+| Depth | Card settings | Headlines and summary; Headlines only; Story mode (tabs open by default) |
+| Amount | Card settings | 20 stories before "done for today"; 10; 40 |
+| Story tabs | Card settings | Compare, Timeline, Background, Connected: each on or off |
+| Sources | Settings, Sources | Each outlet on or off, grouped by country; "Add outlets from my places" |
+| Languages | Settings, Sources | Each language on or off; show English, Original or Both |
+| State controlled outlets | Settings, Sources | Shown with the label (owner choice 10); hidden |
+| Topics and places | Story sheet | More, Less, Hide source (section 3) |
+| Threads | Thread view | Follow, rename, mute |
+| Archive lookup | Settings, Saved | On (owner choice 11); off |
+| Saved | Saved view | Search; filter by outlet, thread or tag; sort by date saved or published; export, import |
+
 ## 7. Server (part g)
 
 ### 7.1 Summary in short words
@@ -326,7 +719,9 @@ logging of request or response bodies.
 | `functions/api/news.js` | `{ feeds: [ids] }`, at most 12 ids | Catalogue feeds only (`functions/_lib/feeds.js`) | 15 min per feed, Cache API with a synthetic key URL per feed id [P8] |
 | `functions/api/places.js` | `{ place, days }` | GDELT DOC 2.0 | 15 min |
 | `functions/api/search.js` | `{ q, topic, place, days }` | GDELT DOC 2.0 | 5 min |
-| `functions/api/context.js` | `{ place }` | Wikipedia REST, Wikidata, Commons | 1 day |
+| `functions/api/context.js` | `{ place }`, or `{ name, kind }` for Background (6b.4) | Wikipedia REST, Wikidata, Commons | 1 day |
+| `functions/api/translate.js` | `{ feed, ids }`, at most 40 ids; items the server fetched itself, never text from the phone (6d.5) | Provider behind `functions/_lib/translate.js` (owner choice 9) | 7 days per item, Cache API |
+| `functions/api/archive.js` | `{ url }`, the link of a catalogue story the owner saved (6a.3) | Wayback availability API only | 1 day |
 | `functions/api/tts.js` | `{ text }` | Workers AI or a paid provider | none; only if option C or D is chosen |
 | `functions/api/fx.js` | `{ base }` | open.er-api.com | 12 h |
 
@@ -373,14 +768,20 @@ slice 9b. If it fails, slice 9b records the number and option B becomes an owner
 | T3 | Search terms reach GDELT | Only on "Search all news"; first-use note; owner choice 7 can turn it off |
 | T4 | Hostile feed content (script, tracking pixels, bad links) | `DOMParser`, `textContent` only, no `innerHTML`; links must be https and on the outlet's own domain |
 | T5 | A fake feed pretends to be an outlet | Feeds come only from the catalogue URLs; the label sheet shows the feed URL host |
-| T6 | "Reported by N" read as "true" | Wording in 2.4; no "verified" word anywhere |
+| T6 | "Reported by N" read as "true" | Wording in 2.4; no "verified" word anywhere; wire copies count once (6c.3) |
 | T7 | AI text read as fact | AI off by default; label "AI note, may be wrong" |
 | T8 | Rights of outlets and photographers | Safe default (1.4); credits on every image; section 11 |
 | T9 | Third-party tracking through images or audio | Publisher images off; only OSM tiles and Wikimedia images load from third-party hosts (5.3); no outlet scripts |
 | T13 | A future Content Security Policy blocks maps or photos | Zimpost has no CSP today (checked `site/index.html` and `site/_headers` on 2026-12-03). If one is added, `img-src` must list the OSM tile host and `upload.wikimedia.org` |
-| T10 | Stories and preferences lost when Safari clears storage | Stories are re-fetchable; `news.prefs` is a normal piece, so it follows the PLAN 9.4 storage and sync rules; Safari eviction risk per [P15] |
+| T10 | Stories, saved items and preferences lost when Safari clears storage | Stories are re-fetchable; saved items are not, so: `navigator.storage.persist()` on the first save, "Export saved" (Markdown and JSON) with import, additive storage changes only, never lost by an update (6a.2); `news.prefs`, `news.saved` and `news.threads` are normal pieces under the PLAN 9.4 storage and sync rules; Safari eviction risk per [P15] |
 | T11 | Voice note audio leaves the phone | Recording stays in the piece; keyboard dictation is the owner's iOS setting |
 | T12 | Upstream rate limits (GDELT 1 per 5 s, Wikimedia etiquette) | Edge caches in 7.2; plain "try again" messages |
+| T14 | `translate.js` used as a free translation proxy for any text | Only catalogue feed ids; only items the server fetched itself, found by id; at most 40 per call; app key; no text field in the body |
+| T15 | A machine translation read as the outlet's own words | "Translated from X by machine" on every translated line; original one tap away; word marks on translations say "in the translation" (6d.5) |
+| T16 | The archive lookup shows what the owner reads | Only saved links, only by POST through `archive.js`, so the Archive sees Cloudflare, not the phone; first-use note; can be turned off; "Ask the Archive to save" is a separate tap with a public-copy warning (6a.3) |
+| T17 | "Connected" or a thread read as cause and effect, or a wrong Wikipedia match | "May be related" wording, shared names always shown (6b.3); Wikipedia description shown with "Not this" (6b.4) |
+| T18 | A funding or "state controlled" label is wrong or out of date | Every label carries its source link and checked date, or says **unverified**; the label sheet links the source (1.3, 6c.3) |
+| T19 | "Compare" read as a verdict on an outlet | No "spin", "bias", "true" or "false" words, guarded in slice 9f; "based on headlines and summaries only" line (6c.2) |
 
 ## 10. Voice notes and budget
 
@@ -433,6 +834,10 @@ and the checks are green. The full entries are in PLAN section 10.
 | 9c Search | Phone search returns results in under 100 ms on 3,000 items; filters work; live search goes by POST and shows the GDELT note once; rate limit message shows |
 | 10 Place context and maps | A place link opens the sheet with map, credited photo and facts; no licence means no photo; "Map unavailable" shows when tiles fail |
 | 10b Daily briefing | Built on the first open after 07:00; "Listen" reads it with the phone voice from a tap, tested in the Home Screen app; no AI text unless the owner turned it on, and then labelled |
+| 9d Saved articles | Save, note, remove with Undo, search and export work; a saved item survives the 14 day limit, a reload and an app update; persistent storage is requested and its state shown; the archive lookup goes by POST, stores `found` or `none`, and can be turned off; "Ask the Archive to save" opens only after the public-copy sheet |
+| 9e Foreign sources and translation | The 20 headline test per language is recorded in the PR with the owner's marks; foreign stories show English with "Translated from X by machine" and the original, right to left where needed; `translate.js` refuses text, unknown feeds and more than 40 ids; a repeat call is served from cache; with translation failing, stories show in the original with "Not translated today"; every new feed's funding has a source link or says unverified |
+| 9f Compare coverage | Compare shows each outlet's headline with country, owner and funding; word marks, differing numbers and coverage facts match a saved fixture; wire copies count once; the word guard fails the build on "spin", "bias", "true", "false" or "verified" in news strings |
+| 10c Threads and background | Thread joins on the 14 day fixture are recorded in the PR; the timeline shows dated steps oldest first; connections show their shared names; Background loads only on tap, shows the Wikipedia description and credit, and "Not this" hides a wrong match; Follow keeps a thread past 90 days |
 | 15 Budget | Quick add, categories, donut, trend and target work; amounts are stored as integers; `fx.js` cached 12 h; values survive a reload |
 
 ## 11. Legal questions (for Omer Hanegbi or Omri Siri)
@@ -446,6 +851,13 @@ Not answered here. Each item blocks only the feature named.
 7. GDELT terms for showing search results (slice 9c).
 8. Using third-party bias or reliability ratings (not planned).
 9. Voice audio sent to Apple by keyboard dictation or `webkitSpeechRecognition` (slice 8b).
+10. Keeping saved headlines, summaries and translations on the phone for good, and exporting them (9d).
+11. Looking up Internet Archive copies of saved links, and the "Ask the Archive to save" link (9d).
+12. Terms of each foreign feed in 6d.3, including state-run outlets (9e).
+13. Machine translating outlet headlines and summaries and showing the translation, and the
+    chosen provider's terms for that use (9e).
+14. Unofficial Google Translate or Lingva endpoints (not planned; listed so nobody adds them).
+15. Wikipedia text and Wikidata facts in the thread Background, with credit (10c).
 
 ## 12. Sources
 Checked 2026-12-03. Method note: some BBC pages blocked automated reading and some NPR pages
@@ -501,6 +913,27 @@ Platform:
 - [P15] WebKit storage policy: https://webkit.org/blog/14403/updates-to-storage-policy/
 - [P16] WebKit MediaRecorder: https://webkit.org/blog/11353/mediarecorder-api/
 
+Translation (checked 2026-12-03):
+- [X1] Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
+- [X2] Workers AI m2m100-1.2b: https://developers.cloudflare.com/workers-ai/models/m2m100-1.2b/
+- [X3] Azure AI Translator pricing: https://azure.microsoft.com/en-us/pricing/details/translator/
+- [X4] DeepL API Free: https://support.deepl.com/hc/en-us/articles/360021200939-DeepL-API-Free
+- [X5] Google Cloud Translation pricing: https://cloud.google.com/translate/pricing
+- [X6] Amazon Translate pricing: https://aws.amazon.com/translate/pricing/
+- [X7] Chrome Translator API: https://developer.chrome.com/docs/ai/translator-api
+- [X8] Firefox Translations (Bergamot): https://firefox-source-docs.mozilla.org/toolkit/components/translations/resources/01_overview.html ;
+  models: https://github.com/mozilla/firefox-translations-models
+- [X9] MyMemory limits: https://mymemory.translated.net/doc/usagelimits.php
+- [X10] LibreTranslate: https://docs.libretranslate.com/
+- [X11] GDELT results translation: https://blog.gdeltproject.org/automatic-results-translation-added-to-fulltext-search-api/
+- [X12] blink-dev thread on the Translator API (WebKit position): https://groups.google.com/a/chromium.org/g/blink-dev/c/eCE8jIW2auo
+
+Internet Archive (checked 2026-12-03):
+- [A1] Wayback availability API: https://archive.org/help/wayback_api.php
+- [A2] Using the Wayback Machine (Save Page Now): https://help.archive.org/help/using-the-wayback-machine/ .
+  The Save Page Now API document and web.archive.org did not load for automated reading, so its
+  limits and sign-in needs are **unverified**.
+
 ## 13. Owner choices
 Decided by the owner on 2026-12-03: the recommended option for every item below (PLAN decisions
 30 and 31). The options are kept for the record.
@@ -517,3 +950,25 @@ Decided by the owner on 2026-12-03: the recommended option for every item below 
    dictation. You decide.
 7. **Live search through GDELT**: on or off. Recommended: on. You decide.
 8. **Briefing time**: 07:00 or another time. Recommended: 07:00. You decide.
+
+### 13.1 Second round (2026-12-03)
+Decided by the owner (PLAN decision 32):
+- **Trust**: own facts, no score. Outlet and country counts, owner, funding and country,
+  headlines side by side, and what only some outlets say (section 6c).
+- **Saved articles**: link, summary and archive. Headline, outlet, date, summary, own note and
+  an Internet Archive link, kept on the phone for good. No full text (section 6a).
+- **Where**: designed after slice 14, in a docs PR.
+
+Open (asked in one form; the recommended option applies until answered):
+9. **Translation provider**: A Workers AI `m2m100-1.2b` (free, no new company, quality fair),
+   B Azure F0 (better, needs an Azure account with a card), C DeepL Free for headlines only
+   (best quality, 500,000 characters a month), or no translation (originals with the Safari
+   Translate hint). Recommended: A, kept only for languages that pass the 20 headline test,
+   with C as the fallback for the rest. You decide.
+10. **State-run outlets** (TASS, Xinhua, IRNA, Anadolu; Al Jazeera is state funded): shown with
+    the label, or hidden. Recommended: shown with the label, off until the owner turns on
+    "Add outlets from my places". You decide.
+11. **Archive lookup for saved stories**: on (the Archive sees the saved link, coming from
+    Cloudflare) or off. Recommended: on, with the first-use note. You decide.
+12. **AI framing note in Compare**: off, or on with the label "AI note, may be wrong".
+    Recommended: off (decision 31 keeps AI off by default). You decide.
