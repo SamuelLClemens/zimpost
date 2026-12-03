@@ -215,12 +215,18 @@ Each widget lists data source, storage kind, sharing default and what is deliber
    Mekonging's layout. Folded, the card shows one line. Mekong-only parts (city lists, marine,
    travel spots) are left out; the place comes from Settings. Storage: piece cache. Sharing:
    shareable (place and units).
-2. **News by chosen places.** `functions/api/news.js` over GDELT DOC (place queries, social image)
-   and publisher RSS. Refreshed through the day: when the app becomes visible and the last fetch
-   is older than the card's window; the quiz sets three windows (for example 07:00, 12:00, 18:00)
-   and the edge cache holds 15 minutes. Cards swipe horizontally; each story shows source and time.
-   A bounded "done for today" end (about 20 stories) replaces an endless feed. Storage: cache plus
-   "read" marks (log). Sharing: shareable (places list only).
+2. **News** (design: `docs/news-design.md`, slices 9 to 9c and 10b). A fixed catalogue of
+   outlet RSS feeds (BBC, NPR, DW, France 24, CBC, ABC, RNZ, Al Jazeera, WHO, NASA and others)
+   through `functions/api/news.js` with a feed-id allowlist; GDELT DOC for place stories and live
+   search. Stories are grouped on the phone into "Reported by N" or "Single source so far"; no
+   truth or bias score. Ranked on the phone by freshness, coverage, the owner's places and topics,
+   and "More like this" or "Less like this", with "Why am I seeing this?". Search covers 14 days
+   on the phone plus optional live GDELT search by POST. A daily briefing (default 07:00, built on
+   the next open) can be read aloud with the phone voice. Headline verbatim, short summary, link
+   out; no outlet logos; publisher photos off by default. Refreshed when the app becomes visible
+   and the last fetch is older than the card's window; edge cache 15 minutes. A bounded "done for
+   today" end (about 20 stories). Storage: cache, "read" marks (log), `news.prefs` (doc, private).
+   Sharing: shareable (places list only); preferences never.
 3. **Stocks.** Source decided in slice 11 (research: Finnhub free key through a Function with
    caching; verify free-plan quote coverage and the display licence before any build). Parts:
    picks list with day change and an "as of, delayed" stamp; a self-drawn SVG chart (1 day,
@@ -236,7 +242,10 @@ Each widget lists data source, storage kind, sharing default and what is deliber
 4. **Place history and context.** Wikipedia and Wikidata REST summaries for the owner's places and
    a story's place, cached, descriptive User-Agent, CC BY-SA attribution kept. Optional Workers AI
    note labelled "AI note, may be wrong" (slice 10; check the free allocation first). Pattern from
-   Kagi News: a short timeline plus a context block per story. Storage: cache. Sharing: none.
+   Kagi News: a short timeline plus a context block per story. A place named in a story opens a
+   sheet with an OpenStreetMap map (attribution, no bulk prefetch), a Wikimedia Commons photo with
+   its author and licence (no licence, no photo) and Wikidata facts (`docs/news-design.md`
+   section 5). Storage: cache. Sharing: none.
 5. **Notes.** Quick capture first (one tap, keyboard up), then title and body. Type `doc` per
    note, with conflict copies on sync (section 9.4). Never lost by an update; no automatic reload
    while a note is unsaved. Export as Markdown. Sharing: shareable, per note or per notebook.
@@ -254,10 +263,17 @@ Each widget lists data source, storage kind, sharing default and what is deliber
    merged calendar as another source and exportable as ICS. "Logging": a per-day entry (a short
    note, a mood or habit tick, what I did) attached to a date, shown in a day view and a month
    strip. Sharing: shareable per event or per day entry.
-9. **Expense logging.** One-tap entry (amount, category, note, date defaulting to today), integer
-   minor units plus an ISO currency, monthly totals by category as a bar chart and a table, CSV
-   export. Type `log`. Sharing: shareable as a household budget or private; defaults to private.
-   Not a bank connection and not financial advice.
+9. **Budget log, Mekonging port.** Mekonging's budget (`js/budget-ui.js`, `js/screens/budget.js`,
+   `js/currency.js`): quick add with frequent titles, categories plus up to 6 custom ones, donut
+   by category, trend, monthly or daily target, currency choice and convert through `/api/fx`
+   (open.er-api.com, 12 h cache). Travel parts (trip span, withdrawals, ATM fees, country
+   defaults) are left out. Integer minor units plus an ISO currency, CSV export. Type `log`.
+   Sharing: shareable as a household budget or private; defaults to private. Not a bank
+   connection and not financial advice.
+10. **Voice notes** (slice 8b). A microphone button in Notes records with `MediaRecorder`
+   (`audio/mp4` on iPhone), stored in the note piece, 10 minute cap, plays back on the phone.
+   Text by the iOS keyboard dictation button by default; in-app recognition only by owner choice.
+   Audio never leaves the phone through Zimpost. Sharing: with the note.
 
 ## 9. Household sharing: data model, permissions, sync
 
@@ -366,6 +382,13 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
 own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhone check), 8, 9,
 10, 11, 12, 6, 7, 14, 15. Sharing slices 16 to 20 stay last.
 
+**Proposed order (2026-12-03, owner decides; `docs/news-design.md` section 13):** 13, 13b, 13c,
+then 8 and 8b (notes and voice notes), 15 (budget), 4 (move and edit, needed for news topics and
+places), 9 (news core), 9b and 9c (verification, ranking, search), 10 (place context and maps),
+10b (daily briefing), 11 and 12 (stocks), 6, 7, 14. Sharing slices 16 to 20 stay last. Every
+slice after 13 touches `site/asset-manifest.json`, so they are stacked one at a time on top of
+slice 13, never built in parallel.
+
 ### Slice 2b: logo palette (merged, PR 13; owner picked option A, 2026-12-03)
 - Goal: the look follows the logo (decision 29, section 7).
 - Steps: show the owner two or three palette pictures built from the logo colours (light and dark
@@ -425,21 +448,66 @@ own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhon
   unsaved; Markdown export of notes; shopping items tick, clear and merge in a two-tab test.
 - Verify: guards, reload and deploy test, two-tab log merge test.
 
-### Slice 9: server guard and news by places (Sonnet)
-- Goal: `/api/news` over GDELT and RSS, app-key guard, refresh windows, bounded feed.
-- Files: `functions/_lib/guard.js`, `functions/api/news.js`, `js/lib/api.js`, `js/widgets/news.js`.
+### Slice 8b: voice notes (Sonnet; design `docs/news-design.md` section 10.1)
+- Goal: record, play and keep short voice notes inside a note.
+- First step: on the owner's iPhone Home Screen app, record, stop, close, reopen, record again
+  (WebKit bug 215884). If it fails, stop and report before building more.
+- Files: `js/widgets/notes.js`, `js/lib/recorder.js`.
+- Done: a recording survives reload and update; playback works; the 10 minute cap stops it; the
+  type is chosen with `MediaRecorder.isTypeSupported`; no audio leaves the phone.
+- Verify: guards, the iPhone test above, a reload test.
+
+### Slice 9: server guard and news core (Sonnet; design `docs/news-design.md` sections 1, 7, 8)
+- Goal: the catalogue feeds through `/api/news`, app-key guard, source label sheet, calm card.
+- Files: `functions/_lib/guard.js`, `functions/_lib/feeds.js`, `functions/api/news.js`,
+  `functions/api/places.js` (GDELT place stories), `js/lib/api.js`, `js/lib/news-sources.js`,
+  `js/widgets/news.js`.
 - Owner step: set the `APP_KEY` secret and type it once in Settings.
-- Done: real headlines for each chosen place on the phone; a request without the key returns 401;
-  no personal value in any URL; a "done for today" end shows; refresh follows the windows.
+- Done: stories from at least 3 outlets on the phone; headline verbatim, summary about 200
+  characters, link out, no logos, publisher photos off; the label sheet shows owner (with source),
+  fetched time and corrections link; a request without the key returns 401; a feed id outside
+  the allowlist returns 400; real headlines for each chosen place through `/api/places` (POST,
+  catalogue domains by default); no body in logs; no personal value in any URL; "done for
+  today" end.
 - Verify: guards, Pages preview deploy, curl without key gives 401, 375px screenshot.
 
-### Slice 10: place history and context (Sonnet)
-- Goal: Wikipedia and Wikidata summaries, optional labelled AI note, cached.
-- Files: `functions/api/context.js`, `js/widgets/place.js`.
+### Slice 9b: verification and ranking (Sonnet; design sections 2 and 3)
+- Goal: group stories on the phone, "Reported by N" and "Single source so far", Updated and
+  Correction labels, ranking with More, Less, Hide source and "Why am I seeing this?".
+- Files: `js/lib/news-group.js`, `js/lib/news-rank.js`, `js/widgets/news.js`, a saved feed
+  fixture under `scripts/fixtures/`.
+- Done: grouping hits and misses on the fixture are recorded in the PR; labels show; preferences
+  live in `news.prefs` (private) and survive reload; Manage resets weights; 400 stories group in
+  under 300 ms on the owner's iPhone, or the number is recorded and option B (design 7.3) goes to
+  the owner.
+- Verify: guards, fixture test, iPhone timing, 375px screenshot.
+
+### Slice 9c: search (Sonnet; design section 4)
+- Goal: 14-day search on the phone with topic, place, date and source filters, plus live search.
+- Files: `js/lib/news-index.js`, `functions/api/search.js`, `js/widgets/news.js`.
+- Done: phone search answers in under 100 ms on 3,000 stories; filters work; live search goes by
+  POST, is limited to catalogue domains by default, shows the "your words go to GDELT" note once,
+  and shows a plain message when rate limited (owner choice 7 can turn live search off).
+- Verify: guards, preview deploy, no query in any Zimpost URL or log.
+
+### Slice 10: place context and maps (Sonnet; design section 5)
+- Goal: Wikipedia and Wikidata summaries for places, and a story place sheet with map, credited
+  Commons photo and facts; optional labelled AI note; cached.
+- Files: `functions/api/context.js`, `js/widgets/place.js`, `js/lib/places.js` (gazetteer).
 - Owner step: add the `AI` binding if the AI note is wanted.
-- Done: a place shows a summary with attribution and, if enabled, a labelled AI note; a repeat
-  view is served from cache.
-- Verify: guards, preview deploy, cache header check.
+- Done: a place link in a story opens the sheet; the map shows OpenStreetMap attribution; the
+  photo shows author and licence, and no licence means no photo; "Map unavailable" shows when
+  tiles fail; a repeat view is served from cache (1 day edge, 30 days phone).
+- Verify: guards, preview deploy, cache header check, 375px screenshot.
+
+### Slice 10b: daily briefing (Sonnet; design section 6)
+- Goal: a short written briefing from the top groups, read aloud with the phone voice.
+- Files: `js/widgets/briefing.js`, `js/lib/speak.js`; `functions/api/tts.js` only if the owner
+  picks voice option C or D.
+- Done: built on the first open after the briefing time (default 07:00); "Listen" reads it with
+  `speechSynthesis` from a tap, tested in the owner's Home Screen app; outlet audio is a link
+  out; no AI text unless the owner turned it on, and then labelled "AI note, may be wrong".
+- Verify: guards, iPhone listening test, 375px screenshot.
 
 ### Slice 11: stocks data, charts and tables (Sonnet)
 - Goal: picks, day change, SVG charts (1d, 1m, 1y), a table; the source chosen and recorded.
@@ -488,12 +556,15 @@ own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhon
 - Done: an event and a day entry persist, appear in the merged calendar and export as valid ICS.
 - Verify: guards, import the ICS into a calendar app, reload and update tests.
 
-### Slice 15: expense logging (Sonnet), reaches M2
-- Goal: one-tap entry, monthly totals chart and table, CSV export.
-- Files: `js/widgets/expenses.js`, `js/lib/money.js`.
+### Slice 15: budget log, Mekonging port (Sonnet), reaches M2 (design section 10.2)
+- Goal: Mekonging's budget without the travel parts: quick add, frequent titles, categories with
+  custom ones, donut, trend, monthly or daily target, currency convert, CSV export.
+- Read first in Mekonging: `js/budget-ui.js`, `js/screens/budget.js`, `js/currency.js`,
+  `js/recap-spend.js` (entry points only).
+- Files: `js/widgets/budget.js`, `js/lib/money.js`, `functions/api/fx.js`.
 - Done: entries persist; totals equal a hand sum for a test month; amounts use integer minor units;
-  the CSV opens in a spreadsheet.
-- Verify: guards, a unit test for the money maths, CSV round trip.
+  the target and donut match the entries; `/api/fx` is cached 12 h; the CSV opens in a spreadsheet.
+- Verify: guards, a unit test for the money maths, CSV round trip, 375px screenshot.
 
 ### Slice 16: sharing design spike (Opus)
 - Goal: confirm or change sections 9.2 to 9.6 by prototyping the crypto and protocol, and settle the
@@ -539,7 +610,8 @@ own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhon
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a
-public release (needs the lawyer).
+public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
+on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow).
 
 ### Renumbering note (2026-12-02)
 Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
@@ -552,14 +624,19 @@ Verify terms, limits and response shape at the start of the slice that uses each
 | Source | Use | Link | Key | Notes |
 |---|---|---|---|---|
 | Open-Meteo forecast and geocoding | Weather | https://open-meteo.com/en/docs | None | CC BY 4.0 attribution, non-commercial, limits per IP. MET Norway is the fallback. |
-| GDELT DOC 2.0 API | News by place, images | https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ | None | Via `/api/news`; updates about every 15 minutes. |
-| Publisher RSS | News | per publisher | None | Via `/api/news`; honour each site's terms. |
+| GDELT DOC 2.0 API | Place stories, live search | https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ | None | Via `/api/places` and `/api/search`; `artlist` JSON (url, title, seendate, socialimage, domain, language, sourcecountry); at most 1 call per 5 s; terms are a legal item. |
+| Publisher RSS | News | catalogue in `docs/news-design.md` section 1.2 | None | Via `/api/news` with a feed-id allowlist; headline, short summary, link out, no logos; display terms are a legal item. |
 | Wikipedia and Wikidata REST | Place context | https://en.wikipedia.org/api/rest_v1/ | None | CC BY-SA; descriptive User-Agent; cache. |
-| Workers AI | Optional place note | https://developers.cloudflare.com/workers-ai/ | Binding | Check the free allocation at slice 10. Cache notes. |
+| Wikimedia Commons API | Place photos with credits | https://commons.wikimedia.org/w/api.php | None | Author and licence from `extmetadata`; no licence, no photo. |
+| Guardian Open Platform | Optional later news source | https://open-platform.theguardian.com/access/ | Developer key | Non-commercial key, 1 call/s, 500/day; legal item before use. |
+| open.er-api.com | Budget currency rates | https://open.er-api.com/v6/latest/USD | None | Via `/api/fx`, 12 h cache; attribution per its terms. |
+| Web Speech (`speechSynthesis`) | Briefing read-aloud | https://caniuse.com/speech-synthesis | n/a | On the phone, free; needs a tap; Home Screen behaviour checked in slice 10b. |
+| MediaRecorder | Voice notes | https://webkit.org/blog/11353/mediarecorder-api/ | n/a | `audio/mp4` on iPhone; microphone re-asked each launch (WebKit bug 215884). |
+| Workers AI | Optional place note, optional briefing voice | https://developers.cloudflare.com/workers-ai/platform/pricing/ | Binding | 10,000 free neurons a day; MeloTTS and Aura-1 voices only if the owner picks them. Cache notes. |
 | Stock quotes and consensus | Stocks | decided at slice 11 (Finnhub free key is the lead candidate) | Likely | Verify coverage and display licence; avoid sources limited to internal use. |
 | Google and Outlook ICS | Calendar "Show only" | provider help pages | The link | Secret (decision 5). |
 | Google Calendar API, Microsoft Graph | Calendar "Connect" | https://developers.google.com/calendar/api , https://learn.microsoft.com/graph/api/resources/calendar | OAuth client | Verify scopes, consent screens and token limits at slice 13a. |
-| OSM tiles and Leaflet | Optional maps | https://operations.osmfoundation.org/policies/tiles/ | None | Light use, attribution; vendored Leaflet. |
+| OSM tiles and Leaflet | Place sheet maps | https://operations.osmfoundation.org/policies/tiles/ | None | Light use, attribution, valid Referer, no bulk prefetch; vendored Leaflet. Esri keyless tiles are a legal item. |
 | Cloudflare KV | Sync blobs | https://developers.cloudflare.com/kv/ | Binding | Check write limits and free-tier daily writes at slice 17. |
 | Web Crypto | Encryption | https://developer.mozilla.org/docs/Web/API/Web_Crypto_API | n/a | PBKDF2, AES-GCM, ECDH in the browser; no vendored crypto library. |
 
@@ -572,6 +649,16 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
    child)? Legal and consent questions go to Omer Hanegbi or Omri Siri.
 4. Invite-code joining with no logins (decision 27) and the recovery-code step.
 5. The work calendar policy answer from IT (slice 13).
+6. Build order: the proposed order in section 10 (after the calendar slices: notes and voice
+   notes, budget, move and edit, news, places, briefing, stocks) or decision 28. Recommended:
+   proposed.
+7. M1 wording: the M1 row (section 2) and slice 13's done line list the quiz, news, stocks, notes
+   and the shopping list at the end of slice 13, but both orders build those after slice 13.
+   Recommended: redefine M1 and M2 in a small docs change once the order is chosen.
+8. News design choices (`docs/news-design.md` section 13): read-aloud voice (phone), AI note in
+   the briefing (off), publisher photos (off), headline font (serif), voice to text (keyboard
+   dictation), live GDELT search (on), briefing time (07:00). Legal items in that file's section
+   11 go to Omer Hanegbi or Omri Siri.
 
 ## 13. Accounts and owner steps
 - Cloudflare Pages and the custom domain `zimpost.com`: done in slice 1.

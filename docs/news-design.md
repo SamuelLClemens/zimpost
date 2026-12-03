@@ -1,0 +1,518 @@
+# News design (slices 8b, 9, 9b, 9c, 10, 10b, 15)
+
+Design for PLAN widgets 2, 4, 9 and 10, written before any news code. Docs only.
+Date: 2026-12-03. Facts about feeds, Cloudflare, Safari, GDELT and Wikimedia were checked on the
+pages listed in section 12 on that date. Anything not stated on those pages is marked
+**unverified** or **inference** and has a check in the slice that needs it. Licensing and terms
+questions are not answered here: they are listed in section 11 for Omer Hanegbi or Omri Siri.
+
+## 0. Summary in short words
+- **News card**: calm list of today's stories, like the BBC or NPR apps. Headline, outlet, time,
+  one short line. Tap opens the outlet's own page.
+- **Same story, many outlets**: when several outlets report the same event, Zimpost shows it
+  once with a line such as "Reported by 4: BBC, DW, NPR, CBC". A story only one outlet has
+  says "Single source so far".
+- **Honest words**: Zimpost never says "true" or "verified". It says how many independent
+  outlets report the story, and shows corrections when an outlet publishes them.
+- **You choose**: "More like this" and "Less like this" on each story. Those choices move
+  stories up or down. "Why am I seeing this?" explains the order in plain words. All of this
+  is kept on the phone, with no account and nothing sent to a server.
+- **Search**: finds stories already on the phone (last 14 days) and, if the owner allows it,
+  searches the wider web of news through GDELT.
+- **Places**: a story about a place can open a small sheet with a map, a photo from Wikimedia
+  Commons with its credit, and a few facts from Wikipedia.
+- **Daily briefing**: once a day (default 07:00, shown the next time the app opens), the top
+  stories as a short written page. A "Listen" button reads it aloud with the phone's own
+  voice, which is free. No AI by default.
+- **Voice notes**: record a note on the phone. For text, use the keyboard's dictation button.
+- **Budget**: a port of Mekonging's budget log (quick add, categories, chart, monthly target).
+- **Proposed build order** (after the calendar slices): notes and voice notes, budget, move and
+  edit (slice 4, needed to pick news topics and places), news core, verification and search,
+  places and maps, daily briefing, stocks. The owner decides (section 13).
+
+A news card on the phone (sketch):
+
+```
++-------------------------------------------+
+| NEWS                        07:42  [Brief] |
+|-------------------------------------------|
+| Floods close main road into Nairobi       |
+| BBC . 2 h  |  Reported by 4: BBC, DW, ... |
+| Heavy rain since Sunday has cut ...       |
+|-------------------------------------------|
+| Central bank holds rates at 4.5%          |
+| NPR . 35 min  |  ( Single source so far ) |
+| The decision was expected by most ...     |
+|-------------------------------------------|
+| [More like this] [Less like this] [Why?]  |
++-------------------------------------------+
+```
+
+## 1. Sources and trust (part a)
+
+### 1.1 Summary in short words
+- Zimpost reads a fixed list of well known outlets through their public RSS feeds.
+- Each outlet has a label sheet: country, owner, when the feed was fetched, and its
+  corrections page.
+- Headlines are shown exactly as the outlet wrote them, with a short summary and a link out.
+  No outlet logos and no outlet photos by default.
+
+### 1.2 Catalogue
+Every feed URL below returned HTTP 200 with a feed document (RSS, RDF or Atom) in a curl check
+on 2026-12-03. Short BBC paths such as `news/asia/rss.xml`, `news/tech/rss.xml` or
+`news/science/rss.xml` returned 404 and are not used; the measured BBC paths are listed in full. The catalogue is a
+plain data file in the app, `site/js/lib/news-sources.js`, and the server keeps the same list as
+an allowlist in `functions/_lib/feeds.js`. A feed that is not in the allowlist is never fetched.
+
+| Id prefix | Outlet | Country | Ownership (source) | Feeds (ids) |
+|---|---|---|---|---|
+| `bbc` | BBC News | UK | Public corporation, Royal Charter [F1] | Under `feeds.bbci.co.uk/`: world (`news/world/rss.xml`), uk (`news/uk/rss.xml`), asia (`news/world/asia/rss.xml`), mideast (`news/world/middle_east/rss.xml`), europe (`news/world/europe/rss.xml`), africa (`news/world/africa/rss.xml`), usca (`news/world/us_and_canada/rss.xml`), latam (`news/world/latin_america/rss.xml`), politics (`news/politics/rss.xml`), business (`news/business/rss.xml`), science (`news/science_and_environment/rss.xml`), health (`news/health/rss.xml`), tech (`news/technology/rss.xml`), arts (`news/entertainment_and_arts/rss.xml`), sport (`sport/rss.xml`) |
+| `npr` | NPR | US | Non-profit membership organisation [F2] | 1001 news, 1004 world, 1014 politics, 1006 business, 1007 science, 1128 health, 1019 tech, 1008 arts (`feeds.npr.org/<id>/rss.xml`) |
+| `dw` | Deutsche Welle | Germany | Public broadcaster, federal law | top (`rss.dw.com/xml/rss-en-top`), world (`rss.dw.com/rdf/rss-en-world`) |
+| `f24` | France 24 | France | Public, France Medias Monde | top (`www.france24.com/en/rss`), europe (`/en/europe/rss`) |
+| `cbc` | CBC News | Canada | Public Crown corporation | top (`www.cbc.ca/webfeed/rss/rss-topstories`), world (`rss-world`), tech (`rss-technology`) |
+| `abc` | ABC News | Australia | Public, ABC Act | top (`www.abc.net.au/news/feed/51120/rss.xml`) |
+| `rnz` | RNZ | New Zealand | Public, Crown entity | world (`www.rnz.co.nz/rss/world.xml`), national (`national.xml`) |
+| `alj` | Al Jazeera English | Qatar | State funded network | all (`www.aljazeera.com/xml/rss/all.xml`) |
+| `who` | World Health Organization | International | UN agency (primary source) | news (`www.who.int/rss-feeds/news-english.xml`) |
+| `nasa` | NASA | US | US government agency (primary source) | releases (`www.nasa.gov/news-release/feed/`) |
+| `cb` | Carbon Brief | UK | Non-profit, foundation funded | all (`www.carbonbrief.org/feed/`) |
+| `nature` | Nature | UK | Springer Nature, commercial | news (`www.nature.com/nature.rss`) |
+| `ars` | Ars Technica | US | Conde Nast, commercial | all (`feeds.arstechnica.com/arstechnica/index`) |
+| `conv` | The Conversation | International | Non-profit, academic authors | global (`theconversation.com/global/articles.atom`) |
+
+Ownership lines other than BBC and NPR are from general knowledge and are marked **unverified**
+until slice 9 fills `ownershipSource` with a link to each outlet's own "about" page.
+
+Catalogue record (one per feed):
+
+```js
+{ id: "bbc-world", outlet: "BBC News", country: "GB",
+  ownership: "Public corporation (Royal Charter)",
+  ownershipSource: "https://www.bbc.com/aboutthebbc/...", checked: "2026-12-03",
+  topics: ["world"], regions: ["*"],
+  url: "https://feeds.bbci.co.uk/news/world/rss.xml",
+  correctionsUrl: "https://www.bbc.co.uk/contact/complaints/corrections-and-clarifications" }
+```
+
+Left out, with reasons:
+- **Reuters**: no public RSS since 2020 [F3]. Third-party mirrors are not used.
+- **AP**: `apnews.com/rss` and the hub feed answered 403 on 2026-12-03 [F4].
+- **NHK World**: the English feed URL answered 404 on 2026-12-03.
+- **The Guardian**: has RSS and an Open Platform API, but the free developer key is for
+  non-commercial use, 1 call per second, 500 per day [F5]. Kept as an optional later source
+  after the legal question in section 11.
+- **Google News RSS**: excluded by PLAN decision 24 (no scraped aggregator).
+- **GDELT** is not an outlet. It is used for place stories and live search (sections 4 and 5),
+  and its results are filtered to catalogue domains by default.
+
+### 1.3 Source label sheet
+Tapping the outlet name opens a small sheet:
+- Outlet name and country.
+- Owner, with a link to where that fact came from and the date it was checked.
+- "Feed fetched 07:31" (the time this copy was taken).
+- "Corrections page" link, when the outlet has one.
+- "Hide this source" (section 3).
+
+### 1.4 Safe default display (pending legal)
+- Headline verbatim, a summary trimmed to about 200 characters, the time, and a link to the
+  outlet's page. The full article is never copied into Zimpost.
+- No outlet logos. BBC's RSS terms ask for attribution and do not allow use of the logo [F1];
+  the other outlets are treated the same way until legal answers.
+- Publisher images (`media:thumbnail`, `socialimage`) are **off** by default (owner choice 4).
+
+## 2. Verification (part b)
+
+### 2.1 Summary in short words
+- Stories from different outlets about the same event are grouped on the phone.
+- The group shows how many outlets report it. One outlet means "Single source so far".
+- If an outlet changes a headline or posts a correction, Zimpost says so.
+- Zimpost never gives a "truth" score or a bias score.
+
+### 2.2 Grouping on the phone
+Inputs: the stories from every fetched feed (title, summary, link, time, outlet).
+1. Normalise: lower case, strip punctuation, drop common words, keep words of 3 or more
+   letters, keep numbers.
+2. Find names and places: capitalised word runs in the original title, and matches against the
+   place list (section 5).
+3. Join two stories into one group when all hold:
+   - they share at least one place or name, and
+   - word overlap (Jaccard on title plus summary words) is 0.3 or more, and
+   - they were published within 36 hours of each other.
+4. The lead story of a group is the newest story from the outlet with the highest learned
+   weight (section 3); ties go to the earliest publisher.
+5. Count **outlets**, not feeds: BBC world and BBC Africa carrying the same story count once.
+
+The thresholds (0.3, 36 h) are a starting point. Slice 9b tunes them on a saved fixture of real
+feeds and records the hit and miss counts in the PR.
+
+### 2.3 Labels
+| Label | When | Meaning shown on tap |
+|---|---|---|
+| Reported by N: A, B, C | N of 2 or more different outlets in the group | "N independent outlets in your list report this story." |
+| Single source so far | Only one outlet | "Only one outlet in your list reports this so far. Others may follow." |
+| Updated | The same link comes back with a different headline | Shows old and new wording, with times. |
+| Correction | The outlet's corrections feed or page lists this link (NPR has a corrections feed [F2]) | Link to the outlet's correction. |
+| Analysis | The feed marks the item as analysis or opinion (category or URL path) | "This is analysis, not straight news." |
+
+### 2.4 What "verified" can and cannot mean
+- It **can** mean: several independent outlets with their own newsrooms report it.
+- It **cannot** mean: Zimpost checked the facts. Outlets copy wire copy, so "Reported by 4" may
+  still trace to one wire report. The tap text says so.
+- No bias or reliability scores. Services such as Ground News average third-party ratings
+  (AllSides, Ad Fontes, MBFC) [C2]; using those ratings is a licensing question (section 11)
+  and a judgement the owner has not asked for.
+
+## 3. Ranking and personalisation (part c)
+
+### 3.1 Summary in short words
+- Newer stories and stories many outlets report come first.
+- Stories about your places and topics get a boost.
+- "More like this" and "Less like this" teach Zimpost what you want, like Google News.
+- "Why am I seeing this?" tells you the reasons in plain words.
+- Everything is worked out on the phone. Nothing about what you read leaves it.
+
+### 3.2 Score
+For each group (the lead story represents it):
+
+```
+score = freshness + coverage + match + learned
+freshness = 6 * 0.5 ^ (age_hours / 8)          (halves every 8 hours)
+coverage  = min(outlets - 1, 4)                  (0 to 4)
+match     = 3 if a saved place matches, else 2 if a saved topic matches, else 0
+learned   = sum of weights for source, topic, place and keywords, each kept in [-3, +3]
+```
+
+- "More like this" adds 1 to the weight of the story's source, topic, places and its two
+  strongest keywords. "Less like this" subtracts 1. Weights stay between -3 and +3.
+- "Hide this source" removes the outlet until the owner unhides it.
+- Weights live in a private piece `news.prefs` (kind `doc`, sharing `none`), saved through the
+  normal piece storage. A "Manage" list shows every learned weight with a reset button.
+- The card shows about 20 groups, then a "You are done for today" line. No endless scroll.
+
+### 3.3 "Why am I seeing this?"
+```
+Why this story
+- Reported by 4 outlets
+- About Nairobi, one of your places
+- You asked for more from: Africa, Climate
+- Published 2 hours ago
+[Less like this]   [Manage]
+```
+
+## 4. Search (part d)
+
+### 4.1 Summary in short words
+- Search first looks through the stories already on the phone (last 14 days). Fast, private.
+- "Search all news" asks GDELT, a free news index, for more. The search words go to GDELT;
+  the screen says so before the first live search.
+- Filters: topic, place, date range, source.
+
+### 4.2 On the phone
+- Keep 14 days of stories, about 3,000 items (title, summary, link, time, outlet, topics,
+  places). Older items are dropped first.
+- A small word index (word to story ids) built after each fetch.
+- Filters for topic, place, date (today, 3 days, 14 days) and source.
+- Recent searches are kept on the phone only and can be cleared.
+
+### 4.3 Live search
+- `POST /api/search` with body `{ q, topic, place, days }`. The query never goes in a URL to
+  Zimpost.
+- The server calls the GDELT DOC 2.0 API in `artlist` mode with JSON output, limited by default
+  to catalogue domains (`domain:` terms). Fields used: `url`, `title`, `seendate`, `domain`,
+  `language`, `sourcecountry`; `socialimage` is ignored while publisher images are off [F6].
+- GDELT asks for at most one call every 5 seconds [F6]. The server caches answers for 5
+  minutes and returns a plain "Too many searches, try again in a few seconds" when the limit
+  is hit.
+- The server must send the query to GDELT in its URL (GDELT has no POST). This is the one place
+  a search term leaves Zimpost; the first-use note says so (threat T3).
+- The Guardian API is a later option (section 1.2).
+
+### 4.4 Later: search everything
+A later step can add a `search(query)` hook to the widget contract so one search box looks in
+news, notes and calendar together. Not part of these slices.
+
+## 5. Place context (part e)
+
+### 5.1 Summary in short words
+- When a story names a place, the place name becomes a link.
+- The link opens a sheet with a small map, a photo with its credit, and a few facts.
+- It reuses the place context card planned in PLAN widget 4.
+
+### 5.2 Finding places in stories
+- A place list: the owner's saved places plus a gazetteer of countries and large cities from
+  Wikidata (CC0 [P12], to confirm at slice 10).
+- Whole-word, case-sensitive match on the original headline and summary.
+- GDELT `sourcecountry` is where the outlet is based, not where the story happens, so it is not
+  used for places.
+
+### 5.3 The sheet
+```
++-------------------------------------------+
+| Nairobi, Kenya                       [x]  |
+| [ small map, pin on Nairobi             ] |
+| (c) OpenStreetMap contributors            |
+| [ photo 16:9                            ] |
+| Photo: J. Doe, CC BY-SA 4.0, Wikimedia    |
+| Capital and largest city of Kenya ...     |
+| Population 4.4 million (Wikidata, 2019)   |
+| Wikipedia ->                              |
++-------------------------------------------+
+```
+- **Map**: Leaflet with OpenStreetMap standard tiles, attribution always visible, the app's
+  Referer sent, no bulk or offline prefetch [P10]. Tiles load directly from the OSM tile host
+  (the policy expects real browser requests with a Referer, so they are not proxied). Esri keyless tiles are a legal item
+  (section 11). When tiles fail: "Map unavailable" and the coordinates.
+- **Photo**: the page thumbnail from the Wikipedia REST summary [P11], with author and licence
+  read from Wikimedia Commons `extmetadata` [P13]. If no licence is found, no photo is shown.
+  The image file loads directly from `upload.wikimedia.org`; `context.js` returns only JSON.
+- **Who sees what**: the OSM tile host and Wikimedia see the phone's address and which map area
+  or photo was opened, as with any website. The sheet's credit line names both. No outlet host
+  is contacted from the phone.
+- **Facts**: the Wikipedia summary extract and Wikidata population with its date.
+- Data comes through `POST /api/context` with body `{ place }`. The server sends a descriptive
+  User-Agent as Wikimedia asks [P14], caches on the edge for 1 day, and the phone keeps a copy
+  for 30 days.
+
+## 6. Daily briefing (part f)
+
+### 6.1 Summary in short words
+- Once a day Zimpost prepares a short page: the top stories, each in one or two lines, with
+  their outlets.
+- "Listen" reads it aloud with the phone's own voice. It costs nothing and nothing leaves
+  the phone.
+- Images come from Wikimedia Commons with credits, never from the outlets (by default).
+- AI text is off. If the owner turns it on later, it is labelled "AI note, may be wrong".
+
+### 6.2 When
+- Default 07:00 local time (owner choice 8). A PWA cannot wake itself to build it, so the
+  briefing is built the first time the app opens after 07:00. No push notification.
+
+### 6.3 Writing (no AI)
+- Built from the top 5 to 8 groups after ranking: headline (verbatim, lead outlet),
+  "Reported by N", one summary line, and a place link when there is one.
+- Ends with a fixed line "That is today's briefing" and the time it was built (the same calm
+  end as Kagi News [C5]).
+
+### 6.4 Audio options
+| Option | What | Cost | Notes |
+|---|---|---|---|
+| **A. Phone voice** (recommended) | `speechSynthesis` reads the written briefing | 0 | Supported in Safari on iOS since 7 [P1]. Must start from a tap. Behaviour in a Home Screen app and with the screen locked is **unverified**; slice 10b tests it on the owner's iPhone. |
+| B. Outlet audio link | Links to NPR News Now [F7] and Up First | 0 | Link out only. The Up First feed says "For Personal Use Only"; playing it inside Zimpost is a legal item. |
+| C. Workers AI voice | `POST /api/tts` using MeloTTS or Aura-1 on Workers AI | about 0 | 10,000 free neurons a day [P5]. MeloTTS is $0.0002 per audio minute; Aura-1 about $0.015 per 1,000 characters, roughly 6,136 neurons for a 4,500 character briefing (**inference** from the pricing page). Needs an `AI` binding in Pages. Background audio in a Home Screen app has open WebKit bugs [P2][P3]. |
+| D. Paid voice service | A provider such as Amazon Polly or Google Cloud TTS | $0.54 to $4.05 a month for about 135,000 characters a month [P6][P7] | Key as a Cloudflare Pages secret the owner sets. Text goes to that provider. |
+| E. AI note add-on | One AI paragraph on top of the briefing | Workers AI free tier | Off by default. Always labelled "AI note, may be wrong". |
+
+Recommended default: **A plus B links**. No AI key, no cost, nothing leaves the phone.
+
+### 6.5 Images
+- Only Wikimedia Commons images with author and licence shown under the image (section 5.3).
+
+## 7. Server (part g)
+
+### 7.1 Summary in short words
+- A few small server functions fetch feeds and look things up for the phone.
+- They only talk to sites on a fixed list, only answer Zimpost (app key), and keep no record of
+  what was asked.
+- Stories are grouped on the phone, not on the server. This needs no extra Cloudflare service.
+
+### 7.2 Functions
+All use the shared guard in `functions/_lib/guard.js`: POST only, `X-App-Key` checked against
+`env.APP_KEY`, host allowlist, response capped at 1 MB, 8 second upstream timeout, and no
+logging of request or response bodies.
+
+| Function | Body | Upstream | Edge cache |
+|---|---|---|---|
+| `functions/api/news.js` | `{ feeds: [ids] }`, at most 12 ids | Catalogue feeds only (`functions/_lib/feeds.js`) | 15 min per feed, Cache API with a synthetic key URL per feed id [P8] |
+| `functions/api/places.js` | `{ place, days }` | GDELT DOC 2.0 | 15 min |
+| `functions/api/search.js` | `{ q, topic, place, days }` | GDELT DOC 2.0 | 5 min |
+| `functions/api/context.js` | `{ place }` | Wikipedia REST, Wikidata, Commons | 1 day |
+| `functions/api/tts.js` | `{ text }` | Workers AI or a paid provider | none; only if option C or D is chosen |
+| `functions/api/fx.js` | `{ base }` | open.er-api.com | 12 h |
+
+`news.js` answers `[{ id, fetchedAt, status, xml }]`. The phone parses the XML with
+`DOMParser`, reads text with `textContent`, and never inserts feed HTML.
+
+### 7.3 Where grouping runs
+| Option | How | Cost and limits | Verdict |
+|---|---|---|---|
+| **A. On the phone** | Phone fetches feeds through `news.js`, groups and ranks locally | No extra service. CPU on the iPhone. | **Recommended** |
+| B. Cron Worker plus KV | A separate Worker runs every 15 minutes, groups, writes to KV | Pages Functions have no Cron Triggers, so a second Worker is needed [P9]. 96 KV writes a day is within the free 1,000 [P4]. The free 10 ms CPU per request is likely too little for 400 stories, which may force Workers Paid ($5 a month) [P9]. | Later, only if A is too slow |
+| C. On every request at the edge | `news.js` groups before answering | Same CPU limit as B, repeated per request | Not recommended |
+
+Target for option A: grouping 400 stories in under 300 ms on the owner's iPhone, measured in
+slice 9b. If it fails, slice 9b records the number and option B becomes an owner decision.
+
+## 8. Look (part h)
+
+### 8.1 Summary in short words
+- Calm and plain, like the BBC and NPR apps: lots of white space, clear headlines, small grey
+  details.
+- Uses the Zimpost logo colours. Red is never the main colour.
+
+### 8.2 Rules
+- The news group uses the "world" colour from the logo palette (sky blue, PLAN decision 29).
+- Headlines in `ui-serif` at 17 px (owner choice 5); details in the system sans at 13 px with
+  tabular numerals for times and counts.
+- The outlet and time line sits above the summary so the source is read first.
+- "Single source so far" is an outlined pill; "Reported by N" is plain text.
+- No red. A "New" chip is neutral grey. Orange is used only for the Play button.
+- Images 16:9 with the credit line under the image, never on top of it.
+- Contrast at least 4.5:1, tap targets at least 44 px, and no motion when the phone asks for
+  reduced motion.
+
+## 9. Threats and guards (part i)
+
+### 9.1 Summary in short words
+- The list below is what could go wrong and what stops it.
+
+| # | Threat | Guard |
+|---|---|---|
+| T1 | The server is used as an open proxy | Feed id allowlist, host allowlist, app key, POST only, size cap |
+| T2 | Personal values (places, searches) in URLs or logs | POST bodies only to Zimpost; no body logging; check.py secrets guard |
+| T3 | Search terms reach GDELT | Only on "Search all news"; first-use note; owner choice 7 can turn it off |
+| T4 | Hostile feed content (script, tracking pixels, bad links) | `DOMParser`, `textContent` only, no `innerHTML`; links must be https and on the outlet's own domain |
+| T5 | A fake feed pretends to be an outlet | Feeds come only from the catalogue URLs; the label sheet shows the feed URL host |
+| T6 | "Reported by N" read as "true" | Wording in 2.4; no "verified" word anywhere |
+| T7 | AI text read as fact | AI off by default; label "AI note, may be wrong" |
+| T8 | Rights of outlets and photographers | Safe default (1.4); credits on every image; section 11 |
+| T9 | Third-party tracking through images or audio | Publisher images off; only OSM tiles and Wikimedia images load from third-party hosts (5.3); no outlet scripts |
+| T13 | A future Content Security Policy blocks maps or photos | Zimpost has no CSP today (checked `site/index.html` and `site/_headers` on 2026-12-03). If one is added, `img-src` must list the OSM tile host and `upload.wikimedia.org` |
+| T10 | Stories and preferences lost when Safari clears storage | Stories are re-fetchable; `news.prefs` is a normal piece, so it follows the PLAN 9.4 storage and sync rules; Safari eviction risk per [P15] |
+| T11 | Voice note audio leaves the phone | Recording stays in the piece; keyboard dictation is the owner's iOS setting |
+| T12 | Upstream rate limits (GDELT 1 per 5 s, Wikimedia etiquette) | Edge caches in 7.2; plain "try again" messages |
+
+## 10. Voice notes and budget
+
+### 10.1 Voice notes (slice 8b)
+Summary in short words: a microphone button in Notes records a short note. It plays back on
+the phone. For text, use the keyboard's dictation button.
+
+- Recording with `MediaRecorder`. Safari records `audio/mp4` (AAC) [P16]; `audio/webm` is
+  reported from iOS 18.4 (**unverified**). Pick the type with `MediaRecorder.isTypeSupported`.
+- The audio Blob is stored in the note piece. Cap: 10 minutes per recording.
+- In a Home Screen app the microphone permission is asked again on each launch (WebKit bug
+  215884 [P3]), and a forum thread reports recording failing after the app is reopened
+  (Apple forum 797987). **First step of slice 8b**: on the owner's iPhone, record, stop, close
+  the app, reopen, record again. If it fails, the slice stops and reports.
+- Transcription options:
+  - **Keyboard dictation** (recommended): the owner taps the iOS keyboard microphone in the
+    note's text field. No code. Whether audio goes to Apple depends on the owner's iOS
+    settings (**inference**; a legal item in section 11).
+  - `webkitSpeechRecognition`: partial support in Safari from iOS 14.5 [P1]; **unverified** in
+    a Home Screen app; a legal item.
+  - On-device Whisper (tiny model about 41 MB): later, only if the owner asks.
+
+### 10.2 Budget (slice 15, port from Mekonging)
+Summary in short words: the same budget log as Mekonging, without the travel parts.
+
+Read in Mekonging (file list and entry points only):
+- `js/budget-ui.js` (315 lines): `EXP_CATS`, custom categories (up to 6), `expCatPicker`,
+  `frequentExpenseTitles`, `expTitlePicker`, `expenseAddCard`, `budgetTarget`, `fmtLogDate`,
+  `budgetLogRow`.
+- `js/screens/budget.js` (489 lines): `budgetSummaryCard` (donut), `budgetFxCard`,
+  `budgetTrendCard`, the target editor, withdrawals, `expensesScreen`.
+- `js/currency.js` (160 lines): rates from open.er-api.com, `convert`.
+- `js/recap-spend.js` (30 lines).
+
+Port: quick add, categories with custom ones, frequent titles, donut, trend, monthly or daily
+target, currency choice and convert.
+Leave out: trip span, cash withdrawals and ATM fees, country defaults, price annotations.
+Server: `POST /api/fx` with a 12 hour edge cache. Storage: a `log` piece with amounts in integer
+minor units (cents). Not a bank connection and not financial advice.
+
+## 10a. Done criteria per slice (part j)
+Summary in short words: each slice is done only when it is seen working on the owner's iPhone
+and the checks are green. The full entries are in PLAN section 10.
+
+| Slice | Done when |
+|---|---|
+| 8b Voice notes | Record, stop, reopen the app, record again works on the owner's iPhone; playback works; a 10 minute cap stops recording |
+| 9 News core | The card shows stories from at least 3 outlets through `news.js`; each chosen place shows real headlines through `places.js`; a feed id outside the allowlist gets 400; no request body in logs; label sheet shows owner and corrections link |
+| 9b Verification and ranking | On the saved fixture, grouping hits and misses are recorded; "Reported by N" and "Single source so far" show; More, Less and Why work and survive a reload; 400 stories group in under 300 ms on the iPhone (or the number is recorded) |
+| 9c Search | Phone search returns results in under 100 ms on 3,000 items; filters work; live search goes by POST and shows the GDELT note once; rate limit message shows |
+| 10 Place context and maps | A place link opens the sheet with map, credited photo and facts; no licence means no photo; "Map unavailable" shows when tiles fail |
+| 10b Daily briefing | Built on the first open after 07:00; "Listen" reads it with the phone voice from a tap, tested in the Home Screen app; no AI text unless the owner turned it on, and then labelled |
+| 15 Budget | Quick add, categories, donut, trend and target work; amounts are stored as integers; `fx.js` cached 12 h; values survive a reload |
+
+## 11. Legal questions (for Omer Hanegbi or Omri Siri)
+Not answered here. Each item blocks only the feature named.
+1. Showing headline, a short summary and a link from each catalogue outlet's RSS (slice 9).
+2. Showing publisher images from feeds (owner choice 4).
+3. Playing outlet audio (NPR News Now, Up First) inside the app instead of linking out (10b).
+4. Reading outlet headlines and summaries aloud with the phone voice or a server voice (10b).
+5. The Guardian Open Platform non-commercial key (later source).
+6. Esri keyless map tiles versus OpenStreetMap only (slice 10).
+7. GDELT terms for showing search results (slice 9c).
+8. Using third-party bias or reliability ratings (not planned).
+9. Voice audio sent to Apple by keyboard dictation or `webkitSpeechRecognition` (slice 8b).
+
+## 12. Sources
+Checked 2026-12-03. Method note: some BBC pages blocked automated reading and some NPR pages
+timed out; facts from those outlets rest on the linked pages and are marked where they matter.
+
+Feeds and outlets:
+- [F1] BBC sharing terms: https://www.bbc.co.uk/usingthebbc/terms/can-i-share-things-from-the-bbc/ ;
+  BBC feeds list: https://www.bbc.com/news/10628494 ; corrections:
+  https://www.bbc.co.uk/contact/complaints/corrections-and-clarifications
+- [F2] NPR terms: https://www.npr.org/about-npr/179876898/terms-of-use ; rights:
+  https://www.npr.org/about-npr/179881519/rights-and-permissions-information ; corrections
+  feed: https://feeds.npr.org/corrections/rss.xml
+- [F3] Reuters RSS removed: https://tildes.net/~tech/pwe/reuters_removes_rss_feeds
+- [F4] AP RSS (403 on the check date): https://apnews.com/rss
+- [F5] Guardian Open Platform access: https://open-platform.theguardian.com/access/
+- [F6] GDELT DOC 2.0 API: https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/
+- [F7] NPR News Now: https://www.npr.org/series/500005/npr-news-now
+- [F8] CBC feeds: https://www.cbc.ca/rss/
+- [F9] DW: https://rss.dw.com/xml/rss-en-top
+- [F10] France 24: https://www.france24.com/en/rss
+- [F11] WHO: https://www.who.int/rss-feeds/news-english.xml
+- [F12] The Conversation: https://theconversation.com/global/articles.atom
+
+Comparable apps (patterns only):
+- [C1] Google News Full Coverage: https://blog.google/products/news/get-full-news-story-full-coverage-search/ ;
+  stories like this: https://support.google.com/googlenews/answer/9005749
+- [C2] Ground News rating system: https://ground.news/rating-system
+- [C3] Apple News: https://www.apple.com/apple-news/
+- [C4] Particle: https://techcrunch.com/2024/11/12/particle-launches-an-ai-news-app-to-help-publishers-instead-of-just-stealing-their-work
+- [C5] Kagi News: https://blog.kagi.com/kagi-news
+- [C6] NewsBlur intelligence trainer: https://newsblur.com/features/intelligence-training
+- [C7] BBC News app: https://apps.apple.com/gb/app/bbc-news/id377382255
+- [C8] NPR app (NPR One folded into the NPR app): https://www.npr.org/about-npr/1218775096/npr-unifies-mobile-app-experience-for-listeners-sunsets-npr-one-app
+
+Platform:
+- [P1] speechSynthesis support: https://caniuse.com/speech-synthesis ; speech recognition:
+  https://caniuse.com/speech-recognition
+- [P2] WebKit bug 198277 (audio in Home Screen apps): https://bugs.webkit.org/show_bug.cgi?id=198277
+- [P3] WebKit bugs 295518 and 215884: https://bugs.webkit.org/show_bug.cgi?id=295518 ,
+  https://bugs.webkit.org/show_bug.cgi?id=215884
+- [P4] Workers KV limits: https://developers.cloudflare.com/kv/platform/limits/
+- [P5] Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
+- [P6] Amazon Polly pricing: https://aws.amazon.com/polly/pricing/
+- [P7] Google Cloud TTS pricing: https://cloud.google.com/text-to-speech/pricing
+- [P8] Workers Cache API: https://developers.cloudflare.com/workers/runtime-apis/cache/
+- [P9] Workers limits: https://developers.cloudflare.com/workers/platform/limits/ ; Pages
+  Functions: https://developers.cloudflare.com/pages/functions/
+- [P10] OSM tile policy: https://operations.osmfoundation.org/policies/tiles/
+- [P11] Wikipedia REST API: https://en.wikipedia.org/api/rest_v1/
+- [P12] Wikidata data licence (CC0): to confirm at slice 10
+- [P13] Commons API: https://commons.wikimedia.org/w/api.php
+- [P14] Wikimedia User-Agent policy: https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy
+- [P15] WebKit storage policy: https://webkit.org/blog/14403/updates-to-storage-policy/
+- [P16] WebKit MediaRecorder: https://webkit.org/blog/11353/mediarecorder-api/
+
+## 13. Owner choices
+Each has a recommended option. "You decide" is always an answer.
+1. **Build order**: the proposed order after the calendar slices (notes and voice notes,
+   budget, move and edit, news core, verification and search, places and maps, briefing,
+   stocks) or the current PLAN order (decision 28).
+   Recommended: proposed. You decide.
+2. **Read-aloud voice**: phone voice (free), Workers AI (about free, needs a binding) or a paid
+   service. Recommended: phone voice. You decide.
+3. **AI note in the briefing**: off or on (labelled). Recommended: off. You decide.
+4. **Publisher photos**: off or on (after legal). Recommended: off. You decide.
+5. **Headline font**: serif or sans. Recommended: serif. You decide.
+6. **Voice to text**: keyboard dictation, in-app recognition, or none. Recommended: keyboard
+   dictation. You decide.
+7. **Live search through GDELT**: on or off. Recommended: on. You decide.
+8. **Briefing time**: 07:00 or another time. Recommended: 07:00. You decide.
