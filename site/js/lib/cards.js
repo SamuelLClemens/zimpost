@@ -71,7 +71,7 @@ function context(el, card, manifest, piece) {
   return {
     config: { place: store.get("place"), units: store.get("units", "c"), ...(manifest.defaults || {}).config, ...card.config },
     size: card.size,
-    piece: { read: piece.read, write: piece.write },
+    piece: { read: piece.read, write: piece.write, update: piece.update, onChange: piece.onChange },
     api,
     // The calendar capability, only for widgets that ask for it (manifest.needs).
     calendar: (manifest.needs || []).includes("calendar-sources") ? calendar.handle : null,
