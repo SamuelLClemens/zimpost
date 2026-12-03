@@ -1,0 +1,108 @@
+/* Weather card, ported from Mekonging. Colours come only from tokens.css. */
+
+.wx-sec { margin: 0 0 var(--sp-5); }
+.wx-sec + .wx-sec { border-top: 1px solid var(--line); padding-top: var(--sp-4); }
+.wx-h { font-size: var(--fs-l); margin: 0 0 var(--sp-3); }
+.wx-muted { color: var(--muted); }
+.wx-small { font-size: var(--fs-s); }
+.wx-center { text-align: center; }
+.wx-grow { flex: 1 1 auto; min-width: 0; }
+.wx-note { margin: var(--sp-2) 0 var(--sp-3); }
+
+/* Right now */
+.wx-now-row { display: flex; align-items: center; gap: var(--sp-4); }
+.wx-now-emo { font-size: 44px; line-height: 1; }
+.wx-now-temp { font-size: var(--fs-hero); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wx-now-place { margin: var(--sp-2) 0 0; }
+.wx-age { color: var(--muted); font-size: var(--fs-s); margin: var(--sp-2) 0 0; }
+.wx-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--sp-2); margin: var(--sp-4) 0 0; }
+.wx-stat { background: var(--surface-2); border-radius: var(--sp-2); padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; min-width: 0; }
+.wx-stat-lbl { color: var(--muted); font-size: var(--fs-s); }
+.wx-stat-val { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.wx-now-div { border-top: 1px solid var(--line); margin: var(--sp-4) 0 var(--sp-3); }
+.wx-sun p, .wx-now p { margin: 0 0 var(--sp-1); }
+.aqi-line { display: flex; align-items: baseline; gap: var(--sp-2); font-weight: 700; }
+.wx-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--line); align-self: center; }
+.aqi-line.good .wx-dot { background: var(--stripe-home); }
+.aqi-line.mod .wx-dot { background: var(--stripe-today); }
+.aqi-line.usg .wx-dot { background: var(--accent-fill); }
+.aqi-line.unhealthy .wx-dot { background: var(--danger); }
+.aqi-line.vunhealthy .wx-dot, .aqi-line.hazard .wx-dot { background: var(--stripe-world); }
+
+/* Segmented switches (metric and source) */
+/* One joined bar, as in Mekonging: equal parts, icon above label for the metrics. */
+.wx-metric-seg, .wx-source-seg { display: flex; margin: 0 0 var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--sp-3); overflow: hidden; background: var(--surface-2); }
+.wx-seg { flex: 1 1 0; min-width: 0; font: inherit; font-size: var(--fs-s); color: var(--text); background: none; border: 0; border-left: 1px solid var(--line); padding: var(--sp-1) 2px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+.wx-seg:first-child { border-left: 0; }
+.wx-seg-ic { font-size: 16px; line-height: 1; }
+.wx-seg-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wx-seg[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+.wx-seg:focus-visible, .wx-day-head:focus-visible, .wx-wedge:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Colour ramps: --p runs 0 to 100 along each metric's scale. */
+.m-temp { --wx-c: color-mix(in oklch, var(--accent-fill) calc(var(--p, 0) * 1%), var(--stripe-money)); }
+.m-wet { --wx-c: color-mix(in srgb, var(--stripe-money) calc(var(--p, 0) * 1%), var(--surface-2)); }
+.m-wind { --wx-c: color-mix(in oklch, var(--danger) calc(var(--p, 0) * 1%), var(--stripe-home)); }
+.m-uv.uv0 { --wx-c: var(--stripe-home); }
+.m-uv.uv1 { --wx-c: var(--stripe-today); }
+.m-uv.uv2 { --wx-c: var(--accent-fill); }
+.m-uv.uv3 { --wx-c: var(--danger); }
+.m-uv.uv4 { --wx-c: var(--stripe-world); }
+.m-none { --wx-c: var(--line); }
+
+/* 24-hour ring */
+.wx-ring-slot { display: flex; justify-content: center; }
+.wx-ring { width: min(85vw, 300px); height: auto; display: block; overflow: visible; }
+.wx-wedge { fill: var(--wx-c); stroke: var(--surface); stroke-width: 1; cursor: pointer; }
+.wx-wedge-sel { stroke: var(--text); stroke-width: 2.5; }
+.wx-ring-tick { stroke: var(--border-strong); stroke-width: 1; }
+.wx-ring-lbl { fill: var(--muted); font-size: 10px; text-anchor: middle; dominant-baseline: middle; }
+.wx-ring-lbl-now { fill: var(--text); font-weight: 700; }
+.wx-ring-now { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.wx-ring-val { fill: var(--text); font-size: 30px; font-weight: 700; text-anchor: middle; }
+.wx-ring-sub { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.wx-ring-sub2 { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+
+.wx-hour-detail { background: var(--surface-2); border-radius: var(--sp-2); padding: var(--sp-3); margin: var(--sp-3) 0; }
+.wx-detail-head { font-weight: 700; margin: 0 0 var(--sp-2); }
+.wx-detail-row { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-1) 0; border-top: 1px solid var(--line); font-size: var(--fs-s); }
+.wx-detail-lbl { color: var(--muted); }
+.wx-detail-val { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Forecast calendar: cells mix at most 40% so --text keeps its contrast. */
+.wx-cal-fold { margin: var(--sp-3) 0 0; }
+.wx-cal-fold > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+.wx-cal-fold > summary::-webkit-details-marker { display: none; }
+.wx-cal-fold > summary::after { content: "\2304"; color: var(--muted); transition: transform 0.15s; }
+.wx-cal-fold[open] > summary::after { transform: rotate(180deg); }
+.wx-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: var(--sp-2) 0; }
+.wx-cal-dow { color: var(--muted); font-size: var(--fs-s); text-align: center; }
+.wx-cal-cell { background: color-mix(in srgb, var(--wx-c) 40%, var(--surface)); border: 1px solid var(--line); border-radius: 6px; padding: 3px 1px; text-align: center; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.wx-cal-cell.today { border: 2px solid var(--accent); }
+.wx-cal-num { font-size: 11px; color: var(--muted); }
+.wx-cal-emo { font-size: 16px; line-height: 1.2; }
+.wx-cal-v { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 7-day list */
+.wx-days { border-top: 1px solid var(--line); }
+.wx-day-head { width: 100%; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--line); padding: var(--sp-2) 0; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); text-align: left; cursor: pointer; }
+.wx-day-date { flex: none; width: 6.5em; font-weight: 700; font-size: var(--fs-s); }
+.wx-day-emo { flex: none; font-size: 22px; }
+.wx-day-head .wx-grow { font-size: var(--fs-s); }
+.wx-day-t { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wx-chev { flex: none; transition: transform 0.15s; }
+.wx-day-head[aria-expanded="true"] .wx-chev { transform: rotate(180deg); }
+.wx-day-detail { padding: var(--sp-2) 0 var(--sp-3); border-bottom: 1px solid var(--line); }
+.wx-day-detail .wx-stats { margin: 0 0 var(--sp-3); }
+.wx-part { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 0; font-size: var(--fs-s); }
+.wx-part-lbl { flex: none; width: 5.5em; font-weight: 700; }
+.wx-part-emo { flex: none; }
+.wx-part-t { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Footer */
+.wx-foot { border-top: 1px solid var(--line); padding-top: var(--sp-3); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.wx-foot p { margin: 0; }
+.wx-foot a { color: var(--accent); }
+.wx-refresh[disabled] { opacity: 0.6; }
+
+@media (prefers-reduced-motion: reduce) { .wx-chev, .wx-cal-fold > summary::after { transition: none; } }
