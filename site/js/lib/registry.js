@@ -1,0 +1,13 @@
+// Widget registry: type -> lazy loader. The core never imports a widget directly.
+// Test-only widgets are never listed here; they live outside site/ and are never published.
+const registry = {
+  weather: () => import("../widgets/weather.js"),
+};
+
+export function known(type) {
+  return Object.prototype.hasOwnProperty.call(registry, type);
+}
+
+export function load(type) {
+  return registry[type]();
+}

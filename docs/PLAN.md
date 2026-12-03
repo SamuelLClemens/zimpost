@@ -336,7 +336,7 @@ Kept as built: `index.html`, `sw.js`, `js/app.js`, `js/screens/today.js`, `js/sc
 become widgets in slices 3 and 5. The iPhone install and second-merge update proof from the earlier
 plan is not recorded in the handoff; confirm it at the start of slice 2.
 
-### Slice 2: retro-modern look (Sonnet)
+### Slice 2: retro-modern look (merged, PR 7)
 - Goal: the cream and navy look with the stripe band, on the existing screens.
 - Files: `css/tokens.css`, `css/app.css`, `index.html` (theme-color metas), `js/lib/theme.js`, a
   contrast checker `scripts/check_contrast.py` (added to `check.py`).
@@ -344,7 +344,7 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
   text and 3:1 for stripes and chart colours; the stripe hues are fixed in section 7.
 - Verify: guards, headless screenshots, the owner approves the look on the preview address.
 
-### Slice 3: widget core and minimize (Sonnet)
+### Slice 3: widget core and minimize (built 2026-12-03, branch feat/3-widget-core)
 - Goal: the contract, registry, card shell, stack, minimize, IndexedDB pieces; weather becomes the
   first widget.
 - Files: `js/lib/{registry,cards,pieces,layout}.js`, `js/widgets/weather.js`, `js/lib/store.js`

@@ -1,0 +1,29 @@
+/* Card shell (PLAN 6.2). Colours come from tokens.css only, so the contrast guard covers them.
+   Each card wears its group stripe on top: today, money, world, home; "me" uses a hairline. */
+.stack { display: grid; gap: var(--sp-3); }
+.wcard { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-hero); box-shadow: var(--shadow); padding-top: var(--stripe-h); }
+.wcard::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--stripe-h); background: var(--line); }
+.wcard[data-group="today"]::before { background: var(--stripe-today); }
+.wcard[data-group="money"]::before { background: var(--stripe-money); }
+.wcard[data-group="world"]::before { background: var(--stripe-world); }
+.wcard[data-group="home"]::before { background: var(--stripe-home); }
+.wcard-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); min-height: 56px; }
+.wcard-icon { flex: none; width: 28px; height: 28px; }
+.wcard-icon svg { width: 28px; height: 28px; }
+.wcard-icon:empty { display: none; }
+.wcard-titles { flex: 1; min-width: 0; }
+.wcard-title { margin: 0; font-size: var(--fs-l); font-weight: 700; }
+.wcard-sum { margin: 0; color: var(--muted); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wcard[data-collapsed="0"] .wcard-sum { display: none; }
+.wcard-fold { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 1px solid transparent; border-radius: 999px; color: var(--text); cursor: pointer; }
+.wcard-fold:hover { background: var(--surface-2); }
+.wcard-fold svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.wcard[data-collapsed="1"] .wcard-fold svg { transform: rotate(180deg); }
+.wcard-body { padding: 0 var(--sp-4) var(--sp-5); }
+.wcard-body[hidden] { display: none; }
+.wcard-note { color: var(--muted); margin: 0 0 var(--sp-3); }
+.btn-quiet { font: inherit; font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0 var(--sp-4); min-height: 44px; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .wcard-fold svg { transition: transform var(--t-fast) ease-out; }
+  .wcard { animation: rise var(--t-slow) ease-out; }
+}

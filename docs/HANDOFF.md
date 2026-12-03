@@ -31,18 +31,22 @@
   (defaults 18 to 21, stripe hues and font, admin-parent visibility, invite codes, work-calendar
   IT policy). Legal questions: Omer Hanegbi or Omri Siri.
 
-## 2026-12-02: slice 2 retro-modern look (branch feat/2-retro-look, PR open, not merged)
-- Done: new `css/tokens.css` (names kept, `--surface-2`, `--accent-fill`, `--on-accent`, `--stripe-*`
-  added), `css/app.css`, theme-color metas, manifest colours, stripe band, `scripts/check_contrast.py`
-  wired into `check.py` (6 guards). Stripe hues fixed in PLAN section 7. `js/lib/theme.js` was not
-  needed: metas are scoped by `prefers-color-scheme`, CSS follows the phone.
-- Measured: sun orange is 2.83:1 on the cream page (fails 3:1), so buttons carry a 1px `--accent` edge.
-  All text pairs 4.5:1 or more, stripes 3.10 to 11.61:1, stripe to sun orange distance 37.7 or more.
-- Screens: headless Chrome CDP, 375 and 1440, light and dark, no horizontal overflow.
-- `zimpost.com` resolves (Cloudflare, HTTP 200) and serves the app; live version equals main.
-- Owner: iPhone install and update proof NOT done ("build first, install after"). PLAN section 12
-  items "You decide": defaults 18 to 21, hues, font (system stack kept). Owner approves the look first.
-- Not verified: iOS status bar on the Home Screen (style `default`), real phone.
+## 2026-12-02: slice 2 retro-modern look (merged, PR 7; logo PRs 8 and 9)
+- Tokens, stripe band, contrast guard (`scripts/check_contrast.py`). Sun orange is 2.83:1 on cream,
+  so buttons carry a 1px `--accent` edge. `zimpost.com` serves main.
+- Owner: iPhone install and update proof NOT done yet ("later today", 2026-12-03).
 
-## Next: slice 3, widget core and minimize
-Open a new session in `/Users/zim/Claude Code/MyDay` on Sonnet after PR for slice 2 is merged; run `/slice`.
+## 2026-12-03: slice 3 widget core and minimize (branch feat/3-widget-core)
+- New: `js/lib/{registry,cards,pieces,layout}.js`, `js/widgets/weather.js`, `css/cards.css`.
+  `store.js` schema 2 adds `layout` (one weather card); place, units kept. `today.js` renders the stack.
+- Pieces in IndexedDB `zimpost`/`pieces`, pid `p-<cid>`, `sid: "me"`, `level: "private"`; memory
+  fallback when IndexedDB throws. `ctx.api()` rejects until slice 9. No menu, move or edit (slice 4).
+- Proof: headless Chrome over CDP against a scratch copy of `site/` with test-only widgets (sync
+  throw, async rejection, missing module), an unknown type and a canned forecast: 20 of 20 checks,
+  run twice. Migration from schema 1, minimize measured (body height 0), reload, simulated deploy
+  (version line and worker changed, card still folded), Retry re-runs, unknown card kept with all
+  fields, IndexedDB blocked, no overflow at 375 and 1280, light and dark shots.
+- Not verified: real iPhone.
+
+## Next: slice 5 (weather ring), stacked on slice 3
+Slice 4 (move and edit) needs the owner's iPhone for touch; build it after the phone check.
