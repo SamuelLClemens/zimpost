@@ -139,12 +139,14 @@ function vizSection(view, state, fmt, place) {
     </details>`;
 }
 
-// Home view (owner request 2026-12-03): the ring alone; "More weather" opens everything else.
+// Home view (owner request 2026-12-03): the ring with its six measurement buttons, as in
+// Mekonging; "More weather" opens everything else.
 function wheelSection(view, state, fmt, place) {
   const hours = next24h(view);
   if (!hours.length) return '<p class="wx-muted wx-center">No hourly forecast yet.</p>';
   const sel = state.sel != null && state.sel < hours.length ? state.sel : null;
-  return `<div class="wx-ring-slot">${ringSvg(hours, "temp", sel, fmt, place.name)}</div>
+  return `${metricSeg(state.metric)}
+    <div class="wx-ring-slot">${ringSvg(hours, state.metric, sel, fmt, place.name)}</div>
     ${sel != null ? hourDetail(hours[sel], fmt) : '<p class="wx-muted wx-small wx-center">Tap an hour on the ring for its detail.</p>'}`;
 }
 
