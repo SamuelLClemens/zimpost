@@ -366,7 +366,7 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
 own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhone check), 8, 9,
 10, 11, 12, 6, 7, 14, 15. Sharing slices 16 to 20 stay last.
 
-### Slice 2b: logo palette (Sonnet; owner picked option A, 2026-12-03)
+### Slice 2b: logo palette (merged, PR 13; owner picked option A, 2026-12-03)
 - Goal: the look follows the logo (decision 29, section 7).
 - Steps: show the owner two or three palette pictures built from the logo colours (light and dark
   ground, group band choice) in one form with "You decide"; then apply the chosen one.
