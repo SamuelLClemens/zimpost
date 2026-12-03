@@ -184,31 +184,27 @@ file edit. "You decide" is always an answer and maps to Morning brief.
 **Owner, 2026-12-03 (decision 29): the Zimpost logo is the design guide and sets the palette.**
 Logo colours (`design/logo-options/B.svg`): ink `#0F1420`, deep navy `#1C2F6B`, sky blue
 `#2B6CC4`, cream `#FFF3D6`, sunflower `#FFC21A`, orange `#F58220`, red `#E63A2E`, purple `#3A1F63`.
-Slice 2b replaces the tokens below with these, keeping the token names. Open points for 2b, shown
-to the owner as pictures: light ground (cream) or dark ground (ink) by default; which logo bands
-mark the four card groups; how logo red fits "red means danger only"; contrast (sunflower and
-orange fail 3:1 on cream, so light mode needs darker shades of the same hues).
-
-Earlier source, kept for method: `Mekong/DESIGN_SYSTEM.md` (navy and cream, 1970s emblem). Reuse
-its method, not its Mekong-specific content. The values below are the slice 2 tokens.
-- Ground: cream poster paper by day (`#F3EBDA`), navy night poster at night (`#131A2E`), following
-  the phone's light or dark setting. `theme-color` metas for both, scoped by `prefers-color-scheme`.
-- Four-stripe band: Zimpost's stripes mark the card groups (**today**, **money**, **world**, **home**;
-  **me** uses a hairline). It appears under the page header and on the hero card. Hues fixed in slice 2
-  (measured by `scripts/check_contrast.py`, 3:1 or more on card and page): today marigold
-  (`#AF7C0C` day, `#FACE6C` night), money teal (`#0E6461`, `#4FC1BD`), world plum (`#904B7E`, `#C77BB2`),
-  home green (`#5C8F5E`, `#7FCB6A`). Sun orange is not a stripe: it is the action colour, and a
-  stripe must sit CIE76 25 or more away from it. Owner chose "You decide" (2026-12-02); pending approval on screen.
-- The sun orange (`#F2A93B` to `#E8632A`, Mekong values) is the only primary-action colour. Red
-  means danger only. A pressed chip is ink, not colour.
+Slice 2b applied them (owner picked option A from three pictures, 2026-12-03). Values live in
+`css/tokens.css` and are measured by `scripts/check_contrast.py` (4.5:1 text, 3:1 stripes and fill).
+- Ground: logo cream by day (`#FFF3D6`, cards `#FFFBF0`), logo ink by night (`#0F1420`, cards
+  `#18213A`), following the phone's light or dark setting. `theme-color` metas and the web manifest match.
+- Four-stripe band: the logo bands mark the card groups (**today**, **money**, **world**, **home**;
+  **me** uses a hairline). It appears under the page header and on the hero card. Day / night values:
+  today sunflower (`#9C6A00` / `#FFC21A`), money navy (`#1C2F6B` / `#5C7BE0`), world sky blue
+  (`#2B6CC4` / `#6EC1FF`), home purple (`#6A3FA6` / `#C88AD8`). Light mode uses darker shades where a
+  logo band fails 3:1 on cream; dark mode lightens navy and purple so they show on ink. A stripe sits
+  CIE76 25 or more away from the orange action fill.
+- Logo orange is the only primary-action colour: `#D45F00` by day (logo `#F58220` is 2.35:1 on
+  cream), `#F58220` by night, label in ink, 1px `--accent` edge. Logo red means danger only
+  (`#B3261C` / `#FF6A5C`). A pressed chip is ink by day, cream by night, not colour.
 - Calm base, vivid moments: quiet grounds, vivid stripes, plain controls, 44 px targets.
 - Type: system stack by default (rule: no font CDN). Self-hosting Be Vietnam Pro as Mekong does is
   an open owner choice (section 12). Figures use tabular numerals.
 - Chart colours: eight fixed hues in one order, 3:1 against the card, checked for colour-vision
   deficiency, following the method in Mekong's S1 notes. Charts are lines, bars and stacks only.
 - Motion 150 to 250 ms, off for reduced motion. Icons: one inline line-icon family in the repo.
-- Slice 1 tokens (`css/tokens.css`) are replaced in slice 2; the token names stay so slice 1
-  screens keep working.
+- Token names from slice 1 stay so earlier screens keep working.
+- Earlier source, kept for method only: `Mekong/DESIGN_SYSTEM.md` (1970s emblem).
 
 ## 8. Widgets
 Each widget lists data source, storage kind, sharing default and what is deliberately left out.
@@ -369,7 +365,7 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
 own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhone check), 8, 9,
 10, 11, 12, 6, 7, 14, 15. Sharing slices 16 to 20 stay last.
 
-### Slice 2b: logo palette (Sonnet)
+### Slice 2b: logo palette (Sonnet; owner picked option A, 2026-12-03)
 - Goal: the look follows the logo (decision 29, section 7).
 - Steps: show the owner two or three palette pictures built from the logo colours (light and dark
   ground, group band choice) in one form with "You decide"; then apply the chosen one.
