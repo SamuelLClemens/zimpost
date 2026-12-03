@@ -29,10 +29,10 @@ calendar functions in `Mekong/js/state.js` (`addCalendarItem`, `updateCalendarIt
 ### 1.1 Views (port, restyled with Zimpost tokens)
 | Mekonging piece | What it does | Zimpost use |
 |---|---|---|
-| `calMonthGrid(y, m, byDate, sel, onSelect)` | Monday-first month grid, weekday names from `Intl.DateTimeFormat`, today and selected rings, up to 4 colour dots per day | Port as is. Dots become one colour per **source** instead of per layer. |
+| `calMonthGrid(y, m, byDate, sel, onSelect)` | Monday-first month grid, weekday names from `Intl.DateTimeFormat`, today and selected rings, up to 4 colour dots per day | Port as is. Dots become one colour per **calendar** (the colour the owner gave it in the calendar list, 1.6) instead of per layer. |
 | Month header | Previous, month name, next, "Today" chips | Port as is. |
-| Selected-day panel | Cards for each item on the day, "Nothing planned" empty line | Port. Each row shows time, title, place and a source colour mark. Own events keep Edit and Delete; remote events show "Open in Google" or "Open in Outlook" instead. |
-| Layer chips "Show on the calendar" | Toggle layers on and off, remembered | Port as **source chips** (Mine, Gmail, Outlook, Outlook work). Kept in the card's layout `config` (per device). |
+| Selected-day panel | Cards for each item on the day, "Nothing planned" empty line | Port. Each row shows time, title, place, the calendar's name and its colour mark. Own events keep Edit and Delete; remote events show "Open in Google" or "Open in Outlook" instead. |
+| Layer chips "Show on the calendar" | Toggle layers on and off, remembered | Port as **source chips**: "Mine" plus one chip per switched-on calendar in the owner's list, each with its own name and colour (decision 21 addendum, 2026-12-03). Kept in the card's layout `config` (per device). |
 | Quick-add chips | One tap opens the entry form prefilled with day and type | Port with Zimpost types: "+ Event", "Appointment", "Reminder". |
 | `CAL_ICON` table | Emoji per entry type | Port, trimmed to the Zimpost types. |
 | Compact summary | (Mekonging's Home "Coming up" card) | The collapsed card summary: next event today, or "Nothing today". |
@@ -107,11 +107,28 @@ A widget may touch only `host` and `ctx`, and sign-in needs a full-page redirect
 store. So the **core** owns sources, and the widget gets a narrow handle:
 ```text
 ctx.calendar = {
-  sources(),                    // [{ id: "gmail", label, colour, mode: "connect"|"show"|"off", status }]
-  events(fromYmd, toYmd),       // merged remote events from the device cache, refreshed in the background
-  add(sourceId, item),          // Connect sources only; returns the created event or an error
+  sources(),                    // switched-on calendars: [{ id, label, colour, kind: "link"|"google", writable }]
+  load(fromYmd, toYmd, onUpdate), // merged remote events from the device cache, refreshed in the background
+  add(calendarId, item),        // writable Google calendars only (13b); returns the created event or an error
 }
 ```
+**The calendar list (owner decision, 2026-12-03).** The owner controls one list of calendars,
+in Settings > Calendars. Each entry is `{ id, name, colour, kind: "link"|"google", enabled }`:
+- `name` and `colour` tell calendars apart on the dots, the day list rows and the source chips.
+  `colour` is a key into a small fixed palette in `css/tokens.css` (`--cal-*` tokens, measured by
+  `scripts/check_contrast.py` at 3:1 on the page and the card, light and dark, and kept well away
+  from the orange action colour). Never a free hex value, never red (danger) or orange (action).
+- `kind: "link"` is a Show only calendar: the owner adds it with "Add a calendar" (name, colour,
+  secret link). `kind: "google"` entries come from Gmail Connect (13b): one per calendar in the
+  owner's Google calendar list, named from Google's `summary` and coloured from the palette
+  entry nearest to Google's `backgroundColor`. The owner can rename, recolour, switch off or
+  remove any entry.
+- The list is device config (`store.js` key `calendars`, schema 4), never in a piece. Links and
+  tokens are kept apart in the secret store, keyed by the entry `id`.
+- Migration 3 to 4 (additive) seeds the list with the three slice 13 entries under their old ids
+  (`gmail`, `outlook`, `work`) and their old colours, so every saved link, cached event and chip
+  setting survives the update. New entries get random ids, never built from the name.
+- The server accepts any calendar id of the form `[a-z0-9-]{1,40}`; it never needs the name.
 - Setting up a source (Connect, Show only, Sign out, Remove link) is in **Settings >
   Calendars**, a core screen, not the card's edit sheet.
 - Widget code never sees a token or a link. The core attaches them when it calls the server.
@@ -192,6 +209,16 @@ does so on refresh.
 - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`: "See the list of Google
   calendars you're subscribed to" [G3]. Needed for `calendarList.list`, which does not accept
   `calendar.events` [G6b].
+**Family calendars (owner decision, 2026-12-03).** Family calendars come in by sharing to the
+owner's Google account: the owner's wife (or anyone) shares her Google calendar with the owner's
+Gmail once, in Google Calendar (step F1). After Gmail Connect, every calendar in the owner's
+Google calendar list (`calendarList.list`) appears in Settings > Calendars, each with its own name
+and colour (from `summary` and `backgroundColor`), each switchable on or off. Only the owner signs
+in, so the Google project stays in Personal mode. Adding events goes only to calendars where
+Google says the owner may write (`accessRole` is `owner` or `writer`); the entry form's "Save to"
+lists those by name and colour. Any calendar that cannot be shared this way is added as a Show
+only link with a name and colour.
+
 - Narrower option, if the owner only wants calendars they own: `calendar.events.owned` ("See,
   create, change, and delete events on Google calendars you own") [G3]. It would hide calendars
   shared by family, so slice 13's "matches the Google app" check would fail. Not the default.
@@ -227,6 +254,9 @@ does so on refresh.
   web-server page does not mention PKCE. We send it anyway. **Unverified for Web clients**;
   13b's first test checks Google accepts it. If refused, `state` plus the client secret still
   protect the code, and PKCE is dropped for Google only.
+  Result (2026-12-03): **pending**. The authorize page shows an error when it refuses a
+  parameter, so the PR 1 spike gives the first answer; the token exchange in PR 2 is the real
+  proof (Google checks the verifier there). The answer is written here.
 - Revoke: `POST https://oauth2.googleapis.com/revoke` with `token=...` in the form body (Google's
   own samples also show it in a query string; we use the body only).
 - A refresh token also dies when: the user removes access, it goes unused for 6 months, or the
@@ -318,6 +348,9 @@ and keep their own storage counters [S1]), or the tokens may be saved in Safari 
 - If it lands in Safari: the callback page shows "Open Zimpost from your Home Screen and tap
   Connect again", and Show only stays available. A fix (for example a popup window with
   `postMessage`) is designed only after the spike shows what iOS does.
+- Spike status (2026-12-03): **pending**. PR 1 ships Settings > Calendars > "Test Google sign-in"
+  and the callback page `site/oauth/`, which reports "Inside the app", "Sign-in found" and
+  "Google answered" as Yes or No and throws the code away. The result is written here.
 - Related fact: Safari deletes script-writable storage, IndexedDB included, after seven days of
   Safari use without visiting the site; Home Screen apps have their own counter and WebKit does
   "not expect" their data to be deleted [S1]. Another reason to connect from the Home Screen app.
@@ -460,9 +493,25 @@ Settings > Variables and Secrets > Add, twice:
 | Secret | `GOOGLE_CLIENT_SECRET` | Client secret |
 Environment: Production. Save. Then tell Claude "done"; Claude triggers a deploy and checks the
 names exist without reading the values.
+Check (yes or no, no values shown): open Zimpost > Settings > Calendars. If "Test Google sign-in"
+is there, the setup is ready. If not, one of the two names is missing or misspelt. The check asks
+the server only whether both names are set, and needs the app key on this phone.
 
-**G5. Connect on the phone.** Zimpost from the Home Screen > Settings > Calendars > Gmail > Connect.
-Sign in, allow. You should land back in Zimpost with "Gmail: connected".
+**G5. Connect on the phone.** Zimpost from the Home Screen > Settings > Calendars > Connect Google.
+Sign in, allow. You should land back in Zimpost with "Google: connected" and your Google calendars
+listed, each with its own name and colour.
+
+**F1. A family member shares a calendar with you (done by them, once).** On their computer, signed
+in to their own Google account. Link: `https://calendar.google.com/calendar/r/settings`
+| Where | What to do |
+|---|---|
+| Left list, "Settings for my calendars" | click the calendar to share |
+| "Share with specific people or groups" | Add people and groups |
+| Email | your Gmail address |
+| Permissions | "See all event details" (read only) or "Make changes to events" (lets Zimpost add to it) |
+| Button | Send |
+Then you open the email from Google and accept. In Zimpost: Settings > Calendars > "Reload from
+Google". The calendar appears with its own name and colour; rename, recolour or switch it off there.
 
 ### Slice 13c (Outlook Connect)
 **M1. Get a Microsoft Entra tenant.** Link: `https://entra.microsoft.com/` signed in with your
@@ -537,12 +586,21 @@ Pulls forward from slice 9 what it needs: `functions/_lib/guard.js`, `js/lib/api
   3. Connect from the iPhone Home Screen app; an event added in Zimpost with "Save to: Gmail"
      appears in the Google Calendar app.
   4. After 8 days the connection still works without signing in again (proves no Testing expiry).
+     Pending check: due 8 days after the owner first connects on the phone (PR 2); the date is
+     written here when the owner connects.
   5. Sign out revokes at Google (the app disappears from `myaccount.google.com/connections`) and
      the `zimpost-secrets` record is gone.
   6. No token in any URL, log, commit or chat: tail log shows only `POST /api/oauth` and
      `POST /api/calendar`; export output has no token field; `check.py` token patterns tested with
      a fake value.
   7. A refused sign-in (Cancel on Google's screen) returns to Settings and offers Show only.
+  8. Calendar list (owner decision, 2026-12-03): a calendar shared to the owner's Google (F1)
+     shows with its own name and colour, and can be renamed, recoloured and switched off; a Show
+     only calendar can be added and removed; links saved in slice 13 survive the update.
+  9. "Save to" lists only writable Google calendars (`accessRole` owner or writer), by name and colour.
+- Order: PR 1 ships the calendar list and the spike (callback page, Connect start, a yes or no
+  setup check); the owner does G1 to G4, merges, and runs the spike on the iPhone. PR 2 ships the
+  exchange, tokens, Google read and add, and Sign out, after the spike result is written in 2.6.
 
 ### Slice 13c: Outlook Connect (Sonnet; Opus reviews token handling)
 - Files: Microsoft parts of `functions/api/oauth.js` and `functions/api/calendar.js`, Settings.

@@ -1,24 +1,10 @@
-// Settings > Calendars and Settings > App key. The owner pastes the links and the key here; they are
-// kept on this phone only (js/lib/secrets.js). The screen never shows a saved value back: it shows only
-// that one is set and, for a link, its host.
+// Settings > Calendars (settings-calendars.js) and Settings > App key. The key is kept on this phone
+// only (js/lib/secrets.js). The screen never shows a saved value back: only that one is set.
 import * as secrets from "../lib/secrets.js";
-import { SOURCES, ALLOWED_HOSTS, forget } from "../lib/calendar-sources.js";
-import { esc } from "../lib/dom.js";
+import { calendarsHtml, bindCalendars } from "./settings-calendars.js";
 
 export function secretsHtml() {
-  const rows = SOURCES.map((s) => `
-    <form class="field" data-source="${esc(s.id)}" novalidate>
-      <label for="link-${esc(s.id)}">${esc(s.label)}: Show only</label>
-      <p class="hint" data-status role="status"></p>
-      <input id="link-${esc(s.id)}" name="link" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the secret calendar link">
-      <p class="cal-form-actions"><button class="btn" type="submit">Save link</button> <button class="btn-quiet" type="button" data-remove>Remove</button></p>
-    </form>`).join("");
-  return `
-    <section class="card" id="calendars">
-      <h2 class="cal-form-title">Calendars</h2>
-      <p class="hint">Paste the secret link of each calendar you want to see on the calendar card. Read only, and it can be a few hours behind. A link is a secret: anyone who has it can read that calendar. It stays on this phone and is never shown again.</p>
-      ${rows}
-    </section>
+  return `${calendarsHtml()}
     <section class="card" id="appkey">
       <h2 class="cal-form-title">App key</h2>
       <form class="field" data-key novalidate>
@@ -38,43 +24,7 @@ function watch(form, input) {
 }
 
 export function bindSecrets(root) {
-  for (const form of root.querySelectorAll("form[data-source]")) {
-    const id = form.dataset.source;
-    const input = form.elements.link;
-    const status = form.querySelector("[data-status]");
-    const paint = () => {
-      const host = secrets.linkHost(id);
-      status.textContent = host ? `Saved. Host: ${host}.` : "Not set.";
-      form.querySelector("[data-remove]").hidden = !host;
-    };
-    watch(form, input);
-    paint();
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const value = input.value.trim();
-      if (!value) { status.textContent = "Paste the link first."; return; }
-      let url = null;
-      try { url = new URL(value); } catch (err) { url = null; }
-      if (!url || url.protocol !== "https:") { status.textContent = "That is not a secure link (it must start with https)."; return; }
-      if (!ALLOWED_HOSTS.includes(url.hostname)) {
-        status.textContent = `The host ${url.hostname} is not allowed. Allowed: ${ALLOWED_HOSTS.join(", ")}.`;
-        return;
-      }
-      secrets.setLink(id, value);
-      forget(id);
-      input.value = "";
-      delete form.dataset.dirty;
-      paint();
-      status.textContent = `Saved. Host: ${url.hostname}.`;
-    });
-    form.querySelector("[data-remove]").addEventListener("click", () => {
-      secrets.setLink(id, "");
-      forget(id);
-      input.value = "";
-      delete form.dataset.dirty;
-      paint();
-    });
-  }
+  bindCalendars(root);
   const keyForm = root.querySelector("form[data-key]");
   const keyInput = keyForm.elements.key;
   const keyStatus = keyForm.querySelector("[data-status]");

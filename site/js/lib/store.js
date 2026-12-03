@@ -1,7 +1,7 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 3;
+const SCHEMA = 4;
 
 function load() {
   try {
@@ -36,6 +36,16 @@ function migrate(data) {
       cards.push({ cid: "c-calendar", pieceId: null, type: "calendar", collapsed: false, size: "compact", span: 1, config: {} });
     }
     data.schema = 3;
+  }
+  // 3 -> 4 (slice 13b): the owner's calendar list. The three slice 13 calendars that have a saved link
+  // become entries under their old ids and colours, so links, cached events and chips all survive.
+  if (data.schema < 4) {
+    if (!Array.isArray(data.calendars)) {
+      const links = (data.secrets && data.secrets.links) || {};
+      const seed = [["gmail", "Gmail", "sky"], ["outlook", "Outlook", "navy"], ["work", "Outlook work", "purple"]];
+      data.calendars = seed.filter(([id]) => links[id]).map(([id, name, colour]) => ({ id, name, colour, kind: "link", enabled: true }));
+    }
+    data.schema = 4;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;

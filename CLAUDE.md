@@ -96,7 +96,7 @@ slice names. Never read the whole repo.
 - `store.js` has a schema version and additive migrations. User data never lives in the release cache.
 
 ## Guards (`python3 scripts/check.py`, run before every commit; CI runs it on every PR)
-- parse: every JS file in `site/js/` and `functions/` parses (`jsc -m` locally, `node --check` in CI).
+- parse: every JS file in `site/js/`, `site/oauth/` and `functions/` parses (`jsc -m` locally, `node --check` in CI).
 - size: source files at most 1,500 lines and 100 KB. Split by feature before adding more.
 - bytes: `CLAUDE.md` 12 KB and 150 lines, `docs/PLAN.md` 60 KB, `docs/HANDOFF.md` 6 KB.
 - manifest: `site/asset-manifest.json` equals a fresh rebuild.

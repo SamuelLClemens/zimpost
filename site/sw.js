@@ -32,6 +32,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("/asset-manifest.json") || url.pathname.endsWith("/sw.js")) return;
+  // The sign-in return page is never cached or answered from the cache: always the network.
+  if (url.pathname.startsWith("/oauth/") || url.pathname === "/oauth") return;
   event.respondWith((async () => {
     const hit = await caches.match(req, { ignoreSearch: true });
     if (hit) return hit;
