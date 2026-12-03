@@ -86,3 +86,9 @@
 @media (min-width: 900px) {
   body:has(.cal) .top, body:has(.cal) main, body:has(.cal) .foot { max-width: 960px; }
 }
+
+/* Slice B: moon and Hebrew dates. */
+.cal-month-he { display: block; font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
+.cal-astro { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: 0 0 var(--sp-2); color: var(--muted); font-size: var(--fs-s); }
+.cal-sub2 { text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (min-width: 440px) { .cal-sub2 { text-align: left; padding: 0 var(--sp-1); } }
