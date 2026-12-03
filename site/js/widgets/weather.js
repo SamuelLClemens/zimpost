@@ -1,8 +1,14 @@
-// Weather widget: today's reading for the place set in Settings. Open-Meteo, no key.
-// Touches only host and ctx. The last reading is kept in its piece, so a reopen paints at once.
+// Weather widget: Mekonging's weather screen, ported. "Right now" with sun, moon, air and UV;
+// the next 24 hours as a ring with an hour detail and a forecast calendar; then the 7-day list
+// with the multi-model source switch. Open-Meteo, no key. Touches only host and ctx.
+// The last reading is kept in its piece, so a reopen (or a failed fetch) paints at once.
 import { esc } from "../lib/dom.js";
-import { icon } from "../lib/icons.js";
-import { loadWeather, describe, weatherKey } from "../lib/weather.js";
+import {
+  loadWeather, weatherKey, asOfNow, sourceDay, sourceHour, wmo, describe,
+  WX_MODELS, WX_MODEL_LABELS,
+} from "../lib/weather.js";
+import { makeFmt, compass, metricSeg, sourceSeg, next24h, ringSvg, hourDetail, calendar } from "../lib/wx-ui.js";
+import { wxAgo, wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
 
 export const manifest = {
   id: "weather",
@@ -17,24 +23,172 @@ export const manifest = {
   sharing: "shareable",
 };
 
-function placeLabel(place) {
-  return [place.name, place.region, place.country].filter(Boolean).join(", ");
+const SEGMENTS = [
+  { label: "Morning", from: 6, to: 12 },
+  { label: "Afternoon", from: 12, to: 18 },
+  { label: "Evening", from: 18, to: 24 },
+  { label: "Night", from: 0, to: 6 },
+];
+const SOURCES = ["average", ...WX_MODELS];
+const ATTRIBUTION = 'Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).';
+
+// Listeners per card body, so a Retry (same body, new render) never doubles them.
+const live = new WeakMap();
+
+const online = () => typeof navigator === "undefined" || navigator.onLine !== false;
+
+function statGrid(pairs, cls) {
+  const cells = pairs
+    .filter((p) => p && p[1] != null && p[1] !== "")
+    .map(([lbl, val]) => `<div class="wx-stat"><span class="wx-stat-lbl">${esc(lbl)}</span><span class="wx-stat-val">${esc(val)}</span></div>`)
+    .join("");
+  return `<div class="wx-stats${cls ? ` ${cls}` : ""}">${cells}</div>`;
 }
 
-function paint(host, ctx, place, w, notice) {
-  const d = describe(w.code, w.day);
-  const mins = Math.max(0, Math.round((Date.now() - w.fetched) / 60000));
-  const deg = ctx.config.units === "f" ? "°F" : "°C";
-  host.innerHTML = `
-    <p class="place">${esc(placeLabel(place))}</p>
-    <div class="wx">${icon(d.icon)}
-      <div><div class="temp">${w.temp}°</div><div class="cond">${esc(d.label)}</div></div>
-    </div>
-    <div class="hilo"><div><span>High</span>${w.hi}${deg}</div><div><span>Low</span>${w.lo}${deg}</div><div><span>Feels like</span>${w.feels}${deg}</div></div>
-    <p class="meta">Updated ${mins < 1 ? "just now" : mins + " min ago"}. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).</p>
-    ${notice ? `<p class="notice">${esc(notice)}</p>` : ""}`;
-  ctx.summary(`${w.temp}${deg}, ${d.label}, ${place.name}`);
+function daySegments(hourly, date) {
+  const hrs = hourly.filter((x) => x.t.slice(0, 10) === date);
+  return SEGMENTS.map((seg) => {
+    const inSeg = hrs.filter((x) => {
+      const hr = Number(x.t.slice(11, 13));
+      return hr >= seg.from && hr < seg.to;
+    });
+    if (!inSeg.length) return null;
+    const hums = inSeg.map((x) => x.hum).filter((v) => v != null);
+    const temps = inSeg.map((x) => x.temp).filter((v) => v != null);
+    return {
+      label: seg.label,
+      code: Math.max(...inSeg.map((x) => x.code || 0)),
+      pp: Math.max(...inSeg.map((x) => (x.pp == null ? 0 : x.pp))),
+      precip: inSeg.reduce((a, x) => a + (x.precip || 0), 0),
+      snow: inSeg.reduce((a, x) => a + (x.snow || 0), 0),
+      tmin: temps.length ? Math.min(...temps) : null,
+      tmax: temps.length ? Math.max(...temps) : null,
+      hum: hums.length ? Math.round(hums.reduce((a, b) => a + b, 0) / hums.length) : null,
+    };
+  }).filter(Boolean);
 }
+
+// Rain reads as probability and amount together; snow only when there is some.
+function rainLine(fmt, prob, mm, snow) {
+  const parts = [];
+  if (prob != null) parts.push(`💧${Math.round(prob)}%${mm > 0 ? ` (${fmt.precip(mm)})` : ""}`);
+  if (snow > 0) parts.push(`❄️${fmt.snow(snow)}`);
+  return parts.length ? ` · ${parts.join(" · ")}` : "";
+}
+
+function sourceNote(source) {
+  if (!source || source === "average") {
+    return `Forecast averaged across up to ${WX_MODELS.length} independent models ` +
+      `(${WX_MODELS.map((m) => WX_MODEL_LABELS[m]).join(", ")}) for stronger accuracy. ` +
+      "Current conditions are Open-Meteo's own live reading.";
+  }
+  return `Showing ${WX_MODEL_LABELS[source]} only, not the average. Current conditions above are still ` +
+    "Open-Meteo's own live reading: it is never split by model.";
+}
+
+// ---- Sections -------------------------------------------------------------------
+
+function nowSection(view, today, place, fmt, air, fetchedAt) {
+  const c = view.current || {};
+  const [clabel, cemoji] = wmo(c.code);
+  const cdir = compass(c.windDir);
+  const stats = statGrid([
+    ["Feels like", fmt.temp(c.apparent)],
+    ["Humidity", c.humidity != null ? `${c.humidity}%` : null],
+    ["Dew point", c.dew != null ? fmt.temp(c.dew) : null],
+    ["Wind", `${fmt.wind(c.wind)}${cdir ? ` from ${cdir}` : ""}`],
+    ["Gusts", c.gust != null ? fmt.wind(c.gust) : null],
+    ["Rain today", today && today.rainProb != null
+      ? `${Math.round(today.rainProb)}%${today.precip > 0 ? ` · ${fmt.precip(today.precip)}` : ""}` : null],
+    ["Cloud cover", c.cloud != null ? `${c.cloud}%` : null],
+    ["Visibility", c.vis != null ? fmt.dist(c.vis) : null],
+    ["Pressure", c.pressure != null ? fmt.pressure(c.pressure) : null],
+    ["Rain now", c.precip > 0 ? fmt.precip(c.precip) : null],
+    ["Snow now", c.snow > 0 ? fmt.snow(c.snow) : null],
+  ]);
+  const age = c.fromForecast
+    ? `<p class="wx-age">📦 Forecast from ${esc(wxAgo(fetchedAt))}${online() ? "" : " · offline"}</p>` : "";
+  const uv = today ? uvBlock(today.uv) : "";
+  return `<section class="wx-sec wx-now" aria-label="Right now">
+    <div class="wx-now-row">
+      <span class="wx-now-emo" aria-hidden="true">${cemoji}</span>
+      <div class="wx-now-main">
+        <div class="wx-now-temp">${esc(fmt.temp(c.temp))}</div>
+        <div class="wx-muted">${esc(c.fromForecast ? `${clabel} · forecast` : clabel)}</div>
+      </div>
+    </div>
+    <div class="wx-muted wx-now-place">${esc(place.name)}${today ? ` · ${esc(wxDayDate(today.date))}` : ""}</div>
+    ${age}${stats}
+    <div class="wx-now-div"></div>${sunMoon(today)}
+    <div class="wx-now-div"></div>${airBlock(air, online())}
+    ${uv ? `<div class="wx-now-div"></div>${uv}` : ""}
+  </section>`;
+}
+
+function vizSection(view, state, fmt, place) {
+  const hours = next24h(view);
+  if (!hours.length) return "";
+  const sel = state.sel != null && state.sel < hours.length ? state.sel : null;
+  return `<h3 class="wx-h">Next 24 hours</h3>
+    ${metricSeg(state.metric)}
+    <div class="wx-ring-slot">${ringSvg(hours, state.metric, sel, fmt, place.name)}</div>
+    ${sel != null ? hourDetail(hours[sel], fmt) : '<p class="wx-muted wx-small wx-center">Tap an hour on the ring for its detail.</p>'}
+    <details class="wx-cal-fold"${state.calOpen ? " open" : ""}>
+      <summary>Upcoming forecast</summary>
+      ${calendar(view, state.metric, fmt)}
+    </details>`;
+}
+
+function dayRow(d, hourly, state, fmt) {
+  const [dl, de] = wmo(d.code);
+  const open = state.open.has(d.date);
+  const segs = daySegments(hourly, d.date);
+  const hums = segs.map((s) => s.hum).filter((v) => v != null);
+  const dayHum = hums.length ? Math.round(hums.reduce((a, b) => a + b, 0) / hums.length) : null;
+  const ddir = compass(d.windDir);
+  let detail = "";
+  if (state.source !== "average" && d.fallback) {
+    detail += `<p class="wx-muted wx-small">${esc(WX_MODEL_LABELS[state.source])} has no forecast this far out - showing the multi-model average for this day.</p>`;
+  }
+  detail += statGrid([
+    ["Feels like", `${fmt.temp(d.appMin)} – ${fmt.temp(d.appMax)}`],
+    ["Rain", d.precip != null ? fmt.precip(d.precip) : null],
+    ["Snow", d.snow > 0 ? fmt.snow(d.snow) : null],
+    ["Humidity", dayHum != null ? `${dayHum}%` : null],
+    ["UV", d.uv != null ? String(Math.round(d.uv)) : null],
+    ["Wind", d.windMax != null ? `up to ${fmt.wind(d.windMax)}${ddir ? ` from ${ddir}` : ""}` : null],
+    ["Gusts", d.gustMax != null ? `up to ${fmt.wind(d.gustMax)}` : null],
+    ["Sunrise", d.sunrise ? wxTime(d.sunrise) : null],
+    ["Sunset", d.sunset ? `${wxTime(d.sunset)}${d.daylight ? ` · ${fmtDaylight(d.daylight)}` : ""}` : null],
+  ], "wx-day-stats");
+  if (segs.length) {
+    detail += segs.map((s) => {
+      const [sl, se] = wmo(s.code);
+      return `<div class="wx-part"><span class="wx-part-lbl">${s.label}</span><span class="wx-part-emo" aria-hidden="true">${se}</span>` +
+        `<span class="wx-muted wx-grow">${esc(sl)}${esc(rainLine(fmt, s.pp, s.precip, s.snow))}${s.hum != null ? ` · Humidity ${s.hum}%` : ""}</span>` +
+        `<span class="wx-part-t">${esc(fmt.temp(s.tmin))}/${esc(fmt.temp(s.tmax))}</span></div>`;
+    }).join("");
+  } else {
+    detail += '<p class="wx-muted">Hourly breakdown unavailable - tap Refresh while online.</p>';
+  }
+  return `<button type="button" class="wx-day-head" data-day="${d.date}" aria-expanded="${open}">
+      <span class="wx-day-date">${esc(wxDayDate(d.date))}</span>
+      <span class="wx-day-emo" aria-hidden="true">${de}</span>
+      <span class="wx-muted wx-grow">${esc(dl)}${esc(rainLine(fmt, d.rainProb, d.precip, d.snow))}${dayHum != null ? ` · Hum ${dayHum}%` : ""}</span>
+      <span class="wx-day-t">${esc(fmt.temp(d.tmin))} / ${esc(fmt.temp(d.tmax))}</span>
+      <span class="wx-muted wx-chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="wx-day-detail"${open ? "" : " hidden"}>${detail}</div>`;
+}
+
+function daysSection(daily, hourly, state, fmt) {
+  return `<h3 class="wx-h">7-day forecast</h3>
+    ${sourceSeg(state.source)}
+    <p class="wx-muted wx-small wx-note">${esc(sourceNote(state.source))}</p>
+    <div class="wx-days">${daily.slice(0, 7).map((d) => dayRow(d, hourly, state, fmt)).join("")}</div>`;
+}
+
+// ---- Render -----------------------------------------------------------------
 
 export async function render(host, ctx) {
   const { place, units } = ctx.config;
@@ -44,23 +198,155 @@ export async function render(host, ctx) {
     ctx.summary("No city yet");
     return;
   }
-  const cached = await ctx.piece.read();
-  const usable = cached && cached.key === weatherKey(place, units) ? cached : null;
-  if (usable) paint(host, ctx, place, usable, "");
-  else {
-    host.innerHTML = '<p class="skeleton">Loading weather...</p>';
-    ctx.summary("Loading...");
+  const prev = live.get(host);
+  if (prev) prev.abort();
+  const ac = new AbortController();
+  live.set(host, ac);
+
+  const fmt = makeFmt(units);
+  const key = weatherKey(place);
+  const state = { metric: "temp", sel: null, open: new Set(), calOpen: false, source: "average", busy: false };
+  let data = null; // { key, rec, air, source }
+  let notice = "";
+
+  const stored = await ctx.piece.read();
+  if (stored && stored.key === key && stored.rec && asOfNow(stored.rec)) {
+    data = stored;
+    if (SOURCES.includes(stored.source)) state.source = stored.source;
   }
-  try {
-    const w = await loadWeather(place, units, usable);
-    if (w !== usable) await ctx.piece.write(w);
-    if (host.isConnected) paint(host, ctx, place, w, "");
-  } catch (err) {
-    if (!host.isConnected) return;
-    if (usable) paint(host, ctx, place, usable, "Could not refresh. Showing the last reading.");
-    else {
-      host.innerHTML = '<p class="notice">Could not load the forecast. Check your connection and reopen the app.</p>';
-      ctx.summary("No weather yet");
+
+  const save = () => ctx.piece.write(data).catch(() => {});
+
+  function views() {
+    const view = asOfNow(data.rec);
+    if (!view) return null;
+    const daily = view.daily.map((d) => sourceDay(d, state.source));
+    const hourly = view.hourly.map((x) => sourceHour(x, state.source));
+    return { view, daily, hourly, src: { ...view, daily, hourly } };
+  }
+
+  function slot(name, html) {
+    const el = host.querySelector(`[data-slot="${name}"]`);
+    if (el) el.innerHTML = html;
+    return el;
+  }
+
+  function paint() {
+    const v = data && views();
+    if (!v) {
+      host.innerHTML = notice
+        ? `<p class="notice">Could not load the forecast. Check your connection and try again.</p>
+           <button type="button" class="btn-quiet" data-act="refresh">Try again</button>`
+        : '<p class="skeleton">Loading weather...</p>';
+      ctx.summary(notice ? "No weather yet" : "Loading...");
+      return;
+    }
+    const c = v.view.current || {};
+    const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
+    host.innerHTML = `${nowSection(v.view, v.daily[0], place, fmt, data.air, data.rec.fetchedAt)}
+      <section class="wx-sec" data-slot="viz">${vizSection(v.src, state, fmt, place)}</section>
+      <section class="wx-sec" data-slot="days">${daysSection(v.daily, v.hourly, state, fmt)}</section>
+      <div class="wx-foot">
+        ${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
+        <p class="wx-muted wx-center">${esc(updated)}</p>
+        <button type="button" class="btn-quiet wx-refresh" data-act="refresh"${state.busy ? " disabled" : ""}>${state.busy ? "Refreshing..." : "Refresh (needs internet)"}</button>
+        <p class="wx-muted wx-small wx-center">${ATTRIBUTION}</p>
+      </div>`;
+    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}, ${place.name}`);
+  }
+
+  function safePaint() {
+    try {
+      paint();
+    } catch (err) {
+      host.innerHTML = '<p class="notice">The weather could not be shown. Tap Refresh to try again.</p>' +
+        '<button type="button" class="btn-quiet" data-act="refresh">Refresh</button>';
+      ctx.summary("Weather needs a refresh");
     }
   }
+
+  async function refresh(force) {
+    if (state.busy) return;
+    state.busy = true;
+    const btn = host.querySelector(".wx-refresh");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Refreshing...";
+    }
+    try {
+      const r = await loadWeather(place, data, force);
+      if (r.changed || !data) {
+        data = { key, rec: r.rec, air: r.air, source: state.source };
+        await save();
+      }
+      notice = "";
+    } catch (err) {
+      if (data && err.air && err.air !== data.air) {
+        data.air = err.air;
+        await save();
+      }
+      notice = data ? "Could not refresh. Showing the last reading." : "Could not load the forecast.";
+    } finally {
+      state.busy = false;
+    }
+    if (host.isConnected) safePaint();
+  }
+
+  // ---- Events (delegated, one set per body) ----
+  host.addEventListener("click", (e) => {
+    const t = e.target;
+    const metric = t.closest("[data-metric]");
+    if (metric) {
+      state.metric = metric.dataset.metric;
+      const v = views();
+      const el = v && slot("viz", vizSection(v.src, state, fmt, place));
+      const again = el && el.querySelector(`[data-metric="${state.metric}"]`);
+      if (again) again.focus();
+      return;
+    }
+    const wedge = t.closest("[data-i]");
+    if (wedge) {
+      const i = Number(wedge.getAttribute("data-i"));
+      state.sel = state.sel === i ? null : i;
+      const v = views();
+      if (v) slot("viz", vizSection(v.src, state, fmt, place));
+      return;
+    }
+    const source = t.closest("[data-source]");
+    if (source) {
+      state.source = source.dataset.source;
+      if (data) {
+        data.source = state.source;
+        save();
+      }
+      const v = views();
+      if (v) {
+        slot("viz", vizSection(v.src, state, fmt, place));
+        const el = slot("days", daysSection(v.daily, v.hourly, state, fmt));
+        const again = el && el.querySelector(`[data-source="${state.source}"]`);
+        if (again) again.focus();
+      }
+      return;
+    }
+    const day = t.closest("[data-day]");
+    if (day) {
+      const date = day.dataset.day;
+      const detail = day.nextElementSibling;
+      const open = !state.open.has(date);
+      if (open) state.open.add(date);
+      else state.open.delete(date);
+      day.setAttribute("aria-expanded", String(open));
+      if (detail) detail.hidden = !open;
+      return;
+    }
+    if (t.closest('[data-act="refresh"]')) refresh(true);
+  }, { signal: ac.signal });
+  host.addEventListener("toggle", (e) => {
+    if (e.target.classList && e.target.classList.contains("wx-cal-fold")) state.calOpen = e.target.open;
+  }, { capture: true, signal: ac.signal });
+
+  // The app re-renders the home screen when it comes back into view, so this render's refresh
+  // covers staleness; it runs in the background so a slow network never holds the card.
+  safePaint();
+  refresh(false);
 }
