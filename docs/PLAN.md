@@ -366,7 +366,7 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
 own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhone check), 8, 9,
 10, 11, 12, 6, 7, 14, 15. Sharing slices 16 to 20 stay last.
 
-### Slice 2b: logo palette (Sonnet; owner picked option A, 2026-12-03)
+### Slice 2b: logo palette (merged, PR 13; owner picked option A, 2026-12-03)
 - Goal: the look follows the logo (decision 29, section 7).
 - Steps: show the owner two or three palette pictures built from the logo colours (light and dark
   ground, group band choice) in one form with "You decide"; then apply the chosen one.
@@ -394,7 +394,7 @@ own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhon
   sheet changes a card; export then import on a fresh browser rebuilds the same layout.
 - Verify: guards, touch-emulated drag in headless Chrome, round-trip import test, iPhone check.
 
-### Slice 5: Mekonging weather port (Sonnet)
+### Slice 5: Mekonging weather port (merged, PR 16)
 - Goal: the weather card shows everything Mekonging's weather shows (widget 1).
 - Read first: `Mekong/js/weather.js` (data, multi-model) and the Mekong code that renders its
   weather screen and widget (`js/ui-widgets.js` and what it calls). Port, then adapt: ES module
@@ -458,7 +458,7 @@ own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhon
   guard fails on a planted forbidden phrase and passes without it.
 - Verify: guards, planted-phrase test, screenshot.
 
-### Slice 13a: calendar design (Opus, docs only)
+### Slice 13a: calendar design (merged, PR 15; see `docs/calendar-design.md`)
 - Goal: a written design for decision 21 before code: Google and Microsoft app registration steps
   for the owner, scopes (smallest that can add events), where tokens live (phone only, sent in a
   POST body), refresh and revocation, Google's unverified-app and 7-day testing-token limits,

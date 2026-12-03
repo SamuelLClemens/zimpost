@@ -54,6 +54,7 @@ slice names. Never read the whole repo.
 - Retro-modern, the logo sets the palette (decision 29): cream day, ink night, logo bands mark
   card groups, logo orange is the only primary-action colour, red for danger only.
 - Contrast 4.5:1 for text, 3:1 for stripes and chart colours; 44 px targets; reduced motion honoured.
+- Colour changes also go in `manifest.webmanifest` (splash) and the `theme-color` metas.
 
 ## Data and privacy (hard rules)
 - No secrets in code, logs, URLs, commits or chat. Keys live as Cloudflare Pages secrets

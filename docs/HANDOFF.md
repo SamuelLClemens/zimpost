@@ -1,60 +1,53 @@
-# Handoff
+# Handoff: 2026-12-03
 
-## 2026-11-30 to 2026-12-01: kickoff and slice 1 build (summary)
-- Skeleton, guards (`scripts/check.py`), CI, manifest builder, then slice 1: installable shell,
-  weather by typed city, Settings, self-update (reload only when no input is unsaved).
-- Verified locally: guards, `jsc -m`, 375x812 render, simulated deploy reload, unsaved-edit chip.
-- Owner chose one merged calendar (Google plus Outlook); IT answer on publishing the work
-  calendar is still needed before the calendar slice.
+## Earlier (summary, details in git)
+- Slices 1 to 3 merged (PRs 7, 11): shell, weather by typed city, Settings, self-update, tokens and
+  contrast guard, widget core with card shell and minimize. Owner redirect (PR 12): 2b, then 5,
+  then calendar 13a to 13c (PLAN decisions 28, 29, section 10 build order).
+- GitHub Actions has never run in this repo: guards run locally only. Owner settings item.
+- Owner iPhone install and update proof: still NOT done.
 
-## 2026-12-02: Zimpost widget platform plan (docs only)
-- Shipped: `docs/PLAN.md` rewritten as the Zimpost widget platform: widget contract, card
-  shell, layout model, quiz and presets, retro-modern look, nine widgets, household sharing
-  design (records, roles, encrypted KV sync, invite codes, revocation), 20-slice roadmap with
-  milestones M0 to M3. `CLAUDE.md` updated with the widget, sharing and advice rules.
-  `docs/RESEARCH.md` is the evidence base.
-- Defaults the owner has not confirmed (PLAN decisions 18 to 21, marked DEFAULT): stack then
-  grid; local-first with optional encrypted sync; stocks data plus sourced consensus only; ICS first.
-- Open owner decisions: PLAN section 12 (stripe hues, font, admin sight of a child's space,
-  invite-code joining, work calendar policy). Legal and child-data questions: Omer Hanegbi or Omri Siri.
-- Not done: no code changed. The iPhone install and second-merge update proof from slice 1 is
-  not recorded anywhere; confirm it first.
-- Old slice numbers map to new ones (PLAN section 10, renumbering note).
+## Shipped today
+- Slice 2b, logo palette | PR 13, merge `10fbd89`. Owner picked option A (cream day, ink night,
+  sunflower Today stripe). `css/tokens.css`, `theme-color` metas, `manifest.webmanifest`,
+  `check_contrast.py`, PLAN section 7, CLAUDE.md look lines.
+- Slice 13a, calendar design | PR 15, merge `922df57`. `docs/calendar-design.md`: what to port from
+  Mekonging's calendar, Connect (Google and Microsoft sign-in, tokens on the phone), Show only
+  (secret ICS link in a POST body), threats, owner setup list (K1, K2, S1, S2, W1, W2, G, M steps),
+  done criteria for 13, 13b, 13c. Five facts are marked unverified, each with a check in a later slice.
+- Slice 5, Mekonging weather port | PR 16, merge `1ece7f5`, live version `64e02a82f0`. Now reading
+  (feels like, humidity, dew point, wind, gusts, rain, cloud, pressure), sun and moon, air quality,
+  UV, 24-hour ring with six measures, 7-day list with the model switch (Avg, ECMWF, GFS, ICON, UKMO).
+  Owner confirmed (2026-12-03): keep emoji icons; ring colours stretch over the day's own range.
 
-## Session board (2026-12-02)
-- zimpost-plan: finished; PR 4 merged (plan, CLAUDE.md, handoff).
-- zimpost-cloudflare: in progress. Pages deploy succeeded (17 files). The `*.pages.dev` address
-  is not recorded and a survey found `zimpost.com` does not resolve (no DNS answer), although
-  PLAN section 13 says the domain step is done. Verify before slice 2.
-- Slice 2 session: not started (needs the owner's go).
-- Outstanding: slice 1 iPhone install and second-merge update proof; PLAN section 12 decisions
-  (defaults 18 to 21, stripe hues and font, admin-parent visibility, invite codes, work-calendar
-  IT policy). Legal questions: Omer Hanegbi or Omri Siri.
+## Verified
+- 2b: `python3 scripts/check.py` all ok; CDP at 375 and 1280 px, light and dark; live tokens carry
+  `#FFF3D6` and `#0F1420`.
+- 5, live on zimpost.com with a public sample city (London), headless Chrome over CDP: version line
+  `64e02a82f0`; page width equals viewport at 375 (light and dark) and 1280; every section above
+  renders with live Open-Meteo data. `site/asset-manifest.json` on `main` equals the live version.
+- Not verified: owner's iPhone (palette A, Home Screen splash colour, weather card on the phone).
 
-## 2026-12-02: slice 2 retro-modern look (merged, PR 7; logo PRs 8 and 9)
-- Tokens, stripe band, contrast guard (`scripts/check_contrast.py`). Sun orange is 2.83:1 on cream,
-  so buttons carry a 1px `--accent` edge. `zimpost.com` serves main.
-- Owner: iPhone install and update proof NOT done yet ("later today", 2026-12-03).
+## Not done / known issues
+- Home Screen icons in `site/icons/` not checked against the new ground.
+- Cleaned on 2026-12-03 (owner approved): worktree `zimpost-5-weather`, branches
+  `feat/5-weather-port`, `docs/handoff-session-board`, `design/logo-options`. PR 14 is replaced
+  by this handoff; close it and delete `docs/handoff-2b`.
 
-## 2026-12-03: slice 3 widget core and minimize (merged, PR 11, `b10c247`, live `ba73ea2870`)
-- New: `js/lib/{registry,cards,pieces,layout}.js`, `js/widgets/weather.js`, `css/cards.css`.
-  `store.js` schema 2 adds `layout` (one weather card); place, units kept. `today.js` renders the stack.
-- Pieces in IndexedDB `zimpost`/`pieces`, pid `p-<cid>`, `sid: "me"`, `level: "private"`; memory
-  fallback when IndexedDB throws. `ctx.api()` rejects until slice 9. No menu, move or edit (slice 4).
-- Proof: headless Chrome over CDP against a scratch copy of `site/` with test-only widgets (sync
-  throw, async rejection, missing module), an unknown type and a canned forecast: 20 of 20 checks,
-  run twice. Migration from schema 1, minimize measured (body height 0), reload, simulated deploy
-  (version line and worker changed, card still folded), Retry re-runs, unknown card kept with all
-  fields, IndexedDB blocked, no overflow at 375 and 1280, light and dark shots.
-- Not verified: real iPhone.
+## Open decisions (need the owner)
+1. Approve palette A and the weather card on the phone at zimpost.com | recommended: approve.
+2. Work calendar: ask IT (setup step W1) | needed before the work calendar in 13 or 13c.
+3. PLAN section 12 items (font, admin sight of a child's space, invite codes) | decide at the slice.
 
-- GitHub Actions has never run in this repo (0 runs): `guards.yml` does not execute; guards run
-  locally only. Owner settings item.
-
-## 2026-12-03: owner redirect (docs only)
-- Owner: the live page looked empty. New order (PLAN decisions 28, 29, section 10 build order):
-  2b logo palette, 5 full Mekonging weather port, 13a calendar design (Opus), 13 calendar card,
-  13b and 13c Gmail and Outlook sign-in with "Show only" link fallback, then the rest.
-
-## Next: slice 2b (logo palette), then slice 5 (Mekonging weather port)
-Slice 4 (move and edit) needs the owner's iPhone for touch; build it after the phone check.
+## Next session prompt
+> Model: Sonnet. Effort: medium.
+> Open in: /Users/zim/Claude Code/MyDay.
+> Read CLAUDE.md, docs/HANDOFF.md and `docs/calendar-design.md` sections 1, 3, 4 and 6 (slice 13).
+> Run /slice for slice 13: the merged calendar card, Mekonging style. Port the views, the event
+> form and reminders from Mekonging into `js/widgets/calendar.js` (logo palette tokens); own
+> events in a `log` piece; "Show only" Gmail and Outlook links through `functions/api/calendar.js`
+> (POST body, app key, host allowlist); Settings > Calendars and Settings > App key.
+> Done when: the six done items in `docs/calendar-design.md` section 6 (slice 13) hold, at 375 and
+> 1280 px, light and dark, guards green, live on zimpost.com. The owner pastes the links and the
+> key; Claude never sees them.
+> Out of scope: sign-in (13b, 13c), move and edit (slice 4), sync.
