@@ -15,11 +15,17 @@ from pathlib import Path
 TOKENS = Path(__file__).resolve().parent.parent / "site" / "css" / "tokens.css"
 TEXT_MIN, UI_MIN, DISTANCE_MIN = 4.5, 3.0, 25.0
 STRIPES = ["stripe-today", "stripe-money", "stripe-world", "stripe-home"]
+# Calendar palette (slice 13b): the owner picks one per calendar; the mark sits on a card row too.
+CAL = ["cal-sun", "cal-navy", "cal-sky", "cal-purple", "cal-green", "cal-teal", "cal-pink", "cal-slate"]
 TEXT_PAIRS = [("text", "bg"), ("text", "surface"), ("text", "surface-2"), ("muted", "bg"),
               ("muted", "surface"), ("muted", "surface-2"), ("accent", "bg"), ("accent", "surface"),
               ("danger", "bg"), ("danger", "surface"), ("on-accent", "accent-fill")]
 UI_PAIRS = [(s, bg) for s in STRIPES for bg in ("surface", "bg")] + [
+    (c, bg) for c in CAL for bg in ("surface", "bg", "surface-2")] + [
     ("border-strong", "bg"), ("border-strong", "surface"), ("accent-fill", "surface"), ("accent-fill", "bg")]
+# Budget category marks (slice 15): donut and trend segments on the card.
+CATS = ["cat-food", "cat-home", "cat-transport", "cat-shopping", "cat-other"] + [f"cat-x{i}" for i in range(1, 7)]
+UI_PAIRS += [(c, "surface") for c in CATS]
 # Slice 2b (2026-12-03, logo palette): logo orange #F58220 is 2.35:1 on cream, so light mode uses the
 # darker #D45F00 (3.50:1 on the page, 3.74:1 on the card). Buttons keep their 1px --accent edge.
 
@@ -72,7 +78,7 @@ def measure(report=False):
                 if not ok:
                     errs.append(f"{mode}: --{fg} on --{bg} is {r:.2f}:1, needs {floor}:1")
         if need("accent-fill"):
-            for s in STRIPES:
+            for s in STRIPES + CAL:
                 if need(s):
                     d = distance(t[s], t["accent-fill"])
                     ok = d >= DISTANCE_MIN

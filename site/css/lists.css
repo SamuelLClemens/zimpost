@@ -1,0 +1,33 @@
+/* Notes and shopping list (slice 8). Colours from tokens.css only. Every target is at least 44 px. */
+.lst-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Card icons */
+.lst-ic-paper { fill: var(--surface-2); stroke: var(--text); stroke-width: 3; stroke-linejoin: round; }
+.lst-ic-line { stroke: var(--text); stroke-width: 3; stroke-linecap: round; fill: none; }
+.lst-ic-mark { fill: var(--stripe-home); }
+
+/* Notes */
+.nts-top, .nts-actions, .shp-tools { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.nts-list, .shp-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
+.nts-list li + li { border-top: 1px solid var(--line); }
+.nts-item { display: grid; gap: 2px; width: 100%; min-height: 44px; text-align: left; font: inherit; color: var(--text); background: none; border: 0; padding: var(--sp-3) 0; cursor: pointer; }
+.nts-t { font-size: var(--fs-m); overflow-wrap: anywhere; }
+.nts-p { color: var(--muted); font-size: var(--fs-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nts-when { color: var(--muted); font-size: var(--fs-s); }
+.nts-tag { justify-self: start; font-size: var(--fs-s); font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0 var(--sp-2); }
+.nts-more { margin-top: var(--sp-2); }
+.nts-undo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0 0; font-size: var(--fs-s); color: var(--text); }
+.nts-ed textarea { display: block; width: 100%; min-height: 200px; font: inherit; font-size: 16px; line-height: 1.45; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); resize: vertical; }
+.nts-actions { margin-top: var(--sp-3); }
+.nts-del { color: var(--danger); border-color: var(--danger); }
+
+/* Shopping list */
+.shp-add { display: flex; gap: var(--sp-2); }
+.shp-add input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0 var(--sp-4); }
+.shp-row { display: flex; align-items: center; gap: var(--sp-2); }
+.shp-row + .shp-row { border-top: 1px solid var(--line); }
+.shp-tick { flex: 1; display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.shp-tick input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent-fill); }
+.shp-row.is-done .shp-tick span { color: var(--muted); text-decoration: line-through; }
+.shp-x { font-size: var(--fs-s); }
+.shp-tools { margin-top: var(--sp-3); }

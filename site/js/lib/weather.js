@@ -8,7 +8,7 @@ const AIR = "https://air-quality-api.open-meteo.com/v1/air-quality";
 export const FRESH_MS = 15 * 60 * 1000;
 const AIR_FRESH_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 10000;
-const DAYS = 8; // one spare day, so a reading from yesterday still shows seven days
+const DAYS = 16; // as Mekonging: the list shows ten, the spare days keep an older reading full
 
 const round = (n) => Math.round(n * 100) / 100;
 
@@ -187,7 +187,7 @@ export function sourceHour(hour, source) {
 
 // ---- Fetch ---------------------------------------------------------------------
 
-async function getJson(url) {
+export async function getJson(url) {
   const ctl = typeof AbortController === "function" ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : null;
   try {
@@ -207,7 +207,7 @@ const DAILY = "weather_code,temperature_2m_max,temperature_2m_min,apparent_tempe
   "precipitation_probability_max,precipitation_sum,snowfall_sum,uv_index_max,wind_speed_10m_max,sunrise,sunset," +
   "wind_gusts_10m_max,wind_direction_10m_dominant,daylight_duration";
 
-function where(place) {
+export function where(place) {
   return `latitude=${round(place.lat)}&longitude=${round(place.lon)}`;
 }
 

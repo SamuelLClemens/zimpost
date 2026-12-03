@@ -1,0 +1,96 @@
+/* Budget (slice 15). Colours from tokens.css only. Every target is at least 44 px. Category colours
+   come through classes (bud-c-*), so SVG and swatches share them and each sits beside a text label. */
+
+/* Card icon */
+.bud-ic-body { fill: var(--surface-2); stroke: var(--text); stroke-width: 3; stroke-linejoin: round; }
+.bud-ic-line { stroke: var(--text); stroke-width: 3; stroke-linecap: round; fill: none; }
+.bud-ic-mark { fill: var(--stripe-money); }
+
+/* Category colours: fill for swatches and bars, stroke for donut segments. */
+.bud-c-food { fill: var(--cat-food); stroke: var(--cat-food); }
+.bud-c-home { fill: var(--cat-home); stroke: var(--cat-home); }
+.bud-c-transport { fill: var(--cat-transport); stroke: var(--cat-transport); }
+.bud-c-shopping { fill: var(--cat-shopping); stroke: var(--cat-shopping); }
+.bud-c-other { fill: var(--cat-other); stroke: var(--cat-other); }
+.bud-c-x1 { fill: var(--cat-x1); stroke: var(--cat-x1); }
+.bud-c-x2 { fill: var(--cat-x2); stroke: var(--cat-x2); }
+.bud-c-x3 { fill: var(--cat-x3); stroke: var(--cat-x3); }
+.bud-c-x4 { fill: var(--cat-x4); stroke: var(--cat-x4); }
+.bud-c-x5 { fill: var(--cat-x5); stroke: var(--cat-x5); }
+.bud-c-x6 { fill: var(--cat-x6); stroke: var(--cat-x6); }
+.bud-sw { width: 12px; height: 12px; flex: none; stroke: none; }
+
+/* Month header and total */
+.bud-month { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.bud-month .btn-quiet { min-width: 64px; font-size: var(--fs-s); }
+.bud-mh { margin: 0; font-size: var(--fs-l); text-align: center; }
+.bud-total { margin: var(--sp-3) 0 0; font-size: var(--fs-m); color: var(--text); }
+.bud-total strong { font-size: var(--fs-xl); }
+.bud-line { margin: var(--sp-2) 0 0; font-size: var(--fs-m); color: var(--text); }
+.bud-err { color: var(--danger); font-weight: 700; }
+.bud-h { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-m); }
+
+/* Target bar */
+.bud-bar { display: block; width: 100%; height: 10px; margin-top: var(--sp-3); }
+.bud-bar-bg { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 0.4; }
+.bud-bar-fill { fill: var(--stripe-money); }
+.bud-bar-fill.is-over { fill: var(--accent-fill); }
+
+/* Forms */
+.bud-form { display: grid; gap: var(--sp-3); }
+.bud-pair { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-end; }
+.bud-pair > .bud-f { flex: 1 1 120px; }
+.bud-pair > .bud-cur { flex: 0 1 104px; }
+.bud-pair > .bud-date { flex: 1 1 180px; }
+.bud-f { display: grid; gap: var(--sp-1); font-size: var(--fs-s); font-weight: 700; color: var(--text); }
+.bud-f input, .bud-f select { width: 100%; min-width: 0; min-height: 44px; font: inherit; font-weight: 400; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 var(--sp-3); }
+.bud-check { flex: 1 1 180px; display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-size: var(--fs-s); color: var(--text); cursor: pointer; }
+.bud-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent-fill); }
+.bud-newcat { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: flex-end; }
+.bud-newcat .bud-f { flex: 1 1 160px; }
+.bud-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.bud-tools { margin-top: var(--sp-4); }
+.bud-form .hint { margin: 0; }
+
+/* Donut and legend */
+.bud-donut { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); margin-top: var(--sp-5); }
+.bud-donut > svg { width: 148px; height: 148px; flex: none; }
+.bud-ring { fill: none; stroke: var(--surface-2); stroke-width: 5; }
+.bud-seg { fill: none; stroke-width: 5; }
+.bud-d-top { fill: var(--text); font-size: 5px; font-weight: 700; text-anchor: middle; }
+.bud-d-sub { fill: var(--muted); font-size: 3.2px; text-anchor: middle; }
+.bud-legend { flex: 1 1 160px; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.bud-legend li { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-s); color: var(--text); }
+.bud-lg-name { flex: 1; overflow-wrap: anywhere; }
+.bud-lg-val { font-weight: 700; white-space: nowrap; }
+.bud-lg-pct { color: var(--muted); font-weight: 400; }
+
+/* Trend */
+.bud-trend { display: block; width: 100%; height: auto; max-height: 120px; }
+.bud-tr-base { fill: var(--line); }
+
+/* Entries */
+.bud-list { list-style: none; margin: 0; padding: 0; }
+.bud-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) 0; }
+.bud-item + .bud-item, .bud-cat + .bud-cat { border-top: 1px solid var(--line); }
+.bud-item.is-edit { display: block; padding: var(--sp-3) 0; }
+.bud-what { flex: 1 1 120px; display: grid; gap: 2px; min-width: 0; }
+.bud-what strong { font-size: var(--fs-m); overflow-wrap: anywhere; }
+.bud-what span, .bud-amt span { color: var(--muted); font-size: var(--fs-s); }
+.bud-amt { display: grid; gap: 2px; text-align: right; }
+.bud-amt strong { font-size: var(--fs-m); white-space: nowrap; }
+.bud-row-acts { display: flex; gap: var(--sp-2); margin-left: auto; }
+.bud-row-acts .btn-quiet, .bud-cat .btn-quiet { font-size: var(--fs-s); }
+.bud-del { color: var(--danger); border-color: var(--danger); }
+.bud-undo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-2); font-size: var(--fs-s); color: var(--text); }
+.bud-cat { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; }
+.bud-cat > span { flex: 1; overflow-wrap: anywhere; }
+
+/* Folded sections */
+.bud-fold { margin-top: var(--sp-4); border-top: 1px solid var(--line); }
+.bud-fold > summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--text); cursor: pointer; }
+.bud-fold > summary::-webkit-details-marker { display: none; }
+.bud-fold > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid var(--text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.bud-fold[open] > summary::after { transform: rotate(-135deg); }
+.bud-fold-body { display: grid; gap: var(--sp-3); padding-bottom: var(--sp-3); }
+.bud-link { color: var(--accent); font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; }
