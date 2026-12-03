@@ -85,6 +85,11 @@ slice names. Never read the whole repo.
   affiliate links, a standing "Information only, may be delayed" line. Tickers never go in a
   URL, log or commit. `scripts/check_advice.py` (slice 12) enforces the wording.
 
+## ZimplyTax package (`site/tax/`, plan in `docs/zimplytax/PLAN.md`)
+- A separate page, not a widget. No import crosses `site/tax/` in either direction; own CSP, sw,
+  manifest, tokens and IndexedDB `zimplytax`. No network calls (`scripts/check_tax.py`).
+- Real taxpayer data never goes in fixtures, tests, screenshots, issues or commits.
+
 ## Update delivery (global rule 9)
 - `sw.js` reads `asset-manifest.json`; its `version` names the cache. Never bump by hand:
   run `python3 scripts/build-manifest.py` after any change to shipped files.
