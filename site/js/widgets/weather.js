@@ -1,6 +1,7 @@
 // Weather widget: Mekonging's weather screen, ported. "Right now" with sun, moon, air and UV;
-// the next 24 hours as a ring with an hour detail and a forecast calendar; then the 7-day list
-// with the multi-model source switch. Open-Meteo, no key. Touches only host and ctx.
+// sea and tides for a coastal place; the next 24 hours as a ring with an hour detail and a
+// forecast calendar; then the 10-day list with the multi-model source switch. Every printed unit
+// switches on a tap. Open-Meteo, no key. Touches only host and ctx.
 // The last reading is kept in its piece, so a reopen (or a failed fetch) paints at once.
 import { esc } from "../lib/dom.js";
 import {
@@ -9,6 +10,8 @@ import {
 } from "../lib/weather.js";
 import { makeFmt, compass, metricSeg, sourceSeg, next24h, ringSvg, hourDetail, calendar } from "../lib/wx-ui.js";
 import { wxAgo, wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
+import { fetchMarine, seaSection, SEA_FRESH_MS } from "../lib/wx-sea.js";
+import { tapUnits } from "../lib/wx-units-tap.js";
 
 export const manifest = {
   id: "weather",
@@ -31,6 +34,9 @@ const SEGMENTS = [
 ];
 const SOURCES = ["average", ...WX_MODELS];
 const ATTRIBUTION = 'Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).';
+const SHOW_DAYS = 10;
+const HINT = "Tap any unit, like °C, km/h, mm or m, to switch it. " +
+  "Tap a day in the 10-day forecast for its morning, afternoon, evening and night.";
 
 // Listeners per card body, so a Retry (same body, new render) never doubles them.
 const live = new WeakMap();
@@ -193,32 +199,49 @@ function dayRow(d, hourly, state, fmt) {
 }
 
 function daysSection(daily, hourly, state, fmt) {
-  return `<h3 class="wx-h">7-day forecast</h3>
+  return `<h3 class="wx-h">${SHOW_DAYS}-day forecast</h3>
     ${sourceSeg(state.source)}
     <p class="wx-muted wx-small wx-note">${esc(sourceNote(state.source))}</p>
-    <div class="wx-days">${daily.slice(0, 7).map((d) => dayRow(d, hourly, state, fmt)).join("")}</div>`;
+    <div class="wx-days">${daily.slice(0, SHOW_DAYS).map((d) => dayRow(d, hourly, state, fmt)).join("")}</div>`;
 }
+
+function hintSection(open) {
+  return `<details class="wx-hint"${open ? " open" : ""}>
+    <summary><span aria-hidden="true">ⓘ</span> About this screen</summary>
+    <p class="wx-muted wx-small">${esc(HINT)}</p>
+  </details>`;
+}
+
+const hasSea = (sea) => !!(sea && !sea.none && sea.waveHeight != null);
 
 // ---- Render -----------------------------------------------------------------
 
 export async function render(host, ctx) {
   const { place, units } = ctx.config;
   if (!place) {
-    host.innerHTML = `<p>Type your city once in Settings. It stays on this phone and is never saved on a server.</p>
+    if (ctx.title) ctx.title("");
+    host.innerHTML = `<p>Add a place in Settings to see its weather here. It stays on this phone and is never saved on a server.</p>
       <a class="btn" href="#/settings">Open Settings</a>`;
-    ctx.summary("No city yet");
+    ctx.summary("No place yet");
     return;
   }
+  // Each weather card carries its place's name, so several cards read apart when folded.
+  if (ctx.title) ctx.title(place.name);
   const prev = live.get(host);
   if (prev) prev.abort();
   const ac = new AbortController();
   live.set(host, ac);
 
-  const fmt = makeFmt(units);
+  // Units per family (lib/units.js); "zim:units" below repaints when any card switches one.
+  const unitsNow = () => (ctx.units ? ctx.units.get() : units);
+  let fmt = makeFmt(unitsNow());
   const key = weatherKey(place);
-  const state = { metric: "temp", sel: null, open: new Set(), calOpen: false, source: "average", busy: false, full: false };
+  const state = {
+    metric: "temp", sel: null, open: new Set(), calOpen: false, hintOpen: false,
+    source: "average", busy: false, full: false,
+  };
   const viz = (v) => (state.full ? vizSection : wheelSection)(v.src, state, fmt, place);
-  let data = null; // { key, rec, air, source }
+  let data = null; // { key, rec, air, source, sea }
   let notice = "";
 
   const stored = await ctx.piece.read();
@@ -255,17 +278,20 @@ export async function render(host, ctx) {
     }
     const c = v.view.current || {};
     const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
-    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}, ${place.name}`);
+    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}`);
     if (!state.full) {
       host.innerHTML = `<section class="wx-sec wx-wheel" data-slot="viz">${viz(v)}</section>
         <div class="wx-foot">
           ${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
-          <button type="button" class="wx-more" data-act="more" aria-expanded="false">More weather: now, air, 7 days</button>
+          <button type="button" class="wx-more" data-act="more" aria-expanded="false">More weather: now, air, ${hasSea(data.sea) ? "sea, " : ""}${SHOW_DAYS} days</button>
           <p class="wx-muted wx-small wx-center">${ATTRIBUTION}</p>
         </div>`;
       return;
     }
-    host.innerHTML = `${nowSection(v.view, v.daily[0], place, fmt, data.air, data.rec.fetchedAt)}
+    const sea = hasSea(data.sea) ? seaSection(data.sea, place, fmt) : "";
+    host.innerHTML = `${hintSection(state.hintOpen)}
+      ${nowSection(v.view, v.daily[0], place, fmt, data.air, data.rec.fetchedAt)}
+      ${sea ? `<section class="wx-sec wx-sea" aria-label="Sea and tides">${sea}</section>` : ""}
       <section class="wx-sec" data-slot="viz">${vizSection(v.src, state, fmt, place)}</section>
       <section class="wx-sec" data-slot="days">${daysSection(v.daily, v.hourly, state, fmt)}</section>
       <div class="wx-foot">
@@ -295,16 +321,22 @@ export async function render(host, ctx) {
       btn.disabled = true;
       btn.textContent = "Refreshing...";
     }
+    // Sea and tides ride along, hourly; a failed or inland answer never fails the card.
+    const seaStale = force || !data || !data.sea || Date.now() - data.sea.fetchedAt >= SEA_FRESH_MS;
+    const seaCall = seaStale ? fetchMarine(place).catch(() => null) : Promise.resolve(null);
     try {
       const r = await loadWeather(place, data, force);
-      if (r.changed || !data) {
-        data = { key, rec: r.rec, air: r.air, source: state.source };
+      const sea = await seaCall;
+      if (r.changed || !data || sea) {
+        data = { key, rec: r.rec, air: r.air, source: state.source, sea: sea || (data && data.sea) || null };
         await save();
       }
       notice = "";
     } catch (err) {
-      if (data && err.air && err.air !== data.air) {
-        data.air = err.air;
+      const sea = await seaCall;
+      if (data && ((err.air && err.air !== data.air) || sea)) {
+        if (err.air) data.air = err.air;
+        if (sea) data.sea = sea;
         await save();
       }
       notice = data ? "Could not refresh. Showing the last reading." : "Could not load the forecast.";
@@ -371,8 +403,29 @@ export async function render(host, ctx) {
     if (t.closest('[data-act="refresh"]')) refresh(true);
   }, { signal: ac.signal });
   host.addEventListener("toggle", (e) => {
-    if (e.target.classList && e.target.classList.contains("wx-cal-fold")) state.calOpen = e.target.open;
+    const cl = e.target.classList;
+    if (!cl) return;
+    if (cl.contains("wx-cal-fold")) state.calOpen = e.target.open;
+    if (cl.contains("wx-hint")) state.hintOpen = e.target.open;
   }, { capture: true, signal: ac.signal });
+
+  // Tap a unit to switch it. Every weather card repaints in place and keeps its view; the card
+  // that was tapped puts focus back on the same switch, so a keyboard user stays where they were.
+  const wrapNow = tapUnits(host, unitsNow, (fam, span) => {
+    const i = [...host.querySelectorAll(".u-tap")].indexOf(span);
+    if (ctx.units) ctx.units.toggle(fam);
+    wrapNow();
+    const again = host.querySelectorAll(".u-tap")[i];
+    if (again) again.focus({ preventScroll: true });
+  }, ac.signal);
+  window.addEventListener("zim:units", () => {
+    if (!host.isConnected) {
+      ac.abort();
+      return;
+    }
+    fmt = makeFmt(unitsNow());
+    safePaint();
+  }, { signal: ac.signal });
 
   // The app re-renders the home screen when it comes back into view, so this render's refresh
   // covers staleness; it runs in the background so a slow network never holds the card.

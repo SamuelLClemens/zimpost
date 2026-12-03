@@ -8,6 +8,8 @@ import { esc } from "./dom.js";
 import { icon } from "./icons.js";
 import { api } from "./api.js";
 import * as calendar from "./calendar-sources.js";
+import * as places from "./places.js";
+import * as units from "./units.js";
 
 const GROUPS = ["today", "money", "world", "home", "me"];
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
@@ -91,14 +93,32 @@ function context(el, card, manifest, piece) {
     },
     t: (text) => text,
     summary: (text) => summary(el, text),
+    // The card's own title, such as a weather place's name. Empty text goes back to the widget's title.
+    title: (text) => head(el, text || manifest.title, manifest.icon, manifest.group),
+    // Weather units per family. A toggle tells every card at once ("zim:units"), so they all agree;
+    // each card repaints itself and keeps its open view, pinned hour and open days.
+    units: {
+      get: units.get,
+      toggle: (fam) => {
+        units.toggle(fam);
+        window.dispatchEvent(new CustomEvent("zim:units"));
+      },
+    },
     onResize: (fn) => {
       if ("ResizeObserver" in window) new ResizeObserver(() => fn(body.clientWidth)).observe(body);
     },
   };
 }
 
+// A weather card shows its own place; the place travels in config like before.
+function resolved(card) {
+  if (card.type !== "weather") return card;
+  return { ...card, config: { ...(card.config || {}), place: places.forCard(card) } };
+}
+
 async function mount(el, cid) {
-  const card = layout.cards().find((c) => c.cid === cid);
+  const stored = layout.cards().find((c) => c.cid === cid);
+  const card = stored && resolved(stored);
   const body = el.querySelector(".wcard-body");
   if (!card) return;
   if (!registry.known(card.type)) {
