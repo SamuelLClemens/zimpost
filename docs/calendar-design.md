@@ -123,7 +123,7 @@ in Settings > Calendars. Each entry is `{ id, name, colour, kind: "link"|"google
   owner's Google calendar list, named from Google's `summary` and coloured from the palette
   entry nearest to Google's `backgroundColor`. The owner can rename, recolour, switch off or
   remove any entry.
-- The list is device config (`store.js` key `calendars`, schema 4), never in a piece. Links and
+- The list is device config (`store.js` key `calendars`, schema 6), never in a piece. Links and
   tokens are kept apart in the secret store, keyed by the entry `id`.
 - Migration 3 to 4 (additive) seeds the list with the three slice 13 entries under their old ids
   (`gmail`, `outlook`, `work`) and their old colours, so every saved link, cached event and chip

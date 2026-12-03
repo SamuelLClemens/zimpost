@@ -1,7 +1,7 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 4;
+const SCHEMA = 6;
 
 function load() {
   try {
@@ -37,15 +37,16 @@ function migrate(data) {
     }
     data.schema = 3;
   }
-  // 3 -> 4 (slice 13b): the owner's calendar list. The three slice 13 calendars that have a saved link
-  // become entries under their old ids and colours, so links, cached events and chips all survive.
-  if (data.schema < 4) {
+  // 5 -> 6 (slice 13b): the owner's calendar list. Numbered 6 because slices 8 and 15 own steps 4 and 5;
+  // this PR merges after both (merge order 23, 28, 30). The step is idempotent (it seeds only when absent).
+  // The three slice 13 calendars that have a saved link become entries under their old ids and colours, so links, cached events and chips all survive.
+  if (data.schema < 6) {
     if (!Array.isArray(data.calendars)) {
       const links = (data.secrets && data.secrets.links) || {};
       const seed = [["gmail", "Gmail", "sky"], ["outlook", "Outlook", "navy"], ["work", "Outlook work", "purple"]];
       data.calendars = seed.filter(([id]) => links[id]).map(([id, name, colour]) => ({ id, name, colour, kind: "link", enabled: true }));
     }
-    data.schema = 4;
+    data.schema = 6;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;

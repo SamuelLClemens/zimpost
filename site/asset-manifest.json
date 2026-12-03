@@ -1,5 +1,5 @@
 {
- "version": "0dd53252b0",
+ "version": "d65e3022ce",
  "files": {
   "index.html": "6a4dbb8d0b13",
   "sw.js": "7a34cd53f016",
@@ -28,7 +28,7 @@
   "js/lib/reminders.js": "c29accc9d473",
   "js/lib/secret-db.js": "8eec411aaece",
   "js/lib/secrets.js": "73bc319e3702",
-  "js/lib/store.js": "4cec13fa4823",
+  "js/lib/store.js": "0e5a3190bcdc",
   "js/lib/sun.js": "fc366489eec1",
   "js/lib/update.js": "4d800c15600a",
   "js/lib/weather.js": "486ec8a3a5d2",
