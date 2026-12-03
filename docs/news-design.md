@@ -28,7 +28,7 @@ questions are not answered here: they are listed in section 11 for Omer Hanegbi 
 - **Budget**: a port of Mekonging's budget log (quick add, categories, chart, monthly target).
 - **Proposed build order** (after the calendar slices): notes and voice notes, budget, move and
   edit (slice 4, needed to pick news topics and places), news core, verification and search,
-  places and maps, daily briefing, stocks. The owner decides (section 13).
+  places and maps, daily briefing, stocks. The owner chose this order (PLAN decision 30).
 
 A news card on the phone (sketch):
 
@@ -502,7 +502,8 @@ Platform:
 - [P16] WebKit MediaRecorder: https://webkit.org/blog/11353/mediarecorder-api/
 
 ## 13. Owner choices
-Each has a recommended option. "You decide" is always an answer.
+Decided by the owner on 2026-12-03: the recommended option for every item below (PLAN decisions
+30 and 31). The options are kept for the record.
 1. **Build order**: the proposed order after the calendar slices (notes and voice notes,
    budget, move and edit, news core, verification and search, places and maps, briefing,
    stocks) or the current PLAN order (decision 28).
