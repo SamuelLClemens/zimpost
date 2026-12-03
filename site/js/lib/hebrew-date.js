@@ -28,7 +28,8 @@ export function hebrewOn(ds) {
 export function hebrewSpan(firstDs, lastDs) {
   const a = hebrewOn(firstDs);
   const b = hebrewOn(lastDs);
-  const mid = hebrewOn(firstDs.slice(0, 8) + "15");
+  const midDs = firstDs.slice(0, 8) + "15"; // a span inside one civil month counts its middle only if the span reaches it
+  const mid = midDs >= firstDs && midDs <= lastDs ? hebrewOn(midDs) : a;
   const months = [a.month];
   if (mid.month !== a.month) months.push(mid.month);
   if (b.month !== months[months.length - 1]) months.push(b.month);
