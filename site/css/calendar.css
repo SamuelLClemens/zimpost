@@ -14,7 +14,7 @@
 .cal-c-pink { background: var(--cal-pink); }
 .cal-c-slate { background: var(--cal-slate); }
 
-.cal { display: grid; gap: var(--sp-3); }
+.cal { display: grid; gap: var(--sp-3); container-type: inline-size; }
 .cal [hidden] { display: none; }
 .cal-top { display: flex; }
 .cal-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; }
@@ -66,6 +66,60 @@
 .cal-form-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-2); }
 .cal [data-zone="main"]:not([hidden]) { display: grid; gap: var(--sp-3); }
 #calendars > .hint { margin-bottom: var(--sp-4); }
+
+/* Slice A: day cells carry their entries when the card is wide enough; narrow cards keep dots. */
+.cal-head { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; padding: 0 var(--sp-1); }
+.cal-badge { font-size: var(--fs-s); line-height: 1; }
+.cal-sub2 { font-size: 11px; color: var(--muted); line-height: 1.1; }
+.cal-mk { font-size: 11px; line-height: 1.1; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-lines { display: none; width: 100%; text-align: left; }
+.cal-ln { display: flex; align-items: center; gap: 3px; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-ln .cal-dot { width: 6px; height: 6px; }
+.cal-lt { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-sel .cal-lt, .cal-sel .cal-sub2 { color: inherit; }
+.cal-more { display: block; font-size: 11px; color: var(--muted); }
+.cal-sel .cal-more { color: inherit; }
+@container (min-width: 440px) {
+  .cal-cell { min-height: 92px; align-items: stretch; padding: var(--sp-1); }
+  .cal-dots { display: none; }
+  .cal-lines { display: grid; gap: 1px; }
+}
+.cal-allday { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.cal-pill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; padding: var(--sp-1) var(--sp-3); }
+/* On wide screens the page widens while a calendar is shown, so day cells can name their entries. */
+@media (min-width: 900px) {
+  body:has(.cal) .top, body:has(.cal) main, body:has(.cal) .foot { max-width: 960px; }
+}
+
+/* Slice B: moon and Hebrew dates. */
+.cal-month-he { display: block; font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
+.cal-astro { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: 0 0 var(--sp-2); color: var(--muted); font-size: var(--fs-s); }
+.cal-sub2 { text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (min-width: 440px) { .cal-sub2 { text-align: left; padding: 0 var(--sp-1); } }
+
+/* Slice C: holiday sets, Shabbat times. Narrow cells show a colour bar per mark; wide cells show its text. */
+.set-usa { --set: var(--text); } .set-christian { --set: var(--stripe-home); } .set-muslim { --set: var(--accent); }
+.set-jewish { --set: var(--stripe-world); } .set-israel { --set: var(--stripe-money); }
+.set-parsha, .set-shabbat { --set: var(--stripe-today); }
+.cal-mk { display: block; width: 100%; height: 4px; padding: 0; border-radius: 2px; background: var(--set); overflow: hidden; }
+.cal-mk-t { display: none; }
+@container (min-width: 440px) {
+  .cal-mk { height: auto; padding: 0 3px; color: var(--text); background: var(--surface-2); border-left: 3px solid var(--set); border-radius: 3px; }
+  .cal-mk-t { display: inline; }
+  .cal-sel .cal-mk { color: var(--bg); background: transparent; }
+}
+.cal-mk-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--set); flex: none; }
+.cal-sets { border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.cal-sets summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.cal-sets .cal-chips { margin: var(--sp-2) 0; }
+.cal-hols { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; gap: var(--sp-2); }
+.cal-hol { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.cal-hol .cal-mk-sw { margin-top: 5px; }
+.cal-he { font-size: var(--fs-s); color: var(--muted); }
+.cal-sets summary::after { content: "\25BE"; margin-left: var(--sp-2); }
+.cal-sets[open] summary::after { content: "\25B4"; }
+.cal-sets summary { list-style: none; }
+.cal-sets summary::-webkit-details-marker { display: none; }
 
 /* Settings > Calendars: the owner's list (slice 13b) */
 .cal-list { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }

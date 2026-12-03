@@ -6,6 +6,13 @@ import { esc } from "../lib/dom.js";
 import * as log from "../lib/cal-log.js";
 import * as rem from "../lib/reminders.js";
 import { openForm, blank, ICON } from "../lib/cal-form.js";
+import { moonOn } from "../lib/lunar.js";
+import { hebrewOn, hebrewSpan } from "../lib/hebrew-date.js";
+import { localHolidays, SETS } from "../lib/holidays-local.js";
+import * as hebcal from "../lib/hebcal.js";
+import { sunTimes, clock } from "../lib/sun.js";
+
+const DEFAULT_SETS = { usa: true, israel: true, jewish: true, christian: true, muslim: true, parsha: true, shabbat: true };
 
 export const manifest = {
   id: "calendar",
@@ -13,7 +20,7 @@ export const manifest = {
   icon: "calendar",
   group: "today",
   sizes: ["compact", "full"],
-  defaults: { size: "compact", collapsed: false, config: { show: { mine: true }, days: 4 } },
+  defaults: { size: "compact", collapsed: false, config: { show: { mine: true }, days: 4, moon: true, hebrew: true, sets: DEFAULT_SETS } },
   configFields: [{ key: "days", label: "Days in the list", type: "number" }],
   data: "log",
   refresh: { visible: true, minutes: 15 },
@@ -21,6 +28,7 @@ export const manifest = {
   needs: ["calendar-sources"],
 };
 
+const SET_LABEL = { usa: "USA", israel: "Israel", jewish: "Jewish", christian: "Christian", muslim: "Muslim (estimated)", parsha: "Parshat Hashavua", shabbat: "Shabbat times" };
 const MINE = { id: "mine", label: "Mine", colour: "sun", url: "", open: "" };
 const NOTICE = {
   no_key: "Add the app key in Settings.", unauthorized: "The app key was not accepted.", offline: "You are offline.",
@@ -36,8 +44,12 @@ export async function render(host, ctx) {
   const today = log.todayYmd();
   const days = Math.min(14, Math.max(1, Number(cfg.days) || 4));
   const st = {
-    view: cfg.view === "month" || cfg.view === "list" ? cfg.view : (ctx.size === "full" ? "month" : "list"),
+    view: cfg.view === "month" || cfg.view === "list" ? cfg.view : "month", // month first; List is a button
     show: { mine: true, ...(cfg.show || {}) },
+    moon: cfg.moon !== false, hebrew: cfg.hebrew !== false,
+    sets: { ...DEFAULT_SETS, ...(cfg.sets || {}) },
+    il: typeof cfg.il === "boolean" ? cfg.il : /israel/i.test((cfg.place && cfg.place.country) || ""),
+    heb: {}, hebError: "",
     sel: today, y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1,
     log: null, own: [], remote: [], notices: [], confirm: null, token: 0,
   };
@@ -87,6 +99,78 @@ export async function render(host, ctx) {
     <button class="btn-quiet" type="button" data-act="add" data-type="appointment">Appointment</button>
     <button class="btn-quiet" type="button" data-act="add" data-type="reminder">Reminder</button></div>`;
 
+  // One day cell. `extras` is filled by later slices: { badge (html, top right, e.g. moon),
+  // sub (text under the number, e.g. Hebrew date), marks (array of { text, cls } such as holidays) }.
+  function cellHtml(ds, day, extras) {
+    const ex = extras || {};
+    const classes = [...new Set(day.map((it) => meta(it.source).colour))].slice(0, 4);
+    const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
+    const timed = day.filter((it) => !it.allDay).sort(log.compare);
+    const lines = [...day.filter((it) => it.allDay), ...timed].slice(0, 3).map((it) =>
+      `<span class="cal-ln"><span class="cal-dot cal-c-${esc(meta(it.source).colour)}" aria-hidden="true"></span>${it.time ? `<span class="cal-lt">${esc(it.time)}</span> ` : ""}${esc(it.title)}</span>`);
+    const more = day.length > 3 ? `<span class="cal-more">+${day.length - 3} more</span>` : "";
+    const marks = (ex.marks || []).slice(0, 2).map((m) => `<span class="cal-mk ${esc(m.cls || "")}"><span class="cal-mk-t">${esc(m.text)}</span></span>`).join("");
+    return `<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
+      <span class="cal-head"><span class="cal-day">${Number(ds.slice(8))}</span>${ex.badge ? `<span class="cal-badge" aria-hidden="true">${ex.badge}</span>` : ""}</span>${ex.sub ? `<span class="cal-sub2">${esc(ex.sub)}</span>` : ""}${marks}
+      <span class="cal-dots">${classes.map((c) => `<span class="cal-dot cal-c-${esc(c)}"></span>`).join("")}</span><span class="cal-lines">${lines.join("")}${more}</span></button>`;
+  }
+
+  const place = cfg.place && Number.isFinite(cfg.place.lat) && Number.isFinite(cfg.place.lon) ? cfg.place : null;
+  const hebOn = () => st.sets.jewish || st.sets.israel || st.sets.parsha;
+
+  // Holiday entries of the switched-on sets for one day, major first.
+  function entriesOn(ds) {
+    const y = Number(ds.slice(0, 4));
+    const seen = new Set();
+    const out = [];
+    const add = (e) => { if (!st.sets[e.set] || seen.has(e.short)) return; seen.add(e.short); out.push(e); };
+    (localHolidays(y)[ds] || []).forEach(add);
+    ((st.heb[y] || {})[ds] || []).forEach(add);
+    return out.sort((a, b) => Number(Boolean(a.minor)) - Number(Boolean(b.minor)));
+  }
+
+  // Candle lighting on Friday or the eve of a Yom Tov, Havdalah on Saturday night or when one ends.
+  function shabbatOn(ds) {
+    if (!st.sets.shabbat || !place) return null;
+    const yom = (d) => (((st.heb[Number(d.slice(0, 4))] || {})[d]) || []).some((e) => e.yomtov);
+    const wd = log.dateOf(ds).getDay();
+    const next = log.addDays(ds, 1);
+    const t = sunTimes(ds, place.lat, place.lon, 18);
+    const out = {};
+    if (t.candle !== null && (wd === 5 || (yom(next) && !yom(ds)))) out.candle = clock(t.candle);
+    if (t.nightfall !== null && (wd === 6 || (yom(ds) && !yom(next)))) out.havdalah = clock(t.nightfall);
+    return out.candle || out.havdalah ? out : null;
+  }
+
+  // Moon and Hebrew date for a day, for the cell hooks. The Hebrew date shows the month name on the 1st.
+  function dayExtras(ds) {
+    const ex = {};
+    const marks = entriesOn(ds).map((e) => ({ text: e.short, cls: `set-${e.set}` }));
+    const sh = shabbatOn(ds);
+    if (sh && sh.candle) marks.splice(Math.min(1, marks.length), 0, { text: `\u{1F56F} ${sh.candle}`, cls: "set-shabbat" });
+    if (sh && sh.havdalah) marks.splice(Math.min(1, marks.length), 0, { text: `Havdalah ${sh.havdalah}`, cls: "set-shabbat" });
+    ex.marks = marks;
+    if (st.moon) ex.badge = moonOn(ds).glyph;
+    if (st.hebrew) { const h = hebrewOn(ds); ex.sub = h.day === 1 ? `1 ${h.month.slice(0, 3)}` : String(h.day); }
+    return ex;
+  }
+
+  function holidayList(ds) {
+    const li = entriesOn(ds).map((e) => `<li class="cal-hol"><span class="cal-mk-sw set-${esc(e.set)}" aria-hidden="true"></span><span><strong>${esc(e.text)}</strong>${e.hebrew ? ` <bdi lang="he" class="cal-he">${esc(e.hebrew)}</bdi>` : ""}
+      <span class="cal-sub">${esc(e.set === "parsha" ? "Torah portion" : SET_LABEL[e.set] || "")}${e.est ? ", ESTIMATED: the moon sighting can move it a day or two" : ""}</span></span></li>`);
+    const sh = shabbatOn(ds);
+    if (sh && sh.candle) li.push(`<li class="cal-hol"><span class="cal-mk-sw set-shabbat" aria-hidden="true"></span><span><strong>Candle lighting ${esc(sh.candle)}</strong><span class="cal-sub">18 minutes before sunset in ${esc(place.name)}</span></span></li>`);
+    if (sh && sh.havdalah) li.push(`<li class="cal-hol"><span class="cal-mk-sw set-shabbat" aria-hidden="true"></span><span><strong>Havdalah ${esc(sh.havdalah)}</strong><span class="cal-sub">Nightfall, sun 8.5 degrees below the horizon, in ${esc(place.name)}</span></span></li>`);
+    return li.length ? `<ul class="cal-hols">${li.join("")}</ul>` : "";
+  }
+
+  function astroLine(ds) {
+    const bits = [];
+    if (st.hebrew) { const h = hebrewOn(ds); bits.push(`<span>${esc(h.text)} (<bdi lang="he">${esc(h.hebrew)}</bdi>)</span>`); }
+    if (st.moon) { const m = moonOn(ds); bits.push(`<span><span aria-hidden="true">${m.glyph}</span> ${esc(m.name)}, about ${Math.round(m.lit * 100)}% lit</span>`); }
+    return bits.length ? `<p class="cal-astro">${bits.join("")}</p>` : "";
+  }
+
   function grid(byDate) {
     const first = new Date(st.y, st.m, 1);
     const lead = (first.getDay() + 6) % 7; // Monday first
@@ -96,12 +180,20 @@ export async function render(host, ctx) {
     for (let i = 0; i < lead; i++) cells.push('<div class="cal-cell cal-empty"></div>');
     for (let d = 1; d <= size; d++) {
       const ds = log.ymd(new Date(st.y, st.m, d));
-      const marks = [...new Set((byDate[ds] || []).map((it) => meta(it.source).colour))].slice(0, 4);
-      const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
-      cells.push(`<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${marks.length ? `, ${(byDate[ds] || []).length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
-        <span class="cal-day">${d}</span><span class="cal-dots">${marks.map((c) => `<span class="cal-dot cal-c-${esc(c)}"></span>`).join("")}</span></button>`);
+      cells.push(cellHtml(ds, byDate[ds] || [], dayExtras(ds)));
     }
     return `<div class="cal-grid" role="group" aria-label="${esc(new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))}">${cells.join("")}</div>`;
+  }
+
+  function allDayStrip(day) {
+    const all = day.filter((it) => it.allDay);
+    if (!all.length) return "";
+    return `<ul class="cal-allday" aria-label="All day">${all.map((it) => {
+      const src = meta(it.source);
+      const open = it.own ? "" : ` <a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
+      const edit = it.own ? ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button>` : "";
+      return `<li class="cal-pill"><span class="cal-dot cal-c-${esc(src.colour)}" aria-hidden="true"></span><strong>${esc(it.title)}</strong><span class="cal-sub">${esc(src.label)}</span>${open}${edit}</li>`;
+    }).join("")}</ul>`;
   }
 
   function comingUp() {
@@ -118,9 +210,16 @@ export async function render(host, ctx) {
     const shown = [MINE, ...active];
     const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="Show on the calendar">${shown.map((s) =>
       `<button class="cal-chip" type="button" data-act="src" data-id="${esc(s.id)}" aria-pressed="${st.show[s.id] !== false}"><span class="cal-dot cal-c-${esc(s.colour)}" aria-hidden="true"></span>${esc(s.label)}</button>`).join("")}</div>` : "";
+    const show = `<div class="cal-chips" role="group" aria-label="Also show">
+      <button class="cal-chip" type="button" data-act="opt" data-opt="moon" aria-pressed="${st.moon}"><span aria-hidden="true">\u{1F319}</span>Moon</button>
+      <button class="cal-chip" type="button" data-act="opt" data-opt="hebrew" aria-pressed="${st.hebrew}"><span aria-hidden="true">\u05D0</span>Hebrew dates</button></div>`;
+    const sets = `<details class="cal-sets"><summary>Holidays and more</summary><div class="cal-chips" role="group" aria-label="Holidays and more">${Object.keys(SET_LABEL).map((k) =>
+      `<button class="cal-chip" type="button" data-act="set" data-set="${k}" aria-pressed="${st.sets[k]}"><span class="cal-mk-sw set-${k}" aria-hidden="true"></span>${esc(SET_LABEL[k])}</button>`).join("")}
+      <button class="cal-chip" type="button" data-act="il" aria-pressed="${st.il}">Israel schedule</button></div>
+      <p class="hint">Jewish days and Torah portions by <a href="https://www.hebcal.com/" target="_blank" rel="noopener noreferrer">Hebcal.com</a>. Muslim dates are ESTIMATED (moon sighting). Shabbat times are worked out on this phone for ${place ? esc(place.name) : "your city (set it in Settings)"}; ask your community for its custom.</p></details>`;
     return `<div class="cal-top"><div class="cal-seg" role="group" aria-label="View">
       <button type="button" data-act="view" data-view="list" aria-pressed="${st.view === "list"}">List</button>
-      <button type="button" data-act="view" data-view="month" aria-pressed="${st.view === "month"}">Month</button></div></div>${src}`;
+      <button type="button" data-act="view" data-view="month" aria-pressed="${st.view === "month"}">Month</button></div></div>${src}${show}${sets}`;
   }
 
   function range() {
@@ -144,10 +243,10 @@ export async function render(host, ctx) {
       const title = new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
       const day = byDate[st.sel] || [];
       body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous month">&lsaquo;</button>
-        <h3 class="cal-month">${esc(title)}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
+        <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(log.ymd(new Date(st.y, st.m, 1)), log.ymd(new Date(st.y, st.m + 1, 0))))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
         <button class="btn-quiet" type="button" data-act="today">Today</button></div>${grid(byDate)}
         <section class="cal-day-panel"><h3 class="cal-h">${esc(dayLabel(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
-        ${day.length ? `<ul class="cal-list">${rows(day)}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
+        ${astroLine(st.sel)}${holidayList(st.sel)}${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
     } else {
       const parts = [];
       for (let i = 0; i < days; i++) {
@@ -160,10 +259,24 @@ export async function render(host, ctx) {
       st.sel = st.sel < today ? today : st.sel;
       body = `${parts.join("")}${quick()}`;
     }
-    const notes = st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
+    const hebNote = hebOn() && st.hebError && !st.heb[Number(range()[0].slice(0, 4))] ? `<p class="notice">Jewish holidays could not load. ${esc(NOTICE[st.hebError] || NOTICE.server)}</p>` : "";
+    const notes = hebNote + st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
     const setup = !active.length ? '<p class="hint">To see Gmail, Outlook or family calendars here, add them in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
     main.innerHTML = `${chips()}${body}${notes}${comingUp()}${setup}`;
     summarise();
+  }
+
+  // Jewish days come from the server once per year and schedule; kept on the device after that.
+  function refreshHeb() {
+    if (!hebOn()) return;
+    const [from, to] = range();
+    for (const y of new Set([Number(from.slice(0, 4)), Number(to.slice(0, 4))])) {
+      if (st.heb[y]) continue;
+      const have = hebcal.cached(y, st.il);
+      if (have) { st.heb[y] = have.days; if (have.fresh) continue; }
+      hebcal.load(y, st.il).then((r) => { st.heb[y] = r.days; st.hebError = ""; if (formZone.hidden) paint(); })
+        .catch((err) => { st.hebError = (err && err.code) || "server"; if (formZone.hidden) paint(); });
+    }
   }
 
   function refreshRemote() {
@@ -208,11 +321,14 @@ export async function render(host, ctx) {
     const act = el.dataset.act;
     if (act === "view") { st.view = el.dataset.view; ctx.setConfig({ view: st.view }); paint(); refreshRemote(); }
     else if (act === "src") { st.show[el.dataset.id] = st.show[el.dataset.id] === false; ctx.setConfig({ show: st.show }); paint(); }
+    else if (act === "opt") { const k = el.dataset.opt; st[k] = !st[k]; ctx.setConfig({ [k]: st[k] }); paint(); }
+    else if (act === "set") { const k = el.dataset.set; st.sets[k] = !st.sets[k]; ctx.setConfig({ sets: st.sets }); paint(); refreshHeb(); }
+    else if (act === "il") { st.il = !st.il; ctx.setConfig({ il: st.il }); st.heb = {}; paint(); refreshHeb(); }
     else if (act === "pick") { st.sel = el.dataset.day; paint(); }
     else if (act === "prev" || act === "next") {
       const d = new Date(st.y, st.m + (act === "next" ? 1 : -1), 1);
-      st.y = d.getFullYear(); st.m = d.getMonth(); st.remote = []; paint(); refreshRemote();
-    } else if (act === "today") { st.y = Number(today.slice(0, 4)); st.m = Number(today.slice(5, 7)) - 1; st.sel = today; st.remote = []; paint(); refreshRemote(); }
+      st.y = d.getFullYear(); st.m = d.getMonth(); st.remote = []; paint(); refreshRemote(); refreshHeb();
+    } else if (act === "today") { st.y = Number(today.slice(0, 4)); st.m = Number(today.slice(5, 7)) - 1; st.sel = today; st.remote = []; paint(); refreshRemote(); refreshHeb(); }
     else if (act === "add") showForm({ fields: blank(st.sel, el.dataset.type, ctx.device.get("defaultLead")) });
     else if (act === "edit") {
       const it = st.own.find((o) => o.id === el.dataset.id);
@@ -233,5 +349,6 @@ export async function render(host, ctx) {
   // A draft that was open when the page reloaded comes back as it was typed.
   const draft = ctx.device.get("draft");
   if (draft && draft.fields) { st.sel = draft.fields.date || st.sel; showForm({ editId: draft.editId || undefined, fields: draft.fields, restored: true }); }
+  refreshHeb();
   refreshRemote();
 }
