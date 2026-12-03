@@ -1,7 +1,7 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 4;
+const SCHEMA = 5;
 
 function load() {
   try {
@@ -46,6 +46,14 @@ function migrate(data) {
       }
     }
     data.schema = 4;
+  }
+  // 4 -> 5 (slice 15): add the budget card at the end, once. Nothing is removed or reordered.
+  if (data.schema < 5) {
+    const cards = data.layout.cards;
+    if (!cards.some((c) => c && c.type === "budget")) {
+      cards.push({ cid: "c-budget", pieceId: null, type: "budget", collapsed: false, size: "full", span: 1, config: {} });
+    }
+    data.schema = 5;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;
