@@ -141,3 +141,36 @@
 .cal-pick input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; }
 .cal-pick:has(input:checked) { border-color: var(--accent); }
 .cal-google { margin-top: var(--sp-4); border-top: 1px solid var(--line); padding-top: var(--sp-3); }
+
+/* Slice C2: Day and Week time grid. 44 px per hour, scrolls inside the card, never sideways. */
+.cal-top { flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.cw { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.cw-row { display: grid; grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); }
+.cw-gut { font-size: 11px; color: var(--muted); }
+.cw-gut-t { padding: var(--sp-1); align-self: center; }
+.cw-h { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 0; border-left: 1px solid var(--line); cursor: pointer; min-height: 44px; min-width: 0; overflow: hidden; }
+.cw-wd { font-size: var(--fs-s); color: var(--muted); font-weight: 700; }
+.cw-hd { display: flex; gap: var(--sp-1); align-items: center; }
+.cw-h.cal-sel .cw-wd { color: inherit; }
+.cw-h .cal-mk { width: calc(100% - 6px); }
+.cw-alldays { border-top: 1px solid var(--line); }
+.cw-ad { border-left: 1px solid var(--line); padding: 2px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.cw-pill { font: inherit; font-size: 11px; border-radius: 4px; padding: 2px 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.cw-scroll { height: 360px; overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line); }
+.cw-body { height: calc(24 * var(--row)); position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px), var(--line) var(--row)); }
+.cw-hours { position: relative; }
+.cw-hr { position: absolute; right: 4px; transform: translateY(-50%); }
+.cw-col { position: relative; border-left: 1px solid var(--line); min-width: 0; cursor: cell; }
+.cw-today { background: color-mix(in srgb, var(--stripe-today) 8%, transparent); }
+.cw-ev { position: absolute; font: inherit; font-size: 11px; line-height: 1.2; border-radius: 4px; padding: 2px 3px; text-align: left; overflow: hidden; cursor: pointer; box-sizing: border-box; }
+.cw-et { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cw-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 2; pointer-events: none; }
+.cw-sh { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--stripe-today); z-index: 1; pointer-events: none; }
+.cw-sh-t { position: absolute; top: 1px; right: 2px; font-size: 10px; color: var(--muted); background: var(--bg); padding: 0 2px; border-radius: 2px; }
+/* Blocks stay legible in both themes: neutral fill, a thick edge in the source colour. */
+.cw-pill, .cw-ev { background: var(--surface-2); color: var(--text); border-left: 4px solid var(--text); }
+.cw-pill.src-mine, .cw-ev.src-mine { border-left-color: var(--stripe-today); }
+.cw-pill.src-gmail, .cw-ev.src-gmail { border-left-color: var(--stripe-world); }
+.cw-pill.src-outlook, .cw-ev.src-outlook { border-left-color: var(--stripe-money); }
+.cw-pill.src-work, .cw-ev.src-work { border-left-color: var(--stripe-home); }
+@container (min-width: 440px) { .cw-scroll { height: 480px; } .cw-row { grid-template-columns: 48px repeat(var(--cols), minmax(0, 1fr)); } }

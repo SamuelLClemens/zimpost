@@ -11,6 +11,7 @@ import { hebrewOn, hebrewSpan } from "../lib/hebrew-date.js";
 import { localHolidays, SETS } from "../lib/holidays-local.js";
 import * as hebcal from "../lib/hebcal.js";
 import { sunTimes, clock } from "../lib/sun.js";
+import { timeGrid, toMin, ROW } from "../lib/cal-week.js";
 
 const DEFAULT_SETS = { usa: true, israel: true, jewish: true, christian: true, muslim: true, parsha: true, shabbat: true };
 
@@ -44,7 +45,8 @@ export async function render(host, ctx) {
   const today = log.todayYmd();
   const days = Math.min(14, Math.max(1, Number(cfg.days) || 4));
   const st = {
-    view: cfg.view === "month" || cfg.view === "list" ? cfg.view : "month", // month first; List is a button
+    view: ["day", "week", "month", "list"].includes(cfg.view) ? cfg.view : "month", // month first; the owner can pick any
+    weekBelow: cfg.weekBelow === true, scroll: null,
     show: { mine: true, ...(cfg.show || {}) },
     moon: cfg.moon !== false, hebrew: cfg.hebrew !== false,
     sets: { ...DEFAULT_SETS, ...(cfg.sets || {}) },
@@ -185,6 +187,37 @@ export async function render(host, ctx) {
     return `<div class="cal-grid" role="group" aria-label="${esc(new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))}">${cells.join("")}</div>`;
   }
 
+  function dayPanel(byDate) {
+    const day = byDate[st.sel] || [];
+    return `<section class="cal-day-panel"><h3 class="cal-h">${esc(dayLabel(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
+      ${astroLine(st.sel)}${holidayList(st.sel)}${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
+  }
+
+  // The days the time grid shows: 1 for Day, 7 (Monday first) when the card is wide, else 3 from the selected day.
+  const wide = () => root.clientWidth >= 440;
+  function spanDays() {
+    if (st.view === "day") return [st.sel, st.sel];
+    if (wide()) {
+      const start = log.addDays(st.sel, -((log.dateOf(st.sel).getDay() + 6) % 7));
+      return [start, log.addDays(start, 6)];
+    }
+    return [st.sel, log.addDays(st.sel, 2)];
+  }
+  const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  function shabbatMarks(ds) {
+    const sh = shabbatOn(ds);
+    if (!sh) return [];
+    return [sh.candle ? { min: toMin(sh.candle), text: `Candle lighting ${sh.candle}` } : null, sh.havdalah ? { min: toMin(sh.havdalah), text: `Havdalah ${sh.havdalah}` } : null].filter(Boolean);
+  }
+  function weekGrid(byDate) {
+    const [a, b] = spanDays();
+    const days = [];
+    for (let d = a; d <= b; d = log.addDays(d, 1)) days.push(d);
+    const dn = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+    return timeGrid({ days, byDate, today, sel: st.sel, nowMin: nowMin(), dayExtras, shabbat: shabbatMarks, meta,
+      dayLabel: (ds) => dayLabel(ds, { weekday: "long", day: "numeric", month: "long" }), dayName: (ds) => dn.format(log.dateOf(ds)) });
+  }
+
   function allDayStrip(day) {
     const all = day.filter((it) => it.allDay);
     if (!all.length) return "";
@@ -218,12 +251,19 @@ export async function render(host, ctx) {
       <button class="cal-chip" type="button" data-act="il" aria-pressed="${st.il}">Israel schedule</button></div>
       <p class="hint">Jewish days and Torah portions by <a href="https://www.hebcal.com/" target="_blank" rel="noopener noreferrer">Hebcal.com</a>. Muslim dates are ESTIMATED (moon sighting). Shabbat times are worked out on this phone for ${place ? esc(place.name) : "your city (set it in Settings)"}; ask your community for its custom.</p></details>`;
     return `<div class="cal-top"><div class="cal-seg" role="group" aria-label="View">
-      <button type="button" data-act="view" data-view="list" aria-pressed="${st.view === "list"}">List</button>
-      <button type="button" data-act="view" data-view="month" aria-pressed="${st.view === "month"}">Month</button></div></div>${src}${show}${sets}`;
+      ${[["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]].map(([v, l]) => `<button type="button" data-act="view" data-view="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}</div>
+      ${st.view === "month" ? `<button class="cal-chip" type="button" data-act="wb" aria-pressed="${st.weekBelow}">Week under month</button>` : ""}</div>${src}${show}${sets}`;
   }
 
   function range() {
-    if (st.view === "month") return [log.ymd(new Date(st.y, st.m, 1)), log.ymd(new Date(st.y, st.m + 1, 0))];
+    if (st.view === "month") {
+      const a = log.ymd(new Date(st.y, st.m, 1));
+      const b = log.ymd(new Date(st.y, st.m + 1, 0));
+      if (!st.weekBelow) return [a, b];
+      const [wa, wb] = spanDays();
+      return [wa < a ? wa : a, wb > b ? wb : b];
+    }
+    if (st.view === "week" || st.view === "day") return spanDays();
     return [today, log.addDays(today, days - 1)];
   }
 
@@ -245,8 +285,13 @@ export async function render(host, ctx) {
       body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous month">&lsaquo;</button>
         <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(log.ymd(new Date(st.y, st.m, 1)), log.ymd(new Date(st.y, st.m + 1, 0))))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
         <button class="btn-quiet" type="button" data-act="today">Today</button></div>${grid(byDate)}
-        <section class="cal-day-panel"><h3 class="cal-h">${esc(dayLabel(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
-        ${astroLine(st.sel)}${holidayList(st.sel)}${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
+        ${st.weekBelow ? weekGrid(byDate) : ""}${dayPanel(byDate)}`;
+    } else if (st.view === "week" || st.view === "day") {
+      const [a, b] = spanDays();
+      const title = a === b ? dayLabel(a, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${dayLabel(a, { day: "numeric", month: "short" })} to ${dayLabel(b, { day: "numeric", month: "short", year: "numeric" })}`;
+      body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous ${st.view}">&lsaquo;</button>
+        <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(a, b))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next ${st.view}">&rsaquo;</button>
+        <button class="btn-quiet" type="button" data-act="today">Today</button></div>${weekGrid(byDate)}${dayPanel(byDate)}`;
     } else {
       const parts = [];
       for (let i = 0; i < days; i++) {
@@ -262,7 +307,13 @@ export async function render(host, ctx) {
     const hebNote = hebOn() && st.hebError && !st.heb[Number(range()[0].slice(0, 4))] ? `<p class="notice">Jewish holidays could not load. ${esc(NOTICE[st.hebError] || NOTICE.server)}</p>` : "";
     const notes = hebNote + st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
     const setup = !active.length ? '<p class="hint">To see Gmail, Outlook or family calendars here, add them in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
+    const old = main.querySelector("[data-scroll='grid']");
+    if (old) st.scroll = old.scrollTop;
+    const page = window.scrollY;
     main.innerHTML = `${chips()}${body}${notes}${comingUp()}${setup}`;
+    const box = main.querySelector("[data-scroll='grid']");
+    if (box) box.scrollTop = st.scroll == null ? Math.max(0, ((nowMin() - 60) / 60) * ROW) : st.scroll;
+    if (Math.abs(window.scrollY - page) > 1) window.scrollTo(0, page);
     summarise();
   }
 
@@ -316,19 +367,37 @@ export async function render(host, ctx) {
   }
 
   root.addEventListener("click", async (event) => {
-    const el = event.target.closest("[data-act]");
+    let el = event.target.closest("[data-act]");
+    if (!el && event.target.classList && event.target.classList.contains("cw-col")) el = event.target;
     if (!el || !root.contains(el)) return;
+    if (el.classList.contains("cw-col")) el.dataset.act = "slot";
     const act = el.dataset.act;
     if (act === "view") { st.view = el.dataset.view; ctx.setConfig({ view: st.view }); paint(); refreshRemote(); }
     else if (act === "src") { st.show[el.dataset.id] = st.show[el.dataset.id] === false; ctx.setConfig({ show: st.show }); paint(); }
     else if (act === "opt") { const k = el.dataset.opt; st[k] = !st[k]; ctx.setConfig({ [k]: st[k] }); paint(); }
     else if (act === "set") { const k = el.dataset.set; st.sets[k] = !st.sets[k]; ctx.setConfig({ sets: st.sets }); paint(); refreshHeb(); }
     else if (act === "il") { st.il = !st.il; ctx.setConfig({ il: st.il }); st.heb = {}; paint(); refreshHeb(); }
+    else if (act === "wb") { st.weekBelow = !st.weekBelow; ctx.setConfig({ weekBelow: st.weekBelow }); paint(); refreshRemote(); }
     else if (act === "pick") { st.sel = el.dataset.day; paint(); }
     else if (act === "prev" || act === "next") {
-      const d = new Date(st.y, st.m + (act === "next" ? 1 : -1), 1);
-      st.y = d.getFullYear(); st.m = d.getMonth(); st.remote = []; paint(); refreshRemote(); refreshHeb();
-    } else if (act === "today") { st.y = Number(today.slice(0, 4)); st.m = Number(today.slice(5, 7)) - 1; st.sel = today; st.remote = []; paint(); refreshRemote(); refreshHeb(); }
+      const dir = act === "next" ? 1 : -1;
+      if (st.view === "month") {
+        const d = new Date(st.y, st.m + dir, 1);
+        st.y = d.getFullYear(); st.m = d.getMonth(); st.sel = log.ymd(d);
+      } else {
+        const step = st.view === "day" ? 1 : wide() ? 7 : 3;
+        st.sel = log.addDays(st.sel, dir * step);
+        st.y = Number(st.sel.slice(0, 4)); st.m = Number(st.sel.slice(5, 7)) - 1;
+      }
+      st.remote = []; paint(); refreshRemote(); refreshHeb();
+    } else if (act === "today") { st.y = Number(today.slice(0, 4)); st.m = Number(today.slice(5, 7)) - 1; st.sel = today; st.remote = []; st.scroll = null; paint(); refreshRemote(); refreshHeb(); }
+    else if (act === "slot") {
+      const r = el.getBoundingClientRect();
+      const h = Math.min(23, Math.max(0, Math.floor((event.clientY - r.top) / ROW)));
+      const p = (n) => String(n).padStart(2, "0");
+      st.sel = el.dataset.day;
+      showForm({ fields: { ...blank(st.sel, "event", ctx.device.get("defaultLead")), time: `${p(h)}:00`, end: `${p(Math.min(h + 1, 23))}:${h === 23 ? "59" : "00"}` } });
+    }
     else if (act === "add") showForm({ fields: blank(st.sel, el.dataset.type, ctx.device.get("defaultLead")) });
     else if (act === "edit") {
       const it = st.own.find((o) => o.id === el.dataset.id);

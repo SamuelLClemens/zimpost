@@ -85,6 +85,10 @@ slice names. Never read the whole repo.
   affiliate links, a standing "Information only, may be delayed" line. Tickers never go in a
   URL, log or commit. `scripts/check_advice.py` (slice 12) enforces the wording.
 
+## ZimplyTax (separate app)
+- Lives in its own repo at `https://zimplytax.zimpost.com/`; ZimPost only links to it. No tax
+  code or tax data in this repo (`docs/PLAN.md`, "ZimplyTax link").
+
 ## Update delivery (global rule 9)
 - `sw.js` reads `asset-manifest.json`; its `version` names the cache. Never bump by hand:
   run `python3 scripts/build-manifest.py` after any change to shipped files.

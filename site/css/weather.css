@@ -83,7 +83,7 @@
 .wx-cal-emo { font-size: 16px; line-height: 1.2; }
 .wx-cal-v { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* 7-day list */
+/* 10-day list */
 .wx-days { border-top: 1px solid var(--line); }
 .wx-day-head { width: 100%; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--line); padding: var(--sp-2) 0; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); text-align: left; cursor: pointer; }
 .wx-day-date { flex: none; width: 6.5em; font-weight: 700; font-size: var(--fs-s); }
@@ -109,5 +109,37 @@
 .wx-wheel { border-bottom: 0; }
 .wx-more { background: none; border: 0; padding: var(--sp-2) var(--sp-3); min-height: 44px; font: inherit; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .wx-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Tap a unit to switch it (lib/wx-units-tap.js). Inline in a sentence, so exempt from the 44 px
+   target rule (WCAG 2.5.8, inline exception), as in Mekonging. */
+.u-tap { cursor: pointer; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; border-radius: 3px; }
+.u-tap:hover { text-decoration-style: solid; }
+.u-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* About this screen */
+.wx-hint { margin: 0 0 var(--sp-3); }
+.wx-hint > summary { cursor: pointer; color: var(--muted); font-size: var(--fs-s); min-height: 44px; display: flex; align-items: center; gap: var(--sp-1); }
+.wx-hint > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.wx-hint p { margin: 0 0 var(--sp-2); }
+
+/* Sea and tides: "on" reads as fine for swimming, "off" as take care. The words carry it too. */
+.wx-sea-line { display: flex; align-items: baseline; gap: var(--sp-2); font-weight: 700; margin: 0 0 var(--sp-1); }
+.wx-sea-line.on .wx-dot { background: var(--stripe-home); }
+.wx-sea-line.off .wx-dot { background: var(--accent-fill); }
+.wx-sea-sub, .wx-tide-now { margin: 0 0 var(--sp-2); }
+.wx-tide-now { font-weight: 700; }
+.wx-tides { display: grid; gap: var(--sp-1); }
+.wx-tide { display: grid; grid-template-columns: 14px 3.2em 1fr auto; gap: var(--sp-2); align-items: baseline; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.wx-tide-ic { color: var(--muted); }
+.wx-tide-lbl { font-weight: 700; }
+.wx-tide-h { text-align: right; }
+.wx-sea-days-h { font-weight: 700; margin: 0 0 var(--sp-2); }
+.wx-sea-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.wx-sea-day { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 3px 1px; border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 6px; background: var(--surface-2); }
+.wx-sea-day.on { border-top-color: var(--stripe-home); }
+.wx-sea-day.off { border-top-color: var(--accent-fill); }
+.wx-sea-day-d { font-size: 11px; color: var(--muted); }
+.wx-sea-day-v { font-size: 11px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wx-sea-foot { margin: var(--sp-2) 0 0; }
 
 @media (prefers-reduced-motion: reduce) { .wx-chev, .wx-cal-fold > summary::after { transition: none; } }

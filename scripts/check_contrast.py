@@ -23,6 +23,9 @@ TEXT_PAIRS = [("text", "bg"), ("text", "surface"), ("text", "surface-2"), ("mute
 UI_PAIRS = [(s, bg) for s in STRIPES for bg in ("surface", "bg")] + [
     (c, bg) for c in CAL for bg in ("surface", "bg", "surface-2")] + [
     ("border-strong", "bg"), ("border-strong", "surface"), ("accent-fill", "surface"), ("accent-fill", "bg")]
+# Budget category marks (slice 15): donut and trend segments on the card.
+CATS = ["cat-food", "cat-home", "cat-transport", "cat-shopping", "cat-other"] + [f"cat-x{i}" for i in range(1, 7)]
+UI_PAIRS += [(c, "surface") for c in CATS]
 # Slice 2b (2026-12-03, logo palette): logo orange #F58220 is 2.35:1 on cream, so light mode uses the
 # darker #D45F00 (3.50:1 on the page, 3.74:1 on the card). Buttons keep their 1px --accent edge.
 
