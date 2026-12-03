@@ -22,8 +22,8 @@ Principles (from the lessons in `docs/RESEARCH.md`):
 | Milestone | Reached at | Meaning |
 |---|---|---|
 | M0 | slice 1 (merged) | Installable shell, weather, self-update. |
-| M1 Daily use | end of slice 13 | Quiz, stack, weather ring, news, stocks, calendar, notes, shopping list, retro look. Personal only. |
-| M2 Personal complete | end of slice 15 | Plus personal calendar with logging and expense logging. |
+| M1 Daily use | end of slice 15 | Weather, calendar (with Gmail and Outlook sign-in), notes, voice notes, shopping list, budget log, logo look. Personal only (decision 30). |
+| M2 Personal complete | end of slice 14 | Plus move and edit, news (grouping, search, place context, daily briefing), stocks, quiz and presets, wide-screen grid, personal calendar with logging (decision 30). |
 | M3 Household | end of slice 20 | Encrypted sync, members, shared pieces, own spaces, child role, revocation. |
 
 ## 3. Interview answers (kept, 2026-11-30 to 2026-12-02)
@@ -118,6 +118,15 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     Gmail and Outlook in the same list. Build order in section 10.
 29. **The logo is the design guide** (owner, 2026-12-03). Palette and look follow the Zimpost
     logo (section 7). Slice 2b applies it before the weather port, so new widgets are built once.
+30. **Build order and milestones** (owner, 2026-12-03, "go with the recommended options"). After
+    the calendar slices: notes and voice notes, budget, move and edit, news, places, briefing,
+    stocks, then the quiz, grid and personal calendar (section 10). This replaces the order of
+    decision 28. M1 and M2 are redefined to match (section 2).
+31. **News design choices** (owner, 2026-12-03, recommended options; `docs/news-design.md`
+    section 13): phone voice for read-aloud; no AI note in the briefing; publisher photos off;
+    serif headlines; voice to text by the keyboard's dictation button; live search through GDELT
+    on; briefing at 07:00, built on the next open. The legal items in that file's section 11
+    still block the features they name until Omer Hanegbi or Omri Siri answer.
 
 ## 6. Widget system
 
@@ -377,15 +386,12 @@ plan is not recorded in the handoff; confirm it at the start of slice 2.
   text and 3:1 for stripes and chart colours; the stripe hues are fixed in section 7.
 - Verify: guards, headless screenshots, the owner approves the look on the preview address.
 
-### Build order (owner, 2026-12-03, decision 28)
-2b (logo palette, decision 29), 5 (Mekonging weather), 13a (calendar design, Opus), 13 (calendar card with "Show only" links and
-own events), 13b (Gmail sign-in), 13c (Outlook sign-in), then 4 (after the iPhone check), 8, 9,
-10, 11, 12, 6, 7, 14, 15. Sharing slices 16 to 20 stay last.
-
-**Proposed order (2026-12-03, owner decides; `docs/news-design.md` section 13):** 13, 13b, 13c,
-then 8 and 8b (notes and voice notes), 15 (budget), 4 (move and edit, needed for news topics and
-places), 9 (news core), 9b and 9c (verification, ranking, search), 10 (place context and maps),
-10b (daily briefing), 11 and 12 (stocks), 6, 7, 14. Sharing slices 16 to 20 stay last. Every
+### Build order (owner, 2026-12-03, decision 30; replaces the order of decision 28)
+Done: 2b, 5, 13a, 13. Next: 13b (Gmail sign-in), 13c (Outlook sign-in), then 8 and 8b (notes and
+voice notes), 15 (budget, reaches M1), 4 (move and edit, needed for news topics and places),
+9 (news core), 9b and 9c (verification, ranking, search), 10 (place context and maps),
+10b (daily briefing), 11 and 12 (stocks), 6, 7, 14 (reaches M2). Sharing slices 16 to 20 stay
+last. Every
 slice after 13 touches `site/asset-manifest.json`, so they are stacked one at a time on top of
 slice 13, never built in parallel.
 
@@ -534,14 +540,13 @@ slice 13, never built in parallel.
   gives us to reuse.
 - Done: the design is in this plan and the owner has the one-step-per-message setup list.
 
-### Slice 13: merged calendar card (Sonnet), reaches M1
+### Slice 13: merged calendar card (Sonnet; merged, PR 21)
 - Goal: Mekonging's calendar look with own events, plus "Show only" links for Gmail and Outlook
   (decision 10). Sign-in follows in 13b and 13c.
 - Precondition for the work calendar: the IT answer (full, busy only, or not allowed).
 - Files: `functions/api/calendar.js`, `js/widgets/calendar.js`.
 - Done: the card shows today and the next days from both sources with a colour mark; one source
-  failing leaves the other with a notice; the iPhone shows weather, news, stocks, calendar, notes
-  and list from one preset.
+  failing leaves the other with a notice. (The M1 check moved to slice 15, decision 30.)
 - Verify: guards, compare with the Google and Outlook apps for today, no link in any URL or log.
 
 ### Slices 13b and 13c: Gmail and Outlook sign-in (Sonnet; Opus reviews token handling)
@@ -556,7 +561,7 @@ slice 13, never built in parallel.
 - Done: an event and a day entry persist, appear in the merged calendar and export as valid ICS.
 - Verify: guards, import the ICS into a calendar app, reload and update tests.
 
-### Slice 15: budget log, Mekonging port (Sonnet), reaches M2 (design section 10.2)
+### Slice 15: budget log, Mekonging port (Sonnet), reaches M1 (design section 10.2)
 - Goal: Mekonging's budget without the travel parts: quick add, frequent titles, categories with
   custom ones, donut, trend, monthly or daily target, currency convert, CSV export.
 - Read first in Mekonging: `js/budget-ui.js`, `js/screens/budget.js`, `js/currency.js`,
@@ -649,16 +654,9 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
    child)? Legal and consent questions go to Omer Hanegbi or Omri Siri.
 4. Invite-code joining with no logins (decision 27) and the recovery-code step.
 5. The work calendar policy answer from IT (slice 13).
-6. Build order: the proposed order in section 10 (after the calendar slices: notes and voice
-   notes, budget, move and edit, news, places, briefing, stocks) or decision 28. Recommended:
-   proposed.
-7. M1 wording: the M1 row (section 2) and slice 13's done line list the quiz, news, stocks, notes
-   and the shopping list at the end of slice 13, but both orders build those after slice 13.
-   Recommended: redefine M1 and M2 in a small docs change once the order is chosen.
-8. News design choices (`docs/news-design.md` section 13): read-aloud voice (phone), AI note in
-   the briefing (off), publisher photos (off), headline font (serif), voice to text (keyboard
-   dictation), live GDELT search (on), briefing time (07:00). Legal items in that file's section
-   11 go to Omer Hanegbi or Omri Siri.
+6. The nine legal items in `docs/news-design.md` section 11 (for Omer Hanegbi or Omri Siri).
+   Each blocks only the feature it names. (Build order, milestones and the news choices were
+   settled by the owner on 2026-12-03: decisions 30 and 31.)
 
 ## 13. Accounts and owner steps
 - Cloudflare Pages and the custom domain `zimpost.com`: done in slice 1.
