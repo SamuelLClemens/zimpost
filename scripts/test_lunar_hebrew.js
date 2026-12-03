@@ -10,6 +10,7 @@ const checks = [
   ["leap year: Adar I then Adar II (5784)", heb("2024-02-10") === "1 Adar I 5784" && heb("2024-03-11") === "1 Adar II 5784"],
   ["Hebrew script is returned", /[א-ת]/.test(hebrewOn("2026-12-03").hebrew)],
   ["month span across a Hebrew year", hebrewSpan("2026-09-01", "2026-09-30") === "Elul 5786 to Tishri 5787"],
+  ["a 3-day span names one month", hebrewSpan("2026-12-03", "2026-12-05") === "Kislev 5787"],
   ["new moon 9 Dec 2026", moonOn("2026-12-09").name === "New moon"],
   ["full moon 24 Dec 2026", moonOn("2026-12-24").name === "Full moon" && moonOn("2026-12-24").lit > 0.98],
   ["a day between phases is crescent or gibbous", /crescent|gibbous/.test(moonOn("2026-12-03").name)],

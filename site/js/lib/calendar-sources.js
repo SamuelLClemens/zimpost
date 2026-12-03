@@ -1,25 +1,35 @@
-// The calendar capability (core, design 1.6), Show only part. The core holds the secret links; the
-// widget only ever gets events and short notices. Remote events are cached on this device so the
-// card opens at once and works offline. One failing source never hides the others.
+// The calendar capability (core, design 1.6). The core holds the secret links; the widget only ever
+// gets events and short notices. Which calendars exist, their names and colours come from the owner's
+// list (js/lib/cal-list.js). Remote events are cached on this device so the card opens at once and
+// works offline. One failing calendar never hides the others.
 import * as secrets from "./secrets.js";
 import * as store from "./store.js";
+import * as calList from "./cal-list.js";
 import { api } from "./api.js";
 import { ymd, hhmm, addDays } from "./cal-log.js";
 import * as days from "./mycal-source.js";
 
-export const SOURCES = [
-  { id: "gmail", label: "Gmail", cls: "gmail", url: "https://calendar.google.com/", open: "Open in Google" },
-  { id: "outlook", label: "Outlook", cls: "outlook", url: "https://outlook.live.com/calendar/", open: "Open in Outlook" },
-  { id: "work", label: "Outlook work", cls: "work", url: "https://outlook.office.com/calendar/", open: "Open in Outlook" },
-];
 // The hosts the server accepts for a Show only link (functions/api/calendar.js keeps the same list).
 export const ALLOWED_HOSTS = ["calendar.google.com", "outlook.office365.com", "outlook.live.com"];
+const OPEN = {
+  "calendar.google.com": { url: "https://calendar.google.com/", open: "Open in Google" },
+  "outlook.live.com": { url: "https://outlook.live.com/calendar/", open: "Open in Outlook" },
+  "outlook.office365.com": { url: "https://outlook.office.com/calendar/", open: "Open in Outlook" },
+};
 const CACHE_KEY = "calcache";
 const FRESH_MS = 5 * 60 * 1000;
 const inflight = new Map();
 
+// The switched-on calendars this phone can read now. Google (Connect) calendars join in slice 13b PR 2.
 export function sources() {
-  return SOURCES.map((s) => ({ ...s, mode: secrets.link(s.id) ? "show" : "off" }));
+  const out = [];
+  for (const c of calList.list()) {
+    if (!c.enabled || c.kind !== "link") continue;
+    const host = secrets.linkHost(c.id);
+    if (!host) continue;
+    out.push({ id: c.id, label: c.name, colour: c.colour, kind: c.kind, mode: "show", ...(OPEN[host] || { url: "", open: "" }) });
+  }
+  return out;
 }
 
 const readCache = () => { const c = store.get(CACHE_KEY); return c && typeof c === "object" ? c : {}; };
@@ -86,7 +96,7 @@ function refresh(source, from, to) {
 // Calls onUpdate({ events, notices }) at once from the cache, and again as each source answers.
 // from and to are local "YYYY-MM-DD", at most 62 days apart.
 export function load(from, to, onUpdate) {
-  const active = sources().filter((s) => s.mode === "show");
+  const active = sources();
   const emit = () => onUpdate(snapshot(from, to, active));
   emit();
   return Promise.all(active.map((s) => refresh(s, from, to).then(emit, emit)));

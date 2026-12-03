@@ -12,6 +12,10 @@
   /* Four-stripe band: today, money, world, home. "me" uses a hairline. */
   --stripe-today: #9C6A00; --stripe-money: #1C2F6B; --stripe-world: #2B6CC4; --stripe-home: #6A3FA6;
   --stripe-h: 6px;
+  /* Calendar palette (slice 13b): the owner picks one per calendar. The first four are the logo
+     bands; never red (danger) or orange (action). Measured at 3:1 on the page, card and card row. */
+  --cal-sun: #9C6A00; --cal-navy: #1C2F6B; --cal-sky: #2B6CC4; --cal-purple: #6A3FA6;
+  --cal-green: #2E7D32; --cal-teal: #00796B; --cal-pink: #A3336E; --cal-slate: #4F5B66;
   /* Budget categories (slice 15): five built-in, six slots for custom ones. Chart marks only, each
      at least 3:1 on the card, and always next to a text label so colour is never the only cue. */
   --cat-food: #9C6A00; --cat-home: #6A3FA6; --cat-transport: #2B6CC4; --cat-shopping: #2E7D32; --cat-other: #6B7390;
@@ -37,6 +41,8 @@
     --accent-fill: #F58220; --on-accent: #0F1420; --accent: #FF9A4A;
     --danger: #FF6A5C;
     --stripe-today: #FFC21A; --stripe-money: #5C7BE0; --stripe-world: #6EC1FF; --stripe-home: #C88AD8;
+    --cal-sun: #FFC21A; --cal-navy: #5C7BE0; --cal-sky: #6EC1FF; --cal-purple: #C88AD8;
+    --cal-green: #6CCB73; --cal-teal: #4FD1C5; --cal-pink: #F28DC0; --cal-slate: #A9B6C2;
     --accent-weather: #F58220; --accent-calendar: #C88AD8; --accent-news: #6EC1FF;
     --cat-food: #FFC21A; --cat-home: #C88AD8; --cat-transport: #6EC1FF; --cat-shopping: #7BD88F; --cat-other: #BDB5A2;
     --cat-x1: #FF8FC0; --cat-x2: #4DD8C8; --cat-x3: #E0A878; --cat-x4: #8C9EFF; --cat-x5: #D4DC5A; --cat-x6: #FFFFFF;

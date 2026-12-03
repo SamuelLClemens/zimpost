@@ -4,7 +4,7 @@ import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
 import * as dayLog from "./day-log.js";
 
-export const SOURCE = { id: "days", label: "My days", cls: "days", url: "", open: "", local: true };
+export const SOURCE = { id: "days", label: "My days", colour: "days", cls: "days", url: "", open: "", local: true };
 
 const card = () => layout.cards().find((c) => c && c.type === "mycal");
 const piece = (c) => pieces.handle(c.pieceId || `p-${c.cid}`, "mycal", "log");
