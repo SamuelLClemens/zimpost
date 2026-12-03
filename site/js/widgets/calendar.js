@@ -36,7 +36,7 @@ export async function render(host, ctx) {
   const today = log.todayYmd();
   const days = Math.min(14, Math.max(1, Number(cfg.days) || 4));
   const st = {
-    view: cfg.view === "month" || cfg.view === "list" ? cfg.view : (ctx.size === "full" ? "month" : "list"),
+    view: cfg.view === "month" || cfg.view === "list" ? cfg.view : "month", // month first; List is a button
     show: { mine: true, ...(cfg.show || {}) },
     sel: today, y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1,
     log: null, own: [], remote: [], notices: [], confirm: null, token: 0,
@@ -87,6 +87,22 @@ export async function render(host, ctx) {
     <button class="btn-quiet" type="button" data-act="add" data-type="appointment">Appointment</button>
     <button class="btn-quiet" type="button" data-act="add" data-type="reminder">Reminder</button></div>`;
 
+  // One day cell. `extras` is filled by later slices: { badge (html, top right, e.g. moon),
+  // sub (text under the number, e.g. Hebrew date), marks (array of { text, cls } such as holidays) }.
+  function cellHtml(ds, day, extras) {
+    const ex = extras || {};
+    const classes = [...new Set(day.map((it) => meta(it.source).cls))].slice(0, 4);
+    const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
+    const timed = day.filter((it) => !it.allDay).sort(log.compare);
+    const lines = [...day.filter((it) => it.allDay), ...timed].slice(0, 3).map((it) =>
+      `<span class="cal-ln"><span class="cal-dot src-${esc(meta(it.source).cls)}" aria-hidden="true"></span>${it.time ? `<span class="cal-lt">${esc(it.time)}</span> ` : ""}${esc(it.title)}</span>`);
+    const more = day.length > 3 ? `<span class="cal-more">+${day.length - 3} more</span>` : "";
+    const marks = (ex.marks || []).slice(0, 2).map((m) => `<span class="cal-mk ${esc(m.cls || "")}">${esc(m.text)}</span>`).join("");
+    return `<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
+      <span class="cal-head"><span class="cal-day">${Number(ds.slice(8))}</span>${ex.badge ? `<span class="cal-badge" aria-hidden="true">${ex.badge}</span>` : ""}</span>${ex.sub ? `<span class="cal-sub2">${esc(ex.sub)}</span>` : ""}${marks}
+      <span class="cal-dots">${classes.map((c) => `<span class="cal-dot src-${esc(c)}"></span>`).join("")}</span><span class="cal-lines">${lines.join("")}${more}</span></button>`;
+  }
+
   function grid(byDate) {
     const first = new Date(st.y, st.m, 1);
     const lead = (first.getDay() + 6) % 7; // Monday first
@@ -96,12 +112,20 @@ export async function render(host, ctx) {
     for (let i = 0; i < lead; i++) cells.push('<div class="cal-cell cal-empty"></div>');
     for (let d = 1; d <= size; d++) {
       const ds = log.ymd(new Date(st.y, st.m, d));
-      const marks = [...new Set((byDate[ds] || []).map((it) => meta(it.source).cls))].slice(0, 4);
-      const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
-      cells.push(`<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${marks.length ? `, ${(byDate[ds] || []).length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
-        <span class="cal-day">${d}</span><span class="cal-dots">${marks.map((c) => `<span class="cal-dot src-${esc(c)}"></span>`).join("")}</span></button>`);
+      cells.push(cellHtml(ds, byDate[ds] || [], {}));
     }
     return `<div class="cal-grid" role="group" aria-label="${esc(new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))}">${cells.join("")}</div>`;
+  }
+
+  function allDayStrip(day) {
+    const all = day.filter((it) => it.allDay);
+    if (!all.length) return "";
+    return `<ul class="cal-allday" aria-label="All day">${all.map((it) => {
+      const src = meta(it.source);
+      const open = it.own ? "" : ` <a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
+      const edit = it.own ? ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button>` : "";
+      return `<li class="cal-pill"><span class="cal-dot src-${esc(src.cls)}" aria-hidden="true"></span><strong>${esc(it.title)}</strong><span class="cal-sub">${esc(src.label)}</span>${open}${edit}</li>`;
+    }).join("")}</ul>`;
   }
 
   function comingUp() {
@@ -147,7 +171,7 @@ export async function render(host, ctx) {
         <h3 class="cal-month">${esc(title)}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
         <button class="btn-quiet" type="button" data-act="today">Today</button></div>${grid(byDate)}
         <section class="cal-day-panel"><h3 class="cal-h">${esc(dayLabel(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
-        ${day.length ? `<ul class="cal-list">${rows(day)}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
+        ${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
     } else {
       const parts = [];
       for (let i = 0; i < days; i++) {
