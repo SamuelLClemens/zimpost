@@ -3,8 +3,9 @@
 
 Reads the light block (:root) and the dark block (inside prefers-color-scheme: dark), then
 measures WCAG 2 contrast ratios. Text pairs need 4.5:1; stripes, borders and the action fill
-need 3:1 against the card (the sun orange fill also has a --accent edge, see UI_PAIRS). Each stripe must also sit well away from the sun
-orange (CIE76 distance), so the only primary-action colour is never mistaken for a stripe.
+need 3:1 against the card and the page (the orange fill also has a --accent edge). Each stripe must
+also sit well away from the orange action fill (CIE76 distance), so the only primary-action colour
+is never mistaken for a stripe.
 Colour is never the only cue: the stripes also carry a position and a label in the UI.
 Usage: check_contrast.py            prints the measured table and exits non-zero on a failure.
 """
@@ -18,9 +19,9 @@ TEXT_PAIRS = [("text", "bg"), ("text", "surface"), ("text", "surface-2"), ("mute
               ("muted", "surface"), ("muted", "surface-2"), ("accent", "bg"), ("accent", "surface"),
               ("danger", "bg"), ("danger", "surface"), ("on-accent", "accent-fill")]
 UI_PAIRS = [(s, bg) for s in STRIPES for bg in ("surface", "bg")] + [
-    ("border-strong", "bg"), ("border-strong", "surface"), ("accent-fill", "surface")]
-# Measured 2026-12-02: the sun orange alone is 2.83:1 on the cream page. A button therefore carries
-# a 1px --accent edge (5.13:1 on the page, listed in TEXT_PAIRS), so its boundary does not rely on the fill.
+    ("border-strong", "bg"), ("border-strong", "surface"), ("accent-fill", "surface"), ("accent-fill", "bg")]
+# Slice 2b (2026-12-03, logo palette): logo orange #F58220 is 2.35:1 on cream, so light mode uses the
+# darker #D45F00 (3.50:1 on the page, 3.74:1 on the card). Buttons keep their 1px --accent edge.
 
 def parse(css):
     m = re.search(r"@media \(prefers-color-scheme: dark\)\s*\{(.*)\}\s*$", css, re.S)

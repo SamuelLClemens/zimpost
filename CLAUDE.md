@@ -51,8 +51,8 @@ slice names. Never read the whole repo.
 - Presets and quiz answers are data in `js/lib/presets.js`, not code.
 
 ## Look (PLAN section 7)
-- Retro-modern, from `Mekong/DESIGN_SYSTEM.md`: cream and navy ground, four-stripe band that
-  marks card groups, sun orange as the only primary-action colour, red for danger only.
+- Retro-modern, the logo sets the palette (decision 29): cream day, ink night, logo bands mark
+  card groups, logo orange is the only primary-action colour, red for danger only.
 - Contrast 4.5:1 for text, 3:1 for stripes and chart colours; 44 px targets; reduced motion honoured.
 
 ## Data and privacy (hard rules)

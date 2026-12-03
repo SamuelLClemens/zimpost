@@ -1,21 +1,23 @@
-/* Zimpost tokens: retro-modern. Cream poster paper by day, navy night poster at night.
-   Source of the look: Mekong DESIGN_SYSTEM.md (grounds, inks, sun orange). Names from slice 1 are kept.
+/* Zimpost tokens: the logo palette (PLAN section 7, decision 29, option A chosen 2026-12-03).
+   Logo cream ground by day, logo ink ground by night. Stripes are the logo bands (sunflower, navy,
+   sky blue, purple); light mode uses darker shades where a band fails 3:1 on cream. Logo orange is
+   the only action colour, logo red means danger only. Names from slice 1 are kept.
    scripts/check_contrast.py reads this file: keep the --name: #hex form. */
 :root {
-  --bg: #F3EBDA; --surface: #FBF7EE; --surface-2: #EDE3CF; --text: #17203A; --muted: #4A5470;
-  --line: #DDD1B9; --border-strong: #6E7488;
-  /* The one primary-action colour (sun orange) and its label ink. Red means danger only. */
-  --accent-fill: #E8632A; --on-accent: #17203A; --accent: #A8420E;
-  --danger: #B0103A;
+  --bg: #FFF3D6; --surface: #FFFBF0; --surface-2: #F6E7C3; --text: #0F1420; --muted: #46506B;
+  --line: #E9D7AE; --border-strong: #6B7390;
+  /* The one primary-action colour (logo orange) and its label ink. Red means danger only. */
+  --accent-fill: #D45F00; --on-accent: #0F1420; --accent: #A34800;
+  --danger: #B3261C;
   /* Four-stripe band: today, money, world, home. "me" uses a hairline. */
-  --stripe-today: #AF7C0C; --stripe-money: #0E6461; --stripe-world: #904B7E; --stripe-home: #5C8F5E;
+  --stripe-today: #9C6A00; --stripe-money: #1C2F6B; --stripe-world: #2B6CC4; --stripe-home: #6A3FA6;
   --stripe-h: 6px;
   /* Slice 1 names, kept so existing screens keep working. */
-  --accent-weather: #E05C24; --accent-calendar: #5C8F5E; --accent-news: #0E6461;
+  --accent-weather: #D45F00; --accent-calendar: #6A3FA6; --accent-news: #2B6CC4;
   --fs-s: 13px; --fs-m: 15px; --fs-l: 17px; --fs-xl: 22px; --fs-2xl: 34px; --fs-hero: 56px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
   --r-card: 12px; --r-hero: 20px;
-  --shadow: 0 1px 2px rgba(23, 32, 58, 0.08), 0 8px 24px rgba(23, 32, 58, 0.07);
+  --shadow: 0 1px 2px rgba(15, 20, 32, 0.08), 0 8px 24px rgba(15, 20, 32, 0.07);
   --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --t-fast: 150ms; --t-slow: 250ms;
   --stripes: linear-gradient(to right,
@@ -24,12 +26,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #131A2E; --surface: #1C2541; --surface-2: #243050; --text: #F3E8D2; --muted: #B8B3A8;
-    --line: #34405E; --border-strong: #8A93AE;
-    --accent-fill: #E8632A; --on-accent: #131A2E; --accent: #FF8A4C;
-    --danger: #FF6B81;
-    --stripe-today: #FACE6C; --stripe-money: #4FC1BD; --stripe-world: #C77BB2; --stripe-home: #7FCB6A;
-    --accent-weather: #E8632A; --accent-calendar: #7FCB6A; --accent-news: #4FC1BD;
+    --bg: #0F1420; --surface: #18213A; --surface-2: #22304F; --text: #FFF3D6; --muted: #BDB5A2;
+    --line: #2C3A5C; --border-strong: #7E89A8;
+    --accent-fill: #F58220; --on-accent: #0F1420; --accent: #FF9A4A;
+    --danger: #FF6A5C;
+    --stripe-today: #FFC21A; --stripe-money: #5C7BE0; --stripe-world: #6EC1FF; --stripe-home: #C88AD8;
+    --accent-weather: #F58220; --accent-calendar: #C88AD8; --accent-news: #6EC1FF;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 }
