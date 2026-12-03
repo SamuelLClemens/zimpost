@@ -10,6 +10,8 @@ const ICONS = {
   rain: CLOUD + '<path class="drop" d="M24 50l-3 8M34 50l-3 8M44 50l-3 8"/>',
   snow: CLOUD + '<path class="drop" d="M24 52v4M34 52v4M44 52v4M22 54h4M32 54h4M42 54h4"/>',
   calendar: '<rect class="cal-ic-body" x="8" y="14" width="48" height="42" rx="7"/><path class="cal-ic-line" d="M8 27h48M21 8v12M43 8v12"/><circle class="cal-ic-dot" cx="22" cy="40" r="3.5"/><circle class="cal-ic-dot" cx="34" cy="40" r="3.5"/><circle class="cal-ic-dot" cx="46" cy="40" r="3.5"/>',
+  note: '<path class="lst-ic-paper" d="M14 8h28l10 10v38H14z"/><path class="lst-ic-line" d="M22 28h22M22 37h22M22 46h14"/><path class="lst-ic-mark" d="M42 8v10h10z"/>',
+  cart: '<path class="lst-ic-line" d="M6 12h8l6 30h30l5-20H17"/><circle class="lst-ic-mark" cx="24" cy="51" r="4.5"/><circle class="lst-ic-mark" cx="45" cy="51" r="4.5"/>',
   storm: CLOUD + '<path class="bolt" d="M34 44l-7 10h6l-3 8 10-12h-6z"/>',
 };
 

@@ -3,6 +3,8 @@
 const registry = {
   weather: () => import("../widgets/weather.js"),
   calendar: () => import("../widgets/calendar.js"),
+  notes: () => import("../widgets/notes.js"),
+  shopping: () => import("../widgets/shopping.js"),
 };
 
 export function known(type) {

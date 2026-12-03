@@ -23,7 +23,8 @@ function route() {
 
 window.addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && current() === "/") route();
+  // Never re-render under unsaved input (an open note, a half-typed item).
+  if (document.visibilityState === "visible" && current() === "/" && !document.querySelector("[data-dirty='1']")) route();
 });
 route();
 
