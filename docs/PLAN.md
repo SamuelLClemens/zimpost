@@ -95,6 +95,7 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     secret ICS link, read only) when sign-in is refused, for example by the work IT tenant. Tokens
     stay on the phone like the link (decision 5); the client secrets are Pages secrets. Slice 13a
     designs this before any code (Opus).
+    Design: `docs/calendar-design.md` (slice 13a, 2026-12-03).
 22. **Layout and data are separate.** A member's layout (which cards, order, collapsed, size) is
     personal and never shared. A piece's data is the sync and sharing unit. This is what lets two
     people see the same piece in different places (section 9).
