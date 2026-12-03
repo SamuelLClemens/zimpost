@@ -618,6 +618,12 @@ Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push noti
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
 on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow).
 
+### ZimplyTax link (owner, 2026-12-03)
+ZimplyTax is a separate app with its own repo, build and Cloudflare Pages project at
+`https://zimplytax.zimpost.com/` (zimplytax.com later). Its plan lives in that repo
+(`/Users/zim/Claude Code/ZimplyTax`). ZimPost only gets a "ZimplyTax" link, added by a small PR
+during ZimplyTax slice T1. No tax code or tax data lives in this repo.
+
 ### Renumbering note (2026-12-02)
 Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
 context) fold into 9 and 10; 7 learn one thing is Later; 8 notes is 8; 10 tablet view is 7;
@@ -674,3 +680,4 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 ## 14. Start addresses (for redirects)
 - Production: `https://zimpost.com/` (confirmed in slice 1). `*.pages.dev` addresses are previews
   only and never installed on the Home Screen.
+- ZimplyTax is not served from zimpost.com; its addresses are tracked in the ZimplyTax repo.
