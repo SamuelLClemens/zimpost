@@ -1,5 +1,5 @@
 {
- "version": "d16fa365aa",
+ "version": "dd82bde8cc",
  "files": {
   "index.html": "6a4dbb8d0b13",
   "sw.js": "411fbc6caf91",
@@ -26,7 +26,7 @@
   "js/lib/units.js": "ce35dbd43eea",
   "js/lib/update.js": "4d800c15600a",
   "js/lib/weather.js": "91e9b351123a",
-  "js/lib/wx-sea.js": "93dc639121a2",
+  "js/lib/wx-sea.js": "340f0c077a35",
   "js/lib/wx-sky.js": "c79463fc0d38",
   "js/lib/wx-ui.js": "e61c57f927a1",
   "js/lib/wx-units-tap.js": "c5803b2dfb84",

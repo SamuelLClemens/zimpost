@@ -107,8 +107,9 @@ export function seaSection(rec, place, fmt) {
   const wd = waveDesc(rec.waveHeight);
   const wdir = compass(rec.waveDir);
   let html = `<p class="wx-sea-line ${wd ? wd[1] : ""}"><span class="wx-dot" aria-hidden="true"></span>` +
-    `Waves ${esc(fmt.height(rec.waveHeight))}${wdir ? ` from ${wdir}` : ""}` +
-    `${rec.wavePeriod != null ? `, every ${Math.round(rec.wavePeriod)} s` : ""}${wd ? `: ${esc(wd[0])}` : ""}</p>`;
+    // One span for the words, so a tappable unit stays inline instead of becoming its own flex item.
+    `<span>Waves ${esc(fmt.height(rec.waveHeight))}${wdir ? ` from ${wdir}` : ""}` +
+    `${rec.wavePeriod != null ? `, every ${Math.round(rec.wavePeriod)} s` : ""}${wd ? `: ${esc(wd[0])}` : ""}</span></p>`;
   const sub = [];
   if (rec.swellHeight != null) {
     const sdir = compass(rec.swellDir);
