@@ -141,7 +141,6 @@
 .cal-pick input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; }
 .cal-pick:has(input:checked) { border-color: var(--accent); }
 .cal-google { margin-top: var(--sp-4); border-top: 1px solid var(--line); padding-top: var(--sp-3); }
-
 /* Slice C2: Day and Week time grid. 44 px per hour, scrolls inside the card, never sideways. */
 .cal-top { flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .cw { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
@@ -167,10 +166,14 @@
 .cw-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 2; pointer-events: none; }
 .cw-sh { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--stripe-today); z-index: 1; pointer-events: none; }
 .cw-sh-t { position: absolute; top: 1px; right: 2px; font-size: 10px; color: var(--muted); background: var(--bg); padding: 0 2px; border-radius: 2px; }
-/* Blocks stay legible in both themes: neutral fill, a thick edge in the source colour. */
+/* Blocks stay legible in both themes: neutral fill, a thick edge in the calendar's colour. */
 .cw-pill, .cw-ev { background: var(--surface-2); color: var(--text); border-left: 4px solid var(--text); }
-.cw-pill.src-mine, .cw-ev.src-mine { border-left-color: var(--stripe-today); }
-.cw-pill.src-gmail, .cw-ev.src-gmail { border-left-color: var(--stripe-world); }
-.cw-pill.src-outlook, .cw-ev.src-outlook { border-left-color: var(--stripe-money); }
-.cw-pill.src-work, .cw-ev.src-work { border-left-color: var(--stripe-home); }
+.cw-pill.cal-e-sun, .cw-ev.cal-e-sun { border-left-color: var(--cal-sun); }
+.cw-pill.cal-e-navy, .cw-ev.cal-e-navy { border-left-color: var(--cal-navy); }
+.cw-pill.cal-e-sky, .cw-ev.cal-e-sky { border-left-color: var(--cal-sky); }
+.cw-pill.cal-e-purple, .cw-ev.cal-e-purple { border-left-color: var(--cal-purple); }
+.cw-pill.cal-e-green, .cw-ev.cal-e-green { border-left-color: var(--cal-green); }
+.cw-pill.cal-e-teal, .cw-ev.cal-e-teal { border-left-color: var(--cal-teal); }
+.cw-pill.cal-e-pink, .cw-ev.cal-e-pink { border-left-color: var(--cal-pink); }
+.cw-pill.cal-e-slate, .cw-ev.cal-e-slate { border-left-color: var(--cal-slate); }
 @container (min-width: 440px) { .cw-scroll { height: 480px; } .cw-row { grid-template-columns: 48px repeat(var(--cols), minmax(0, 1fr)); } }
