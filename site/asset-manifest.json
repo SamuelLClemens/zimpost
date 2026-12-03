@@ -1,5 +1,5 @@
 {
- "version": "96db32bdac",
+ "version": "32d6863054",
  "files": {
   "index.html": "6a4dbb8d0b13",
   "sw.js": "411fbc6caf91",
@@ -35,7 +35,7 @@
   "js/screens/settings.js": "e0a03f3cfdc0",
   "js/screens/today.js": "73f9ea90cf50",
   "js/widgets/calendar.js": "4ef7bb04fa16",
-  "js/widgets/weather.js": "e9f5d4e8c77e",
+  "js/widgets/weather.js": "273ab87cfd7c",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",
