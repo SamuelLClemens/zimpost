@@ -1,12 +1,12 @@
 {
- "version": "64e02a82f0",
+ "version": "165d581a5f",
  "files": {
   "index.html": "8f7a22d6fe5a",
   "sw.js": "411fbc6caf91",
   "css/app.css": "12a7453938ba",
   "css/cards.css": "1fe2088e18c0",
   "css/tokens.css": "2a393978ce14",
-  "css/weather.css": "c2df9a3dd52b",
+  "css/weather.css": "20698735ebd5",
   "js/app.js": "7b56c5a14e99",
   "js/lib/cards.js": "6095dbd0a532",
   "js/lib/dom.js": "80fee8b3d545",
@@ -21,7 +21,7 @@
   "js/lib/wx-ui.js": "ea04f9f38710",
   "js/screens/settings.js": "82b9b59a7847",
   "js/screens/today.js": "73f9ea90cf50",
-  "js/widgets/weather.js": "61d78b03c8ba",
+  "js/widgets/weather.js": "e9f5d4e8c77e",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",

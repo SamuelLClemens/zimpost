@@ -139,6 +139,15 @@ function vizSection(view, state, fmt, place) {
     </details>`;
 }
 
+// Home view (owner request 2026-12-03): the ring alone; "More weather" opens everything else.
+function wheelSection(view, state, fmt, place) {
+  const hours = next24h(view);
+  if (!hours.length) return '<p class="wx-muted wx-center">No hourly forecast yet.</p>';
+  const sel = state.sel != null && state.sel < hours.length ? state.sel : null;
+  return `<div class="wx-ring-slot">${ringSvg(hours, "temp", sel, fmt, place.name)}</div>
+    ${sel != null ? hourDetail(hours[sel], fmt) : '<p class="wx-muted wx-small wx-center">Tap an hour on the ring for its detail.</p>'}`;
+}
+
 function dayRow(d, hourly, state, fmt) {
   const [dl, de] = wmo(d.code);
   const open = state.open.has(d.date);
@@ -205,7 +214,8 @@ export async function render(host, ctx) {
 
   const fmt = makeFmt(units);
   const key = weatherKey(place);
-  const state = { metric: "temp", sel: null, open: new Set(), calOpen: false, source: "average", busy: false };
+  const state = { metric: "temp", sel: null, open: new Set(), calOpen: false, source: "average", busy: false, full: false };
+  const viz = (v) => (state.full ? vizSection : wheelSection)(v.src, state, fmt, place);
   let data = null; // { key, rec, air, source }
   let notice = "";
 
@@ -243,6 +253,16 @@ export async function render(host, ctx) {
     }
     const c = v.view.current || {};
     const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
+    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}, ${place.name}`);
+    if (!state.full) {
+      host.innerHTML = `<section class="wx-sec wx-wheel" data-slot="viz">${viz(v)}</section>
+        <div class="wx-foot">
+          ${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
+          <button type="button" class="wx-more" data-act="more" aria-expanded="false">More weather: now, air, 7 days</button>
+          <p class="wx-muted wx-small wx-center">${ATTRIBUTION}</p>
+        </div>`;
+      return;
+    }
     host.innerHTML = `${nowSection(v.view, v.daily[0], place, fmt, data.air, data.rec.fetchedAt)}
       <section class="wx-sec" data-slot="viz">${vizSection(v.src, state, fmt, place)}</section>
       <section class="wx-sec" data-slot="days">${daysSection(v.daily, v.hourly, state, fmt)}</section>
@@ -250,9 +270,9 @@ export async function render(host, ctx) {
         ${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
         <p class="wx-muted wx-center">${esc(updated)}</p>
         <button type="button" class="btn-quiet wx-refresh" data-act="refresh"${state.busy ? " disabled" : ""}>${state.busy ? "Refreshing..." : "Refresh (needs internet)"}</button>
+        <button type="button" class="wx-more" data-act="more" aria-expanded="true">Show less</button>
         <p class="wx-muted wx-small wx-center">${ATTRIBUTION}</p>
       </div>`;
-    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}, ${place.name}`);
   }
 
   function safePaint() {
@@ -299,7 +319,7 @@ export async function render(host, ctx) {
     if (metric) {
       state.metric = metric.dataset.metric;
       const v = views();
-      const el = v && slot("viz", vizSection(v.src, state, fmt, place));
+      const el = v && slot("viz", viz(v));
       const again = el && el.querySelector(`[data-metric="${state.metric}"]`);
       if (again) again.focus();
       return;
@@ -309,7 +329,7 @@ export async function render(host, ctx) {
       const i = Number(wedge.getAttribute("data-i"));
       state.sel = state.sel === i ? null : i;
       const v = views();
-      if (v) slot("viz", vizSection(v.src, state, fmt, place));
+      if (v) slot("viz", viz(v));
       return;
     }
     const source = t.closest("[data-source]");
@@ -321,7 +341,7 @@ export async function render(host, ctx) {
       }
       const v = views();
       if (v) {
-        slot("viz", vizSection(v.src, state, fmt, place));
+        slot("viz", viz(v));
         const el = slot("days", daysSection(v.daily, v.hourly, state, fmt));
         const again = el && el.querySelector(`[data-source="${state.source}"]`);
         if (again) again.focus();
@@ -337,6 +357,13 @@ export async function render(host, ctx) {
       else state.open.delete(date);
       day.setAttribute("aria-expanded", String(open));
       if (detail) detail.hidden = !open;
+      return;
+    }
+    if (t.closest('[data-act="more"]')) {
+      state.full = !state.full;
+      safePaint();
+      const again = host.querySelector('[data-act="more"]');
+      if (again) again.focus({ preventScroll: !state.full });
       return;
     }
     if (t.closest('[data-act="refresh"]')) refresh(true);
