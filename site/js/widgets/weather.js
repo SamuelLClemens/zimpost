@@ -8,6 +8,7 @@ import {
   loadWeather, weatherKey, asOfNow, sourceDay, sourceHour, wmo, describe,
   WX_MODELS, WX_MODEL_LABELS,
 } from "../lib/weather.js";
+import { rainSection } from "../lib/wx-rain.js";
 import { makeFmt, compass, metricSeg, sourceSeg, next24h, ringSvg, hourDetail, calendar } from "../lib/wx-ui.js";
 import { wxAgo, wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
 import { fetchMarine, seaSection, SEA_FRESH_MS } from "../lib/wx-sea.js";
@@ -135,7 +136,7 @@ function vizSection(view, state, fmt, place) {
   const hours = next24h(view);
   if (!hours.length) return "";
   const sel = state.sel != null && state.sel < hours.length ? state.sel : null;
-  return `<h3 class="wx-h">Next 24 hours</h3>
+  return `${rainSection(view, fmt)}<h3 class="wx-h">Next 24 hours</h3>
     ${metricSeg(state.metric)}
     <div class="wx-ring-slot">${ringSvg(hours, state.metric, sel, fmt, place.name)}</div>
     ${sel != null ? hourDetail(hours[sel], fmt) : '<p class="wx-muted wx-small wx-center">Tap an hour on the ring for its detail.</p>'}
@@ -151,7 +152,7 @@ function wheelSection(view, state, fmt, place) {
   const hours = next24h(view);
   if (!hours.length) return '<p class="wx-muted wx-center">No hourly forecast yet.</p>';
   const sel = state.sel != null && state.sel < hours.length ? state.sel : null;
-  return `${metricSeg(state.metric)}
+  return `${rainSection(view, fmt)}${metricSeg(state.metric)}
     <div class="wx-ring-slot">${ringSvg(hours, state.metric, sel, fmt, place.name)}</div>
     ${sel != null ? hourDetail(hours[sel], fmt) : '<p class="wx-muted wx-small wx-center">Tap an hour on the ring for its detail.</p>'}`;
 }
