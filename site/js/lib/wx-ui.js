@@ -8,9 +8,14 @@ import { wmo, cityNowIso, WX_MODELS, WX_MODEL_LABELS } from "./weather.js";
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const NA = "N/A";
 
-// Display units. Data is metric; "f" in Settings means imperial throughout, as in Mekonging.
+// Display units. Data is metric. Takes the per-family choice from lib/units.js
+// ({ temp, wind, pres, len }) or, as before, "c" or "f" for every family at once.
 export function makeFmt(units) {
-  const imp = units === "f";
+  const all = units && typeof units === "object" ? units : null;
+  const imp = all ? all.temp === "f" : units === "f";
+  const mph = all ? all.wind === "mph" : imp;
+  const inHg = all ? all.pres === "inHg" : imp;
+  const feet = all ? all.len === "imp" : imp;
   const fmt = {
     imperial: imp,
     deg: imp ? "°F" : "°C",
@@ -21,21 +26,24 @@ export function makeFmt(units) {
       return c == null ? NA : `${fmt.num(c)}${fmt.deg}`;
     },
     wind(kmh) {
-      return kmh == null ? NA : imp ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
+      return kmh == null ? NA : mph ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
     },
     precip(mm) {
-      return mm == null ? NA : imp ? `${(mm / 25.4).toFixed(2)} in` : `${mm % 1 === 0 ? mm : mm.toFixed(1)} mm`;
+      return mm == null ? NA : feet ? `${(mm / 25.4).toFixed(2)} in` : `${mm % 1 === 0 ? mm : mm.toFixed(1)} mm`;
     },
     snow(cm) {
-      return cm == null ? NA : imp ? `${(cm / 2.54).toFixed(2)} in` : `${cm % 1 === 0 ? cm : cm.toFixed(1)} cm`;
+      return cm == null ? NA : feet ? `${(cm / 2.54).toFixed(2)} in` : `${cm % 1 === 0 ? cm : cm.toFixed(1)} cm`;
     },
     dist(m) {
       if (m == null) return NA;
-      const v = imp ? m / 1609.344 : m / 1000;
-      return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${imp ? "mi" : "km"}`;
+      const v = feet ? m / 1609.344 : m / 1000;
+      return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${feet ? "mi" : "km"}`;
     },
     pressure(hpa) {
-      return hpa == null ? NA : imp ? `${(hpa * 0.02953).toFixed(2)} inHg` : `${Math.round(hpa)} hPa`;
+      return hpa == null ? NA : inHg ? `${(hpa * 0.02953).toFixed(2)} inHg` : `${Math.round(hpa)} hPa`;
+    },
+    height(m) {
+      return m == null ? NA : feet ? `${(m * 3.28084).toFixed(1)} ft` : `${m.toFixed(1)} m`;
     },
     pct(v) {
       return v == null ? NA : `${Math.round(v)}%`;
