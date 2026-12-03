@@ -18,6 +18,7 @@
 - Slice 5, Mekonging weather port | PR 16, merge `1ece7f5`, live version `64e02a82f0`. Now reading
   (feels like, humidity, dew point, wind, gusts, rain, cloud, pressure), sun and moon, air quality,
   UV, 24-hour ring with six measures, 7-day list with the model switch (Avg, ECMWF, GFS, ICON, UKMO).
+  Owner confirmed (2026-12-03): keep emoji icons; ring colours stretch over the day's own range.
 
 ## Verified
 - 2b: `python3 scripts/check.py` all ok; CDP at 375 and 1280 px, light and dark; live tokens carry
@@ -29,8 +30,9 @@
 
 ## Not done / known issues
 - Home Screen icons in `site/icons/` not checked against the new ground.
-- Leftover merged branches `docs/handoff-session-board` and `design/logo-options` on `origin` still
-  to delete (owner approves the list).
+- Cleaned on 2026-12-03 (owner approved): worktree `zimpost-5-weather`, branches
+  `feat/5-weather-port`, `docs/handoff-session-board`, `design/logo-options`. PR 14 is replaced
+  by this handoff; close it and delete `docs/handoff-2b`.
 
 ## Open decisions (need the owner)
 1. Approve palette A and the weather card on the phone at zimpost.com | recommended: approve.
