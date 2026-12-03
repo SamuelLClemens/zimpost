@@ -6,6 +6,8 @@ import { esc } from "../lib/dom.js";
 import * as log from "../lib/cal-log.js";
 import * as rem from "../lib/reminders.js";
 import { openForm, blank, ICON } from "../lib/cal-form.js";
+import { moonOn } from "../lib/lunar.js";
+import { hebrewOn, hebrewSpan } from "../lib/hebrew-date.js";
 
 export const manifest = {
   id: "calendar",
@@ -13,7 +15,7 @@ export const manifest = {
   icon: "calendar",
   group: "today",
   sizes: ["compact", "full"],
-  defaults: { size: "compact", collapsed: false, config: { show: { mine: true }, days: 4 } },
+  defaults: { size: "compact", collapsed: false, config: { show: { mine: true }, days: 4, moon: true, hebrew: true } },
   configFields: [{ key: "days", label: "Days in the list", type: "number" }],
   data: "log",
   refresh: { visible: true, minutes: 15 },
@@ -38,6 +40,7 @@ export async function render(host, ctx) {
   const st = {
     view: cfg.view === "month" || cfg.view === "list" ? cfg.view : "month", // month first; List is a button
     show: { mine: true, ...(cfg.show || {}) },
+    moon: cfg.moon !== false, hebrew: cfg.hebrew !== false,
     sel: today, y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1,
     log: null, own: [], remote: [], notices: [], confirm: null, token: 0,
   };
@@ -103,6 +106,21 @@ export async function render(host, ctx) {
       <span class="cal-dots">${classes.map((c) => `<span class="cal-dot src-${esc(c)}"></span>`).join("")}</span><span class="cal-lines">${lines.join("")}${more}</span></button>`;
   }
 
+  // Moon and Hebrew date for a day, for the cell hooks. The Hebrew date shows the month name on the 1st.
+  function dayExtras(ds) {
+    const ex = {};
+    if (st.moon) ex.badge = moonOn(ds).glyph;
+    if (st.hebrew) { const h = hebrewOn(ds); ex.sub = h.day === 1 ? `1 ${h.month.slice(0, 3)}` : String(h.day); }
+    return ex;
+  }
+
+  function astroLine(ds) {
+    const bits = [];
+    if (st.hebrew) { const h = hebrewOn(ds); bits.push(`<span>${esc(h.text)} (<bdi lang="he">${esc(h.hebrew)}</bdi>)</span>`); }
+    if (st.moon) { const m = moonOn(ds); bits.push(`<span><span aria-hidden="true">${m.glyph}</span> ${esc(m.name)}, about ${Math.round(m.lit * 100)}% lit</span>`); }
+    return bits.length ? `<p class="cal-astro">${bits.join("")}</p>` : "";
+  }
+
   function grid(byDate) {
     const first = new Date(st.y, st.m, 1);
     const lead = (first.getDay() + 6) % 7; // Monday first
@@ -112,7 +130,7 @@ export async function render(host, ctx) {
     for (let i = 0; i < lead; i++) cells.push('<div class="cal-cell cal-empty"></div>');
     for (let d = 1; d <= size; d++) {
       const ds = log.ymd(new Date(st.y, st.m, d));
-      cells.push(cellHtml(ds, byDate[ds] || [], {}));
+      cells.push(cellHtml(ds, byDate[ds] || [], dayExtras(ds)));
     }
     return `<div class="cal-grid" role="group" aria-label="${esc(new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))}">${cells.join("")}</div>`;
   }
@@ -142,9 +160,12 @@ export async function render(host, ctx) {
     const shown = [MINE, ...active];
     const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="Show on the calendar">${shown.map((s) =>
       `<button class="cal-chip" type="button" data-act="src" data-id="${esc(s.id)}" aria-pressed="${st.show[s.id] !== false}"><span class="cal-dot src-${esc(s.cls)}" aria-hidden="true"></span>${esc(s.label)}</button>`).join("")}</div>` : "";
+    const show = `<div class="cal-chips" role="group" aria-label="Also show">
+      <button class="cal-chip" type="button" data-act="opt" data-opt="moon" aria-pressed="${st.moon}"><span aria-hidden="true">\u{1F319}</span>Moon</button>
+      <button class="cal-chip" type="button" data-act="opt" data-opt="hebrew" aria-pressed="${st.hebrew}"><span aria-hidden="true">\u05D0</span>Hebrew dates</button></div>`;
     return `<div class="cal-top"><div class="cal-seg" role="group" aria-label="View">
       <button type="button" data-act="view" data-view="list" aria-pressed="${st.view === "list"}">List</button>
-      <button type="button" data-act="view" data-view="month" aria-pressed="${st.view === "month"}">Month</button></div></div>${src}`;
+      <button type="button" data-act="view" data-view="month" aria-pressed="${st.view === "month"}">Month</button></div></div>${src}${show}`;
   }
 
   function range() {
@@ -168,10 +189,10 @@ export async function render(host, ctx) {
       const title = new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
       const day = byDate[st.sel] || [];
       body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous month">&lsaquo;</button>
-        <h3 class="cal-month">${esc(title)}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
+        <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(log.ymd(new Date(st.y, st.m, 1)), log.ymd(new Date(st.y, st.m + 1, 0))))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
         <button class="btn-quiet" type="button" data-act="today">Today</button></div>${grid(byDate)}
         <section class="cal-day-panel"><h3 class="cal-h">${esc(dayLabel(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
-        ${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
+        ${astroLine(st.sel)}${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
     } else {
       const parts = [];
       for (let i = 0; i < days; i++) {
@@ -232,6 +253,7 @@ export async function render(host, ctx) {
     const act = el.dataset.act;
     if (act === "view") { st.view = el.dataset.view; ctx.setConfig({ view: st.view }); paint(); refreshRemote(); }
     else if (act === "src") { st.show[el.dataset.id] = st.show[el.dataset.id] === false; ctx.setConfig({ show: st.show }); paint(); }
+    else if (act === "opt") { const k = el.dataset.opt; st[k] = !st[k]; ctx.setConfig({ [k]: st[k] }); paint(); }
     else if (act === "pick") { st.sel = el.dataset.day; paint(); }
     else if (act === "prev" || act === "next") {
       const d = new Date(st.y, st.m + (act === "next" ? 1 : -1), 1);
