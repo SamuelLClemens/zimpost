@@ -1,0 +1,114 @@
+// The card shell (PLAN 6.2), owned by the core: header, minimize, the error body and "Update needed".
+// Each card mounts on its own, so one card that fails never stops the others.
+import * as layout from "./layout.js";
+import * as registry from "./registry.js";
+import * as pieces from "./pieces.js";
+import * as store from "./store.js";
+import { esc } from "./dom.js";
+import { icon } from "./icons.js";
+
+const GROUPS = ["today", "money", "world", "home", "me"];
+const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+
+export function renderStack(root) {
+  root.innerHTML = '<div class="stack"></div>';
+  const stack = root.firstChild;
+  for (const card of layout.cards()) {
+    const el = shell(card);
+    stack.appendChild(el);
+    mount(el, card.cid);
+  }
+}
+
+function shell(card) {
+  const el = document.createElement("section");
+  el.className = "wcard";
+  el.dataset.cid = card.cid;
+  el.dataset.group = "me";
+  const bodyId = `body-${card.cid}`;
+  el.innerHTML = `
+    <header class="wcard-head">
+      <span class="wcard-icon" aria-hidden="true"></span>
+      <div class="wcard-titles"><h2 class="wcard-title">${esc(card.type)}</h2><p class="wcard-sum"></p></div>
+      <button class="wcard-fold" type="button" aria-controls="${esc(bodyId)}">${CHEVRON}</button>
+    </header>
+    <div class="wcard-body" id="${esc(bodyId)}"></div>`;
+  el.querySelector(".wcard-fold").addEventListener("click", () => {
+    const now = layout.cards().find((c) => c.cid === card.cid);
+    const collapsed = !(now && now.collapsed);
+    layout.update(card.cid, { collapsed });
+    fold(el, collapsed);
+  });
+  fold(el, Boolean(card.collapsed));
+  return el;
+}
+
+function fold(el, collapsed) {
+  const title = el.querySelector(".wcard-title").textContent;
+  const btn = el.querySelector(".wcard-fold");
+  el.dataset.collapsed = collapsed ? "1" : "0";
+  el.querySelector(".wcard-body").hidden = collapsed;
+  btn.setAttribute("aria-expanded", String(!collapsed));
+  btn.setAttribute("aria-label", `${collapsed ? "Expand" : "Minimize"} ${title}`);
+}
+
+function head(el, title, iconKind, group) {
+  el.querySelector(".wcard-title").textContent = title;
+  el.querySelector(".wcard-icon").innerHTML = iconKind ? icon(iconKind) : "";
+  el.dataset.group = GROUPS.includes(group) ? group : "me";
+  fold(el, el.dataset.collapsed === "1");
+}
+
+function summary(el, text) {
+  el.querySelector(".wcard-sum").textContent = text || "";
+}
+
+// What a widget may use. Nothing else of the app reaches it.
+function context(el, card, manifest, piece) {
+  const body = el.querySelector(".wcard-body");
+  return {
+    config: { place: store.get("place"), units: store.get("units", "c"), ...(manifest.defaults || {}).config, ...card.config },
+    size: card.size,
+    piece: { read: piece.read, write: piece.write },
+    api: () => Promise.reject(new Error("Server calls arrive with slice 9")),
+    t: (text) => text,
+    summary: (text) => summary(el, text),
+    onResize: (fn) => {
+      if ("ResizeObserver" in window) new ResizeObserver(() => fn(body.clientWidth)).observe(body);
+    },
+  };
+}
+
+async function mount(el, cid) {
+  const card = layout.cards().find((c) => c.cid === cid);
+  const body = el.querySelector(".wcard-body");
+  if (!card) return;
+  if (!registry.known(card.type)) {
+    head(el, "Update needed", "", "me");
+    summary(el, "Update needed");
+    body.innerHTML = '<p class="wcard-note">This card comes from a newer version of Zimpost. It is kept and comes back after the next update.</p>';
+    return;
+  }
+  body.innerHTML = '<p class="wcard-note">Loading...</p>';
+  try {
+    const mod = await registry.load(card.type);
+    const m = mod.manifest;
+    head(el, m.title, m.icon, m.group);
+    // The piece id comes from the card id, so two renders at once agree on it.
+    const pieceId = card.pieceId || `p-${card.cid}`;
+    if (!card.pieceId) layout.update(card.cid, { pieceId });
+    const piece = pieces.handle(pieceId, card.type, m.data || "doc");
+    piece.ensure().catch(() => {});
+    body.innerHTML = "";
+    await mod.render(body, context(el, card, m, piece));
+  } catch (err) {
+    failed(el, cid);
+  }
+}
+
+function failed(el, cid) {
+  const body = el.querySelector(".wcard-body");
+  summary(el, "Could not load");
+  body.innerHTML = '<p class="wcard-note">This card could not load.</p><button class="btn-quiet" type="button">Retry</button>';
+  body.querySelector("button").addEventListener("click", () => mount(el, cid));
+}

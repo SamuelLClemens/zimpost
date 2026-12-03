@@ -1,7 +1,7 @@
-// Device-only storage. Personal values (city, units, cached weather) live here and nowhere else.
-// Schema is versioned; changes are additive and migrate from v1. Never stored in the release cache.
+// Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
+// nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 1;
+const SCHEMA = 2;
 
 function load() {
   try {
@@ -12,10 +12,23 @@ function load() {
   }
 }
 
+// The first card every install gets. Slice 6 (quiz and presets) adds more; nothing here is removed.
+function firstLayout() {
+  return {
+    schema: 1,
+    mode: "stack",
+    cards: [{ cid: "c-weather", pieceId: null, type: "weather", collapsed: false, size: "full", span: 1, config: {} }],
+  };
+}
+
 function migrate(data) {
   if (typeof data !== "object" || data === null) data = {};
   if (!data.schema) data.schema = 1;
-  // Future migrations: if (data.schema < 2) { ...add fields...; data.schema = 2; }
+  // 1 -> 2 (slice 3): add the card layout. place, units and weather are kept as they are.
+  if (data.schema < 2) {
+    if (!data.layout || !Array.isArray(data.layout.cards)) data.layout = firstLayout();
+    data.schema = 2;
+  }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;
 }
