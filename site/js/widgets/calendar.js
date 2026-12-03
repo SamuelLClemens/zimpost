@@ -1,7 +1,7 @@
 // Calendar widget: Mekonging's calendar, ported. A list of the next days or a month grid with
 // coloured dots, a day panel, quick-add chips, one entry form and a "Coming up" list with
-// reminders. Own events live in this card's `log` piece; Gmail and Outlook "Show only" events come
-// from the core through ctx.calendar (read only, cached on the device). Touches only host and ctx.
+// reminders. Own events live in this card's `log` piece; the owner's other calendars (each with its own
+// name and colour) come from the core through ctx.calendar (read only, cached on the device). Touches only host and ctx.
 import { esc } from "../lib/dom.js";
 import * as log from "../lib/cal-log.js";
 import * as rem from "../lib/reminders.js";
@@ -30,7 +30,7 @@ export const manifest = {
 };
 
 const SET_LABEL = { usa: "USA", israel: "Israel", jewish: "Jewish", christian: "Christian", muslim: "Muslim (estimated)", parsha: "Parshat Hashavua", shabbat: "Shabbat times" };
-const MINE = { id: "mine", label: "Mine", cls: "mine", url: "", open: "" };
+const MINE = { id: "mine", label: "Mine", colour: "sun", url: "", open: "" };
 const NOTICE = {
   no_key: "Add the app key in Settings.", unauthorized: "The app key was not accepted.", offline: "You are offline.",
   bad_link: "The link is not valid.", not_allowed: "The link host is not allowed.", fetch_failed: "The calendar did not answer.",
@@ -58,7 +58,7 @@ export async function render(host, ctx) {
   const sources = ctx.calendar ? ctx.calendar.sources() : [];
   const known = [MINE, ...sources];
   const meta = (id) => known.find((s) => s.id === id) || MINE;
-  const active = sources.filter((s) => s.mode === "show");
+  const active = sources;
 
   host.innerHTML = '<div class="cal"><div data-zone="main"></div><div data-zone="form" hidden></div></div>';
   const root = host.firstChild;
@@ -90,7 +90,7 @@ export async function render(host, ctx) {
       } else {
         actions = `<a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
       }
-      return `<li class="cal-item"><span class="cal-mark src-${esc(src.cls)}" aria-hidden="true"></span>
+      return `<li class="cal-item"><span class="cal-mark cal-c-${esc(src.colour)}" aria-hidden="true"></span>
         <div class="cal-body"><strong class="cal-t">${when ? `<span class="cal-when">${esc(when)}</span> ` : ""}${it.own ? `${ICON[it.type] || ICON.event} ` : ""}${esc(it.title)}</strong>
         <span class="cal-sub">${esc(sub)}</span></div><div class="cal-actions">${actions}</div></li>`;
     }).join("");
@@ -105,16 +105,16 @@ export async function render(host, ctx) {
   // sub (text under the number, e.g. Hebrew date), marks (array of { text, cls } such as holidays) }.
   function cellHtml(ds, day, extras) {
     const ex = extras || {};
-    const classes = [...new Set(day.map((it) => meta(it.source).cls))].slice(0, 4);
+    const classes = [...new Set(day.map((it) => meta(it.source).colour))].slice(0, 4);
     const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
     const timed = day.filter((it) => !it.allDay).sort(log.compare);
     const lines = [...day.filter((it) => it.allDay), ...timed].slice(0, 3).map((it) =>
-      `<span class="cal-ln"><span class="cal-dot src-${esc(meta(it.source).cls)}" aria-hidden="true"></span>${it.time ? `<span class="cal-lt">${esc(it.time)}</span> ` : ""}${esc(it.title)}</span>`);
+      `<span class="cal-ln"><span class="cal-dot cal-c-${esc(meta(it.source).colour)}" aria-hidden="true"></span>${it.time ? `<span class="cal-lt">${esc(it.time)}</span> ` : ""}${esc(it.title)}</span>`);
     const more = day.length > 3 ? `<span class="cal-more">+${day.length - 3} more</span>` : "";
     const marks = (ex.marks || []).slice(0, 2).map((m) => `<span class="cal-mk ${esc(m.cls || "")}"><span class="cal-mk-t">${esc(m.text)}</span></span>`).join("");
     return `<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
       <span class="cal-head"><span class="cal-day">${Number(ds.slice(8))}</span>${ex.badge ? `<span class="cal-badge" aria-hidden="true">${ex.badge}</span>` : ""}</span>${ex.sub ? `<span class="cal-sub2">${esc(ex.sub)}</span>` : ""}${marks}
-      <span class="cal-dots">${classes.map((c) => `<span class="cal-dot src-${esc(c)}"></span>`).join("")}</span><span class="cal-lines">${lines.join("")}${more}</span></button>`;
+      <span class="cal-dots">${classes.map((c) => `<span class="cal-dot cal-c-${esc(c)}"></span>`).join("")}</span><span class="cal-lines">${lines.join("")}${more}</span></button>`;
   }
 
   const place = cfg.place && Number.isFinite(cfg.place.lat) && Number.isFinite(cfg.place.lon) ? cfg.place : null;
@@ -225,7 +225,7 @@ export async function render(host, ctx) {
       const src = meta(it.source);
       const open = it.own ? "" : ` <a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
       const edit = it.own ? ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button>` : "";
-      return `<li class="cal-pill"><span class="cal-dot src-${esc(src.cls)}" aria-hidden="true"></span><strong>${esc(it.title)}</strong><span class="cal-sub">${esc(src.label)}</span>${open}${edit}</li>`;
+      return `<li class="cal-pill"><span class="cal-dot cal-c-${esc(src.colour)}" aria-hidden="true"></span><strong>${esc(it.title)}</strong><span class="cal-sub">${esc(src.label)}</span>${open}${edit}</li>`;
     }).join("")}</ul>`;
   }
 
@@ -233,7 +233,7 @@ export async function render(host, ctx) {
     const list = rem.upcoming(st.own, 7);
     const ask = rem.notifySupported() && !rem.notifyGranted() ? '<button class="btn-quiet" type="button" data-act="notify">Turn on alerts</button>' : "";
     if (!list.length && !ask) return "";
-    const li = list.map((u) => `<li class="cal-item"><span class="cal-mark src-mine" aria-hidden="true"></span><div class="cal-body">
+    const li = list.map((u) => `<li class="cal-item"><span class="cal-mark cal-c-sun" aria-hidden="true"></span><div class="cal-body">
       <strong class="cal-t">${esc(u.item.title)}</strong><span class="cal-sub">${esc(dayLabel(u.item.date, { weekday: "short", day: "numeric", month: "short" }))}${u.item.time ? ` ${esc(u.item.time)}` : ""}, ${esc(rem.leadLabel(u.item.remind))}</span></div></li>`).join("");
     return `<section class="cal-up"><h3 class="cal-h">Coming up</h3>${li ? `<ul class="cal-list">${li}</ul>` : '<p class="hint">No reminders in the next 7 days.</p>'}${ask}
       <p class="hint">Alerts need notifications allowed and the app open. This list is the reliable one.</p></section>`;
@@ -242,7 +242,7 @@ export async function render(host, ctx) {
   function chips() {
     const shown = [MINE, ...active];
     const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="Show on the calendar">${shown.map((s) =>
-      `<button class="cal-chip" type="button" data-act="src" data-id="${esc(s.id)}" aria-pressed="${st.show[s.id] !== false}"><span class="cal-dot src-${esc(s.cls)}" aria-hidden="true"></span>${esc(s.label)}</button>`).join("")}</div>` : "";
+      `<button class="cal-chip" type="button" data-act="src" data-id="${esc(s.id)}" aria-pressed="${st.show[s.id] !== false}"><span class="cal-dot cal-c-${esc(s.colour)}" aria-hidden="true"></span>${esc(s.label)}</button>`).join("")}</div>` : "";
     const show = `<div class="cal-chips" role="group" aria-label="Also show">
       <button class="cal-chip" type="button" data-act="opt" data-opt="moon" aria-pressed="${st.moon}"><span aria-hidden="true">\u{1F319}</span>Moon</button>
       <button class="cal-chip" type="button" data-act="opt" data-opt="hebrew" aria-pressed="${st.hebrew}"><span aria-hidden="true">\u05D0</span>Hebrew dates</button></div>`;
@@ -306,7 +306,7 @@ export async function render(host, ctx) {
     }
     const hebNote = hebOn() && st.hebError && !st.heb[Number(range()[0].slice(0, 4))] ? `<p class="notice">Jewish holidays could not load. ${esc(NOTICE[st.hebError] || NOTICE.server)}</p>` : "";
     const notes = hebNote + st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
-    const setup = !active.length ? '<p class="hint">To see Gmail or Outlook here, add a calendar link in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
+    const setup = !active.length ? '<p class="hint">To see Gmail, Outlook or family calendars here, add them in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
     const old = main.querySelector("[data-scroll='grid']");
     if (old) st.scroll = old.scrollTop;
     const page = window.scrollY;

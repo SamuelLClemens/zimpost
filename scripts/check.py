@@ -17,7 +17,7 @@ import importlib.util, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_DIRS = ["site/js", "functions"]  # source JS (ES modules): client and Pages Functions
+SRC_DIRS = ["site/js", "site/oauth", "functions"]  # source JS (ES modules): client and Pages Functions
 MAX_LINES = 1500                  # file-size ceiling for source files, in lines
 MAX_BYTES = 100_000               # file-size ceiling for source files, in bytes
 DOC_LIMITS = {                    # project documents, in bytes

@@ -5,7 +5,8 @@ import { guard, json } from "../_lib/guard.js";
 import { eventsBetween } from "../_lib/ics.js";
 
 const HOSTS = new Set(["calendar.google.com", "outlook.office365.com", "outlook.live.com"]);
-const SOURCES = new Set(["gmail", "outlook", "work"]);
+// A calendar id from the owner's list (site/js/lib/cal-list.js): old fixed ids or random "c-" ids.
+const SOURCE_RE = /^[a-z0-9-]{1,40}$/;
 const MAX_SPAN_DAYS = 62;
 const MAX_TEXT = 2 * 1024 * 1024;
 const TIMEOUT_MS = 10000;
@@ -67,7 +68,7 @@ export async function onRequest({ request, env }) {
   const gate = await guard(request, env);
   if (gate.response) return gate.response;
   const { source, mode, link, from, to } = gate.body;
-  if (!SOURCES.has(source) || mode !== "show" || typeof link !== "string" || link.length > 2048) return json({ error: "bad_request" }, 400);
+  if (typeof source !== "string" || !SOURCE_RE.test(source) || mode !== "show" || typeof link !== "string" || link.length > 2048) return json({ error: "bad_request" }, 400);
   if (!DAY_RE.test(from || "") || !DAY_RE.test(to || "")) return json({ error: "bad_request" }, 400);
   const span = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000;
   if (!(span >= 0 && span <= MAX_SPAN_DAYS)) return json({ error: "bad_request" }, 400);

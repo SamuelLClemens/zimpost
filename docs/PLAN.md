@@ -96,6 +96,10 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     stay on the phone like the link (decision 5); the client secrets are Pages secrets. Slice 13a
     designs this before any code (Opus).
     Design: `docs/calendar-design.md` (slice 13a, 2026-12-03).
+    Addendum (owner, 2026-12-03): each calendar has its own name and colour (dots, day rows,
+    chips); the owner adds more in Settings > Calendars; family calendars come in by sharing to
+    the owner's Google (only the owner signs in, Personal mode stays); events are added only to
+    Google calendars the owner may write; anything else is a Show only link with name and colour.
 22. **Layout and data are separate.** A member's layout (which cards, order, collapsed, size) is
     personal and never shared. A piece's data is the sync and sharing unit. This is what lets two
     people see the same piece in different places (section 9).

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Zimpost sign-in</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/calendar.css">
+<script type="module" src="callback.js"></script>
+</head>
+<body>
+<main id="screen">
+  <section class="card" id="oauth" aria-live="polite">
+    <h1 class="cal-form-title">Google sign-in</h1>
+    <p data-line="wait">Checking...</p>
+    <ul class="oauth-result" data-result hidden>
+      <li>Inside the Zimpost app: <strong data-out="app"></strong></li>
+      <li>Started on this phone: <strong data-out="pending"></strong></li>
+      <li>Google answered: <strong data-out="answer"></strong></li>
+    </ul>
+    <p data-line="safari" hidden>Open Zimpost from your Home Screen and tap Connect again.</p>
+    <p data-line="test" hidden>This was a test. Nothing was saved.</p>
+    <p><a class="btn" href="../#/settings">Back to Zimpost</a></p>
+  </section>
+</main>
+<noscript><p class="card">Zimpost needs JavaScript.</p></noscript>
+</body>
+</html>

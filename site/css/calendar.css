@@ -1,14 +1,18 @@
-/* Calendar card (slice 13). Colours come from tokens.css only. One colour per source, taken from the
-   logo bands: mine = sunflower, Gmail = sky, Outlook = navy, Outlook work = purple. Colour is never the
-   only signal: every row names its source in words. */
+/* Calendar card (slice 13, list in 13b). Colours come from tokens.css only. "Mine" is sunflower; every
+   other calendar has the colour the owner picked in Settings > Calendars (--cal-* palette). Colour is
+   never the only signal: every row and chip names its calendar in words. */
 .cal-ic-body { fill: var(--surface-2); stroke: var(--text); stroke-width: 3; }
 .cal-ic-line { stroke: var(--text); stroke-width: 3; stroke-linecap: round; fill: none; }
 .cal-ic-dot { fill: var(--stripe-today); }
 
-.src-mine { background: var(--stripe-today); }
-.src-gmail { background: var(--stripe-world); }
-.src-outlook { background: var(--stripe-money); }
-.src-work { background: var(--stripe-home); }
+.cal-c-sun { background: var(--cal-sun); }
+.cal-c-navy { background: var(--cal-navy); }
+.cal-c-sky { background: var(--cal-sky); }
+.cal-c-purple { background: var(--cal-purple); }
+.cal-c-green { background: var(--cal-green); }
+.cal-c-teal { background: var(--cal-teal); }
+.cal-c-pink { background: var(--cal-pink); }
+.cal-c-slate { background: var(--cal-slate); }
 
 .cal { display: grid; gap: var(--sp-3); container-type: inline-size; }
 .cal [hidden] { display: none; }
@@ -116,6 +120,27 @@
 .cal-sets[open] summary::after { content: "\25B4"; }
 .cal-sets summary { list-style: none; }
 .cal-sets summary::-webkit-details-marker { display: none; }
+
+/* Settings > Calendars: the owner's list (slice 13b) */
+.cal-list { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }
+.cal-row { border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-3); background: var(--surface-2); }
+.cal-row[data-off] .cal-row-text, .cal-row[data-off] > .cal-row-head > .cal-swatch { opacity: 0.6; }
+.cal-row-head { display: flex; align-items: center; gap: var(--sp-3); }
+.cal-row-text { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.cal-row-text .hint { margin: 0; }
+.cal-row > .cal-form-actions { margin-bottom: 0; }
+.cal-toggle { flex: none; min-width: 64px; }
+.cal-toggle[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent); }
+.cal-swatch { display: inline-block; width: 20px; height: 20px; border-radius: 50%; flex: none; border: 1px solid var(--border-strong); }
+.cal-panel { margin-top: var(--sp-3); border-top: 1px solid var(--line); padding-top: var(--sp-3); }
+.cal-panel input[type="text"], .cal-panel input[type="password"] { margin-bottom: var(--sp-3); }
+.cal-add-title { margin: 0 0 var(--sp-3); font-size: var(--fs-m); }
+.cal-palette { border: 0; margin: 0 0 var(--sp-3); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--sp-2); }
+.cal-palette legend { font-weight: 600; margin: 0 0 var(--sp-2); padding: 0; }
+.cal-pick { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin: 0; font-weight: 400; padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.cal-pick input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; }
+.cal-pick:has(input:checked) { border-color: var(--accent); }
+.cal-google { margin-top: var(--sp-4); border-top: 1px solid var(--line); padding-top: var(--sp-3); }
 
 /* Slice C2: Day and Week time grid. 44 px per hour, scrolls inside the card, never sideways. */
 .cal-top { flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
