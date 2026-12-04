@@ -3,6 +3,7 @@
 // in the calendar and in the glance line. Reminders are in-app only. Touches only host and ctx.
 import { esc } from "../lib/dom.js";
 import * as log from "../lib/cal-log.js";
+import * as tt from "../lib/todo-toast.js";
 
 export const manifest = {
   id: "todo",
@@ -87,7 +88,21 @@ export async function render(host, ctx) {
     mark();
     if (hadFocus) t2.focus();
     ctx.summary(dueNow ? `${dueNow} due` : open.length ? `${open.length} open` : items.length ? "All done" : "No tasks");
+    announce();
   }
+
+  // In-app reminder: once per task per day, while the app is open.
+  function announce() {
+    if (!root.isConnected) return;
+    const shown = ctx.device.get("toasted", {});
+    const now = today();
+    const due = tt.pending(items, now, shown);
+    if (!due.length) return;
+    tt.show(tt.message(due), () => {});
+    ctx.device.set("toasted", tt.markShown(due, now, shown));
+  }
+  const onVisible = () => { if (document.visibilityState === "visible" && root.isConnected) announce(); };
+  document.addEventListener("visibilitychange", onVisible);
 
   // Half-typed text counts as unsaved input: an update waits instead of reloading.
   const mark = () => {
