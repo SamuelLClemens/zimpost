@@ -30,6 +30,10 @@ function rows() {
     const on = !c.hidden;
     return '<li class="wl-row" data-cid="' + esc(c.cid) + '">' +
       '<label class="wl-show"><input type="checkbox" data-show' + (on ? " checked" : "") + ' aria-label="Show ' + t + ' on Home"> <span>' + t + "</span></label>" +
+      '<span class="wl-steps">' +
+      '<button type="button" class="btn-quiet pl-btn" data-step="-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Move ' + t + ' up">\u2191</button>' +
+      '<button type="button" class="btn-quiet pl-btn" data-step="1"' + (i === all.length - 1 ? " disabled" : "") + ' aria-label="Move ' + t + ' down">\u2193</button>' +
+      "</span>" +
       '<span class="wl-acts">' +
       '<label class="wl-wide"><input type="checkbox" data-wide' + (Number(c.span) === 2 ? " checked" : "") + ' aria-label="Wide card for ' + t + '"> <span>Wide</span></label>' +
       '<button type="button" class="btn-quiet pl-btn" data-edit hidden aria-label="Edit ' + t + '">Edit</button>' +
@@ -63,13 +67,13 @@ function inner() {
   return '<ul class="wl-list" id="wl-rows">' + rows() + "</ul>" + removedRows() + galleryRows() +
     '<h3 class="wl-sub">Back up the layout</h3><p class="hint">The file holds the order and settings of your cards, nothing you typed in them.</p>' +
     '<div class="wl-tools"><button type="button" class="btn-quiet" data-export>Save layout file</button>' +
-    '<label class="btn-quiet wl-file">Load layout file<input type="file" accept="application/json,.json" data-import hidden></label></div>' +
+    '<label class="btn-quiet wl-file">Load layout file<input type="file" accept="application/json,.json" data-import class="sr-only"></label></div>' +
     '<div id="wl-confirm"></div><div id="wl-sheet"></div><p class="hint" id="wl-status" role="status"></p>';
 }
 
 export function homeListHtml() {
   return '<section class="card" id="whatshows"><h2 class="pl-h">What shows on Home</h2>' +
-    '<p class="hint">Switch a card off to hide it from Home. Wide makes a card two columns wide on large screens. Remove puts it aside for 30 days; Undo brings it back with its data. To change the order, press and hold a card title on Home, then drag it.</p>' +
+    '<p class="hint">Switch a card off to hide it from Home. Wide makes a card two columns wide on large screens. Remove puts it aside for 30 days; Undo brings it back with its data. To change the order, use the arrows here, or press and hold a card title on Home and drag it.</p>' +
     '<div id="wl-body">' + inner() + "</div></section>";
 }
 
@@ -90,7 +94,7 @@ export function bindHomeList(root) {
   const paint = (focusSel) => {
     body.innerHTML = inner();
     decorate();
-    const f = focusSel && body.querySelector(focusSel);
+    const f = focusSel && [].concat(focusSel).map((q) => body.querySelector(q)).find(Boolean);
     if (f) f.focus({ preventScroll: true });
   };
   paint();
@@ -123,6 +127,20 @@ export function bindHomeList(root) {
     body.querySelector("#wl-sheet").innerHTML = "";
   });
 
+  // A card whose code cannot load (offline, mid-update) says so instead of failing silently.
+  const manifestOf = async (type) => {
+    try { return (await registry.load(type)).manifest; } catch (err) { say("That card could not load. Check the connection and try again."); return null; }
+  };
+  // Typing in the edit sheet counts as unsaved input, so an update waits for Save or Cancel.
+  body.addEventListener("input", (e) => { const f = e.target.closest("#wl-sheet form"); if (f) f.dataset.dirty = "1"; });
+  body.addEventListener("keydown", (e) => {
+    const sheet = body.querySelector("#wl-sheet");
+    if (e.key !== "Escape" || !sheet || !sheet.contains(e.target) || !sheet.firstChild) return;
+    const back = body.querySelector('[data-cid="' + sheet.dataset.cid + '"] [data-edit]');
+    sheet.innerHTML = "";
+    if (back) back.focus();
+  });
+
   body.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b || !body.contains(b)) return;
@@ -134,18 +152,21 @@ export function bindHomeList(root) {
       if (i < 0 || (step < 0 && i === 0) || (step > 0 && i === vis.length - 1)) return;
       if (step < 0) layout.moveBefore(cid, vis[i - 1].cid);
       else layout.moveBefore(cid, i + 2 < vis.length ? vis[i + 2].cid : null);
-      paint('[data-cid="' + cid + '"] [data-step="' + b.dataset.step + '"]:not([disabled])');
+      const row = '[data-cid="' + cid + '"] [data-step';
+      paint([row + '="' + b.dataset.step + '"]:not([disabled])', row + "]:not([disabled])"]);
       say("Moved.");
     } else if (b.hasAttribute("data-remove")) {
       layout.remove(cid); paint(); say("Removed. Undo is under Removed for 30 days.");
     } else if (b.hasAttribute("data-undo")) {
       layout.restore(cid); paint(); say("Back on Home.");
     } else if (b.dataset.add) {
-      const m = (await registry.load(b.dataset.add)).manifest;
+      const m = await manifestOf(b.dataset.add);
+      if (!m) return;
       layout.add(b.dataset.add, m.defaults || {}); paint(); say("Added. It is at the end of Home.");
     } else if (b.hasAttribute("data-edit")) {
       const card = layout.cards().find((c) => c.cid === cid);
-      const m = (await registry.load(card.type)).manifest;
+      const m = card && await manifestOf(card.type);
+      if (!m) return;
       const cfg = { ...((m.defaults || {}).config || {}), ...(card.config || {}) };
       const sheet = body.querySelector("#wl-sheet");
       sheet.dataset.cid = cid;

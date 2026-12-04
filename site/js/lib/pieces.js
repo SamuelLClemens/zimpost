@@ -8,6 +8,8 @@ const DB = "zimpost";
 const STORE = "pieces";
 const memory = new Map();
 const listeners = new Set();
+// Pieces whose newest copy is only in `memory` because a write did not reach IndexedDB.
+const unsaved = new Set();
 let dbPromise = null;
 
 const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("zimpost-pieces") : null;
@@ -33,9 +35,17 @@ function openDb() {
       try {
         const req = indexedDB.open(DB, 1);
         req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "pid" });
-        req.onsuccess = () => resolve(req.result);
+        req.onsuccess = () => {
+          const db = req.result;
+          // Another tab upgrading the store, or the browser closing it: let go of this handle so
+          // the next read or write opens a fresh one instead of failing for the rest of the visit.
+          db.onversionchange = () => { db.close(); dbPromise = null; };
+          db.onclose = () => { dbPromise = null; };
+          resolve(db);
+        };
         req.onerror = () => resolve(null);
-        req.onblocked = () => resolve(null);
+        // Blocked is not final. Work in memory for now and try to open again on the next call.
+        req.onblocked = () => { dbPromise = null; resolve(null); };
       } catch (err) {
         resolve(null);
       }
@@ -54,25 +64,52 @@ function tx(db, mode, run) {
   });
 }
 
-async function getRecord(pid) {
-  const db = await openDb();
-  if (!db) return memory.get(pid) || null;
-  try {
-    return (await tx(db, "readonly", (s) => s.get(pid))) || null;
-  } catch (err) {
-    return memory.get(pid) || null;
+// A transaction on a handle the browser has closed throws at once: reopen and try one more time.
+async function withDb(work) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const db = await openDb();
+    if (!db) return { ok: false };
+    try {
+      return { ok: true, value: await work(db) };
+    } catch (err) {
+      if (!err || err.name !== "InvalidStateError") return { ok: false };
+      dbPromise = null;
+    }
   }
+  return { ok: false };
+}
+
+// Writes that only reached memory go to IndexedDB as soon as it answers again.
+async function flushUnsaved(db) {
+  for (const pid of [...unsaved]) {
+    const rec = memory.get(pid);
+    try {
+      if (rec) await tx(db, "readwrite", (s) => s.put(rec));
+      unsaved.delete(pid);
+    } catch (err) {
+      return;
+    }
+  }
+}
+
+async function getRecord(pid) {
+  // A newer copy that could not be written wins over the older one on disk.
+  if (unsaved.has(pid)) return memory.get(pid) || null;
+  const r = await withDb((db) => tx(db, "readonly", (s) => s.get(pid)));
+  if (!r.ok) return memory.get(pid) || null;
+  if (r.value) memory.set(pid, r.value);
+  return r.value || null;
 }
 
 async function putRecord(record) {
   memory.set(record.pid, record);
-  const db = await openDb();
-  if (!db) return;
-  try {
+  const r = await withDb(async (db) => {
     await tx(db, "readwrite", (s) => s.put(record));
-  } catch (err) {
-    // Kept in memory for this visit.
-  }
+    unsaved.delete(record.pid);
+    if (unsaved.size) await flushUnsaved(db);
+  });
+  // Kept in memory for this visit, and written on the next save that works.
+  if (!r.ok) unsaved.add(record.pid);
 }
 
 function newRecord(pid, type, kind) {
@@ -90,14 +127,18 @@ function bump(rec, fn) {
 // both keep their change (IndexedDB runs readwrite transactions on one store one after another).
 // `fn` gets the current data and returns the new data; it must not await anything.
 async function updateRecord(pid, type, kind, fn) {
-  const db = await openDb();
   const inMemory = () => {
     const next = bump(memory.get(pid) || newRecord(pid, type, kind), fn);
     memory.set(pid, next);
+    unsaved.add(pid);
     return next.data;
   };
-  if (!db) return inMemory();
-  try {
+  if (unsaved.has(pid)) {
+    const data = inMemory();
+    await withDb((db) => flushUnsaved(db));
+    return data;
+  }
+  const r = await withDb(async (db) => {
     const next = await new Promise((resolve, reject) => {
       const t = db.transaction(STORE, "readwrite");
       const s = t.objectStore(STORE);
@@ -116,10 +157,9 @@ async function updateRecord(pid, type, kind, fn) {
       t.onabort = () => reject(t.error);
     });
     memory.set(pid, next);
-    return next.data;
-  } catch (err) {
-    return inMemory();
-  }
+    return next;
+  });
+  return r.ok ? r.value.data : inMemory();
 }
 
 // The handle a widget gets as ctx.piece. It never sees other pieces.
