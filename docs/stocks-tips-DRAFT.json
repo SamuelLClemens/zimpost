@@ -1,0 +1,12 @@
+{
+  "status": "WAITING FOR LEGAL REVIEW (Omer Hanegbi or Omri Siri). Not shipped: this file is outside site/ and no code reads it. Do not show in the card until they answer. General education only; none of it says what to hold or when to act.",
+  "schema": 1,
+  "tips": [
+    { "id": "index-fund", "title": "What an index fund is", "text": "An index fund is a fund that holds the shares in a published list of companies, called an index, in the same proportions as the list. Its result follows the index, less the fund's fees." },
+    { "id": "pe-ratio", "title": "What a P/E ratio is", "text": "The price to earnings ratio is a share's price divided by the company's earnings per share over a year. It is a way to compare price with profit; it does not say whether a price is fair." },
+    { "id": "market-cap", "title": "What market capitalisation is", "text": "Market capitalisation is the share price multiplied by the number of shares in issue. It describes the size of a company at that price." },
+    { "id": "diversification", "title": "What diversification means", "text": "Diversification means spreading money across different holdings, so that one company's result affects the total less. It lowers the effect of a single result; it does not remove the chance of loss." },
+    { "id": "delayed-quotes", "title": "Why a price may be delayed", "text": "Free data feeds can show prices a little after they happened. A figure on a screen can differ from the price at which a trade would happen." },
+    { "id": "moving-average", "title": "What a moving average is", "text": "A moving average is the average of the last several closing prices. It smooths daily ups and downs. It describes past prices only." }
+  ]
+}
