@@ -50,8 +50,13 @@ export function sunTimes(ds, lat, lon, candleMinutes = 18) {
   };
 }
 
-export function clock(ms) {
+// utcOffset (seconds) shows the time in a place's own zone; without it, the device zone.
+export function clock(ms, utcOffset) {
   if (ms === null || ms === undefined) return "";
+  if (Number.isFinite(utcOffset)) {
+    const d = new Date(ms + utcOffset * 1000);
+    return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  }
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }

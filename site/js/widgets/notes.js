@@ -154,14 +154,17 @@ export async function render(host, ctx) {
     const id = st.open;
     const btn = recBtn();
     if (btn) btn.disabled = true;
+    let ctl;
     try {
-      st.rec = await rc.start({ onTick: (ms) => rstat(`Recording ${rc.fmtMs(ms)} of ${rc.fmtMs(rc.MAX_MS)}`) });
+      ctl = await rc.start({ onTick: (ms) => rstat(`Recording ${rc.fmtMs(ms)} of ${rc.fmtMs(rc.MAX_MS)}`) });
     } catch (err) {
       rstat(rc.friendlyError(err));
       if (btn) btn.disabled = false;
       return;
     }
-    const ctl = st.rec;
+    // The note or the card was closed while the phone asked for the microphone: release it, keep nothing.
+    if (st.open !== id || !root.isConnected) { ctl.stop(); ctl.done.catch(() => {}); return; }
+    st.rec = ctl;
     if (btn) { btn.disabled = false; btn.textContent = "Stop recording"; }
     rstat("Recording 0:00");
     st.recDone = ctl.done.then(async (r) => {

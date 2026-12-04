@@ -40,15 +40,18 @@ export function removePick(doc, symbol) {
   return d;
 }
 
-// One closing price per local day per pick, kept for this phone's own chart. The day's last reading
+// One closing price per market day per pick, kept for this phone's own chart. The day's last reading
 // replaces the earlier one. Not a provider history: the line starts the day the pick was added.
 export function recordDay(doc, items, ymd) {
   const d = normalise(doc);
   for (const it of items) {
     if (!it || typeof it.price !== "number" || !d.picks.includes(it.symbol)) continue;
     const list = Array.isArray(d.days[it.symbol]) ? d.days[it.symbol] : [];
-    const at = list.findIndex((p) => p[0] === ymd);
-    if (at >= 0) list[at] = [ymd, it.price]; else list.push([ymd, it.price]);
+    // The day of the quote's own trade time (UTC date, the same calendar day as the market close for
+    // every major exchange), not the day on this phone; the phone's day is the fallback.
+    const day = Number.isFinite(it.t) && it.t > 0 ? new Date(it.t * 1000).toISOString().slice(0, 10) : ymd;
+    const at = list.findIndex((p) => p[0] === day);
+    if (at >= 0) list[at] = [day, it.price]; else list.push([day, it.price]);
     list.sort((a, b) => (a[0] < b[0] ? -1 : 1));
     d.days[it.symbol] = list.slice(-MAX_DAYS);
   }

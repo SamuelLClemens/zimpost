@@ -411,8 +411,10 @@ export async function render(host, ctx) {
     repaintSaved();
   }
   const refocus = (sel) => { const el = root.querySelector(sel); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch (err) { /* select has no caret */ } } };
+  // Search text counts as unsaved input: an update waits instead of reloading under it.
+  const markIn = (el) => { if (!el) return; if (el.value.trim()) el.dataset.dirty = "1"; else delete el.dataset.dirty; };
   root.addEventListener("input", (e) => {
-    if (e.target.id === "nw-sq") { sstate.q = e.target.value; paintSaved(); refocus("#nw-sq"); }
+    if (e.target.id === "nw-sq") { sstate.q = e.target.value; paintSaved(); refocus("#nw-sq"); markIn(root.querySelector("#nw-sq")); }
     else if (e.target.classList.contains("nw-note-in")) nw.dataset.dirty = "1";
   });
   root.addEventListener("change", (e) => {
@@ -445,6 +447,7 @@ export async function render(host, ctx) {
   find.addEventListener("input", (e) => {
     if (e.target.id !== "nw-q") return;
     q.text = e.target.value;
+    markIn(e.target);
     paint();
   });
   find.addEventListener("submit", (e) => e.preventDefault());

@@ -212,14 +212,3 @@ export function watch(pid, fn) {
   listeners.add(l);
   return () => listeners.delete(l);
 }
-
-// For tests and the export feature later: every piece on this device.
-export async function all() {
-  const db = await openDb();
-  if (!db) return [...memory.values()];
-  try {
-    return await tx(db, "readonly", (s) => s.getAll());
-  } catch (err) {
-    return [...memory.values()];
-  }
-}

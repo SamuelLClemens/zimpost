@@ -67,7 +67,7 @@ export function nextEvent(events, now) {
 }
 
 // The parts that have something to say, in a fixed order. show holds the three switches.
-export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0, place = null }) {
+export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0, place = null, eventsLoaded = true }) {
   const parts = [];
   if (show.showTemp && rec) {
     const view = asOfNow(rec);
@@ -79,15 +79,18 @@ export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, 
     try { out = rainOutlook(rec); } catch (err) { out = null; }
     if (out) parts.push({ id: "rain", text: out.line });
   }
-  if (show.showNext && hasCalendars) {
+  if (show.showNext && hasCalendars && eventsLoaded) {
     const n = nextEvent(events, now);
     parts.push({ id: "next", text: n ? `${n.lead}: ${short(n.title)}${n.time ? ` ${n.time}` : ""}` : "No more events today" });
   }
   if (show.showTasks && tasksDue > 0) parts.push({ id: "tasks", text: `${tasksDue} task${tasksDue === 1 ? "" : "s"} due` });
   if (show.showSun && place) {
     try {
-      const t = sunTimes(cal.ymd(now), place.lat, place.lon);
-      if (t.sunrise !== null && t.sunset !== null) parts.push({ id: "sun", text: `Sunrise ${clock(t.sunrise)} · Sunset ${clock(t.sunset)}` });
+      // The place's own day and zone when the weather record knows its offset; else this device's.
+      const off = rec && Number.isFinite(rec.utcOffset) ? rec.utcOffset : null;
+      const day = off === null ? cal.ymd(now) : new Date(now.getTime() + off * 1000).toISOString().slice(0, 10);
+      const t = sunTimes(day, place.lat, place.lon);
+      if (t.sunrise !== null && t.sunset !== null) parts.push({ id: "sun", text: `Sunrise ${clock(t.sunrise, off)} · Sunset ${clock(t.sunset, off)}` });
     } catch (err) { /* no sun times for this place */ }
   }
   return parts;
@@ -105,7 +108,7 @@ export async function render(host, ctx) {
   const show = {};
   TOGGLES.forEach((t) => { show[t.key] = ctx.config[t.key] !== false; });
   const hasCalendars = () => Boolean(ctx.calendar) && ctx.calendar.sources().length > 0;
-  const st = { rec: null, air: null, events: [], last: 0, tasksDue: 0 };
+  const st = { rec: null, air: null, events: [], loaded: false, last: 0, tasksDue: 0 };
   const key = place ? weatherKey(place) : "";
 
   const stored = await ctx.piece.read();
@@ -123,7 +126,7 @@ export async function render(host, ctx) {
   function paint() {
     const parts = glanceParts({
       rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: st.events,
-      hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue, place,
+      hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue, place, eventsLoaded: st.loaded,
     });
     if (parts.length) {
       line.innerHTML = parts.map((p) => `<span class="gl-part gl-${p.id}">${esc(p.text)}</span>`).join("");
@@ -149,9 +152,11 @@ export async function render(host, ctx) {
       (hist.length ? `<details class="gl-hist"><summary>On this day</summary><ul>${hist.map((e) => `<li><b>${e.year}</b> ${esc(e.text)}</li>`).join("")}</ul><p class="gl-credit">From Wikipedia</p></details>` : "");
   }
 
-  window.addEventListener("zim:units", () => {
-    if (host.isConnected) paint();
-  });
+  const onUnits = () => {
+    if (!host.isConnected) { window.removeEventListener("zim:units", onUnits); return; }
+    paint();
+  };
+  window.addEventListener("zim:units", onUnits);
 
   async function refresh(force) {
     st.last = Date.now();
@@ -166,6 +171,7 @@ export async function render(host, ctx) {
       } catch (err) {
         // Keep the last reading; the line simply stays as it was.
       }
+      if (!host.isConnected) return;
       paint();
     }
     const tk = ctx.calendar && ctx.calendar.tasks;
@@ -177,6 +183,7 @@ export async function render(host, ctx) {
       const today = cal.todayYmd();
       ctx.calendar.load(today, cal.addDays(today, 1), (snap) => {
         st.events = Array.isArray(snap && snap.events) ? snap.events : [];
+        st.loaded = true;
         paint();
       }).catch(() => {});
     }
@@ -189,7 +196,7 @@ export async function render(host, ctx) {
     say.hidden = false;
     say.addEventListener("click", () => {
       if (synth.speaking) { synth.cancel(); say.textContent = "Read my day"; return; }
-      const parts = glanceParts({ rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: st.events, hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue, place });
+      const parts = glanceParts({ rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: st.events, hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue, place, eventsLoaded: st.loaded });
       const u = new SpeechSynthesisUtterance(briefText(parts));
       u.onend = u.onerror = () => { say.textContent = "Read my day"; };
       say.textContent = "Stop reading";
