@@ -7,7 +7,7 @@ import * as log from "./cal-log.js";
 
 export const SOURCE = { id: "tasks", label: "Tasks", colour: "sun", cls: "sun", url: "", open: "", local: true };
 
-const card = () => layout.cards().find((c) => c && c.type === "todo");
+const card = () => layout.cards().find((c) => c && c.type === "todo" && !c.removed);
 const piece = (c) => pieces.handle(c.pieceId || `p-${c.cid}`, "todo", "log");
 
 // Shown only while a To-do card is on this device.

@@ -6,7 +6,7 @@ import * as dayLog from "./day-log.js";
 
 export const SOURCE = { id: "days", label: "My days", colour: "days", cls: "days", url: "", open: "", local: true };
 
-const card = () => layout.cards().find((c) => c && c.type === "mycal");
+const card = () => layout.cards().find((c) => c && c.type === "mycal" && !c.removed);
 const piece = (c) => pieces.handle(c.pieceId || `p-${c.cid}`, "mycal", "log");
 
 // Shown only while a My days card is on this device.
