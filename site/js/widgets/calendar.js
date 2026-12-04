@@ -8,7 +8,7 @@ import * as rem from "../lib/reminders.js";
 import { openForm, blank, ICON } from "../lib/cal-form.js";
 import { moonOn } from "../lib/lunar.js";
 import { hebrewOn, hebrewSpan } from "../lib/hebrew-date.js";
-import { localHolidays, SETS } from "../lib/holidays-local.js";
+import { localHolidays } from "../lib/holidays-local.js";
 import * as hebcal from "../lib/hebcal.js";
 import { sunTimes, clock } from "../lib/sun.js";
 import { build as buildIcs } from "../lib/ics.js";
@@ -249,7 +249,9 @@ export async function render(host, ctx) {
     return `<ul class="cal-allday" aria-label="All day">${all.map((it) => {
       const src = meta(it.source);
       const open = it.own || !src.url ? "" : ` <a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
-      const edit = it.own ? ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button>` : "";
+      const edit = !it.own ? "" : st.confirm === it.id
+        ? ` <button class="btn-quiet cal-del" type="button" data-act="delok" data-id="${esc(it.id)}">Tap to delete</button> <button class="btn-quiet" type="button" data-act="delno">Keep</button>`
+        : ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button> <button class="btn-quiet" type="button" data-act="del" data-id="${esc(it.id)}">Delete</button>`;
       return `<li class="cal-pill"><span class="cal-dot cal-c-${esc(src.colour)}" aria-hidden="true"></span><strong>${esc(it.title)}</strong><span class="cal-sub">${esc(src.label)}</span>${open}${edit}</li>`;
     }).join("")}</ul>`;
   }

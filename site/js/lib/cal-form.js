@@ -70,7 +70,7 @@ export function openForm(zone, start, hooks) {
     touched();
   });
   zone.querySelector("[data-act='cancel']").addEventListener("click", () => { hooks.onDraft(null); hooks.onCancel(); });
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const out = read();
     if (!out.date) { status.textContent = "Pick a date."; return; }
@@ -79,9 +79,14 @@ export function openForm(zone, start, hooks) {
     if (out.time && out.end && out.end <= out.time) { status.textContent = "The end must be after the start."; return; }
     if (out.time && !out.end) out.end = plusHour(out.time);
     status.textContent = "";
-    delete form.dataset.dirty;
-    hooks.onDraft(null);
-    hooks.onSave(out, start.editId || null);
+    // "Unsaved" and the draft are cleared only after the save succeeded; a failed save keeps both.
+    try {
+      await hooks.onSave(out, start.editId || null);
+      delete form.dataset.dirty;
+      hooks.onDraft(null);
+    } catch {
+      status.textContent = "Could not save. Your text is kept. Try again.";
+    }
   });
 }
 

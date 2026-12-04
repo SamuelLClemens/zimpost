@@ -145,7 +145,7 @@ export async function render(host, ctx) {
     const pic = show.showPicture ? safePicture(data.picture) : null;
     const hist = show.showHistory ? safeHistory(data.history) : [];
     const credit = pic ? [pic.artist, pic.licence].filter(Boolean).join(", ") : "";
-    extra.innerHTML = (pic ? `<figure class="gl-pic"><img src="${pic.image}" alt="${esc(pic.description)}" loading="lazy"><figcaption>${esc(pic.description)}<span class="gl-credit">Picture of the day${credit ? `, ${esc(credit)}` : ""}${pic.page ? ` · <a href="${esc(pic.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : ""}</span></figcaption></figure>` : "") +
+    extra.innerHTML = (pic ? `<figure class="gl-pic"><img src="${esc(pic.image)}" alt="${esc(pic.description)}" loading="lazy"><figcaption>${esc(pic.description)}<span class="gl-credit">Picture of the day${credit ? `, ${esc(credit)}` : ""}${pic.page ? ` · <a href="${esc(pic.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : ""}</span></figcaption></figure>` : "") +
       (hist.length ? `<details class="gl-hist"><summary>On this day</summary><ul>${hist.map((e) => `<li><b>${e.year}</b> ${esc(e.text)}</li>`).join("")}</ul><p class="gl-credit">From Wikipedia</p></details>` : "");
   }
 
