@@ -74,9 +74,8 @@ export async function render(host, ctx) {
       <button class="btn-quiet td-x" type="button" data-act="del" data-id="${esc(t.id)}" aria-label="Remove ${esc(t.text)}">Remove</button></li>`;
     const body = items.length ? `<ul class="td-list">${list.map(row).join("")}</ul>` : '<p class="wcard-note">No tasks yet. Type one and tap Add.</p>';
     const done = items.filter((t) => t.done).length;
-    const showBanner = dueNow > 0 && ctx.device.get("seen") !== now;
     const bell = notifySupported() ? `<label class="td-bell"><input type="checkbox" data-act="bell"${ctx.device.get("notify") && notifyGranted() ? " checked" : ""}> <span>Notify me when tasks are due</span></label>` : "";
-    root.innerHTML = `${showBanner ? `<div class="td-remind" role="status"><span>${dueNow} task${dueNow === 1 ? " is" : "s are"} due or overdue.</span><button class="btn-quiet" type="button" data-act="seen">Got it</button></div>` : ""}<form class="td-add" autocomplete="off">
+    root.innerHTML = `<form class="td-add" autocomplete="off">
       <label class="lst-sr" for="${uid}">Task</label>
       <input id="${uid}" type="text" maxlength="${MAX}" placeholder="Call the dentist..." enterkeyhint="done">
       <label class="lst-sr" for="${uid}-d">Due date (optional)</label>
@@ -149,8 +148,7 @@ export async function render(host, ctx) {
   root.addEventListener("click", async (event) => {
     const btn = event.target.closest("button[data-act]");
     if (!btn || !root.contains(btn)) return;
-    if (btn.dataset.act === "seen") ctx.device.set("seen", today());
-    else if (btn.dataset.act === "del") await change((cur) => log.append(cur, { op: "del", id: btn.dataset.id }));
+    if (btn.dataset.act === "del") await change((cur) => log.append(cur, { op: "del", id: btn.dataset.id }));
     else if (btn.dataset.act === "clear") {
       await change((cur) => log.fold(cur).filter((t) => t.done).reduce((acc, t) => log.append(acc, { op: "del", id: t.id }), cur));
     }
