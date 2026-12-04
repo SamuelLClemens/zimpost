@@ -40,7 +40,7 @@ function decode(bytes, type) {
 // Fetches `link`. `allowed(url)` is asked about the first URL and about every redirect target.
 // Returns { status, text } for any answer that is not a redirect, or { error } with one of
 // "not_allowed", "fetch_failed", "too_big".
-export async function fetchText(link, allowed, { accept = "*/*", max = MAX_BYTES, timeout = TIMEOUT_MS } = {}) {
+export async function fetchText(link, allowed, { accept = "*/*", max = MAX_BYTES, timeout = TIMEOUT_MS, headers = null } = {}) {
   let url;
   try { url = new URL(link); } catch (err) { return { error: "not_allowed" }; }
   if (!plain(url) || !allowed(url)) return { error: "not_allowed" };
@@ -49,7 +49,7 @@ export async function fetchText(link, allowed, { accept = "*/*", max = MAX_BYTES
   try {
     for (let hop = 0; hop <= MAX_HOPS; hop++) {
       const res = await fetch(url.toString(), {
-        redirect: "manual", signal: timer.signal, headers: { accept, "user-agent": AGENT },
+        redirect: "manual", signal: timer.signal, headers: { accept, "user-agent": AGENT, ...(headers || {}) },
       });
       if (res.status >= 300 && res.status < 400) {
         const where = res.headers.get("location");
