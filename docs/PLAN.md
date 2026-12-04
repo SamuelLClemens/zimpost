@@ -571,6 +571,17 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
 - Idea: one policy for `/checkup/` and `/oauth/` (today each sends the main policy plus its own).
 - Owner: Cloudflare Web Analytics is injected on `zimpost.com` and blocked by the policy (report S4); `www` has no DNS record.
 
+### Scores slice 2026-12-05 (headers)
+- Shipped: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-site` on `/*`.
+  No popup sign-in exists (design 2.2 is a full-page redirect), so `same-origin-allow-popups` is not needed;
+  if 13b ever adds a popup, relax COOP then. CORP is `same-site`, not `same-origin`, so the ZimplyTax
+  subdomain could still load Zimpost files. Nothing the app loads is cross-origin except the four Open-Meteo
+  `connect-src` fetches (CORS, unaffected by CORP).
+- Not shipped: deferring the widget stylesheets. Upper bound (local Lighthouse, 3 runs): removing 11 of 14 sheets
+  cut FCP from 1.51 s to 0.95 s, but the cards are rendered by JS, so a late-loaded sheet flashes unstyled cards:
+  media="print" swap on load gave CLS 0.218 in one of 3 runs (baseline 0.006) and unstable LCP. Phone LCP is gated
+  by the JS card render, not by CSS. Would need the widget CSS merged or loaded by `app.js` before cards render.
+
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),

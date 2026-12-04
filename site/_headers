@@ -8,6 +8,8 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
   Strict-Transport-Security: max-age=15552000
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-site
 /sw.js
   Cache-Control: no-cache
 /asset-manifest.json
