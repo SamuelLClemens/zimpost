@@ -52,6 +52,7 @@ export async function render(host, ctx) {
     view: ["day", "week", "month", "list"].includes(cfg.view) ? cfg.view : "month", // month first; the owner can pick any
     weekBelow: cfg.weekBelow === true, scroll: null,
     show: { mine: true, ...(cfg.show || {}) },
+    groups: Array.isArray(cfg.groups) ? cfg.groups : [], saved: Array.isArray(cfg.saved) ? cfg.saved : [],
     moon: cfg.moon !== false, hebrew: cfg.hebrew !== false,
     sets: { ...DEFAULT_SETS, ...(cfg.sets || {}) },
     il: typeof cfg.il === "boolean" ? cfg.il : /israel/i.test((cfg.place && cfg.place.country) || ""),
@@ -72,8 +73,10 @@ export async function render(host, ctx) {
   const main = root.querySelector("[data-zone='main']");
   const formZone = root.querySelector("[data-zone='form']");
   // Private layers (slice D): encrypted on this device, never in a piece. Nothing shows until unlocked.
-  const pv = createPrivate({ repaint: () => { if (formZone.hidden && !pv.dirty(root)) paint(); }, sel: () => st.sel });
+  const pv = createPrivate({ repaint: () => { if (formZone.hidden && !typing()) paint(); }, sel: () => st.sel });
   pv.watchInput(root);
+  // Text typed in the layers boxes must survive a repaint, like a PIN or a note does.
+  const typing = () => pv.dirty(root) || [...root.querySelectorAll("[data-lin]")].some((i) => i.value);
 
   async function reload() {
     const data = await ctx.piece.read();
@@ -258,6 +261,31 @@ export async function render(host, ctx) {
       <p class="hint">Alerts need notifications allowed and the app open. This list is the reliable one.</p></section>`;
   }
 
+  // Layers (slice B3): groups of calendars that fold, saved sets of what is visible, and the private switch.
+  function layersHtml() {
+    const shown = [MINE, ...active, ...local];
+    const byId = Object.fromEntries(shown.map((x) => [x.id, x]));
+    const chip = (x) => `<button class="cal-chip" type="button" data-act="src" data-id="${esc(x.id)}" aria-pressed="${st.show[x.id] !== false}"><span class="cal-dot cal-c-${esc(x.colour)}" aria-hidden="true"></span>${esc(x.label)}</button>`;
+    const groups = st.groups.map((g) => {
+      const members = g.ids.map((i) => byId[i]).filter(Boolean);
+      return `<details class="cal-grp" data-gid="${esc(g.id)}"${g.closed ? "" : " open"}><summary>${esc(g.name)}</summary>
+        <div class="cal-chips" role="group" aria-label="${esc(g.name)}">${members.map(chip).join("") || '<span class="hint">No calendars left in this group.</span>'}</div>
+        <div class="cal-chips"><button class="cal-chip" type="button" data-act="grp-on" data-gid="${esc(g.id)}">All on</button><button class="cal-chip" type="button" data-act="grp-off" data-gid="${esc(g.id)}">All off</button><button class="cal-chip" type="button" data-act="grp-del" data-gid="${esc(g.id)}">Delete group</button></div></details>`;
+    }).join("");
+    const boxes = shown.map((x) => `<label class="cal-lbox"><input type="checkbox" data-lin="1" data-member="${esc(x.id)}"> <span>${esc(x.label)}</span></label>`).join("");
+    const sets = st.saved.length ? `<div class="cal-chips" role="group" aria-label="Saved sets">${st.saved.map((x) => `<button class="cal-chip" type="button" data-act="set-apply" data-sid="${esc(x.id)}">${esc(x.name)}</button><button class="cal-chip" type="button" data-act="set-del" data-sid="${esc(x.id)}" aria-label="Delete set ${esc(x.name)}">x</button>`).join("")}</div>` : '<p class="hint">No saved sets yet.</p>';
+    const priv = pv.open()
+      ? `<button class="cal-chip" type="button" data-act="pv-hide" aria-pressed="${pv.hidden()}">Hide private</button>`
+      : '<span class="hint">Private layers are locked, so they are not shown.</span>';
+    return `<details class="cal-layers"${st.layersOpen ? " open" : ""}><summary>Layers</summary>
+      <h4 class="cal-h">Groups</h4>${groups || '<p class="hint">No groups yet.</p>'}
+      <div class="cal-lform"><label for="cal-gname">New group name</label><input id="cal-gname" data-lin="1" type="text" maxlength="30" autocomplete="off"><div class="cal-lboxes">${boxes}</div>
+      <button class="btn-quiet" type="button" data-act="grp-add">Make group</button><p class="notice" data-lmsg role="status">${esc(st.lmsg || "")}</p></div>
+      <h4 class="cal-h">Saved sets</h4>${sets}
+      <div class="cal-lform"><label for="cal-sname">Save what is shown now as a set</label><input id="cal-sname" data-lin="1" type="text" maxlength="30" autocomplete="off"><button class="btn-quiet" type="button" data-act="set-save">Save set</button></div>
+      <h4 class="cal-h">Private</h4><div class="cal-chips">${priv}</div></details>`;
+  }
+
   function chips() {
     const shown = [MINE, ...active, ...local];
     const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="Show on the calendar">${shown.map((s) =>
@@ -271,7 +299,7 @@ export async function render(host, ctx) {
       <p class="hint">Jewish days and Torah portions by <a href="https://www.hebcal.com/" target="_blank" rel="noopener noreferrer">Hebcal.com</a>. Muslim dates are ESTIMATED (moon sighting). Shabbat times are worked out on this phone for ${place ? esc(place.name) : "your city (set it in Settings)"}; ask your community for its custom.</p></details>`;
     return `<div class="cal-top"><div class="cal-seg" role="group" aria-label="View">
       ${[["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]].map(([v, l]) => `<button type="button" data-act="view" data-view="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}</div>
-      ${st.view === "month" ? `<button class="cal-chip" type="button" data-act="wb" aria-pressed="${st.weekBelow}">Week under month</button>` : ""}</div>${src}${show}${sets}`;
+      ${st.view === "month" ? `<button class="cal-chip" type="button" data-act="wb" aria-pressed="${st.weekBelow}">Week under month</button>` : ""}</div>${src}${show}${sets}${layersHtml()}`;
   }
 
   function range() {
@@ -345,8 +373,8 @@ export async function render(host, ctx) {
       if (st.heb[y]) continue;
       const have = hebcal.cached(y, st.il);
       if (have) { st.heb[y] = have.days; if (have.fresh) continue; }
-      hebcal.load(y, st.il).then((r) => { st.heb[y] = r.days; st.hebError = ""; if (formZone.hidden && !pv.dirty(root)) paint(); })
-        .catch((err) => { st.hebError = (err && err.code) || "server"; if (formZone.hidden && !pv.dirty(root)) paint(); });
+      hebcal.load(y, st.il).then((r) => { st.heb[y] = r.days; st.hebError = ""; if (formZone.hidden && !typing()) paint(); })
+        .catch((err) => { st.hebError = (err && err.code) || "server"; if (formZone.hidden && !typing()) paint(); });
     }
   }
 
@@ -358,7 +386,7 @@ export async function render(host, ctx) {
     daysApi.load(from, to).then((list) => {
       if (token !== st.dayToken) return;
       st.days = list;
-      if (formZone.hidden && !pv.dirty(root)) paint();
+      if (formZone.hidden && !typing()) paint();
     }, () => {});
   }
 
@@ -379,7 +407,7 @@ export async function render(host, ctx) {
       if (token !== st.token) return;
       st.remote = r.events;
       st.notices = r.notices;
-      if (formZone.hidden && !pv.dirty(root)) paint(); // never repaint under an open form
+      if (formZone.hidden && !typing()) paint(); // never repaint under an open form
     });
   }
 
@@ -407,6 +435,17 @@ export async function render(host, ctx) {
     });
   }
 
+  // Open and closed state of the Layers panel and of each group survives a repaint (groups also a reload).
+  root.addEventListener("toggle", (event) => {
+    const d = event.target;
+    if (!d.classList) return;
+    if (d.classList.contains("cal-layers")) st.layersOpen = d.open;
+    else if (d.classList.contains("cal-grp")) {
+      const g = st.groups.find((x) => x.id === d.dataset.gid);
+      if (g && Boolean(g.closed) === d.open) { g.closed = !d.open; ctx.setConfig({ groups: st.groups }); }
+    }
+  }, { capture: true });
+
   root.addEventListener("submit", (event) => {
     if (event.target.dataset && event.target.dataset.pv) { event.preventDefault(); pv.submit(event.target); }
   });
@@ -419,6 +458,31 @@ export async function render(host, ctx) {
     if (act.startsWith("pv-")) { await pv.act(el); return; }
     if (act === "view") { st.view = el.dataset.view; ctx.setConfig({ view: st.view }); paint(); refreshRemote(); }
     else if (act === "src") { st.show[el.dataset.id] = st.show[el.dataset.id] === false; ctx.setConfig({ show: st.show }); paint(); }
+    else if (act === "grp-add") {
+      const name = String((root.querySelector("#cal-gname") || {}).value || "").trim().slice(0, 30);
+      const ids = [...root.querySelectorAll("[data-member]:checked")].map((b) => b.dataset.member);
+      if (!name || !ids.length) { st.lmsg = !name ? "Give the group a name." : "Tick at least one calendar."; paint(); return; }
+      if (st.groups.length >= 12) { st.lmsg = "That is the most groups (12)."; paint(); return; }
+      st.lmsg = "";
+      st.groups = [...st.groups, { id: log.newId(), name, ids }];
+      ctx.setConfig({ groups: st.groups }); paint();
+    }
+    else if (act === "grp-del") { st.groups = st.groups.filter((g) => g.id !== el.dataset.gid); ctx.setConfig({ groups: st.groups }); paint(); }
+    else if (act === "grp-on" || act === "grp-off") {
+      const g = st.groups.find((x) => x.id === el.dataset.gid);
+      if (g) { g.ids.forEach((i) => { st.show[i] = act === "grp-on"; }); ctx.setConfig({ show: st.show }); paint(); }
+    }
+    else if (act === "set-save") {
+      const name = String((root.querySelector("#cal-sname") || {}).value || "").trim().slice(0, 30);
+      if (!name || st.saved.length >= 12) return;
+      st.saved = [...st.saved, { id: log.newId(), name, show: { ...st.show } }];
+      ctx.setConfig({ saved: st.saved }); paint();
+    }
+    else if (act === "set-apply") {
+      const x = st.saved.find((y) => y.id === el.dataset.sid);
+      if (x) { st.show = { mine: true, ...x.show }; ctx.setConfig({ show: st.show }); paint(); }
+    }
+    else if (act === "set-del") { st.saved = st.saved.filter((y) => y.id !== el.dataset.sid); ctx.setConfig({ saved: st.saved }); paint(); }
     else if (act === "opt") { const k = el.dataset.opt; st[k] = !st[k]; ctx.setConfig({ [k]: st[k] }); paint(); }
     else if (act === "set") { const k = el.dataset.set; st.sets[k] = !st.sets[k]; ctx.setConfig({ sets: st.sets }); paint(); refreshHeb(); }
     else if (act === "il") { st.il = !st.il; ctx.setConfig({ il: st.il }); st.heb = {}; paint(); refreshHeb(); }
