@@ -9,6 +9,7 @@ import { why, rows } from "./news-rank.js";
 const nameOf = (s) => { const f = byId(s.feed); return f ? f.outlet : s.feed; };
 
 export function groupHtml(g, agoText, updated, pressed) {
+  const saved = pressed && pressed.saved;
   const s = g.lead;
   const f = byId(s.feed);
   const lb = label(g);
@@ -28,6 +29,7 @@ export function groupHtml(g, agoText, updated, pressed) {
       <button class="btn-quiet nw-act" type="button" data-act="more" data-link="${esc(s.link)}" aria-pressed="${p.more === true}">More</button>
       <button class="btn-quiet nw-act" type="button" data-act="less" data-link="${esc(s.link)}" aria-pressed="${p.less === true}">Less</button>
       <button class="btn-quiet nw-act" type="button" data-act="why" data-link="${esc(s.link)}">Why?</button>
+      <button class="btn-quiet nw-act" type="button" data-act="save" data-link="${esc(s.link)}" aria-pressed="${saved === true}">${saved ? "Saved" : "Save"}</button>
     </p>
   </li>`;
 }

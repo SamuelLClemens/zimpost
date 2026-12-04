@@ -70,3 +70,12 @@
 .nw-learn { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
 .nw-learn li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--line); }
 .nw-manage { margin-left: auto; }
+
+/* Slice 9d: saved stories. */
+.nw-bar-wrap { flex-wrap: wrap; justify-content: flex-start; }
+.nw-acts-wrap { flex-wrap: wrap; }
+a.nw-act { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text); min-height: 44px; box-sizing: border-box; }
+.nw-note-text { margin: var(--sp-1) 0; font-size: var(--fs-m); }
+.nw-note-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-2) var(--sp-3); }
+.nw-switch { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; }
+.nw-switch input { width: 24px; height: 24px; flex: none; }
