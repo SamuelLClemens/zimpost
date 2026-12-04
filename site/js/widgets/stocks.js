@@ -93,7 +93,7 @@ export async function render(host, ctx) {
       ${indicatorHtml(it.symbol, days)}
       ${rows ? `<h3 class="stk-h">Analyst ratings</h3>
         <p class="stk-cap">Counts from ${esc(it.ratings.provider)}, period ${esc(it.ratings.period)}. These are the provider's figures, not ours.</p>
-        <ul class="stk-rate">${rows.map((r) => `<li><span class="stk-rl">${esc(r.label)}</span><span class="stk-rb"><span style="width:${r.w}%"></span></span><span class="stk-rn">${r.n}</span></li>`).join("")}</ul>` : ""}
+        <ul class="stk-rate">${rows.map((r) => `<li><span class="stk-rl">${esc(r.label)}</span><span class="stk-rb"><span data-css="width:${Number(r.w) || 0}%"></span></span><span class="stk-rn">${Number(r.n) || 0}</span></li>`).join("")}</ul>` : ""}
     </details>`;
   }
 

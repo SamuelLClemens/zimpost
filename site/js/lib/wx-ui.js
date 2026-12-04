@@ -113,7 +113,7 @@ export function shade(metric, v, lo = 0, hi = 100) {
 
 function shadeAttr(metric, v, base, lo, hi) {
   const s = shade(metric, v, lo, hi);
-  return `class="${base} ${s.cls}" style="--p:${s.p}"`;
+  return `class="${base} ${s.cls}" data-css="--p:${s.p}"`;
 }
 
 // ---- Segmented switches ------------------------------------------------------
@@ -173,7 +173,7 @@ export function ringSvg(hours, metric, sel, fmt, placeName) {
     const a1 = start + (i + 1) * step - gap;
     const clock = fmtClock(hourOf(x.t));
     const s = shade(metric, v, lo, hi);
-    out += `<path class="wx-wedge ${s.cls}${i === sel ? " wx-wedge-sel" : ""}" style="--p:${s.p}" data-i="${i}" ` +
+    out += `<path class="wx-wedge ${s.cls}${i === sel ? " wx-wedge-sel" : ""}" data-css="--p:${s.p}" data-i="${i}" ` +
       `d="${arcWedge(cx, cy, rIn, rOut, a0, a1)}"><title>${esc(clock)}: ${esc(m.fmt(fmt, v))}</title></path>`;
     if (i % 3 === 0) {
       const a = start + i * step;
