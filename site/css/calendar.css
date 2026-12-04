@@ -181,3 +181,17 @@
 .cw-pill.cw-e-slate, .cw-ev.cw-e-slate { border-left-color: var(--cal-slate); }
 .cw-pill.cw-e-days, .cw-ev.cw-e-days { border-left-color: var(--src-days); }
 @container (min-width: 440px) { .cw-scroll { height: 480px; } .cw-row { grid-template-columns: 48px repeat(var(--cols), minmax(0, 1fr)); } }
+
+/* Slice D: private layers. Small purple marks (the logo purple, never red), no text on a phone. */
+.cal-pv { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--stripe-home); flex: none; }
+.cal-pvs { display: flex; gap: 3px; justify-content: center; min-height: 7px; }
+.cal-pv-t { display: none; font-size: 11px; color: var(--muted); }
+.cal-sel .cal-pv { box-shadow: 0 0 0 1.5px var(--bg); }
+@container (min-width: 440px) { .cal-pvs { justify-content: flex-start; align-items: center; padding: 0 var(--sp-1); } .cal-pv-t { display: inline; margin-left: 2px; } }
+.cw-h .cal-pvs { padding: 0; }
+.cw-h .cal-pv-t { display: none; }
+.cal-priv, .cal-priv-day { border-top: 1px solid var(--line); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
+.cal-priv .cal-chip .cal-pv { margin-right: 2px; }
+.cal-pvform { display: grid; gap: 0; }
+.cal-pvform select, .cal-pvform input[type="password"], .cal-pvform input[type="text"] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); min-height: 44px; }
+.cal-sel .cal-pv-t { color: inherit; }

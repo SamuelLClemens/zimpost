@@ -44,7 +44,7 @@ export function timeGrid(o) {
     const ex = o.dayExtras(ds);
     const marks = (ex.marks || []).slice(0, 2).map((m) => `<span class="cal-mk ${esc(m.cls || "")}"><span class="cal-mk-t">${esc(m.text)}</span></span>`).join("");
     return `<button class="cw-h${ds === o.today ? " cal-today" : ""}${ds === o.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(o.dayLabel(ds))}"${ds === o.sel ? ' aria-pressed="true"' : ""}>
-      <span class="cw-wd">${esc(o.dayName(ds))}</span><span class="cw-hd"><span class="cal-day">${Number(ds.slice(8))}</span>${ex.badge ? `<span class="cal-badge" aria-hidden="true">${ex.badge}</span>` : ""}</span>${ex.sub ? `<span class="cal-sub2">${esc(ex.sub)}</span>` : ""}${marks}</button>`;
+      <span class="cw-wd">${esc(o.dayName(ds))}</span><span class="cw-hd"><span class="cal-day">${Number(ds.slice(8))}</span>${ex.badge ? `<span class="cal-badge" aria-hidden="true">${ex.badge}</span>` : ""}</span>${ex.sub ? `<span class="cal-sub2">${esc(ex.sub)}</span>` : ""}${marks}${(ex.priv || []).length ? `<span class="cal-pvs" aria-hidden="true">${ex.priv.map(() => '<span class="cal-pv"></span>').join("")}</span>` : ""}</button>`;
   }).join("");
   const allDay = o.days.map((ds) => {
     const day = (o.byDate[ds] || []).filter((it) => it.allDay || !it.time);
