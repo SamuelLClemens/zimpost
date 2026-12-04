@@ -60,7 +60,7 @@ eq("why names the place and the outlets", why(wide, emptyPrefs(), ctx).slice(0, 
 eq("rank order is stable and complete", rank(group([a, b, c]), emptyPrefs(), ctx).length, 2);
 
 // The saved fixture.
-const text = readFile("scripts/fixtures/news-stories.json");
+const text = read("scripts/fixtures/news-stories.json");
 const fx = JSON.parse(text);
 const t0 = Date.now();
 const groups = group(fx);
