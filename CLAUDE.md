@@ -98,6 +98,9 @@ slice names. Never read the whole repo.
 - A version line is always visible. Start address is fixed in `manifest.webmanifest`
   (`start_url: "./"`); a move needs a redirect and a PLAN entry.
 - `store.js` has a schema version and additive migrations. User data never lives in the release cache.
+- `site/_headers` is in the manifest: the service worker stores headers with each file, so a header
+  change reaches installed copies only through a new version. Cloudflare adds its analytics script on
+  the production host only (blocked by the policy, audit S4): test previews and production both.
 
 ## Guards (`python3 scripts/check.py`, run before every commit; CI runs it on every PR)
 - parse: every JS file in `site/js/`, `site/oauth/` and `functions/` parses (`jsc -m` locally, `node --check` in CI).
@@ -105,6 +108,9 @@ slice names. Never read the whole repo.
 - bytes: `CLAUDE.md` 12 KB and 150 lines, `docs/PLAN.md` 60 KB, `docs/HANDOFF.md` 6 KB.
 - manifest: `site/asset-manifest.json` equals a fresh rebuild.
 - secrets: no key, token or private calendar link patterns in tracked text files.
+- csp: the `/*` policy in `site/_headers` stays strict; no `style=`, `on...=` or `<style` in shipped code
+  (use a class, or `data-css` with `applyCss` from `js/lib/dom.js`). Also: contrast, console, advice.
+- tests: every `scripts/test_*.js` runs (`jsc -m` locally, Node in CI).
 - Guards green is not a parse check of the logic; also test on the real screen.
 
 ## Verification (proof, not claims)
@@ -119,7 +125,8 @@ slice names. Never read the whole repo.
 - `main` is the integration branch. Work on `feat/<n>-<name>` branches, PR into `main`.
   Never commit to `main` directly unless the owner authorises it in-session.
 - Stage named files only (never `git add -A`). Check branch and status before committing.
-- Push finished feature branches without asking; never merge without the owner.
+- Push finished feature branches without asking. Claude merges its own PR once CI is green and
+  mergeable (owner rule, 2026-12-04: `git fetch`, `gh pr merge N --squash --delete-branch`); never bypass a check.
 - Delete branches after merge. `asset-manifest.json` is a shared hot line: branches that change
   shipped files are stacked, not parallel.
 
