@@ -1,5 +1,5 @@
 {
- "version": "174627bd5f",
+ "version": "7199a2118a",
  "files": {
   "index.html": "0e4cb8243da3",
   "sw.js": "7a34cd53f016",
@@ -11,7 +11,7 @@
   "css/glance.css": "4dff0755241a",
   "css/lists.css": "0cd56f890edf",
   "css/mycal.css": "a48315e4c44c",
-  "css/news.css": "5552f31e0c89",
+  "css/news.css": "d73a00cc6960",
   "css/tokens.css": "89608805bc14",
   "css/weather.css": "728c218caf26",
   "js/app.js": "d6f308a6cd06",
@@ -46,6 +46,7 @@
   "js/lib/mycal-source.js": "1846d72ad2a1",
   "js/lib/news-feed.js": "8fdf3d60c203",
   "js/lib/news-label.js": "35011c2c5f61",
+  "js/lib/news-search.js": "d29d9dc0cb86",
   "js/lib/news-sources.js": "fd6bb70ef63e",
   "js/lib/note-doc.js": "ac2dcc9680ed",
   "js/lib/oauth-start.js": "8d7a0b82519d",
@@ -77,7 +78,7 @@
   "js/widgets/calendar.js": "80f11be2a699",
   "js/widgets/glance.js": "2495c7674a14",
   "js/widgets/mycal.js": "ef8a28d558a8",
-  "js/widgets/news.js": "e57f2220851e",
+  "js/widgets/news.js": "4e9879293901",
   "js/widgets/notes.js": "198b372da5b3",
   "js/widgets/shopping.js": "71b16a3ad6f1",
   "js/widgets/todo.js": "84a8b8ad110e",
