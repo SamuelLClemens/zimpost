@@ -10,6 +10,7 @@ const registry = {
   news: () => import("../widgets/news.js"),
   glance: () => import("../widgets/glance.js"),
   todo: () => import("../widgets/todo.js"),
+  calm: () => import("../widgets/calm.js"),
 };
 
 export function known(type) {

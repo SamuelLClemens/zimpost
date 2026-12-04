@@ -1,0 +1,20 @@
+/* Calm card (slice C2). Colours from tokens.css only; motion respects reduced motion. */
+.cm-h { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--fs-m); }
+.cm-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.cm-b { min-height: 44px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+.cm-b.is-on { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent); }
+.cm-sub { font-size: var(--fs-s); color: var(--muted); font-weight: 400; }
+.cm-sel { display: grid; gap: var(--sp-1); }
+.cm-sel select { min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.cm-count { margin: 0; color: var(--muted); font-size: var(--fs-s); }
+.cm-name { margin: var(--sp-1) 0; font: 400 var(--fs-xl)/1.2 ui-serif, Georgia, "Times New Roman", serif; }
+.cm-clock { margin: var(--sp-2) 0; font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cm-steps { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
+.cm-steps li { margin-bottom: var(--sp-2); }
+.cm-note { margin: 0 0 var(--sp-3); }
+.cm-phase { margin: var(--sp-2) 0 0; font-size: var(--fs-l); font-weight: 700; text-align: center; }
+.cm-orb { width: 120px; height: 120px; margin: var(--sp-3) auto; border-radius: 50%; background: var(--surface-2); border: 3px solid var(--stripe-world); transform: scale(0.6); }
+.cm-orb.is-in { transform: scale(1); transition: transform var(--cm-dur, 4s) ease-in-out; }
+.cm-orb.is-out { transform: scale(0.6); transition: transform var(--cm-dur, 4s) ease-in-out; }
+.cm-orb.is-hold { transition: none; }
+@media (prefers-reduced-motion: reduce) { .cm-orb, .cm-orb.is-in, .cm-orb.is-out { transition: none; } }
