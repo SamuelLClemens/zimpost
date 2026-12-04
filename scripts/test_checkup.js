@@ -52,5 +52,7 @@ ok("page CSP has connect-src none", html.indexOf("connect-src 'none'") !== -1);
 const headers = read("site/_headers");
 ok("headers CSP for /checkup/", /\/checkup\/\n(.*\n)*?\s+Content-Security-Policy: .*connect-src 'none'/.test(headers));
 
+ok("visible disclaimer on the page", html.indexOf("id=\"ck-disclaimer\"") !== -1 && html.indexOf("not a diagnosis") !== -1);
+
 print(failed ? `${failed} failed` : "all ok");
 if (failed) throw new Error("test_checkup failed");

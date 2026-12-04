@@ -1,5 +1,5 @@
 {
- "version": "f638c6eb2d",
+ "version": "3aaccc8920",
  "files": {
   "index.html": "0e4cb8243da3",
   "sw.js": "7a34cd53f016",
@@ -7,7 +7,7 @@
   "css/budget.css": "35e78813c156",
   "css/calendar.css": "3b37b5a7a78c",
   "css/cards.css": "0d6dfe06ee19",
-  "css/checkup.css": "b0cc810a9c86",
+  "css/checkup.css": "8fd4d572392e",
   "css/glance.css": "cb7c84c53341",
   "css/lists.css": "599319a2b288",
   "css/mycal.css": "a48315e4c44c",

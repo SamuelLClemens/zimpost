@@ -8,3 +8,5 @@
 .ck-item h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-l); }
 .ck-item ol { margin: 0; padding-left: var(--sp-5); }
 .ck-item li { margin: 0 0 var(--sp-2); }
+
+.ck-disclaimer { margin: var(--sp-3) 0 var(--sp-4); padding: var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--r-card); background: var(--surface-2); font-size: var(--fs-s); }
