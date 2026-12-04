@@ -13,6 +13,7 @@ import * as units from "./units.js";
 import { tapUnits } from "./wx-units-tap.js";
 import { tapFormats } from "./fmt-tap.js";
 import { makeBar } from "./fold-groups.js";
+import { enableDrag } from "./drag.js";
 
 const GROUPS = ["today", "money", "world", "home", "me"];
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
@@ -44,11 +45,12 @@ export function renderStack(root) {
   });
   root.prepend(makeBar(() => foldAll(true), () => foldAll(false)));
   for (const card of layout.cards()) {
-    if (card.hidden) continue;
+    if (card.hidden || card.removed) continue;
     const el = shell(card);
     stack.appendChild(el);
     mount(el, card.cid);
   }
+  enableDrag(stack);
 }
 
 function shell(card) {

@@ -1,0 +1,73 @@
+// Long-press reorder on Home (slice 4). Press and hold a card title (about half a second, without moving)
+// and the card lifts; drag up or down, release to drop. A short press or a scroll is left alone, and the
+// up and down arrows in Settings stay as the keyboard way. The new order is saved in the layout.
+import * as layout from "./layout.js";
+
+const HOLD_MS = 450;
+const SLOP = 10;
+
+export function enableDrag(stack) {
+  let timer = null;
+  let st = null;
+
+  const cards = () => [...stack.querySelectorAll(":scope > .wcard")];
+  const cancelHold = () => { clearTimeout(timer); timer = null; };
+
+  function lift(card, y) {
+    st = { card, startY: y, y, active: true };
+    card.classList.add("is-lifted");
+    stack.classList.add("is-sorting");
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) { /* no haptics */ } }
+  }
+
+  function drop() {
+    if (!st) return;
+    const { card } = st;
+    const mid = card.getBoundingClientRect().top + card.getBoundingClientRect().height / 2;
+    const others = cards().filter((c) => c !== card);
+    const before = others.find((c) => { const r = c.getBoundingClientRect(); return mid < r.top + r.height / 2; }) || null;
+    card.classList.remove("is-lifted");
+    card.style.removeProperty("--drag-y");
+    stack.classList.remove("is-sorting");
+    if (before) stack.insertBefore(card, before); else stack.appendChild(card);
+    layout.moveBefore(card.dataset.cid, before ? before.dataset.cid : null);
+    st = null;
+  }
+
+  stack.addEventListener("pointerdown", (e) => {
+    const head = e.target.closest(".wcard-head");
+    if (!head || e.target.closest("button, a, input, select, textarea") || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const card = head.closest(".wcard");
+    const x0 = e.clientX; const y0 = e.clientY; const id = e.pointerId;
+    cancelHold();
+    timer = setTimeout(() => {
+      timer = null;
+      try { head.setPointerCapture(id); } catch (err) { /* capture is optional */ }
+      lift(card, y0);
+    }, HOLD_MS);
+    const move = (ev) => {
+      if (ev.pointerId !== id) return;
+      if (!st) { if (Math.abs(ev.clientX - x0) > SLOP || Math.abs(ev.clientY - y0) > SLOP) { cancelHold(); cleanup(); } return; }
+      st.y = ev.clientY;
+      card.style.setProperty("--drag-y", `${st.y - st.startY}px`);
+    };
+    const up = (ev) => {
+      if (ev.pointerId !== id) return;
+      cancelHold(); drop(); cleanup();
+    };
+    const cleanup = () => {
+      head.removeEventListener("pointermove", move);
+      head.removeEventListener("pointerup", up);
+      head.removeEventListener("pointercancel", up);
+      document.removeEventListener("pointermove", move);
+    };
+    head.addEventListener("pointermove", move);
+    head.addEventListener("pointerup", up);
+    head.addEventListener("pointercancel", up);
+    document.addEventListener("pointermove", move);
+  });
+
+  // Once the card is lifted the page must not scroll under the finger.
+  stack.addEventListener("touchmove", (e) => { if (st) e.preventDefault(); }, { passive: false });
+  stack.addEventListener("contextmenu", (e) => { if (st || timer) e.preventDefault(); });
+}
