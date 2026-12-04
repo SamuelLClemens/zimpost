@@ -33,8 +33,6 @@ function rows() {
       '<span class="wl-acts">' +
       '<button type="button" class="btn-quiet pl-btn" data-edit hidden aria-label="Edit ' + t + '">Edit</button>' +
       '<button type="button" class="btn-quiet pl-btn" data-remove aria-label="Remove ' + t + '">Remove</button>' +
-      '<button type="button" class="btn-quiet pl-btn" data-step="-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Move ' + t + ' up">↑</button>' +
-      '<button type="button" class="btn-quiet pl-btn" data-step="1"' + (i === all.length - 1 ? " disabled" : "") + ' aria-label="Move ' + t + ' down">↓</button>' +
       "</span></li>";
   }).join("");
 }
@@ -70,7 +68,7 @@ function inner() {
 
 export function homeListHtml() {
   return '<section class="card" id="whatshows"><h2 class="pl-h">What shows on Home</h2>' +
-    '<p class="hint">Switch a card off to hide it from Home. Remove puts it aside for 30 days; Undo brings it back with its data. Use the arrows to change the order, or press and hold a card title on Home.</p>' +
+    '<p class="hint">Switch a card off to hide it from Home. Remove puts it aside for 30 days; Undo brings it back with its data. To change the order, press and hold a card title on Home, then drag it.</p>' +
     '<div id="wl-body">' + inner() + "</div></section>";
 }
 

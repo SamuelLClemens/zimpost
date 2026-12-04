@@ -7,6 +7,7 @@ import { esc } from "../lib/dom.js";
 import * as cal from "../lib/cal-log.js";
 import { loadWeather, weatherKey, asOfNow } from "../lib/weather.js";
 import { rainOutlook } from "../lib/wx-rain.js";
+import { sunTimes, clock } from "../lib/sun.js";
 
 export const manifest = {
   id: "glance",
@@ -21,6 +22,7 @@ export const manifest = {
     { key: "showRain", label: "Rain soon", type: "boolean" },
     { key: "showNext", label: "Next event", type: "boolean" },
     { key: "showTasks", label: "Tasks due", type: "boolean" },
+    { key: "showSun", label: "Sunrise and sunset", type: "boolean" },
   ],
   data: "doc",
   refresh: { visible: true, minutes: 15 },
@@ -34,6 +36,7 @@ const TOGGLES = [
   { key: "showRain", label: "Rain soon" },
   { key: "showNext", label: "Next event" },
   { key: "showTasks", label: "Tasks due" },
+  { key: "showSun", label: "Sunrise and sunset" },
 ];
 
 const short = (s) => (s.length > MAX_TITLE ? `${s.slice(0, MAX_TITLE - 1).trimEnd()}...` : s);
@@ -59,7 +62,7 @@ export function nextEvent(events, now) {
 }
 
 // The parts that have something to say, in a fixed order. show holds the three switches.
-export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0 }) {
+export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0, place = null }) {
   const parts = [];
   if (show.showTemp && rec) {
     const view = asOfNow(rec);
@@ -76,7 +79,19 @@ export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, 
     parts.push({ id: "next", text: n ? `${n.lead}: ${short(n.title)}${n.time ? ` ${n.time}` : ""}` : "No more events today" });
   }
   if (show.showTasks && tasksDue > 0) parts.push({ id: "tasks", text: `${tasksDue} task${tasksDue === 1 ? "" : "s"} due` });
+  if (show.showSun && place) {
+    try {
+      const t = sunTimes(cal.ymd(now), place.lat, place.lon);
+      if (t.sunrise !== null && t.sunset !== null) parts.push({ id: "sun", text: `Sunrise ${clock(t.sunrise)} · Sunset ${clock(t.sunset)}` });
+    } catch (err) { /* no sun times for this place */ }
+  }
   return parts;
+}
+
+// The day as a few spoken sentences. Pure: the same parts always give the same text.
+export function briefText(parts) {
+  if (!parts.length) return "There is nothing to report yet.";
+  return `Your day at a glance. ${parts.map((p) => p.text.replace(/\s*·\s*/g, ", ").replace(/°C/g, " degrees Celsius").replace(/°F/g, " degrees Fahrenheit")).join(". ")}.`;
 }
 
 export async function render(host, ctx) {
@@ -96,22 +111,20 @@ export async function render(host, ctx) {
 
   host.innerHTML = `<div class="gl">
     <p class="gl-line" aria-live="polite"></p>
-    <details class="gl-opt"><summary>What to show</summary>
-      <div class="gl-toggles">${TOGGLES.map((t) => `<label class="gl-tg"><input type="checkbox" data-key="${t.key}"${show[t.key] ? " checked" : ""}> <span>${esc(t.label)}</span></label>`).join("")}</div>
-    </details></div>`;
+<button class="btn-quiet gl-say" type="button" hidden>Read my day</button></div>`;
   const line = host.querySelector(".gl-line");
 
   function paint() {
     const parts = glanceParts({
       rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: st.events,
-      hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue,
+      hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue, place,
     });
     if (parts.length) {
       line.innerHTML = parts.map((p) => `<span class="gl-part gl-${p.id}">${esc(p.text)}</span>`).join("");
       ctx.summary(parts.map((p) => p.text).join(" · "));
     } else {
       const off = TOGGLES.every((t) => !show[t.key]);
-      const msg = off ? "All parts are switched off. Open What to show." : "Nothing to show yet. Add a place or a calendar in Settings.";
+      const msg = off ? "All parts are switched off. Turn them on under Settings, What shows on Home, Edit." : "Nothing to show yet. Add a place or a calendar in Settings.";
       line.innerHTML = `<span class="gl-empty">${esc(msg)}</span>`;
       ctx.summary(msg);
     }
@@ -150,14 +163,20 @@ export async function render(host, ctx) {
     }
   }
 
-  host.querySelector(".gl-toggles").addEventListener("change", (e) => {
-    const box = e.target && e.target.closest("input[data-key]");
-    if (!box) return;
-    show[box.dataset.key] = box.checked;
-    ctx.setConfig({ [box.dataset.key]: box.checked });
-    paint();
-    if (box.checked) refresh(false);
-  });
+  // Spoken brief: needs a tap (phone browsers block speech without one). Hidden where speech is missing.
+  const say = host.querySelector(".gl-say");
+  const synth = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined" ? window.speechSynthesis : null;
+  if (synth) {
+    say.hidden = false;
+    say.addEventListener("click", () => {
+      if (synth.speaking) { synth.cancel(); say.textContent = "Read my day"; return; }
+      const parts = glanceParts({ rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: st.events, hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue, place });
+      const u = new SpeechSynthesisUtterance(briefText(parts));
+      u.onend = u.onerror = () => { say.textContent = "Read my day"; };
+      say.textContent = "Stop reading";
+      synth.speak(u);
+    });
+  }
 
   const onVisible = () => {
     if (document.visibilityState === "visible" && Date.now() - st.last >= REFRESH_MS) refresh(false);
