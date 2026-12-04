@@ -50,7 +50,7 @@ for (const f of files) {
 const html = read("site/checkup/index.html");
 ok("page CSP has connect-src none", html.indexOf("connect-src 'none'") !== -1);
 const headers = read("site/_headers");
-ok("headers CSP for /checkup/", /\/checkup\/\n(.*\n)*?\s+Content-Security-Policy: .*connect-src 'none'/.test(headers));
+ok("headers CSP for /checkup/", /\/checkup\/\*\n(.*\n)*?\s+Content-Security-Policy: .*connect-src 'none'/.test(headers));
 
 ok("visible disclaimer on the page", html.indexOf("id=\"ck-disclaimer\"") !== -1 && html.indexOf("not a diagnosis") !== -1);
 

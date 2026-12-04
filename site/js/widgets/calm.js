@@ -60,7 +60,7 @@ export async function render(host, ctx) {
     } else if (st.mode === "breathe") {
       const ph = phaseAt(st.breath, st.t);
       ctx.summary(`Breathing, ${clockText(st.minutes * 60 - st.t)} left`);
-      root.innerHTML = `<div class="cm-orb is-${esc(ph.name)}" style="--cm-dur:${ph.total}s" aria-hidden="true"></div>
+      root.innerHTML = `<div class="cm-orb is-${esc(ph.name)}" data-css="--cm-dur:${ph.total}s" aria-hidden="true"></div>
         <p class="cm-phase" role="status">${esc(PHASE_TEXT[ph.name])}</p><p class="cm-clock" role="timer" aria-live="off">${clockText(st.minutes * 60 - st.t)}</p>
         <div class="cm-row"><button class="btn-quiet cm-b" type="button" data-act="stop">Stop</button></div>`;
     } else {

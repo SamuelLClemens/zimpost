@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"              # Cloudflare Pages output directory: the only published folder
 MANIFEST = SITE / "asset-manifest.json"
-INCLUDE = ["index.html", "sw.js", "_redirects", "css", "js", "data", "manifest.webmanifest", "icons"]
+INCLUDE = ["index.html", "sw.js", "_redirects", "_headers", "css", "js", "data", "manifest.webmanifest", "icons"]
 EXCLUDE_SUFFIX = {".map"}
 EXCLUDE_NAME = {".DS_Store"}
 

@@ -4,10 +4,12 @@ import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
 import { render as quiz } from "./screens/quiz.js";
 import * as store from "./lib/store.js";
+import { watchCss } from "./lib/dom.js";
 
 export const APP_NAME = "Zimpost";
 const routes = { "/": today, "/settings": settings, "/quiz": quiz };
 const root = document.getElementById("screen");
+watchCss(root);
 
 function current() {
   const path = location.hash.replace(/^#/, "") || "/";

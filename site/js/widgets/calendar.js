@@ -2,7 +2,7 @@
 // coloured dots, a day panel, quick-add chips, one entry form and a "Coming up" list with
 // reminders. Own events live in this card's `log` piece; the owner's other calendars (each with its own
 // name and colour) come from the core through ctx.calendar (read only, cached on the device). Touches only host and ctx.
-import { esc } from "../lib/dom.js";
+import { esc, applyCss } from "../lib/dom.js";
 import * as log from "../lib/cal-log.js";
 import * as rem from "../lib/reminders.js";
 import { openForm, blank, ICON } from "../lib/cal-form.js";
@@ -362,6 +362,7 @@ export async function render(host, ctx) {
     if (old) st.scroll = old.scrollTop;
     const page = window.scrollY;
     main.innerHTML = `${chips()}${body}${notes}${comingUp()}${exp}${pv.chip()}${setup}`;
+    applyCss(main); // the grid height comes from --row, so it is set before the scroll position
     const box = main.querySelector("[data-scroll='grid']");
     if (box) box.scrollTop = st.scroll == null ? Math.max(0, ((nowMin() - 60) / 60) * ROW) : st.scroll;
     if (Math.abs(window.scrollY - page) > 1) window.scrollTo(0, page);

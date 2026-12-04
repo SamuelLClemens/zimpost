@@ -177,6 +177,30 @@ def check_advice():
 
 TEST_FAIL = re.compile(r"^FAIL|\d+ FAILED|\d+ failed|Exception", re.M)
 
+def check_csp():
+    """The main-app policy in site/_headers stays strict, and nothing shipped needs it loosened:
+    no 'unsafe-inline' or 'unsafe-eval', and no style attribute or inline handler in site HTML or JS
+    (a computed style travels as data-css, see applyCss in js/lib/dom.js)."""
+    SITE = ROOT / "site"
+    errs = []
+    head = (SITE / "_headers").read_text(encoding="utf-8") if (SITE / "_headers").exists() else ""
+    m = re.search(r"^/\*\n((?:  .*\n)+)", head, re.M)
+    policy = re.search(r"Content-Security-Policy: (.*)", m.group(1)) if m else None
+    if not policy:
+        return ["site/_headers: the /* rule has no Content-Security-Policy line"]
+    for word in ("unsafe-inline", "unsafe-eval"):
+        if word in policy.group(1):
+            errs.append(f"site/_headers: the main policy contains '{word}'")
+    for need in ("default-src 'self'", "script-src 'self'", "style-src 'self'", "frame-ancestors 'none'", "object-src 'none'"):
+        if need not in policy.group(1):
+            errs.append(f"site/_headers: the main policy lost \"{need}\"")
+    files = [f for f in js_files() if SITE in f.parents and "vendor" not in f.parts] + sorted(SITE.rglob("*.html"))
+    for f in files:
+        for lineno, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if re.search(r"""\sstyle=["'`$]|\son[a-z]+=["'`$]|<style[\s>]""", line):
+                errs.append(f"{rel(f)}:{lineno}: inline style or handler (blocked by the policy; use data-css or a class)")
+    return errs
+
 def check_tests():
     """Run scripts/test_*.js from the repo root: node in CI (scripts/node_shims.mjs supplies the jsc
     shell globals print and read), jsc on macOS. A non-zero exit or a FAIL line fails the guard."""
@@ -205,7 +229,7 @@ def check_tests():
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice),
-          ("tests", check_tests)]
+          ("csp", check_csp), ("tests", check_tests)]
 
 def main():
     failed = 0

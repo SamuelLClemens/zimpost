@@ -5,7 +5,7 @@ const MAX_BODY = 8 * 1024;
 function reply(status) {
   return new Response(JSON.stringify({ error: status === 401 ? "unauthorized" : status === 405 ? "method" : "bad_request" }), {
     status,
-    headers: { "content-type": "application/json", "cache-control": "no-store", allow: "POST" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff", allow: "POST" },
   });
 }
 
@@ -23,8 +23,10 @@ export async function guard(request, env) {
   if (request.method !== "POST") return { response: reply(405) };
   const key = request.headers.get("x-app-key") || "";
   if (!env || !env.APP_KEY || !key || !same(key, env.APP_KEY)) return { response: reply(401) };
+  // A declared length over the cap is refused before the body is read; the real size is checked in bytes.
+  if (Number(request.headers.get("content-length")) > MAX_BODY) return { response: reply(400) };
   const text = await request.text();
-  if (text.length > MAX_BODY) return { response: reply(400) };
+  if (new TextEncoder().encode(text).length > MAX_BODY) return { response: reply(400) };
   try {
     const body = JSON.parse(text);
     if (typeof body !== "object" || body === null || Array.isArray(body)) return { response: reply(400) };
@@ -37,6 +39,6 @@ export async function guard(request, env) {
 export function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json", "cache-control": "no-store" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" },
   });
 }

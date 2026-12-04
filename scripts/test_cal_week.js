@@ -25,7 +25,7 @@ const checks = [
   ["grid has one column per day", (html.match(/class="cw-col/g) || []).length === 2],
   ["now line only on today", (html.match(/cw-now/g) || []).length === 1],
   ["all-day entry is in the all-day row", /cw-ad"><button class="cw-pill/.test(html)],
-  ["Shabbat marker is placed", /cw-sh" style="top:/.test(html)],
+  ["Shabbat marker is placed", /cw-sh" data-css="top:/.test(html)],
   ["timed event block is a button with an edit action", /cw-ev[^>]*data-act="edit"/.test(html)],
 ];
 let failed = 0;

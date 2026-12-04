@@ -56,14 +56,14 @@ export function timeGrid(o) {
       const src = o.meta(b.it.source);
       const w = 100 / b.cols;
       const when = b.it.end && b.it.end !== b.it.time ? `${b.it.time} to ${b.it.end}` : b.it.time;
-      return `<button class="cw-ev cw-e-${esc(src.colour)}" type="button" data-act="${b.it.own ? "edit" : "pick"}" data-id="${esc(b.it.id)}" data-day="${ds}" style="top:${b.top}px;height:${b.height}px;left:calc(${b.col * w}% + 1px);width:calc(${w}% - 2px)" aria-label="${esc(`${when}, ${b.it.title}, ${src.label}`)}"><span class="cw-et">${esc(b.it.time)}</span> ${esc(b.it.title)}${b.it.own ? '<span class="cw-grip" aria-hidden="true"></span>' : ""}</button>`;
+      return `<button class="cw-ev cw-e-${esc(src.colour)}" type="button" data-act="${b.it.own ? "edit" : "pick"}" data-id="${esc(b.it.id)}" data-day="${ds}" data-css="top:${b.top}px;height:${b.height}px;left:calc(${b.col * w}% + 1px);width:calc(${w}% - 2px)" aria-label="${esc(`${when}, ${b.it.title}, ${src.label}`)}"><span class="cw-et">${esc(b.it.time)}</span> ${esc(b.it.title)}${b.it.own ? '<span class="cw-grip" aria-hidden="true"></span>' : ""}</button>`;
     }).join("");
-    const marks = (o.shabbat(ds) || []).map((s) => `<span class="cw-sh" style="top:${(s.min / 60) * ROW}px"><span class="cw-sh-t">${esc(s.text)}</span></span>`).join("");
-    const now = ds === o.today ? `<span class="cw-now" style="top:${(o.nowMin / 60) * ROW}px" aria-hidden="true"></span>` : "";
+    const marks = (o.shabbat(ds) || []).map((s) => `<span class="cw-sh" data-css="top:${(s.min / 60) * ROW}px"><span class="cw-sh-t">${esc(s.text)}</span></span>`).join("");
+    const now = ds === o.today ? `<span class="cw-now" data-css="top:${(o.nowMin / 60) * ROW}px" aria-hidden="true"></span>` : "";
     return `<div class="cw-col${ds === o.today ? " cw-today" : ""}" data-day="${ds}">${marks}${blocks}${now}</div>`;
   }).join("");
-  const hours = Array.from({ length: 24 }, (_, h) => `<span class="cw-hr" style="top:${h * ROW}px">${hourLabel(h)}</span>`).join("");
-  return `<div class="cw" style="--cols:${o.days.length};--row:${ROW}px">
+  const hours = Array.from({ length: 24 }, (_, h) => `<span class="cw-hr" data-css="top:${h * ROW}px">${hourLabel(h)}</span>`).join("");
+  return `<div class="cw" data-css="--cols:${o.days.length};--row:${ROW}px">
     <div class="cw-row cw-heads"><span class="cw-gut"></span>${heads}</div>
     <div class="cw-row cw-alldays"><span class="cw-gut cw-gut-t">All day</span>${allDay}</div>
     <div class="cw-scroll" data-scroll="grid"><div class="cw-row cw-body"><div class="cw-gut cw-hours">${hours}</div>${cols}</div></div></div>`;
