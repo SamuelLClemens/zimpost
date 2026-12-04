@@ -7,8 +7,11 @@ import { esc } from "../lib/dom.js";
 import { DEFAULT_FEEDS, OUTLETS, FEEDS, byId } from "../lib/news-sources.js";
 import { search, facets } from "../lib/news-search.js";
 import { safePicture } from "../lib/daily.js";
-import { parse, merge, ago } from "../lib/news-feed.js";
+import { parse, ago } from "../lib/news-feed.js";
 import { openLabel, clock } from "../lib/news-label.js";
+import { group } from "../lib/news-group.js";
+import * as rank from "../lib/news-rank.js";
+import { groupHtml, tipHtml, whyHtml, manageHtml, openSheet } from "../lib/news-ui.js";
 
 export const manifest = {
   id: "news",
@@ -25,7 +28,7 @@ export const manifest = {
 };
 
 const FRESH_MS = 15 * 60 * 1000;
-const PER_FEED = 3;
+const AMOUNT = 20;
 const KEEP_PER_FEED = 40;
 const KEEP_DAYS = 14;
 const MAX_FEEDS = 24;
@@ -53,6 +56,10 @@ export async function render(host, ctx) {
   const placeErr = {};
   const picCache = {};
   const live = { key: "", articles: [], busy: false, error: "" };
+  let prefs = rank.emptyPrefs();
+  const fb = {};
+  const titles = { ...(ctx.device.get("titles") || {}) };
+  const updated = { ...(ctx.device.get("updated") || {}) };
   let status = "";
   let problem = null;
   let busy = false;
@@ -64,12 +71,24 @@ export async function render(host, ctx) {
   const lastAt = () => Math.max(0, ...wanted.map((id) => (feedCache[id] ? feedCache[id].at : 0)));
 
   const searching = () => Boolean(q.text.trim() || q.place || q.outlet || q.topic);
-  const everything = () => wanted.flatMap((id) => (feedCache[id] ? feedCache[id].items : []));
+  const outletOf = (s) => { const f = byId(s.feed); return f ? f.key : s.feed; };
+  const everything = () => wanted.flatMap((id) => (feedCache[id] ? feedCache[id].items : [])).filter((s) => !prefs.hidden.includes(outletOf(s)));
+  const rctx = () => ({ now: Date.now(), places: ctx.places().map((p) => p.name) });
 
+  // Grouped and ranked: about 20 groups, then "done for today" (docs/news-design.md 3).
+  function groups() {
+    const c = rctx();
+    return rank.rank(group(everything(), { places: c.places, weight: (k) => rank.weightOf(prefs, k) }), prefs, c).slice(0, AMOUNT);
+  }
   function stories() {
     if (searching()) return search(everything(), { ...q, q: q.text }).slice(0, 60);
-    return merge(wanted.map((id) => (feedCache[id] ? feedCache[id].items : [])), PER_FEED, 18);
+    return groups().map((g) => g.lead);
   }
+  const savePrefs = () => ctx.piece.update((d) => ({ ...(d || {}), prefs })).catch(() => {});
+  const loadPrefs = async () => {
+    try { const d = await ctx.piece.read(); prefs = rank.normalise(d && d.prefs); } catch (err) { prefs = rank.emptyPrefs(); }
+    if (root.isConnected) paint();
+  };
 
   // The search box and filters stay in place while the stories below repaint, so typing keeps its focus.
   function findHtml() {
@@ -157,7 +176,8 @@ export async function render(host, ctx) {
   }
 
   function paint() {
-    const list = stories();
+    const gl = searching() ? null : groups();
+    const list = gl ? gl.map((g) => g.lead) : stories();
     const places = ctx.places();
     ctx.summary(list[0] ? list[0].title : problem ? "Needs attention" : "Loading");
     const calm = problem && !list.length
@@ -167,12 +187,13 @@ export async function render(host, ctx) {
     root.innerHTML = `
       <div class="nw-bar">
         <p class="nw-status" role="status">${list.length || !problem ? esc(line) : ""}</p>
+        <button class="btn-quiet nw-manage" type="button" data-act="manage">Manage</button>
         <button class="btn-quiet nw-refresh" type="button" data-act="refresh"${busy ? " disabled" : ""}>Refresh</button>
       </div>
       ${calm}
       ${searching() ? liveHtml() : ""}
       ${searching() ? `<p class="nw-count" role="status">${list.length ? `${list.length} stories found${list.length === 60 ? " (first 60)" : ""}.` : "Nothing found. Try fewer words, another place or a longer age."}</p>` : ""}
-      ${list.length ? `<ol class="nw-list">${list.map(storyHtml).join("")}</ol>` : ""}
+      ${list.length ? `<ol class="nw-list">${gl ? gl.map((g) => groupHtml(g, ago, updated, { more: fb[g.lead.link] === "more", less: fb[g.lead.link] === "less" })).join("") : list.map(storyHtml).join("")}</ol>` : ""}
       ${places.length && !calm && !searching() ? `<div class="nw-places"><h3 class="nw-sub">Near you</h3>${places.map(placeHtml).join("")}</div>` : ""}
       ${list.length && !searching() ? '<p class="nw-end">Done for today. That is every story from your sources for now.</p>' : ""}
       <p class="nw-fine">Headlines belong to the outlets; tap one to read it on their site.${places.length ? " Your place names go to GDELT, and to Wikimedia for a photo, through Zimpost's server." : ""}</p>`;
@@ -181,6 +202,12 @@ export async function render(host, ctx) {
   function save() {
     ctx.device.set("feeds", feedCache);
     ctx.device.set("placeStories", placeCache);
+    // Remember each headline so a changed one can be labelled "Updated"; only links still in the cache are kept.
+    const live2 = new Set(everything().map((s) => s.link));
+    for (const k of Object.keys(titles)) if (!live2.has(k)) delete titles[k];
+    for (const k of Object.keys(updated)) if (!live2.has(k)) delete updated[k];
+    ctx.device.set("titles", titles);
+    ctx.device.set("updated", updated);
   }
 
   let again = false;
@@ -202,6 +229,11 @@ export async function render(host, ctx) {
         const got = f.status === "ok" && feed ? parse(f.xml, feed) : null;
         if (!got || got.error) { failed++; continue; }
         feedCache[f.id] = { at: f.fetchedAt || Date.now(), items: got.items.filter((i) => !i.time || Date.now() - i.time < KEEP_DAYS * 86400000).sort((a, b) => b.time - a.time).slice(0, KEEP_PER_FEED) };
+        for (const i of feedCache[f.id].items) {
+          const before = titles[i.link];
+          if (before && before.t !== i.title) updated[i.link] = { old: before.t, at: Date.now() };
+          if (!before || before.t !== i.title) titles[i.link] = { t: i.title, at: before ? before.at : Date.now() };
+        }
       }
       problem = null;
       status = failed ? `${failed} of ${todo.length} sources did not answer.` : "";
@@ -263,6 +295,25 @@ export async function render(host, ctx) {
     picBusy = false;
   }
 
+  // Buttons inside the Why and Manage sheets.
+  function sheetAct(b, dlg, done) {
+    const a = b.dataset.act;
+    const c = { now: Date.now(), places: ctx.places().map((p) => p.name) };
+    if (a === "hide") { prefs = rank.hide(prefs, b.dataset.outlet); savePrefs(); done(); paint(); return; }
+    if (a === "less-sheet") {
+      const g = group(everything(), { places: c.places }).find((x) => x.lead.link === b.dataset.link);
+      if (g) { prefs = rank.feedback(prefs, g, -1, c); fb[b.dataset.link] = "less"; savePrefs(); }
+      done(); paint(); return;
+    }
+    if (a === "manage") { openSheet(host, "What Zimpost has learned", manageHtml(prefs), sheetAct); return; }
+    if (a === "reset-one") prefs = rank.reset(prefs, b.dataset.bucket, b.dataset.key);
+    else if (a === "reset-all") { prefs = rank.reset(prefs); for (const k of Object.keys(fb)) delete fb[k]; } else if (a === "unhide") prefs = rank.unhide(prefs, b.dataset.outlet);
+    else return;
+    savePrefs();
+    openSheet(host, "What Zimpost has learned", manageHtml(prefs), sheetAct);
+    paint();
+  }
+
   function paintFind() { find.innerHTML = findHtml(); }
   find.addEventListener("input", (e) => {
     if (e.target.id !== "nw-q") return;
@@ -294,7 +345,29 @@ export async function render(host, ctx) {
   root.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.feed) {
+    const sheetCtx = () => ({ now: Date.now(), places: ctx.places().map((p) => p.name) });
+    const find2 = (link) => groups().find((g) => g.lead.link === link) || group(everything(), { places: sheetCtx().places }).find((g) => g.lead.link === link);
+    if (b.dataset.tip) {
+      const g = find2(b.dataset.link);
+      if (g) openSheet(host, "What this label means", tipHtml(b.dataset.tip, g, updated));
+    } else if (b.dataset.act === "more" || b.dataset.act === "less") {
+      const g = find2(b.dataset.link);
+      if (!g) return;
+      const d = b.dataset.act === "more" ? 1 : -1;
+      if (fb[b.dataset.link] === b.dataset.act) { prefs = rank.feedback(prefs, g, -d, sheetCtx()); delete fb[b.dataset.link]; } else {
+        if (fb[b.dataset.link]) prefs = rank.feedback(prefs, g, -(d * -1), sheetCtx());
+        prefs = rank.feedback(prefs, g, d, sheetCtx());
+        fb[b.dataset.link] = b.dataset.act;
+      }
+      savePrefs();
+      status = d > 0 ? "You will see more like this." : "You will see less like this.";
+      paint();
+    } else if (b.dataset.act === "why") {
+      const g = find2(b.dataset.link);
+      if (g) openSheet(host, "Why am I seeing this?", whyHtml(g, prefs, sheetCtx()), sheetAct);
+    } else if (b.dataset.act === "manage") {
+      openSheet(host, "What Zimpost has learned", manageHtml(prefs), sheetAct);
+    } else if (b.dataset.feed) {
       const feed = byId(b.dataset.feed);
       if (feed) openLabel(host, feed, feedCache[feed.id] ? feedCache[feed.id].at : 0);
     } else if (b.dataset.act === "live") {
@@ -314,5 +387,6 @@ export async function render(host, ctx) {
 
   paintFind();
   paint();
+  loadPrefs();
   if (Date.now() - lastAt() > FRESH_MS) await refresh(); else loadPlaces();
 }
