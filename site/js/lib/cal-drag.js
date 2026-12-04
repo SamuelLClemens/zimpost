@@ -45,6 +45,7 @@ export function wireDrag(root, getItem, onDrop, signal) {
     if (!g) return;
     g.live = true;
     g.el.classList.add("cw-drag");
+    try { g.el.setPointerCapture(g.id0); } catch (err) { /* the pointer already ended */ }
     if (g.pointerType === "touch" && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* ignore */ } }
   };
 

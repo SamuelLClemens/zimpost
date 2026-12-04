@@ -112,6 +112,9 @@ eq("one reading a day, last wins", d.days.DEMO, [["2026-12-01", 11], ["2026-12-0
 eq("no line under three days", sd.historySvg(d.days.DEMO), "");
 d = sd.recordDay(d, [{ symbol: "DEMO", price: 9 }], "2026-12-03");
 eq("a line from three days", sd.historySvg(d.days.DEMO).startsWith("<svg"), true);
+// The day is the quote's own trade day (2026-12-04 21:00 UTC), not the phone's day.
+const tDay = sd.recordDay(sd.addPick({ picks: [], days: {} }, "DEMO").doc, [{ symbol: "DEMO", price: 5, t: Date.UTC(2026, 11, 4, 21) / 1000 }], "2026-12-05");
+eq("reading keeps the market day", tDay.days.DEMO, [["2026-12-04", 5]]);
 eq("remove drops the readings", sd.removePick(d, "DEMO").days, {});
 eq("change text", sd.fmtChange({ change: -0.5, pct: -1.25 }), { text: "-0.50 (-1.25%)", dir: "down" });
 eq("change n/a", sd.fmtChange({}).dir, "flat");

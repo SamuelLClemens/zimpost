@@ -9,12 +9,15 @@ import { newId } from "./cal-log.js";
 const waitText = (ms) => (ms >= 60000 ? `${Math.ceil(ms / 60000)} minutes` : `${Math.max(1, Math.ceil(ms / 1000))} seconds`);
 const PIN_ATTRS = 'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" autocapitalize="off"';
 
-// hooks: { repaint(), sel() -> "YYYY-MM-DD" }
+// hooks: { repaint(), sel() -> "YYYY-MM-DD", alive() -> false once the card is gone }
 export function createPrivate(hooks) {
   const s = { vs: { exists: false, unlocked: false, waitMs: 0 }, ui: "closed", msg: "", busy: false, wipeAsk: false };
 
   async function refresh() { s.vs = await vault.status(); hooks.repaint(); }
-  vault.onChange(() => { s.ui = "closed"; s.wipeAsk = false; refresh(); });
+  const off = vault.onChange(() => {
+    if (hooks.alive && !hooks.alive()) { off(); return; }
+    s.ui = "closed"; s.wipeAsk = false; refresh();
+  });
   refresh();
 
   const data = () => vault.snapshot();

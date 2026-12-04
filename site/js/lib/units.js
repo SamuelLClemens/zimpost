@@ -24,12 +24,6 @@ export function get() {
   return all;
 }
 
-// The Settings choice: one scale for every family.
-export function setAll(temp) {
-  store.set("units", temp === "f" ? "f" : "c");
-  store.set("wxUnits", base(temp));
-}
-
 // A tap on a printed unit: that family only.
 export function toggle(fam) {
   if (!NEXT[fam]) return;

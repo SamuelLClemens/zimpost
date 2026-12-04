@@ -90,9 +90,16 @@ export async function render(host, ctx) {
   function run(onEnd) {
     root.dataset.dirty = "1";
     clearInterval(st.timer);
+    st.last = Date.now();
     st.timer = setInterval(() => {
-      if (!guard() || st.paused) return;
-      st.t += 1;
+      if (!guard()) return;
+      // Count clock seconds, not ticks: a throttled background timer must not slow the session.
+      const now = Date.now();
+      if (st.paused) { st.last = now; return; }
+      const add = Math.floor((now - st.last) / 1000);
+      if (add < 1) return;
+      st.last += add * 1000;
+      st.t += add;
       if (onEnd()) return;
       tickText();
     }, 1000);

@@ -108,7 +108,10 @@ export async function render(host, ctx) {
     tt.show(tt.message(due), () => {});
     ctx.device.set("toasted", tt.markShown(due, now, shown));
   }
-  const onVisible = () => { if (document.visibilityState === "visible" && root.isConnected) announce(); };
+  const onVisible = () => {
+    if (!root.isConnected) { document.removeEventListener("visibilitychange", onVisible); return; }
+    if (document.visibilityState === "visible") announce();
+  };
   document.addEventListener("visibilitychange", onVisible);
 
   // Half-typed text counts as unsaved input: an update waits instead of reloading.

@@ -76,8 +76,14 @@ export async function render(host, ctx) {
   const main = root.querySelector("[data-zone='main']");
   const formZone = root.querySelector("[data-zone='form']");
   // Private layers (slice D): encrypted on this device, never in a piece. Nothing shows until unlocked.
-  const pv = createPrivate({ repaint: () => { if (formZone.hidden && !typing()) paint(); }, sel: () => st.sel });
+  const pv = createPrivate({ alive: () => root.isConnected, repaint: () => { if (formZone.hidden && !typing()) paint(); }, sel: () => st.sel });
   pv.watchInput(root);
+  // Group and set names count as unsaved input for the update check (the typing() guard only stops repaints).
+  root.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t.matches || !t.matches("input[type=text][data-lin]")) return;
+    if (t.value.trim()) t.dataset.dirty = "1"; else delete t.dataset.dirty;
+  });
   // Text typed in the layers boxes must survive a repaint, like a PIN or a note does.
   const typing = () => pv.dirty(root) || [...root.querySelectorAll("input[type=text][data-lin]")].some((i) => i.value);
 

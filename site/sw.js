@@ -9,7 +9,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const res = await fetch("asset-manifest.json", { cache: "no-store" });
     const manifest = await res.json();
-    const urls = ["./"].concat(Object.keys(manifest.files).filter((f) => !SKIP.has(f)));
+    const urls = ["./", "./checkup/"].concat(Object.keys(manifest.files).filter((f) => !SKIP.has(f)));
     const cache = await caches.open(CACHE);
     await cache.addAll(urls.map((u) => new Request(u, { cache: "reload" })));
     await self.skipWaiting();

@@ -566,18 +566,8 @@ Open slices follow in full, each listed once.
   UI states what the revoked member already saw.
 - Verify: guards, revoke test, a decrypt attempt with the old key fails.
 
-### Audit 2026-12-04: open items (Sonnet; one stacked PR; details and measured values in `docs/audit-2026-12-04.md`)
-Shipped by the audit: PR 79 (tests in the guards), PR 80 (security headers, `csp` guard), PR 83 (storage
-reconnect, vault save queue, keyboard order arrows). Still open, by report row:
-- F5 layout import keeps removed cards and their Undo. F6 budget target "per" reset and Next for future months.
-- F7 Delete for all-day events in every view; the event form keeps "unsaved" until the save succeeds.
-- F8 pointer capture in calendar drag, Calm timer by clock time, recorder start after close.
-- F9 At a glance loading text, stale weather paint, sun times in the place's zone, stocks day by market zone.
-- F10 unsaved mark for quiz choices, news search and calendar group names. F11 `/checkup/` offline, 404 for unknown paths.
-- D3 to D8: 44 px month cells at 375 px, tap span height, `myc-wd` and `.cw-scroll` clipping, three empty
-  `h4`, 16 px news filter fields, the to-do date field Tab behaviour.
-- S7 `esc()` on the picture `src` in `glance.js` and `news.js`. C3 three listener leaks. C4 dead code. C6 the wall-clock limit in `test_news_group.js` (failed 1 of 4 local runs).
-- Done: every row above is fixed or dropped by the owner in words, shown at 375 and 1440 px.
+### Audit 2026-12-04: open items (done)
+All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-04.md`.
 - Idea: one policy for `/checkup/` and `/oauth/` (today each sends the main policy plus its own).
 - Owner: Cloudflare Web Analytics is injected on `zimpost.com` and blocked by the policy (report S4); `www` has no DNS record.
 

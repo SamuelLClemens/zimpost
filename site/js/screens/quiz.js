@@ -22,6 +22,10 @@ export function render(root) {
 
   function frame(inner) {
     root.innerHTML = `<section class="card qz">${inner}</section>`;
+    // Chosen answers are unsaved input too: an update waits instead of reloading the quiz.
+    const qz = root.querySelector(".qz");
+    if (Object.keys(answers).length || typed.home || typed.other) qz.dataset.dirty = "1";
+    qz.addEventListener("change", () => { qz.dataset.dirty = "1"; });
     const h = root.querySelector(".qz-q");
     if (h) h.focus({ preventScroll: true });
   }
@@ -73,7 +77,7 @@ export function render(root) {
       const sync = () => {
         form.querySelectorAll("input").forEach((i) => { typed[i.dataset.f] = i.value.trim(); });
         // Typed text not yet saved blocks an automatic reload (update delivery rule).
-        if (typed.home || typed.other) root.querySelector(".qz").dataset.dirty = "1"; else delete root.querySelector(".qz").dataset.dirty;
+        if (typed.home || typed.other || Object.keys(answers).length) root.querySelector(".qz").dataset.dirty = "1"; else delete root.querySelector(".qz").dataset.dirty;
       };
       form.addEventListener("input", sync);
       form.addEventListener("submit", (e) => { e.preventDefault(); sync(); next(); });
