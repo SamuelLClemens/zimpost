@@ -1,0 +1,33 @@
+/* Stocks card (slices 11 and 12). Colours from tokens.css only. Direction is always also written as a
+   sign in the text, never colour alone, and nothing here is red-dominant. Targets are at least 44 px. */
+.stk-ic-line { stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.stk-ic-mark { fill: var(--stripe-money); }
+.stk-add { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.stk-add input { flex: 1; min-width: 0; min-height: 44px; font: inherit; text-transform: uppercase; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.stk-list { list-style: none; margin: 0; padding: 0; }
+.stk-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--sp-1) var(--sp-3); min-height: 44px; padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
+.stk-sym { font-weight: 700; letter-spacing: 0.04em; }
+.stk-px { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.stk-ch { grid-column: 1 / 3; font-size: var(--fs-s); font-variant-numeric: tabular-nums; color: var(--muted); }
+.stk-ch.is-up, .stk-ch.is-down { color: var(--text); }
+.stk-na { grid-column: 2 / 4; color: var(--muted); font-size: var(--fs-s); }
+.stk-x { grid-column: 3; grid-row: 1; min-height: 44px; }
+.stk-more { grid-column: 1 / -1; }
+.stk-more summary { display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--fs-s); cursor: pointer; }
+.stk-table { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
+.stk-table th { text-align: left; font-weight: 400; color: var(--muted); padding: var(--sp-1) 0; }
+.stk-table td { text-align: right; font-variant-numeric: tabular-nums; padding: var(--sp-1) 0; }
+.stk-range, .stk-line { display: block; width: 100%; max-width: 420px; margin: var(--sp-2) 0; }
+.stk-track { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1; }
+.stk-now { fill: var(--accent-fill); stroke: var(--text); stroke-width: 1; }
+.stk-open { stroke: var(--text); stroke-width: 2; fill: none; }
+.stk-line path { stroke: var(--stripe-money); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.stk-h { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-m); }
+.stk-cap { margin: var(--sp-1) 0; color: var(--muted); font-size: var(--fs-s); }
+.stk-rate { list-style: none; margin: 0; padding: 0; }
+.stk-rate li { display: grid; grid-template-columns: 6.5em 1fr 2em; align-items: center; gap: var(--sp-2); min-height: 28px; font-size: var(--fs-s); }
+.stk-rb { display: block; height: 8px; background: var(--surface-2); border-radius: 4px; }
+.stk-rb span { display: block; height: 100%; background: var(--stripe-money); border-radius: 4px; }
+.stk-rn { text-align: right; font-variant-numeric: tabular-nums; }
+.stk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); }
+.stk-info { margin: 0; color: var(--muted); font-size: var(--fs-s); }

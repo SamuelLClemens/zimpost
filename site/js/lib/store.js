@@ -1,7 +1,7 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 11;
+const SCHEMA = 12;
 
 function load() {
   try {
@@ -108,6 +108,12 @@ function migrate(data) {
     const cards = data.layout.cards;
     if (!cards.some((c) => c && c.type === "calm")) cards.push({ cid: "c-calm", pieceId: null, type: "calm", collapsed: true, size: "compact", span: 1, config: {} });
     data.schema = 11;
+  }
+  // 11 -> 12 (slice 11): add the Stocks card at the end, folded, once. Nothing is removed or reordered.
+  if (data.schema < 12) {
+    const cards = data.layout.cards;
+    if (!cards.some((c) => c && c.type === "stocks")) cards.push({ cid: "c-stocks", pieceId: null, type: "stocks", collapsed: true, size: "full", span: 1, config: {} });
+    data.schema = 12;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;

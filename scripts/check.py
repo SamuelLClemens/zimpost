@@ -10,6 +10,7 @@ Each check exists because the failure it catches actually shipped in an earlier 
   - secrets:   organisation rule: no keys, tokens or private calendar links in the repo.
                My Day handles a Google "secret iCal address", which is a read password.
   - console:   a Pages Function that logs a request body would leak a secret calendar link into logs.
+  - advice:    the Stocks card must never carry own advice wording (scripts/check_advice.py).
   - contrast:  a look change shipped stripe or label colours that failed WCAG on the cream or navy ground.
 Add a new check only when a real failure ships; document it here.
 """
@@ -166,8 +167,14 @@ def check_console():
                 errs.append(f"{rel(f)}:{lineno}: console output in functions/ (a body or link could be logged)")
     return errs
 
+def check_advice():
+    spec = importlib.util.spec_from_file_location("check_advice", ROOT / "scripts" / "check_advice.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.check_advice()
+
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console)]
+          ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice)]
 
 def main():
     failed = 0
