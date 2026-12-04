@@ -403,7 +403,7 @@ real screen (headless Chrome at 375px and desktop, plus the iPhone where stated)
 with `functions/`, `scripts/` or `docs/`. Slice 1 is merged and kept. Owner steps are always one
 tiny step per message.
 
-Open slices follow in full, each listed once. Slices 6 and 7 are being built in sub-sessions (`docs/SUBSESSIONS.md`).
+Open slices follow in full, each listed once.
 
 ### Merged slices (one line each; PR numbers from `git log origin/main`, 2026-12-04)
 
@@ -413,6 +413,8 @@ Open slices follow in full, each listed once. Slices 6 and 7 are being built in 
 - Slice 3: widget core, card shell, minimize, IndexedDB pieces. Merged (PR 11). Every record carries `pid`, `sid`, `level`.
 - Slice 4: move and edit (long-press reorder, move up and down, edit sheet from `configFields`, add gallery, remove with 30-day undo, layout export and import). Merged (PR 62). Open: the iPhone touch-drag check.
 - Slice 5: Mekonging weather port. Merged (PR 16); later weather work PR 18, 26, 33, 36.
+- Slice 6: onboarding quiz and presets. Merged (PR 76). Open: the owner walks the quiz on the phone.
+- Slice 7: wide-screen grid from 900 px, Wide switch, grid drag. Merged (PR 75).
 - Slice 8: notes and shopping list. Merged (PR 23).
 - Slice 8b: voice notes (recorder, clips in the note piece, 10 minute cap). Merged (PR 72). Open: the iPhone Home Screen test (record, stop, close, reopen, record again; WebKit bug 215884), which needs the owner.
 - Slice 9: server guard and news core (`/api/news`, `/api/places`, app-key guard, label sheet). Merged (PR 38). Design: `docs/news-design.md` sections 1, 7, 8.
@@ -430,20 +432,6 @@ Open slices follow in full, each listed once. Slices 6 and 7 are being built in 
 - Docs: D0 sharing design and threat model (PR 69; `docs/sharing-design.md`), E0 sports score source (PR 68), owner brief and decision 33 (PR 39), SUBSESSIONS plan (PR 55). Slice 13b PR 1, the iOS Google sign-in spike, merged (PR 30).
 
 ### Open slices
-
-### Slice 6: onboarding quiz and presets (Sonnet)
-- Goal: the seven-question quiz sets layout, places and defaults; four presets; re-run with a diff.
-- Files: `js/screens/quiz.js`, `js/lib/presets.js`, `js/lib/layout.js`.
-- Done: a fresh install runs the quiz and ends on a working "Today" with the chosen cards; "You
-  decide" yields Morning brief; skipping works; re-run asks before changing a customised layout.
-- Verify: guards, headless runs through each preset, the owner walks the quiz on the phone.
-
-### Slice 7: wide-screen grid (Sonnet)
-- Goal: the same cards flow into a grid on tablet and desktop with span 1 to 3.
-- Files: `css/grid.css`, `js/lib/layout.js`, `js/lib/drag.js`.
-- Done: at 768 px and wider the grid shows; drag works; the layout moves unchanged between phone
-  and wide screen; a dark tablet view reads from across the room.
-- Verify: guards, screenshots at 375, 768 and 1440 px.
 
 ### Slice 9b: verification and ranking (Sonnet; design sections 2 and 3)
 - Goal: group stories on the phone, "Reported by N" and "Single source so far", Updated and
@@ -578,6 +566,21 @@ Open slices follow in full, each listed once. Slices 6 and 7 are being built in 
   UI states what the revoked member already saw.
 - Verify: guards, revoke test, a decrypt attempt with the old key fails.
 
+### Audit 2026-12-04: open items (Sonnet; one stacked PR; details and measured values in `docs/audit-2026-12-04.md`)
+Shipped by the audit: PR 79 (tests in the guards), PR 80 (security headers, `csp` guard), PR 83 (storage
+reconnect, vault save queue, keyboard order arrows). Still open, by report row:
+- F5 layout import keeps removed cards and their Undo. F6 budget target "per" reset and Next for future months.
+- F7 Delete for all-day events in every view; the event form keeps "unsaved" until the save succeeds.
+- F8 pointer capture in calendar drag, Calm timer by clock time, recorder start after close.
+- F9 At a glance loading text, stale weather paint, sun times in the place's zone, stocks day by market zone.
+- F10 unsaved mark for quiz choices, news search and calendar group names. F11 `/checkup/` offline, 404 for unknown paths.
+- D3 to D8: 44 px month cells at 375 px, tap span height, `myc-wd` and `.cw-scroll` clipping, three empty
+  `h4`, 16 px news filter fields, the to-do date field Tab behaviour.
+- S7 `esc()` on the picture `src` in `glance.js` and `news.js`. C3 three listener leaks. C4 dead code. C6 the wall-clock limit in `test_news_group.js` (failed 1 of 4 local runs).
+- Done: every row above is fixed or dropped by the owner in words, shown at 375 and 1440 px.
+- Idea: one policy for `/checkup/` and `/oauth/` (today each sends the main policy plus its own).
+- Owner: Cloudflare Web Analytics is injected on `zimpost.com` and blocked by the policy (report S4); `www` has no DNS record.
+
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
@@ -650,7 +653,7 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - Stocks key as a Pages secret: slice 11.
 - Consistent store for share envelopes (D1, `docs/sharing-design.md` 4.4); KV namespace and recovery code: slice 17.
 - Invite codes handed to family in person: slices 18 to 20.
-- Merges to `main`: the owner approves each one.
+- Merges to `main`: Claude merges its own PR once CI is green and mergeable (owner rule, 2026-12-04); never bypass a check.
 
 ## 14. Start addresses (for redirects)
 - Production: `https://zimpost.com/` (confirmed in slice 1). `*.pages.dev` addresses are previews

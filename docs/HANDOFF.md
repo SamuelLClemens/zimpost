@@ -1,58 +1,52 @@
-# Handoff: 2026-12-04 (master session, A1 to A4, A2b, B1 to B3, slice 21)
+# Handoff: 2026-12-04 (audit session)
 
-## Earlier (summary, details in git)
-- On `main`: slices 1 to 3, 2b, 5, 8, 13a, 13, 13b PR 1, 14, 15, calendar views, rain strip, private
-  layers (PIN), slice 9 news core, glance line, 13b iOS spike, ZimplyTax footer link, Phone Checkup
-  design (PLAN slice 21), and A1 to A4 below. Owner iPhone install and update proof: still NOT done.
-- GitHub Actions works since the owner set the Actions budget (first runs 2026-12-04, `guards` passes
-  on PRs). A1 to A4 merged before that, on local guards only. The Cloudflare Pages preview check
-  often stays pending for minutes; it is not a required check (no branch protection on a private free repo).
-
-## Shipped this session (all merged, owner approved merge on green)
-- A1 (PR 44): one unit-tap handler for the stack, `js/lib/cards.js`; Units row removed.
-- A2 (PR 46): `js/lib/fmt-tap.js` text scan, tap a time (12/24 h) or date (day/month order);
-  store key `fmt`. NOT done: money tap (A2b: shown currency, `/api/fx`, "as of").
-- A3 (PR 47): Fold all / Open all bar on Today and Settings, foldable Settings groups
-  (`js/lib/fold-groups.js`, store key `foldS`). Sections inside a card do not fold.
-- A4 (PR 49): `js/lib/home-list.js`, "What shows on Home" in Settings: show switch and arrows,
-  `hidden` on the layout card, `layout.move`. NOT done: gallery, drag, remove with undo, edit sheet.
-
-- B1 (PR 52): month view shows the tapped day as an hour grid below the month, scrolled to now,
-  half-hour lines, a slot tap starts an event on the half hour (`dayGrid` in `widgets/calendar.js`).
-- B2 (PR 53): `js/lib/cal-drag.js`, drag to move (mouse, or touch hold 350 ms) and a grip to stretch,
-  15 minute snap, cross-day in Week view, one `edit` op per drop. Own events only.
-- A2b (PR 56): tap the budget total to cycle the shown currency (rates date shown).
-- B3 (PR 58): Layers panel in the calendar card: foldable groups, saved sets, Hide private chip.
-- Slice 21 (PR 57): standalone `/checkup/` page, own CSP (`connect-src 'none'`, meta tag and
-  `site/_headers`), rules in `js/lib/checkup-rules.js`, `scripts/test_checkup.js` (run with `jsc -m`,
-  not in CI). Battery wording signed off by the owner; visible disclaimer on the page.
-- Sub-session cards could not start (Claude Desktop had no record of the folder); the owner opens
-  the folder once through the app's folder picker. Until then build in the master session.
+## Shipped
+- Guards run the unit tests, parse timeout fails | PR 79 | `a4045a0`
+- Security headers for the main app (CSP, HSTS, frame rule, Permissions-Policy), inline styles moved
+  to the CSSOM, `/api/*` nosniff and byte cap, `csp` guard | PR 80 | `7dc7041`
+- Storage reconnect and unsaved-write retry, private-layer save queue, damaged settings kept, safe
+  routes, keyboard order arrows, Escape on the edit sheet | PR 83 | `8a4e39a`
+- Audit report `docs/audit-2026-12-04.md`, PLAN backlog entry, CLAUDE.md merge rule and guard list | this PR
+- Other sessions merged meanwhile: slice 9b (PR 81), slice 9d (PR 82). Slices 6 (PR 76) and 7 (PR 75) are merged.
 
 ## Verified
-- Each slice: headless Chrome, real clicks, 375 and 1280 px, persistence after reload, guards green.
-- B1 and B2: headless Chrome at 375 (touch emulation) and 1280 px, guards green. NOT verified: a real
-  finger on the iPhone for B2 (scroll versus hold), cross-day drag, tapping an existing event on the
-  new month day grid.
-- NOT verified: the owner's iPhone for any of A1 to A4; wind, pressure and length taps live; GDELT
-  shape on live `/api/places`; behaviour across a service worker update.
+- Scores before and after: code 7.5 to 8.5, security 6.0 to 9.0, design 8.0 to 8.5, functionality 7.5
+  to 8.5, overall 7.0 to 8.5 (evidence in the report).
+- Live `https://zimpost.com/` at version `fa8d8378db`, headless Chrome over CDP, 375 and 1440 px:
+  headers present once each (`curl -sI`); app policy violations 0; `#/constructor` shows Today (11
+  cards); Enter on a move arrow reorders and keeps focus; Settings overflow 0 px; Escape closes the edit
+  sheet; an item added after the database was deleted under the page survives reload.
+- Local, same method: 8 of 8 simultaneous private-layer saves kept after lock and unlock.
+- `python3 scripts/check.py`: 10 of 10 guards green. Em dashes in the diffs: 0.
 
-## Open decisions and owner steps
-1. (done) GitHub Actions now runs.
-2. APP_KEY: owner says set; earlier "not accepted" report unresolved. Confirm news loads on production.
-3. 13b PR 2 (Connect Google) needs the owner's Google Cloud OAuth client and Pages secrets, one step
-   per message from the 13a list, before it can be built.
-4. Phone Checkup battery wording: review by Omer Hanegbi or Omri Siri before launch.
-5. Private layers: PIN shipped; careful security review still to do.
-6. Sign-in later or never (decision 27 stays "no accounts"), decide at D0.
+## Not done / known issues
+- Open audit rows (S7, C3, C4, F5 to F11, D3 to D8) | small widget fixes, left because another session
+  was merging news slices into the same files and manifest. Listed in PLAN section 10,
+  "Audit 2026-12-04: open items".
+- No new feature slice was built in this session | the context had compacted twice (global rule 1).
+- Not verified: anything behind the app key on live (never typed by Claude), the iPhone Home Screen
+  (install, update, touch-drag, voice note), `/checkup/` offline on screen.
+- `/checkup/` and `/oauth/` send two CSP headers (the main one and their own); browsers enforce both.
+- Parallel sessions: every PR that ships files conflicts on `site/asset-manifest.json`. Merge `main`,
+  take either side, run `python3 scripts/build-manifest.py`, push, merge right after CI.
 
-## Next slices (stacked: all change `asset-manifest.json`; merge one, then branch from main)
-- Merged since this handoff: A2b, B3, C1, slice 21, 4, G1, G2, N1, N2, C2, 8b, 11 and 12, D0 (PR numbers in PLAN section 10).
-- Open: 6, 7, 9b, 13b PR 2, 13c; see `docs/PLAN.md` section 10 "Open slices".
+## Open decisions (need the owner)
+1. Cloudflare Web Analytics is injected on `zimpost.com` and now blocked by the policy (one console
+   error per page load, no effect on the app) | recommended: turn it off in the Cloudflare dashboard.
+2. APP_KEY: confirm that news loads on production.
+3. Google Cloud OAuth client and Pages secrets for 13b PR 2 | one step per message from the 13a list.
+4. For Omer Hanegbi or Omri Siri: Phone Checkup battery wording, the fifteen items in
+   `docs/news-design.md` section 11, the eight in `docs/owner-brief-2026-12-04.md` section 7, the stocks
+   source terms.
+5. Private layers: the planned security review of the PIN design.
+6. `www.zimpost.com` has no DNS record | recommended: add it with a redirect to the apex.
+7. Sharing design gates (slice 16 onward) stay closed until signed. Sign-in stays "no accounts" (decision 27).
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md, docs/HANDOFF.md and docs/SUBSESSIONS.md. Pick the next ready row (4 move and edit,
-> 14 voice notes, 6 to-do once 2 is merged: it is). Owner walk-through still open: APP_KEY step 1 of 4
-> (Cloudflare Pages secrets), then Google OAuth. Merge on green once `guards` passes. Start no other
-> sessions unless the folder was opened in Claude Desktop.
+> Model: Sonnet. Effort: medium.
+> Open in: /Users/zim/Claude Code/MyDay.
+> Read CLAUDE.md and docs/HANDOFF.md. Run /slice for "Audit 2026-12-04: open items" (PLAN section 10):
+> fix the open rows of `docs/audit-2026-12-04.md` in one stacked PR, starting with F5, F6 and F7.
+> Done when: each row is fixed and shown in headless Chrome at 375 and 1440 px, guards green, live
+> version equals `main`. Out of scope: news slices (another session), sharing, anything behind an
+> owner step. Check `gh pr list` first; merge on green.
