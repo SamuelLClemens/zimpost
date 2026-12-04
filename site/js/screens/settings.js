@@ -3,6 +3,7 @@ import * as places from "../lib/places.js";
 import { esc } from "../lib/dom.js";
 import { findPlace } from "../lib/weather.js";
 import { secretsHtml, bindSecrets } from "./settings-secrets.js";
+import { foldGroups } from "../lib/fold-groups.js";
 
 // Weather places (2026-12-03): type a place, add it, and Home gets a weather card named after it.
 function placeRows() {
@@ -85,4 +86,5 @@ export function render(root) {
       button.disabled = false;
     }
   });
+  foldGroups(root);
 }
