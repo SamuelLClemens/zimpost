@@ -11,10 +11,11 @@ export function enableDrag(stack) {
   let st = null;
 
   const cards = () => [...stack.querySelectorAll(":scope > .wcard")];
+  const isGrid = () => getComputedStyle(stack).gridTemplateColumns.split(" ").length > 1;
   const cancelHold = () => { clearTimeout(timer); timer = null; };
 
-  function lift(card, y) {
-    st = { card, startY: y, y, active: true };
+  function lift(card, x, y) {
+    st = { card, startX: x, startY: y, y, active: true };
     card.classList.add("is-lifted");
     stack.classList.add("is-sorting");
     if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) { /* no haptics */ } }
@@ -23,11 +24,20 @@ export function enableDrag(stack) {
   function drop() {
     if (!st) return;
     const { card } = st;
-    const mid = card.getBoundingClientRect().top + card.getBoundingClientRect().height / 2;
+    const box = card.getBoundingClientRect();
+    const mid = box.top + box.height / 2;
+    const midX = box.left + box.width / 2;
     const others = cards().filter((c) => c !== card);
-    const before = others.find((c) => { const r = c.getBoundingClientRect(); return mid < r.top + r.height / 2; }) || null;
+    // One column (phone): compare heights only. Grid (wide screens): reading order, so a card is "after"
+    // the drop point when its row is below, or it is in the same row and its middle lies to the right.
+    const before = others.find((c) => {
+      const r = c.getBoundingClientRect();
+      if (!isGrid()) return mid < r.top + r.height / 2;
+      return mid < r.top || (mid < r.bottom && midX < r.left + r.width / 2);
+    }) || null;
     card.classList.remove("is-lifted");
     card.style.removeProperty("--drag-y");
+    card.style.removeProperty("--drag-x");
     stack.classList.remove("is-sorting");
     if (before) stack.insertBefore(card, before); else stack.appendChild(card);
     layout.moveBefore(card.dataset.cid, before ? before.dataset.cid : null);
@@ -43,13 +53,14 @@ export function enableDrag(stack) {
     timer = setTimeout(() => {
       timer = null;
       try { head.setPointerCapture(id); } catch (err) { /* capture is optional */ }
-      lift(card, y0);
+      lift(card, x0, y0);
     }, HOLD_MS);
     const move = (ev) => {
       if (ev.pointerId !== id) return;
       if (!st) { if (Math.abs(ev.clientX - x0) > SLOP || Math.abs(ev.clientY - y0) > SLOP) { cancelHold(); cleanup(); } return; }
       st.y = ev.clientY;
       card.style.setProperty("--drag-y", `${st.y - st.startY}px`);
+      if (isGrid()) card.style.setProperty("--drag-x", `${ev.clientX - st.startX}px`);
     };
     const up = (ev) => {
       if (ev.pointerId !== id) return;

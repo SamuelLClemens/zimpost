@@ -31,6 +31,7 @@ function rows() {
     return '<li class="wl-row" data-cid="' + esc(c.cid) + '">' +
       '<label class="wl-show"><input type="checkbox" data-show' + (on ? " checked" : "") + ' aria-label="Show ' + t + ' on Home"> <span>' + t + "</span></label>" +
       '<span class="wl-acts">' +
+      '<label class="wl-wide"><input type="checkbox" data-wide' + (Number(c.span) === 2 ? " checked" : "") + ' aria-label="Wide card for ' + t + '"> <span>Wide</span></label>' +
       '<button type="button" class="btn-quiet pl-btn" data-edit hidden aria-label="Edit ' + t + '">Edit</button>' +
       '<button type="button" class="btn-quiet pl-btn" data-remove aria-label="Remove ' + t + '">Remove</button>' +
       "</span></li>";
@@ -68,7 +69,7 @@ function inner() {
 
 export function homeListHtml() {
   return '<section class="card" id="whatshows"><h2 class="pl-h">What shows on Home</h2>' +
-    '<p class="hint">Switch a card off to hide it from Home. Remove puts it aside for 30 days; Undo brings it back with its data. To change the order, press and hold a card title on Home, then drag it.</p>' +
+    '<p class="hint">Switch a card off to hide it from Home. Wide makes a card two columns wide on large screens. Remove puts it aside for 30 days; Undo brings it back with its data. To change the order, press and hold a card title on Home, then drag it.</p>' +
     '<div id="wl-body">' + inner() + "</div></section>";
 }
 
@@ -99,6 +100,9 @@ export function bindHomeList(root) {
     if (e.target.matches("[data-show]")) {
       layout.update(cidOf(e.target), { hidden: !e.target.checked });
       say(e.target.checked ? "Shown on Home." : "Hidden from Home.");
+    } else if (e.target.matches("[data-wide]")) {
+      layout.update(cidOf(e.target), { span: e.target.checked ? 2 : 1 });
+      say(e.target.checked ? "Wide on large screens." : "Normal width.");
     } else if (e.target.matches("[data-import]")) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
