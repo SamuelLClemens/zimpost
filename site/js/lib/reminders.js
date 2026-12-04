@@ -27,7 +27,7 @@ export async function requestNotify() {
   return perm === "granted";
 }
 
-function fire(title, body, tag) {
+export function fire(title, body, tag) {
   if (!notifyGranted()) return;
   const plain = () => { try { new Notification(title, { body, tag }); } catch (err) { /* unavailable */ } };
   try {
