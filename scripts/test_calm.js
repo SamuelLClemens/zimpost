@@ -27,6 +27,6 @@ all += ` ${NOTICE}`;
 const banned = /\b(cure|cures|treat|treats|treatment|diagnos\w*|heal|heals|medicine|supplement|pills?|detox|guarantee\w*|painkiller)\b/i;
 eq("no medical claims or products in the content", banned.test(all), false);
 eq("the notice says stop if it hurts", /stop if anything hurts/i.test(NOTICE), true);
-eq("no em dash anywhere", all.includes("—"), false);
+eq("no em dash anywhere", all.includes(String.fromCharCode(0x2014)), false);
 if (failed) throw new Error(`${failed} failed`);
 print("all passed");
