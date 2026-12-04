@@ -71,7 +71,7 @@
 /* Slice A: day cells carry their entries when the card is wide enough; narrow cards keep dots. */
 .cal-head { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; padding: 0 var(--sp-1); }
 .cal-badge { font-size: var(--fs-s); line-height: 1; }
-.cal-sub2 { font-size: 11px; color: var(--muted); line-height: 1.1; }
+.cal-sub2 { font-size: 12px; color: var(--muted); line-height: 1.1; }
 .cal-mk { font-size: 11px; line-height: 1.1; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal-lines { display: none; width: 100%; text-align: left; }
 .cal-ln { display: flex; align-items: center; gap: 3px; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -211,3 +211,5 @@
 .cal-lboxes { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
 .cal-lbox { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 600; margin: 0; cursor: pointer; }
 .cal-lbox input { width: 24px; height: 24px; accent-color: var(--accent); }
+
+.hint a[href^="https://www.hebcal.com"] { display: inline-block; padding: 14px 4px; margin: -14px -4px; }
