@@ -17,3 +17,16 @@ export function update(cid, changes) {
   store.set("layout", layout);
   return card;
 }
+
+// Moves a card one place up (-1) or down (1) in display order. Returns true when it moved.
+export function move(cid, step) {
+  const layout = store.get("layout");
+  if (!layout || !Array.isArray(layout.cards)) return false;
+  const i = layout.cards.findIndex((c) => c.cid === cid);
+  const j = i + (step < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= layout.cards.length) return false;
+  const [c] = layout.cards.splice(i, 1);
+  layout.cards.splice(j, 0, c);
+  store.set("layout", layout);
+  return true;
+}

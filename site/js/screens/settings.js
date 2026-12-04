@@ -4,6 +4,7 @@ import { esc } from "../lib/dom.js";
 import { findPlace } from "../lib/weather.js";
 import { secretsHtml, bindSecrets } from "./settings-secrets.js";
 import { foldGroups } from "../lib/fold-groups.js";
+import { homeListHtml, bindHomeList } from "../lib/home-list.js";
 
 // Weather places (2026-12-03): type a place, add it, and Home gets a weather card named after it.
 function placeRows() {
@@ -36,8 +37,10 @@ export function render(root) {
       <button class="btn" type="submit">Add place</button>
       <p class="hint" id="status" role="status"></p>
     </form>
+    ${homeListHtml()}
     ${secretsHtml()}`;
   bindSecrets(root);
+  bindHomeList(root);
   const form = root.querySelector("#places");
   const rows = root.querySelector("#pl-rows");
   const city = root.querySelector("#city");
