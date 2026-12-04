@@ -12,6 +12,7 @@ import * as places from "./places.js";
 import * as units from "./units.js";
 import { tapUnits } from "./wx-units-tap.js";
 import { tapFormats } from "./fmt-tap.js";
+import { makeBar } from "./fold-groups.js";
 
 const GROUPS = ["today", "money", "world", "home", "me"];
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
@@ -37,6 +38,11 @@ export function renderStack(root) {
   root.innerHTML = '<div class="stack"></div>';
   wireUnitTaps(root);
   const stack = root.firstChild;
+  const foldAll = (collapsed) => stack.querySelectorAll(".wcard").forEach((el) => {
+    layout.update(el.dataset.cid, { collapsed });
+    fold(el, collapsed);
+  });
+  root.prepend(makeBar(() => foldAll(true), () => foldAll(false)));
   for (const card of layout.cards()) {
     const el = shell(card);
     stack.appendChild(el);
