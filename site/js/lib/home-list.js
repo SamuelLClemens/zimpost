@@ -182,9 +182,12 @@ export function bindHomeList(root) {
     } else if (b.hasAttribute("data-apply") && body._pending) {
       const old = layout.cards();
       const next = body._pending.map((c) => { const o = old.find((x) => x.cid === c.cid); return o && o.pieceId ? { ...c, pieceId: o.pieceId } : c; });
+      // Cards the file does not list are not lost: removed ones keep their Undo, shown ones become removed (30-day Undo).
+      const inFile = new Set(next.map((c) => c.cid));
+      const left = old.filter((o) => !inFile.has(o.cid)).map((o) => (o.removed ? o : { ...o, removed: Date.now() }));
       const lay = store.get("layout") || {};
-      store.set("layout", { ...lay, cards: next });
-      body._pending = null; paint(); say("Layout replaced.");
+      store.set("layout", { ...lay, cards: [...next, ...left] });
+      body._pending = null; paint(); say(left.length ? "Layout replaced. Cards not in the file can be restored with Undo." : "Layout replaced.");
     }
   });
 }

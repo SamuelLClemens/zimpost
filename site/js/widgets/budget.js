@@ -333,9 +333,10 @@ export async function render(host, ctx) {
     const sum = summaryHtml(monthExps);
     const full = ctx.size !== "compact";
     const nowYm = bd.monthOf(today());
+    const hasLater = st.exps.some((e) => bd.monthOf(e.date) > st.ym);
     const nav = `<div class="bud-month"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous month">Prev</button>
       <h3 class="bud-mh">${esc(monthName(st.ym))}</h3>
-      <button class="btn-quiet" type="button" data-act="next" aria-label="Next month"${st.ym >= nowYm ? " disabled" : ""}>Next</button></div>`;
+      <button class="btn-quiet" type="button" data-act="next" aria-label="Next month"${st.ym >= nowYm && !hasLater ? " disabled" : ""}>Next</button></div>`;
     root.innerHTML = `${nav}${sum.html}${st.note ? `<p class="hint bud-err" role="alert">${esc(st.note)}</p>` : ""}
       <h3 class="bud-h">Add an expense</h3>${formHtml("add", st.form, st.err)}
       ${full ? `${donutHtml(sum.tot)}${trendHtml()}${listHtml(monthExps)}${targetFold()}${currencyFold()}${catsFold()}` : ""}
@@ -401,7 +402,7 @@ export async function render(host, ctx) {
       }
       saveDraft();
     } else if (kind === "edit") st.editForm[el.name] = val;
-    else if (kind === "target") st.targetDraft = { ...(st.targetDraft || { amount: "", per: "month" }), [el.name]: val };
+    else if (kind === "target") st.targetDraft = { ...(st.targetDraft || { amount: cfg.target ? money.toDecimal(cfg.target.minor, cfg.target.cur) : "", per: (cfg.target && cfg.target.per) || "month" }), [el.name]: val };
     else if (kind === "conv") {
       st.conv[el.name] = val;
       const out = root.querySelector(".bud-conv");

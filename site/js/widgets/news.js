@@ -143,7 +143,7 @@ export async function render(host, ctx) {
     }
     const pic = picCache[p.id] ? safePicture(picCache[p.id]) : null;
     const credit = pic ? [pic.artist, pic.licence].filter(Boolean).join(", ") : "";
-    const fig = pic ? `<figure class="nw-pic"><img src="${pic.image}" alt="${esc(`A photo of ${p.name}`)}"><figcaption>${esc(credit)}${pic.page ? ` · <a href="${esc(pic.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : ""}</figcaption></figure>` : "";
+    const fig = pic ? `<figure class="nw-pic"><img src="${esc(pic.image)}" alt="${esc(`A photo of ${p.name}`)}"><figcaption>${esc(credit)}${pic.page ? ` · <a href="${esc(pic.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : ""}</figcaption></figure>` : "";
     return `<section class="nw-place"><h3 class="nw-place-name">${esc(p.name)}</h3>${fig}${body}</section>`;
   }
 
