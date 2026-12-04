@@ -232,7 +232,9 @@ only link with a name and colour.
   - It is a one-time choice when the project is created; an existing External app cannot switch,
     and a Personal project cannot later be shared or converted.
   - Google's page does not say whether a plain @gmail.com account qualifies; it speaks of "the
-    single Google Account that created the application". **Unverified**; step G1 proves it.
+    single Google Account that created the application". Verified (2026-12-04): the owner's
+    plain @gmail.com account created the project at G1 and signed in during the spike without
+    a `client_user_mismatch` error.
   - Consequence: if the owner's wife wants her own Gmail later, she needs her own project, or the
     owner moves to an External project (below). Show only links always work for her.
 - **External, Testing (not used).** Refresh tokens expire after 7 days unless the only scopes
@@ -254,9 +256,10 @@ only link with a name and colour.
   web-server page does not mention PKCE. We send it anyway. **Unverified for Web clients**;
   13b's first test checks Google accepts it. If refused, `state` plus the client secret still
   protect the code, and PKCE is dropped for Google only.
-  Result (2026-12-03): **pending**. The authorize page shows an error when it refuses a
-  parameter, so the PR 1 spike gives the first answer; the token exchange in PR 2 is the real
-  proof (Google checks the verifier there). The answer is written here.
+  Result (2026-12-04): **the authorize step accepts it**. On the owner's iPhone, Google
+  returned a code for a request with `code_challenge_method=S256` and showed no parameter
+  error. Google checks the verifier only at the token exchange, so the final answer comes with
+  PR 2 and is written here then.
 - Revoke: `POST https://oauth2.googleapis.com/revoke` with `token=...` in the form body (Google's
   own samples also show it in a query string; we use the body only).
 - A refresh token also dies when: the user removes access, it goes unused for 6 months, or the
@@ -348,9 +351,12 @@ and keep their own storage counters [S1]), or the tokens may be saved in Safari 
 - If it lands in Safari: the callback page shows "Open Zimpost from your Home Screen and tap
   Connect again", and Show only stays available. A fix (for example a popup window with
   `postMessage`) is designed only after the spike shows what iOS does.
-- Spike status (2026-12-03): **pending**. PR 1 ships Settings > Calendars > "Test Google sign-in"
-  and the callback page `site/oauth/`, which reports "Inside the app", "Sign-in found" and
-  "Google answered" as Yes or No and throws the code away. The result is written here.
+- Spike result (2026-12-04): **passed**. PR 1 shipped Settings > Calendars > "Test Google
+  sign-in" and the callback page `site/oauth/`, which throws the code away. On the owner's
+  iPhone, from the Home Screen app, the page reported "Inside the Zimpost app: Yes", "Started on
+  this phone: Yes" and "Google answered: Yes". iOS returns the redirect into the installed app,
+  and the pending `state` and `code_verifier` are found there. No popup workaround is needed;
+  PR 2 goes ahead. The "Open Zimpost from your Home Screen" message stays as a guard.
 - Related fact: Safari deletes script-writable storage, IndexedDB included, after seven days of
   Safari use without visiting the site; Home Screen apps have their own counter and WebKit does
   "not expect" their data to be deleted [S1]. Another reason to connect from the Home Screen app.
@@ -464,10 +470,16 @@ Or neither?" Then tell Claude only the answer: full, busy only, admin approved, 
 calendar you want. Link: `https://console.cloud.google.com/auth/overview/personal` [G1].
 | Field | What goes in |
 |---|---|
-| App name | Zimpost |
-| Support email | your own Gmail (pick from the list) |
+| Select project | Create a new project (Google names it `personal-mode-app`) |
 | Application type | Web application |
-| Authorized redirect URI | `https://zimpost.com/oauth/` (exactly, with the slash) |
+| Name | Zimpost |
+| Authorized JavaScript origins | not needed (the sign-in runs through the server) |
+| Authorized redirect URIs | `https://zimpost.com/oauth/` (exactly, with the slash) |
+| Use this client for an AI-powered agent | leave unticked |
+| I agree to the Google API Services: User Data Policy | tick |
+Then Create. Google may show the Client secret only on the screen after Create: save the Client
+ID and Client secret in your password manager before closing it. (Corrected 2026-12-04: the real
+page has no App name or Support email field.)
 If the page refuses a plain Gmail account, stop and tell Claude "Personal not allowed"; the
 fallback is an External project in production (2.3).
 
@@ -491,8 +503,11 @@ Settings > Variables and Secrets > Add, twice:
 |---|---|---|
 | Text | `GOOGLE_CLIENT_ID` | Client ID |
 | Secret | `GOOGLE_CLIENT_SECRET` | Client secret |
-Environment: Production. Save. Then tell Claude "done"; Claude triggers a deploy and checks the
-names exist without reading the values.
+Environment: Production. Save. The Client ID must be an exact copy: it ends with
+`.apps.googleusercontent.com`, with no space and no quote marks. A wrong copy shows Google's
+"Access blocked" page with Error 401 at the spike (seen 2026-12-04).
+Cloudflare uses a new or changed variable only after a new deploy: Deployments > top Production
+row > three dots > Retry deployment, then wait for Success. Do this after every change here.
 Check (yes or no, no values shown): open Zimpost > Settings > Calendars. If "Test Google sign-in"
 is there, the setup is ready. If not, one of the two names is missing or misspelt. The check asks
 the server only whether both names are set, and needs the app key on this phone.
@@ -581,8 +596,9 @@ Pulls forward from slice 9 what it needs: `functions/_lib/guard.js`, `js/lib/api
   `functions/api/oauth.js`, Google read and add in `functions/api/calendar.js`, `_headers` for `/oauth/*`.
 - Done:
   1. **First**, the iOS spike (2.6) on the owner's iPhone from the Home Screen; result written
-     in this file.
-  2. Google accepts PKCE for the Web client, or the fallback is recorded (2.3).
+     in this file. Done 2026-12-04: passed.
+  2. Google accepts PKCE for the Web client, or the fallback is recorded (2.3). The authorize
+     step accepted it on 2026-12-04; the token exchange in PR 2 gives the final answer.
   3. Connect from the iPhone Home Screen app; an event added in Zimpost with "Save to: Gmail"
      appears in the Google Calendar app.
   4. After 8 days the connection still works without signing in again (proves no Testing expiry).
@@ -624,8 +640,10 @@ Pulls forward from slice 9 what it needs: `functions/_lib/guard.js`, `js/lib/api
 
 ## 8. Open items
 - IT answer (W1). Decision 10's rule still holds: full, busy only ("Busy (work)") or personal only.
-- iOS redirect behaviour from the Home Screen (2.6).
-- Google Personal mode with a plain Gmail account (G1) and Google PKCE for Web clients (2.3).
+- iOS redirect behaviour from the Home Screen (2.6): resolved 2026-12-04, it returns into the app.
+- Google Personal mode with a plain Gmail account (G1): resolved 2026-12-04, it works.
+- Google PKCE for Web clients (2.3): the authorize step accepts it; the token exchange is checked
+  in PR 2.
 - Microsoft: tenant cost (M1), personal account remove-access link (2.5).
 - Legal or consent questions: Omer Hanegbi or Omri Siri.
 
