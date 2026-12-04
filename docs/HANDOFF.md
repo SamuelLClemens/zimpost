@@ -1,53 +1,57 @@
-# Handoff: 2026-12-03
+# Handoff: 2026-12-04
 
 ## Earlier (summary, details in git)
-- Slices 1 to 3 merged (PRs 7, 11): shell, weather by typed city, Settings, self-update, tokens and
-  contrast guard, widget core with card shell and minimize. Owner redirect (PR 12): 2b, then 5,
-  then calendar 13a to 13c (PLAN decisions 28, 29, section 10 build order).
-- GitHub Actions has never run in this repo: guards run locally only. Owner settings item.
-- Owner iPhone install and update proof: still NOT done.
+- On `main` (`9e88b13`): slices 1 to 3, 2b, 5, 8, 13a, 13, 13b PR 1, 14, 15, the calendar views
+  (C2) and the rain strip (PR 36). The 2026-12-03 handoff was behind `main`; this one replaces it.
+- Open PRs from other sessions, not touched here: 38 (`feat/9-news`, slice 9) and 37
+  (`feat/cal-d-private`, private layers behind a PIN, draft).
+- Owner iPhone install and update proof: still NOT done. GitHub Actions has never run here.
 
-## Shipped today
-- Slice 2b, logo palette | PR 13, merge `10fbd89`. Owner picked option A (cream day, ink night,
-  sunflower Today stripe). `css/tokens.css`, `theme-color` metas, `manifest.webmanifest`,
-  `check_contrast.py`, PLAN section 7, CLAUDE.md look lines.
-- Slice 13a, calendar design | PR 15, merge `922df57`. `docs/calendar-design.md`: what to port from
-  Mekonging's calendar, Connect (Google and Microsoft sign-in, tokens on the phone), Show only
-  (secret ICS link in a POST body), threats, owner setup list (K1, K2, S1, S2, W1, W2, G, M steps),
-  done criteria for 13, 13b, 13c. Five facts are marked unverified, each with a check in a later slice.
-- Slice 5, Mekonging weather port | PR 16, merge `1ece7f5`, live version `64e02a82f0`. Now reading
-  (feels like, humidity, dew point, wind, gusts, rain, cloud, pressure), sun and moon, air quality,
-  UV, 24-hour ring with six measures, 7-day list with the model switch (Avg, ECMWF, GFS, ICON, UKMO).
-  Owner confirmed (2026-12-03): keep emoji icons; ring colours stretch over the day's own range.
+## Shipped today (docs only, no release)
+- Owner interview (7 rounds, 28 answers), competitor round 2 and a proposed build order |
+  `docs/owner-brief-2026-12-04` | PR 39 (open, the owner merges).
+  - `docs/owner-brief-2026-12-04.md`: decisions table, honest limits, build order with done
+    criteria (A1 to A4, B1 to B3, C1 to C4, D0 to D4, E0 to E9, N1), PLAN changes, eight legal
+    questions, items to verify on a phone.
+  - `docs/COMPETITORS-2.md`: 19 products, links, most rows ESTIMATED.
+  - `docs/PLAN.md`: decision 33 and pointers in sections 4, 10 (Later) and 12.
 
 ## Verified
-- 2b: `python3 scripts/check.py` all ok; CDP at 375 and 1280 px, light and dark; live tokens carry
-  `#FFF3D6` and `#0F1420`.
-- 5, live on zimpost.com with a public sample city (London), headless Chrome over CDP: version line
-  `64e02a82f0`; page width equals viewport at 375 (light and dark) and 1280; every section above
-  renders with live Open-Meteo data. `site/asset-manifest.json` on `main` equals the live version.
-- Not verified: owner's iPhone (palette A, Home Screen splash colour, weather card on the phone).
+- `python3 scripts/check.py`: parse, size, bytes, manifest, secrets, contrast, console all ok.
+- `docs/PLAN.md` is 58,415 of 60,000 bytes. Em dash count in the three changed docs: 0.
+- Research file checked on disk before use (sections, links, size). Its claims were NOT
+  re-checked one by one; Reddit could not be read.
+- Nothing was built, so nothing was checked on a screen or a phone.
 
 ## Not done / known issues
-- Home Screen icons in `site/icons/` not checked against the new ground.
-- Cleaned on 2026-12-03 (owner approved): worktree `zimpost-5-weather`, branches
-  `feat/5-weather-port`, `docs/handoff-session-board`, `design/logo-options`. PR 14 is replaced
-  by this handoff; close it and delete `docs/handoff-2b`.
+- Slices in the brief have temporary ids. PLAN section 10 is not renumbered: the file is within
+  1.6 KB of its limit, so merged slice entries must be trimmed to one line each first.
+- The interview form said a one-time calendar copy needs no server. Wrong: a QR code holds about
+  2 KB, so the copy waits encrypted on the server for a short time (brief section 2).
+- "however google maps does it" was read as Google Calendar; "shorts" as sports. To confirm.
+- A1 changes shipped files, so it shares `asset-manifest.json` with PRs 37 and 38: stack it on
+  whichever is still open, or build it after they merge.
+- `js/lib/wx-units-tap.js` already does the unit tap on the weather card only; Settings still has
+  the Units row (`js/screens/settings.js`, `units.setAll`).
 
 ## Open decisions (need the owner)
-1. Approve palette A and the weather card on the phone at zimpost.com | recommended: approve.
-2. Work calendar: ask IT (setup step W1) | needed before the work calendar in 13 or 13c.
-3. PLAN section 12 items (font, admin sight of a child's space, invite codes) | decide at the slice.
+1. Merge PR 39 | recommended: merge.
+2. Build order: the owner said quick wins, sharing, new cards. The brief puts the calendar work
+   and daily helpers before sharing | recommended: accept, sharing shares the calendar.
+3. Send the eight legal questions (brief section 7) to Omer Hanegbi or Omri Siri | recommended:
+   send now, they block only D and E slices.
+4. Sign-in later or never (decision 27 stays "no accounts" for now) | decide at D0.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md, docs/HANDOFF.md and `docs/calendar-design.md` sections 1, 3, 4 and 6 (slice 13).
-> Run /slice for slice 13: the merged calendar card, Mekonging style. Port the views, the event
-> form and reminders from Mekonging into `js/widgets/calendar.js` (logo palette tokens); own
-> events in a `log` piece; "Show only" Gmail and Outlook links through `functions/api/calendar.js`
-> (POST body, app key, host allowlist); Settings > Calendars and Settings > App key.
-> Done when: the six done items in `docs/calendar-design.md` section 6 (slice 13) hold, at 375 and
-> 1280 px, light and dark, guards green, live on zimpost.com. The owner pastes the links and the
-> key; Claude never sees them.
-> Out of scope: sign-in (13b, 13c), move and edit (slice 4), sync.
+> Read CLAUDE.md, docs/HANDOFF.md and `docs/owner-brief-2026-12-04.md` sections 1 and 5 (row A1).
+> Build slice A1, tap units everywhere: widen `js/lib/wx-units-tap.js` into a shared helper so a
+> tap on any printed unit (temperature, wind, pressure, length, distance) on any card changes that
+> unit family in every card at once and is remembered; wind cycles its full set; remove the Units
+> row from Settings. Run `git fetch` first and stack on PR 37 or 38 if either is still open.
+> Done when: at 375 and 1280 px, light and dark, a tap on a unit in one card changes the same unit
+> in every other card without a reload, the choice survives a reload, Settings has no Units row,
+> targets are 44 px, guards green, new release built with `scripts/build-manifest.py`.
+> Out of scope: time, date and money taps (A2), folding (A3), the calendar, sharing. Start no
+> other sessions.
