@@ -11,6 +11,9 @@ import { parse, ago } from "../lib/news-feed.js";
 import { openLabel, clock } from "../lib/news-label.js";
 import { group } from "../lib/news-group.js";
 import * as rank from "../lib/news-rank.js";
+import * as sv from "../lib/news-saved.js";
+import { savedHtml, archiveNoteHtml, publicCopyHtml } from "../lib/news-saved-ui.js";
+import { saveText, stamp } from "../lib/download.js";
 import { groupHtml, tipHtml, whyHtml, manageHtml, openSheet } from "../lib/news-ui.js";
 
 export const manifest = {
@@ -60,6 +63,11 @@ export async function render(host, ctx) {
   const fb = {};
   const titles = { ...(ctx.device.get("titles") || {}) };
   const updated = { ...(ctx.device.get("updated") || {}) };
+  let saved = [];
+  let view = "stories";
+  let archiveOn = ctx.config.archive !== false;
+  const sstate = { q: "", filter: "all", editing: "", undo: null, message: "" };
+  let undoTimer = 0;
   let status = "";
   let problem = null;
   let busy = false;
@@ -114,6 +122,7 @@ export async function render(host, ctx) {
       <p class="nw-meta"><button class="nw-outlet" type="button" data-feed="${esc(s.feed)}" aria-label="About ${esc(f.outlet)}">${esc(f.outlet)}</button>${s.time ? `<span class="nw-time">${esc(ago(s.time))}</span>` : ""}</p>
       <h3 class="nw-title"><a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></h3>
       ${s.summary ? `<p class="nw-sum">${esc(s.summary)}</p>` : ""}
+      <p class="nw-acts"><button class="btn-quiet nw-act" type="button" data-act="save" data-link="${esc(s.link)}" aria-pressed="${sv.has(saved, s.link)}">${sv.has(saved, s.link) ? "Saved" : "Save"}</button></p>
     </li>`;
   }
 
@@ -176,6 +185,8 @@ export async function render(host, ctx) {
   }
 
   function paint() {
+    find.hidden = view === "saved";
+    if (view === "saved") { paintSaved(); return; }
     const gl = searching() ? null : groups();
     const list = gl ? gl.map((g) => g.lead) : stories();
     const places = ctx.places();
@@ -187,13 +198,14 @@ export async function render(host, ctx) {
     root.innerHTML = `
       <div class="nw-bar">
         <p class="nw-status" role="status">${list.length || !problem ? esc(line) : ""}</p>
-        <button class="btn-quiet nw-manage" type="button" data-act="manage">Manage</button>
+        <button class="btn-quiet nw-manage" type="button" data-act="saved">Saved (${sv.live(saved).length})</button>
+        <button class="btn-quiet" type="button" data-act="manage">Manage</button>
         <button class="btn-quiet nw-refresh" type="button" data-act="refresh"${busy ? " disabled" : ""}>Refresh</button>
       </div>
       ${calm}
       ${searching() ? liveHtml() : ""}
       ${searching() ? `<p class="nw-count" role="status">${list.length ? `${list.length} stories found${list.length === 60 ? " (first 60)" : ""}.` : "Nothing found. Try fewer words, another place or a longer age."}</p>` : ""}
-      ${list.length ? `<ol class="nw-list">${gl ? gl.map((g) => groupHtml(g, ago, updated, { more: fb[g.lead.link] === "more", less: fb[g.lead.link] === "less" })).join("") : list.map(storyHtml).join("")}</ol>` : ""}
+      ${list.length ? `<ol class="nw-list">${gl ? gl.map((g) => groupHtml(g, ago, updated, { more: fb[g.lead.link] === "more", less: fb[g.lead.link] === "less", saved: sv.has(saved, g.lead.link) })).join("") : list.map(storyHtml).join("")}</ol>` : ""}
       ${places.length && !calm && !searching() ? `<div class="nw-places"><h3 class="nw-sub">Near you</h3>${places.map(placeHtml).join("")}</div>` : ""}
       ${list.length && !searching() ? '<p class="nw-end">Done for today. That is every story from your sources for now.</p>' : ""}
       <p class="nw-fine">Headlines belong to the outlets; tap one to read it on their site.${places.length ? " Your place names go to GDELT, and to Wikimedia for a photo, through Zimpost's server." : ""}</p>`;
@@ -295,6 +307,121 @@ export async function render(host, ctx) {
     picBusy = false;
   }
 
+  // ---- Saved stories (slice 9d) ----
+  const mutate = async (fn) => {
+    saved = fn(saved);
+    const d = await ctx.piece.update((x) => ({ ...(x || {}), saved: fn(Array.isArray(x && x.saved) ? x.saved : []) }));
+    if (d && Array.isArray(d.saved)) saved = d.saved;
+  };
+  const loadSaved = async () => {
+    try {
+      const d = await ctx.piece.read();
+      const list = Array.isArray(d && d.saved) ? d.saved : [];
+      saved = sv.purge(list);
+      if (JSON.stringify(saved) !== JSON.stringify(list)) await mutate((l) => sv.purge(l));
+    } catch (err) { saved = []; }
+    if (root.isConnected) paint();
+  };
+  function paintSaved() {
+    ctx.summary(`${sv.live(saved).length} saved`);
+    root.innerHTML = `<div class="nw-bar"><p class="nw-status" role="status"></p><button class="btn-quiet" type="button" data-act="saved">Back to the news</button></div>${savedHtml(saved, sstate, archiveOn)}`;
+  }
+  const repaintSaved = () => { if (view === "saved") paintSaved(); };
+  // Looks for Archive copies: new items and the one re-check after 24 hours, one request at a time.
+  let lookupBusy = false;
+  async function lookups() {
+    if (lookupBusy || !archiveOn || !ctx.device.get("archiveNote")) return;
+    lookupBusy = true;
+    const todo = [...sv.live(saved).filter((r) => r.archive && r.archive.state === "unchecked"), ...sv.dueRecheck(saved)];
+    for (const r of todo) { if (!root.isConnected || !archiveOn) break; if (!(await lookup(r.id))) break; }
+    lookupBusy = false;
+  }
+  async function lookup(id) {
+    const r = sv.live(saved).find((x) => x.id === id);
+    if (!r) return false;
+    try {
+      const res = await ctx.api("archive", { url: r.url });
+      const now = new Date().toISOString();
+      const again = r.archive.state === "none";
+      await mutate((l) => sv.setArchive(l, id, { state: res.found ? "found" : "none", url: res.found ? res.url : null, at: res.at || null, checked: now, rechecked: again ? true : r.archive.rechecked }));
+      sstate.message = "";
+      repaintSaved();
+      return true;
+    } catch (err) {
+      sstate.message = ERRORS[err && err.code] || "The Internet Archive did not answer. Try again later.";
+      repaintSaved();
+      return false;
+    }
+  }
+  async function saveStory(link) {
+    const s = everything().find((x) => x.link === link);
+    if (!s) return;
+    if (sv.has(saved, link)) { status = "Already saved."; paint(); return; }
+    const item = sv.newItem(s, byId(s.feed), Date.now(), archiveOn);
+    await mutate((l) => sv.add(l, item));
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (err) { /* the phone decides */ }
+    status = "Saved. Find it under Saved.";
+    paint();
+    if (archiveOn && !ctx.device.get("archiveNote")) {
+      openSheet(host, "Internet Archive copy", archiveNoteHtml(), (b, dlg, done) => {
+        ctx.device.set("archiveNote", 1);
+        if (b.dataset.sv === "note-off") { archiveOn = false; ctx.setConfig({ archive: false }); mutate((l) => sv.setArchive(l, item.id, { state: "off" })); }
+        done();
+        if (archiveOn) lookups();
+        paint();
+      });
+    } else if (archiveOn) lookups();
+  }
+  const download = (name, text, type) => saveText(name, text, type);
+  async function savedClick(b) {
+    const a = b.dataset.sv;
+    const id = b.dataset.id;
+    if (a === "remove") {
+      const r = sv.live(saved).find((x) => x.id === id);
+      await mutate((l) => sv.remove(l, id));
+      sstate.undo = r ? { id, title: r.title } : null;
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(async () => { sstate.undo = null; await mutate((l) => sv.purge(l)); repaintSaved(); }, sv.UNDO_MS + 200);
+    } else if (a === "undo") { clearTimeout(undoTimer); await mutate((l) => sv.undo(l, id)); sstate.undo = null; }
+    else if (a === "note") { sstate.editing = id; }
+    else if (a === "note-cancel") { sstate.editing = ""; delete nw.dataset.dirty; }
+    else if (a === "note-save") {
+      const ta = root.querySelector(`#nw-n-${CSS.escape(id)}`);
+      await mutate((l) => sv.setNote(l, id, ta ? ta.value : ""));
+      sstate.editing = "";
+      delete nw.dataset.dirty;
+    } else if (a === "check") { sstate.message = "Asking the Internet Archive..."; repaintSaved(); await lookup(id); }
+    else if (a === "ask") { openSheet(host, "Ask the Archive to save", publicCopyHtml(id), (x, dlg, done) => {
+      const r = sv.live(saved).find((y) => y.id === x.dataset.id);
+      done();
+      if (r) window.open(`https://web.archive.org/save/${r.url}`, "_blank", "noopener,noreferrer");
+    }); return; }
+    else if (a === "export-md") { await download(`zimpost-saved-${stamp()}.md`, sv.toMarkdown(saved), "text/markdown"); return; }
+    else if (a === "export-json") { await download(`zimpost-saved-${stamp()}.json`, sv.toJson(saved), "application/json"); return; }
+    else if (a === "import") { root.querySelector(".nw-file").click(); return; }
+    repaintSaved();
+  }
+  async function importFile(file) {
+    let text = "";
+    try { text = await file.text(); } catch (err) { text = ""; }
+    const probe = sv.fromJson(text, saved);
+    if (probe.error) { sstate.message = probe.error; repaintSaved(); return; }
+    await mutate((l) => sv.fromJson(text, l).list);
+    sstate.message = `Imported ${probe.added} stories, skipped ${probe.skipped} already saved.`;
+    repaintSaved();
+  }
+  const refocus = (sel) => { const el = root.querySelector(sel); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch (err) { /* select has no caret */ } } };
+  root.addEventListener("input", (e) => {
+    if (e.target.id === "nw-sq") { sstate.q = e.target.value; paintSaved(); refocus("#nw-sq"); }
+    else if (e.target.classList.contains("nw-note-in")) nw.dataset.dirty = "1";
+  });
+  root.addEventListener("change", (e) => {
+    if (e.target.id === "nw-sf") { sstate.filter = e.target.value; paintSaved(); refocus("#nw-sf"); }
+    else if (e.target.id === "nw-arch") { archiveOn = e.target.checked; ctx.setConfig({ archive: archiveOn }); if (archiveOn) lookups(); }
+    else if (e.target.classList.contains("nw-file") && e.target.files[0]) importFile(e.target.files[0]);
+  });
+  ctx.piece.onChange(loadSaved);
+
   // Buttons inside the Why and Manage sheets.
   function sheetAct(b, dlg, done) {
     const a = b.dataset.act;
@@ -345,6 +472,9 @@ export async function render(host, ctx) {
   root.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.sv) { savedClick(b); return; }
+    if (b.dataset.act === "saved") { view = view === "saved" ? "stories" : "saved"; paint(); if (view === "saved") lookups(); return; }
+    if (b.dataset.act === "save") { saveStory(b.dataset.link); return; }
     const sheetCtx = () => ({ now: Date.now(), places: ctx.places().map((p) => p.name) });
     const find2 = (link) => groups().find((g) => g.lead.link === link) || group(everything(), { places: sheetCtx().places }).find((g) => g.lead.link === link);
     if (b.dataset.tip) {
@@ -388,5 +518,6 @@ export async function render(host, ctx) {
   paintFind();
   paint();
   loadPrefs();
+  loadSaved().then(lookups);
   if (Date.now() - lastAt() > FRESH_MS) await refresh(); else loadPlaces();
 }
