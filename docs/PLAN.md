@@ -770,7 +770,7 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - Workers AI binding `AI`: slice 9e (translation); slice 10 for the optional AI note.
 - DeepL Free key as a Pages secret: slice 9e, only if a language fails the test and falls back.
 - Stocks key as a Pages secret: slice 11.
-- KV namespace binding (envelopes and attempt counter, D1; see `docs/sharing-design.md`) and the recovery code: slice 17.
+- Strongly consistent store for envelopes and the attempt counter (D1; see `docs/sharing-design.md` 4.4): before D1. KV namespace and the recovery code: slice 17.
 - Invite codes handed to family in person: slices 18 to 20.
 - Merges to `main`: Claude merges its own PR once CI is green (global rule 5); design PRs stay open for review.
 
