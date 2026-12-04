@@ -1,5 +1,5 @@
 {
- "version": "ef384e6a3a",
+ "version": "4e6547e414",
  "files": {
   "index.html": "f7d796409292",
   "sw.js": "7a34cd53f016",
@@ -10,7 +10,7 @@
   "css/cards.css": "1736009676dc",
   "css/checkup.css": "8fd4d572392e",
   "css/glance.css": "4dff0755241a",
-  "css/lists.css": "ac10c01ede47",
+  "css/lists.css": "67dcf1a7d0f1",
   "css/mycal.css": "a48315e4c44c",
   "css/news.css": "41bec57adf0e",
   "css/stocks.css": "e14fe55d210e",
@@ -90,7 +90,7 @@
   "js/widgets/notes.js": "6febfb752f6f",
   "js/widgets/shopping.js": "71b16a3ad6f1",
   "js/widgets/stocks.js": "4f8c4fdde019",
-  "js/widgets/todo.js": "1bb297a30781",
+  "js/widgets/todo.js": "6942da0e1082",
   "js/widgets/weather.js": "d3f6acfa3b30",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
