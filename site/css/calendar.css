@@ -202,3 +202,12 @@
 .cw-ev .cw-grip::after { content: ""; position: absolute; left: 0; right: 0; bottom: -22px; height: 34px; }
 .cw-ev { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .cw-ev.cw-drag { box-shadow: var(--shadow); z-index: 3; opacity: 0.92; outline: 2px solid var(--accent); }
+
+/* Layers (slice B3): groups that fold, saved sets, the private switch. */
+.cal-layers { margin: var(--sp-3) 0; }
+.cal-layers > summary, .cal-grp > summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.cal-grp { border-top: 1px solid var(--line); padding-bottom: var(--sp-2); }
+.cal-lform { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.cal-lboxes { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.cal-lbox { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 600; margin: 0; cursor: pointer; }
+.cal-lbox input { width: 24px; height: 24px; accent-color: var(--accent); }

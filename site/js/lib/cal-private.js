@@ -111,5 +111,5 @@ export function createPrivate(hooks) {
     });
   }
 
-  return { chip, dayHtml, marks, act, submit, dirty, watchInput, names: (ids) => ids.map((i) => layer(i).short) };
+  return { chip, dayHtml, marks, act, submit, dirty, watchInput, open: () => Boolean(data()), hidden: () => Boolean(data() && data().hide), names: (ids) => ids.map((i) => layer(i).short) };
 }
