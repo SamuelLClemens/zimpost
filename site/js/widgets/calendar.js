@@ -63,7 +63,10 @@ export async function render(host, ctx) {
   const sources = ctx.calendar ? ctx.calendar.sources() : [];
   // My days entries (slice 14), read only, when a My days card is on this device.
   const daysApi = ctx.calendar && ctx.calendar.days ? ctx.calendar.days : null;
-  const local = daysApi ? daysApi.sources() : [];
+  // To-do tasks with a due date (slice C1) come the same way, as one more local source.
+  const tasksApi = ctx.calendar && ctx.calendar.tasks ? ctx.calendar.tasks : null;
+  const localApis = [daysApi, tasksApi].filter((a) => a && a.sources().length);
+  const local = localApis.flatMap((a) => a.sources());
   const known = [MINE, ...sources, ...local];
   const meta = (id) => known.find((s) => s.id === id) || MINE;
   const active = sources;
@@ -76,7 +79,7 @@ export async function render(host, ctx) {
   const pv = createPrivate({ repaint: () => { if (formZone.hidden && !typing()) paint(); }, sel: () => st.sel });
   pv.watchInput(root);
   // Text typed in the layers boxes must survive a repaint, like a PIN or a note does.
-  const typing = () => pv.dirty(root) || [...root.querySelectorAll("[data-lin]")].some((i) => i.value);
+  const typing = () => pv.dirty(root) || [...root.querySelectorAll("input[type=text][data-lin]")].some((i) => i.value);
 
   async function reload() {
     const data = await ctx.piece.read();
@@ -380,12 +383,12 @@ export async function render(host, ctx) {
 
   // Day entries come from the My days card on this phone; asked again when the view moves or it changes.
   function refreshDays() {
-    if (!daysApi || !local.length) return;
+    if (!localApis.length) return;
     const [from, to] = range();
     const token = ++st.dayToken;
-    daysApi.load(from, to).then((list) => {
+    Promise.all(localApis.map((a) => Promise.resolve(a.load(from, to)).catch(() => []))).then((lists) => {
       if (token !== st.dayToken) return;
-      st.days = list;
+      st.days = lists.flat();
       if (formZone.hidden && !typing()) paint();
     }, () => {});
   }
@@ -543,7 +546,7 @@ export async function render(host, ctx) {
   if (draft && draft.fields) { st.sel = draft.fields.date || st.sel; showForm({ editId: draft.editId || undefined, fields: draft.fields, restored: true }); }
   refreshHeb();
   refreshRemote();
-  if (daysApi && local.length) {
-    const stop = daysApi.onChange(() => { if (!root.isConnected) { stop(); return; } refreshDays(); });
-  }
+  localApis.forEach((a) => {
+    const stop = a.onChange(() => { if (!root.isConnected) { stop(); return; } refreshDays(); });
+  });
 }

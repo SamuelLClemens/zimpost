@@ -20,6 +20,7 @@ export const manifest = {
     { key: "showTemp", label: "Temperature", type: "boolean" },
     { key: "showRain", label: "Rain soon", type: "boolean" },
     { key: "showNext", label: "Next event", type: "boolean" },
+    { key: "showTasks", label: "Tasks due", type: "boolean" },
   ],
   data: "doc",
   refresh: { visible: true, minutes: 15 },
@@ -32,6 +33,7 @@ const TOGGLES = [
   { key: "showTemp", label: "Temperature" },
   { key: "showRain", label: "Rain soon" },
   { key: "showNext", label: "Next event" },
+  { key: "showTasks", label: "Tasks due" },
 ];
 
 const short = (s) => (s.length > MAX_TITLE ? `${s.slice(0, MAX_TITLE - 1).trimEnd()}...` : s);
@@ -57,7 +59,7 @@ export function nextEvent(events, now) {
 }
 
 // The parts that have something to say, in a fixed order. show holds the three switches.
-export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now }) {
+export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0 }) {
   const parts = [];
   if (show.showTemp && rec) {
     const view = asOfNow(rec);
@@ -73,6 +75,7 @@ export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now }
     const n = nextEvent(events, now);
     parts.push({ id: "next", text: n ? `${n.lead}: ${short(n.title)}${n.time ? ` ${n.time}` : ""}` : "No more events today" });
   }
+  if (show.showTasks && tasksDue > 0) parts.push({ id: "tasks", text: `${tasksDue} task${tasksDue === 1 ? "" : "s"} due` });
   return parts;
 }
 
@@ -82,7 +85,7 @@ export async function render(host, ctx) {
   const show = {};
   TOGGLES.forEach((t) => { show[t.key] = ctx.config[t.key] !== false; });
   const hasCalendars = () => Boolean(ctx.calendar) && ctx.calendar.sources().length > 0;
-  const st = { rec: null, air: null, events: [], last: 0 };
+  const st = { rec: null, air: null, events: [], last: 0, tasksDue: 0 };
   const key = place ? weatherKey(place) : "";
 
   const stored = await ctx.piece.read();
@@ -101,7 +104,7 @@ export async function render(host, ctx) {
   function paint() {
     const parts = glanceParts({
       rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: st.events,
-      hasCalendars: hasCalendars(), show, now: new Date(),
+      hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue,
     });
     if (parts.length) {
       line.innerHTML = parts.map((p) => `<span class="gl-part gl-${p.id}">${esc(p.text)}</span>`).join("");
@@ -133,6 +136,11 @@ export async function render(host, ctx) {
       }
       paint();
     }
+    const tk = ctx.calendar && ctx.calendar.tasks;
+    if (tk && show.showTasks && tk.sources().length) {
+      const today = cal.todayYmd();
+      tk.load("0000-01-01", today).then((list) => { st.tasksDue = list.length; paint(); }, () => {});
+    }
     if (ctx.calendar && show.showNext) {
       const today = cal.todayYmd();
       ctx.calendar.load(today, cal.addDays(today, 1), (snap) => {
@@ -156,6 +164,11 @@ export async function render(host, ctx) {
   };
   document.addEventListener("visibilitychange", onVisible);
   host.glanceOff = () => document.removeEventListener("visibilitychange", onVisible);
+
+  const tk = ctx.calendar && ctx.calendar.tasks;
+  if (tk && tk.sources().length) {
+    const stop = tk.onChange(() => { if (!host.isConnected) { stop(); return; } refresh(false); });
+  }
 
   paint();
   refresh(false);

@@ -31,3 +31,18 @@
 .shp-row.is-done .shp-tick span { color: var(--muted); text-decoration: line-through; }
 .shp-x { font-size: var(--fs-s); }
 .shp-tools { margin-top: var(--sp-3); }
+
+/* To-do (slice C1). */
+.td-add { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-2); }
+.td-add input[type="text"] { grid-column: 1 / -1; }
+.td-add input { min-height: 44px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 var(--sp-3); min-width: 0; }
+.td-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
+.td-row { display: flex; align-items: center; gap: var(--sp-2); }
+.td-row + .td-row { border-top: 1px solid var(--line); }
+.td-tick { flex: 1; display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.td-tick input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent-fill); }
+.td-t { display: grid; gap: 2px; }
+.td-due { color: var(--muted); font-size: var(--fs-s); }
+.td-due.is-over { color: var(--danger); font-weight: 700; }
+.td-row.is-done .td-t { text-decoration: line-through; color: var(--muted); }
+.td-tools { margin-top: var(--sp-2); }
