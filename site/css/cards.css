@@ -37,3 +37,10 @@
 .fold-chev svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .card[data-collapsed="1"] .fold-chev svg { transform: rotate(180deg); }
 .fold-body[hidden] { display: none; }
+
+/* What shows on Home (slice A4). */
+.wl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.wl-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; }
+.wl-show { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; flex: 1; min-width: 0; cursor: pointer; }
+.wl-show input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+.wl-acts { display: flex; gap: var(--sp-2); flex: none; }

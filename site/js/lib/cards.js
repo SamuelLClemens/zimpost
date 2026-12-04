@@ -44,6 +44,7 @@ export function renderStack(root) {
   });
   root.prepend(makeBar(() => foldAll(true), () => foldAll(false)));
   for (const card of layout.cards()) {
+    if (card.hidden) continue;
     const el = shell(card);
     stack.appendChild(el);
     mount(el, card.cid);
