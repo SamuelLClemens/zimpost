@@ -42,8 +42,9 @@ Categories only. Places, city, tickers and links are personal and typed on the p
 | Weather place | A city the owner types. No phone location. |
 
 ## 4. Out of scope until the owner decides
-Push notifications, analytics of any kind, ads, a public release or any non-family user, buy or
-sell recommendations of our own, brokerage or bank connections, location tracking.
+Analytics of any kind, ads, a public release, buy or sell recommendations of our own, brokerage
+or bank connections, location tracking. (Decision 33 moved opt-in notifications and invited
+friends in scope.)
 
 ## 5. Decisions
 Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entry changes them.
@@ -140,6 +141,17 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     took the recommended option for each open choice: Workers AI `m2m100-1.2b` for languages
     that pass the 20 headline test, DeepL Free for headlines as the fallback; state-run outlets
     shown with a label; the archive lookup on; no AI framing note in Compare.
+33. **Expansion brief** (owner interview, 2026-12-04; full answers, limits and slices in
+    `docs/owner-brief-2026-12-04.md`, research in `docs/COMPETITORS-2.md`). Tap a unit anywhere
+    to change it everywhere; the Units row leaves Settings. Everything folds and remembers its
+    state. The owner picks and orders the home cards. Calendar follows Google Calendar (month on
+    top, day grid with half hours, tap, drag) with tick-box layers, user groups and saved sets.
+    Sharing: a round QR code or a link plus a second code; the sharer picks which calendars, the
+    bundle name, live or copy, full or busy only; shares are look-only, plus a joint calendar
+    both sides edit. Friends may be invited; no accounts first, optional sign-in later.
+    Notifications are opt-in per person and topic. New cards and control centers are listed in
+    the brief. Order: quick wins, calendar, daily helpers, sharing, new cards (brief section 5;
+    slices not yet numbered here). A public launch still waits for the legal contacts.
 
 ## 6. Widget system
 
@@ -685,7 +697,8 @@ Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push noti
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
 on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow),
 on-device translation (Bergamot WASM on the phone, or the Chrome Translator API on desktop),
-an AI framing note in Compare (declined for now, 2026-12-04).
+an AI framing note in Compare (declined for now, 2026-12-04). Decision 33 gives push, wall mode
+and the search box a place in the brief's build order.
 
 ### ZimplyTax link (owner, 2026-12-03)
 ZimplyTax is a separate app with its own repo, build and Cloudflare Pages project at
@@ -736,6 +749,8 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
    Each blocks only the feature it names. (Build order, milestones and the news choices were
    settled by the owner on 2026-12-03: decisions 30, 31 and 32. The news second round choices
    were settled on 2026-12-04, recorded in decision 32.)
+7. Decision 33: confirm the build order and slice numbers, and send the eight legal questions in
+   `docs/owner-brief-2026-12-04.md` section 7 to Omer Hanegbi or Omri Siri.
 
 ## 13. Accounts and owner steps
 - Cloudflare Pages and the custom domain `zimpost.com`: done in slice 1.
