@@ -1,4 +1,4 @@
-# Handoff: 2026-12-04 (master session, slices A1 to A4, B1, B2)
+# Handoff: 2026-12-04 (master session, A1 to A4, A2b, B1 to B3, slice 21)
 
 ## Earlier (summary, details in git)
 - On `main`: slices 1 to 3, 2b, 5, 8, 13a, 13, 13b PR 1, 14, 15, calendar views, rain strip, private
@@ -21,6 +21,13 @@
   half-hour lines, a slot tap starts an event on the half hour (`dayGrid` in `widgets/calendar.js`).
 - B2 (PR 53): `js/lib/cal-drag.js`, drag to move (mouse, or touch hold 350 ms) and a grip to stretch,
   15 minute snap, cross-day in Week view, one `edit` op per drop. Own events only.
+- A2b (PR 56): tap the budget total to cycle the shown currency (rates date shown).
+- B3 (PR 58): Layers panel in the calendar card: foldable groups, saved sets, Hide private chip.
+- Slice 21 (PR 57): standalone `/checkup/` page, own CSP (`connect-src 'none'`, meta tag and
+  `site/_headers`), rules in `js/lib/checkup-rules.js`, `scripts/test_checkup.js` (run with `jsc -m`,
+  not in CI). Battery wording signed off by the owner; visible disclaimer on the page.
+- Sub-session cards could not start (Claude Desktop had no record of the folder); the owner opens
+  the folder once through the app's folder picker. Until then build in the master session.
 
 ## Verified
 - Each slice: headless Chrome, real clicks, 375 and 1280 px, persistence after reload, guards green.
@@ -46,9 +53,7 @@
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md, docs/HANDOFF.md and `docs/owner-brief-2026-12-04.md` sections 1 and 5 (row B3).
-> Build slice B3, calendar layers: user-made groups of calendars that fold, saved sets, and a
-> "hide private" switch (private layers are in `docs/private-layers.md`). The tick per calendar
-> already exists as chips in `js/widgets/calendar.js`. Done when shown at 375 and 1280 px, light and
-> dark, guards green, new release via `scripts/build-manifest.py`. Merge on green once `guards` passes.
-> Start no other sessions.
+> Read CLAUDE.md, docs/HANDOFF.md and docs/SUBSESSIONS.md. Pick the next ready row (4 move and edit,
+> 14 voice notes, 6 to-do once 2 is merged: it is). Owner walk-through still open: APP_KEY step 1 of 4
+> (Cloudflare Pages secrets), then Google OAuth. Merge on green once `guards` passes. Start no other
+> sessions unless the folder was opened in Claude Desktop.
