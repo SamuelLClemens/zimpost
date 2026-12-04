@@ -1,5 +1,5 @@
 {
- "version": "a8b181d5a9",
+ "version": "174627bd5f",
  "files": {
   "index.html": "0e4cb8243da3",
   "sw.js": "7a34cd53f016",
@@ -8,7 +8,7 @@
   "css/calendar.css": "9a0e22975e11",
   "css/cards.css": "1736009676dc",
   "css/checkup.css": "8fd4d572392e",
-  "css/glance.css": "4588e19867f8",
+  "css/glance.css": "4dff0755241a",
   "css/lists.css": "0cd56f890edf",
   "css/mycal.css": "a48315e4c44c",
   "css/news.css": "5552f31e0c89",
@@ -26,6 +26,7 @@
   "js/lib/calendar-sources.js": "5d9ed97adf22",
   "js/lib/cards.js": "467b8877dc9a",
   "js/lib/checkup-rules.js": "9f3ad961474d",
+  "js/lib/daily.js": "9c0672dd0fac",
   "js/lib/day-log.js": "12d22198ae30",
   "js/lib/dom.js": "80fee8b3d545",
   "js/lib/download.js": "442dc1901a98",
@@ -74,7 +75,7 @@
   "js/screens/today.js": "73f9ea90cf50",
   "js/widgets/budget.js": "5131c3515149",
   "js/widgets/calendar.js": "80f11be2a699",
-  "js/widgets/glance.js": "f1c59ee11b22",
+  "js/widgets/glance.js": "2495c7674a14",
   "js/widgets/mycal.js": "ef8a28d558a8",
   "js/widgets/news.js": "e57f2220851e",
   "js/widgets/notes.js": "198b372da5b3",

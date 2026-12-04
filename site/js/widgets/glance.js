@@ -8,6 +8,7 @@ import * as cal from "../lib/cal-log.js";
 import { loadWeather, weatherKey, asOfNow } from "../lib/weather.js";
 import { rainOutlook } from "../lib/wx-rain.js";
 import { sunTimes, clock } from "../lib/sun.js";
+import { loadDaily, safePicture, safeHistory } from "../lib/daily.js";
 
 export const manifest = {
   id: "glance",
@@ -23,6 +24,8 @@ export const manifest = {
     { key: "showNext", label: "Next event", type: "boolean" },
     { key: "showTasks", label: "Tasks due", type: "boolean" },
     { key: "showSun", label: "Sunrise and sunset", type: "boolean" },
+    { key: "showPicture", label: "Picture of the day", type: "boolean" },
+    { key: "showHistory", label: "On this day", type: "boolean" },
   ],
   data: "doc",
   refresh: { visible: true, minutes: 15 },
@@ -37,6 +40,8 @@ const TOGGLES = [
   { key: "showNext", label: "Next event" },
   { key: "showTasks", label: "Tasks due" },
   { key: "showSun", label: "Sunrise and sunset" },
+  { key: "showPicture", label: "Picture of the day" },
+  { key: "showHistory", label: "On this day" },
 ];
 
 const short = (s) => (s.length > MAX_TITLE ? `${s.slice(0, MAX_TITLE - 1).trimEnd()}...` : s);
@@ -111,7 +116,8 @@ export async function render(host, ctx) {
 
   host.innerHTML = `<div class="gl">
     <p class="gl-line" aria-live="polite"></p>
-<button class="btn-quiet gl-say" type="button" hidden>Read my day</button></div>`;
+<button class="btn-quiet gl-say" type="button" hidden>Read my day</button>
+    <div class="gl-extra"></div></div>`;
   const line = host.querySelector(".gl-line");
 
   function paint() {
@@ -128,6 +134,19 @@ export async function render(host, ctx) {
       line.innerHTML = `<span class="gl-empty">${esc(msg)}</span>`;
       ctx.summary(msg);
     }
+  }
+
+  // Picture of the day and "on this day" (Wikimedia, via /api/daily). Absent when the key is missing.
+  const extra = host.querySelector(".gl-extra");
+  async function paintExtra() {
+    if (!show.showPicture && !show.showHistory) { extra.innerHTML = ""; return; }
+    const data = await loadDaily(ctx.api, cal.todayYmd());
+    if (!data || !extra.isConnected) return;
+    const pic = show.showPicture ? safePicture(data.picture) : null;
+    const hist = show.showHistory ? safeHistory(data.history) : [];
+    const credit = pic ? [pic.artist, pic.licence].filter(Boolean).join(", ") : "";
+    extra.innerHTML = (pic ? `<figure class="gl-pic"><img src="${pic.image}" alt="${esc(pic.description)}" loading="lazy"><figcaption>${esc(pic.description)}<span class="gl-credit">Picture of the day${credit ? `, ${esc(credit)}` : ""}${pic.page ? ` · <a href="${esc(pic.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : ""}</span></figcaption></figure>` : "") +
+      (hist.length ? `<details class="gl-hist"><summary>On this day</summary><ul>${hist.map((e) => `<li><b>${e.year}</b> ${esc(e.text)}</li>`).join("")}</ul><p class="gl-credit">From Wikipedia</p></details>` : "");
   }
 
   window.addEventListener("zim:units", () => {
@@ -191,4 +210,5 @@ export async function render(host, ctx) {
 
   paint();
   refresh(false);
+  paintExtra();
 }
