@@ -56,3 +56,17 @@
 .nw-pic { margin: var(--sp-2) 0; }
 .nw-pic img { display: block; width: 100%; max-height: 180px; object-fit: cover; border-radius: var(--r-card); background: var(--surface-2); }
 .nw-pic figcaption { margin-top: var(--sp-1); font-size: var(--fs-s); color: var(--muted); }
+
+/* Slice 9b: group labels, More / Less / Why, and the Why and Manage sheets. */
+.nw-labels { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-1) 0 0; }
+.nw-chip { font: inherit; font-size: var(--fs-s); font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; min-height: 44px; padding: 0 var(--sp-3); cursor: pointer; text-align: left; }
+.nw-chip-single, .nw-chip-note { font-weight: 400; color: var(--muted); }
+.nw-acts { display: flex; gap: var(--sp-2); margin: 0; }
+.nw-act { min-width: 44px; padding: 0 var(--sp-3); }
+.nw-act[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent); }
+.nw-why { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
+.nw-why li { margin-bottom: var(--sp-2); overflow-wrap: anywhere; }
+.nw-sheet-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.nw-learn { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.nw-learn li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--line); }
+.nw-manage { margin-left: auto; }
