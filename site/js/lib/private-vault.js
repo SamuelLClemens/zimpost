@@ -50,9 +50,9 @@ async function run(mode, work) {
 const getRec = (id) => run("readonly", (s) => s.get(id));
 const putRec = (rec) => run("readwrite", (s) => s.put(rec));
 
-async function deriveKey(pin, salt, deviceKey) {
+async function deriveKey(pin, salt, deviceKey, rounds = ROUNDS) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ROUNDS }, base, 256);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: rounds }, base, 256);
   const mac = await crypto.subtle.sign("HMAC", deviceKey, bits);
   return crypto.subtle.importKey("raw", mac, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
@@ -107,7 +107,8 @@ export async function unlock(pin) {
   await putRec({ ...meta, fails, until: Date.now() + lockoutMs(fails) }); // counted before the try
   try {
     const deviceRec = await getRec("deviceKey");
-    const key = await deriveKey(pin, meta.salt, deviceRec.key);
+    // The round count saved with the vault opens it, so a later raise of ROUNDS locks nobody out.
+    const key = await deriveKey(pin, meta.salt, deviceRec.key, Number(meta.rounds) || ROUNDS);
     const blob = await getRec("blob");
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: blob.iv, additionalData: aad() }, key, blob.ct);
     aes = key; data = normalise(JSON.parse(new TextDecoder().decode(plain)));
@@ -126,12 +127,20 @@ export function lock() {
 }
 
 // work(copy) returns the new data; it is saved encrypted before it replaces the memory copy.
-export async function update(work) {
-  if (!isUnlocked()) throw fail("locked");
-  const next = normalise(work(normalise(JSON.parse(JSON.stringify(data)))));
-  await putRec(await seal(aes, next));
-  data = next;
-  emit();
+// Updates run one after another: two quick saves must not both start from the same copy, or the
+// second would silently undo the first.
+let updates = Promise.resolve();
+export function update(work) {
+  const run = async () => {
+    if (!isUnlocked()) throw fail("locked");
+    const next = normalise(work(normalise(JSON.parse(JSON.stringify(data)))));
+    await putRec(await seal(aes, next));
+    data = next;
+    emit();
+  };
+  const job = updates.then(run, run);
+  updates = job.catch(() => {});
+  return job;
 }
 
 // Delete everything: the database, the key, the memory copy. Nothing is kept.

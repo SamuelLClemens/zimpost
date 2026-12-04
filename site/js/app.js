@@ -13,14 +13,24 @@ watchCss(root);
 
 function current() {
   const path = location.hash.replace(/^#/, "") || "/";
-  return routes[path] ? path : "/";
+  return Object.hasOwn(routes, path) ? path : "/";
 }
 
 function route() {
   const path = current();
   // A fresh install runs the quiz once (store.quiz.state is "pending" until it is finished or skipped).
   if (path === "/" && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
-  routes[path](root);
+  // A screen that throws must not leave a blank page.
+  const failed = () => {
+    root.innerHTML = '<section class="card"><p class="wcard-note" role="alert">This page could not load.</p><button class="btn" type="button">Try again</button></section>';
+    root.querySelector("button").addEventListener("click", () => location.reload());
+  };
+  try {
+    const done = routes[path](root);
+    if (done && typeof done.catch === "function") done.catch(failed);
+  } catch (err) {
+    failed();
+  }
   document.querySelectorAll("[data-nav]").forEach((a) => {
     if (a.dataset.nav === path) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");

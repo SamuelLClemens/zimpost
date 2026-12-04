@@ -32,6 +32,8 @@ function rows() {
       '<label class="wl-show"><input type="checkbox" data-show' + (on ? " checked" : "") + ' aria-label="Show ' + t + ' on Home"> <span>' + t + "</span></label>" +
       '<span class="wl-acts">' +
       '<label class="wl-wide"><input type="checkbox" data-wide' + (Number(c.span) === 2 ? " checked" : "") + ' aria-label="Wide card for ' + t + '"> <span>Wide</span></label>' +
+      '<button type="button" class="btn-quiet pl-btn" data-step="-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Move ' + t + ' up">\u2191</button>' +
+      '<button type="button" class="btn-quiet pl-btn" data-step="1"' + (i === all.length - 1 ? " disabled" : "") + ' aria-label="Move ' + t + ' down">\u2193</button>' +
       '<button type="button" class="btn-quiet pl-btn" data-edit hidden aria-label="Edit ' + t + '">Edit</button>' +
       '<button type="button" class="btn-quiet pl-btn" data-remove aria-label="Remove ' + t + '">Remove</button>' +
       "</span></li>";
@@ -63,7 +65,7 @@ function inner() {
   return '<ul class="wl-list" id="wl-rows">' + rows() + "</ul>" + removedRows() + galleryRows() +
     '<h3 class="wl-sub">Back up the layout</h3><p class="hint">The file holds the order and settings of your cards, nothing you typed in them.</p>' +
     '<div class="wl-tools"><button type="button" class="btn-quiet" data-export>Save layout file</button>' +
-    '<label class="btn-quiet wl-file">Load layout file<input type="file" accept="application/json,.json" data-import hidden></label></div>' +
+    '<label class="btn-quiet wl-file">Load layout file<input type="file" accept="application/json,.json" data-import class="sr-only"></label></div>' +
     '<div id="wl-confirm"></div><div id="wl-sheet"></div><p class="hint" id="wl-status" role="status"></p>';
 }
 
@@ -123,6 +125,20 @@ export function bindHomeList(root) {
     body.querySelector("#wl-sheet").innerHTML = "";
   });
 
+  // A card whose code cannot load (offline, mid-update) says so instead of failing silently.
+  const manifestOf = async (type) => {
+    try { return (await registry.load(type)).manifest; } catch (err) { say("That card could not load. Check the connection and try again."); return null; }
+  };
+  // Typing in the edit sheet counts as unsaved input, so an update waits for Save or Cancel.
+  body.addEventListener("input", (e) => { const f = e.target.closest("#wl-sheet form"); if (f) f.dataset.dirty = "1"; });
+  body.addEventListener("keydown", (e) => {
+    const sheet = body.querySelector("#wl-sheet");
+    if (e.key !== "Escape" || !sheet || !sheet.contains(e.target) || !sheet.firstChild) return;
+    const back = body.querySelector('[data-cid="' + sheet.dataset.cid + '"] [data-edit]');
+    sheet.innerHTML = "";
+    if (back) back.focus();
+  });
+
   body.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b || !body.contains(b)) return;
@@ -141,11 +157,13 @@ export function bindHomeList(root) {
     } else if (b.hasAttribute("data-undo")) {
       layout.restore(cid); paint(); say("Back on Home.");
     } else if (b.dataset.add) {
-      const m = (await registry.load(b.dataset.add)).manifest;
+      const m = await manifestOf(b.dataset.add);
+      if (!m) return;
       layout.add(b.dataset.add, m.defaults || {}); paint(); say("Added. It is at the end of Home.");
     } else if (b.hasAttribute("data-edit")) {
       const card = layout.cards().find((c) => c.cid === cid);
-      const m = (await registry.load(card.type)).manifest;
+      const m = card && await manifestOf(card.type);
+      if (!m) return;
       const cfg = { ...((m.defaults || {}).config || {}), ...(card.config || {}) };
       const sheet = body.querySelector("#wl-sheet");
       sheet.dataset.cid = cid;

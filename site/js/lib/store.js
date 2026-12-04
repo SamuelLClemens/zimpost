@@ -4,10 +4,14 @@ const KEY = "myday.store";
 const SCHEMA = 13;
 
 function load() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(KEY);
+    raw = localStorage.getItem(KEY);
     return migratePlaces(migrate(raw ? JSON.parse(raw) : {}));
   } catch (err) {
+    // A damaged store starts fresh, but the old text is kept beside it so nothing typed is lost
+    // for good (it never leaves this device).
+    try { if (raw) localStorage.setItem(KEY + ".damaged", raw); } catch (err2) { /* storage full or blocked */ }
     return migratePlaces(migrate({}));
   }
 }
