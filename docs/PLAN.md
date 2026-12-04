@@ -567,7 +567,7 @@ Open slices follow in full, each listed once.
 - Verify: guards, revoke test, a decrypt attempt with the old key fails.
 
 ### Audit 2026-12-04: open items (done)
-All rows fixed or closed with a measured reason in PR_NUM; see `docs/audit-2026-12-04.md`.
+All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-04.md`.
 - Idea: one policy for `/checkup/` and `/oauth/` (today each sends the main policy plus its own).
 - Owner: Cloudflare Web Analytics is injected on `zimpost.com` and blocked by the policy (report S4); `www` has no DNS record.
 
