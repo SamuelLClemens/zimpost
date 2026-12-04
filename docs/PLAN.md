@@ -654,7 +654,7 @@ slice 13, never built in parallel.
 ### Slice 16: sharing design spike (Opus)
 - Goal: confirm or change sections 9.2 to 9.6 by prototyping the crypto and protocol, and settle the
   owner decisions in section 12.
-- Files: `docs/SHARING.md`, a crypto test page or script with test vectors, a threat model table.
+- Files: `docs/sharing-design.md` (D0 design), a crypto test page or script with test vectors.
 - Done: wrap and unwrap of a piece key between two simulated devices works; revoke-and-rotate is
   shown; the legal and child-data questions are named for the owner's contacts; PLAN updated.
 - Verify: the vectors run and pass; no key or token in any file.
@@ -771,7 +771,7 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - Workers AI binding `AI`: slice 9e (translation); slice 10 for the optional AI note.
 - DeepL Free key as a Pages secret: slice 9e, only if a language fails the test and falls back.
 - Stocks key as a Pages secret: slice 11.
-- KV namespace binding and the recovery code: slice 17.
+- Consistent store for share envelopes (D1, `docs/sharing-design.md` 4.4); KV namespace and recovery code: slice 17.
 - Invite codes handed to family in person: slices 18 to 20.
 - Merges to `main`: the owner approves each one.
 
