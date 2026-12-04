@@ -14,6 +14,7 @@ import { sunTimes, clock } from "../lib/sun.js";
 import { build as buildIcs } from "../lib/ics.js";
 import { saveText, stamp } from "../lib/download.js";
 import { timeGrid, toMin, ROW } from "../lib/cal-week.js";
+import { wireDrag } from "../lib/cal-drag.js";
 import { createPrivate } from "../lib/cal-private.js";
 
 const DEFAULT_SETS = { usa: true, israel: true, jewish: true, christian: true, muslim: true, parsha: true, shabbat: true };
@@ -460,6 +461,16 @@ export async function render(host, ctx) {
     } else if (act === "ics") { await exportIcs(); }
     else if (act === "notify") { await rem.requestNotify(); rem.tick(st.own, ctx.device); paint(); }
   });
+
+  // Drag to move and stretch own events (slice B2): one edit op per drop.
+  const dragAbort = new AbortController();
+  wireDrag(main, (id) => st.own.find((o) => o.id === id) || null, async (id, patch) => {
+    const fresh = await ctx.piece.read();
+    const base = fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog();
+    await ctx.piece.write(log.append(base, { op: "edit", id, patch }));
+    await reload();
+    paint();
+  }, dragAbort.signal);
 
   await reload();
   paint();
