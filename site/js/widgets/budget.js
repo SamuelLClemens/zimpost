@@ -167,10 +167,27 @@ export async function render(host, ctx) {
     return v === null ? { missing: t } : { per: t.per, minor: v };
   }
 
+  // The currencies the total can be shown in: home first, then the ones in the log, only when a rate is known.
+  function cycleList() {
+    const r = rates();
+    if (!r) return [home()];
+    const codes = [home(), ...new Set(st.exps.map((e) => e.cur))].filter((c, i, a) => a.indexOf(c) === i);
+    const ok = codes.filter((c) => c === home() || r[c] > 0);
+    return r[home()] > 0 ? ok : [home()];
+  }
+
   function summaryHtml(monthExps) {
     const tot = money.totals(monthExps, home(), rates(), (e) => catOf(e).id);
     const fmt = (v) => money.format(v, home());
-    const parts = [`<p class="bud-total"><strong>${esc(fmt(tot.total))}</strong> spent in ${esc(monthName(st.ym))}</p>`];
+    const used = cycleList();
+    const f = fx();
+    const asOf = f ? new Date(f.updated || f.fetched).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+    const total = used.length > 1
+      ? `<button class="bud-cyc" type="button" data-act="cycle" aria-label="${esc(fmt(tot.total))} shown in ${esc(home())}, switch to ${esc(used[(used.indexOf(home()) + 1) % used.length])}">${esc(fmt(tot.total))}</button>`
+      : `<strong>${esc(fmt(tot.total))}</strong>`;
+    const parts = [`<p class="bud-total">${total} spent in ${esc(monthName(st.ym))}</p>`];
+    if (used.length > 1) parts.push(`<p class="hint">Shown in ${esc(home())}. Tap the total to switch currency. Rates from ${esc(asOf)}, for reference only.</p>`);
+    else if (st.exps.some((e) => e.cur !== home())) parts.push('<p class="hint">Fetch rates in Currency and rates to switch the shown currency.</p>');
     const tgt = targetInHome();
     if (tgt && tgt.missing) {
       parts.push(`<p class="hint">The target is in ${esc(tgt.missing.cur)}. There is no rate yet to show it in ${esc(home())}.</p>`);
@@ -484,6 +501,13 @@ export async function render(host, ctx) {
       ctx.setConfig({ target: null });
       st.targetDraft = null;
       paint();
+    } else if (act === "cycle") {
+      const list = cycleList();
+      if (list.length > 1) {
+        cfg.home = list[(list.indexOf(home()) + 1) % list.length];
+        ctx.setConfig({ home: cfg.home });
+        paint();
+      }
     } else if (act === "fx") {
       await refreshRates(true);
     } else if (act === "export") {
