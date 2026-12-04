@@ -1,6 +1,5 @@
 import * as store from "../lib/store.js";
 import * as places from "../lib/places.js";
-import * as units from "../lib/units.js";
 import { esc } from "../lib/dom.js";
 import { findPlace } from "../lib/weather.js";
 import { secretsHtml, bindSecrets } from "./settings-secrets.js";
@@ -24,7 +23,6 @@ function placeRows() {
 
 export function render(root) {
   root.dataset.screen = "settings";
-  const temp = units.get().temp;
   root.innerHTML = `
     <form class="card" id="places" novalidate>
       <h2 class="pl-h">Weather places</h2>
@@ -37,16 +35,7 @@ export function render(root) {
       <button class="btn" type="submit">Add place</button>
       <p class="hint" id="status" role="status"></p>
     </form>
-    <form class="card" id="settings" novalidate>
-      <div class="field">
-        <label for="units">Units</label>
-        <select id="units" name="units">
-          <option value="c"${temp === "c" ? " selected" : ""}>Metric (°C, km/h, mm)</option>
-          <option value="f"${temp === "f" ? " selected" : ""}>Imperial (°F, mph, in)</option>
-        </select>
-        <p class="hint">You can also tap any unit on a weather card to switch just that one.</p>
-      </div>
-    </form>${secretsHtml()}`;
+    ${secretsHtml()}`;
   bindSecrets(root);
   const form = root.querySelector("#places");
   const rows = root.querySelector("#pl-rows");
@@ -95,9 +84,5 @@ export function render(root) {
     } finally {
       button.disabled = false;
     }
-  });
-
-  root.querySelector("#units").addEventListener("change", (e) => {
-    units.setAll(e.target.value);
   });
 }

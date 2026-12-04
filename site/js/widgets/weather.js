@@ -12,7 +12,6 @@ import { rainSection } from "../lib/wx-rain.js";
 import { makeFmt, compass, metricSeg, sourceSeg, next24h, ringSvg, hourDetail, calendar } from "../lib/wx-ui.js";
 import { wxAgo, wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
 import { fetchMarine, seaSection, SEA_FRESH_MS } from "../lib/wx-sea.js";
-import { tapUnits } from "../lib/wx-units-tap.js";
 
 export const manifest = {
   id: "weather",
@@ -410,15 +409,7 @@ export async function render(host, ctx) {
     if (cl.contains("wx-hint")) state.hintOpen = e.target.open;
   }, { capture: true, signal: ac.signal });
 
-  // Tap a unit to switch it. Every weather card repaints in place and keeps its view; the card
-  // that was tapped puts focus back on the same switch, so a keyboard user stays where they were.
-  const wrapNow = tapUnits(host, unitsNow, (fam, span) => {
-    const i = [...host.querySelectorAll(".u-tap")].indexOf(span);
-    if (ctx.units) ctx.units.toggle(fam);
-    wrapNow();
-    const again = host.querySelectorAll(".u-tap")[i];
-    if (again) again.focus({ preventScroll: true });
-  }, ac.signal);
+  // A tap on a unit is handled once for the whole stack (lib/cards.js); this card repaints on "zim:units".
   window.addEventListener("zim:units", () => {
     if (!host.isConnected) {
       ac.abort();

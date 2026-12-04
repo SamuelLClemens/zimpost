@@ -114,6 +114,10 @@ export async function render(host, ctx) {
     }
   }
 
+  window.addEventListener("zim:units", () => {
+    if (host.isConnected) paint();
+  });
+
   async function refresh(force) {
     st.last = Date.now();
     if (place && (show.showTemp || show.showRain)) {
