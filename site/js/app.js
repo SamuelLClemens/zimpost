@@ -2,9 +2,11 @@
 import { initUpdates } from "./lib/update.js";
 import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
+import { render as quiz } from "./screens/quiz.js";
+import * as store from "./lib/store.js";
 
 export const APP_NAME = "Zimpost";
-const routes = { "/": today, "/settings": settings };
+const routes = { "/": today, "/settings": settings, "/quiz": quiz };
 const root = document.getElementById("screen");
 
 function current() {
@@ -14,6 +16,8 @@ function current() {
 
 function route() {
   const path = current();
+  // A fresh install runs the quiz once (store.quiz.state is "pending" until it is finished or skipped).
+  if (path === "/" && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
   routes[path](root);
   document.querySelectorAll("[data-nav]").forEach((a) => {
     if (a.dataset.nav === path) a.setAttribute("aria-current", "page");

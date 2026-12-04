@@ -5,6 +5,7 @@ import { findPlace } from "../lib/weather.js";
 import { secretsHtml, bindSecrets } from "./settings-secrets.js";
 import { foldGroups } from "../lib/fold-groups.js";
 import { homeListHtml, bindHomeList } from "../lib/home-list.js";
+import { quizSettingsHtml } from "./quiz.js";
 
 // Weather places (2026-12-03): type a place, add it, and Home gets a weather card named after it.
 function placeRows() {
@@ -38,6 +39,7 @@ export function render(root) {
       <p class="hint" id="status" role="status"></p>
     </form>
     ${homeListHtml()}
+    ${quizSettingsHtml()}
     ${secretsHtml()}`;
   bindSecrets(root);
   bindHomeList(root);
