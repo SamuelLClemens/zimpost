@@ -5,6 +5,7 @@
 import { esc } from "../lib/dom.js";
 import * as nd from "../lib/note-doc.js";
 import { saveText, stamp } from "../lib/download.js";
+import * as rc from "../lib/recorder.js";
 
 export const manifest = {
   id: "notes",
@@ -25,7 +26,7 @@ let seq = 0;
 
 export async function render(host, ctx) {
   const uid = `nts-${++seq}`;
-  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false };
+  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [] };
   host.innerHTML = '<div class="nts"></div>';
   const root = host.firstChild;
 
@@ -72,8 +73,11 @@ export async function render(host, ctx) {
     const rows = shown.map((n) => {
       const copy = n.copyOf ? '<span class="nts-tag">Copy kept from another tab</span>' : "";
       const pre = nd.preview(n.text);
+      const nc = nd.clips(n).length;
+      const voice = nc ? `<span class="nts-tag">${nc} voice note${nc === 1 ? "" : "s"}</span>` : "";
+      const head = n.text.trim() ? nd.title(n.text) : (nc ? "Voice note" : "Empty note");
       return `<li><button class="nts-item" type="button" data-act="open" data-id="${esc(n.id)}">
-        ${copy}<strong class="nts-t">${esc(nd.title(n.text))}</strong>${pre ? `<span class="nts-p">${esc(pre)}</span>` : ""}
+        ${copy}${voice}<strong class="nts-t">${esc(head)}</strong>${pre ? `<span class="nts-p">${esc(pre)}</span>` : ""}
         <span class="nts-when">${esc(nd.when(n.updated))}</span></button></li>`;
     }).join("");
     const more = notes.length > SHORT
@@ -91,6 +95,9 @@ export async function render(host, ctx) {
       <label class="lst-sr" for="${uid}">Note text</label>
       <textarea id="${uid}" rows="10" placeholder="Write here. The first line is the title."></textarea>
       <p class="hint nts-status" aria-live="polite">${n ? "Saved on this phone" : "Saves as you type"}</p>
+      ${rc.supported() ? `<div class="nts-voice"><button class="btn-quiet nts-rec" type="button" data-act="rec">Record a voice note</button>
+      <span class="hint nts-rstat" data-no-units role="status" aria-live="polite"></span></div>` : '<p class="hint">Voice notes need a browser that can record. Use the keyboard microphone to dictate text.</p>'}
+      <ul class="nts-clips"></ul>
       <div class="nts-actions"><button class="btn" type="button" data-act="done">Done</button>
       <button class="btn-quiet nts-del" type="button" data-act="del">${st.confirm ? "Tap to delete" : "Delete"}</button></div></div>`;
     const el = area();
@@ -104,7 +111,73 @@ export async function render(host, ctx) {
     });
     el.addEventListener("blur", flush);
     dirty(true);
+    paintClips();
     if (focus) el.focus();
+  }
+
+  function dropUrls() { st.urls.forEach((u) => URL.revokeObjectURL(u)); st.urls = []; }
+
+  // The recordings of the open note, each a player and a delete button. Audio plays from a local
+  // object URL made from the stored blob; nothing is fetched.
+  function paintClips() {
+    const ul = root.querySelector(".nts-clips");
+    if (!ul) return;
+    dropUrls();
+    const n = st.open ? nd.find(st.doc, st.open) : null;
+    ul.innerHTML = nd.clips(n).map((c) => {
+      let url = "";
+      try { url = URL.createObjectURL(c.blob); st.urls.push(url); } catch (err) { /* damaged clip: no player */ }
+      return `<li class="nts-clip"><audio controls preload="metadata" src="${esc(url)}"></audio>
+        <span class="hint" data-no-units>${esc(rc.fmtMs(c.ms))}</span>
+        <button class="btn-quiet" type="button" data-act="clipdel" data-cid="${esc(c.id)}" aria-label="Delete this recording">Delete recording</button></li>`;
+    }).join("");
+  }
+
+  const rstat = (text) => { const el = root.querySelector(".nts-rstat"); if (el) el.textContent = text; };
+  const recBtn = () => root.querySelector(".nts-rec");
+
+  // Saves a finished recording onto its note, in line with the text saves so no revision clashes.
+  function saveClip(id, r) {
+    if (!r || !r.blob || !r.blob.size) { rstat("Nothing was recorded."); return st.chain; }
+    const clip = { id: `cl-${nd.newId().slice(3)}`, type: r.type, ms: r.ms, created: Date.now(), blob: r.blob };
+    st.chain = st.chain.then(async () => {
+      st.doc = await ctx.piece.update((d) => nd.addClip(d, id, clip));
+      const n = nd.find(st.doc, id);
+      if (n && st.open === id) { st.baseRev = n.rev; paintClips(); }
+      summarise();
+    }).catch(() => rstat("The recording could not be saved. Check the phone's storage."));
+    return st.chain;
+  }
+
+  async function toggleRec() {
+    if (st.rec) { st.rec.stop(); return; }
+    const id = st.open;
+    const btn = recBtn();
+    if (btn) btn.disabled = true;
+    try {
+      st.rec = await rc.start({ onTick: (ms) => rstat(`Recording ${rc.fmtMs(ms)} of ${rc.fmtMs(rc.MAX_MS)}`) });
+    } catch (err) {
+      rstat(rc.friendlyError(err));
+      if (btn) btn.disabled = false;
+      return;
+    }
+    const ctl = st.rec;
+    if (btn) { btn.disabled = false; btn.textContent = "Stop recording"; }
+    rstat("Recording 0:00");
+    st.recDone = ctl.done.then(async (r) => {
+      st.rec = null;
+      const b = recBtn();
+      if (b) b.textContent = "Record a voice note";
+      await flush();
+      await saveClip(id, r);
+      rstat(r.capped ? "Stopped at 10 minutes and saved on this phone." : "Saved on this phone.");
+    });
+  }
+
+  async function stopRec() {
+    if (!st.rec) return;
+    st.rec.stop();
+    await st.recDone;
   }
 
   function paint(focus) {
@@ -113,12 +186,14 @@ export async function render(host, ctx) {
   }
 
   async function close() {
+    await stopRec();
     await flush();
     const id = st.open;
     const n = id ? nd.find(st.doc, id) : null;
-    if (n && !n.text.trim()) st.doc = await ctx.piece.update((d) => nd.remove(d, id));
+    if (n && nd.isEmpty(n)) st.doc = await ctx.piece.update((d) => nd.remove(d, id));
     st.open = null;
     st.confirm = false;
+    dropUrls();
     paint();
   }
 
@@ -129,16 +204,29 @@ export async function render(host, ctx) {
     if (act === "new") { st.open = nd.newId(); st.undo = null; paint(true); }
     else if (act === "open") { st.open = btn.dataset.id; st.undo = null; paint(true); }
     else if (act === "done") await close();
+    else if (act === "rec") await toggleRec();
+    else if (act === "clipdel") {
+      const id = st.open;
+      const cid = btn.dataset.cid;
+      await st.chain;
+      st.doc = await ctx.piece.update((d) => nd.removeClip(d, id, cid));
+      const n = nd.find(st.doc, id);
+      if (n) st.baseRev = n.rev;
+      paintClips();
+      summarise();
+    }
     else if (act === "all") { st.all = !st.all; paint(); }
     else if (act === "export") await saveText(`zimpost-notes-${stamp()}.md`, nd.toMarkdown(st.doc));
     else if (act === "del") {
       if (!st.confirm) { st.confirm = true; btn.textContent = "Tap to delete"; return; }
       clearTimeout(st.timer);
       const id = st.open;
+      await stopRec();
       await st.chain;
       if (nd.find(st.doc, id)) { st.doc = await ctx.piece.update((d) => nd.remove(d, id)); st.undo = id; }
       st.open = null;
       st.confirm = false;
+      dropUrls();
       paint();
     } else if (act === "undo" && st.undo) {
       const id = st.undo;
@@ -152,11 +240,17 @@ export async function render(host, ctx) {
   const off = () => {
     document.removeEventListener("visibilitychange", onHide);
     window.removeEventListener("pagehide", onHide);
+    if (st.rec) st.rec.stop();
+    dropUrls();
     stop();
   };
   function onHide(e) {
     if (!root.isConnected) { off(); return; }
-    if (document.visibilityState === "hidden" || e.type === "pagehide") flush();
+    if (document.visibilityState === "hidden" || e.type === "pagehide") {
+      // The phone ends a recording when the app goes to the background: keep what was recorded.
+      if (st.rec) st.rec.stop();
+      flush();
+    }
   }
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", onHide);

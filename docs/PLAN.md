@@ -487,6 +487,7 @@ slice 13, never built in parallel.
 - Verify: guards, reload and deploy test, two-tab log merge test.
 
 ### Slice 8b: voice notes (Sonnet; design `docs/news-design.md` section 10.1)
+- Status: built on branch `claude/feat-14-voice-notes-74d67d` (recorder, clips in the note piece, 10 minute cap, tested in headless Chrome with a fake microphone at 375 and 1280 px). NOT done: the iPhone Home Screen test below, which needs the owner.
 - Goal: record, play and keep short voice notes inside a note.
 - First step: on the owner's iPhone Home Screen app, record, stop, close, reopen, record again
   (WebKit bug 215884). If it fails, stop and report before building more.
