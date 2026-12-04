@@ -64,15 +64,20 @@ phone.
   line on the sharer's screen bound it.
 
 ### 4.2 Link plus a second code, from afar
-- A one-time link carries the token but NOT the key. A separate four-word or six-digit **second
-  code** is shown to the sharer, who sends it by another channel (a call, another app).
-- The envelope key is wrapped by a key derived from the second code (PBKDF2, high iteration
-  count, random salt in the link; Web Crypto has no memory-hard KDF, ESTIMATED). A stolen link
-  alone opens nothing.
-- Guessing limits: the server counts failed attempts on the token and burns it after 5. A
-  six-digit code has one million values, so the 5-attempt burn is what protects it; four random
-  words (about 40 bits) is the recommended default for links. Open decision D-S2.
-- Expiry: 24 hours, single use.
+- The link carries a random token and a random **link secret** in the URL fragment (never sent to
+  a server). The sharer also gets a **second code**, sent by another channel (a call, another
+  app). The envelope key is derived by HKDF from BOTH the link secret and the second code.
+  Neither the link alone nor the server alone can open the envelope.
+- The server stores only a verifier of the second code (a hash made on the sharer's device, with a
+  random salt) and the envelope ciphertext. It releases the ciphertext only after the recipient
+  proves the code against the verifier, counts failures per token, and burns the token after 5.
+  This gating is what makes the guess limit real: without it, anyone who downloaded the envelope
+  could try codes offline and the counter would protect nothing.
+- Because of that gating, a six-digit code is acceptable (the attacker gets 5 tries in about a
+  million) and four random words is the stronger default. Open decision D-S2.
+- PBKDF2 over the code is still used on the device to slow any offline attack on the verifier.
+- Expiry: 24 hours, single use. Failed-attempt state needs a strongly consistent counter
+  (section 12).
 - The recipient sees the sender's chosen display name and bundle name before accepting.
 
 ### 4.3 A new friend with no Zimpost yet
@@ -102,8 +107,8 @@ phone.
 - `busy`: only start, end and the word "Busy". The title, place and notes are removed on the
   sharer's device BEFORE encryption, so the server and the receiver never hold them. This is a
   property of what is sent, not a display filter. Switching a live share from `full` to `busy`
-  re-publishes a stripped copy and rotates the key (section 8) so the old full copy cannot be
-  fetched again.
+  makes a new projection piece with a new key (section 8) and ends the old one, so the old full
+  copy cannot be fetched again.
 - Private calendars and PIN-vault layers are excluded by default. The sharer ticks one by one;
   the sheet says "This calendar is private" beside each. A calendar with `private` events inside
   a ticked calendar still shows those events as `busy` only, whatever the level.
@@ -115,24 +120,38 @@ phone.
 | What moves | A snapshot, once | The bundle, kept current |
 | Server holds | The envelope until opened, then nothing | One encrypted blob per calendar until the share ends |
 | Receiver gets | A normal layer, detached from the start | A layer that updates on return to the app |
-| Needs sync | No (works before slices 17 to 19; this is D1) | Yes (D2, PLAN slices 17 to 19) |
+| Needs sync engine | No (D1) | Yes (D2, PLAN slices 17 to 19) |
 | Sharer can revoke | Not after delivery | Yes (rotates keys, section 8) |
 | Default | Offered first | Chosen explicitly |
 
-The sharer picks each time. D1 ships copy only, so the first sharing release needs no KV and no
-ongoing server state.
+The sharer picks each time. D1 ships copy only, so it needs no sync engine, but it is NOT free of
+server state: the envelope must be stored until opened, the token burnt, and the attempt counter
+kept. D1 therefore needs the owner's storage binding (section 15); PLAN section 13 currently
+places that step at slice 17 and must move it to D1.
 
 ## 8. Keys and revocation (extends PLAN 9.5)
-- Each calendar piece has its own AES-GCM key (PLAN 9.5). A share wraps that key for the
-  recipient: ECDH between the sharer's key and the recipient's public key plus AES-KW.
-- **Read-only receivers hold the read key and cannot make a valid write**: the server accepts a
-  write only with an edit token bound to an `edit` grant, and the blob carries an authenticated
-  `by` field checked on read. Look-only is therefore enforced by the server grant AND by the
-  fact that a receiver's edit is not decrypted into the sharer's view. Honest limit: a read key
-  holder can always read what they received; they cannot be prevented from copying it.
+- **Projection pieces.** The owner's own calendar piece and its key are never wrapped for anyone
+  else. A bundle at a given detail level is its own **projection piece** with its own AES-GCM key,
+  built on the sharer's device from the source calendars (stripped to `busy` before encryption
+  when chosen, section 6). The key of the projection is what a recipient receives. A busy-only
+  recipient therefore cannot read the full calendar, and revoking one recipient rotates only
+  that projection's key, never the owner's own sync key.
+- **First delivery.** The envelope carries the projection key directly, so a new friend needs no
+  prior key pair and the sharer's phone need not come back online. The recipient's public key is
+  registered at Join and is used for later key rotations. The sharer's device wraps each rotated
+  key for the recipient: ECDH plus HKDF (info field includes `pid` and `rev`, so two wraps
+  between the same devices never share a key) then AES-KW.
+- **Look-only is a server rule, not a cryptographic property.** AES-GCM is symmetric: anyone
+  holding a piece key can make valid ciphertext, including a forged `by` field. This departs from
+  PLAN 9.3, which wants server and crypto layers both. To restore the second layer, each writer
+  signs every blob with a per-device ECDSA P-256 key (Web Crypto supports it); a reader accepts a
+  blob only if the signing key is in the piece's `edit` list. Open decision D-S7: ship signatures
+  in D2 (recommended) or accept server-only enforcement for D1 copy shares, where the receiver
+  gets a detached snapshot and no write path exists.
+  Honest limit: a read key holder can always read and copy what they received.
 - **Revoke**: remove the grant, rotate the piece key, re-encrypt, re-wrap for the remaining
   members, delete the member's token. The UI says: "They keep what they already saw."
-- **Level downgrade** (`full` to `busy`) is a revoke plus a re-send of the stripped copy.
+- **Level downgrade** (`full` to `busy`) publishes a new projection piece with a new key and stops the old one; the owner's calendar is untouched.
 - **Joint calendar**: a custom space with both members at `edit`. The calendar is a `log` piece
   (append-only events with ids and tombstones, PLAN 9.4) so two phones adding events at once
   merge without conflict. Edits to the same event are last-write-wins by `rev` with a visible
@@ -166,14 +185,14 @@ Child accounts stay blocked until the legal contacts answer (PLAN 9.5, CLAUDE.md
 | # | Threat | Who | What they get | Mitigation | Residual |
 |---|---|---|---|---|---|
 | T1 | QR photographed over a shoulder | Stranger | Entry to that one share | 15 min, single use, sharer sees "Used by N phones", revoke | Window of minutes |
-| T2 | Link forwarded or intercepted | Anyone with the link | Nothing: key is missing | Second code sent by another route, 5-try burn | Attacker also has the code channel |
-| T3 | Second code guessed | Online guesser | The share | Server attempt counter, burn after 5, 40-bit words default | Six-digit option is weaker, D-S2 |
+| T2 | Link forwarded or intercepted | Anyone with the link | Nothing: the key needs the second code, and the server will not release the envelope without it | Link secret plus second code through HKDF, server-gated release, 5-try burn | Attacker also has the code channel |
+| T3 | Second code guessed | Online guesser | The share | Server-gated release (no offline guessing), counter, burn after 5, 40-bit words default | Six digits is safe only because of the gating; counter needs strong consistency |
 | T4 | Server or KV compromised | Operator or attacker | Ciphertext, ids, sizes, grants | End-to-end AES-GCM, no key stored | Metadata leak accepted (section 8) |
 | T5 | Receiver copies what they saw | Recipient | Everything they were sent | None technical; busy level reduces what is sent | Stated in the share sheet |
 | T6 | Receiver edits a look-only share | Recipient | Nothing: grant is `view` | Server write check plus per-piece keys | Needs the slice 17 ACL tests |
 | T7 | Revoked member keeps old data | Ex-member | Old snapshots | Key rotation stops new data; UI states it | Cannot be unseen |
 | T8 | Lost or stolen phone | Thief | Open app data, own shares | Device lock, PIN vault for private layers, revoke from the other phone | PIN review still open (HANDOFF) |
-| T9 | Malicious XSS reads keys | Attacker | Keys in memory | Strict CSP, no inline script, non-extractable keys, no third-party script | Browsers vary in non-extractable support |
+| T9 | Malicious XSS | Attacker | Keys in memory; and the ability to USE non-extractable keys while the page runs | Strict CSP, no inline script, no third-party script; non-extractable keys stop theft of the key, not use of it | Browsers vary in non-extractable support |
 | T10 | Push text leaks titles | Push service | Event text | Generic payload only, no content | Existence of a notification |
 | T11 | Joint calendar griefing | A member | Deletes or floods the shared calendar | Tombstones keep deleted events, history recoverable by the other member | Needs a visible "Restore" action in D2 |
 | T12 | Impersonation by display name | Another member | Trust of the recipient | Name shown with a short key fingerprint on first accept | Users may not compare |
@@ -184,9 +203,11 @@ Child accounts stay blocked until the legal contacts answer (PLAN 9.5, CLAUDE.md
 ## 12. To prove before building, and where
 - ESTIMATED, check in D1: round QR from `qr-code-styling` reads on an iPhone and an Android
   camera; the QR size claim in 4.1.
-- ESTIMATED, check in slice 17: Cloudflare KV write limit per key and the free-tier daily write
-  allowance (PLAN 9.4); eventual consistency effect on single-use tokens (T14). If too weak,
-  a Durable Object holds the token counter.
+- ESTIMATED, check before D1: Cloudflare KV write limit per key and the free-tier daily write
+  allowance (PLAN 9.4). KV is eventually consistent, which weakens single-use tokens and the
+  failed-attempt counter (T3, T14), not only replay. A Durable Object would give a strongly
+  consistent counter; whether the free plan allows Durable Objects is ESTIMATED and must be
+  checked, not assumed.
 - ESTIMATED, check in D1: PBKDF2 iteration count that still opens in under one second on an
   older iPhone; Web Crypto has no memory-hard function.
 - ESTIMATED, check in D4: Web Push on an installed iPhone web app, and what the push service
@@ -216,12 +237,13 @@ whether a "left" or "revoked" record may be kept for the sharer's history.
 - D-S3: "Make it mine" silently or with a notice to the sharer. Default: silently, stated up front.
 - D-S4: First sharing release is copy only (D1), live later (D2). Default: yes.
 - D-S5: Show a key fingerprint on first accept (T12). Default: yes, short, skippable.
+- D-S7: Writer signatures (ECDSA) in D2, or server-only look-only enforcement (section 8). Default: signatures in D2.
 - D-S6: Optional sign-in later or never (HANDOFF item 6). Default: never until `LEGAL` item 2.
 
 ## 15. Build map
 | Slice | Builds from this design | Needs first |
 |---|---|---|
-| D1 | One-time copy by round QR; envelope; Make it mine; Leave; busy stripping | This document reviewed; QR proof (section 12) |
+| D1 | One-time copy by round QR; envelope; Make it mine; Leave; busy stripping | This document reviewed; QR proof (section 12); the owner's storage binding for envelopes and the attempt counter (moved from slice 17) |
 | D2 | Live shares and the joint calendar; revoke and rotate; ACL | PLAN slices 17 to 19, KV setup by the owner, Opus review of the crypto |
 | D3 | Control centers | D2, `LEGAL` items 5, 7, 8 |
 | D4 | Notifications | D2, push proof, `LEGAL` item 3 |

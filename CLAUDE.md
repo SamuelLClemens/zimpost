@@ -119,7 +119,7 @@ slice names. Never read the whole repo.
 - `main` is the integration branch. Work on `feat/<n>-<name>` branches, PR into `main`.
   Never commit to `main` directly unless the owner authorises it in-session.
 - Stage named files only (never `git add -A`). Check branch and status before committing.
-- Push finished feature branches without asking; never merge without the owner.
+- Push finished feature branches without asking. Merge your own PR once CI is green and mergeable (global rule 5, 2026-12-04); never bypass a check.
 - Delete branches after merge. `asset-manifest.json` is a shared hot line: branches that change
   shipped files are stacked, not parallel.
 
