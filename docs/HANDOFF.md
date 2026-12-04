@@ -4,7 +4,7 @@
 - On `main`: slices 1 to 3, 2b, 5, 8, 13a, 13, 13b PR 1, 14, 15, calendar views, rain strip, private
   layers (PIN), slice 9 news core, glance line, 13b iOS spike, ZimplyTax footer link, Phone Checkup
   design (PLAN slice 21), and A1 to A4 below. Owner iPhone install and update proof: still NOT done.
-- GitHub Actions has run ZERO times on this private repo (workflow `guards` is active, 0 runs by the
+- GitHub Actions had run ZERO times on this private repo (probe PR 2026-12-04, see result below) (workflow `guards` is active, 0 runs by the
   API). Likely billing or a spending limit on the account: owner check. Only the Cloudflare Pages
   check and local `python3 scripts/check.py` back each PR until that is fixed.
 
