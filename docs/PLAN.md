@@ -487,6 +487,7 @@ slice 13, never built in parallel.
 - Verify: guards, reload and deploy test, two-tab log merge test.
 
 ### Slice 8b: voice notes (Sonnet; design `docs/news-design.md` section 10.1)
+- Status: built on branch `claude/feat-14-voice-notes-74d67d` (recorder, clips in the note piece, 10 minute cap, tested in headless Chrome with a fake microphone at 375 and 1280 px). NOT done: the iPhone Home Screen test below, which needs the owner.
 - Goal: record, play and keep short voice notes inside a note.
 - First step: on the owner's iPhone Home Screen app, record, stop, close, reopen, record again
   (WebKit bug 215884). If it fails, stop and report before building more.
@@ -594,7 +595,7 @@ slice 13, never built in parallel.
   out; no AI text unless the owner turned it on, and then labelled "AI note, may be wrong".
 - Verify: guards, iPhone listening test, 375px screenshot.
 
-### Slice 11: stocks data, charts and tables (Sonnet)
+### Slice 11: stocks data, charts and tables (Sonnet; built 2026-12-04, feat-16, owner key and live check open)
 - Goal: picks, day change, SVG charts (1d, 1m, 1y), a table; the source chosen and recorded.
 - First step: confirm the source's terms, free-plan coverage, delay and display licence; record it
   in section 11; any key is a Pages secret.
@@ -603,7 +604,7 @@ slice 13, never built in parallel.
   the table; tickers appear in no URL, log or commit.
 - Verify: guards, compare prices with the source site, 375px screenshots.
 
-### Slice 12: sourced consensus, indicators, advice guard (Sonnet; Opus reviews the wording)
+### Slice 12: sourced consensus, indicators, advice guard (Sonnet; Opus reviews the wording; consensus and guard built, indicators and Opus review open)
 - Goal: third-party consensus with provider and date, optional labelled indicators, the standing
   disclaimer, and a guard that enforces the advice rules of section 8.
 - Files: `functions/api/stocks.js`, `js/widgets/stocks.js`, `scripts/check_advice.py` (in `check.py`).
@@ -737,7 +738,7 @@ Verify terms, limits and response shape at the start of the slice that uses each
 | Web Speech (`speechSynthesis`) | Briefing read-aloud | https://caniuse.com/speech-synthesis | n/a | On the phone, free; needs a tap; Home Screen behaviour checked in slice 10b. |
 | MediaRecorder | Voice notes | https://webkit.org/blog/11353/mediarecorder-api/ | n/a | `audio/mp4` on iPhone; microphone re-asked each launch (WebKit bug 215884). |
 | Workers AI | Optional place note, optional briefing voice, translation (slice 9e, decision 32) | https://developers.cloudflare.com/workers-ai/platform/pricing/ | Binding | 10,000 free neurons a day; MeloTTS and Aura-1 voices only if the owner picks them. Cache notes. |
-| Stock quotes and consensus | Stocks | decided at slice 11 (Finnhub free key is the lead candidate) | Likely | Verify coverage and display licence; avoid sources limited to internal use. |
+| Stock quotes and ratings | Stocks (slices 11, 12) | https://finnhub.io/docs/api , https://finnhub.io/pricing | Pages secret `FINNHUB_KEY` | CHOSEN 2026-12-04, read on finnhub.io itself. Free: $0, "Personal Use. Terms apply", 60 calls/min. Free endpoints: Quote (c d dp h l o pc t, no volume), Basic Financials (52-week, 10-day volume), Recommendation Trends (counts per category). Candles and Price Target are Premium, so no provider history; the card draws a line from daily readings kept on the phone. Terms of service not read: legal item before any public release (Omer Hanegbi or Omri Siri). |
 | Google and Outlook ICS | Calendar "Show only" | provider help pages | The link | Secret (decision 5). |
 | Google Calendar API, Microsoft Graph | Calendar "Connect" | https://developers.google.com/calendar/api , https://learn.microsoft.com/graph/api/resources/calendar | OAuth client | Verify scopes, consent screens and token limits at slice 13a. |
 | OSM tiles and Leaflet | Place sheet maps | https://operations.osmfoundation.org/policies/tiles/ | None | Light use, attribution, valid Referer, no bulk prefetch; vendored Leaflet. Esri keyless tiles are a legal item. |
