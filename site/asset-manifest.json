@@ -1,11 +1,11 @@
 {
- "version": "da596a269b",
+ "version": "0c3f6fe022",
  "files": {
   "index.html": "cde1eed59dd5",
   "sw.js": "7a34cd53f016",
   "css/app.css": "43dac9312f5b",
   "css/budget.css": "61a506e9d028",
-  "css/calendar.css": "245657346852",
+  "css/calendar.css": "17105a44fcf0",
   "css/cards.css": "0d6dfe06ee19",
   "css/glance.css": "cb7c84c53341",
   "css/lists.css": "599319a2b288",
@@ -66,7 +66,7 @@
   "js/screens/settings.js": "f32c4c63971c",
   "js/screens/today.js": "73f9ea90cf50",
   "js/widgets/budget.js": "8e0ca30422d9",
-  "js/widgets/calendar.js": "f2a859cd538a",
+  "js/widgets/calendar.js": "a13842e5e042",
   "js/widgets/glance.js": "316a3d063c31",
   "js/widgets/mycal.js": "ef8a28d558a8",
   "js/widgets/news.js": "e57f2220851e",
