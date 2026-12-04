@@ -49,7 +49,7 @@ Work already in flight (news on `feat/9-news`, the rain strip) carries on beside
 | Control centers | Family, Roommates, Trip or event, Care circle, Club or team. |
 | Reminders | Yes, but only for people who turn them on and only for the things they choose. All editable in Settings. |
 | Accuracy | Accurate and current information everywhere. |
-| Build order | The owner chose: quick wins, then sharing, then new cards. Claude placed the calendar work and the daily helpers between quick wins and sharing, because sharing shares the calendar. To confirm. |
+| Build order | The owner chose: quick wins, then sharing, then new cards. Claude placed the calendar work and the daily helpers between quick wins and sharing, because sharing shares the calendar. The owner accepted this order on 2026-12-04. |
 
 One reading to confirm: the owner wrote "however google maps does it"; this brief reads it as
 Google Calendar.

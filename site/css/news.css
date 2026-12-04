@@ -1,0 +1,39 @@
+/* News card (slice 9). Colours from tokens.css only. Headlines in the system serif at 17 px, details in
+   the system sans at 13 px (docs/news-design.md 8.2). Every target is at least 44 px. No red, no logos. */
+.nw-ic-paper { fill: var(--surface-2); stroke: var(--text); stroke-width: 3; stroke-linejoin: round; }
+.nw-ic-line { stroke: var(--stripe-world); stroke-width: 4; stroke-linecap: round; fill: none; }
+
+.nw { min-width: 0; }
+.nw-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.nw-status { margin: 0; color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.nw-refresh { flex: none; }
+.nw-calm { display: grid; justify-items: start; gap: var(--sp-3); padding: var(--sp-3) 0; }
+.nw-calm .nw-note { margin: 0; }
+.nw-note { margin: var(--sp-2) 0; color: var(--muted); font-size: var(--fs-m); }
+.nw-list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; }
+.nw-story { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
+.nw-story:first-child { border-top: 0; }
+.nw-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0; color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.nw-outlet { font: inherit; font-weight: 700; color: var(--text); background: none; border: 0; padding: 0; min-height: 44px; margin: -12px 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.nw-title { margin: var(--sp-1) 0 0; font: 400 var(--fs-l)/1.3 ui-serif, Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.nw-title a { color: var(--text); text-decoration: none; display: block; padding: var(--sp-1) 0; min-height: 44px; box-sizing: border-box; }
+.nw-title a:hover, .nw-title a:focus-visible { text-decoration: underline; }
+.nw-sum { margin: 0; color: var(--muted); font-size: var(--fs-m); line-height: 1.4; overflow-wrap: anywhere; }
+.nw-sub { margin: var(--sp-4) 0 0; font-size: var(--fs-m); font-weight: 700; }
+.nw-place { margin-top: var(--sp-2); }
+.nw-place-name { margin: var(--sp-3) 0 0; font-size: var(--fs-s); font-weight: 700; color: var(--muted); text-transform: none; }
+.nw-story-small .nw-title { font-size: var(--fs-m); }
+.nw-retry { margin-left: var(--sp-2); }
+.nw-end { margin: var(--sp-4) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-m); text-align: center; }
+.nw-fine { margin: var(--sp-3) 0 0; color: var(--muted); font-size: var(--fs-s); }
+
+/* The label sheet: a modal dialog, pinned to the bottom edge on a phone. */
+.nw-sheet { color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-hero) var(--r-hero) 0 0; padding: var(--sp-4) var(--sp-4) calc(var(--sp-5) + env(safe-area-inset-bottom)); width: min(100%, 520px); max-width: 100%; box-sizing: border-box; margin: auto auto 0; }
+.nw-sheet::backdrop { background: rgba(15, 20, 32, 0.55); }
+.nw-sheet-title { margin: 0 0 var(--sp-3); font-size: var(--fs-xl); }
+.nw-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-3); }
+.nw-facts dt { color: var(--muted); font-size: var(--fs-s); }
+.nw-facts dd { margin: 0; overflow-wrap: anywhere; }
+.nw-fact-src { color: var(--muted); font-size: var(--fs-s); }
+.nw-facts a, .nw-sheet a { color: var(--text); text-underline-offset: 3px; }
+@media (min-width: 600px) { .nw-sheet { margin: auto; border-radius: var(--r-hero); } }

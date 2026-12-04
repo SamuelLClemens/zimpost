@@ -14,6 +14,7 @@ import { sunTimes, clock } from "../lib/sun.js";
 import { build as buildIcs } from "../lib/ics.js";
 import { saveText, stamp } from "../lib/download.js";
 import { timeGrid, toMin, ROW } from "../lib/cal-week.js";
+import { createPrivate } from "../lib/cal-private.js";
 
 const DEFAULT_SETS = { usa: true, israel: true, jewish: true, christian: true, muslim: true, parsha: true, shabbat: true };
 
@@ -69,6 +70,9 @@ export async function render(host, ctx) {
   const root = host.firstChild;
   const main = root.querySelector("[data-zone='main']");
   const formZone = root.querySelector("[data-zone='form']");
+  // Private layers (slice D): encrypted on this device, never in a piece. Nothing shows until unlocked.
+  const pv = createPrivate({ repaint: () => { if (formZone.hidden && !pv.dirty(root)) paint(); }, sel: () => st.sel });
+  pv.watchInput(root);
 
   async function reload() {
     const data = await ctx.piece.read();
@@ -108,6 +112,7 @@ export async function render(host, ctx) {
 
   // One day cell. `extras` is filled by later slices: { badge (html, top right, e.g. moon),
   // sub (text under the number, e.g. Hebrew date), marks (array of { text, cls } such as holidays) }.
+  const pvDots = (ids) => (ids && ids.length ? `<span class="cal-pvs" aria-hidden="true">${ids.map((i) => `<span class="cal-pv"></span>`).join("")}<span class="cal-pv-t">${esc(pv.names(ids).join(", "))}</span></span>` : "");
   function cellHtml(ds, day, extras) {
     const ex = extras || {};
     const classes = [...new Set(day.map((it) => meta(it.source).colour))].slice(0, 4);
@@ -117,9 +122,9 @@ export async function render(host, ctx) {
       `<span class="cal-ln"><span class="cal-dot cal-c-${esc(meta(it.source).colour)}" aria-hidden="true"></span>${it.time ? `<span class="cal-lt">${esc(it.time)}</span> ` : ""}${esc(it.title)}</span>`);
     const more = day.length > 3 ? `<span class="cal-more">+${day.length - 3} more</span>` : "";
     const marks = (ex.marks || []).slice(0, 2).map((m) => `<span class="cal-mk ${esc(m.cls || "")}"><span class="cal-mk-t">${esc(m.text)}</span></span>`).join("");
-    return `<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
+    return `<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}${(ex.priv || []).length ? ", private entries" : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
       <span class="cal-head"><span class="cal-day">${Number(ds.slice(8))}</span>${ex.badge ? `<span class="cal-badge" aria-hidden="true">${ex.badge}</span>` : ""}</span>${ex.sub ? `<span class="cal-sub2">${esc(ex.sub)}</span>` : ""}${marks}
-      <span class="cal-dots">${classes.map((c) => `<span class="cal-dot cal-c-${esc(c)}"></span>`).join("")}</span><span class="cal-lines">${lines.join("")}${more}</span></button>`;
+      ${pvDots(ex.priv)}<span class="cal-dots">${classes.map((c) => `<span class="cal-dot cal-c-${esc(c)}"></span>`).join("")}</span><span class="cal-lines">${lines.join("")}${more}</span></button>`;
   }
 
   const place = cfg.place && Number.isFinite(cfg.place.lat) && Number.isFinite(cfg.place.lon) ? cfg.place : null;
@@ -157,6 +162,7 @@ export async function render(host, ctx) {
     if (sh && sh.candle) marks.splice(Math.min(1, marks.length), 0, { text: `\u{1F56F} ${sh.candle}`, cls: "set-shabbat" });
     if (sh && sh.havdalah) marks.splice(Math.min(1, marks.length), 0, { text: `Havdalah ${sh.havdalah}`, cls: "set-shabbat" });
     ex.marks = marks;
+    ex.priv = pv.marks(ds);
     if (st.moon) ex.badge = moonOn(ds).glyph;
     if (st.hebrew) { const h = hebrewOn(ds); ex.sub = h.day === 1 ? `1 ${h.month.slice(0, 3)}` : String(h.day); }
     return ex;
@@ -195,7 +201,7 @@ export async function render(host, ctx) {
   function dayPanel(byDate) {
     const day = byDate[st.sel] || [];
     return `<section class="cal-day-panel"><h3 class="cal-h">${esc(dayLabel(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
-      ${astroLine(st.sel)}${holidayList(st.sel)}${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>`;
+      ${astroLine(st.sel)}${holidayList(st.sel)}${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>${pv.dayHtml(st.sel)}`;
   }
 
   // The days the time grid shows: 1 for Day, 7 (Monday first) when the card is wide, else 3 from the selected day.
@@ -316,7 +322,7 @@ export async function render(host, ctx) {
     const old = main.querySelector("[data-scroll='grid']");
     if (old) st.scroll = old.scrollTop;
     const page = window.scrollY;
-    main.innerHTML = `${chips()}${body}${notes}${comingUp()}${exp}${setup}`;
+    main.innerHTML = `${chips()}${body}${notes}${comingUp()}${exp}${pv.chip()}${setup}`;
     const box = main.querySelector("[data-scroll='grid']");
     if (box) box.scrollTop = st.scroll == null ? Math.max(0, ((nowMin() - 60) / 60) * ROW) : st.scroll;
     if (Math.abs(window.scrollY - page) > 1) window.scrollTo(0, page);
@@ -331,8 +337,8 @@ export async function render(host, ctx) {
       if (st.heb[y]) continue;
       const have = hebcal.cached(y, st.il);
       if (have) { st.heb[y] = have.days; if (have.fresh) continue; }
-      hebcal.load(y, st.il).then((r) => { st.heb[y] = r.days; st.hebError = ""; if (formZone.hidden) paint(); })
-        .catch((err) => { st.hebError = (err && err.code) || "server"; if (formZone.hidden) paint(); });
+      hebcal.load(y, st.il).then((r) => { st.heb[y] = r.days; st.hebError = ""; if (formZone.hidden && !pv.dirty(root)) paint(); })
+        .catch((err) => { st.hebError = (err && err.code) || "server"; if (formZone.hidden && !pv.dirty(root)) paint(); });
     }
   }
 
@@ -344,7 +350,7 @@ export async function render(host, ctx) {
     daysApi.load(from, to).then((list) => {
       if (token !== st.dayToken) return;
       st.days = list;
-      if (formZone.hidden) paint();
+      if (formZone.hidden && !pv.dirty(root)) paint();
     }, () => {});
   }
 
@@ -365,7 +371,7 @@ export async function render(host, ctx) {
       if (token !== st.token) return;
       st.remote = r.events;
       st.notices = r.notices;
-      if (formZone.hidden) paint(); // never repaint under an open form
+      if (formZone.hidden && !pv.dirty(root)) paint(); // never repaint under an open form
     });
   }
 
@@ -393,12 +399,16 @@ export async function render(host, ctx) {
     });
   }
 
+  root.addEventListener("submit", (event) => {
+    if (event.target.dataset && event.target.dataset.pv) { event.preventDefault(); pv.submit(event.target); }
+  });
   root.addEventListener("click", async (event) => {
     let el = event.target.closest("[data-act]");
     if (!el && event.target.classList && event.target.classList.contains("cw-col")) el = event.target;
     if (!el || !root.contains(el)) return;
     if (el.classList.contains("cw-col")) el.dataset.act = "slot";
     const act = el.dataset.act;
+    if (act.startsWith("pv-")) { await pv.act(el); return; }
     if (act === "view") { st.view = el.dataset.view; ctx.setConfig({ view: st.view }); paint(); refreshRemote(); }
     else if (act === "src") { st.show[el.dataset.id] = st.show[el.dataset.id] === false; ctx.setConfig({ show: st.show }); paint(); }
     else if (act === "opt") { const k = el.dataset.opt; st[k] = !st[k]; ctx.setConfig({ [k]: st[k] }); paint(); }

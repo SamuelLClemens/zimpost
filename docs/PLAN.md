@@ -495,7 +495,7 @@ slice 13, never built in parallel.
   type is chosen with `MediaRecorder.isTypeSupported`; no audio leaves the phone.
 - Verify: guards, the iPhone test above, a reload test.
 
-### Slice 9: server guard and news core (Sonnet; design `docs/news-design.md` sections 1, 7, 8)
+### Slice 9: server guard and news core (built on `feat/9-news`; design `docs/news-design.md` sections 1, 7, 8)
 - Goal: the catalogue feeds through `/api/news`, app-key guard, source label sheet, calm card.
 - Files: `functions/_lib/guard.js`, `functions/_lib/feeds.js`, `functions/api/news.js`,
   `functions/api/places.js` (GDELT place stories), `js/lib/api.js`, `js/lib/news-sources.js`,
@@ -749,7 +749,7 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
    Each blocks only the feature it names. (Build order, milestones and the news choices were
    settled by the owner on 2026-12-03: decisions 30, 31 and 32. The news second round choices
    were settled on 2026-12-04, recorded in decision 32.)
-7. Decision 33: confirm the build order and slice numbers, and send the eight legal questions in
+7. Decision 33 (build order accepted, 2026-12-04): number the slices, and send the eight legal questions in
    `docs/owner-brief-2026-12-04.md` section 7 to Omer Hanegbi or Omri Siri.
 
 ## 13. Accounts and owner steps

@@ -7,6 +7,7 @@ const registry = {
   shopping: () => import("../widgets/shopping.js"),
   budget: () => import("../widgets/budget.js"),
   mycal: () => import("../widgets/mycal.js"),
+  news: () => import("../widgets/news.js"),
 };
 
 export function known(type) {
