@@ -28,10 +28,11 @@ globalThis.clearTimeout = () => {};
 globalThis.TextDecoder = class { decode(b) { return String.fromCharCode(...b); } };
 globalThis.TextEncoder = class { encode(s) { return Uint8Array.from(String(s), (c) => c.charCodeAt(0) & 255); } };
 // A stand-in digest: not SHA-256, but it hides the text and differs per input, which is what the test needs.
-globalThis.crypto = { subtle: { digest: async (_a, bytes) => {
+// defineProperty, not assignment: Node exposes crypto through a getter that an assignment cannot replace.
+Object.defineProperty(globalThis, "crypto", { configurable: true, writable: true, value: { subtle: { digest: async (_a, bytes) => {
   let h = 5381; for (const b of bytes) h = ((h * 33) ^ b) >>> 0;
   return Uint8Array.from([h >>> 24, (h >>> 16) & 255, (h >>> 8) & 255, h & 255]).buffer;
-} } };
+} } } });
 const store = new Map();
 globalThis.caches = { default: { match: async (r) => store.get(r.url) || null, put: async (r, res) => { store.set(r.url, res); } } };
 

@@ -12,6 +12,7 @@ Each check exists because the failure it catches actually shipped in an earlier 
   - console:   a Pages Function that logs a request body would leak a secret calendar link into logs.
   - advice:    the Stocks card must never carry own advice wording (scripts/check_advice.py).
   - contrast:  a look change shipped stripe or label colours that failed WCAG on the cream or navy ground.
+  - tests:     20 unit test files existed but nothing ran them (audit 2026-12-04), so a red test could merge.
 Add a new check only when a real failure ships; document it here.
 """
 import importlib.util, json, os, re, shutil, subprocess, sys
@@ -64,6 +65,7 @@ def check_parse():
                 r = subprocess.run([JSC, "-m", str(f)], capture_output=True, text=True, timeout=8)
                 out = r.stdout + r.stderr
             except subprocess.TimeoutExpired:
+                errs.append(f"{rel(f)}: parse check timed out after 8 s (a top-level loop?)")
                 continue
             bad = "SyntaxError" in out
             msg = [l for l in out.splitlines() if "SyntaxError" in l][:1] or [""]
@@ -173,8 +175,37 @@ def check_advice():
     spec.loader.exec_module(mod)
     return mod.check_advice()
 
+TEST_FAIL = re.compile(r"^FAIL|\d+ FAILED|\d+ failed|Exception", re.M)
+
+def check_tests():
+    """Run scripts/test_*.js from the repo root: node in CI (scripts/node_shims.mjs supplies the jsc
+    shell globals print and read), jsc on macOS. A non-zero exit or a FAIL line fails the guard."""
+    node = shutil.which("node")
+    if node:
+        base = [node, "--import", "./scripts/node_shims.mjs"]
+    elif os.path.exists(JSC):
+        base = [JSC, "-m"]
+    else:
+        return ["no JS runtime available (install node or run on macOS)"]
+    errs = []
+    tests = sorted((ROOT / "scripts").glob("test_*.js"))
+    if not tests:
+        return ["no scripts/test_*.js files found"]
+    for f in tests:
+        try:
+            r = subprocess.run(base + [rel(f)], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            errs.append(f"{rel(f)}: timed out after 60 s")
+            continue
+        out = (r.stdout or "") + (r.stderr or "")
+        if r.returncode != 0 or TEST_FAIL.search(out):
+            lines = [l for l in out.splitlines() if TEST_FAIL.search(l) or "Error" in l][:3] or out.strip().splitlines()[-2:]
+            errs.append(f"{rel(f)}: exit {r.returncode}: " + " | ".join(l.strip()[:160] for l in lines))
+    return errs
+
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice)]
+          ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice),
+          ("tests", check_tests)]
 
 def main():
     failed = 0
