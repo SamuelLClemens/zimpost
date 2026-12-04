@@ -653,7 +653,7 @@ slice 13, never built in parallel.
 ### Slice 16: sharing design spike (Opus)
 - Goal: confirm or change sections 9.2 to 9.6 by prototyping the crypto and protocol, and settle the
   owner decisions in section 12.
-- Files: `docs/SHARING.md`, a crypto test page or script with test vectors, a threat model table.
+- Files: `docs/sharing-design.md` (D0 design and threat table, written 2026-12-04), a crypto test page or script with test vectors.
 - Done: wrap and unwrap of a piece key between two simulated devices works; revoke-and-rotate is
   shown; the legal and child-data questions are named for the owner's contacts; PLAN updated.
 - Verify: the vectors run and pass; no key or token in any file.
