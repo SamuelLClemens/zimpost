@@ -11,6 +11,7 @@ import * as calendar from "./calendar-sources.js";
 import * as places from "./places.js";
 import * as units from "./units.js";
 import { tapUnits } from "./wx-units-tap.js";
+import { tapFormats } from "./fmt-tap.js";
 
 const GROUPS = ["today", "money", "world", "home", "me"];
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
@@ -29,6 +30,7 @@ function wireUnitTaps(root) {
     const again = root.querySelectorAll(".u-tap")[i];
     if (again) again.focus({ preventScroll: true });
   }, unitsAbort.signal);
+  tapFormats(root, unitsAbort.signal);
 }
 
 export function renderStack(root) {
