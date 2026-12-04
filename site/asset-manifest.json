@@ -1,5 +1,5 @@
 {
- "version": "7199a2118a",
+ "version": "2c4f9714c9",
  "files": {
   "index.html": "0e4cb8243da3",
   "sw.js": "7a34cd53f016",
@@ -11,7 +11,7 @@
   "css/glance.css": "4dff0755241a",
   "css/lists.css": "0cd56f890edf",
   "css/mycal.css": "a48315e4c44c",
-  "css/news.css": "d73a00cc6960",
+  "css/news.css": "41bec57adf0e",
   "css/tokens.css": "89608805bc14",
   "css/weather.css": "728c218caf26",
   "js/app.js": "d6f308a6cd06",
@@ -78,7 +78,7 @@
   "js/widgets/calendar.js": "80f11be2a699",
   "js/widgets/glance.js": "2495c7674a14",
   "js/widgets/mycal.js": "ef8a28d558a8",
-  "js/widgets/news.js": "4e9879293901",
+  "js/widgets/news.js": "ca92c6ab37b4",
   "js/widgets/notes.js": "198b372da5b3",
   "js/widgets/shopping.js": "71b16a3ad6f1",
   "js/widgets/todo.js": "84a8b8ad110e",
