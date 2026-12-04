@@ -1,12 +1,13 @@
 {
- "version": "80c3969795",
+ "version": "f638c6eb2d",
  "files": {
-  "index.html": "cde1eed59dd5",
+  "index.html": "0e4cb8243da3",
   "sw.js": "7a34cd53f016",
   "css/app.css": "43dac9312f5b",
   "css/budget.css": "35e78813c156",
   "css/calendar.css": "3b37b5a7a78c",
   "css/cards.css": "0d6dfe06ee19",
+  "css/checkup.css": "b0cc810a9c86",
   "css/glance.css": "cb7c84c53341",
   "css/lists.css": "599319a2b288",
   "css/mycal.css": "a48315e4c44c",
@@ -24,6 +25,7 @@
   "js/lib/cal-week.js": "7906c86b9ae6",
   "js/lib/calendar-sources.js": "fd0517000d6c",
   "js/lib/cards.js": "a41fb562ed4a",
+  "js/lib/checkup-rules.js": "9f3ad961474d",
   "js/lib/day-log.js": "12d22198ae30",
   "js/lib/dom.js": "80fee8b3d545",
   "js/lib/download.js": "442dc1901a98",

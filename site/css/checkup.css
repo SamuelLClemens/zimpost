@@ -1,0 +1,10 @@
+/* Phone Checkup page (slice 21). Colours come from tokens.css only. */
+#ck-form .field select, #ck-form .field input { min-height: 44px; }
+.ck-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.ck-check { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; font-weight: 600; cursor: pointer; }
+.ck-check input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+.ck-clear { min-height: 44px; margin-top: var(--sp-2); }
+.ck-item { border-top: 1px solid var(--line); padding-top: var(--sp-3); margin-top: var(--sp-3); }
+.ck-item h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-l); }
+.ck-item ol { margin: 0; padding-left: var(--sp-5); }
+.ck-item li { margin: 0 0 var(--sp-2); }
