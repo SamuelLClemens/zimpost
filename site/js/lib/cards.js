@@ -58,6 +58,7 @@ function shell(card) {
   el.className = "wcard";
   el.dataset.cid = card.cid;
   el.dataset.group = "me";
+  el.dataset.span = Number(card.span) === 2 ? "2" : "1";
   const bodyId = `body-${card.cid}`;
   el.innerHTML = `
     <header class="wcard-head">
