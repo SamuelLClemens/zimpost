@@ -1,7 +1,7 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 8;
+const SCHEMA = 9;
 
 function load() {
   try {
@@ -84,6 +84,15 @@ function migrate(data) {
       cards.push({ cid: "c-news", pieceId: null, type: "news", collapsed: false, size: "full", span: 1, config: {} });
     }
     data.schema = 8;
+  }
+  // 8 -> 9 (glance line): add the At a glance card at the top of Today, once. Nothing is removed or reordered.
+  // Idempotent (it adds the card only when absent), so a branch that also claims 9 cannot double it.
+  if (data.schema < 9) {
+    const cards = data.layout.cards;
+    if (!cards.some((c) => c && c.type === "glance")) {
+      cards.unshift({ cid: "c-glance", pieceId: null, type: "glance", collapsed: false, size: "compact", span: 1, config: {} });
+    }
+    data.schema = 9;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;

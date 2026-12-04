@@ -1,0 +1,13 @@
+/* At a glance (top-15 item 11). One line of up to three parts. Colours from tokens.css only, every target
+   at least 44 px, no emoji, no red. The parts wrap on a phone; the temperature is bold, a gap separates them. */
+.gl { min-width: 0; }
+.gl-line { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-4); font: 400 var(--fs-l)/1.35 ui-serif, Georgia, "Times New Roman", serif; color: var(--text); }
+.gl-part { overflow-wrap: anywhere; }
+.gl-temp { font-weight: 700; font-variant-numeric: tabular-nums; }
+.gl-next { color: var(--text); }
+.gl-empty { color: var(--muted); font: 400 var(--fs-m)/1.4 system-ui, sans-serif; }
+.gl-opt { margin-top: var(--sp-2); }
+.gl-opt summary { display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--fs-s); cursor: pointer; }
+.gl-toggles { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.gl-tg { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-size: var(--fs-m); cursor: pointer; }
+.gl-tg input { width: 22px; height: 22px; accent-color: var(--accent-fill); }
