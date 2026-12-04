@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Phone Checkup - Zimpost</title>
+<meta name="theme-color" content="#FFF3D6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1420" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/cards.css">
+<link rel="stylesheet" href="../css/checkup.css">
+<script type="module" src="checkup.js"></script>
+</head>
+<body>
+<header class="top">
+  <span class="brand">Zimpost</span>
+  <nav aria-label="Main"><a href="../">Back to Zimpost</a></nav>
+</header>
+<div class="band" aria-hidden="true"></div>
+<main id="screen">
+  <section class="card" id="ck">
+    <h1 class="pl-h">Phone Checkup</h1>
+    <p class="hint">Pick your phone, type the numbers you can find, and get a plan for the battery and the storage. Everything stays on this phone. Nothing is sent anywhere. Zimpost cannot read or change your phone: you do each step yourself.</p>
+    <p class="hint">Do not type a serial number, IMEI, phone number, account name or anything private. There is no field for them.</p>
+    <p class="ck-disclaimer" id="ck-disclaimer">Disclaimer: this page gives general information only. It is not a diagnosis, a warranty or professional advice. You choose what to do with your phone. For battery service, use the maker or its authorised providers.</p>
+    <div id="ck-form"></div>
+  </section>
+  <section class="card" id="ck-plan" aria-live="polite"></section>
+</main>
+<noscript><p class="card">The checkup needs JavaScript. It still sends nothing anywhere.</p></noscript>
+</body>
+</html>
