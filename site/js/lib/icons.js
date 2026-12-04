@@ -14,6 +14,7 @@ const ICONS = {
   cart: '<path class="lst-ic-line" d="M6 12h8l6 30h30l5-20H17"/><circle class="lst-ic-mark" cx="24" cy="51" r="4.5"/><circle class="lst-ic-mark" cx="45" cy="51" r="4.5"/>',
   wallet: '<rect class="bud-ic-body" x="8" y="16" width="48" height="38" rx="7"/><path class="bud-ic-line" d="M14 16l26-8 4 8"/><rect class="bud-ic-mark" x="38" y="29" width="18" height="12" rx="4"/>',
   days: '<rect class="myc-ic-body" x="8" y="14" width="48" height="42" rx="7"/><path class="myc-ic-line" d="M8 27h48M21 8v12M43 8v12M19 41l7 7 13-14"/><circle class="myc-ic-mark" cx="46" cy="46" r="5"/>',
+  news: '<path class="nw-ic-paper" d="M10 12h34v38a6 6 0 0 0 6 6H16a6 6 0 0 1-6-6z"/><path class="nw-ic-paper" d="M44 22h10v28a6 6 0 0 1-6 6"/><path class="nw-ic-line" d="M17 22h20M17 31h20M17 40h12"/>',
   storm: CLOUD + '<path class="bolt" d="M34 44l-7 10h6l-3 8 10-12h-6z"/>',
 };
 

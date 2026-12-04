@@ -483,7 +483,7 @@ slice 13, never built in parallel.
   type is chosen with `MediaRecorder.isTypeSupported`; no audio leaves the phone.
 - Verify: guards, the iPhone test above, a reload test.
 
-### Slice 9: server guard and news core (Sonnet; design `docs/news-design.md` sections 1, 7, 8)
+### Slice 9: server guard and news core (built on `feat/9-news`; design `docs/news-design.md` sections 1, 7, 8)
 - Goal: the catalogue feeds through `/api/news`, app-key guard, source label sheet, calm card.
 - Files: `functions/_lib/guard.js`, `functions/_lib/feeds.js`, `functions/api/news.js`,
   `functions/api/places.js` (GDELT place stories), `js/lib/api.js`, `js/lib/news-sources.js`,
