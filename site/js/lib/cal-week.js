@@ -56,7 +56,7 @@ export function timeGrid(o) {
       const src = o.meta(b.it.source);
       const w = 100 / b.cols;
       const when = b.it.end && b.it.end !== b.it.time ? `${b.it.time} to ${b.it.end}` : b.it.time;
-      return `<button class="cw-ev cw-e-${esc(src.colour)}" type="button" data-act="${b.it.own ? "edit" : "pick"}" data-id="${esc(b.it.id)}" data-day="${ds}" style="top:${b.top}px;height:${b.height}px;left:calc(${b.col * w}% + 1px);width:calc(${w}% - 2px)" aria-label="${esc(`${when}, ${b.it.title}, ${src.label}`)}"><span class="cw-et">${esc(b.it.time)}</span> ${esc(b.it.title)}</button>`;
+      return `<button class="cw-ev cw-e-${esc(src.colour)}" type="button" data-act="${b.it.own ? "edit" : "pick"}" data-id="${esc(b.it.id)}" data-day="${ds}" style="top:${b.top}px;height:${b.height}px;left:calc(${b.col * w}% + 1px);width:calc(${w}% - 2px)" aria-label="${esc(`${when}, ${b.it.title}, ${src.label}`)}"><span class="cw-et">${esc(b.it.time)}</span> ${esc(b.it.title)}${b.it.own ? '<span class="cw-grip" aria-hidden="true"></span>' : ""}</button>`;
     }).join("");
     const marks = (o.shabbat(ds) || []).map((s) => `<span class="cw-sh" style="top:${(s.min / 60) * ROW}px"><span class="cw-sh-t">${esc(s.text)}</span></span>`).join("");
     const now = ds === o.today ? `<span class="cw-now" style="top:${(o.nowMin / 60) * ROW}px" aria-hidden="true"></span>` : "";

@@ -195,3 +195,10 @@
 .cal-pvform { display: grid; gap: 0; }
 .cal-pvform select, .cal-pvform input[type="password"], .cal-pvform input[type="text"] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); min-height: 44px; }
 .cal-sel .cal-pv-t { color: inherit; }
+
+/* Drag to move and stretch (slice B2). The grip is the foot of an own event; it reaches 34 px, mostly below the block, so the rest of the block still moves it. */
+.cw-ev .cw-grip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; touch-action: none; cursor: ns-resize; }
+.cw-ev .cw-grip::before { content: ""; position: absolute; left: 50%; bottom: 2px; width: 22px; height: 3px; margin-left: -11px; border-radius: 2px; background: currentColor; opacity: 0.45; }
+.cw-ev .cw-grip::after { content: ""; position: absolute; left: 0; right: 0; bottom: -22px; height: 34px; }
+.cw-ev { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cw-ev.cw-drag { box-shadow: var(--shadow); z-index: 3; opacity: 0.92; outline: 2px solid var(--accent); }
