@@ -10,12 +10,30 @@ import { api } from "./api.js";
 import * as calendar from "./calendar-sources.js";
 import * as places from "./places.js";
 import * as units from "./units.js";
+import { tapUnits } from "./wx-units-tap.js";
 
 const GROUPS = ["today", "money", "world", "home", "me"];
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
 
+// One unit switch for the whole stack: a tap on any printed unit changes that family in every
+// card ("zim:units"), and the focus goes back to the same switch so a keyboard user stays put.
+let unitsAbort = null;
+function wireUnitTaps(root) {
+  if (unitsAbort) unitsAbort.abort();
+  unitsAbort = new AbortController();
+  const wrapNow = tapUnits(root, units.get, (fam, span) => {
+    const i = [...root.querySelectorAll(".u-tap")].indexOf(span);
+    units.toggle(fam);
+    window.dispatchEvent(new CustomEvent("zim:units"));
+    wrapNow();
+    const again = root.querySelectorAll(".u-tap")[i];
+    if (again) again.focus({ preventScroll: true });
+  }, unitsAbort.signal);
+}
+
 export function renderStack(root) {
   root.innerHTML = '<div class="stack"></div>';
+  wireUnitTaps(root);
   const stack = root.firstChild;
   for (const card of layout.cards()) {
     const el = shell(card);

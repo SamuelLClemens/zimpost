@@ -113,6 +113,9 @@
 /* Tap a unit to switch it (lib/wx-units-tap.js). Inline in a sentence, so exempt from the 44 px
    target rule (WCAG 2.5.8, inline exception), as in Mekonging. */
 .u-tap { cursor: pointer; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; border-radius: 3px; }
+.u-tap { position: relative; }
+/* 44 px touch target without moving the text: the hit area reaches past the glyphs. */
+.u-tap::after { content: ""; position: absolute; inset: -12px -13px; }
 .u-tap:hover { text-decoration-style: solid; }
 .u-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
