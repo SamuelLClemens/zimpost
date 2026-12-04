@@ -229,6 +229,13 @@ export async function render(host, ctx) {
       dayLabel: (ds) => dayLabel(ds, { weekday: "long", day: "numeric", month: "long" }), dayName: (ds) => dn.format(log.dateOf(ds)) });
   }
 
+  // The tapped day of the month, as its own hour and half-hour rows below the month (slice B1).
+  function dayGrid(byDate) {
+    const dn = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+    return timeGrid({ days: [st.sel], byDate, today, sel: st.sel, nowMin: nowMin(), dayExtras, shabbat: shabbatMarks, meta,
+      dayLabel: (ds) => dayLabel(ds, { weekday: "long", day: "numeric", month: "long" }), dayName: (ds) => dn.format(log.dateOf(ds)) });
+  }
+
   function allDayStrip(day) {
     const all = day.filter((it) => it.allDay);
     if (!all.length) return "";
@@ -296,7 +303,7 @@ export async function render(host, ctx) {
       body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous month">&lsaquo;</button>
         <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(log.ymd(new Date(st.y, st.m, 1)), log.ymd(new Date(st.y, st.m + 1, 0))))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
         <button class="btn-quiet" type="button" data-act="today">Today</button></div>${grid(byDate)}
-        ${st.weekBelow ? weekGrid(byDate) : ""}${dayPanel(byDate)}`;
+        ${st.weekBelow ? weekGrid(byDate) : dayGrid(byDate)}${dayPanel(byDate)}`;
     } else if (st.view === "week" || st.view === "day") {
       const [a, b] = spanDays();
       const title = a === b ? dayLabel(a, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${dayLabel(a, { day: "numeric", month: "short" })} to ${dayLabel(b, { day: "numeric", month: "short", year: "numeric" })}`;
@@ -430,10 +437,13 @@ export async function render(host, ctx) {
     } else if (act === "today") { st.y = Number(today.slice(0, 4)); st.m = Number(today.slice(5, 7)) - 1; st.sel = today; st.remote = []; st.scroll = null; paint(); refreshRemote(); refreshHeb(); }
     else if (act === "slot") {
       const r = el.getBoundingClientRect();
-      const h = Math.min(23, Math.max(0, Math.floor((event.clientY - r.top) / ROW)));
+      // Half-hour rows: a tap lands on the half hour it is in; the event runs one hour from there.
+      const slot = Math.min(47, Math.max(0, Math.floor(((event.clientY - r.top) / ROW) * 2)));
       const p = (n) => String(n).padStart(2, "0");
+      const t = (min) => `${p(Math.floor(min / 60))}:${p(min % 60)}`;
+      const start = slot * 30;
       st.sel = el.dataset.day;
-      showForm({ fields: { ...blank(st.sel, "event", ctx.device.get("defaultLead")), time: `${p(h)}:00`, end: `${p(Math.min(h + 1, 23))}:${h === 23 ? "59" : "00"}` } });
+      showForm({ fields: { ...blank(st.sel, "event", ctx.device.get("defaultLead")), time: t(start), end: start + 60 >= 1440 ? "23:59" : t(start + 60) } });
     }
     else if (act === "add") showForm({ fields: blank(st.sel, el.dataset.type, ctx.device.get("defaultLead")) });
     else if (act === "edit") {

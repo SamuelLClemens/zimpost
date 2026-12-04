@@ -159,7 +159,7 @@
 .cw-ad { border-left: 1px solid var(--line); padding: 2px; display: grid; gap: 2px; align-content: start; min-width: 0; }
 .cw-pill { font: inherit; font-size: 11px; border-radius: 4px; padding: 2px 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .cw-scroll { height: 360px; overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line); }
-.cw-body { height: calc(24 * var(--row)); position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px), var(--line) var(--row)); }
+.cw-body { height: calc(24 * var(--row)); position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px), var(--line) var(--row)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2)); }
 .cw-hours { position: relative; }
 .cw-hr { position: absolute; right: 4px; transform: translateY(-50%); }
 .cw-col { position: relative; border-left: 1px solid var(--line); min-width: 0; cursor: cell; }
