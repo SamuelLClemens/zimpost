@@ -9,6 +9,7 @@ const registry = {
   mycal: () => import("../widgets/mycal.js"),
   news: () => import("../widgets/news.js"),
   glance: () => import("../widgets/glance.js"),
+  todo: () => import("../widgets/todo.js"),
 };
 
 export function known(type) {

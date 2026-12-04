@@ -11,6 +11,7 @@ const ICONS = {
   snow: CLOUD + '<path class="drop" d="M24 52v4M34 52v4M44 52v4M22 54h4M32 54h4M42 54h4"/>',
   calendar: '<rect class="cal-ic-body" x="8" y="14" width="48" height="42" rx="7"/><path class="cal-ic-line" d="M8 27h48M21 8v12M43 8v12"/><circle class="cal-ic-dot" cx="22" cy="40" r="3.5"/><circle class="cal-ic-dot" cx="34" cy="40" r="3.5"/><circle class="cal-ic-dot" cx="46" cy="40" r="3.5"/>',
   note: '<path class="lst-ic-paper" d="M14 8h28l10 10v38H14z"/><path class="lst-ic-line" d="M22 28h22M22 37h22M22 46h14"/><path class="lst-ic-mark" d="M42 8v10h10z"/>',
+  tasks: '<path class="lst-ic-paper" d="M14 8h36v48H14z"/><path class="lst-ic-line" d="M22 22l4 4 8-8M22 40l4 4 8-8M40 24h6M40 42h6"/>',
   cart: '<path class="lst-ic-line" d="M6 12h8l6 30h30l5-20H17"/><circle class="lst-ic-mark" cx="24" cy="51" r="4.5"/><circle class="lst-ic-mark" cx="45" cy="51" r="4.5"/>',
   wallet: '<rect class="bud-ic-body" x="8" y="16" width="48" height="38" rx="7"/><path class="bud-ic-line" d="M14 16l26-8 4 8"/><rect class="bud-ic-mark" x="38" y="29" width="18" height="12" rx="4"/>',
   days: '<rect class="myc-ic-body" x="8" y="14" width="48" height="42" rx="7"/><path class="myc-ic-line" d="M8 27h48M21 8v12M43 8v12M19 41l7 7 13-14"/><circle class="myc-ic-mark" cx="46" cy="46" r="5"/>',
