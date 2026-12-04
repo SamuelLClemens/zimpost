@@ -1,9 +1,9 @@
 # Handoff: 2026-12-04
 
 ## Earlier (summary, details in git)
-- On `main` (`79baaf7`): slices 1 to 3, 2b, 5, 8, 13a, 13, 13b PR 1, 14, 15, calendar views (C2),
+- On `main` (`ce775a2`): slices 1 to 3, 2b, 5, 8, 13a, 13, 13b PR 1, 14, 15, calendar views (C2),
   rain strip (PR 36), private calendar layers behind a PIN (slice D, `docs/private-layers.md`) and
-  slice 9 news core (PR 38). GitHub Actions has never run here: guards run locally only.
+  slice 9 news core (PR 38), PR 39 brief, 13b iOS spike (PR 40) and the glance line (PR 41). GitHub Actions has never run here: guards run locally only.
 - Owner iPhone install and update proof: still NOT done.
 
 ## Shipped today
@@ -37,11 +37,14 @@
   Units row (`js/screens/settings.js`, `units.setAll`).
 
 ## Open decisions (need the owner)
-1. Merge PR 39 | recommended: merge.
+1. PR 39 and PR 42 (ZimplyTax footer link): PR 39 is merged; PR 42 is open and green, the owner merges.
 2. Add `APP_KEY` as a Cloudflare Pages secret and type it once in Settings (owner step, news).
 3. Send the eight legal questions (brief section 7) to Omer Hanegbi or Omri Siri | recommended:
    send now, they block only D and E slices.
 4. Sign-in later or never (decision 27 stays "no accounts") | decide at D0.
+
+## Docs branch 2026-12-04 (master session)
+Adds `docs/phone-checkup-design.md` and PLAN slice 21; owner chose show only, built inside this repo. Owner reports APP_KEY, legal questions and work IT answer done (not seen by Claude).
 
 ## Next session prompt (two tracks, one session each; both change `asset-manifest.json`, so run
 ## them one after the other or stack the second on the first)

@@ -495,7 +495,7 @@ slice 13, never built in parallel.
   type is chosen with `MediaRecorder.isTypeSupported`; no audio leaves the phone.
 - Verify: guards, the iPhone test above, a reload test.
 
-### Slice 9: server guard and news core (built on `feat/9-news`; design `docs/news-design.md` sections 1, 7, 8)
+### Slice 9: server guard and news core (merged, PR 38; design `docs/news-design.md` sections 1, 7, 8)
 - Goal: the catalogue feeds through `/api/news`, app-key guard, source label sheet, calm card.
 - Files: `functions/_lib/guard.js`, `functions/_lib/feeds.js`, `functions/api/news.js`,
   `functions/api/places.js` (GDELT place stories), `js/lib/api.js`, `js/lib/news-sources.js`,
@@ -710,6 +710,14 @@ during ZimplyTax slice T1. No tax code or tax data lives in this repo.
 Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
 context) fold into 9 and 10; 7 learn one thing is Later; 8 notes is 8; 10 tablet view is 7;
 11 and 12 (boards, sharing) are 16 to 20.
+
+### Slice 21: Phone Checkup (Sonnet; design `docs/phone-checkup-design.md`)
+- Goal: `/checkup`, a guided, no-AI phone battery and storage plan. Nothing leaves the phone.
+- Files: `js/screens/checkup.js`, `js/lib/checkup-rules.js`, `data/checkup-rules.json`, a test
+  that checks the rules against the six advice safety rules and bans network calls on the route.
+- Owner steps: confirm the UNCONFIRMED paths on a real phone; legal review of the battery wording.
+- Done: at 375px a user types up to five numbers and gets a plan; CSP `connect-src 'none'`.
+- Stacked after the current slice (touches `asset-manifest.json`). Not in the build order yet.
 
 ## 11. Sources
 Verify terms, limits and response shape at the start of the slice that uses each one.

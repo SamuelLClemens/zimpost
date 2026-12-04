@@ -1,9 +1,9 @@
 {
- "version": "622386db29",
+ "version": "622e306318",
  "files": {
-  "index.html": "6c70f723185e",
+  "index.html": "cde1eed59dd5",
   "sw.js": "7a34cd53f016",
-  "css/app.css": "965446226d56",
+  "css/app.css": "43dac9312f5b",
   "css/budget.css": "61a506e9d028",
   "css/calendar.css": "245657346852",
   "css/cards.css": "1fe2088e18c0",
