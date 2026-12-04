@@ -15,7 +15,7 @@ const TIMEOUT_MS = 8000;
 const feedHost = (url) => url.hostname === "api.wikimedia.org";
 const imageHost = (url) => url.hostname === "upload.wikimedia.org" || url.hostname === "thumb.wikimedia.org";
 
-const text = (v, n) => (typeof v === "string" ? v.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, n) : "");
+export const text = (v, n) => (typeof v === "string" ? v.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, n) : "");
 
 // Today's date in UTC, or the date asked for when it is a real date within two days of today.
 export function pickDate(asked, now = new Date()) {
@@ -60,7 +60,7 @@ function b64(bytes) {
   return btoa(s);
 }
 
-async function fetchImage(src) {
+export async function fetchImage(src) {
   const timer = new AbortController();
   const stop = setTimeout(() => timer.abort(), TIMEOUT_MS);
   try {

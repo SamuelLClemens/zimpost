@@ -6,6 +6,7 @@
 import { esc } from "../lib/dom.js";
 import { DEFAULT_FEEDS, OUTLETS, FEEDS, byId } from "../lib/news-sources.js";
 import { search, facets } from "../lib/news-search.js";
+import { safePicture } from "../lib/daily.js";
 import { parse, merge, ago } from "../lib/news-feed.js";
 import { openLabel, clock } from "../lib/news-label.js";
 
@@ -50,6 +51,8 @@ export async function render(host, ctx) {
   const feedCache = { ...(ctx.device.get("feeds") || {}) };
   const placeCache = { ...(ctx.device.get("placeStories") || {}) };
   const placeErr = {};
+  const picCache = {};
+  const live = { key: "", articles: [], busy: false, error: "" };
   let status = "";
   let problem = null;
   let busy = false;
@@ -110,7 +113,47 @@ export async function render(host, ctx) {
     } else {
       body = '<p class="nw-note">Looking for stories...</p>';
     }
-    return `<section class="nw-place"><h3 class="nw-place-name">${esc(p.name)}</h3>${body}</section>`;
+    const pic = picCache[p.id] ? safePicture(picCache[p.id]) : null;
+    const credit = pic ? [pic.artist, pic.licence].filter(Boolean).join(", ") : "";
+    const fig = pic ? `<figure class="nw-pic"><img src="${pic.image}" alt="${esc(`A photo of ${p.name}`)}"><figcaption>${esc(credit)}${pic.page ? ` · <a href="${esc(pic.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : ""}</figcaption></figure>` : "";
+    return `<section class="nw-place"><h3 class="nw-place-name">${esc(p.name)}</h3>${fig}${body}</section>`;
+  }
+
+  const liveKey = () => JSON.stringify([q.text.trim().toLowerCase(), q.place, q.days]);
+  function liveHtml() {
+    const here = live.key === liveKey();
+    let out = "";
+    if (here && live.articles.length) {
+      out = `<h3 class="nw-sub">From the wider news</h3><ol class="nw-list">${live.articles.map((a) => `<li class="nw-story nw-story-small">
+        <p class="nw-meta">${esc(hostOutlet(a.host))}${a.seen ? `<span class="nw-time">${esc(ago(Date.parse(a.seen)))}</span>` : ""}</p>
+        <h4 class="nw-title"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h4></li>`).join("")}</ol>`;
+    } else if (here && live.error) {
+      out = `<p class="nw-note">${esc(live.error)}</p>`;
+    } else if (here && !live.busy) {
+      out = '<p class="nw-note">The wider news has nothing on this either.</p>';
+    }
+    const words = q.text.trim().length > 0 || q.place;
+    return `<div class="nw-live"><button class="btn-quiet" type="button" data-act="live"${live.busy || !words ? " disabled" : ""}>${live.busy ? "Searching..." : "Search all news"}</button>
+      <p class="nw-fine">Your search words go to GDELT through Zimpost's server to find more stories, from the same outlets as your sources.</p>${out}</div>`;
+  }
+
+  async function liveSearch() {
+    if (live.busy) return;
+    const key = liveKey();
+    live.busy = true; live.key = key; live.articles = []; live.error = "";
+    paint();
+    try {
+      const body = { days: Math.min(14, Math.max(1, q.days || 7)) };
+      if (q.text.trim()) body.q = q.text.trim();
+      if (q.place) body.place = q.place;
+      const r = await ctx.api("search", body);
+      live.articles = Array.isArray(r.articles) ? r.articles : [];
+    } catch (err) {
+      const code = err && err.code ? err.code : "server";
+      live.error = ERRORS[code] || (code === "bad_request" ? "Use at least one word of three letters or more." : "The wider search did not load. Try again in a moment.");
+    }
+    live.busy = false;
+    if (root.isConnected) paint();
   }
 
   function paint() {
@@ -127,11 +170,12 @@ export async function render(host, ctx) {
         <button class="btn-quiet nw-refresh" type="button" data-act="refresh"${busy ? " disabled" : ""}>Refresh</button>
       </div>
       ${calm}
+      ${searching() ? liveHtml() : ""}
       ${searching() ? `<p class="nw-count" role="status">${list.length ? `${list.length} stories found${list.length === 60 ? " (first 60)" : ""}.` : "Nothing found. Try fewer words, another place or a longer age."}</p>` : ""}
       ${list.length ? `<ol class="nw-list">${list.map(storyHtml).join("")}</ol>` : ""}
       ${places.length && !calm && !searching() ? `<div class="nw-places"><h3 class="nw-sub">Near you</h3>${places.map(placeHtml).join("")}</div>` : ""}
       ${list.length && !searching() ? '<p class="nw-end">Done for today. That is every story from your sources for now.</p>' : ""}
-      <p class="nw-fine">Headlines belong to the outlets; tap one to read it on their site.${places.length ? " Your place names go to GDELT through Zimpost's server to find stories." : ""}</p>`;
+      <p class="nw-fine">Headlines belong to the outlets; tap one to read it on their site.${places.length ? " Your place names go to GDELT, and to Wikimedia for a photo, through Zimpost's server." : ""}</p>`;
   }
 
   function save() {
@@ -197,6 +241,26 @@ export async function render(host, ctx) {
       if (root.isConnected) paint();
     }
     placeBusy = false;
+    loadPics();
+  }
+
+  // One Commons photo per place, one request at a time, kept for this visit only (not stored).
+  let picBusy = false;
+  async function loadPics() {
+    if (picBusy) return;
+    picBusy = true;
+    for (const p of ctx.places()) {
+      if (picCache[p.id] !== undefined || !root.isConnected) continue;
+      try {
+        const r = await ctx.api("placepic", { place: p.name });
+        picCache[p.id] = r && r.picture ? r.picture : null;
+      } catch (err) {
+        picCache[p.id] = null;
+        if (err && (err.code === "no_key" || err.code === "unauthorized" || err.code === "offline")) break;
+      }
+      if (root.isConnected) paint();
+    }
+    picBusy = false;
   }
 
   function paintFind() { find.innerHTML = findHtml(); }
@@ -233,6 +297,8 @@ export async function render(host, ctx) {
     if (b.dataset.feed) {
       const feed = byId(b.dataset.feed);
       if (feed) openLabel(host, feed, feedCache[feed.id] ? feedCache[feed.id].at : 0);
+    } else if (b.dataset.act === "live") {
+      liveSearch();
     } else if (b.dataset.act === "refresh") {
       refresh(true);
     } else if (b.dataset.act === "places") {

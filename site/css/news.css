@@ -51,3 +51,8 @@
 .nw-pick { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; cursor: pointer; font-size: var(--fs-m); }
 .nw-pick input { width: 22px; height: 22px; accent-color: var(--accent); }
 .nw-count { margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--fs-s); }
+.nw-live { margin: var(--sp-3) 0; display: grid; gap: var(--sp-2); justify-items: start; }
+.nw-live .nw-fine { margin: 0; }
+.nw-pic { margin: var(--sp-2) 0; }
+.nw-pic img { display: block; width: 100%; max-height: 180px; object-fit: cover; border-radius: var(--r-card); background: var(--surface-2); }
+.nw-pic figcaption { margin-top: var(--sp-1); font-size: var(--fs-s); color: var(--muted); }

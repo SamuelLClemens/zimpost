@@ -40,7 +40,7 @@ function seen(value) {
 }
 
 // Keeps https links on catalogue domains, drops repeats of a link or a headline.
-export function clean(data) {
+export function clean(data, max = MAX_ARTICLES) {
   const list = data && Array.isArray(data.articles) ? data.articles : [];
   const out = [];
   const links = new Set();
@@ -56,7 +56,7 @@ export function clean(data) {
     links.add(url.href);
     titles.add(t);
     out.push({ title, url: url.href, host: url.hostname, seen: seen(a.seendate) });
-    if (out.length >= MAX_ARTICLES) break;
+    if (out.length >= max) break;
   }
   return out;
 }
