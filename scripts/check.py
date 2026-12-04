@@ -199,7 +199,7 @@ def check_tests():
             continue
         out = (r.stdout or "") + (r.stderr or "")
         if r.returncode != 0 or TEST_FAIL.search(out):
-            lines = [l for l in out.splitlines() if TEST_FAIL.search(l)][:3] or out.strip().splitlines()[-2:]
+            lines = [l for l in out.splitlines() if TEST_FAIL.search(l) or "Error" in l][:3] or out.strip().splitlines()[-2:]
             errs.append(f"{rel(f)}: exit {r.returncode}: " + " | ".join(l.strip()[:160] for l in lines))
     return errs
 
