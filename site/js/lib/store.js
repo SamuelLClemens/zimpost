@@ -1,7 +1,7 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 const KEY = "myday.store";
-const SCHEMA = 12;
+const SCHEMA = 13;
 
 function load() {
   try {
@@ -23,6 +23,7 @@ function firstLayout() {
 
 function migrate(data) {
   if (typeof data !== "object" || data === null) data = {};
+  const fresh = !data.schema;
   if (!data.schema) data.schema = 1;
   // 1 -> 2 (slice 3): add the card layout. place, units and weather are kept as they are.
   if (data.schema < 2) {
@@ -114,6 +115,12 @@ function migrate(data) {
     const cards = data.layout.cards;
     if (!cards.some((c) => c && c.type === "stocks")) cards.push({ cid: "c-stocks", pieceId: null, type: "stocks", collapsed: true, size: "full", span: 1, config: {} });
     data.schema = 12;
+  }
+  // 12 -> 13 (slice 6): the quiz record. A brand new install starts "pending" (the quiz runs once);
+  // an install that already has data starts "none" and is never sent to the quiz. Additive, idempotent.
+  if (data.schema < 13) {
+    if (!data.quiz || typeof data.quiz !== "object") data.quiz = { state: fresh ? "pending" : "none" };
+    data.schema = 13;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;

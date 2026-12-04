@@ -84,3 +84,13 @@ export function moveBefore(cid, beforeCid) {
   store.set("layout", layout);
   return true;
 }
+
+// Replaces the whole card list in one save (the quiz, slice 6). The caller builds the new list from the old
+// cards, so every cid, pieceId and unknown field survives; other layout fields are kept.
+export function setCards(next) {
+  const layout = store.get("layout");
+  if (!layout || !Array.isArray(layout.cards) || !Array.isArray(next)) return false;
+  layout.cards = next;
+  store.set("layout", layout);
+  return true;
+}
