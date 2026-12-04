@@ -1,5 +1,5 @@
 {
- "version": "3ae77ab4b4",
+ "version": "e7f0ee4c1a",
  "files": {
   "index.html": "f7d796409292",
   "sw.js": "7a34cd53f016",
@@ -10,7 +10,7 @@
   "css/cards.css": "1736009676dc",
   "css/checkup.css": "8fd4d572392e",
   "css/glance.css": "4dff0755241a",
-  "css/lists.css": "13c13148af8a",
+  "css/lists.css": "7657ba90fdf3",
   "css/mycal.css": "a48315e4c44c",
   "css/news.css": "41bec57adf0e",
   "css/stocks.css": "e14fe55d210e",
@@ -68,6 +68,7 @@
   "js/lib/store.js": "d132e0df450a",
   "js/lib/sun.js": "fc366489eec1",
   "js/lib/todo-source.js": "f8b411f492c3",
+  "js/lib/todo-toast.js": "27e00ff441d6",
   "js/lib/units.js": "ce35dbd43eea",
   "js/lib/update.js": "4d800c15600a",
   "js/lib/weather.js": "ea6e602ddb55",
@@ -89,7 +90,7 @@
   "js/widgets/notes.js": "6febfb752f6f",
   "js/widgets/shopping.js": "71b16a3ad6f1",
   "js/widgets/stocks.js": "4f8c4fdde019",
-  "js/widgets/todo.js": "84a8b8ad110e",
+  "js/widgets/todo.js": "f85cb00589ec",
   "js/widgets/weather.js": "d3f6acfa3b30",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
