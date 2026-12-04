@@ -1,5 +1,5 @@
 {
- "version": "783de310b4",
+ "version": "fefe8b65c6",
  "files": {
   "index.html": "1c79a69c5d3a",
   "sw.js": "7a34cd53f016",
@@ -8,7 +8,7 @@
   "css/budget.css": "35e78813c156",
   "css/calendar.css": "3d6ff7ef20ff",
   "css/calm.css": "100b5f71d6ec",
-  "css/cards.css": "8f3f65a40f98",
+  "css/cards.css": "d3fb74feb4e8",
   "css/checkup.css": "8fd4d572392e",
   "css/glance.css": "4dff0755241a",
   "css/grid.css": "44b665904eca",
@@ -44,7 +44,7 @@
   "js/lib/hebcal.js": "a814a0212095",
   "js/lib/hebrew-date.js": "34eeaa285dfd",
   "js/lib/holidays-local.js": "acf8554185cc",
-  "js/lib/home-list.js": "2ea0e9407396",
+  "js/lib/home-list.js": "41e024a5abfd",
   "js/lib/icons.js": "1ba3371bdd98",
   "js/lib/ics.js": "42fe18db798f",
   "js/lib/layout.js": "efbc1eebbc11",

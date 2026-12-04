@@ -62,5 +62,6 @@
 .wl-row { flex-wrap: wrap; }
 .wl-show { flex: 1 1 150px; }
 .wl-acts { flex-wrap: wrap; }
+.wl-steps { display: flex; gap: var(--sp-2); flex: none; }
 .wl-wide { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin: 0; font-weight: 600; cursor: pointer; }
 .wl-wide input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }

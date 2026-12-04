@@ -30,10 +30,12 @@ function rows() {
     const on = !c.hidden;
     return '<li class="wl-row" data-cid="' + esc(c.cid) + '">' +
       '<label class="wl-show"><input type="checkbox" data-show' + (on ? " checked" : "") + ' aria-label="Show ' + t + ' on Home"> <span>' + t + "</span></label>" +
-      '<span class="wl-acts">' +
-      '<label class="wl-wide"><input type="checkbox" data-wide' + (Number(c.span) === 2 ? " checked" : "") + ' aria-label="Wide card for ' + t + '"> <span>Wide</span></label>' +
+      '<span class="wl-steps">' +
       '<button type="button" class="btn-quiet pl-btn" data-step="-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Move ' + t + ' up">\u2191</button>' +
       '<button type="button" class="btn-quiet pl-btn" data-step="1"' + (i === all.length - 1 ? " disabled" : "") + ' aria-label="Move ' + t + ' down">\u2193</button>' +
+      "</span>" +
+      '<span class="wl-acts">' +
+      '<label class="wl-wide"><input type="checkbox" data-wide' + (Number(c.span) === 2 ? " checked" : "") + ' aria-label="Wide card for ' + t + '"> <span>Wide</span></label>' +
       '<button type="button" class="btn-quiet pl-btn" data-edit hidden aria-label="Edit ' + t + '">Edit</button>' +
       '<button type="button" class="btn-quiet pl-btn" data-remove aria-label="Remove ' + t + '">Remove</button>' +
       "</span></li>";
@@ -71,7 +73,7 @@ function inner() {
 
 export function homeListHtml() {
   return '<section class="card" id="whatshows"><h2 class="pl-h">What shows on Home</h2>' +
-    '<p class="hint">Switch a card off to hide it from Home. Wide makes a card two columns wide on large screens. Remove puts it aside for 30 days; Undo brings it back with its data. To change the order, press and hold a card title on Home, then drag it.</p>' +
+    '<p class="hint">Switch a card off to hide it from Home. Wide makes a card two columns wide on large screens. Remove puts it aside for 30 days; Undo brings it back with its data. To change the order, use the arrows here, or press and hold a card title on Home and drag it.</p>' +
     '<div id="wl-body">' + inner() + "</div></section>";
 }
 
@@ -92,7 +94,7 @@ export function bindHomeList(root) {
   const paint = (focusSel) => {
     body.innerHTML = inner();
     decorate();
-    const f = focusSel && body.querySelector(focusSel);
+    const f = focusSel && [].concat(focusSel).map((q) => body.querySelector(q)).find(Boolean);
     if (f) f.focus({ preventScroll: true });
   };
   paint();
@@ -150,7 +152,8 @@ export function bindHomeList(root) {
       if (i < 0 || (step < 0 && i === 0) || (step > 0 && i === vis.length - 1)) return;
       if (step < 0) layout.moveBefore(cid, vis[i - 1].cid);
       else layout.moveBefore(cid, i + 2 < vis.length ? vis[i + 2].cid : null);
-      paint('[data-cid="' + cid + '"] [data-step="' + b.dataset.step + '"]:not([disabled])');
+      const row = '[data-cid="' + cid + '"] [data-step';
+      paint([row + '="' + b.dataset.step + '"]:not([disabled])', row + "]:not([disabled])"]);
       say("Moved.");
     } else if (b.hasAttribute("data-remove")) {
       layout.remove(cid); paint(); say("Removed. Undo is under Removed for 30 days.");
