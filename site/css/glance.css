@@ -11,3 +11,6 @@
 .gl-toggles { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
 .gl-tg { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-size: var(--fs-m); cursor: pointer; }
 .gl-tg input { width: 22px; height: 22px; accent-color: var(--accent-fill); }
+
+.gl-say { margin-top: var(--sp-2); min-height: 44px; }
+.gl-sun { color: var(--muted); }

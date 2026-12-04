@@ -132,3 +132,9 @@ clear "not possible for free". Start no other sessions; report back to the maste
 
 **22 New cards.** One PR per card (E1 to E9) after sub-session 4 has merged. Start no other sessions;
 report back to the master.
+
+## Owner requests, 2026-12-04 (mapped to rows)
+- At a glance: toggles in Settings (done, G1), voice brief and sunrise and sunset (done, G1); images and "more cool things to know about the day" (next: needs an image source decision, row 22).
+- Order changes by long-press drag on Home, not in Settings (done, G1, with slice 4).
+- News: many more sources, images, search by subject, place or both, fun filters (rows 10 to 13).
+- Share everything for the day or for life; a shared family list (shopping and others) appears on each member's own device, for example the wife's family list (rows 18 to 20, design D0 first).
