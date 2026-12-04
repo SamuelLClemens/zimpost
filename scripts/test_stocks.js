@@ -27,7 +27,7 @@ const bodyOf = (text) => { let sent = false; return { getReader: () => ({ read: 
 const upRes = (obj, status = 200) => { const t = JSON.stringify(obj); const r = new Res(t, { status }); r.body = bodyOf(t); r.headers = { get: () => "application/json" }; return r; };
 
 const QUOTE = { c: 12.5, d: 0.5, dp: 4.17, h: 13, l: 12, o: 12.1, pc: 12, t: 1764720000 };
-const METRIC = { metric: { "52WeekHigh": 20, "52WeekLow": 8, "10DayAverageTradingVolume": 3.2 } };
+const METRIC = { metric: { "52WeekHigh": 20, "52WeekLow": 8, "10DayAverageTradingVolume": 3.2, marketCapitalization: 2500 } };
 const RATINGS = [{ period: "2026-12-01", strongBuy: 4, buy: 6, hold: 3, sell: 0, strongSell: 1, symbol: "DEMO" }];
 let calls = [];
 let reply = (url) => (url.includes("/quote") ? upRes(QUOTE) : url.includes("/stock/metric") ? upRes(METRIC) : upRes(RATINGS));
@@ -94,6 +94,7 @@ eq("validSymbols trims and upper-cases", validSymbols([" ab "]), ["AB"]);
 eq("cleanQuote refuses NaN", cleanQuote({ c: NaN }), null);
 eq("cleanRatings refuses an empty set", cleanRatings([{ period: "2026-12-01" }]), null);
 
+const cleanMetricCap = () => det.body.items[0].cap;
 // Client helpers
 let d = sd.emptyDoc();
 eq("add a pick", sd.addPick(d, " demo ").doc.picks, ["DEMO"]);
@@ -116,5 +117,11 @@ eq("change n/a", sd.fmtChange({}).dir, "flat");
 eq("range bar needs a range", sd.rangeSvg({ low: 1, high: 1, price: 1 }), "");
 eq("ratings rows scale to the largest", sd.ratingsRows({ rows: [{ label: "A", n: 2 }, { label: "B", n: 4 }] }).map((r) => r.w), [50, 100]);
 
+eq("market cap from the metric", cleanMetricCap(), 2500);
+eq("sma needs N readings", sd.sma([["a", 1], ["b", 2]], 5), null);
+eq("sma above", sd.sma([["a", 1], ["b", 2], ["c", 6]], 3), { n: 3, avg: 3, last: 6, side: "above" });
+eq("sma below", sd.sma([["a", 5], ["b", 4], ["c", 3]], 3).side, "below");
+eq("indicator choices are fixed", [sd.setIndicator(sd.emptyDoc(), 20).sma, sd.setIndicator(sd.emptyDoc(), 7).sma], [20, 0]);
+eq("cap text", [sd.fmtCap(2500), sd.fmtCap(250000), sd.fmtCap(null)], ["2.5 billion", "250.0 billion", "n/a"]);
 print(failed ? `${failed} FAILED` : "all passed");
 if (failed) throw new Error("test failures");

@@ -31,3 +31,7 @@
 .stk-rn { text-align: right; font-variant-numeric: tabular-nums; }
 .stk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); }
 .stk-info { margin: 0; color: var(--muted); font-size: var(--fs-s); }
+.stk-opt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); font-size: var(--fs-s); color: var(--muted); }
+.stk-opt select { min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.stk-ind { margin: var(--sp-2) 0; font-size: var(--fs-s); }
+.stk-tag { display: inline-block; padding: 0 var(--sp-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); font-weight: 700; }

@@ -20,7 +20,7 @@ export function cleanSymbol(text) {
 export function normalise(doc) {
   const d = doc && typeof doc === "object" ? doc : {};
   const picks = (Array.isArray(d.picks) ? d.picks : []).map(cleanSymbol).filter(Boolean).filter((s, i, a) => a.indexOf(s) === i).slice(0, MAX_PICKS);
-  return { schema: 1, picks, days: d.days && typeof d.days === "object" ? d.days : {}, last: d.last && Array.isArray(d.last.items) ? d.last : null };
+  return { schema: 1, sma: SMA_CHOICES.includes(d.sma) ? d.sma : 0, picks, days: d.days && typeof d.days === "object" ? d.days : {}, last: d.last && Array.isArray(d.last.items) ? d.last : null };
 }
 
 export function addPick(doc, text) {
@@ -57,6 +57,27 @@ export function recordDay(doc, items, ymd) {
 
 export const fmtPrice = (n) => (typeof n === "number" ? n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "n/a");
 export const fmtVolume = (n) => (typeof n === "number" ? (n >= 1000 ? `${(n / 1000).toFixed(1)} billion` : `${n.toFixed(n >= 10 ? 0 : 1)} million`) : "n/a");
+
+// Provider market capitalisation is in millions of the quote currency.
+export const fmtCap = (n) => (typeof n === "number" && n > 0 ? (n >= 1e6 ? `${(n / 1e6).toFixed(2)} trillion` : n >= 1000 ? `${(n / 1000).toFixed(1)} billion` : `${n.toFixed(0)} million`) : "n/a");
+
+export const SMA_CHOICES = [5, 10, 20, 50];
+
+export function setIndicator(doc, days) {
+  const d = normalise(doc);
+  d.sma = SMA_CHOICES.includes(days) ? days : 0;
+  return d;
+}
+
+// A simple average of the last N closing readings kept on this phone. Mechanical, no judgement:
+// it only says whether the latest reading is above or below that average.
+export function sma(points, n) {
+  if (!n || !Array.isArray(points) || points.length < n) return null;
+  const tail = points.slice(-n);
+  const avg = tail.reduce((a, p) => a + p[1], 0) / n;
+  const last = tail[n - 1][1];
+  return { n, avg, last, side: last > avg ? "above" : last < avg ? "below" : "at" };
+}
 
 export function fmtChange(item) {
   if (typeof item.change !== "number" || typeof item.pct !== "number") return { text: "n/a", dir: "flat" };

@@ -1,5 +1,5 @@
 {
- "version": "2f5f6e5e38",
+ "version": "83336cb27f",
  "files": {
   "index.html": "f7d796409292",
   "sw.js": "7a34cd53f016",
@@ -13,7 +13,7 @@
   "css/lists.css": "0cd56f890edf",
   "css/mycal.css": "a48315e4c44c",
   "css/news.css": "41bec57adf0e",
-  "css/stocks.css": "70944e557723",
+  "css/stocks.css": "e14fe55d210e",
   "css/tokens.css": "89608805bc14",
   "css/weather.css": "728c218caf26",
   "js/app.js": "d6f308a6cd06",
@@ -63,7 +63,7 @@
   "js/lib/secret-db.js": "8eec411aaece",
   "js/lib/secrets.js": "73bc319e3702",
   "js/lib/sheet.js": "99479b2fea6d",
-  "js/lib/stocks-data.js": "7febaa8200e7",
+  "js/lib/stocks-data.js": "696207cca337",
   "js/lib/store.js": "d132e0df450a",
   "js/lib/sun.js": "fc366489eec1",
   "js/lib/todo-source.js": "f8b411f492c3",
@@ -87,7 +87,7 @@
   "js/widgets/news.js": "ca92c6ab37b4",
   "js/widgets/notes.js": "198b372da5b3",
   "js/widgets/shopping.js": "71b16a3ad6f1",
-  "js/widgets/stocks.js": "5b452e4ecc9b",
+  "js/widgets/stocks.js": "4f8c4fdde019",
   "js/widgets/todo.js": "84a8b8ad110e",
   "js/widgets/weather.js": "d3f6acfa3b30",
   "manifest.webmanifest": "f3f199ca2c91",

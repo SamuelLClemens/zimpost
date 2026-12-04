@@ -69,6 +69,12 @@ export async function render(host, ctx) {
       <span class="stk-ch is-${ch.dir}">${esc(ch.text)}</span>${x}${more}</li>`;
   }
 
+  function indicatorHtml(symbol, days) {
+    if (!doc.sma) return "";
+    const r = sd.sma(days, doc.sma);
+    return `<p class="stk-ind"><span class="stk-tag">Indicator</span> ${doc.sma}-day average of the readings on this phone: ${r ? `${esc(sd.fmtPrice(r.avg))}. The latest reading is ${r.side} it.` : `needs ${doc.sma} days of readings, ${days.length} so far.`}</p>`;
+  }
+
   function detailHtml(it) {
     const rows = sd.ratingsRows(it.ratings);
     const line = sd.historySvg(doc.days[it.symbol]);
@@ -80,9 +86,11 @@ export async function render(host, ctx) {
         <tr><th scope="row">Previous close</th><td>${esc(sd.fmtPrice(it.prev))}</td></tr>
         <tr><th scope="row">52 weeks</th><td>${esc(sd.weekRange(it))}</td></tr>
         <tr><th scope="row">Average volume, 10 days</th><td>${esc(sd.fmtVolume(it.avgVol))}</td></tr>
+        <tr><th scope="row">Market cap</th><td>${esc(sd.fmtCap(it.cap))}</td></tr>
       </tbody></table>
       ${sd.rangeSvg(it)}
       ${line ? `<p class="stk-cap">Closing readings on this phone since ${esc(days[0][0])}</p>${line}` : '<p class="stk-cap">A line of closing readings appears after three days on this phone.</p>'}
+      ${indicatorHtml(it.symbol, days)}
       ${rows ? `<h3 class="stk-h">Analyst ratings</h3>
         <p class="stk-cap">Counts from ${esc(it.ratings.provider)}, period ${esc(it.ratings.period)}. These are the provider's figures, not ours.</p>
         <ul class="stk-rate">${rows.map((r) => `<li><span class="stk-rl">${esc(r.label)}</span><span class="stk-rb"><span style="width:${r.w}%"></span></span><span class="stk-rn">${r.n}</span></li>`).join("")}</ul>` : ""}
@@ -102,6 +110,8 @@ export async function render(host, ctx) {
       <input id="${uid}" type="text" maxlength="10" placeholder="Symbol" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
       <button class="btn" type="submit">Add</button></form>
       ${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${msg}${list}
+      <div class="stk-opt"><label for="${uid}-i">Indicator (your setting)</label>
+        <select id="${uid}-i" data-act="sma"><option value="0">Off</option>${sd.SMA_CHOICES.map((n) => `<option value="${n}"${doc.sma === n ? " selected" : ""}>${n}-day average</option>`).join("")}</select></div>
       <div class="stk-foot"><button class="btn-quiet" type="button" data-act="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing..." : "Refresh"}</button>
       <p class="stk-info">${DISCLAIMER}${fetchedAt ? ` Source: Finnhub, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p></div>`;
     const t2 = root.querySelector("input[type='text']");
@@ -148,6 +158,12 @@ export async function render(host, ctx) {
     if (await save(res.doc)) t.value = "";
     paint();
     await refresh(true);
+  });
+
+  root.addEventListener("change", async (event) => {
+    if (event.target.dataset.act !== "sma") return;
+    await save(sd.setIndicator(doc, Number(event.target.value)));
+    paint();
   });
 
   root.addEventListener("click", async (event) => {

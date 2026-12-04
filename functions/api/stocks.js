@@ -38,7 +38,7 @@ export function cleanQuote(q) {
 export function cleanMetric(m) {
   const x = m && typeof m === "object" && m.metric && typeof m.metric === "object" ? m.metric : null;
   if (!x) return null;
-  return { hi52: num(x["52WeekHigh"]), lo52: num(x["52WeekLow"]), avgVol: num(x["10DayAverageTradingVolume"]) };
+  return { hi52: num(x["52WeekHigh"]), lo52: num(x["52WeekLow"]), avgVol: num(x["10DayAverageTradingVolume"]), cap: num(x.marketCapitalization) };
 }
 
 // The provider's own category names are kept as labels, so the card shows them as quoted data.
