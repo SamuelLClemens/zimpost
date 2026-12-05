@@ -9,7 +9,7 @@ export const MAX_DAYS = 400;
 const SYMBOL = /^[A-Z0-9][A-Z0-9.-]{0,9}$/;
 
 export function emptyDoc() {
-  return { schema: 1, picks: [], days: {}, last: null };
+  return { schema: 1, picks: [], names: {}, days: {}, last: null };
 }
 
 export function cleanSymbol(text) {
@@ -20,16 +20,20 @@ export function cleanSymbol(text) {
 export function normalise(doc) {
   const d = doc && typeof doc === "object" ? doc : {};
   const picks = (Array.isArray(d.picks) ? d.picks : []).map(cleanSymbol).filter(Boolean).filter((s, i, a) => a.indexOf(s) === i).slice(0, MAX_PICKS);
-  return { schema: 1, sma: SMA_CHOICES.includes(d.sma) ? d.sma : 0, picks, days: d.days && typeof d.days === "object" ? d.days : {}, last: d.last && Array.isArray(d.last.items) ? d.last : null };
+  // Company names picked from the name search, kept beside the symbol (additive; older docs have none).
+  const names = {};
+  for (const s of picks) if (d.names && typeof d.names[s] === "string" && d.names[s].trim()) names[s] = d.names[s].trim().slice(0, 80);
+  return { schema: 1, sma: SMA_CHOICES.includes(d.sma) ? d.sma : 0, picks, names, days: d.days && typeof d.days === "object" ? d.days : {}, last: d.last && Array.isArray(d.last.items) ? d.last : null };
 }
 
-export function addPick(doc, text) {
+export function addPick(doc, text, name) {
   const s = cleanSymbol(text);
   if (!s) return { error: "bad" };
   const d = normalise(doc);
   if (d.picks.includes(s)) return { error: "dup", doc: d };
   if (d.picks.length >= MAX_PICKS) return { error: "full", doc: d };
   d.picks.push(s);
+  if (typeof name === "string" && name.trim()) d.names[s] = name.trim().slice(0, 80);
   return { doc: d };
 }
 
@@ -37,6 +41,7 @@ export function removePick(doc, symbol) {
   const d = normalise(doc);
   d.picks = d.picks.filter((s) => s !== symbol);
   delete d.days[symbol];
+  delete d.names[symbol];
   return d;
 }
 

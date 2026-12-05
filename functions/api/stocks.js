@@ -5,6 +5,10 @@
 // the X-Finnhub-Token header, never in a URL. Tickers come in the POST body only; the cache key holds
 // a SHA-256 of the ticker, so no ticker is written into a cache URL. Nothing is logged.
 // Body: { symbols: ["ABC", ...], detail: true|false }. At most 10 symbols.
+// Or body: { search: "company name" } for the name search: Finnhub Symbol Lookup (/api/v1/search),
+// answered as { matches: [{ symbol, name, type }] }. The typed text is cached under its SHA-256 too.
+// NOT YET CHECKED LIVE: that Symbol Lookup is on the free plan. A refusal answers "source_refused"
+// and the card falls back to a typed symbol.
 import { guard, json } from "../_lib/guard.js";
 import { fetchText, digest, edgeCache } from "../_lib/upstream.js";
 
@@ -13,6 +17,9 @@ export const MAX_SYMBOLS = 10;
 export const QUOTE_TTL_S = 60;
 export const DETAIL_TTL_S = 12 * 60 * 60;
 const SYMBOL = /^[A-Z0-9][A-Z0-9.-]{0,9}$/;
+export const SEARCH_TTL_S = 24 * 60 * 60;
+export const MAX_MATCHES = 8;
+const QUERY = /^[\p{L}\p{N}][\p{L}\p{N} .&'-]{0,39}$/u;
 const allowed = (url) => url.hostname === HOST;
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
@@ -25,6 +32,26 @@ export function validSymbols(list) {
     if (!out.includes(s)) out.push(s);
   }
   return out;
+}
+
+export function validQuery(text) {
+  const q = typeof text === "string" ? text.trim().replace(/\s+/g, " ") : "";
+  return QUERY.test(q) ? q : "";
+}
+
+// Keeps only symbols the card can add, drops repeats, and lists plain symbols before ones with an
+// exchange suffix. The order inside each group is the provider's own.
+export function cleanMatches(data) {
+  const list = data && Array.isArray(data.result) ? data.result : [];
+  const out = [];
+  for (const r of list) {
+    const symbol = r && typeof r.symbol === "string" ? r.symbol.toUpperCase() : "";
+    const name = r && typeof r.description === "string" ? r.description.trim().slice(0, 80) : "";
+    if (!SYMBOL.test(symbol) || !name || out.some((m) => m.symbol === symbol)) continue;
+    out.push({ symbol, name, type: typeof r.type === "string" ? r.type.slice(0, 24) : "" });
+  }
+  out.sort((a, b) => Number(a.symbol.includes(".")) - Number(b.symbol.includes(".")));
+  return out.slice(0, MAX_MATCHES);
 }
 
 // Finnhub answers zeros for an unknown ticker; that is "no data", not a price of 0.
@@ -73,6 +100,14 @@ async function pull(cache, kind, symbol, ttlS, path, clean, key) {
 export async function onRequest({ request, env }) {
   const gate = await guard(request, env);
   if (gate.response) return gate.response;
+  if (typeof gate.body.search === "string") {
+    const q = validQuery(gate.body.search);
+    if (!q) return json({ error: "bad_request" }, 400);
+    if (!env.FINNHUB_KEY) return json({ error: "not_configured" }, 503);
+    const found = await pull(edgeCache(), "s", q.toLowerCase(), SEARCH_TTL_S, "/api/v1/search?q=", cleanMatches, env.FINNHUB_KEY);
+    if (found.error) return json({ error: found.error }, 502);
+    return json({ provider: "Finnhub", matches: found.value || [] });
+  }
   const symbols = validSymbols(gate.body.symbols);
   if (!symbols) return json({ error: "bad_request" }, 400);
   if (!env.FINNHUB_KEY) return json({ error: "not_configured" }, 503);

@@ -2,7 +2,7 @@
 // site/js/lib/stocks-data.js with stand-ins for Request, Response, fetch and the edge cache. No real
 // network request is made. Symbols here are made up. Live prices were NOT compared with the source.
 import "./jsc_shims.js";
-import { onRequest, validSymbols, cleanQuote, cleanRatings, MAX_SYMBOLS } from "../functions/api/stocks.js";
+import { onRequest, validSymbols, cleanQuote, cleanRatings, MAX_SYMBOLS, validQuery, cleanMatches, MAX_MATCHES } from "../functions/api/stocks.js";
 import * as sd from "../site/js/lib/stocks-data.js";
 
 class Res {
@@ -127,5 +127,41 @@ eq("sma above", sd.sma([["a", 1], ["b", 2], ["c", 6]], 3), { n: 3, avg: 3, last:
 eq("sma below", sd.sma([["a", 5], ["b", 4], ["c", 3]], 3).side, "below");
 eq("indicator choices are fixed", [sd.setIndicator(sd.emptyDoc(), 20).sma, sd.setIndicator(sd.emptyDoc(), 7).sma], [20, 0]);
 eq("cap text", [sd.fmtCap(2500), sd.fmtCap(250000), sd.fmtCap(null)], ["2.5 billion", "250.0 billion", "n/a"]);
+
+// Name search. Company names and symbols here are made up.
+const LOOKUP = { count: 5, result: [
+  { description: "DEMO CORP LONDON", displaySymbol: "DEMO.L", symbol: "DEMO.L", type: "Common Stock" },
+  { description: "DEMO CORP", displaySymbol: "DEMO", symbol: "demo", type: "Common Stock" },
+  { description: "DEMO CORP", displaySymbol: "DEMO", symbol: "DEMO", type: "Common Stock" },
+  { description: "", displaySymbol: "NONAME", symbol: "NONAME", type: "" },
+  { description: "BAD SYMBOL", displaySymbol: "A B", symbol: "A B/C", type: "" },
+] };
+eq("query is trimmed and squeezed", validQuery("  demo   corp "), "demo corp");
+eq("query refuses a slash, an empty text and a long text", [validQuery("a/b"), validQuery("  "), validQuery("x".repeat(41))], ["", "", ""]);
+eq("matches: valid only, no repeats, plain symbols first", cleanMatches(LOOKUP), [{ symbol: "DEMO", name: "DEMO CORP", type: "Common Stock" }, { symbol: "DEMO.L", name: "DEMO CORP LONDON", type: "Common Stock" }]);
+eq("matches are capped", cleanMatches({ result: Array.from({ length: 30 }, (_, i) => ({ symbol: `S${i}`, description: `Co ${i}` })) }).length, MAX_MATCHES);
+eq("matches from junk", cleanMatches(null), []);
+store.clear();
+calls = [];
+const before = reply;
+reply = (url) => (url.includes("/search?q=") ? upRes(LOOKUP) : before(url));
+eq("bad search text is 400", (await ask({ search: "<script>" })).status, 400);
+eq("search without the source key is 503", (await ask({ search: "demo" }, { APP_KEY: "k-test" })).status, 503);
+eq("nothing fetched for refused searches", calls.length, 0);
+const s1 = await ask({ search: "Demo Corp" });
+eq("search answers matches", [s1.status, s1.body.matches.length, s1.body.matches[0].symbol], [200, 2, "DEMO"]);
+eq("search goes to the allowed host with the key in a header", [calls.length, calls[0].url.startsWith("https://finnhub.io/api/v1/search?q=demo%20corp"), calls[0].url.includes("fh-test-token")], [1, true, false]);
+eq("the cache address does not hold the typed text", [...store.keys()].some((k) => /demo/i.test(k)), false);
+await ask({ search: "demo  corp" });
+eq("the same search is served from the cache", calls.length, 1);
+reply = () => upRes({}, 403);
+const s2 = await ask({ search: "other" });
+eq("a refused search is 502 source_refused", [s2.status, s2.body.error], [502, "source_refused"]);
+reply = before;
+const named = sd.addPick(sd.emptyDoc(), "demo", " Demo Corp ").doc;
+eq("a pick keeps its company name", named.names, { DEMO: "Demo Corp" });
+eq("names survive normalise only for picks", sd.normalise({ picks: ["DEMO"], names: { DEMO: "Demo Corp", GONE: "x" } }).names, { DEMO: "Demo Corp" });
+eq("remove drops the name", sd.removePick(named, "DEMO").names, {});
+eq("an old doc without names still loads", sd.normalise({ picks: ["DEMO"] }).names, {});
 print(failed ? `${failed} FAILED` : "all passed");
 if (failed) throw new Error("test failures");
