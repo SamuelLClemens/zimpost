@@ -38,12 +38,12 @@ export function preview(text) {
 // Saves `text` for note `id`, typed on top of version `baseRev`. When another tab saved different
 // text in between, this save wins (last write) and the other text is kept as a visible conflict
 // copy, so nothing typed is lost (CLAUDE.md, sharing and sync rules).
-export function save(doc, id, text, baseRev, now = Date.now()) {
+export function save(doc, id, text, baseRev, now = Date.now(), folder = "") {
   const d = norm(doc);
   const notes = d.notes.slice();
   const i = notes.findIndex((n) => n.id === id);
   if (i < 0) {
-    notes.push({ id, text, rev: 1, created: now, updated: now });
+    notes.push({ id, text, rev: 1, created: now, updated: now, ...(folder ? { folder } : {}) });
     return { ...d, schema: 1, notes };
   }
   const cur = notes[i];
@@ -77,12 +77,12 @@ export function isEmpty(n) {
 }
 
 // Adds a recording; creates the note when it does not exist yet. Bumps rev like any change.
-export function addClip(doc, id, clip, now = Date.now()) {
+export function addClip(doc, id, clip, now = Date.now(), folder = "") {
   const d = norm(doc);
   const notes = d.notes.slice();
   const i = notes.findIndex((n) => n.id === id);
   if (i < 0) {
-    notes.push({ id, text: "", rev: 1, created: now, updated: now, audio: [clip] });
+    notes.push({ id, text: "", rev: 1, created: now, updated: now, audio: [clip], ...(folder ? { folder } : {}) });
   } else {
     const cur = notes[i];
     notes[i] = { ...cur, audio: [...clips(cur), clip], rev: cur.rev + 1, updated: now };
@@ -96,12 +96,67 @@ export function removeClip(doc, id, clipId, now = Date.now()) {
     ? { ...n, audio: clips(n).filter((c) => c.id !== clipId), rev: n.rev + 1, updated: now } : n)) };
 }
 
+// Folders (additive, schema stays 1): `doc.folders: [ { id, name, deleted? } ]` and `note.folder` (an id;
+// absent means "Notes", the unfiled list). Two ready-made folders always exist and cannot be removed;
+// they are not stored until a note uses them. An old copy of the app ignores both fields and keeps the notes.
+export const PRESETS = [
+  { id: "fd-comedy", name: "Comedy", preset: true },
+  { id: "fd-gone", name: "If I am gone", preset: true, private: true },
+];
+export const PRIVATE_FOLDER = "fd-gone";
+
+export function folders(doc) {
+  const own = (norm(doc).folders || []).filter((f) => f && f.id && !f.deleted && !PRESETS.some((p) => p.id === f.id));
+  return [...PRESETS, ...own];
+}
+
+export function folderName(doc, id) {
+  const f = folders(doc).find((x) => x.id === id);
+  return f ? f.name : "";
+}
+
+export function newFolderId() {
+  return `fd-${newId().slice(3)}`;
+}
+
+export function addFolder(doc, name, now = Date.now()) {
+  const d = norm(doc);
+  const clean = String(name || "").trim().slice(0, 40);
+  if (!clean) return d;
+  const taken = folders(d).some((f) => f.name.toLowerCase() === clean.toLowerCase());
+  if (taken) return d;
+  return { ...d, schema: 1, folders: [...(d.folders || []), { id: newFolderId(), name: clean, created: now }] };
+}
+
+// Removing a folder never removes a note: its notes go back to the unfiled list.
+export function removeFolder(doc, id, now = Date.now()) {
+  const d = norm(doc);
+  if (PRESETS.some((p) => p.id === id)) return d;
+  return {
+    ...d,
+    folders: (d.folders || []).map((f) => (f.id === id ? { ...f, deleted: true } : f)),
+    notes: d.notes.map((n) => (n.folder === id ? { ...n, folder: "", rev: n.rev + 1, updated: now } : n)),
+  };
+}
+
+export function moveNote(doc, id, folder, now = Date.now()) {
+  const d = norm(doc);
+  const to = folder && folders(d).some((f) => f.id === folder) ? folder : "";
+  return { ...d, notes: d.notes.map((n) => (n.id === id && (n.folder || "") !== to ? { ...n, folder: to, rev: n.rev + 1, updated: now } : n)) };
+}
+
+// Notes of one view: "all" (everything except the private folder), "" (unfiled) or a folder id.
+export function inView(doc, view) {
+  return live(doc).filter((n) => (view === "all" ? n.folder !== PRIVATE_FOLDER : (n.folder || "") === view));
+}
+
 const when = (ms) => new Date(ms).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 // All live notes as one Markdown file. Note text is written as typed (it may already be Markdown).
-export function toMarkdown(doc, now = Date.now()) {
+// `view` picks the notes ("all" leaves the private folder out; it exports only when opened on purpose).
+export function toMarkdown(doc, now = Date.now(), view = "all") {
   const parts = [`# Notes from Zimpost`, ``, `Exported ${when(now)}`];
-  for (const n of live(doc)) {
+  for (const n of inView(doc, view)) {
     parts.push(``, `---`, ``, n.text.trim() || "(empty note)", ``, ...(clips(n).length ? [`*${clips(n).length} voice note${clips(n).length === 1 ? "" : "s"} stay on the phone and are not in this file.*`, ``] : []), `*Updated ${when(n.updated)}*`);
   }
   return parts.join("\n") + "\n";

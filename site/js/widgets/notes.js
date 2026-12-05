@@ -26,7 +26,7 @@ let seq = 0;
 
 export async function render(host, ctx) {
   const uid = `nts-${++seq}`;
-  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [] };
+  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [], view: "all", newIn: "", adding: false, rmFolder: false };
   host.innerHTML = '<div class="nts"></div>';
   const root = host.firstChild;
 
@@ -39,7 +39,7 @@ export async function render(host, ctx) {
   }
 
   function summarise() {
-    const n = nd.live(st.doc).length;
+    const n = nd.inView(st.doc, "all").length;
     ctx.summary(n ? `${n} note${n === 1 ? "" : "s"}` : "No notes yet");
   }
 
@@ -51,7 +51,7 @@ export async function render(host, ctx) {
     if (text === st.saved) return;
     if (!text.trim() && !nd.find(st.doc, id)) { st.saved = text; return; } // empty new note: nothing to keep yet
     const base = st.baseRev;
-    st.doc = await ctx.piece.update((d) => nd.save(d, id, text, base));
+    st.doc = await ctx.piece.update((d) => nd.save(d, id, text, base, Date.now(), st.newIn));
     const n = nd.find(st.doc, id);
     if (n) st.baseRev = n.rev;
     st.saved = text;
@@ -68,7 +68,9 @@ export async function render(host, ctx) {
   }
 
   function listView() {
-    const notes = nd.live(st.doc);
+    const fl = nd.folders(st.doc);
+    if (st.view !== "all" && st.view !== "" && !fl.some((f) => f.id === st.view)) st.view = "all";
+    const notes = nd.inView(st.doc, st.view);
     const shown = st.all ? notes : notes.slice(0, SHORT);
     const rows = shown.map((n) => {
       const copy = n.copyOf ? '<span class="nts-tag">Copy kept from another tab</span>' : "";
@@ -82,11 +84,22 @@ export async function render(host, ctx) {
     }).join("");
     const more = notes.length > SHORT
       ? `<button class="btn-quiet nts-more" type="button" data-act="all">${st.all ? "Show fewer" : `Show all ${notes.length}`}</button>` : "";
+    const chip = (id, name, count) => `<button class="nts-chip" type="button" data-act="view" data-view="${esc(id)}" aria-pressed="${st.view === id}">${esc(name)} <span class="nts-n">${count}</span></button>`;
+    const bar = `<div class="nts-folders" role="group" aria-label="Folders">${chip("all", "All", nd.inView(st.doc, "all").length)}${chip("", "Notes", nd.inView(st.doc, "").length)}${fl.map((f) => chip(f.id, f.name, nd.inView(st.doc, f.id).length)).join("")}
+      <button class="nts-chip nts-add" type="button" data-act="addfolder">New folder</button></div>`;
+    const form = st.adding ? `<form class="nts-fform" data-act-form="folder"><label class="lst-sr" for="${uid}-f">Folder name</label>
+      <input id="${uid}-f" type="text" maxlength="40" placeholder="Folder name" autocomplete="off"><button class="btn" type="submit">Add folder</button>
+      <button class="btn-quiet" type="button" data-act="cancelfolder">Cancel</button></form>` : "";
+    const cur = fl.find((f) => f.id === st.view);
+    const info = cur && cur.private ? '<p class="hint">Stays on this phone. Not shown in All and not in the All export. Export it from here on purpose.</p>' : "";
+    const rm = cur && !cur.preset
+      ? `<button class="btn-quiet" type="button" data-act="rmfolder">${st.rmFolder ? "Tap to remove (notes move to Notes)" : "Remove folder"}</button>` : "";
     const undo = st.undo ? `<p class="nts-undo" role="status">Note deleted. <button class="btn-quiet" type="button" data-act="undo">Undo</button></p>` : "";
-    root.innerHTML = `<div class="nts-top"><button class="btn" type="button" data-act="new">New note</button>
-      <button class="btn-quiet" type="button" data-act="export"${notes.length ? "" : " disabled"}>Export</button></div>${undo}
-      ${rows ? `<ul class="nts-list">${rows}</ul>${more}` : '<p class="wcard-note">No notes yet. Tap New note to write one.</p>'}`;
+    root.innerHTML = `${bar}${form}${info}<div class="nts-top"><button class="btn" type="button" data-act="new">New note</button>
+      <button class="btn-quiet" type="button" data-act="export"${notes.length ? "" : " disabled"}>Export</button>${rm}</div>${undo}
+      ${rows ? `<ul class="nts-list">${rows}</ul>${more}` : '<p class="wcard-note">No notes here yet. Tap New note to write one.</p>'}`;
     dirty(false);
+    if (st.adding) { const f = root.querySelector(".nts-fform input"); if (f) f.focus(); }
   }
 
   function editorView(focus) {
@@ -94,6 +107,7 @@ export async function render(host, ctx) {
     root.innerHTML = `<div class="nts-ed">
       <label class="lst-sr" for="${uid}">Note text</label>
       <textarea id="${uid}" rows="10" placeholder="Write here. The first line is the title."></textarea>
+      <label class="nts-fsel">Folder <select data-act="move">${[{ id: "", name: "Notes" }, ...nd.folders(st.doc)].map((f) => `<option value="${esc(f.id)}"${(n ? n.folder || "" : st.newIn) === f.id ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
       <p class="hint nts-status" aria-live="polite">${n ? "Saved on this phone" : "Saves as you type"}</p>
       ${rc.supported() ? `<div class="nts-voice"><button class="btn-quiet nts-rec" type="button" data-act="rec">Record a voice note</button>
       <span class="hint nts-rstat" data-no-units role="status" aria-live="polite"></span></div>` : '<p class="hint">Voice notes need a browser that can record. Use the keyboard microphone to dictate text.</p>'}
@@ -141,7 +155,7 @@ export async function render(host, ctx) {
     if (!r || !r.blob || !r.blob.size) { rstat("Nothing was recorded."); return st.chain; }
     const clip = { id: `cl-${nd.newId().slice(3)}`, type: r.type, ms: r.ms, created: Date.now(), blob: r.blob };
     st.chain = st.chain.then(async () => {
-      st.doc = await ctx.piece.update((d) => nd.addClip(d, id, clip));
+      st.doc = await ctx.piece.update((d) => nd.addClip(d, id, clip, Date.now(), st.newIn));
       const n = nd.find(st.doc, id);
       if (n && st.open === id) { st.baseRev = n.rev; paintClips(); }
       summarise();
@@ -204,7 +218,18 @@ export async function render(host, ctx) {
     const btn = event.target.closest("[data-act]");
     if (!btn || !root.contains(btn)) return;
     const act = btn.dataset.act;
-    if (act === "new") { st.open = nd.newId(); st.undo = null; paint(true); }
+    if (act === "new") { st.open = nd.newId(); st.newIn = st.view === "all" ? "" : st.view; st.undo = null; paint(true); }
+    else if (act === "view") { st.view = btn.dataset.view; st.all = false; st.rmFolder = false; st.adding = false; paint(); }
+    else if (act === "addfolder") { st.adding = true; paint(); }
+    else if (act === "cancelfolder") { st.adding = false; paint(); }
+    else if (act === "rmfolder") {
+      if (!st.rmFolder) { st.rmFolder = true; paint(); return; }
+      const id = st.view;
+      st.doc = await ctx.piece.update((d) => nd.removeFolder(d, id));
+      st.view = "all";
+      st.rmFolder = false;
+      paint();
+    }
     else if (act === "open") { st.open = btn.dataset.id; st.undo = null; paint(true); }
     else if (act === "done") await close();
     else if (act === "rec") await toggleRec();
@@ -219,7 +244,7 @@ export async function render(host, ctx) {
       summarise();
     }
     else if (act === "all") { st.all = !st.all; paint(); }
-    else if (act === "export") await saveText(`zimpost-notes-${stamp()}.md`, nd.toMarkdown(st.doc));
+    else if (act === "export") await saveText(`zimpost-notes-${stamp()}.md`, nd.toMarkdown(st.doc, Date.now(), st.view));
     else if (act === "del") {
       if (!st.confirm) { st.confirm = true; btn.textContent = "Tap to delete"; return; }
       clearTimeout(st.timer);
@@ -237,6 +262,32 @@ export async function render(host, ctx) {
       st.doc = await ctx.piece.update((d) => nd.restore(d, id));
       paint();
     }
+  });
+
+  root.addEventListener("change", async (event) => {
+    const sel = event.target.closest('select[data-act="move"]');
+    if (!sel || !st.open) return;
+    const id = st.open;
+    const to = sel.value;
+    await flush();
+    if (nd.find(st.doc, id)) {
+      st.doc = await ctx.piece.update((d) => nd.moveNote(d, id, to));
+      const n = nd.find(st.doc, id);
+      if (n) st.baseRev = n.rev;
+      say(`Moved to ${to ? nd.folderName(st.doc, to) : "Notes"}`);
+    } else { st.newIn = to; }
+    summarise();
+  });
+  root.addEventListener("submit", async (event) => {
+    const form = event.target.closest(".nts-fform");
+    if (!form) return;
+    event.preventDefault();
+    const name = form.querySelector("input").value;
+    st.doc = await ctx.piece.update((d) => nd.addFolder(d, name));
+    const made = nd.folders(st.doc).find((f) => f.name.toLowerCase() === name.trim().toLowerCase());
+    if (made) st.view = made.id;
+    st.adding = false;
+    paint();
   });
 
   // Listeners on the page outlive this card when the screen re-renders; each checks it still exists.
