@@ -1,5 +1,5 @@
 {
- "version": "0a154b0a0a",
+ "version": "5472be0e11",
  "files": {
   "index.html": "1c79a69c5d3a",
   "sw.js": "8a3ba426967a",
@@ -12,7 +12,7 @@
   "css/checkup.css": "8fd4d572392e",
   "css/glance.css": "4dff0755241a",
   "css/grid.css": "44b665904eca",
-  "css/lists.css": "67dcf1a7d0f1",
+  "css/lists.css": "95abfe517008",
   "css/mycal.css": "a48315e4c44c",
   "css/news.css": "f83d90b1ecc3",
   "css/quiz.css": "51bc15ddfa32",
@@ -61,7 +61,7 @@
   "js/lib/news-search.js": "d29d9dc0cb86",
   "js/lib/news-sources.js": "fd6bb70ef63e",
   "js/lib/news-ui.js": "b164ce5843f7",
-  "js/lib/note-doc.js": "dd23f0f74ad9",
+  "js/lib/note-doc.js": "7e33e6fd7c89",
   "js/lib/oauth-start.js": "8d7a0b82519d",
   "js/lib/pieces.js": "95a3fa3337e0",
   "js/lib/places.js": "6116ec164b9e",
@@ -99,7 +99,7 @@
   "js/widgets/glance.js": "0f37fb8b7480",
   "js/widgets/mycal.js": "ef8a28d558a8",
   "js/widgets/news.js": "a4d831372d7a",
-  "js/widgets/notes.js": "8b19492df2c5",
+  "js/widgets/notes.js": "8ec877dbf496",
   "js/widgets/shopping.js": "71b16a3ad6f1",
   "js/widgets/stocks.js": "96ecab8c8645",
   "js/widgets/todo.js": "8b4fba9d452e",
