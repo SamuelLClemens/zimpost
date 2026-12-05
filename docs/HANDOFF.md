@@ -1,44 +1,44 @@
-# Handoff: 2026-12-05 (audit widget fixes)
+# Handoff: 2026-12-05 (stock name search)
 
 ## Shipped
-- Remaining audit rows: C3 listener cleanup, C4 dead code (`units.setAll`, `pieces.all`), C6 limit 3000 ms,
-  F8 pointer capture, clock-time Calm timer, recorder race, F9 glance loading text and place zone,
-  stocks market day, F10 unsaved marks (quiz, news search, group names), F11 `/checkup/` precache and
-  `404.html`, D3 44 px month cells, D4 hour labels, D7 16 px news fields | PR 86 | `d6bed67`
-- F5 to F7, S7 and the `SETS` import had shipped earlier on 2026-12-04 | PR 85 | `8e792e8`
-- Earlier today: PRs 79, 80, 83, 84 (audit, security headers, data safety).
+- Stocks card: type a company name, matching symbols come up, tap one to add it; the name stays beside
+  the symbol. `/api/stocks` accepts `{ search }` | PR 89 | `dbb0b64`
+- Owner requests of 2026-12-05 recorded in `docs/IDEAS.md` (notes folders, comedy notes, funeral plan,
+  written plus voice notes, AI clean-up, news country map, best scores on every site).
+- Earlier today: audit widget fixes (PR 86), COOP and CORP headers (PR 88).
 
 ## Verified
-- Headless Chrome over CDP, 375 and 1440 px: month cell 44.7 and 57 px; news fields 16 px both;
-  unsaved mark set and cleared for news search and group name (1 then 0); quiz answer marks dirty.
-- Live `https://zimpost.com/` version `eda264640e` equals `main`; unknown path returns 404; `/checkup/` 200.
-- `python3 scripts/check.py`: 10 of 10 guards green; new test for the stocks market day.
-- Not reproducible, with measures: D5 (label 22 px inside its 48 px button, `.cw-scroll` 307 = 307),
-  D6 (three `h4` are in the closed Layers panel), D8 (4 Tab presses leave the date field).
+- Headless Chrome over CDP with a mocked `/api/stocks`, 375 and 1440 px: 3 matches, each button 44 px;
+  no horizontal overflow (375/375, 1440/1440); field 16 px at 375; focus stays in the field; a tapped
+  match adds the pick with its name; picks and names survive a reload; no console or CSP errors.
+- `python3 scripts/check.py`: 10 of 10 guards green; CI green on PR 89.
+- Live `https://zimpost.com/` version `0a154b0a0a` equals `main`; the live card file holds the new code.
 
 ## Not done / known issues
-- Offline `/checkup/` on screen, sun times in another zone on screen, drag pointer capture on a touch
-  device, the iPhone Home Screen | not measured here.
-- F9 "stale weather paint": `asOfNow` already handled staleness; only a disconnected-card guard was added.
-- Two moon functions (`lunar.moonOn`, `wx-sky.moonNow`) are both used; merging them is optional.
-- `/checkup/` and `/oauth/` send two CSP headers (browsers enforce both).
-- Probe scripts live only in the session scratchpad; the stdlib CDP client is in
-  `~/Library/Caches/nomadic-audit/cdp.py`.
+- The live Finnhub Symbol Lookup answer is NOT checked (needs the owner's app key on the phone). Whether
+  the endpoint is on the free plan is unknown; a refusal shows "Name search is not available now" and a
+  typed symbol still works.
+- iPhone Home Screen and on-screen keyboard: not measured.
+- Not started: notes folders, comedy notes, funeral plan, AI clean-up, news country map, the ZimPost
+  score pass, the other sites' score passes. All are in `docs/IDEAS.md`.
+- Weekly plan limit read 96% used on 2026-12-05 (resets 2026-12-07).
+- Local branches `feat/e1-sports`, `feat/e4-tools`, `feat/e5-habits`, `feat/e7-meals`, `fix/audit-widgets`,
+  `x` and several `claude/*` hold work from other sessions; nothing was deleted.
 
 ## Open decisions (need the owner)
-1. Cloudflare Web Analytics on `zimpost.com` is blocked by the policy | recommended: turn it off.
-2. APP_KEY: confirm that news loads on production.
-3. Google Cloud OAuth client and Pages secrets for 13b PR 2.
-4. For Omer Hanegbi or Omri Siri: Phone Checkup battery wording, `docs/news-design.md` section 11,
-   `docs/owner-brief-2026-12-04.md` section 7, the stocks source terms.
-5. Private layers: the planned PIN design security review.
-6. `www.zimpost.com` has no DNS record | recommended: add it with a redirect.
-7. Sharing gates (slice 16 onward) stay closed until signed.
+1. On the phone: type a company name in Stocks and say whether matches appear.
+2. AI clean-up: which AI provider (Workers AI is already chosen for translation).
+3. For Omer Hanegbi or Omri Siri: what a will or funeral plan must contain; keeping such data in an app.
+4. Carried over: Cloudflare Web Analytics off, APP_KEY news check, Google OAuth client, the legal list in
+   `docs/news-design.md` section 11, the private layers PIN review, `www` DNS record, sharing gates.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Run /slice for the next planned slice in docs/PLAN.md
-> (news line 9c onward, if the other session has not taken it; check `gh pr list` first).
-> Done when: the slice's done criterion is shown at 375 and 1440 px, guards green, live version equals
-> `main`. Out of scope: sharing, anything behind an owner step.
+> Read CLAUDE.md, docs/HANDOFF.md and the 2026-12-05 list in docs/IDEAS.md. Build the notes slice:
+> folders in Notes (each folder holds written notes, voice notes or both), with two ready-made folders,
+> "Comedy" and "If I am gone" (funeral plan, on the phone only, no legal advice text). Files:
+> `site/js/widgets/notes.js`, `site/js/lib/note-doc.js`, `site/js/lib/recorder.js`. Additive migration
+> only; no note is lost. AI clean-up is the slice after this one (only on tap, funeral folder excluded).
+> Done when: create a folder, move a note, record a clip in a folder and reload, shown at 375 and
+> 1440 px; guards green; live version equals `main`.
