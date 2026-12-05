@@ -3,6 +3,7 @@
 // analyst rating counts with provider and date. Information only: the card gives no advice of its
 // own, ranks nothing and carries no links that earn money. Tickers are typed on the phone and live
 // in this card's doc piece; they travel to /api/stocks in a POST body, never in an address.
+// Name search: typing a company name asks /api/stocks for matching symbols; tapping one adds it.
 // Touches only host and ctx.
 import { esc } from "../lib/dom.js";
 import * as sd from "../lib/stocks-data.js";
@@ -22,6 +23,8 @@ export const manifest = {
 
 export const DISCLAIMER = "Information only, may be delayed.";
 const FRESH_MS = 60 * 1000;
+const SEARCH_WAIT_MS = 350;
+const SEARCH_MIN = 2;
 let seq = 0;
 
 const PROBLEMS = {
@@ -42,6 +45,10 @@ export async function render(host, ctx) {
   let problem = "";
   let busy = false;
   let opened = new Set();
+  let matches = [];
+  let found = "";
+  let searchSeq = 0;
+  let timer = 0;
   host.innerHTML = '<div class="stk"></div>';
   const root = host.firstChild;
   const full = () => ctx.size !== "compact";
@@ -59,13 +66,20 @@ export async function render(host, ctx) {
 
   const byKey = () => new Map(items.map((i) => [i.symbol, i]));
 
+  const label = (sym) => `<span class="stk-sym">${esc(sym)}${doc.names[sym] ? `<span class="stk-name">${esc(doc.names[sym])}</span>` : ""}</span>`;
+
+  function suggHtml() {
+    const list = matches.length ? `<ul class="stk-sugg" aria-label="Matching companies">${matches.map((m) => `<li><button class="stk-hit" type="button" data-act="pick" data-sym="${esc(m.symbol)}" data-name="${esc(m.name)}"><span class="stk-sym">${esc(m.symbol)}</span><span class="stk-hit-name">${esc(m.name)}</span></button></li>`).join("")}</ul>` : "";
+    return `${list}<p class="stk-cap" role="status">${esc(found)}</p>`;
+  }
+
   function rowHtml(sym, it) {
     const x = `<button class="btn-quiet stk-x" type="button" data-act="del" data-sym="${esc(sym)}" aria-label="Remove ${esc(sym)}">Remove</button>`;
-    if (!it) return `<li class="stk-row"><span class="stk-sym">${esc(sym)}</span><span class="stk-na">${busy ? "Loading" : "No reading yet"}</span>${x}</li>`;
-    if (it.error) return `<li class="stk-row"><span class="stk-sym">${esc(sym)}</span><span class="stk-na">${it.error === "no_data" ? "No data for this symbol" : "Could not load"}</span>${x}</li>`;
+    if (!it) return `<li class="stk-row">${label(sym)}<span class="stk-na">${busy ? "Loading" : "No reading yet"}</span>${x}</li>`;
+    if (it.error) return `<li class="stk-row">${label(sym)}<span class="stk-na">${it.error === "no_data" ? "No data for this symbol" : "Could not load"}</span>${x}</li>`;
     const ch = sd.fmtChange(it);
     const more = full() ? detailHtml(it) : "";
-    return `<li class="stk-row"><span class="stk-sym">${esc(sym)}</span><span class="stk-px">${esc(sd.fmtPrice(it.price))}</span>
+    return `<li class="stk-row">${label(sym)}<span class="stk-px">${esc(sd.fmtPrice(it.price))}</span>
       <span class="stk-ch is-${ch.dir}">${esc(ch.text)}</span>${x}${more}</li>`;
   }
 
@@ -103,12 +117,13 @@ export async function render(host, ctx) {
     const draft = text ? text.value : "";
     const hadFocus = text && document.activeElement === text;
     const map = byKey();
-    const list = doc.picks.length ? `<ul class="stk-list">${doc.picks.map((s) => rowHtml(s, map.get(s))).join("")}</ul>` : '<p class="wcard-note">No picks yet. Type a ticker symbol and tap Add.</p>';
+    const list = doc.picks.length ? `<ul class="stk-list">${doc.picks.map((s) => rowHtml(s, map.get(s))).join("")}</ul>` : '<p class="wcard-note">No picks yet. Type a company name, then tap it in the list.</p>';
     const msg = problem ? `<p class="hint" role="alert">${esc(problem)}</p>` : "";
     root.innerHTML = `<form class="stk-add" autocomplete="off">
-      <label class="lst-sr" for="${uid}">Ticker symbol</label>
-      <input id="${uid}" type="text" maxlength="10" placeholder="Symbol" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      <label class="lst-sr" for="${uid}">Company name or ticker symbol</label>
+      <input id="${uid}" type="text" maxlength="40" placeholder="Company or symbol" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <button class="btn" type="submit">Add</button></form>
+      <div class="stk-find">${suggHtml()}</div>
       ${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${msg}${list}
       <div class="stk-opt"><label for="${uid}-i">Indicator (your setting)</label>
         <select id="${uid}-i" data-act="sma"><option value="0">Off</option>${sd.SMA_CHOICES.map((n) => `<option value="${n}"${doc.sma === n ? " selected" : ""}>${n}-day average</option>`).join("")}</select></div>
@@ -125,7 +140,54 @@ export async function render(host, ctx) {
     const t = root.querySelector("input[type='text']");
     if (t && t.value.trim()) root.dataset.dirty = "1"; else delete root.dataset.dirty;
   };
-  root.addEventListener("input", mark);
+  const paintFind = () => {
+    const box = root.querySelector(".stk-find");
+    if (box) box.innerHTML = suggHtml();
+  };
+
+  // Asks for matches once typing pauses. A newer search always wins over a slower older answer.
+  async function search(text) {
+    const my = ++searchSeq;
+    const q = text.trim();
+    if (q.length < SEARCH_MIN) { matches = []; found = ""; paintFind(); return; }
+    found = "Searching...";
+    paintFind();
+    try {
+      const res = await ctx.api("stocks", { search: q });
+      if (my !== searchSeq) return;
+      matches = Array.isArray(res.matches) ? res.matches.filter((m) => m && sd.cleanSymbol(m.symbol) && typeof m.name === "string") : [];
+      found = matches.length ? "Tap a company to add it." : "No company found. You can still type the symbol and tap Add.";
+    } catch (err) {
+      if (my !== searchSeq) return;
+      matches = [];
+      found = "Name search is not available now. Type the symbol and tap Add.";
+    }
+    if (root.isConnected) paintFind();
+  }
+
+  root.addEventListener("input", (event) => {
+    mark();
+    if (!event.target.matches("input[type='text']")) return;
+    clearTimeout(timer);
+    const text = event.target.value;
+    timer = setTimeout(() => search(text), SEARCH_WAIT_MS);
+  });
+
+  async function add(symbol, name) {
+    const t = root.querySelector("input[type='text']");
+    const res = sd.addPick(doc, symbol, name);
+    if (res.error === "bad") { note = "Type a company name and tap it in the list, or type a symbol (letters and numbers, up to 10)."; paint(); return; }
+    if (res.error === "full") { note = `The list holds at most ${sd.MAX_PICKS} picks.`; paint(); return; }
+    clearTimeout(timer);
+    searchSeq++;
+    matches = [];
+    found = "";
+    if (res.error === "dup") { note = "That symbol is already in the list."; t.value = ""; paint(); return; }
+    note = "";
+    if (await save(res.doc)) t.value = "";
+    paint();
+    await refresh(true);
+  }
 
   async function refresh(force) {
     if (busy || !doc.picks.length) { paint(); return; }
@@ -149,15 +211,11 @@ export async function render(host, ctx) {
 
   root.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const t = root.querySelector("input[type='text']");
-    const res = sd.addPick(doc, t.value);
-    if (res.error === "bad") { note = "Use letters and numbers only, up to 10 characters."; paint(); return; }
-    if (res.error === "dup") { note = "That symbol is already in the list."; t.value = ""; paint(); return; }
-    if (res.error === "full") { note = `The list holds at most ${sd.MAX_PICKS} picks.`; paint(); return; }
-    note = "";
-    if (await save(res.doc)) t.value = "";
-    paint();
-    await refresh(true);
+    const typed = root.querySelector("input[type='text']").value.trim();
+    const exact = matches.find((m) => m.symbol === typed.toUpperCase());
+    if (exact) { await add(exact.symbol, exact.name); return; }
+    if (matches.length) { note = "Tap a company in the list to add it."; paint(); return; }
+    await add(typed, "");
   });
 
   root.addEventListener("change", async (event) => {
@@ -169,7 +227,8 @@ export async function render(host, ctx) {
   root.addEventListener("click", async (event) => {
     const btn = event.target.closest("button[data-act]");
     if (!btn || !root.contains(btn)) return;
-    if (btn.dataset.act === "del") {
+    if (btn.dataset.act === "pick") await add(btn.dataset.sym, btn.dataset.name || "");
+    else if (btn.dataset.act === "del") {
       await save(sd.removePick(doc, btn.dataset.sym));
       items = items.filter((i) => i.symbol !== btn.dataset.sym);
       paint();
