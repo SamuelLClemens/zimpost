@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Headless Chrome: update delivery (audit slice ZP-P11, covers the behaviour of PR 97).
+
+Run: python3 -I scripts/browser/test_update_delivery.py   (needs Chrome; CHROME=path to override)
+1. Clean page: an old copy (release A) is open, release B is published, the page returns to the app:
+   it moves to B (version line, cache, reload) with no tap.
+2. Page with typed text: same publish. The page is NOT reloaded, the typed text is still there, the page still
+   runs release A's files (no mix), "Update ready" shows and both caches are kept.
+3. The text is cleared and the person leaves the app: the page moves to B and the old cache is removed.
+"""
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness as h
+
+MARK = 'window.__zpRelease = "B";'
+TYPED = "typed-by-the-test"
+OPEN_FORM = """(async () => {
+  location.hash = '#/settings';
+  await new Promise(r => setTimeout(r, 500));
+  const add = document.querySelector('[data-cal-add] [data-act=add]');
+  if (!add) return 'no add button';
+  add.click();
+  await new Promise(r => setTimeout(r, 300));
+  return document.querySelector('#calendars input[type=text]') ? 'ok' : 'no input';
+})()"""
+TYPE = f"""(() => {{
+  const i = document.querySelector('#calendars input[type=text]');
+  i.focus();
+  i.value = {TYPED!r};
+  i.dispatchEvent(new Event('input', {{bubbles: true}}));
+  i.dispatchEvent(new Event('change', {{bubbles: true}}));
+  return !!document.querySelector("[data-dirty='1']");
+}})()"""
+CLEAR = """(() => {
+  const i = document.querySelector('#calendars input[type=text]');
+  i.value = '';
+  i.dispatchEvent(new Event('input', {bubbles: true}));
+  i.dispatchEvent(new Event('change', {bubbles: true}));
+  return !document.querySelector("[data-dirty='1']");
+})()"""
+# Returning to the app: the page checks for a release on visibilitychange to visible.
+RETURN = "document.dispatchEvent(new Event('visibilitychange')); true"
+# Leaving the app with nothing unsaved: the page moves unseen. The state is faked for this one call.
+LEAVE = """(() => {
+  Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => 'hidden'});
+  document.dispatchEvent(new Event('visibilitychange'));
+  return true;
+})()"""
+STATE = """(async () => ({
+  rel: window.__zpRelease || null,
+  marker: window.__zpMarker || null,
+  version: (document.getElementById('version') || {}).textContent || '',
+  chip: !!document.getElementById('update-chip') && !document.getElementById('update-chip').hidden,
+  caches: (await caches.keys()).filter(k => k.startsWith('myday-')).sort(),
+  ctl: navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).searchParams.get('v') : null,
+  typed: (document.querySelector('#calendars input[type=text]') || {}).value || null,
+  app: await (await fetch('js/app.js', {cache: 'no-store'})).text().then(t => t.includes('__zpRelease')),
+}))()"""
+
+
+def boot(cdp, url, ver):
+    cdp.call("Page.navigate", url=url)
+    ready = h.wait_for(cdp, f"""(async () => {{
+      const r = await navigator.serviceWorker.getRegistration();
+      return !!(r && r.active && navigator.serviceWorker.controller && (await caches.keys()).includes('myday-{ver}'));
+    }})()""", timeout=25)
+    if not ready:   # first load: the worker claims the page; one reload gives a controlled page
+        cdp.call("Page.reload")
+        ready = h.wait_for(cdp, f"navigator.serviceWorker.controller !== null && document.getElementById('version').textContent.includes('{ver}')", timeout=20)
+    return ready
+
+
+def scenario(tmp, name, dirty):
+    c = h.Checks(name)
+    dir_a, dir_b = Path(tmp) / "a", Path(tmp) / "b"
+    ver_a = h.build_release(dir_a)
+    ver_b = h.build_release(dir_b, mutate=MARK)
+    c.ok(ver_a != ver_b, "two different releases built")
+    srv = h.Server(dir_a)
+    chrome, profile, cdp = h.start_chrome(375, 812)
+    try:
+        c.ok(boot(cdp, srv.url, ver_a), "old copy installed and controlled by its worker")
+        h.wait_for(cdp, f"document.getElementById('version').textContent.includes('{ver_a}')")
+        cdp.value("window.__zpMarker = 'still-here'")
+        if dirty:
+            c.ok(cdp.value(OPEN_FORM, wait=True) == "ok", "settings form opened")
+            c.ok(cdp.value(TYPE) is True, "typed text marks the page unsaved")
+        srv.root = str(dir_b)   # publish release B
+        cdp.value(RETURN)
+        if not dirty:
+            moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % ver_b, timeout=30)
+            s = cdp.value(STATE, wait=True) or {}
+            c.ok(bool(moved), "clean page moved to the new release by itself", str(s))
+            c.ok(s.get("marker") is None, "page was reloaded", str(s))
+            c.ok(s.get("caches") == [f"myday-{ver_b}"], "only the new release cache is left", str(s))
+        else:
+            h.wait_for(cdp, "document.getElementById('update-chip') && !document.getElementById('update-chip').hidden", timeout=20)
+            cdp.sleep(3500)   # longer than the worker's 1.5 s question to other windows
+            s = cdp.value(STATE, wait=True) or {}
+            c.ok(s.get("marker") == "still-here", "page with typed text was not reloaded", str(s))
+            c.ok(s.get("typed") == TYPED, "typed text is still there", str(s))
+            c.ok(s.get("chip") is True, "Update ready is shown", str(s))
+            c.ok(ver_a in s.get("version", ""), "version line still shows the old release", str(s))
+            c.ok(s.get("ctl") == ver_a, "old worker still controls the page", str(s))
+            c.ok(s.get("app") is False, "page still gets the old release files (no mix)", str(s))
+            c.ok(s.get("caches") == sorted([f"myday-{ver_a}", f"myday-{ver_b}"]), "both release caches kept", str(s))
+            c.ok(cdp.value(CLEAR) is True, "text cleared, page is clean")
+            cdp.value(LEAVE)
+            moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % ver_b, timeout=30)
+            s = cdp.value(STATE, wait=True) or {}
+            c.ok(bool(moved), "once clean, the page moves to the new release", str(s))
+            c.ok(s.get("caches") == [f"myday-{ver_b}"], "old release cache removed after the move", str(s))
+    finally:
+        h.stop_chrome(chrome, profile)
+        srv.close()
+    return c
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix="zp-upd-")
+    bad = 0
+    try:
+        for name, dirty in (("update-clean-page", False), ("update-unsaved-text", True)):
+            sub = Path(tmp) / name
+            sub.mkdir()
+            c = scenario(sub, name, dirty)
+            print(f"{name}: {c.n - c.bad} of {c.n} checks passed")
+            bad += c.bad
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

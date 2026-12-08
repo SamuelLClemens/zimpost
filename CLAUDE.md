@@ -113,6 +113,7 @@ slice names. Never read the whole repo.
 - csp: the `/*` policy in `site/_headers` stays strict; no `style=`, `on...=` or `<style` in shipped code
   (use a class, or `data-css` with `applyCss` from `js/lib/dom.js`). Also: contrast, console, advice.
 - tests: every `scripts/test_*.js` runs (`jsc -m` locally, Node in CI).
+- browser: `python3 -I scripts/browser/test_*.py` drive headless Chrome over CDP (stdlib, no Node): update delivery with typed text, and storage failure. CI job `browser`; locally they need Google Chrome (`CHROME=path` overrides) and take about 1 minute each.
 - Guards green is not a parse check of the logic; also test on the real screen.
 
 ## Verification (proof, not claims)
