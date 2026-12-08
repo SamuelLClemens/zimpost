@@ -18,6 +18,12 @@
   `python3 scripts/check.py` green; CI guards, browser and Pages green on PR 103.
 - Nothing renders, so there is no 375 px screen check for this slice.
 
+## ZP-N1 News screen (2026-12-09)
+- Route `#/news` (the app's routes are `#/path`), `js/screens/news.js`, `lib/news-sections.js` (pure), `lib/news-screen-ui.js`, CSS in `news.css`; the News card has an "Open News" link. Sections Top, World, My places, Topics, Saved; text-only mode (kept on the device, no picture and no photo request); type labels; end line "That is today's news. Updated HH:MM"; three columns from 900 px with a Details pane (key points).
+- Feeds come through `/api/news` only; no new host. Followed threads (N6) and story pictures (N5) are not built; the My places photo is the existing `/api/placepic`.
+- Type labels: in the 2026-12-04 fixture 5 of 403 stories carry a type (all Live, 3 of 17 feeds): ESTIMATED that feeds rarely give one. Tests: `scripts/test_news_sections.js`, `scripts/browser/test_news_screen.py` (375 and 1280, CI step added).
+- The screen keeps no story cache: offline it shows the offline note.
+
 ## ZP-WXPROXY (2026-12-08)
 - Weather now goes phone to `/api/weather` to Open-Meteo; `connect-src 'self'`; guard in `check.py` (csp); test `scripts/test_weather.js`; notes `docs/what-leaves-your-phone.md`. Checked at 375 px on a local stand-in server, not on the iPhone or a Pages preview.
 

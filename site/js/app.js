@@ -5,12 +5,13 @@ import { isPending } from "./lib/save-state.js";
 import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
 import { render as quiz } from "./screens/quiz.js";
+import { render as news } from "./screens/news.js";
 import * as store from "./lib/store.js";
 import * as secrets from "./lib/secrets.js";
 import { watchCss } from "./lib/dom.js";
 
 export const APP_NAME = "Zimpost";
-const routes = { "/": today, "/settings": settings, "/quiz": quiz };
+const routes = { "/": today, "/settings": settings, "/quiz": quiz, "/news": news };
 const root = document.getElementById("screen");
 watchCss(root);
 
