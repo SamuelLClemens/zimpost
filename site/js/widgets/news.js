@@ -196,6 +196,7 @@ export async function render(host, ctx) {
       : "";
     const line = status || (problem ? problem.text : lastAt() ? `Updated ${clock(lastAt())}` : busy ? "Loading..." : "");
     root.innerHTML = `
+      <p class="nw-open"><a class="btn-quiet" href="#/news">Open News</a></p>
       <div class="nw-bar">
         <p class="nw-status" role="status">${list.length || !problem ? esc(line) : ""}</p>
         <button class="btn-quiet nw-manage" type="button" data-act="saved">Saved (${sv.live(saved).length})</button>

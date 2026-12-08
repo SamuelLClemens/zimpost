@@ -33,3 +33,6 @@ jobs:
       - name: Storage failure (Not saved bar shows, write is retried)
         if: always()
         run: python3 -I scripts/browser/test_storage_failure.py
+      - name: News screen (sections, text-only, three columns at 1280 px, 375 px)
+        if: always()
+        run: python3 -I scripts/browser/test_news_screen.py
