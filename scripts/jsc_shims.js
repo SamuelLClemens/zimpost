@@ -30,6 +30,7 @@ if (typeof URL === "undefined") {
       }
       this.searchParams = { get: (k) => (pairs.has(k) ? pairs.get(k) : null) };
     }
+    get origin() { return `${this.protocol}//${this.host}`; }
     get href() { return `${this.protocol}//${this.host}${this.pathname}${this.search}${this.hash}`; }
     toString() { return this.href; }
   };

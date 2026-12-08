@@ -1,8 +1,8 @@
 {
- "version": "4f7cd3ac58",
+ "version": "4188742e0b",
  "files": {
   "index.html": "d0bd91528a33",
-  "sw.js": "8a3ba426967a",
+  "sw.js": "23991e27746d",
   "_headers": "853a436056a0",
   "css/app.css": "2c41473c5f2c",
   "css/budget.css": "35e78813c156",
@@ -85,7 +85,7 @@
   "js/lib/todo-toast.js": "27e00ff441d6",
   "js/lib/tools-calc.js": "cb6d2c5030b0",
   "js/lib/units.js": "e1db711e97e4",
-  "js/lib/update.js": "4d800c15600a",
+  "js/lib/update.js": "5cfa33768212",
   "js/lib/weather.js": "ea6e602ddb55",
   "js/lib/wx-rain.js": "adea6dccdcf1",
   "js/lib/wx-sea.js": "340f0c077a35",

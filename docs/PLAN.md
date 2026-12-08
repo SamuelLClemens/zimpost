@@ -570,7 +570,7 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
 ### Audit 2026-12-08 (auditor's claims, not yet confirmed)
 - Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
 - Order: P1 "Not saved" bar (merged, PR 94), then P2 back up everything, P3 move the app key and
-  calendar links to `secret-db.js`, P4 hold `skipWaiting` until the page is clean. They touch the same storage
+  calendar links to `secret-db.js`, P4 hold `skipWaiting` until the page is clean (shipped, PR 97). They touch the same storage
   code and version line, so they are stacked after P1, never parallel. Check each finding on the screen first.
 - Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).
 - Owner direction: a large update, fresher look, stocks and calendars, easy way to get everything in, leaders as
