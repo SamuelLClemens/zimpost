@@ -9,6 +9,7 @@ function fail(code) {
 }
 
 export async function api(name, body) {
+  await secrets.ready();
   const key = secrets.appKey();
   if (!key) throw fail("no_key");
   if (typeof navigator !== "undefined" && navigator.onLine === false) throw fail("offline");

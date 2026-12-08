@@ -6,6 +6,7 @@ import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
 import { render as quiz } from "./screens/quiz.js";
 import * as store from "./lib/store.js";
+import * as secrets from "./lib/secrets.js";
 import { watchCss } from "./lib/dom.js";
 
 export const APP_NAME = "Zimpost";
@@ -39,12 +40,18 @@ function route() {
   });
 }
 
+const clean = () => !isPending() && !document.querySelector("[data-dirty='1']");
 window.addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => {
   // Never re-render under unsaved input (an open note, a half-typed item).
-  if (document.visibilityState === "visible" && current() === "/" && !isPending() && !document.querySelector("[data-dirty='1']")) route();
+  if (document.visibilityState === "visible" && current() === "/" && clean()) route();
 });
-route();
+// The first screen waits for the secret store (app key, calendar links) at most 1.5 s. If it answers
+// later, the screen is drawn again, unless something is being typed.
+let started = false;
+const start = () => { if (!started) { started = true; route(); } };
+secrets.ready().then(() => { if (!started) start(); else if (clean()) route(); });
+setTimeout(start, 1500);
 
 initSaveBar();
 const chip = document.getElementById("update-chip");
