@@ -559,10 +559,11 @@ ST6 SEC filings (Sonnet); ST7 company news (Sonnet, if free); ST8 crypto (Sonnet
   ZimplyTax first; Zimpost only records the idea and reuses that design later (candidates: the private calendar
   layers PIN, the "If I am gone" notes folder, the vault, later encrypted sync). No code and no decision here yet.
 
-### Family command centre ZP-FAM1 to ZP-FAM14 (design `docs/family-command-centre-design.md`, 2026-12-08)
+### Family command centre ZP-FAM1 to ZP-FAM22 (design `docs/family-command-centre-design.md`, 2026-12-08)
 Owner L5: for the owner and the family. A wall on an old iPad plus each person's phone; nothing shared by default.
 Owner rule, 2026-12-08: the device talks only to our own server, never directly to an outside company.
-Ideas C1 to F7: `docs/IDEAS.md`. Files and full done lines: design section 8. FAM1 to FAM5 need no legal answer and no sync.
+Ideas C1 to F7: `docs/IDEAS.md`. Files and full done lines: design section 8. FAM1 to FAM5 need no sync.
+Owner decision 2026-12-08 (no lawyer review): build it all, end-to-end encrypted (design 4.0, 4.5); legal points go to the end consultation. FAM17 (child role) keeps the CLAUDE.md gate.
 
 | Id | Model | Done when (short) |
 |---|---|---|
@@ -578,8 +579,16 @@ Ideas C1 to F7: `docs/IDEAS.md`. Files and full done lines: design section 8. FA
 | ZP-FAM10 | Sonnet | "What I share" page, one-tap stop; shared message board |
 | ZP-FAM11 | Sonnet | Meals: recipe to list in one tap, tonight's meal on the wall |
 | ZP-FAM12 | Sonnet | House: Wi-Fi password only on tap, bills without amounts |
-| ZP-FAM13 | Opus check, then Sonnet | Photos frame; legal point and the owner's R2 binding first |
-| ZP-FAM14 | Sonnet | Chores and stars; no child data before the legal answer |
+| ZP-FAM13 | Opus check, then Sonnet | Photos frame; the owner's R2 binding first; legal point |
+| ZP-FAM14 | Sonnet | Adults' chore chart rotates weekly, ticks on the wall |
+| ZP-FAM15 | Opus | Lost device: remove rotates keys; recovery code restores own pieces |
+| ZP-FAM16 | Sonnet, Opus review | Sensitive items reach only named devices, not the wall |
+| ZP-FAM17 | Opus | Child role; gate: legal contacts answer first (CLAUDE.md) |
+| ZP-FAM18 | Sonnet | Children's routines, stars, school times, babysitter page; legal point |
+| ZP-FAM19 | Sonnet | Birthdays and countdowns; children after FAM17 |
+| ZP-FAM20 | Sonnet, Opus review | Health: allergies, medicine reminders; legal point |
+| ZP-FAM21 | Sonnet | "On my way home" typed, expires in 2 hours, never GPS; legal point |
+| ZP-FAM22 | Sonnet | Voice messages to the wall, locked clips; legal point |
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a

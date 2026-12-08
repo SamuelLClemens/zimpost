@@ -8,6 +8,9 @@
   T-F1 to T-F9, slices ZP-FAM1 to ZP-FAM14, owner questions Q1 to Q7.
 - `docs/PLAN.md`: ZP-FAM table and the owner rule of 2026-12-08 (the device talks only to our own server).
   `docs/IDEAS.md`: every idea id with its legal points. Owner desk 2026-12-08: Q1 to Q7 appended.
+- Owner decision "build it all" (later PR, same day): Option B chosen, section 4.0 (owner words, plain facts:
+  our server stores locked data, nothing stays on the home Wi-Fi), 4.5 (sync, key handover, lost device,
+  second admin), slices ZP-FAM15 to ZP-FAM22, threats T-F10 to T-F14, Q8 (child account rule kept).
 - Earlier the same day: ZP-NEWS (design `docs/news-design.md` part 14, slices ZP-N1 to ZP-N11).
 
 ## Verified
@@ -29,8 +32,8 @@
 3. For Omer Hanegbi or Omri Siri: the legal list in `docs/news-design.md` sections 11 and 14.5, child
    accounts, sharing gates.
 4. Rich news choices N-1 to N-5 (design 14.8, owner desk 2026-12-08). ZP-WXPROXY yes or no.
-5. Family command centre Q1 to Q7 (iPad model, encryption, wall member, calendar default, night dimming,
-   legal-point features, start now). Children, health and location ideas go to the legal contacts first.
+5. Family command centre Q1, Q3, Q4, Q5, Q7, Q8 (Q2 and Q6 decided: build it all, encrypted). The owner's
+   question "is there a legal issue with that?" goes to the legal contacts at the end consultation.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
