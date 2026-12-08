@@ -10,8 +10,8 @@ function ok(label, cond, detail) {
 
 const texts = allText();
 const joined = texts.join("\n").toLowerCase();
-ok("plans exist", texts.length > 100, String(texts.length));
-const banned = ["cleaner", "booster", "battery saver", "force close", "force-close", "force quit", "force-quit", "swipe away",
+ok("plans exist", texts.length > 30, String(texts.length));
+const banned = ["cleaner", "booster", "force close", "force-close", "force quit", "force-quit", "swipe away",
   "factory reset", "erase all content", "*#", "developer options", "third-party"];
 for (const b of banned) ok(`never says "${b}"`, joined.indexOf(b) === -1, b);
 
@@ -27,18 +27,19 @@ for (const p of photoPlans) {
   ok("backup before delete", back !== -1 && back < del, JSON.stringify(steps));
 }
 
-// Battery service points only to the maker or its authorised providers.
-for (const t of texts.filter((x) => /service/i.test(x))) ok("service via maker only", /maker|Apple|authorised/.test(t), t);
+// The battery part was removed on 2026-12-08: no plan mentions a battery.
+ok("no battery in any plan", joined.indexOf("battery") === -1);
+const pageText = read("site/checkup/index.html") + read("site/checkup/checkup.js");
+ok("no battery on the page", !/battery/i.test(pageText));
 
 // Same inputs, same plan.
-const a = JSON.stringify(makePlan({ phone: "iphone15", capacity: "78", cycles: "400", total: "128", used: "120", biggest: "photos" }));
-const b = JSON.stringify(makePlan({ phone: "iphone15", capacity: "78", cycles: "400", total: "128", used: "120", biggest: "photos" }));
+const a = JSON.stringify(makePlan({ phone: "iphone15", total: "128", used: "120", biggest: "photos" }));
+const b = JSON.stringify(makePlan({ phone: "iphone15", total: "128", used: "120", biggest: "photos" }));
 ok("deterministic", a === b);
 const ids = (inp) => makePlan(inp).map((x) => x.id).join(",");
-ok("iphone under 80 percent", ids({ phone: "iphone14", capacity: "79" }).startsWith("B2"));
-ok("iphone 80 percent or more", ids({ phone: "iphone14", capacity: "85" }).startsWith("B1"));
+ok("old battery inputs are ignored", ids({ phone: "iphone14", capacity: "79", cycles: "900", status: "weak" }) === "");
 ok("low storage", ids({ phone: "pixel", total: "100", used: "95" }).indexOf("S1") !== -1);
-ok("junk numbers ignored", ids({ phone: "pixel", capacity: "abc", total: "x", used: "" }) === "B5");
+ok("junk numbers ignored", ids({ phone: "pixel", total: "x", used: "" }) === "");
 
 // The page and the rules never use the network, a beacon, a socket, cookies or the URL.
 const files = ["site/checkup/checkup.js", "site/checkup/index.html", "site/js/lib/checkup-rules.js"];
