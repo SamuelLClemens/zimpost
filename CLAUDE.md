@@ -95,8 +95,8 @@ slice names. Never read the whole repo.
 - On return to the app (`visibilitychange` to visible): `registration.update()` and a no-store
   fetch of `asset-manifest.json`. iOS has no install prompt; this is the path.
 - Reload to a new version only when no input is unsaved; otherwise show "Update ready". A new worker
-  waits (no `skipWaiting` at install); it takes over and removes old caches only when every window
-  answers clean (`zp-activate` in `sw.js`). Test: `scripts/test_update.js`.
+  waits (no `skipWaiting` at install); it takes over and removes old caches only when the asking page
+  is clean and every other window answers clean (`zp-activate` in `sw.js`). Test: `scripts/test_update.js`.
 - A version line is always visible. Start address is fixed in `manifest.webmanifest`
   (`start_url: "./"`); a move needs a redirect and a PLAN entry.
 - `store.js` has a schema version and additive migrations. User data never lives in the release cache.

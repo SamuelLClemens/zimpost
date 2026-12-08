@@ -16,14 +16,17 @@
   old and new caches both kept, chip shown; (2) once clean and back in the app, only the new cache is left;
   (3) a clean page moves to the next release with no tap. 0 page exceptions. Harness: `zp-p4/proof.py` in the
   week notes folder (outside the repo).
-- First jump from the live release (old worker, no `zp-activate`): the old page stays on its own files (no mix)
-  and moves on the next fresh start (5 of 6 runs; the miss was the harness reopening before the old window closed).
+- First jump from the live release (old worker, no `zp-activate`), 13 harness cold starts with a reading:
+  10 moved to the new release, 3 stayed on the old one (cause unknown). In the 11 runs with a take-over probe the
+  old page always got its own files. One earlier reading (no probe) showed the old page with the new `tools.js`;
+  not reproduced, cause unknown. That is the same mix `main` causes on every update today.
 - `python3 scripts/check.py` green.
 
 ## Not done / known issues
 - Not checked on the owner's iPhone Home Screen yet (needed for update work). Live copies on the old release
   update on the next fresh start (swipe away, reopen), not on return, for this one release only.
 - A tap on "Update ready" while ANOTHER window is dirty does nothing visible (that window must be clean first).
+- A background tab the browser has frozen cannot answer, so it counts as unsaved and holds the move until visited.
 - Next audit slices: P2 back up everything, P3 secret store, then P11. Stacked, not parallel.
 - Still open from earlier: see `docs/PLAN.md` open list and the owner desk.
 
