@@ -1,25 +1,21 @@
-# Handoff: 2026-12-08 (ZP-P3 secret store)
+# Handoff: 2026-12-08 (ZP-NEWS rich news design)
 
 ## Shipped
-- Audit slice P3, PR 99: the app key and calendar links move from plain localStorage (`myday.store` field
-  `secrets`) into the IndexedDB secret store (`zimpost-secrets`, store `keys`: `app-key`, `link:<id>`).
-  - One-time move: copy all, read back and compare, write a `migrated` marker, read it back, then remove the
-    plain copy. Before the marker the plain copy is the source; after it, the plain copy is only removed.
-  - A failed or interrupted move keeps the plain copy and retries on the next start and on return to the app.
-  - A failed save keeps the value in memory and shows the "Not saved" bar; nothing goes back to plain text.
-  - DB version stays 1 (an old window held open by P4 would fail a version bump).
-  - `app.js` waits up to 1.5 s for the store before the first screen; `api()` waits before reading the key.
+- Design and docs only, no code: `docs/news-design.md` part 14 (rich news). Leaders (BBC, CNN, NPR,
+  Ground News, AllSides, Google News, Kagi), the nine wishes with free sources, terms and fallbacks, the
+  slant and count method, privacy and security (threats T20 to T28), legal items 16 to 22, screens at
+  375 px and desktop, slices ZP-N1 to ZP-N11, choices in 14.8.
+- `docs/IDEAS.md`: owner decisions L1 to L4 of 2026-12-08 (not reviewed by a lawyer), ZP-WXPROXY proposed.
+- `docs/PLAN.md`: the 9e, 9f, 10, 10b and 10c entries became the ZP-N table (old text in design 14.10);
+  widget 4 uses a self-drawn map, no tiles. `docs/SUBSESSIONS.md` rows point to the new ids.
+- Superseded in the design: 5.3 tiles, T9, T13, legal item 6.
 
 ## Verified
-- `scripts/test_secret_store.js`: fresh install, old layout, interrupted at each step, store that throws,
-  read-back mismatch, stale plain copy after the move, odd data. Breaking verify or the marker fails it.
-- Headless Chrome, 375 px and 1440 px, made-up values: release on `main` saves a key and a link, the new
-  release moves both, Settings shows "A key is saved on this phone." and the calendar host, a second cold
-  start reads from the store, 0 exceptions, no value in console, errors or URL. Proof script and screenshots
-  are in the week notes folder (`zp-p3/`), outside the repo.
-- `python3 scripts/check.py` and both `scripts/browser/` tests run locally.
+- Every terms quote was read on the provider's page on 2026-12-08; unread terms say UNCONFIRMED, leader
+  facts with fewer than 3 sources say ESTIMATED. No em dashes; `python3 scripts/check.py` green.
+- Nothing renders, so there is no 375 px screen check for this slice.
 
-## Not done / known issues
+## Still open from ZP-P3 (secret store, PR 99)
 - `myday.store.damaged` (kept when the store cannot be parsed) may still hold old plain values.
 - P2 (back up everything) must not read the `keys` store.
 - No IndexedDB (some private modes): the key lives in memory only, with the "Not saved" bar.
@@ -30,10 +26,13 @@
 1. On the phone: Stocks (app key, Finnhub secret), calendars, notes folders, quiz walk-through; confirm the
    P4 update path and that the saved key and calendars survive the P3 update on the iPhone.
 2. `www.zimpost.com` DNS and redirect (desk E9); Cloudflare Web Analytics off; Google OAuth client.
-3. For Omer Hanegbi or Omri Siri: the legal list in `docs/news-design.md` section 11, child accounts, sharing gates.
+3. For Omer Hanegbi or Omri Siri: the legal list in `docs/news-design.md` sections 11 and 14.5, child
+   accounts, sharing gates.
+4. Rich news choices N-1 to N-5 (design 14.8, owner desk 2026-12-08). ZP-WXPROXY yes or no.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
 > Read CLAUDE.md and docs/HANDOFF.md. Take the next open audit slice (P2 back up everything; it must not read
-> the `keys` secret store); check its done criterion in docs/PLAN.md first.
+> the `keys` secret store); check its done criterion in docs/PLAN.md first. Rich news starts with ZP-N1
+> (design `docs/news-design.md` 14.7); it needs none of the owner's choices.

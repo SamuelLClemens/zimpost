@@ -30,8 +30,8 @@ Model: S = Sonnet medium, S+ = Sonnet high, O = Opus high. Status (updated 2026-
 | 9 | Outlook sign-in (13c) | Connect Outlook, add events | S+ then O review | `feat/13c-outlook` | same files as 8 | Same proof for an Outlook calendar | 8; OWNER: Microsoft app registration, work IT answer | none | blocked: 8 and owner |
 | 10 | News ranking | 9b: grouping "Reported by N", More or Less like this, Why; first check `/api/places` live (GDELT shape) | S | `feat/9b-news-rank` | `js/widgets/news.js`, `js/lib/news-*.js`, `functions/api/places.js` | At 375 px grouped stories show N sources or "Single source so far"; live GDELT shape recorded in `docs/news-design.md` | OWNER: APP_KEY entered on the phone | 5, 6 | blocked: APP_KEY check |
 | 11 | News search and saved | 9c search, 9d saved articles | S | `feat/9c-9d-news` | `news.js`, new `news-search.js`, `news-saved.js`, `store.js` | Search finds a headline; a saved article opens offline | 10 | 5 | stacked after 10 |
-| 12 | News languages and compare | 9e foreign sources and translation, 9f compare coverage | S+ | `feat/9e-9f-news` | `news-sources.js`, `functions/api`, `news.js` | One foreign source shows with a translation label; compare shows two outlets side by side | 11; OWNER: Workers AI binding `AI` (and DeepL key only if a language fails) | none | blocked: 11 and owner |
-| 13 | Places, threads, briefing | 10 place context and maps, 10c threads and background, 10b daily briefing | S+ | `feat/10-places-briefing` | `news.js`, `places.js`, new briefing files | Map pins and a briefing with a clear end at 375 px | 12 | none | stacked after 12 |
+| 12 | News languages and compare | 9e foreign sources and translation, 9f compare coverage (now ZP-N9 and ZP-N8, PLAN 10) | S+ | `feat/9e-9f-news` | `news-sources.js`, `functions/api`, `news.js` | One foreign source shows with a translation label; compare shows two outlets side by side | 11; OWNER: Workers AI binding `AI` (and DeepL key only if a language fails) | none | blocked: 11 and owner |
+| 13 | Places, threads, briefing | 10 place context and maps, 10c threads and background, 10b daily briefing (now ZP-N2, ZP-N4, ZP-N6 and ZP-N3, PLAN 10) | S+ | `feat/10-places-briefing` | `news.js`, `places.js`, new briefing files | Map pins and a briefing with a clear end at 375 px | 12 | none | stacked after 12 |
 | 14 | Voice notes and notes bridges | 8b voice notes; N1 share out, Markdown import, Shortcut test | S | `feat/8b-n1-notes` | `js/widgets/notes.js`, new `voice.js` | A voice note records and plays at 375 px; share out works from the Home Screen app (phone check) | none | 2, 5, 10 | ready |
 | 15 | Onboarding and wide grid | Slice 6 quiz and presets, slice 7 wide-screen grid | S | `feat/6-7-onboarding-grid` | `js/lib/presets.js`, `layout.js`, `css/app.css` | Quiz builds a layout from data; 1280 px shows a multi-column grid fed by the same order | 4 (shares `layout.js`, `cards.js`) | 5, 10 | stacked after 4 |
 | 16 | Stocks | Slice 11 data, charts, tables; slice 12 consensus, indicators, advice guard | S+ then O wording review | `feat/11-12-stocks` | new `functions/api/stocks.js`, `js/widgets/stocks.js`, `scripts/check_advice.py` | Chart and table at 375 px; `check_advice.py` green; "Information only, may be delayed" line present | OWNER: stocks key as a Pages secret | 5, 14 | built on feat-16; owner key and Opus wording review open |
@@ -99,10 +99,10 @@ the master.
 **11 News search and saved.** Build 9c and 9d on top of 10. Start no other sessions; report back to
 the master.
 
-**12 News languages and compare.** Build 9e and 9f after the owner has bound Workers AI. Start no
+**12 News languages and compare.** Build 9e and 9f (now ZP-N9 and ZP-N8, design `docs/news-design.md` 14.7) after the owner has bound Workers AI. Start no
 other sessions; report back to the master.
 
-**13 Places, threads, briefing.** Build slices 10, 10c and 10b in that order, one PR each. Start no
+**13 Places, threads, briefing.** Build slices 10, 10c and 10b (now ZP-N2 and ZP-N4, ZP-N6, ZP-N3; design 14.7) in that order, one PR each. Start no
 other sessions; report back to the master.
 
 **14 Voice notes and notes bridges.** Build 8b and N1; the Web Share and Shortcut checks need a real
