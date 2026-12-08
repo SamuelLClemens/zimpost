@@ -1,29 +1,22 @@
 // Sea and tides, ported from Mekonging: waves, swell, water temperature and the modelled sea level
-// that high and low water are read from. Open-Meteo Marine API (CC BY 4.0, no key, CORS open).
-// Only the rounded latitude and longitude leave the device, as for the forecast.
+// that high and low water are read from. Open-Meteo Marine API (CC BY 4.0, no key), asked by our own
+// /api/weather. Only the rounded latitude and longitude go to our server, as for the forecast.
 //
 // An inland point is a real answer, not a failure: the API returns the nearest grid cell with every
 // value null. That answer is kept as { none: true }, so an inland place shows no sea card and is
 // asked again only when the reading goes stale.
 import { esc } from "./dom.js";
-import { where, getJson, cityNowIso } from "./weather.js";
+import { getJson, cityNowIso } from "./weather.js";
 import { compass } from "./wx-ui.js";
 import { wxAgo, wxTime } from "./wx-sky.js";
 
-const MARINE = "https://marine-api.open-meteo.com/v1/marine";
 export const SEA_FRESH_MS = 60 * 60 * 1000;
 
 const col = (o, k, i) => (o && o[k] ? o[k][i] : null);
 
 // Returns the record, { none: true } for an inland point, or throws when the call fails.
 export async function fetchMarine(place) {
-  const url = `${MARINE}?${where(place)}` +
-    "&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period," +
-    "sea_surface_temperature,sea_level_height_msl" +
-    "&hourly=wave_height,sea_level_height_msl" +
-    "&daily=wave_height_max,wave_direction_dominant,wave_period_max,swell_wave_height_max" +
-    "&timezone=auto&forecast_days=7";
-  const d = await getJson(url);
+  const d = await getJson("marine", place);
   const c = d && d.current;
   if (c && c.wave_height != null) {
     const H = d.hourly || {};

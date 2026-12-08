@@ -528,8 +528,8 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
 - Shipped: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-site` on `/*`.
   No popup sign-in exists (design 2.2 is a full-page redirect), so `same-origin-allow-popups` is not needed;
   if 13b ever adds a popup, relax COOP then. CORP is `same-site`, not `same-origin`, so the ZimplyTax
-  subdomain could still load Zimpost files. Nothing the app loads is cross-origin except the four Open-Meteo
-  `connect-src` fetches (CORS, unaffected by CORP).
+  subdomain could still load Zimpost files. Nothing the app loads is cross-origin (the four Open-Meteo
+  `connect-src` fetches moved to `/api/weather` in ZP-WXPROXY, 2026-12-08; `connect-src` is `'self'`).
 - Not shipped: deferring the widget stylesheets. Upper bound (local Lighthouse, 3 runs): removing 11 of 14 sheets
   cut FCP from 1.51 s to 0.95 s, but the cards are rendered by JS, so a late-loaded sheet flashes unstyled cards:
   media="print" swap on load gave CLS 0.218 in one of 3 runs (baseline 0.006) and unstable LCP. Phone LCP is gated
@@ -541,6 +541,7 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
   calendar links to `secret-db.js` (shipped, PR 99), P4 hold `skipWaiting` until the page is clean (shipped, PR 97). They touch the same storage
   code and version line, so they are stacked after P1, never parallel. Check each finding on the screen first.
 - ZP-P3 (secret store): shipped, PR 99. App key and calendar links live only in IndexedDB `zimpost-secrets`/`keys`; one-time move with read-back, a `migrated` marker, then the plain copy is removed. Test: `scripts/test_secret_store.js`. Left: `myday.store.damaged` may hold old plain values; P2 backup must skip `keys`; no IndexedDB means memory only with the bar.
+- ZP-WXPROXY (weather through our server): shipped 2026-12-08. `functions/api/weather.js` (kinds geo, forecast, air, marine; place rounded to 2 decimals; fixed queries; fields whitelisted; edge cache), the phone calls only `/api/weather`, `connect-src 'self'`, guard in `scripts/check.py` (csp), test `scripts/test_weather.js`. Notes: `docs/what-leaves-your-phone.md`. Open: news "Save a copy" opens web.archive.org (user-initiated); free Open-Meteo tier is non-commercial and limited per IP, now one shared Cloudflare address, so a paid key (Cloudflare secret) may be needed at scale.
 - ZP-P11 (headless browser tests in CI): shipped. `scripts/browser/test_update_delivery.py` (old copy gets the new release; typed text is never reloaded away, no mixed files, old cache kept until clean) and `scripts/browser/test_storage_failure.py` (write throws: bar shows, value kept, write retried). Run by the `browser` job in `guards.yml`. Not covered: IndexedDB (`pieces.js`) failure, real iPhone Home Screen.
 - Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).
 - Owner direction: a large update, fresher look, stocks and calendars, easy way to get everything in, leaders as
@@ -636,7 +637,7 @@ Verify terms, limits and response shape at the start of the slice that uses each
 
 | Source | Use | Link | Key | Notes |
 |---|---|---|---|---|
-| Open-Meteo forecast and geocoding | Weather | https://open-meteo.com/en/docs | None | CC BY 4.0 attribution, non-commercial, limits per IP. MET Norway is the fallback. |
+| Open-Meteo forecast and geocoding (asked by `/api/weather`, never by the phone) | Weather | https://open-meteo.com/en/docs | None | CC BY 4.0 attribution, non-commercial, limits per IP. MET Norway is the fallback. |
 | GDELT DOC 2.0 API | Place stories, live search | https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ | None | Via `/api/places` and `/api/search`; `artlist` JSON (url, title, seendate, socialimage, domain, language, sourcecountry); at most 1 call per 5 s; terms are a legal item. |
 | Publisher RSS | News | catalogue in `docs/news-design.md` section 1.2 | None | Via `/api/news` with a feed-id allowlist; headline, short summary, link out, no logos; display terms are a legal item. |
 | Wikipedia and Wikidata REST | Place context | https://en.wikipedia.org/api/rest_v1/ | None | CC BY-SA; descriptive User-Agent; cache. |

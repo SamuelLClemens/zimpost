@@ -1,28 +1,21 @@
-// Open-Meteo (CC BY 4.0, no key, CORS open). Called straight from the phone.
-// Only a rounded latitude and longitude (about 1 km) leave the device; no name goes to the forecast call.
+// Open-Meteo (CC BY 4.0, no key). The phone never calls it: every request goes to our own /api/weather,
+// which asks Open-Meteo itself (ZP-WXPROXY, owner rule of 2026-12-08). Only a rounded latitude and
+// longitude (about 1 km) go to our server, and it rounds again; a typed place name goes only to look it up.
 // Ported from Mekonging: four forecast models are fetched in one call and averaged per hour and per day,
 // and each model is kept so the card can show one source on its own.
-const GEO = "https://geocoding-api.open-meteo.com/v1/search";
-const FORECAST = "https://api.open-meteo.com/v1/forecast";
-const AIR = "https://air-quality-api.open-meteo.com/v1/air-quality";
+import { api } from "./api.js";
 export const FRESH_MS = 15 * 60 * 1000;
 const AIR_FRESH_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 10000;
 const DAYS = 16; // as Mekonging: the list shows ten, the spare days keep an older reading full
-// Rain in the next hour or two (wx-rain.js). Without forecast_minutely_15 the reply holds 1536 slots
-// (about 150 KB for four models); 16 slots (four hours) is about 3 KB and covers the strip with spare.
-const MINUTELY_SLOTS = 16;
 
 const round = (n) => Math.round(n * 100) / 100;
 
 export async function findPlace(name) {
-  const url = `${GEO}?name=${encodeURIComponent(name)}&count=1&language=en&format=json`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("lookup failed");
-  const json = await res.json();
-  const hit = json.results && json.results[0];
+  const got = await api("weather", { kind: "geo", name });
+  const hit = got && got.place;
   if (!hit) return null;
-  return { name: hit.name, region: hit.admin1 || "", country: hit.country || "", lat: round(hit.latitude), lon: round(hit.longitude) };
+  return { name: hit.name, region: hit.region || "", country: hit.country || "", lat: round(hit.lat), lon: round(hit.lon) };
 }
 
 // Data is fetched in metric and converted for display, so the key holds no units.
@@ -190,28 +183,16 @@ export function sourceHour(hour, source) {
 
 // ---- Fetch ---------------------------------------------------------------------
 
-export async function getJson(url) {
-  const ctl = typeof AbortController === "function" ? new AbortController() : null;
-  const timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : null;
+// One call to our own server for a kind ("forecast", "air" or "marine") at a rounded place.
+// A time limit keeps a slow server from holding the card; errors carry a short code from api.js.
+export async function getJson(kind, place) {
+  let timer;
+  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), TIMEOUT_MS); });
   try {
-    const res = await fetch(url, ctl ? { signal: ctl.signal } : undefined);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    return await Promise.race([api("weather", { kind, lat: round(place.lat), lon: round(place.lon) }), limit]);
   } finally {
-    if (timer) clearTimeout(timer);
+    clearTimeout(timer);
   }
-}
-
-const CURRENT = "temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m," +
-  "precipitation,snowfall,is_day,wind_direction_10m,wind_gusts_10m,cloud_cover,pressure_msl,visibility,dew_point_2m";
-const HOURLY = "temperature_2m,weather_code,precipitation_probability,precipitation,snowfall,wind_speed_10m," +
-  "relative_humidity_2m,apparent_temperature,uv_index,wind_direction_10m,wind_gusts_10m,cloud_cover,visibility";
-const DAILY = "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min," +
-  "precipitation_probability_max,precipitation_sum,snowfall_sum,uv_index_max,wind_speed_10m_max,sunrise,sunset," +
-  "wind_gusts_10m_max,wind_direction_10m_dominant,daylight_duration";
-
-export function where(place) {
-  return `latitude=${round(place.lat)}&longitude=${round(place.lon)}`;
 }
 
 // Turns the raw multi-model reply into the record the card stores and paints.
@@ -274,14 +255,11 @@ function minutelyOf(d) {
 }
 
 export async function fetchForecast(place) {
-  const url = `${FORECAST}?${where(place)}&current=${CURRENT}&hourly=${HOURLY}&daily=${DAILY}` +
-    `&minutely_15=precipitation&forecast_minutely_15=${MINUTELY_SLOTS}` +
-    `&timezone=auto&forecast_days=${DAYS}&models=${WX_MODELS.join(",")}`;
-  return processForecast(await getJson(url));
+  return processForecast(await getJson("forecast", place));
 }
 
 export async function fetchAir(place) {
-  const j = await getJson(`${AIR}?${where(place)}&current=us_aqi,pm2_5&timezone=auto`);
+  const j = await getJson("air", place);
   const c = j.current || {};
   return { fetchedAt: Date.now(), aqi: c.us_aqi, pm25: c.pm2_5 };
 }

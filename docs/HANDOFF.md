@@ -18,6 +18,9 @@
   `python3 scripts/check.py` green; CI guards, browser and Pages green on PR 103.
 - Nothing renders, so there is no 375 px screen check for this slice.
 
+## ZP-WXPROXY (2026-12-08)
+- Weather now goes phone to `/api/weather` to Open-Meteo; `connect-src 'self'`; guard in `check.py` (csp); test `scripts/test_weather.js`; notes `docs/what-leaves-your-phone.md`. Checked at 375 px on a local stand-in server, not on the iPhone or a Pages preview.
+
 ## Still open from ZP-P3 (secret store, PR 99)
 - `myday.store.damaged` (kept when the store cannot be parsed) may still hold old plain values.
 - P2 (back up everything) must not read the `keys` store.

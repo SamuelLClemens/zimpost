@@ -1,10 +1,10 @@
 # Every page. Cloudflare Pages merges all matching rules, so /oauth/* and /checkup/* add their own,
 # stricter policy on top of this one (a browser enforces every policy it receives).
-# The four connect-src hosts are the Open-Meteo calls the Weather card makes from the phone;
-# everything else goes through /api/*. Inline scripts and style attributes are blocked: see
+# connect-src is 'self' only (owner rule of 2026-12-08: the device talks only to our own server);
+# weather, news, rates and the rest go through /api/*. Inline scripts and style attributes are blocked: see
 # applyCss in js/lib/dom.js. A new outside host needs a line here.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://marine-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
   Strict-Transport-Security: max-age=15552000
