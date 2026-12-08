@@ -17,3 +17,19 @@ jobs:
           node-version: "24"
       # check.py runs every guard and reports all failures before exiting non-zero.
       - run: python3 scripts/check.py
+  # Headless Chrome tests (audit slice ZP-P11): update delivery with unsaved text, and storage failure.
+  # A separate job, and each test is its own step with `if: always()`, so one failure never hides the other.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Chrome version
+        run: google-chrome --version
+      - name: Update delivery (old copy gets the new release, typed text is never reloaded away)
+        if: always()
+        run: python3 -I scripts/browser/test_update_delivery.py
+      - name: Storage failure (Not saved bar shows, write is retried)
+        if: always()
+        run: python3 -I scripts/browser/test_storage_failure.py

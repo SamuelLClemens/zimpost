@@ -572,6 +572,7 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
 - Order: P1 "Not saved" bar (merged, PR 94), then P2 back up everything, P3 move the app key and
   calendar links to `secret-db.js`, P4 hold `skipWaiting` until the page is clean (shipped, PR 97). They touch the same storage
   code and version line, so they are stacked after P1, never parallel. Check each finding on the screen first.
+- ZP-P11 (headless browser tests in CI): shipped. `scripts/browser/test_update_delivery.py` (old copy gets the new release; typed text is never reloaded away, no mixed files, old cache kept until clean) and `scripts/browser/test_storage_failure.py` (write throws: bar shows, value kept, write retried). Run by the `browser` job in `guards.yml`. Not covered: IndexedDB (`pieces.js`) failure, real iPhone Home Screen.
 - Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).
 - Owner direction: a large update, fresher look, stocks and calendars, easy way to get everything in, leaders as
   models. Words in `docs/IDEAS.md` (2026-12-08). Design first (Opus), then slices.

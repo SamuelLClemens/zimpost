@@ -1,42 +1,37 @@
-# Handoff: 2026-12-08 (ZP-P4 safe update)
+# Handoff: 2026-12-08 (ZP-P11 headless browser tests in CI)
 
 ## Shipped
-- PR 97, audit slice P4: a new release no longer takes over a page with unsaved text.
-  - Cause: `sw.js` called `skipWaiting` at install. The new worker took over every open page and its
-    `activate` deleted the old cache while a dirty page still used it. Measured on main: the dirty page
-    showed the old version but loaded the new `tools.js` (mixed releases).
-  - Fix: the new worker waits. The page sends `zp-activate` with its own dirty state; the worker asks every
-    OTHER window (`zp-dirty?`, 1.5 s, silence counts as dirty) and calls `skipWaiting` only when all are clean.
-    The worker reads only its own cache (`caches.open(CACHE)`), never `caches.match` across releases.
-  - `update.js`: clean page moves at once (or when it goes hidden); dirty page shows "Update ready"; a tap
-    forces the move for that window. Test: `scripts/test_update.js` (37 checks).
+- Audit slice P11: two headless Chrome tests, run by a new `browser` job in `.github/workflows/guards.yml`
+  (each test is its own step with `if: always()`, so one failure never hides the other).
+  - `scripts/browser/test_update_delivery.py` (19 checks): old copy gets the new release by itself when clean;
+    a page with typed text is not reloaded, keeps its text, still runs the old files (no mix), keeps both caches,
+    shows "Update ready"; once clean and the person leaves, it moves and the old cache goes (PR 97 behaviour).
+  - `scripts/browser/test_storage_failure.py` (17 checks): a throwing write (quota full, then blocked) shows the
+    "Not saved" bar with the reason, keeps the value in memory, and the write is retried (by itself, and by
+    "Retry now") until it reaches localStorage (PR 94 behaviour).
+  - `scripts/browser/harness.py`: stdlib DevTools client, Chrome launcher, swappable-folder server, release builder
+    (copies `site/`, appends a marker, rebuilds the manifest with `build-manifest.py`'s own `compute()`). No site file touched.
 
 ## Verified
-- Headless Chrome over CDP, 1440 and 375 px, three releases built with `build-manifest.py`: (1) typed text kept,
-  old and new caches both kept, chip shown; (2) once clean and back in the app, only the new cache is left;
-  (3) a clean page moves to the next release with no tap. 0 page exceptions. Harness: `zp-p4/proof.py` in the
-  week notes folder (outside the repo).
-- First jump from the live release (old worker, no `zp-activate`), 13 harness cold starts with a reading:
-  10 moved to the new release, 3 stayed on the old one (cause unknown). In the 11 runs with a take-over probe the
-  old page always got its own files. One earlier reading (no probe) showed the old page with the new `tools.js`;
-  not reproduced, cause unknown. That is the same mix `main` causes on every update today.
-- `python3 scripts/check.py` green.
+- Local, Chrome 158, 375 px: both tests green (about 1 minute and 35 s).
+- Each test fails when the behaviour is broken on purpose (one change at a time, restored after):
+  `skipWaiting()` at install (4 checks fail); clean page never asks the worker (3 and 2 checks fail);
+  `persist()` no longer calls `markFailed` (6 fail); retry timer removed (2 fail).
+- `python3 scripts/check.py` run locally.
 
 ## Not done / known issues
-- Not checked on the owner's iPhone Home Screen yet (needed for update work). Live copies on the old release
-  update on the next fresh start (swipe away, reopen), not on return, for this one release only.
-- A tap on "Update ready" while ANOTHER window is dirty does nothing visible (that window must be clean first).
-- A background tab the browser has frozen cannot answer, so it counts as unsaved and holds the move until visited.
-- Next audit slices: P2 back up everything, P3 secret store, then P11. Stacked, not parallel.
-- Still open from earlier: see `docs/PLAN.md` open list and the owner desk.
+- No test of the IndexedDB (`pieces.js`) failure path, and nothing on the owner's iPhone Home Screen.
+- The unsaved-text case uses the Settings calendar form; another form that sets `data-dirty` is not covered.
+- First jump from an old live release (worker without `zp-activate`) is not testable here (see P4 handoff).
+- No bug found in the app by these tests.
 
 ## Open decisions (need the owner)
-1. On the phone: Stocks (app key, Finnhub secret), calendars, notes folders, quiz walk-through.
+1. On the phone: Stocks (app key, Finnhub secret), calendars, notes folders, quiz walk-through; confirm the P4 update path on the iPhone.
 2. `www.zimpost.com` DNS and redirect (desk E9); Cloudflare Web Analytics off; Google OAuth client.
 3. For Omer Hanegbi or Omri Siri: the legal list in `docs/news-design.md` section 11, child accounts, sharing gates.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Take audit slice P2 (back up everything); check its done criterion in
-> docs/PLAN.md first. On the owner's iPhone, confirm the P4 update path (type in Settings, publish, return).
+> Read CLAUDE.md and docs/HANDOFF.md. Take the next open audit slice (P2 back up everything, P3 secret store
+> if not merged); check its done criterion in docs/PLAN.md first.
