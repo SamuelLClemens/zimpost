@@ -11,8 +11,9 @@
 - Superseded in the design: 5.3 tiles, T9, T13, legal item 6.
 
 ## Verified
-- Every terms quote was read on the provider's page on 2026-12-08; unread terms say UNCONFIRMED, leader
-  facts with fewer than 3 sources say ESTIMATED. No em dashes; `python3 scripts/check.py` green.
+- Every quoted term was read on the provider's page by a research agent on 2026-12-08 (page reads
+  checked in the agent logs); unread terms say UNCONFIRMED. Leader facts are ESTIMATED unless three
+  independent sources agree (only Google News Full Coverage does). No em dashes; `python3 scripts/check.py` green.
 - Nothing renders, so there is no 375 px screen check for this slice.
 
 ## Still open from ZP-P3 (secret store, PR 99)

@@ -999,7 +999,7 @@ provider's own page say **UNCONFIRMED**. Terms quotes were read on the linked pa
   is. No left or right score, no "true" or "false".
 - **The phone talks only to Zimpost.** Pictures, text and counts come through Zimpost's own
   server, so no outside company sees the phone.
-- Build order: ZP-N1 to ZP-N11 (14.7). Five choices for the owner (14.8).
+- Build order: ZP-N1 to ZP-N11 (14.7). Five choices for the owner, N-1 to N-5 (14.8).
 
 Superseded by this part (kept above for the record):
 - 5.3 map and photo loading straight from the OpenStreetMap tile host and `upload.wikimedia.org`:
@@ -1026,6 +1026,13 @@ BBC, CNN or NPR were searched for and not found [L13].
 | Google News Full Coverage | One page per story with a timeline, explainers, fact checks and card labels (Local Source, Most Referenced, Opinion, Fact Check); everyone sees the same page [L11]. | Story page with Timeline and Context. Type labels on cards where the feed gives them. The same page for everyone: no hidden personal ranking on that page. |
 | Kagi News | One edition a day as a deliberate end, clustered stories with their source list, no tracking [L12]. | "That is today's news" end. Every summary line names its outlet. |
 
+Independence: a product's own pages count as one source, and copies of one article count once.
+By that test only the Google News row has three independent sources [L11]. Every other row is
+**ESTIMATED**: the product's own pages plus one or two outside reports (CNN 5 Things: two podcast
+directories [L3]; text.npr.org: Poynter and NiemanLab [L4] [L5]; News Now and the NPR app: NPR's
+own pages and its store listing [L6] [L7]; Ground News, AllSides and Kagi: their own pages plus
+Wikipedia, CJR or NiemanLab). Zimpost takes patterns from them, not facts it shows on screen.
+
 ### 14.2 The wishes one by one
 For each wish: what it does, free sources and their terms, cost, limits and the fallback.
 Cost is free for everything chosen. Nothing here needs an account unless it says so.
@@ -1038,12 +1045,12 @@ Cost is free for everything chosen. Nothing here needs an account unless it says
      (open licence or public domain, author and licence kept, no licence means no picture).
      Terms: "If the license requires you to link to or provide a copy of the license, do this."
      [R1]
-  2. NASA images for space stories. NASA material is "generally are not subject to copyright in
-     the United States", with credit to NASA and a check for third-party credit on each image
+  2. NASA images for space stories. NASA says its images "generally are not subject to copyright
+     in the United States", with credit to NASA and a check for third-party credit on each image
      [R2].
   3. The country map from W2, always available.
-- Publisher photos from the feeds stay **off** (owner choice 4, 2026-12-03). If the owner turns
-  them on after legal item 16, they come through the server too, never straight to the phone.
+- Publisher photos from the feeds stay **off** (section 13 choice 4, 2026-12-03). If the owner
+  picks N-4 B after legal item 16, they come through the server too, never straight to the phone.
 - Rejected:
   - Unsplash requires that "image URLs returned by the API to be directly used or embedded",
     which means the phone would call Unsplash [R3];
@@ -1089,7 +1096,7 @@ Cost is free for everything chosen. Nothing here needs an account unless it says
 |---|---|---|---|
 | UCDP Candidate Events (violent events, monthly) | "All datasets are free of charge and licensed under CC BY 4.0", cite the listed publications [R10] | "monthly releases ... with not more than a month's lag globally" [R10] | Default event dots, "as of" month shown |
 | GDELT events and article locations | Free for any use; "any use or redistribution of the data must include a citation to the GDELT Project and a link to this website" [R11] | Every 15 minutes [R12] | Optional dots labelled "news reports of events, not checked"; noisy automatic geocoding |
-| ACLED (dated events) | Needs a myACLED account [R13]. The EULA allows non-commercial publishing (section 3.1) but bars giving "direct access" to the licensed content and requires attribution [R14] | Tier dependent, **UNCONFIRMED** | Only if the owner makes an account (choice 2) and after legal item 17 |
+| ACLED (dated events) | Needs a myACLED account [R13]. The EULA allows non-commercial publishing (section 3.1) but bars giving "direct access" to the licensed content and requires attribution [R14] | Tier dependent, **UNCONFIRMED** | Only on choice N-2 B (the owner makes an account) and after legal item 17 |
 | ISW and Critical Threats control maps | **UNCONFIRMED** (terms page answered HTTP 403) | Daily, **UNCONFIRMED** | Link out only |
 | DeepStateMap | **UNCONFIRMED** (site did not render; only an unofficial API wrapper found) | **UNCONFIRMED** | Link out only |
 | Liveuamap | **UNCONFIRMED** (no terms page found) | Continuous, **UNCONFIRMED** | Link out only |
@@ -1106,7 +1113,7 @@ Cost is free for everything chosen. Nothing here needs an account unless it says
 **W4. Headline and summary**
 - What: the headline and the outlet's own summary from its feed, as today (slice 9). The story
   page lists "Key points", which are the outlets' own summary lines, each with its outlet and
-  time, newest first. No AI text (decision 31) unless the owner picks choice 5B.
+  time, newest first. No AI text (decision 31) unless the owner picks N-5 B.
 - Terms: as section 11 item 1 (headline, short summary and link).
 - Fallback: the headline alone with "Open the original".
 
@@ -1133,7 +1140,7 @@ Cost is free for everything chosen. Nothing here needs an account unless it says
       conflicts with "no tracking" [R19];
     - ProPublica bars bulk or automated republication and asks for a tracking tag [R20].
   - The Guardian Open Platform gives a free non-commercial developer key. Its terms page could
-    not be read (**UNCONFIRMED**), so it is choice 3 and legal item 18 [R21].
+    not be read (**UNCONFIRMED**), so it is choice N-3 B and legal item 18 [R21].
   - Text-only mode (NPR and CNN pattern): the News screen without pictures or maps, for a weak
     connection.
 - Fallback: link out.
@@ -1215,7 +1222,7 @@ an outside sample or a text match, and **Low** is anything read from headlines a
 machine score. A signal with fewer than 3 outlets is not shown.
 
 **Owner decisions this touches.** Decision 32 (no trust score) stays. The 9f word guard bans
-"bias" and "spin". Showing a tab named "Slant" needs owner choice 1 (14.8). The guard keeps
+"bias" and "spin". Showing a tab named "Slant" needs choice N-1 A (14.8). The guard keeps
 banning "biased", "spin", "true", "false" and "verified" in news strings whatever the choice.
 
 ### 14.4 Privacy and security
@@ -1228,7 +1235,7 @@ banning "biased", "spin", "true", "false" and "verified" in news strings whateve
   host allowlist, 1 MB cap, no body logging.
   - New allowlisted hosts by slice: `commons.wikimedia.org`, `upload.wikimedia.org`,
     `en.wikipedia.org`, `www.wikidata.org` (ZP-N4, ZP-N5); `ucdp.uu.se` (ZP-N11);
-    `content.guardianapis.com` only on choice 3B (ZP-N10).
+    `content.guardianapis.com` only on choice N-3 B (ZP-N10).
   - Map shapes are static files in `site/data/maps/`.
 - **No new data collection.**
   - No analytics or tracking pixels: this is why The Conversation and ProPublica stay link-out.
@@ -1283,7 +1290,7 @@ that works without an answer.
 
 | # | Question | Blocks | Open-only version |
 |---|---|---|---|
-| 16 | Showing publisher photos from the outlets' feeds through Zimpost's server (owner choice 4) | W1 publisher photos | Commons and NASA place pictures with their licence, or the country map |
+| 16 | Showing publisher photos from the outlets' feeds through Zimpost's server (section 13 choice 4; N-4 B) | W1 publisher photos | Commons and NASA place pictures with their licence, or the country map |
 | 17 | Using ACLED data in a personal app under its EULA, and whether showing it on the owner's own screen counts as "direct access" | W3 ACLED layer | UCDP (CC BY 4.0) and GDELT (citation) dots, with a link out to ISW |
 | 18 | Showing full article text in the app: the Guardian Open Platform developer terms, The Conversation's pixel condition, ProPublica's no-automation rule | W5 read in app | Global Voices and Wikinews in the reader view with credit; all others link out |
 | 19 | Reading article text aloud with the phone voice, for licences that forbid changes (ND) | W5 listen to full text | Read aloud headlines, outlet summaries, CC BY text and Zimpost's own text only |
@@ -1433,41 +1440,43 @@ Planned extras folded in:
 | ZP-N2 | Sonnet | Country map (was the map part of 10; IDEAS "news country map"): Natural Earth 5 converted once to `site/data/maps/<iso>.json`, SVG renderer `js/lib/news-map.js`, place matcher. | A story naming a region shows its shaded country outline with "Natural Earth, public domain"; disputed lines dashed and labelled; the Crimea and Donbas check recorded in the PR; largest file size recorded |
 | ZP-N3 | Sonnet | Listen (was 10b): one Listen button for the edition and one per story with `speechSynthesis`; outlet audio as a link out. `js/lib/speak.js`. | The edition is read in order from a tap in the owner's Home Screen app; pause and next work; nothing leaves the phone (network log in the PR) |
 | ZP-N4 | Sonnet | Context and place sheet (rest of 10, plus 6b.4 background): `functions/api/context.js`, key terms on tap, the map from ZP-N2 instead of tiles. | Context tab shows Wikipedia description with credit and "Not this"; a repeat view comes from cache; no request leaves the phone except to Zimpost |
-| ZP-N5 | Sonnet | Picture per story: Commons and NASA through the proxy, "Photo of X, not of this event", the map as fallback; publisher photos only on choice 4B. | Every story shows a credited picture or its map; no licence means no picture; type and size checks refuse an SVG and an oversize file in a test |
+| ZP-N5 | Sonnet | Picture per story: Commons and NASA through the proxy, "Photo of X, not of this event", the map as fallback; publisher photos only on choice N-4 B. | Every story shows a credited picture or its map; no licence means no picture; type and size checks refuse an SVG and an oversize file in a test |
 | ZP-N6 | Sonnet | Threads and timeline (was 10c, design 6b). `js/lib/news-threads.js`, 14 day fixture. | As the old 10c done line (6b): thread joins recorded, timeline oldest first, "may be related", Follow keeps a thread past 90 days |
 | ZP-N7 | Sonnet | Coverage counts and better grouping: In Zimpost and GDELT worldwide counts, TF-IDF grouping with "Possibly the same story" and a split tap. | Both numbers show with their method link; the fixture's group joins are recorded; GDELT is called at most once per story per hour (cache test) |
-| ZP-N8 | Sonnet, then Opus review of wording | Compare and Slant (was 9f plus 14.3): `js/lib/news-compare.js`, rotated order, signals with method and confidence, the word guard as choice 1 decides. | Signals match the fixture; each shows its method and confidence; the guard fails on "biased", "spin", "true", "false" and "verified"; Opus review notes in the PR |
+| ZP-N8 | Sonnet, then Opus review of wording | Compare and Slant (was 9f plus 14.3): `js/lib/news-compare.js`, rotated order, signals with method and confidence, the word guard as choice N-1 decides. | Signals match the fixture; each shows its method and confidence; the guard fails on "biased", "spin", "true", "false" and "verified"; Opus review notes in the PR |
 | ZP-N9 | Sonnet | Foreign sources and translation (was 9e, design 6d): first step the 20 headline test per language. | As the old 9e done line (6d): "Translated from X by machine", original one tap away, refusals tested, "Not translated today" fallback |
-| ZP-N10 | Sonnet, then Opus review of the sanitiser | Read in the app: reader view for Global Voices and Wikinews; the Guardian only on choice 3B. `functions/api/article.js`. | Reader view shows allowlisted blocks only; a fixture with script, iframe, style and event attributes comes out clean; all other outlets link out |
-| ZP-N11 | Opus design check, then Sonnet | War situation map: UCDP layer, optional GDELT layer, ACLED only on choice 2B, link out to ISW. | Every layer shows its source and data date; "Not Zimpost's own claim" line; old data greyed; no control areas without a sourced layer |
+| ZP-N10 | Sonnet, then Opus review of the sanitiser | Read in the app: reader view for Global Voices and Wikinews; the Guardian only on choice N-3 B. `functions/api/article.js`. | Reader view shows allowlisted blocks only; a fixture with script, iframe, style and event attributes comes out clean; all other outlets link out |
+| ZP-N11 | Opus design check, then Sonnet | War situation map: UCDP layer, optional GDELT layer, ACLED only on choice N-2 B, link out to ISW. | Every layer shows its source and data date; "Not Zimpost's own claim" line; old data greyed; no control areas without a sourced layer |
 
 The old done criteria for 9e, 9f, 10, 10b and 10c (section 10a) stay valid inside ZP-N9,
 ZP-N8, ZP-N2 and ZP-N4, ZP-N3, and ZP-N6. Where they say "OpenStreetMap", read "the
 self-drawn map".
 
 ### 14.8 Choices for the owner (also on the owner desk, 2026-12-08)
-1. **Slant tab**:
+These are N-1 to N-5, apart from the numbers 1 to 12 in section 13. On the owner desk the options
+A, B, C and D are numbered 1, 2, 3 and 4.
+N-1. **Slant tab**:
    - A: a "Slant" tab with Zimpost's own signals, method and confidence; "slant" allowed as a
      heading only (Recommended);
    - B: no Slant tab, only Compare (decision 32 as it is);
-   - C: add outside bias ratings (needs licences, legal item 20);
+   - C: add outside bias ratings (licence terms per rater, legal item 20);
    - You decide.
-2. **War map data**:
+N-2. **War map data**:
    - A: open data only (UCDP and GDELT dots) plus a link to the ISW map (Recommended);
    - B: also ACLED, after the owner makes a free myACLED account and legal item 17;
    - C: link out only;
    - You decide.
-3. **Reading whole articles in the app**:
+N-3. **Reading whole articles in the app**:
    - A: open-licence sources in the app, all others open the outlet's page (Recommended);
    - B: also the Guardian, after the owner gets a free developer key and legal item 18;
    - C: always open the outlet's page;
    - You decide.
-4. **Story pictures**:
+N-4. **Story pictures**:
    - A: open-licence place pictures and the country map (Recommended);
    - B: also the outlets' own photos through Zimpost's server, after legal item 16;
    - C: maps only;
    - You decide.
-5. **AI summary of a story**:
+N-5. **AI summary of a story**:
    - A: off, outlets' own summaries only (Recommended; decision 31);
    - B: on, labelled "AI note, may be wrong", each line linked to its outlets;
    - You decide.
