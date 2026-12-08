@@ -152,6 +152,10 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     Notifications are opt-in per person and topic. New cards and control centers are listed in
     the brief. Order: quick wins, calendar, daily helpers, sharing, new cards (brief section 5;
     slices not yet numbered here). A public launch still waits for the legal contacts.
+34. **Phone Checkup: battery part removed** (owner, 2026-12-08: "remove the battery part if you cant see
+    the health or help the user with the battery. I think remove it"). A web page cannot read battery
+    health on an iPhone, so the part could not help. Slice ZP-BATTERY removed the battery inputs, steps
+    and texts; the storage steps stay. Old saved battery values are left in storage, unread and unchanged.
 
 ## 6. Widget system
 
@@ -425,7 +429,7 @@ Open slices follow in full, each listed once.
 - Slice 13: merged calendar card with "Show only" links (decision 10). Merged (PR 21). Calendar views and layers since: PR 24, 27, 29, 31, 37, 58.
 - Slice 14: personal calendar with logging (My days card, day entries in the calendar, ICS export). Merged (PR 32).
 - Slice 15: budget log, Mekonging port. Merged (PR 28); reached M1 apart from 13b and 13c.
-- Slice 21: Phone Checkup (`/checkup`, design `docs/phone-checkup-design.md`). Merged (PR 57). Open owner steps: confirm the UNCONFIRMED paths on a real phone; Omer Hanegbi or Omri Siri review the battery wording (the owner signed off the wording and the page carries a disclaimer).
+- Slice 21: Phone Checkup (`/checkup`, design `docs/phone-checkup-design.md`). Merged (PR 57). Battery part removed 2026-12-08 (decision 34). Open owner step: confirm the UNCONFIRMED storage paths on a real phone.
 - Quick wins A1 to A4: A1 tap any unit (PR 44), A2 tap a time or date (PR 46), A3 Fold all and Settings groups (PR 47), A4 What shows on Home (PR 49), A2b tap the budget total to switch currency (PR 56).
 - Calendar B1 to B3: B1 tapped day with hour rows (PR 52), B2 drag to move and stretch events (PR 53), B3 layers, groups, saved sets, hide private (PR 58). Private layers behind a PIN (slice D, PR 37) await review (SUBSESSIONS row 7).
 - Daily helpers: C1 To-do and reminders (PR 60, toast follow-up PR 71), C2 Calm card, stretches and breathing (PR 67; not the older "calendar slice C2", PR 31), G1 At a glance settings and spoken brief (PR 63), G2 picture of the day and on this day (PR 64), glance line (PR 41).

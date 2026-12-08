@@ -1,6 +1,6 @@
 # Phone Checkup: feature design
 
-Status: design only, no code yet. Decided 2026-12-04: guided checkup, no AI, nothing uploaded.
+Status: the battery part was removed on 2026-12-08 (PLAN decision 34); sections below that mention the battery are history. Original status: design only. Decided 2026-12-04: guided checkup, no AI, nothing uploaded.
 Owner answers 2026-12-04: show only (no sharing); built inside this repo on zimpost.com (route `/checkup`), not a second site. Battery wording still needs review by Omer Hanegbi or Omri Siri before launch.
 
 ## In one picture

@@ -1,5 +1,5 @@
 {
- "version": "adb28e194d",
+ "version": "e868a2e093",
  "files": {
   "index.html": "d0bd91528a33",
   "sw.js": "23991e27746d",
@@ -33,7 +33,7 @@
   "js/lib/calm-data.js": "bff22699931d",
   "js/lib/calm-run.js": "07d93ca48365",
   "js/lib/cards.js": "0b86a864c320",
-  "js/lib/checkup-rules.js": "9f3ad961474d",
+  "js/lib/checkup-rules.js": "cc543518c095",
   "js/lib/daily.js": "9c0672dd0fac",
   "js/lib/day-log.js": "12d22198ae30",
   "js/lib/dom.js": "25d83840430e",
@@ -114,7 +114,7 @@
   "icons/icon-192.png": "49c893662007",
   "icons/icon-512.png": "0b650b2e2702",
   "icons/maskable-512.png": "bdd5f3926e4c",
-  "checkup/checkup.js": "2d23dd39238b",
-  "checkup/index.html": "306e74a11164"
+  "checkup/checkup.js": "d05f651de85a",
+  "checkup/index.html": "4349186bcc63"
  }
 }
