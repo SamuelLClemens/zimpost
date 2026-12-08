@@ -194,7 +194,16 @@ def check_csp():
     for need in ("default-src 'self'", "script-src 'self'", "style-src 'self'", "frame-ancestors 'none'", "object-src 'none'"):
         if need not in policy.group(1):
             errs.append(f"site/_headers: the main policy lost \"{need}\"")
+    # Owner rule 2026-12-08: the device talks only to our own server, so connect-src is 'self' alone.
+    cs = re.search(r"connect-src ([^;]*)", policy.group(1))
+    if not cs or cs.group(1).strip() != "'self'":
+        errs.append("site/_headers: the main policy connect-src must be exactly 'self' (outside calls go through /api/*)")
     files = [f for f in js_files() if SITE in f.parents and "vendor" not in f.parts] + sorted(SITE.rglob("*.html"))
+    for f in files:
+        if f.suffix == ".js":
+            for lineno, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if re.search(r"""\bfetch\(\s*[`"']https?:|\bnew WebSocket\(|\bsendBeacon\(|\bnew EventSource\(""", line):
+                    errs.append(f"{rel(f)}:{lineno}: direct outside call from the device (go through /api/*)")
     for f in files:
         for lineno, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if re.search(r"""\sstyle=["'`$]|\son[a-z]+=["'`$]|<style[\s>]""", line):

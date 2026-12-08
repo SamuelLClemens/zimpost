@@ -61,8 +61,10 @@ The owner's question "is there a legal issue with that?" goes to Omer Hanegbi or
   W8 "on my way home" typed status, never GPS (legal point, location); W9 medicine reminders (legal point, health).
 - Fun: F1 countdowns; F2 picture of the day and on this day on the wall; F3 question of the day; F4 joke of the day file;
   F5 game night picker; F6 good things jar; F7 Sunday recap.
-- Existing direct call to an outside company (owner rule 2026-12-08): the phone's Weather card still calls Open-Meteo
-  directly (`site/_headers` connect-src). Fixed by ZP-WXPROXY; the wall never adds a direct call.
+- Existing direct call to an outside company (owner rule 2026-12-08): the phone's Weather card called Open-Meteo
+  directly. Fixed by ZP-WXPROXY (`/api/weather`, `connect-src 'self'`); the wall never adds a direct call.
+  Still open, user-initiated only (see `docs/what-leaves-your-phone.md`): news "Save a copy" opens web.archive.org
+  with the article link (decide: keep, or save through our server).
 
 ## After Life (owner L7, 2026-12-08; none leaves this list until it ships or the owner drops it)
 Owner decision, not reviewed by a lawyer: rename "If I am gone" to "After Life" and make it a well organised space

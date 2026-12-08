@@ -1,9 +1,9 @@
 {
- "version": "e868a2e093",
+ "version": "0ee83ec95c",
  "files": {
   "index.html": "d0bd91528a33",
   "sw.js": "23991e27746d",
-  "_headers": "853a436056a0",
+  "_headers": "2c32fc421b18",
   "css/app.css": "2c41473c5f2c",
   "css/budget.css": "35e78813c156",
   "css/calendar.css": "eb8d8198084d",
@@ -86,9 +86,9 @@
   "js/lib/tools-calc.js": "cb6d2c5030b0",
   "js/lib/units.js": "e1db711e97e4",
   "js/lib/update.js": "5cfa33768212",
-  "js/lib/weather.js": "ea6e602ddb55",
+  "js/lib/weather.js": "d7a0b1083b8e",
   "js/lib/wx-rain.js": "adea6dccdcf1",
-  "js/lib/wx-sea.js": "340f0c077a35",
+  "js/lib/wx-sea.js": "6e0a67ed28d0",
   "js/lib/wx-sky.js": "c79463fc0d38",
   "js/lib/wx-ui.js": "1d3420875cad",
   "js/lib/wx-units-tap.js": "3fcdcbc8a4dc",
