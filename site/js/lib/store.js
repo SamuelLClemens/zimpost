@@ -1,5 +1,6 @@
 // Device-only storage. Personal values (city, units, cached weather, the card layout) live here and
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
+import { markFailed, markOk, reasonOf } from "./save-state.js";
 const KEY = "myday.store";
 const SCHEMA = 13;
 
@@ -154,7 +155,8 @@ function migratePlaces(data) {
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
   } catch (err) {
-    // Storage blocked: the ids hold for this visit.
+    // Storage blocked: the ids hold for this visit; the next set() retries and shows the bar.
+    markFailed("store", async () => persist(), reasonOf(err));
   }
   return data;
 }
@@ -165,13 +167,22 @@ export function get(key, fallback = null) {
   return key in data ? data[key] : fallback;
 }
 
-export function set(key, value) {
-  data[key] = value;
+// Writes the whole store. On failure the data stays in `data` (memory), the "Not saved" bar shows,
+// and the write is retried until it works. Returns true when saved.
+function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
+    markOk("store");
+    return true;
   } catch (err) {
-    // Storage blocked or full: the app keeps working for this visit.
+    markFailed("store", async () => persist(), reasonOf(err));
+    return false;
   }
+}
+
+export function set(key, value) {
+  data[key] = value;
+  persist();
 }
 
 export function remove(key) {

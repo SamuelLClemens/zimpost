@@ -1,5 +1,7 @@
 // Zimpost router (at most 300 lines). Screens live in js/screens/, helpers in js/lib/.
 import { initUpdates } from "./lib/update.js";
+import { initSaveBar } from "./lib/save-bar.js";
+import { isPending } from "./lib/save-state.js";
 import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
 import { render as quiz } from "./screens/quiz.js";
@@ -40,14 +42,15 @@ function route() {
 window.addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => {
   // Never re-render under unsaved input (an open note, a half-typed item).
-  if (document.visibilityState === "visible" && current() === "/" && !document.querySelector("[data-dirty='1']")) route();
+  if (document.visibilityState === "visible" && current() === "/" && !isPending() && !document.querySelector("[data-dirty='1']")) route();
 });
 route();
 
+initSaveBar();
 const chip = document.getElementById("update-chip");
 const versionLine = document.getElementById("version");
 initUpdates({
   onVersion: (v) => { if (v) versionLine.textContent = `Version ${v}`; },
   onReady: (reload) => { chip.hidden = false; chip.onclick = reload; },
-  isDirty: () => document.querySelector("[data-dirty='1']") !== null,
+  isDirty: () => isPending() || document.querySelector("[data-dirty='1']") !== null,
 });
