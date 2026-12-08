@@ -1,10 +1,10 @@
 // Presets and quiz answers are DATA (PLAN 6.4): adding a preset, a question or an answer is an edit
 // to this file only. The logic that reads it lives in quiz-plan.js. Nothing personal is stored here.
-export const CARD_TYPES = ["glance", "weather", "calendar", "todo", "notes", "shopping", "budget", "mycal", "news", "calm", "stocks"];
+export const CARD_TYPES = ["glance", "weather", "calendar", "todo", "notes", "shopping", "budget", "mycal", "news", "calm", "stocks", "tools"];
 
 export const CARD_TITLES = {
   glance: "At a glance", weather: "Weather", calendar: "Calendar", todo: "To-do", notes: "Notes",
-  shopping: "Shopping list", budget: "Budget", mycal: "My days", news: "News", calm: "Calm", stocks: "Stocks",
+  shopping: "Shopping list", budget: "Budget", mycal: "My days", news: "News", calm: "Calm", stocks: "Stocks", tools: "Tools",
 };
 
 // A preset is an ordered list of the cards Home shows. Cards not listed are removed (30 day undo).

@@ -16,3 +16,13 @@
 - **Large update: a fresher look and easier use.** Owner's words from the desk, after the iPhone check (the app installs and works): the app feels old in its look and use and needs a large update; the owner sees no stocks and no calendars; wants an easy way to get everything in and to see it all in a fun and beautiful way; wants every part modelled on the best or most used product in its space (leader as the model; say what was taken from each leader). Calendars: Google Calendar is the leader to study. Needs a design pass first (own plan entry, Opus).
 - **Why no stocks or calendars show (to check, not confirmed).** Stocks exist in the code but need the app key typed in phone Settings and the Finnhub secret set on Pages (owner desk H9). Calendars need a link or sign-in typed on the phone. A first-run "add everything" path would remove this gap.
 - **`www.zimpost.com`.** Owner answer 2026-12-08 (desk E9, AU6): add the `www` address and redirect it to `zimpost.com`. Owner DNS step in Cloudflare; then check the redirect keeps the path.
+
+## Carried over from the old `feat/e4-tools` branch (one commit, `1cdb7ad`, 2026-12-04; owner 2026-12-08: take the ideas, implement, then delete the old)
+- **Tip and split.** Type a bill, pick 10, 15, 18 or 20 percent and a number of people; see tip, total and each share. BUILT (slice ZP-E4).
+- **Unit converter.** Length, weight, volume and temperature, both ways. BUILT (slice ZP-E4).
+- **Timer.** 1, 5, 10 or 15 minutes with pause, resume, reset and a buzz when time is up. BUILT (slice ZP-E4).
+- **Coin and dice.** Coin, D6, D20 and 1 to 100 from the browser's secure random source, no bias. BUILT (slice ZP-E4).
+- **Random picker.** Type options one per line (up to 50), tap to pick one. BUILT (slice ZP-E4).
+- **Tools card shell.** A folded card on Home with tabs for the five tools; nothing is sent anywhere; a running timer or typed options hold an app update back. BUILT (slice ZP-E4).
+- **Later, not on the old branch:** more converters (currency needs a rates source and the owner's yes), a repeat of the last timer, a "keep screen on" option for the timer.
+- **AI tidy (owner decision 2026-12-08: not now).** Kept in the AI clean-up idea above; nothing is built.

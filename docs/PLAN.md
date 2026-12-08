@@ -590,7 +590,7 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
 - Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).
 - Owner direction: a large update, fresher look, stocks and calendars, easy way to get everything in, leaders as
   models. Words in `docs/IDEAS.md` (2026-12-08). Design first (Opus), then slices.
-- `feat/e4-tools` (Tools card, `1cdb7ad`) holds unshipped work: keep; the deletion list waits for the owner.
+- `feat/e4-tools` ideas were carried over and rebuilt (slice ZP-E4, `docs/IDEAS.md`); the old branch waits for the owner to see the list, then the week master deletes it.
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a

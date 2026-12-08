@@ -1,0 +1,11 @@
+/* Tools card (slice E4). Colours from tokens.css only. */
+.tl-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.tl-tab.is-on, .tl-b.is-on { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent); }
+.tl-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-2) var(--sp-3); align-items: center; margin-bottom: var(--sp-3); }
+.tl input, .tl select, .tl textarea { box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.tl textarea { padding: var(--sp-2) var(--sp-3); margin-top: var(--sp-1); resize: vertical; }
+.tl-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.tl-b { min-height: 44px; min-width: 44px; }
+.tl-out { margin: 0 0 var(--sp-2); font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tl-clock { margin: var(--sp-2) 0; font-size: var(--fs-2xl); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.tl-big { margin: var(--sp-2) 0; font-size: var(--fs-xl); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
