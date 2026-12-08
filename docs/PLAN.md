@@ -405,7 +405,7 @@ tiny step per message.
 
 Open slices follow in full, each listed once.
 
-### Merged slices (one line each; PR numbers from `git log origin/main`, 2026-12-04)
+### Merged slices (one line each; PR numbers from `git log origin/main`, reconciled 2026-12-08)
 
 - Slice 1: shell, weather, self-update. Merged (PR 2). Files: `index.html`, `sw.js`, `js/app.js`, `js/lib/{store,update,weather,icons,dom}.js`, `css/tokens.css`. The iPhone install and second-merge update proof is not recorded in the handoff; confirm it when next on the phone.
 - Slice 2: retro-modern look. Merged (PR 7). Contrast guard `scripts/check_contrast.py`.
@@ -429,38 +429,23 @@ Open slices follow in full, each listed once.
 - Calendar B1 to B3: B1 tapped day with hour rows (PR 52), B2 drag to move and stretch events (PR 53), B3 layers, groups, saved sets, hide private (PR 58). Private layers behind a PIN (slice D, PR 37) await review (SUBSESSIONS row 7).
 - Daily helpers: C1 To-do and reminders (PR 60, toast follow-up PR 71), C2 Calm card, stretches and breathing (PR 67; not the older "calendar slice C2", PR 31), G1 At a glance settings and spoken brief (PR 63), G2 picture of the day and on this day (PR 64), glance line (PR 41).
 - News: N1 search, filters and more sources (PR 65), N2 search all news and place photos (PR 66); these cover part of 9c and 10, which stay listed below until checked against their done criteria.
+- Tools card (ZP-E4): tip and split, units, timer, coin and dice, picker. Merged (PR 95). Audit P1 "Not saved" bar (PR 94). News 9b grouping and ranking (PR 81), 9d saved stories (PR 82).
 - Docs: D0 sharing design and threat model (PR 69; `docs/sharing-design.md`), E0 sports score source (PR 68), owner brief and decision 33 (PR 39), SUBSESSIONS plan (PR 55). Slice 13b PR 1, the iOS Google sign-in spike, merged (PR 30).
 
-### Open slices
+### Open slices (reconciled 2026-12-08 against `git log origin/main`; a slice counts as shipped only with its PR number)
 
-### Slice 9b: verification and ranking (Sonnet; design sections 2 and 3)
-- Goal: group stories on the phone, "Reported by N" and "Single source so far", Updated and
-  Correction labels, ranking with More, Less, Hide source and "Why am I seeing this?".
-- Files: `js/lib/news-group.js`, `js/lib/news-rank.js`, `js/widgets/news.js`, a saved feed
-  fixture under `scripts/fixtures/`.
-- Done: grouping hits and misses on the fixture are recorded in the PR; labels show; preferences
-  live in `news.prefs` (private) and survive reload; Manage resets weights; 400 stories group in
-  under 300 ms on the owner's iPhone, or the number is recorded and option B (design 7.3) goes to
-  the owner.
-- Verify: guards, fixture test, iPhone timing, 375px screenshot.
+Shipped since the last reconcile, each with proof:
+- Slice 9b: verification and ranking. Merged (PR 81): `news-group.js`, `news-rank.js`, `news-label.js`, `scripts/test_news_group.js`. Still open: the 400 stories in 300 ms timing on the owner's iPhone (record the number or send option B, design 7.3, to the owner).
+- Slice 9c: search. Merged as N1 (PR 65) and N2, live search (PR 66): `news-search.js`, `functions/api/search.js`, `scripts/test_news_search.js`, `scripts/test_news_live.js`. Built under other file names than the entry below named. Still open: the 100 ms on 3,000 stories measurement and the "no query in any URL or log" check, both to be recorded.
+- Slice 9d: saved articles. Merged (PR 82): `news-saved.js`, `news-saved-ui.js`, `functions/api/archive.js`, `scripts/test_news_saved.js`, `scripts/test_archive.js`.
+- Slice 12 indicators: user-configured indicator labelled "indicator" shipped inside PR 70 (`stocks-data.js` `setIndicator`, `widgets/stocks.js`). Only the Opus review of the stock wording is open.
+- Slice ZP-E4 (Tools card): tip and split, unit converter, timer, coin and dice, random picker. Merged (PR 95; ideas carried over from the old `feat/e4-tools` branch). "AI tidy" is not built (owner decision 2026-12-08: not now); it stays in `docs/IDEAS.md`.
+- Slice ZP-P1 (audit): visible "Not saved" bar with a retry queue. Merged (PR 94).
+- Slice 10b partly: the spoken brief of the At a glance card shipped as G1 (PR 63, `widgets/glance.js`, `speechSynthesis`). The separate briefing widget below is not built.
+- Slice 16 partly: the design and threat model shipped as D0 (PR 69, `docs/sharing-design.md`). The crypto prototype with test vectors is not built.
+- Slice 13b: PR 1, the iOS sign-in spike, only (PR 30). Connect, event add and sign-out are not built (`calendar-sources.js` says "slice 13b PR 2").
 
-### Slice 9c: search (Sonnet; design section 4)
-- Goal: 14-day search on the phone with topic, place, date and source filters, plus live search.
-- Files: `js/lib/news-index.js`, `functions/api/search.js`, `js/widgets/news.js`.
-- Done: phone search answers in under 100 ms on 3,000 stories; filters work; live search goes by
-  POST, is limited to catalogue domains by default, shows the "your words go to GDELT" note once,
-  and shows a plain message when rate limited (owner choice 7 can turn live search off).
-- Verify: guards, preview deploy, no query in any Zimpost URL or log.
-
-### Slice 9d: saved articles (Sonnet; design `docs/news-design.md` section 6a)
-- Goal: save a story for good with a note, find it again, and link an Internet Archive copy.
-- Files: `js/lib/news-saved.js`, `functions/api/archive.js`, `js/widgets/news.js`.
-- Done: save, note, remove with Undo, search, filter and export (Markdown and JSON) with import;
-  saved items outlive the 14 day limit, a reload and an app update; persistent storage is asked
-  for and its state shown in Settings; the archive lookup goes by POST, stores `found` or `none`,
-  shows its first-use note and can be turned off (owner choice 11); "Ask the Archive to save"
-  opens the Archive's own page only after the public-copy sheet.
-- Verify: guards, reload and update test, export round trip, no saved link in any Zimpost URL or log.
+Not started (no file or PR found, 2026-12-08): 9e foreign sources and translation, 9f compare coverage, 10 place context and maps (only Commons place photos exist, PR 66, `functions/api/placepic.js`), 10c threads, 13c Outlook sign-in, 17 to 20 sync, household, sharing, spaces. The full entries stay below as the plan for each; the ones for 9b, 9c and 9d are kept for their done criteria.
 
 ### Slice 9e: foreign sources and translation (Sonnet; design section 6d)
 - Goal: in-country and international outlets in their own languages, translated into English.
@@ -509,7 +494,7 @@ Open slices follow in full, each listed once.
   Follow keeps a thread past 90 days; no AI text.
 - Verify: guards, fixture test, cache check, 375px screenshot.
 
-### Slice 10b: daily briefing (Sonnet; design section 6)
+### Slice 10b: daily briefing (PARTLY: the glance spoken brief, PR 63; Sonnet; design section 6)
 - Goal: a short written briefing from the top groups, read aloud with the phone voice.
 - Files: `js/widgets/briefing.js`, `js/lib/speak.js`; `functions/api/tts.js` only if the owner
   picks voice option C or D.
@@ -524,7 +509,7 @@ Open slices follow in full, each listed once.
 - Done: an event added in Zimpost appears in the Google and Outlook apps; no token in any URL,
   log, commit or chat; signing out removes the token from the phone.
 
-### Slice 16: sharing design spike (Opus)
+### Slice 16: sharing design spike (design PART shipped, D0 PR 69; crypto prototype open; Opus)
 - Goal: confirm or change sections 9.2 to 9.6 by prototyping the crypto and protocol, and settle the
   owner decisions in section 12.
 - Files: `docs/sharing-design.md` (D0 design), a crypto test page or script with test vectors.
@@ -584,13 +569,19 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
 
 ### Audit 2026-12-08 (auditor's claims, not yet confirmed)
 - Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
-- Order: P1 "Not saved" bar (running in its own session), then P2 back up everything, P3 move the app key and
+- Order: P1 "Not saved" bar (merged, PR 94), then P2 back up everything, P3 move the app key and
   calendar links to `secret-db.js`, P4 hold `skipWaiting` until the page is clean. They touch the same storage
   code and version line, so they are stacked after P1, never parallel. Check each finding on the screen first.
 - Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).
 - Owner direction: a large update, fresher look, stocks and calendars, easy way to get everything in, leaders as
   models. Words in `docs/IDEAS.md` (2026-12-08). Design first (Opus), then slices.
-- `feat/e4-tools` ideas were carried over and rebuilt (slice ZP-E4, `docs/IDEAS.md`); the old branch waits for the owner to see the list, then the week master deletes it.
+- `feat/e4-tools` ideas were carried over and rebuilt (slice ZP-E4, PR 95, `docs/IDEAS.md`); the old branch waits for the owner to see the list, then the week master deletes it.
+
+### Secure unlock for the most sensitive data (owner idea, 2026-12-08; open, design not started here)
+- Idea: the easiest and most secure way to unlock the most sensitive data: the device's Face ID, fingerprint or
+  device passcode where the device offers it, and a strong passcode as the fallback. A design is being written for
+  ZimplyTax first; Zimpost only records the idea and reuses that design later (candidates: the private calendar
+  layers PIN, the "If I am gone" notes folder, the vault, later encrypted sync). No code and no decision here yet.
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a

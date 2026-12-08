@@ -26,3 +26,6 @@
 - **Tools card shell.** A folded card on Home with tabs for the five tools; nothing is sent anywhere; a running timer or typed options hold an app update back. BUILT (slice ZP-E4).
 - **Later, not on the old branch:** more converters (currency needs a rates source and the owner's yes), a repeat of the last timer, a "keep screen on" option for the timer.
 - **AI tidy (owner decision 2026-12-08: not now).** Kept in the AI clean-up idea above; nothing is built.
+
+## Owner idea, 2026-12-08 (stays until it ships or the owner drops it)
+- **Easiest and most secure unlock for the most sensitive data.** Device Face ID, fingerprint or device passcode where the device offers it, and a strong passcode as the fallback. A design is being written for ZimplyTax first; Zimpost reuses it later for the private calendar layers, the "If I am gone" folder, the vault and encrypted sync. Recorded in `docs/PLAN.md`. Nothing built.
