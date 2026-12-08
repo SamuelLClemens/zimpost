@@ -579,6 +579,12 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
   models. Words in `docs/IDEAS.md` (2026-12-08). Design first (Opus), then slices.
 - `feat/e4-tools` ideas were carried over and rebuilt (slice ZP-E4, PR 95, `docs/IDEAS.md`); the old branch waits for the owner to see the list, then the week master deletes it.
 
+### Stocks: free data (ZP-STOCKS research, 2026-12-08; owner decision, not reviewed by a lawyer)
+Owner: add all the free data we can, with a disclaimer, personal use. Research and the full slice table: `docs/stocks-free-data.md`.
+Order (stacked, server files; after ZP-P3 and the week's other server and CI slices): ZP-ST1 disclaimer and source line (Sonnet);
+ST2 last-known fallback (Sonnet); ST3 check Finnhub free endpoints live (Haiku); ST4 currencies (Sonnet); ST5 history, Massive bars (Sonnet; counsel first);
+ST6 SEC filings (Sonnet); ST7 company news (Sonnet, if free); ST8 crypto (Sonnet); ST9 tips file, HELD for counsel.
+
 ### Secure unlock for the most sensitive data (owner idea, 2026-12-08; open, design not started here)
 - Idea: the easiest and most secure way to unlock the most sensitive data: the device's Face ID, fingerprint or
   device passcode where the device offers it, and a strong passcode as the fallback. A design is being written for
