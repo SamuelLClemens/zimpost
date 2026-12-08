@@ -186,12 +186,13 @@ function persist() {
   }
 }
 
+// Returns true when the write reached the device (false: kept in memory, bar shown, retried).
 export function set(key, value) {
   data[key] = value;
-  persist();
+  return persist();
 }
 
 export function remove(key) {
   delete data[key];
-  set("schema", data.schema);
+  return set("schema", data.schema);
 }

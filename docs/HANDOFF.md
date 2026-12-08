@@ -1,37 +1,39 @@
-# Handoff: 2026-12-08 (ZP-P11 headless browser tests in CI)
+# Handoff: 2026-12-08 (ZP-P3 secret store)
 
 ## Shipped
-- Audit slice P11: two headless Chrome tests, run by a new `browser` job in `.github/workflows/guards.yml`
-  (each test is its own step with `if: always()`, so one failure never hides the other).
-  - `scripts/browser/test_update_delivery.py` (19 checks): old copy gets the new release by itself when clean;
-    a page with typed text is not reloaded, keeps its text, still runs the old files (no mix), keeps both caches,
-    shows "Update ready"; once clean and the person leaves, it moves and the old cache goes (PR 97 behaviour).
-  - `scripts/browser/test_storage_failure.py` (17 checks): a throwing write (quota full, then blocked) shows the
-    "Not saved" bar with the reason, keeps the value in memory, and the write is retried (by itself, and by
-    "Retry now") until it reaches localStorage (PR 94 behaviour).
-  - `scripts/browser/harness.py`: stdlib DevTools client, Chrome launcher, swappable-folder server, release builder
-    (copies `site/`, appends a marker, rebuilds the manifest with `build-manifest.py`'s own `compute()`). No site file touched.
+- Audit slice P3, PR 99: the app key and calendar links move from plain localStorage (`myday.store` field
+  `secrets`) into the IndexedDB secret store (`zimpost-secrets`, store `keys`: `app-key`, `link:<id>`).
+  - One-time move: copy all, read back and compare, write a `migrated` marker, read it back, then remove the
+    plain copy. Before the marker the plain copy is the source; after it, the plain copy is only removed.
+  - A failed or interrupted move keeps the plain copy and retries on the next start and on return to the app.
+  - A failed save keeps the value in memory and shows the "Not saved" bar; nothing goes back to plain text.
+  - DB version stays 1 (an old window held open by P4 would fail a version bump).
+  - `app.js` waits up to 1.5 s for the store before the first screen; `api()` waits before reading the key.
 
 ## Verified
-- Local, Chrome 158, 375 px: both tests green (about 1 minute and 35 s).
-- Each test fails when the behaviour is broken on purpose (one change at a time, restored after):
-  `skipWaiting()` at install (4 checks fail); clean page never asks the worker (3 and 2 checks fail);
-  `persist()` no longer calls `markFailed` (6 fail); retry timer removed (2 fail).
-- `python3 scripts/check.py` run locally.
+- `scripts/test_secret_store.js`: fresh install, old layout, interrupted at each step, store that throws,
+  read-back mismatch, stale plain copy after the move, odd data. Breaking verify or the marker fails it.
+- Headless Chrome, 375 px and 1440 px, made-up values: release on `main` saves a key and a link, the new
+  release moves both, Settings shows "A key is saved on this phone." and the calendar host, a second cold
+  start reads from the store, 0 exceptions, no value in console, errors or URL. Proof script and screenshots
+  are in the week notes folder (`zp-p3/`), outside the repo.
+- `python3 scripts/check.py` and both `scripts/browser/` tests run locally.
 
 ## Not done / known issues
-- No test of the IndexedDB (`pieces.js`) failure path, and nothing on the owner's iPhone Home Screen.
-- The unsaved-text case uses the Settings calendar form; another form that sets `data-dirty` is not covered.
-- First jump from an old live release (worker without `zp-activate`) is not testable here (see P4 handoff).
-- No bug found in the app by these tests.
+- `myday.store.damaged` (kept when the store cannot be parsed) may still hold old plain values.
+- P2 (back up everything) must not read the `keys` store.
+- No IndexedDB (some private modes): the key lives in memory only, with the "Not saved" bar.
+- A rollback to an older build would not see the moved key; it would need to be typed again.
+- Not yet checked on the owner's iPhone Home Screen.
 
 ## Open decisions (need the owner)
-1. On the phone: Stocks (app key, Finnhub secret), calendars, notes folders, quiz walk-through; confirm the P4 update path on the iPhone.
+1. On the phone: Stocks (app key, Finnhub secret), calendars, notes folders, quiz walk-through; confirm the
+   P4 update path and that the saved key and calendars survive the P3 update on the iPhone.
 2. `www.zimpost.com` DNS and redirect (desk E9); Cloudflare Web Analytics off; Google OAuth client.
 3. For Omer Hanegbi or Omri Siri: the legal list in `docs/news-design.md` section 11, child accounts, sharing gates.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Take the next open audit slice (P2 back up everything, P3 secret store
-> if not merged); check its done criterion in docs/PLAN.md first.
+> Read CLAUDE.md and docs/HANDOFF.md. Take the next open audit slice (P2 back up everything; it must not read
+> the `keys` secret store); check its done criterion in docs/PLAN.md first.

@@ -1,8 +1,9 @@
 // The device-only secret store (design 2.5): IndexedDB database "zimpost-secrets", kept apart from
 // pieces, layout and config so export and sync (which read pieces only) can never carry it.
 // Stores: "pending" (one sign-in in progress, keyed by state), "accounts" (sign-in tokens, slice 13b
-// PR 2) and "keys" (the non-extractable encryption key, PR 2). Nothing here is ever logged or sent
-// anywhere except as a POST body to this app's own server.
+// PR 2) and "keys" (the app key and the calendar links, see secrets.js; audit slice P3). Nothing here
+// is ever logged, put in a backup or export, or sent anywhere except as a POST body to this app's own
+// server.
 const DB = "zimpost-secrets";
 const STORES = { pending: "state", accounts: "id", keys: "id" };
 let dbPromise = null;
