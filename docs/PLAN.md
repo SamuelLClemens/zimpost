@@ -249,7 +249,8 @@ Each widget lists data source, storage kind, sharing default and what is deliber
    Mekonging's layout. Folded, the card shows one line. Mekong-only parts (city lists, marine,
    travel spots) are left out; the place comes from Settings. Storage: piece cache. Sharing:
    shareable (place and units).
-2. **News** (design: `docs/news-design.md`, slices 9 to 9f, 10b and 10c). A fixed catalogue of
+2. **News** (design: `docs/news-design.md`, slices 9 to 9d, then rich news ZP-N1 to ZP-N11 in part 14:
+   pictures, maps, listen, context, counts and slant signals, owner decision L1 of 2026-12-08). A fixed catalogue of
    outlet RSS feeds (BBC, NPR, DW, France 24, CBC, ABC, RNZ, Al Jazeera, WHO, NASA and others)
    through `functions/api/news.js` with a feed-id allowlist; GDELT DOC for place stories and live
    search. Stories are grouped on the phone into "Reported by N" or "Single source so far"; no
@@ -283,7 +284,7 @@ Each widget lists data source, storage kind, sharing default and what is deliber
    a story's place, cached, descriptive User-Agent, CC BY-SA attribution kept. Optional Workers AI
    note labelled "AI note, may be wrong" (slice 10; check the free allocation first). Pattern from
    Kagi News: a short timeline plus a context block per story. A place named in a story opens a
-   sheet with an OpenStreetMap map (attribution, no bulk prefetch), a Wikimedia Commons photo with
+   sheet with a self-drawn Natural Earth map (no tiles, design 14.2), a Wikimedia Commons photo with
    its author and licence (no licence, no photo) and Wikidata facts (`docs/news-design.md`
    section 5). Storage: cache. Sharing: none.
 5. **Notes.** Quick capture first (one tap, keyboard up), then title and body. Type `doc` per
@@ -436,72 +437,35 @@ Open slices follow in full, each listed once.
 
 Shipped since the last reconcile, each with proof:
 - Slice 9b: verification and ranking. Merged (PR 81): `news-group.js`, `news-rank.js`, `news-label.js`, `scripts/test_news_group.js`. Still open: the 400 stories in 300 ms timing on the owner's iPhone (record the number or send option B, design 7.3, to the owner).
-- Slice 9c: search. Merged as N1 (PR 65) and N2, live search (PR 66): `news-search.js`, `functions/api/search.js`, `scripts/test_news_search.js`, `scripts/test_news_live.js`. Built under other file names than the entry below named. Still open: the 100 ms on 3,000 stories measurement and the "no query in any URL or log" check, both to be recorded.
+- Slice 9c: search. Merged as N1 (PR 65) and N2, live search (PR 66): `news-search.js`, `functions/api/search.js`, `scripts/test_news_search.js`, `scripts/test_news_live.js`. Built under other file names than the old entry named. Still open: the 100 ms on 3,000 stories measurement and the "no query in any URL or log" check, both to be recorded.
 - Slice 9d: saved articles. Merged (PR 82): `news-saved.js`, `news-saved-ui.js`, `functions/api/archive.js`, `scripts/test_news_saved.js`, `scripts/test_archive.js`.
 - Slice 12 indicators: user-configured indicator labelled "indicator" shipped inside PR 70 (`stocks-data.js` `setIndicator`, `widgets/stocks.js`). Only the Opus review of the stock wording is open.
 - Slice ZP-E4 (Tools card): tip and split, unit converter, timer, coin and dice, random picker. Merged (PR 95; ideas carried over from the old `feat/e4-tools` branch). "AI tidy" is not built (owner decision 2026-12-08: not now); it stays in `docs/IDEAS.md`.
 - Slice ZP-P1 (audit): visible "Not saved" bar with a retry queue. Merged (PR 94).
-- Slice 10b partly: the spoken brief of the At a glance card shipped as G1 (PR 63, `widgets/glance.js`, `speechSynthesis`). The separate briefing widget below is not built.
+- Slice 10b partly: the spoken brief of the At a glance card shipped as G1 (PR 63, `widgets/glance.js`, `speechSynthesis`). The edition Listen button is ZP-N3 below.
 - Slice 16 partly: the design and threat model shipped as D0 (PR 69, `docs/sharing-design.md`). The crypto prototype with test vectors is not built.
 - Slice 13b: PR 1, the iOS sign-in spike, only (PR 30). Connect, event add and sign-out are not built (`calendar-sources.js` says "slice 13b PR 2").
 
-Not started (no file or PR found, 2026-12-08): 9e foreign sources and translation, 9f compare coverage, 10 place context and maps (only Commons place photos exist, PR 66, `functions/api/placepic.js`), 10c threads, 13c Outlook sign-in, 17 to 20 sync, household, sharing, spaces. The full entries stay below as the plan for each; the ones for 9b, 9c and 9d are kept for their done criteria.
+Not started (no file or PR found, 2026-12-08): the rich news slices ZP-N1 to ZP-N11 below (they replace 9e, 9f, 10, 10b and 10c; only Commons place photos exist, PR 66, `functions/api/placepic.js`), 13c Outlook sign-in, 17 to 20 sync, household, sharing, spaces. The full entries stay below as the plan for each.
 
-### Slice 9e: foreign sources and translation (Sonnet; design section 6d)
-- Goal: in-country and international outlets in their own languages, translated into English.
-- First step: the 20 headline test per language with the chosen provider (owner choice 9); the
-  owner marks 10 per language; record the marks in the PR. Also check the provider's language
-  list (he, fa, uk), the free allowance against real volume, and whether GDELT titles come back
-  in English.
-- Files: `functions/_lib/feeds.js` (new feeds, `lang`), `functions/_lib/translate.js`,
-  `functions/api/translate.js`, `js/lib/news-sources.js`, `js/widgets/news.js`.
-- Owner step: add the `AI` binding; a DeepL Free key as a Pages secret only if a language falls back.
-- Done: foreign stories show English with "Translated from X by machine" and the original
-  (right to left where needed); `translate.js` refuses text, unknown feeds and more than 40 ids;
-  a repeat call is served from cache; with translation down, stories show in the original with
-  "Not translated today"; every new outlet's funding has a source link or says unverified;
-  state-run outlets follow owner choice 10.
-- Verify: guards, preview deploy, curl tests for the refusals, 375px screenshot with Hebrew.
+### Rich news slices ZP-N1 to ZP-N11 (design `docs/news-design.md` part 14, 2026-12-08)
+Owner decisions L1 and L2 (`docs/IDEAS.md`): rich news, built for the owner only. These ids are new
+and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and done lines: design
+14.7; the old 9e, 9f, 10, 10b and 10c entries moved to design 14.10. Choices N-1 to N-5: design 14.8.
 
-### Slice 9f: compare coverage (Sonnet; design section 6c)
-- Goal: headlines side by side with country, owner and funding; differing words and numbers;
-  coverage facts; wire copies counted once. No score.
-- Files: `js/lib/news-compare.js`, `js/widgets/news.js`, a word guard in `scripts/check.py`,
-  a fixture under `scripts/fixtures/`.
-- Done: word marks, differing numbers and coverage facts match the fixture; "Reported by N"
-  counts wire copies once; the guard fails the build on "spin", "bias", "true", "false" or
-  "verified" in news strings; the "headlines and summaries only" line shows.
-- Verify: guards, fixture test, 375px screenshot.
-
-### Slice 10: place context and maps (Sonnet; design section 5)
-- Goal: Wikipedia and Wikidata summaries for places, and a story place sheet with map, credited
-  Commons photo and facts; optional labelled AI note; cached.
-- Files: `functions/api/context.js`, `js/widgets/place.js`, `js/lib/places.js` (gazetteer).
-- Owner step: add the `AI` binding if the AI note is wanted.
-- Done: a place link in a story opens the sheet; the map shows OpenStreetMap attribution; the
-  photo shows author and licence, and no licence means no photo; "Map unavailable" shows when
-  tiles fail; a repeat view is served from cache (1 day edge, 30 days phone).
-- Verify: guards, preview deploy, cache header check, 375px screenshot.
-
-### Slice 10c: threads, timeline and background (Sonnet; design section 6b)
-- Goal: join groups into threads across days, show a timeline, connected threads with their
-  shared names, and background for the top 3 names on tap.
-- Files: `js/lib/news-threads.js`, `functions/api/context.js` (`{ name, kind }`),
-  `js/widgets/news.js`, a 14 day fixture under `scripts/fixtures/`.
-- Done: thread joins on the fixture are recorded in the PR; the timeline lists dated steps
-  oldest first; connections show their shared names and say "may be related"; Background loads
-  only on tap with the Wikipedia description and credit, and "Not this" hides a wrong match;
-  Follow keeps a thread past 90 days; no AI text.
-- Verify: guards, fixture test, cache check, 375px screenshot.
-
-### Slice 10b: daily briefing (PARTLY: the glance spoken brief, PR 63; Sonnet; design section 6)
-- Goal: a short written briefing from the top groups, read aloud with the phone voice.
-- Files: `js/widgets/briefing.js`, `js/lib/speak.js`; `functions/api/tts.js` only if the owner
-  picks voice option C or D.
-- Done: built on the first open after the briefing time (default 07:00); "Listen" reads it with
-  `speechSynthesis` from a tap, tested in the owner's Home Screen app; outlet audio is a link
-  out; no AI text unless the owner turned it on, and then labelled "AI note, may be wrong".
-- Verify: guards, iPhone listening test, 375px screenshot.
+| Id | Was | Model | Done when (short) |
+|---|---|---|---|
+| ZP-N1 | new | Sonnet | `#news` screen with sections, text-only mode and the "That is today's news" end at 375 px and desktop |
+| ZP-N2 | map part of 10 | Sonnet | Self-drawn Natural Earth country map with regions shaded; disputed lines dashed; Crimea and Donbas check in the PR |
+| ZP-N3 | 10b | Sonnet | One Listen button reads the edition with the phone voice in the Home Screen app; nothing leaves the phone |
+| ZP-N4 | rest of 10 | Sonnet | Context tab and place sheet with Wikipedia credit, "Not this", cache; no tiles |
+| ZP-N5 | new | Sonnet | Credited Commons or NASA picture per story through the proxy, or the map; SVG and oversize refused |
+| ZP-N6 | 10c | Sonnet | Threads and timeline as design 6b |
+| ZP-N7 | new | Sonnet | In Zimpost and GDELT counts with method links; "Possibly the same story" with a split tap |
+| ZP-N8 | 9f | Sonnet, Opus wording review | Compare and slant signals with method and confidence; word guard per choice N-1 |
+| ZP-N9 | 9e | Sonnet | Foreign sources and translation as design 6d |
+| ZP-N10 | new | Sonnet, Opus sanitiser review | Reader view for open-licence text only, from allowlisted JSON blocks |
+| ZP-N11 | new | Opus design check, then Sonnet | War situation map: sourced layers with data dates, "Not Zimpost's own claim", no unsourced front line |
 
 ### Slices 13b and 13c: Gmail and Outlook sign-in (Sonnet; Opus reviews token handling)
 - Goal: "Connect" for each source per the 13a design; adding an event from Zimpost reaches the

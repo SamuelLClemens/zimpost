@@ -1,4 +1,4 @@
-# News design (slices 8b, 9, 9b, 9c, 9d, 9e, 9f, 10, 10b, 10c, 15)
+# News design (slices 8b, 9, 9b, 9c, 9d, 15, and rich news ZP-N1 to ZP-N11 in part 14)
 
 Design for PLAN widgets 2, 4, 9 and 10, written before any news code. Docs only.
 Date: 2026-12-03. Facts about feeds, Cloudflare, Safari, GDELT and Wikimedia were checked on the
@@ -269,6 +269,9 @@ news, notes and calendar together. Not part of these slices.
   used for places.
 
 ### 5.3 The sheet
+Superseded on 2026-12-08 by part 14: the map is drawn by Zimpost from Natural Earth shapes and
+photos come through the server. The phone loads nothing from the OSM tile host or
+`upload.wikimedia.org`. The sheet layout below still applies.
 ```
 +-------------------------------------------+
 | Nairobi, Kenya                       [x]  |
@@ -771,8 +774,8 @@ slice 9b. If it fails, slice 9b records the number and option B becomes an owner
 | T6 | "Reported by N" read as "true" | Wording in 2.4; no "verified" word anywhere; wire copies count once (6c.3) |
 | T7 | AI text read as fact | AI off by default; label "AI note, may be wrong" |
 | T8 | Rights of outlets and photographers | Safe default (1.4); credits on every image; section 11 |
-| T9 | Third-party tracking through images or audio | Publisher images off; only OSM tiles and Wikimedia images load from third-party hosts (5.3); no outlet scripts |
-| T13 | A future Content Security Policy blocks maps or photos | Zimpost has no CSP today (checked `site/index.html` and `site/_headers` on 2026-12-03). If one is added, `img-src` must list the OSM tile host and `upload.wikimedia.org` |
+| T9 | Third-party tracking through images or audio | Publisher images off; no outlet scripts. Superseded 2026-12-08: nothing loads from a third-party host (14.4, T20) |
+| T13 | A future Content Security Policy blocks maps or photos | Superseded 2026-12-08: the CSP in `site/_headers` exists and stays strict; maps are self-drawn and photos arrive as data URLs (14.4) |
 | T10 | Stories, saved items and preferences lost when Safari clears storage | Stories are re-fetchable; saved items are not, so: `navigator.storage.persist()` on the first save, "Export saved" (Markdown and JSON) with import, additive storage changes only, never lost by an update (6a.2); `news.prefs`, `news.saved` and `news.threads` are normal pieces under the PLAN 9.4 storage and sync rules; Safari eviction risk per [P15] |
 | T11 | Voice note audio leaves the phone | Recording stays in the piece; keyboard dictation is the owner's iOS setting |
 | T12 | Upstream rate limits (GDELT 1 per 5 s, Wikimedia etiquette) | Edge caches in 7.2; plain "try again" messages |
@@ -847,7 +850,8 @@ Not answered here. Each item blocks only the feature named.
 3. Playing outlet audio (NPR News Now, Up First) inside the app instead of linking out (10b).
 4. Reading outlet headlines and summaries aloud with the phone voice or a server voice (10b).
 5. The Guardian Open Platform non-commercial key (later source).
-6. Esri keyless map tiles versus OpenStreetMap only (slice 10).
+6. Esri keyless map tiles versus OpenStreetMap only (slice 10). Moot since 2026-12-08: no tiles
+   are used (14.2 W2).
 7. GDELT terms for showing search results (slice 9c).
 8. Using third-party bias or reliability ratings (not planned).
 9. Voice audio sent to Apple by keyboard dictation or `webkitSpeechRecognition` (slice 8b).
@@ -935,6 +939,7 @@ Internet Archive (checked 2026-12-03):
   limits and sign-in needs are **unverified**.
 
 ## 13. Owner choices
+The rich news choices of 2026-12-08 are in 14.8.
 Decided by the owner on 2026-12-03: the recommended option for every item below (PLAN decisions
 30 and 31). The options are kept for the record.
 1. **Build order**: the proposed order after the calendar slices (notes and voice notes,
@@ -973,3 +978,643 @@ for the record):
     Cloudflare) or off. Chosen: on, with the first-use note.
 12. **AI framing note in Compare**: off, or on with the label "AI note, may be wrong".
     Chosen: off (decision 31 keeps AI off by default).
+
+## 14. Rich news (slice ZP-NEWS, 2026-12-08)
+
+Design only, written before any code. Owner decisions L1 and L2 (`docs/IDEAS.md`, 2026-12-08,
+not reviewed by a lawyer): the owner wants the news "the most thorough way", and every extra is
+built for the owner's own use only. Nothing here is offered to other people before the legal
+consultation at the end (14.5). Facts about outside products carry their sources; a fact with
+fewer than three independent sources says **ESTIMATED**, and terms that could not be read on the
+provider's own page say **UNCONFIRMED**. Terms quotes were read on the linked page on 2026-12-08.
+
+### 14.0 Summary in short words
+- A **News screen** (route `#news`) with sections, a lead story, a picture or a map on every
+  story, one big **Listen** button, and a clear "That is today's news" end.
+- Every story page has tabs: **Story, Map, Context, Compare, Slant**.
+- **Maps are drawn by Zimpost** from public domain country shapes kept in the app. No map tiles
+  from any company.
+- A **war situation map** shows only what named sources publish, each with the date of its data.
+- **Slant** is shown as signals Zimpost works out itself, each with its method and how sure it
+  is. No left or right score, no "true" or "false".
+- **The phone talks only to Zimpost.** Pictures, text and counts come through Zimpost's own
+  server, so no outside company sees the phone.
+- Build order: ZP-N1 to ZP-N11 (14.7). Five choices for the owner, N-1 to N-5 (14.8).
+
+Superseded by this part (kept above for the record):
+- 5.3 map and photo loading straight from the OpenStreetMap tile host and `upload.wikimedia.org`:
+  maps are self-drawn (14.2 W2) and photos come through the server as `placepic.js` does today.
+- T9 and T13 in section 9: the CSP exists (`site/_headers`) and stays strict (14.4).
+- Legal item 6 (Esri keyless tiles versus OpenStreetMap): no tiles are used.
+- The PLAN entries for slices 9e, 9f, 10, 10b and 10c: their detail now lives in 14.7 as ZP-N9,
+  ZP-N8, ZP-N2 and ZP-N4, ZP-N3, and ZP-N6. Sections 5, 6, 6b, 6c and 6d still hold the method.
+- The new ids ZP-N1 onward are unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c.
+
+### 14.1 Leaders: what they do and what Zimpost takes
+Some leader pages could not be read by automated tools on 2026-12-08 (bbc.com blocked, cnn.com
+answered HTTP 451, text.npr.org timed out). Features that no source confirmed are left out:
+a "key points" box on BBC live pages, a CNN "What we know" box, and "Listen to this article" on
+BBC, CNN or NPR were searched for and not found [L13].
+
+| Leader | What it does (sources) | What Zimpost takes |
+|---|---|---|
+| BBC | "Ukraine in maps" colours areas of Russian control, names its data sources (ISW, UK Ministry of Defence, BBC research) and carries a standing line that fast-moving events may not yet show [L1]. One BBC article seen in three copies: **ESTIMATED** as a general BBC practice. Live tag with clock times on running stories: **ESTIMATED** (2 archive sources) [L2]. | Every map names its sources and the date of its data, with a "may be out of date" line. A Live tag and clock time on running stories. |
+| CNN | 5 Things, a short daily audio digest that also explains the war in Ukraine [L3]. A text-only site launched in 2017: **ESTIMATED** (1 source) [L4]. | A short spoken edition. A text-only mode. |
+| NPR | text.npr.org: a no-images, no-ads text page, running since 2005 [L4] [L5]. News Now: an hourly five-minute bulletin [L6]. Since December 2023 one big play button in the app starts a continuous stream [L7]. | One big Listen button for the whole edition. A text-only mode of a few kilobytes. |
+| Ground News | Rates each outlet, not each article, by averaging up to three outside raters (AllSides, Ad Fontes Media, Media Bias/Fact Check), and shows a left, centre and right bar of sources per story with a "Blindspot" flag [L8]. CJR reports a dispute over using those ratings without permission [L9]. | Say plainly that an outlet label is about the outlet, not the article. A "covered mostly by one kind of outlet" flag. Do not copy outside ratings (14.3, 14.5). |
+| AllSides | Headline roundups put three framings of one story side by side and rotate their order so one side is not always first; five categories from a -6 to +6 scale; methods are blind surveys and editorial panels [L10]. | A "how outlets describe it" card in rotated order. The method one tap away from any label. |
+| Google News Full Coverage | One page per story with a timeline, explainers, fact checks and card labels (Local Source, Most Referenced, Opinion, Fact Check); everyone sees the same page [L11]. | Story page with Timeline and Context. Type labels on cards where the feed gives them. The same page for everyone: no hidden personal ranking on that page. |
+| Kagi News | One edition a day as a deliberate end, clustered stories with their source list, no tracking [L12]. | "That is today's news" end. Every summary line names its outlet. |
+
+Independence: a product's own pages count as one source, and copies of one article count once.
+By that test only the Google News row has three independent sources [L11]. Every other row is
+**ESTIMATED**: the product's own pages plus one or two outside reports (CNN 5 Things: two podcast
+directories [L3]; text.npr.org: Poynter and NiemanLab [L4] [L5]; News Now and the NPR app: NPR's
+own pages and its store listing [L6] [L7]; Ground News, AllSides and Kagi: their own pages plus
+Wikipedia, CJR or NiemanLab). Zimpost takes patterns from them, not facts it shows on screen.
+
+### 14.2 The wishes one by one
+For each wish: what it does, free sources and their terms, cost, limits and the fallback.
+Cost is free for everything chosen. Nothing here needs an account unless it says so.
+
+**W1. A picture for every story**
+- What: each story shows a picture. The picture is of the place or the subject, not of the
+  event, and says so: "Photo of Kharkiv (2019), not of this event".
+- Sources, in order:
+  1. Wikimedia Commons, through the existing proxy pattern of `functions/api/placepic.js`
+     (open licence or public domain, author and licence kept, no licence means no picture).
+     Terms: "If the license requires you to link to or provide a copy of the license, do this."
+     [R1]
+  2. NASA images for space stories. NASA says its images "generally are not subject to copyright
+     in the United States", with credit to NASA and a check for third-party credit on each image
+     [R2].
+  3. The country map from W2, always available.
+- Publisher photos from the feeds stay **off** (section 13 choice 4, 2026-12-03). If the owner
+  picks N-4 B after legal item 16, they come through the server too, never straight to the phone.
+- Rejected:
+  - Unsplash requires that "image URLs returned by the API to be directly used or embedded",
+    which means the phone would call Unsplash [R3];
+  - Openverse says it "cannot make any claims about the accuracy of license information" [R4];
+  - hotlinking BBC or NPR feed images breaks the "phone talks only to Zimpost" rule.
+- Limits: a Commons search can match the wrong place. A missing licence drops the picture. The
+  picture is a place, not news.
+- Fallback: the country map.
+
+**W2. A map of the country**
+- What: a small outline of the country with the named regions shaded, drawn by Zimpost as SVG.
+  No tiles.
+- Source: Natural Earth country (Admin 0) and region (Admin 1) shapes. Terms: "All versions of
+  Natural Earth raster + vector map data found on this website are in the public domain." [R5]
+- Ready-made TopoJSON (world-atlas, ISC licence) has countries only, at 1:110m (107,761 bytes)
+  and 1:50m, frozen at Natural Earth 4.1.0 since the repository was archived in 2023 [R6]. So
+  the slice converts Natural Earth 5 itself, once, offline (mapshaper or the topojson tools),
+  into one small JSON per country under `site/data/maps/`, loaded only when a story needs it
+  (global rule: data is JSON loaded lazily). The size target is under 60 KB per country:
+  **ESTIMATED**, measured in the slice.
+- geoBoundaries is an alternative for regions under CC BY 4.0 or ODbL with "Attribution to
+  geoBoundaries is required" [R7]; only if Natural Earth lacks a region level.
+- OpenStreetMap tiles are out: the tile policy says "We generally do not recommend putting your
+  own caching proxy in front of tile.openstreetmap.org" [R8], and loading them straight from the
+  phone breaks the rule in 14.4.
+- Disputed areas: Natural Earth draws "political boundaries according to their de facto status"
+  and marks disputed lines [R9]. Zimpost draws a disputed line dashed with the word "disputed".
+  The slice checks which outline the current release draws for Crimea and Donbas, and whether a
+  Ukraine viewpoint file exists; the result goes in the PR.
+- Place matching: the gazetteer from section 5.2 (Natural Earth names plus Wikidata, CC0
+  [P12]).
+- Limits: borders are simplified, and small islands may vanish at 1:50m.
+- Fallback: the country name and its flag colours as a plain block, never a broken map.
+
+**W3. A current situation map for a war, with the date of its data**
+- What: the country map from W2 with layers from named sources. Each layer shows its source and
+  the date of its data. The screen always says that the map shows what the named sources
+  publish, that lines move daily and sources disagree, and that it is not Zimpost's own claim.
+  This is the BBC practice in 14.1.
+- Layers and their terms:
+
+| Layer | Terms | Fresh | Use |
+|---|---|---|---|
+| UCDP Candidate Events (violent events, monthly) | "All datasets are free of charge and licensed under CC BY 4.0", cite the listed publications [R10] | "monthly releases ... with not more than a month's lag globally" [R10] | Default event dots, "as of" month shown |
+| GDELT events and article locations | Free for any use; "any use or redistribution of the data must include a citation to the GDELT Project and a link to this website" [R11] | Every 15 minutes [R12] | Optional dots labelled "news reports of events, not checked"; noisy automatic geocoding |
+| ACLED (dated events) | Needs a myACLED account [R13]. The EULA allows non-commercial publishing (section 3.1) but bars giving "direct access" to the licensed content and requires attribution [R14] | Tier dependent, **UNCONFIRMED** | Only on choice N-2 B (the owner makes an account) and after legal item 17 |
+| ISW and Critical Threats control maps | **UNCONFIRMED** (terms page answered HTTP 403) | Daily, **UNCONFIRMED** | Link out only |
+| DeepStateMap | **UNCONFIRMED** (site did not render; only an unofficial API wrapper found) | **UNCONFIRMED** | Link out only |
+| Liveuamap | **UNCONFIRMED** (no terms page found) | Continuous, **UNCONFIRMED** | Link out only |
+| Air raid alerts (alerts.in.ua, Ukraine Alarm) | Token needed; terms **UNCONFIRMED** | Near real time | Not planned; kept in `docs/IDEAS.md` |
+
+- Control areas (where the front line is): no source with confirmed open terms was found. So
+  the open-only version draws **no control areas**. It shows UCDP event dots by month, optional
+  GDELT report dots, and a "See the ISW map" link out with its name. This is a gap, and the
+  screen says so in plain words rather than drawing a line Zimpost cannot source.
+- Limits: UCDP lags up to a month; GDELT places are machine guesses. A wrong dot is possible, so
+  each dot opens its source record.
+- Fallback: the plain country map with "Situation data unavailable today" and the link out.
+
+**W4. Headline and summary**
+- What: the headline and the outlet's own summary from its feed, as today (slice 9). The story
+  page lists "Key points", which are the outlets' own summary lines, each with its outlet and
+  time, newest first. No AI text (decision 31) unless the owner picks N-5 B.
+- Terms: as section 11 item 1 (headline, short summary and link).
+- Fallback: the headline alone with "Open the original".
+
+**W5. Listen to or read the article**
+- Listen:
+  - The phone voice (`speechSynthesis`, supported in iOS Safari since version 7 [R15]) reads
+    headlines and summaries. One big Listen button reads the whole edition in order (the NPR
+    pattern); each story has its own Listen too. Nothing is sent anywhere.
+  - Outlet audio (NPR News Now, CNN 5 Things, BBC podcasts) is a link out. The CSP allows
+    `media-src 'self' blob:` only, so outlet audio does not play inside the app. Re-hosting it
+    is legal item 3.
+  - Server voices are not planned: Workers AI MeloTTS is marked deprecated as of 2026-11-20
+    [R16], and Deepgram Aura costs about $0.015 per 1,000 characters beyond the free daily
+    allocation [R16].
+- Read:
+  - Default: "Original" opens the outlet's page in Safari, outside the app.
+  - In the app, a clean reader view only for text under an open licence that allows it:
+    - Global Voices: "is published under a Creative Commons Attribution-Only license"; its
+      footer says CC BY 3.0, so the version is checked in the slice [R17];
+    - Wikinews: text after 16 December 2024 "is licensed under the terms of the Creative
+      Commons Attribution 4.0 License", and images vary per file [R18].
+  - Link out only:
+    - The Conversation (CC BY-ND) asks republishers to include its page-view pixel, which
+      conflicts with "no tracking" [R19];
+    - ProPublica bars bulk or automated republication and asks for a tracking tag [R20].
+  - The Guardian Open Platform gives a free non-commercial developer key. Its terms page could
+    not be read (**UNCONFIRMED**), so it is choice N-3 B and legal item 18 [R21].
+  - Text-only mode (NPR and CNN pattern): the News screen without pictures or maps, for a weak
+    connection.
+- Fallback: link out.
+
+**W6. Organisation, search and navigation**
+- News screen sections:
+  - Top;
+  - World, by region;
+  - My places;
+  - Topics;
+  - Followed threads;
+  - Saved.
+- Search is built (slice 9c). Saved with own notes and the Internet Archive copy are built
+  (9d).
+- Type labels (Opinion, Analysis, Live) only where the feed's own category says so. How many
+  feeds give a category is **ESTIMATED** and counted in ZP-N1.
+- A clear end of the edition: "That is today's news. Updated 07:42" (Kagi pattern).
+- Desktop: three columns (14.6 E).
+
+**W7. Context: background, timeline and key terms**
+- Background: the Wikipedia summary and Wikidata facts through `POST /api/context` (section
+  6b.4, sources [P11] to [P14]), with credit and "Not this" for a wrong match.
+- Timeline: Zimpost's own thread history (section 6b), oldest first, each step with its
+  outlets.
+- Key terms: the names in the story (places, people, groups), each with the one-line Wikipedia
+  description, on tap.
+- Fallback: "No background found" and the search link.
+
+**W8. How many organisations carry the story**
+- Two numbers, never mixed:
+  1. **In Zimpost**: outlets in Zimpost's own catalogue that carry it. Exact; wire copies count
+     once (6c.3).
+  2. **Worldwide**: GDELT's article count for the story's key words over the last day
+     (`TimelineVolRaw` mode [R22]). It counts only the outlets GDELT watches, so it is shown as
+     "about N articles in GDELT's sample" with a method link, never as "N outlets".
+- Limits:
+  - GDELT asks for at most one request every 5 seconds: **ESTIMATED** (third-party pages only)
+    [R23]. So the server caches each count for at least 1 hour.
+  - The window is 3 months [R22]; older counts are kept on the phone.
+- Fallback: show only the In Zimpost number.
+
+**W9. Slant**: method in 14.3.
+
+### 14.3 Grouping, counts and slant: the method
+**Grouping** stays on the phone (section 2.2). The ZP-N7 improvement:
+- word vectors (TF-IDF) of headline and summary;
+- cosine similarity within a 48 to 72 hour window;
+- a new story joins the closest group above a threshold, or starts its own.
+
+This is the open method used in research [R24]. The window and threshold are Zimpost's own
+starting guess (**ESTIMATED**), tuned on a saved fixture. A weak match is labelled "Possibly the
+same story", and a "Not the same story" tap splits it.
+
+**What slant means here.** Slant is how a story is told, not whether it is true. Zimpost shows
+signals it can count and explain. It never says an outlet or a story is biased, true or false.
+
+What Zimpost will not do, and why:
+- **No left or right score from outside raters.**
+  - AllSides ratings are licensed CC BY-NC (**UNCONFIRMED** wording; pages answered HTTP 403).
+  - Ad Fontes asks users not to "distribute copies without permission or purchasing a license".
+  - Media Bias/Fact Check sells data access.
+  - CJR reports a dispute over Ground News using such ratings [R25] [L9].
+- **No single left to right line.** A US left to right scale does not transfer to other
+  countries [R26]. Measured slant varies by story and topic, not only by outlet [R27].
+- **No verdict on one article.** Outlet labels describe the outlet, and the screen says so.
+
+Signals Zimpost shows (each with a "How this is worked out" line):
+
+| Signal | Method in plain words | Confidence shown |
+|---|---|---|
+| Word choice | Words only some outlets use for the same thing, from headlines and summaries (6c.2) | Low: "from headlines and summaries only" |
+| Numbers that differ | Different counts or figures, each with its outlets (6c.2) | Medium: exact text match, but context unknown |
+| Who covers it | Share of the story's outlets by funding (public, commercial, state funded, state controlled) and by country, from Zimpost's own labels, each with its source link (1.3, 6c.3) | High for the count; each label as sure as its source |
+| Covered mostly by one kind | Flag when 3 or more of 4 outlets share one funding type or one country (Ground News "Blindspot" idea, by funding and country instead of left and right) | Medium: Zimpost's catalogue is small |
+| Tone (optional) | GDELT's machine tone score for the story's articles [R22] | Low: "machine score, not a judgement" |
+
+Confidence rules: **High** is an exact count from Zimpost's own data, **Medium** is a count from
+an outside sample or a text match, and **Low** is anything read from headlines alone or from a
+machine score. A signal with fewer than 3 outlets is not shown.
+
+**Owner decisions this touches.** Decision 32 (no trust score) stays. The 9f word guard bans
+"bias" and "spin". Showing a tab named "Slant" needs choice N-1 A (14.8). The guard keeps
+banning "biased", "spin", "true", "false" and "verified" in news strings whatever the choice.
+
+### 14.4 Privacy and security
+- **The phone talks only to Zimpost.**
+  - News adds no host to the CSP. `img-src 'self' data: blob:` stays, so every outside picture
+    arrives as a data URL from the server (the `placepic.js` pattern). `connect-src` gains
+    nothing.
+  - The Open-Meteo hosts leave when ZP-WXPROXY ships (owner's yes pending).
+- **Outside content only through `/api/*`**, under the existing guard: POST only, app key,
+  host allowlist, 1 MB cap, no body logging.
+  - New allowlisted hosts by slice: `commons.wikimedia.org`, `upload.wikimedia.org`,
+    `en.wikipedia.org`, `www.wikidata.org` (ZP-N4, ZP-N5); `ucdp.uu.se` (ZP-N11);
+    `content.guardianapis.com` only on choice N-3 B (ZP-N10).
+  - Map shapes are static files in `site/data/maps/`.
+- **No new data collection.**
+  - No analytics or tracking pixels: this is why The Conversation and ProPublica stay link-out.
+  - Search words and places travel in POST bodies.
+  - Edge caches hold public data only: feeds, counts by story key words, shapes, licence data.
+  - Followed threads and Listen position live on the device.
+- **No secrets in the client.** A Guardian key or an ACLED token would be a Pages secret
+  (`env.*`), used only by the server. `scripts/check.py` already fails on key patterns.
+- **Outside text is untrusted.**
+  - The server turns feed and API text into plain text (tags removed, length capped).
+  - The phone renders it only with `textContent` or `esc()`, never `innerHTML` (as
+    `news-ui.js` does today).
+  - Links must be https and on the outlet's own domain (T4).
+- **Reader view (ZP-N10).** The server parses the article with `HTMLRewriter` and keeps only an
+  allowlist: p, h2, h3, blockquote, ul, ol, li, and a with an https href.
+  - Every other element is removed with its content, and every attribute except `href`.
+  - It returns JSON blocks such as `{ "t": "p", "text": "..." }`, never HTML.
+  - The phone builds nodes from those blocks.
+  - The CSP guard already bans `style=`, `on...=` and `<style`.
+  - An Opus review checks the sanitiser before merge.
+- **Outside pictures are untrusted.** The server:
+  - fetches only from allowlisted hosts;
+  - accepts only JPEG, PNG and WebP, checking both the type header and the first bytes (no SVG,
+    since SVG can carry script);
+  - caps the size at 400 KB, an **ESTIMATED** value checked in ZP-N5;
+  - returns a data URL with author and licence, and no licence means no picture.
+- **Map data.**
+  - Shapes are Zimpost's own files.
+  - Outside coordinates (UCDP, GDELT, ACLED) must be numbers within valid latitude and
+    longitude, or they are dropped.
+  - The SVG is built from numbers with `createElementNS`; no outside SVG is ever inserted.
+
+New threats (continuing section 9):
+
+| # | Threat | Guard |
+|---|---|---|
+| T20 | A picture or audio file makes the phone call an outside company | CSP stays `img-src 'self' data: blob:` and `media-src 'self' blob:`; pictures come as data URLs from the server; outlet audio is a link out |
+| T21 | Hostile HTML in a reader-view article | Server allowlist to JSON blocks; phone builds nodes; no `innerHTML`; Opus review of the sanitiser |
+| T22 | A hostile or huge image through the proxy | Host allowlist, type and first-bytes check, no SVG, size cap, data URL only |
+| T23 | The situation map read as Zimpost's own claim, or as current when it is old | Source and data date on every layer; "Not Zimpost's own claim"; no control areas without a sourced layer; stale data over 35 days greyed with its date |
+| T24 | A slant signal read as a verdict | Method and confidence on every signal; no outside ratings; the word guard; "about the outlet, not the article" line |
+| T25 | The GDELT count read as "how many outlets in the world" | Wording "articles in GDELT's sample"; method link; shown apart from the In Zimpost number |
+| T26 | A wrong picture (a different place with the same name) | Place from the gazetteer with its country; "Photo of X, not of this event"; "Not this place" hides it |
+| T27 | A licence term met by tracking (pixels) | Sources that require a tracking pixel are link-out only |
+| T28 | A key or token reaches the phone | Pages secrets only; `check.py` secrets guard; the phone never receives a key in any response |
+
+### 14.5 Rights: list for the legal consultation at the end
+Neutral list, not legal advice, for Omer Hanegbi or Omri Siri. Scope for every item: the owner's
+own personal use (decision L2, not reviewed by a lawyer). Sharing with the household or anyone
+else reopens every item. Numbering continues section 11. Each item has an open-only version
+that works without an answer.
+
+| # | Question | Blocks | Open-only version |
+|---|---|---|---|
+| 16 | Showing publisher photos from the outlets' feeds through Zimpost's server (section 13 choice 4; N-4 B) | W1 publisher photos | Commons and NASA place pictures with their licence, or the country map |
+| 17 | Using ACLED data in a personal app under its EULA, and whether showing it on the owner's own screen counts as "direct access" | W3 ACLED layer | UCDP (CC BY 4.0) and GDELT (citation) dots, with a link out to ISW |
+| 18 | Showing full article text in the app: the Guardian Open Platform developer terms, The Conversation's pixel condition, ProPublica's no-automation rule | W5 read in app | Global Voices and Wikinews in the reader view with credit; all others link out |
+| 19 | Reading article text aloud with the phone voice, for licences that forbid changes (ND) | W5 listen to full text | Read aloud headlines, outlet summaries, CC BY text and Zimpost's own text only |
+| 20 | Outside bias ratings (AllSides CC BY-NC, Ad Fontes licence, Media Bias/Fact Check data terms); extends item 8 | W9 outside ratings | Zimpost's own signals (14.3), no outside ratings |
+| 21 | Showing ISW, DeepStateMap or Liveuamap layers inside the app | W3 control areas | No control areas; a named link out to each map |
+| 22 | Keeping GDELT counts and tone on the phone past the 3-month window, with citation | W8 history | Show only the current count; keep no history |
+
+Already listed in section 11 and still open: items 1 to 5, 7 and 9 to 15. Item 6 is moot
+(14.0).
+
+### 14.6 Screens (375 px and desktop)
+
+The look is the same as today (PLAN section 7):
+- cream by day and ink by night;
+- the sky-blue "world" stripe for news;
+- serif headlines at 17 px and system sans details at 13 px;
+- orange only for the one main action (Listen), and no red;
+- 44 px targets.
+
+The Home card stays small. The new things live on the News screen, which the card's "Open
+News" button opens.
+
+**A. News screen, 375 px**
+```
++-------------------------------------+
+| < Home      NEWS        [Search]    |
+| [Top][World][My places][Topics][Saved]
+|-------------------------------------|
+| [ picture 16:9, or the country map ]|
+| Photo of Geneva (2021), not of this |
+| event. Author, CC BY-SA, Commons    |
+| Ceasefire talks resume in Geneva    |
+| BBC . 40 min . Reported by 9        |
+| Delegations met for a second day... |
+| [ Listen to today (12 min) ]        |
+|-------------------------------------|
+| WORLD                               |
+| [map] Floods close road into ...    |
+|       DW . 2 h . Reported by 4      |
+| [map] Central bank holds rates ...  |
+|       NPR . 35 min . Single source  |
+|-------------------------------------|
+| FOLLOWED: UKRAINE                   |
+| [situation map] Events to Nov       |
+| (UCDP) . 6 new stories today        |
+|-------------------------------------|
+| That is today's news. Updated 07:42 |
++-------------------------------------+
+```
+
+**B. Story page, 375 px**
+```
++-------------------------------------+
+| < News                    [Save]    |
+| [ picture or country map          ] |
+| Ceasefire talks resume in Geneva    |
+| BBC . 40 min . Reported by 9        |
+| [Listen 1:10]  [Read]  [Original]   |
+|-------------------------------------|
+| [Story][Map][Context][Compare][Slant]|
+|-------------------------------------|
+| KEY POINTS (the outlets' own        |
+| summaries, newest first)            |
+| - BBC 07:10: Delegations met ...    |
+| - DW 06:55: Talks centre on ...     |
+|-------------------------------------|
+| WHERE                               |
+| [ outline, named regions shaded ]   |
+| Places named: Kharkiv, Donetsk      |
+| Map: Natural Earth, public domain   |
++-------------------------------------+
+```
+"Read" shows only for open-licence text (W5); otherwise only "Original".
+
+**C. Situation map, 375 px**
+```
++-------------------------------------+
+| < Story     UKRAINE: SITUATION      |
+| [ country outline                 ] |
+| [ dots: violent events, by month  ] |
+| Events: UCDP, data to 30 Nov        |
+| Reports: GDELT, 1 to 7 Dec, not     |
+|   checked (off)                     |
+| Front line: not shown. No source    |
+|   with open terms. See ISW map ->   |
+| [Layers]  [This month | 3 months]   |
+| This map shows what the named       |
+| sources publish. Lines move daily   |
+| and sources disagree. Not Zimpost's |
+| own claim.                          |
++-------------------------------------+
+```
+
+**D. Compare and Slant tabs, 375 px**
+```
++-------------------------------------+
+| COVERAGE                            |
+| In Zimpost: 9 outlets, 7 countries  |
+| Worldwide: about 640 articles in    |
+|   GDELT's sample today (method ->)  |
+| First: DW 06:10 . 2 likely one wire |
+|-------------------------------------|
+| HOW OUTLETS DESCRIBE IT (rotated)   |
+| BBC (UK, public)                    |
+|   Ceasefire talks resume ...        |
+| Outlet X (state controlled)         |
+|   translated . [Original]           |
+|   [Negotiations] forced by ...      |
+|-------------------------------------|
+| SLANT SIGNALS                       |
+| Word choice: 3 outlets say "truce", |
+|   2 say "pause". Low: headlines     |
+|   and summaries only.               |
+| Who covers it: 6 public, 2 state,   |
+|   1 commercial. High: our labels.   |
+| About the outlets, not this article.|
+| [How this is worked out]            |
++-------------------------------------+
+```
+
+**E. Desktop (900 px and up)**: the News screen becomes three columns:
+- left: the sections (Top, World, My places, Topics, Followed, Saved);
+- middle: the story list;
+- right: the open story with its tabs.
+
+The situation map takes the right column at full height. Text-only mode removes pictures and
+maps at every width.
+
+### 14.7 Build slices ZP-N1 onward
+Smallest safe slice first. Model and effort from the owner's table: Sonnet (medium) builds a
+planned slice; Opus (high) designs or reviews. Every slice:
+- bumps the manifest (`scripts/build-manifest.py`);
+- runs `scripts/check.py`;
+- is verified at 375 px and desktop in headless Chrome.
+
+Planned extras folded in:
+- live search, saved stories with notes and Internet Archive copies: already built in 9c and 9d;
+- Wikipedia text with credit: ZP-N4;
+- foreign feeds and translation: ZP-N9;
+- audio and read aloud: ZP-N3;
+- the Guardian: ZP-N10;
+- the IDEAS "news country map": ZP-N2.
+
+| Id | Model | Goal and files | Done when |
+|---|---|---|---|
+| ZP-N1 | Sonnet | News screen shell: route `#news`, sections, text-only mode, type labels, "That is today's news" end, desktop three columns. `js/screens/news.js`, CSS. No new host. | `#news` shows sections and the end line at 375 px and 1280 px; text-only mode removes pictures; guards green |
+| ZP-N2 | Sonnet | Country map (was the map part of 10; IDEAS "news country map"): Natural Earth 5 converted once to `site/data/maps/<iso>.json`, SVG renderer `js/lib/news-map.js`, place matcher. | A story naming a region shows its shaded country outline with "Natural Earth, public domain"; disputed lines dashed and labelled; the Crimea and Donbas check recorded in the PR; largest file size recorded |
+| ZP-N3 | Sonnet | Listen (was 10b): one Listen button for the edition and one per story with `speechSynthesis`; outlet audio as a link out. `js/lib/speak.js`. | The edition is read in order from a tap in the owner's Home Screen app; pause and next work; nothing leaves the phone (network log in the PR) |
+| ZP-N4 | Sonnet | Context and place sheet (rest of 10, plus 6b.4 background): `functions/api/context.js`, key terms on tap, the map from ZP-N2 instead of tiles. | Context tab shows Wikipedia description with credit and "Not this"; a repeat view comes from cache; no request leaves the phone except to Zimpost |
+| ZP-N5 | Sonnet | Picture per story: Commons and NASA through the proxy, "Photo of X, not of this event", the map as fallback; publisher photos only on choice N-4 B. | Every story shows a credited picture or its map; no licence means no picture; type and size checks refuse an SVG and an oversize file in a test |
+| ZP-N6 | Sonnet | Threads and timeline (was 10c, design 6b). `js/lib/news-threads.js`, 14 day fixture. | As the old 10c done line (6b): thread joins recorded, timeline oldest first, "may be related", Follow keeps a thread past 90 days |
+| ZP-N7 | Sonnet | Coverage counts and better grouping: In Zimpost and GDELT worldwide counts, TF-IDF grouping with "Possibly the same story" and a split tap. | Both numbers show with their method link; the fixture's group joins are recorded; GDELT is called at most once per story per hour (cache test) |
+| ZP-N8 | Sonnet, then Opus review of wording | Compare and Slant (was 9f plus 14.3): `js/lib/news-compare.js`, rotated order, signals with method and confidence, the word guard as choice N-1 decides. | Signals match the fixture; each shows its method and confidence; the guard fails on "biased", "spin", "true", "false" and "verified"; Opus review notes in the PR |
+| ZP-N9 | Sonnet | Foreign sources and translation (was 9e, design 6d): first step the 20 headline test per language. | As the old 9e done line (6d): "Translated from X by machine", original one tap away, refusals tested, "Not translated today" fallback |
+| ZP-N10 | Sonnet, then Opus review of the sanitiser | Read in the app: reader view for Global Voices and Wikinews; the Guardian only on choice N-3 B. `functions/api/article.js`. | Reader view shows allowlisted blocks only; a fixture with script, iframe, style and event attributes comes out clean; all other outlets link out |
+| ZP-N11 | Opus design check, then Sonnet | War situation map: UCDP layer, optional GDELT layer, ACLED only on choice N-2 B, link out to ISW. | Every layer shows its source and data date; "Not Zimpost's own claim" line; old data greyed; no control areas without a sourced layer |
+
+The old done criteria for 9e, 9f, 10, 10b and 10c (section 10a) stay valid inside ZP-N9,
+ZP-N8, ZP-N2 and ZP-N4, ZP-N3, and ZP-N6. Where they say "OpenStreetMap", read "the
+self-drawn map".
+
+### 14.8 Choices for the owner (also on the owner desk, 2026-12-08)
+These are N-1 to N-5, apart from the numbers 1 to 12 in section 13. On the owner desk the options
+A, B, C and D are numbered 1, 2, 3 and 4.
+N-1. **Slant tab**:
+   - A: a "Slant" tab with Zimpost's own signals, method and confidence; "slant" allowed as a
+     heading only (Recommended);
+   - B: no Slant tab, only Compare (decision 32 as it is);
+   - C: add outside bias ratings (licence terms per rater, legal item 20);
+   - You decide.
+N-2. **War map data**:
+   - A: open data only (UCDP and GDELT dots) plus a link to the ISW map (Recommended);
+   - B: also ACLED, after the owner makes a free myACLED account and legal item 17;
+   - C: link out only;
+   - You decide.
+N-3. **Reading whole articles in the app**:
+   - A: open-licence sources in the app, all others open the outlet's page (Recommended);
+   - B: also the Guardian, after the owner gets a free developer key and legal item 18;
+   - C: always open the outlet's page;
+   - You decide.
+N-4. **Story pictures**:
+   - A: open-licence place pictures and the country map (Recommended);
+   - B: also the outlets' own photos through Zimpost's server, after legal item 16;
+   - C: maps only;
+   - You decide.
+N-5. **AI summary of a story**:
+   - A: off, outlets' own summaries only (Recommended; decision 31);
+   - B: on, labelled "AI note, may be wrong", each line linked to its outlets;
+   - You decide.
+
+### 14.9 Sources for part 14 (read 2026-12-08)
+Leaders:
+- [L1] BBC "Ukraine in maps": https://bbc.in/3L2RFGU ; copies:
+  https://www.aol.com/articles/ukraine-maps-tracking-war-russia-164913853.html ;
+  https://www.newssniffer.co.uk/articles/2270675/diff/137/138
+- [L2] BBC archives: https://www.dracos.co.uk/work/bbc-news-archive/2024/01/11/ ;
+  https://huggingface.co/datasets/RealTimeData/bbc_news_june_2023/viewer/default/train
+- [L3] CNN 5 Things: https://playpodcasts.com/podcasts/cnn-5-things/the-war-in-ukraine-one-year-on ;
+  https://playpodcasts.com/podcasts/cnn-5-things/one-thing-can-ukraine-beat-russia-on-a-budget ;
+  https://www.everand.com/podcast/711684098/The-War-in-Ukraine-One-Year-On
+- [L4] Poynter on text-only sites: https://poynter.org/?p=491158
+- [L5] NiemanLab: https://www.niemanlab.org/2024/10/with-hurricane-milton-looming-npr-stations-got-a-lower-bandwidth-way-to-reach-residents ;
+  https://www.niemanlab.org/readingtag/text-only-site/
+- [L6] NPR News Now: https://npr.org/newsnow ; https://www.npr.org/podcasts/500005/npr-live-radio ;
+  https://www.npr.org/podcasts/500005/npr-s-up-first
+- [L7] NPR app: https://www.npr.org/about-npr/1218775096/npr-unifies-mobile-app-experience-for-listeners-sunsets-npr-one-app ;
+  https://apps.apple.com/us/app/id324906251 ;
+  https://www.npr.org/about-npr/1150995250/major-improvements-are-coming-to-the-npr-android-app
+- [L8] Ground News: https://ground.news/about-bias-ratings ; https://help.ground.news/en/articles/485057 ;
+  https://en.wikipedia.org/wiki/Ground_News . Its two pages describe Blindspot differently
+  (a threshold rule on about-bias-ratings, a daily mean and spread on
+  https://about.ground.news/blindspot); the threshold page is cited.
+- [L9] CJR: https://www.cjr.org/analysis/the-business-of-balance-ground-news.php (1 source, **ESTIMATED**)
+- [L10] AllSides: https://www.allsides.com/node/92890 ; https://www.allsides.com/node/120662 ;
+  https://www.allsides.com/blog/how-does-allsides-create-balanced-news ;
+  https://www.allsides.com/media-bias/media-bias-rating-methods ; https://en.wikipedia.org/wiki/AllSides .
+  Its rated-outlet count differs between AllSides (about 2,400) and Wikipedia (about 1,400), so
+  no count is used.
+- [L11] Google News Full Coverage: https://blog.google/products-and-platforms/products/news/get-full-news-story-full-coverage-search/ ;
+  https://blog.google/products/news/building-google-news-everyone-retrospective ;
+  https://www.engadget.com/2018/05/11/google-news-app-perspectives ;
+  https://uxdesign.cc/google-news-the-full-coverage-feature-d83a9e92b714
+- [L12] Kagi News: https://blog.kagi.com/kagi-news ; https://help.kagi.com/kagi/news/ ;
+  https://www.niemanlab.org/2025/10/kagi-news-is-an-ai-powered-app-for-keeping-up-with-the-world/
+- [L13] Searches with no confirming source (2026-12-08): BBC live key points box, CNN "What we
+  know" box ("What We Know with Max Foster" is a TV show:
+  https://transcripts.cnn.com/show/wwkmf/date/2025-12-04/segment/01), "Listen to this article"
+  on BBC, CNN or NPR.
+
+Data, terms and methods:
+- [R1] Commons reuse: https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia
+- [R2] NASA images: https://www.nasa.gov/nasa-brand-center/images-and-media/
+- [R3] Unsplash guidelines: https://unsplash.com/documentation#guidelines--crediting
+- [R4] Openverse: https://docs.openverse.org/api/reference/made_with_ov.html (terms page answered 403)
+- [R5] Natural Earth terms: https://www.naturalearthdata.com/about/terms-of-use/
+- [R6] world-atlas: https://github.com/topojson/world-atlas ; sizes:
+  https://data.jsdelivr.com/v1/package/npm/world-atlas@2.0.2/flat
+- [R7] geoBoundaries: https://www.geoboundaries.org/
+- [R8] OSM tile policy: https://operations.osmfoundation.org/policies/tiles/
+- [R9] Natural Earth disputed boundaries: https://www.naturalearthdata.com/about/disputed-boundaries-policy/
+- [R10] UCDP downloads: https://ucdp.uu.se/downloads/ ; API: https://ucdp.uu.se/apidocs/
+- [R11] GDELT terms: https://www.gdeltproject.org/about.html
+- [R12] GDELT data: https://www.gdeltproject.org/data.html
+- [R13] ACLED API: https://acleddata.com/api-documentation/getting-started
+- [R14] ACLED EULA: https://acleddata.com/eula/
+- [R15] speechSynthesis: https://caniuse.com/speech-synthesis ;
+  https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService
+- [R16] Workers AI pricing and MeloTTS: https://developers.cloudflare.com/workers-ai/platform/pricing/ ;
+  https://developers.cloudflare.com/workers-ai/models/melotts/
+- [R17] Global Voices: https://globalvoices.org/about/global-voices-attribution-policy/
+- [R18] Wikinews: https://en.wikinews.org/wiki/Wikinews:Copyright
+- [R19] The Conversation: https://theconversation.com/republishing-guidelines
+- [R20] ProPublica: https://www.propublica.org/steal-our-stories/
+- [R21] Guardian Open Platform: https://open-platform.theguardian.com/access/ ;
+  https://open-platform.theguardian.com/legal/terms/ (neither could be read; **UNCONFIRMED**)
+- [R22] GDELT DOC 2.0: https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/
+- [R23] GDELT rate limit (third-party): https://jentic.com/apis/api.gdeltproject.org/gdelt.md ;
+  https://apify.com/glitchbound/gdelt-scraper ; GDELT's advice when limited:
+  https://blog.gdeltproject.org/?p=15416
+- [R24] Story clustering: https://arxiv.org/pdf/1910.02028 ; https://arxiv.org/pdf/1807.03675 ;
+  https://arxiv.org/pdf/1811.05063
+- [R25] Rating terms: AllSides https://www.allsides.com/media-bias/media-bias-ratings (403,
+  **UNCONFIRMED**); Ad Fontes https://adfontesmedia.com/copyright-and-usage-info/ ;
+  Media Bias/Fact Check https://mediabiasfactcheck.com/mbfcs-data-api
+- [R26] Poynter on bias charts: https://poynter.org/?p=855558
+- [R27] Budak, Goel and Rao 2016: https://www.5harad.com/papers/mediabias.pdf ; Gentzkow and
+  Shapiro 2010: https://www.nber.org/papers/w12707
+
+### 14.10 Old PLAN entries for 9e, 9f, 10, 10c and 10b (moved here 2026-12-08)
+Kept word for word for their files, owner steps and checks; read them as ZP-N9, ZP-N8, ZP-N2 and
+ZP-N4, ZP-N6 and ZP-N3. Where they say "OpenStreetMap", read "the self-drawn map" (14.2 W2).
+
+**Slice 9e: foreign sources and translation (Sonnet; design section 6d)**
+- Goal: in-country and international outlets in their own languages, translated into English.
+- First step: the 20 headline test per language with the chosen provider (owner choice 9); the
+  owner marks 10 per language; record the marks in the PR. Also check the provider's language
+  list (he, fa, uk), the free allowance against real volume, and whether GDELT titles come back
+  in English.
+- Files: `functions/_lib/feeds.js` (new feeds, `lang`), `functions/_lib/translate.js`,
+  `functions/api/translate.js`, `js/lib/news-sources.js`, `js/widgets/news.js`.
+- Owner step: add the `AI` binding; a DeepL Free key as a Pages secret only if a language falls back.
+- Done: foreign stories show English with "Translated from X by machine" and the original
+  (right to left where needed); `translate.js` refuses text, unknown feeds and more than 40 ids;
+  a repeat call is served from cache; with translation down, stories show in the original with
+  "Not translated today"; every new outlet's funding has a source link or says unverified;
+  state-run outlets follow owner choice 10.
+- Verify: guards, preview deploy, curl tests for the refusals, 375px screenshot with Hebrew.
+
+**Slice 9f: compare coverage (Sonnet; design section 6c)**
+- Goal: headlines side by side with country, owner and funding; differing words and numbers;
+  coverage facts; wire copies counted once. No score.
+- Files: `js/lib/news-compare.js`, `js/widgets/news.js`, a word guard in `scripts/check.py`,
+  a fixture under `scripts/fixtures/`.
+- Done: word marks, differing numbers and coverage facts match the fixture; "Reported by N"
+  counts wire copies once; the guard fails the build on "spin", "bias", "true", "false" or
+  "verified" in news strings; the "headlines and summaries only" line shows.
+- Verify: guards, fixture test, 375px screenshot.
+
+**Slice 10: place context and maps (Sonnet; design section 5)**
+- Goal: Wikipedia and Wikidata summaries for places, and a story place sheet with map, credited
+  Commons photo and facts; optional labelled AI note; cached.
+- Files: `functions/api/context.js`, `js/widgets/place.js`, `js/lib/places.js` (gazetteer).
+- Owner step: add the `AI` binding if the AI note is wanted.
+- Done: a place link in a story opens the sheet; the map shows OpenStreetMap attribution; the
+  photo shows author and licence, and no licence means no photo; "Map unavailable" shows when
+  tiles fail; a repeat view is served from cache (1 day edge, 30 days phone).
+- Verify: guards, preview deploy, cache header check, 375px screenshot.
+
+**Slice 10c: threads, timeline and background (Sonnet; design section 6b)**
+- Goal: join groups into threads across days, show a timeline, connected threads with their
+  shared names, and background for the top 3 names on tap.
+- Files: `js/lib/news-threads.js`, `functions/api/context.js` (`{ name, kind }`),
+  `js/widgets/news.js`, a 14 day fixture under `scripts/fixtures/`.
+- Done: thread joins on the fixture are recorded in the PR; the timeline lists dated steps
+  oldest first; connections show their shared names and say "may be related"; Background loads
+  only on tap with the Wikipedia description and credit, and "Not this" hides a wrong match;
+  Follow keeps a thread past 90 days; no AI text.
+- Verify: guards, fixture test, cache check, 375px screenshot.
+
+**Slice 10b: daily briefing (PARTLY: the glance spoken brief, PR 63; Sonnet; design section 6)**
+- Goal: a short written briefing from the top groups, read aloud with the phone voice.
+- Files: `js/widgets/briefing.js`, `js/lib/speak.js`; `functions/api/tts.js` only if the owner
+  picks voice option C or D.
+- Done: built on the first open after the briefing time (default 07:00); "Listen" reads it with
+  `speechSynthesis` from a tap, tested in the owner's Home Screen app; outlet audio is a link
+  out; no AI text unless the owner turned it on, and then labelled "AI note, may be wrong".
+- Verify: guards, iPhone listening test, 375px screenshot.
