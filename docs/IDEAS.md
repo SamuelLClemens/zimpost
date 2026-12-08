@@ -6,7 +6,7 @@
 - **Stock name search.** Type a company name, matching symbols come up, tap one to add it. In progress: branch `feat/stock-name-search`.
 - **Notes folders.** Folders in Notes; a folder holds written notes, voice notes or both. SHIPPED (this PR, `feat/notes-folders`): folders, move, per-folder export.
 - **Comedy notes.** A ready-made Notes folder for jokes and bits. SHIPPED with notes folders (preset "Comedy"). A set-list output waits for AI clean-up.
-- **Funeral plan ("If I am gone").** PARTLY SHIPPED: the private preset folder exists (left out of All and the All export; export on purpose from inside it). No legal text yet; wording and sharing wait for Omer Hanegbi or Omri Siri and slice 16. A private Notes folder: where the will is kept, contacts, accounts to close, wishes, everything the family needs. Stored on the phone only; export on purpose. What a will must say is a legal question for Omer Hanegbi or Omri Siri. Sharing with family waits for slice 16.
+- **Funeral plan ("If I am gone", to be renamed "After Life", see the After Life list below).** PARTLY SHIPPED: the private preset folder exists (left out of All and the All export; export on purpose from inside it). No legal text yet; wording and sharing wait for Omer Hanegbi or Omri Siri and slice 16. A private Notes folder: where the will is kept, contacts, accounts to close, wishes, everything the family needs. Stored on the phone only; export on purpose. What a will must say is a legal question for Omer Hanegbi or Omri Siri. Sharing with family waits for slice 16.
 - **Every note written and voice.** Any note can hold text and voice clips together. ALREADY TRUE since slice 8b.
 - **AI clean-up with deliverables.** Owner decision 2026-12-05: a note goes to the AI only when the owner taps "Clean up"; nothing is sent on its own; the funeral plan folder is excluded by default. Output ideas: tidy text, a set list for comedy notes, a checklist, a one-page summary. Labelled "AI note, may be wrong". Needs a server function and a provider choice.
 - **News country map.** Each story shows a map of its country with the areas it covers highlighted, as far as the story names them. Interactive and informative, in the logo look. Tiles and shapes must be keyless and degrade gracefully.
@@ -28,7 +28,7 @@
 - **AI tidy (owner decision 2026-12-08: not now).** Kept in the AI clean-up idea above; nothing is built.
 
 ## Owner idea, 2026-12-08 (stays until it ships or the owner drops it)
-- **Easiest and most secure unlock for the most sensitive data.** Device Face ID, fingerprint or device passcode where the device offers it, and a strong passcode as the fallback. A design is being written for ZimplyTax first; Zimpost reuses it later for the private calendar layers, the "If I am gone" folder, the vault and encrypted sync. Recorded in `docs/PLAN.md`. Nothing built.
+- **Easiest and most secure unlock for the most sensitive data.** Device Face ID, fingerprint or device passcode where the device offers it, and a strong passcode as the fallback. A design is being written for ZimplyTax first; Zimpost reuses it later for the private calendar layers, the "After Life" folder (was "If I am gone"), the vault and encrypted sync. Recorded in `docs/PLAN.md`. Nothing built.
 
 ## Owner decisions, 2026-12-08 (legal form L1 to L4; none leaves this list until it ships or the owner drops it)
 - **Rich news (L1).** Owner decision, not reviewed by a lawyer. Owner's words: "give me the news. model it after the most read news websites. bbc.com, cnn.com npr. I want a picture, map of country that is discussed if it is about the war in ukraine i want a map of current reality on map who is where and what is attacked where. i want to see a photo and have headlines and a summary and the option to list to it audio or read the article and i want it to be very well organized and searchable and easy to navigate and understand the context of the news story ... with stats on how many organizations have picked up what stories and what slant the news is taking in the stories and all of the things that will help someone understand the news in the best most thorough way". Design: `docs/news-design.md` part 14 (slice ZP-NEWS); build slices ZP-N1 onward in `docs/PLAN.md`.
@@ -63,3 +63,22 @@ The owner's question "is there a legal issue with that?" goes to Omer Hanegbi or
   F5 game night picker; F6 good things jar; F7 Sunday recap.
 - Existing direct call to an outside company (owner rule 2026-12-08): the phone's Weather card still calls Open-Meteo
   directly (`site/_headers` connect-src). Fixed by ZP-WXPROXY; the wall never adds a direct call.
+
+## After Life (owner L7, 2026-12-08; none leaves this list until it ships or the owner drops it)
+Owner decision, not reviewed by a lawyer: rename "If I am gone" to "After Life" and make it a well organised space
+prepared in advance of death. Design: `docs/after-life-design.md` (slice ZP-AFTERLIFE); build slices ZP-AL1 to
+ZP-AL14 in `docs/PLAN.md`. Every idea is a legal point where the design section 7 says so.
+- Owner's sections: funeral wishes; the will (where the signed paper is, plus an optional labelled copy);
+  notes for the kids, one folder per child; passwords and access for the owner's wife; where to find things.
+- Suggested sections: AL-I1 people to call first; AL-I2 first 48 hours checklist; AL-I3 bank and insurance list;
+  AL-I4 pension, savings and benefits; AL-I5 recurring bills to stop or keep; AL-I6 debts and money owed;
+  AL-I7 digital accounts and what to do with each; AL-I8 phone and computer unlock; AL-I9 medical wishes;
+  AL-I10 organ donation wish; AL-I11 pets; AL-I12 letters to open on set dates; AL-I13 photos and stories;
+  AL-I14 values letter; AL-I15 how the house works; AL-I16 car and vehicles; AL-I17 work and business handover;
+  AL-I18 guardianship wishes (legal point); AL-I19 religious and cultural wishes; AL-I20 obituary draft;
+  AL-I21 keepsakes wish list (legal point); AL-I22 a letter to my wife; AL-I23 yearly review.
+- Features: AL-I24 "What is missing" view; AL-I25 "Last checked" dates; AL-I26 "Who sees this after" per section;
+  AL-I27 printed recovery kit; AL-I28 timed release with a Deny button; AL-I29 encrypted copy on our server;
+  AL-I30 open tool for the export format; AL-I31 Face ID unlock; AL-I32 wife's read view with first 48 hours.
+- Found in the design: today the folder's notes are plain text in the notes piece and its own export is a plain
+  Markdown file; ZP-AL2 moves them into an encrypted store and removes the plain export.

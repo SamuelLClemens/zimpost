@@ -557,7 +557,7 @@ ST6 SEC filings (Sonnet); ST7 company news (Sonnet, if free); ST8 crypto (Sonnet
 - Idea: the easiest and most secure way to unlock the most sensitive data: the device's Face ID, fingerprint or
   device passcode where the device offers it, and a strong passcode as the fallback. A design is being written for
   ZimplyTax first; Zimpost only records the idea and reuses that design later (candidates: the private calendar
-  layers PIN, the "If I am gone" notes folder, the vault, later encrypted sync). No code and no decision here yet.
+  layers PIN, the "After Life" folder (was "If I am gone"), the vault, later encrypted sync). No code and no decision here yet.
 
 ### Family command centre ZP-FAM1 to ZP-FAM22 (design `docs/family-command-centre-design.md`, 2026-12-08)
 Owner L5: for the owner and the family. A wall on an old iPad plus each person's phone; nothing shared by default.
@@ -589,6 +589,28 @@ Owner decision 2026-12-08 (no lawyer review): build it all, end-to-end encrypted
 | ZP-FAM20 | Sonnet, Opus review | Health: allergies, medicine reminders; legal point |
 | ZP-FAM21 | Sonnet | "On my way home" typed, expires in 2 hours, never GPS; legal point |
 | ZP-FAM22 | Sonnet | Voice messages to the wall, locked clips; legal point |
+
+### After Life ZP-AL1 to ZP-AL14 (design `docs/after-life-design.md`, 2026-12-08)
+Owner L7: rename "If I am gone" to "After Life" and grow it (funeral, will, a folder per child, access for the
+owner's wife, where things are). Content locked on the phone; our server never reads it. Ideas AL-I1 to AL-I32:
+`docs/IDEAS.md`. Full done lines and files: design section 6. Questions AL-Q1 to AL-Q8: owner desk 2026-12-08.
+
+| Id | Model | Done when (short) |
+|---|---|---|
+| ZP-AL1 | Sonnet | Folder named "After Life", id `fd-gone` kept, every note kept |
+| ZP-AL2 | Opus | Own encrypted store, verified move, plain copy and plain export gone |
+| ZP-AL3 | Sonnet | Section list, "Last checked", "What is missing" |
+| ZP-AL4 | Sonnet | Section templates as data |
+| ZP-AL5 | Sonnet | One folder per child, "open on" date labels |
+| ZP-AL6 | Opus | Printed recovery kit, locked export, restore on a second phone |
+| ZP-AL7 | Sonnet | Passwords card pointing to a password manager |
+| ZP-AL8 | Opus | Face ID via passkey PRF on the owner's iPhone, passcode fallback |
+| ZP-AL9 | Opus | Opt-in encrypted copy on our server (ciphertext only) |
+| ZP-AL10 | Opus | Handover: request, wait, Deny, release (needs 16 and 18) |
+| ZP-AL11 | Sonnet | Wife's read view with first 48 hours checklist |
+| ZP-AL12 | Sonnet | Yearly review reminder |
+| ZP-AL13 | Sonnet | Guards: no After Life data in logs, export, sync, AI, wall |
+| ZP-AL14 | Opus check, then Sonnet | Encrypted photo of a signed page |
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a
