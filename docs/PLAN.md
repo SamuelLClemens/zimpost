@@ -582,6 +582,16 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
   media="print" swap on load gave CLS 0.218 in one of 3 runs (baseline 0.006) and unstable LCP. Phone LCP is gated
   by the JS card render, not by CSS. Would need the widget CSS merged or loaded by `app.js` before cards render.
 
+### Audit 2026-12-08 (auditor's claims, not yet confirmed)
+- Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
+- Order: P1 "Not saved" bar (running in its own session), then P2 back up everything, P3 move the app key and
+  calendar links to `secret-db.js`, P4 hold `skipWaiting` until the page is clean. They touch the same storage
+  code and version line, so they are stacked after P1, never parallel. Check each finding on the screen first.
+- Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).
+- Owner direction: a large update, fresher look, stocks and calendars, easy way to get everything in, leaders as
+  models. Words in `docs/IDEAS.md` (2026-12-08). Design first (Opus), then slices.
+- `feat/e4-tools` (Tools card, `1cdb7ad`) holds unshipped work: keep; the deletion list waits for the owner.
+
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
