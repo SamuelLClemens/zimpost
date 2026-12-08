@@ -39,8 +39,10 @@
 ## Family command centre (owner L5, 2026-12-08; none leaves this list until it ships or the owner drops it)
 Owner decision, not reviewed by a lawyer: Zimpost is for the owner and the family, maybe others later. A wall display on an
 old iPad in the living room plus each person's own phone, sharing only what each person chooses. Design:
-`docs/family-command-centre-design.md` (slice ZP-FAMILY); build slices ZP-FAM1 to ZP-FAM14 in `docs/PLAN.md`.
-"Legal point" means children, health, location or photos of other people: the owner decides after asking Omer Hanegbi or Omri Siri.
+`docs/family-command-centre-design.md` (slice ZP-FAMILY); build slices ZP-FAM1 to ZP-FAM22 in `docs/PLAN.md`.
+"Legal point" means legal point for the end consultation: children, health, location or photos of other people.
+Owner decision 2026-12-08, not reviewed by a lawyer: build it all, end-to-end encrypted with the family's keys (design 4.0, 4.5).
+The owner's question "is there a legal issue with that?" goes to Omer Hanegbi or Omri Siri at the end. The child role keeps the CLAUDE.md gate (Q8).
 - Calendar: C1 shared calendars by choice, "Title and time" or "Busy only" (owner); C2 wall week agenda, colour per person;
   C3 joint family calendar; C4 who is where today, from shared events only; C5 birthdays and countdowns (legal point for children);
   C6 children's school and activity times (legal point).
