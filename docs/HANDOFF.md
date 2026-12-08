@@ -1,34 +1,39 @@
-# Handoff: 2026-12-08 (plan reconciled)
+# Handoff: 2026-12-08 (ZP-P4 safe update)
 
 ## Shipped
-- Docs only: `docs/PLAN.md` open list reconciled against `git log origin/main` (proof is a PR number per line),
-  `docs/IDEAS.md` and this file refreshed. No shipped file changed.
-- Merged on main today: Tools card (PR 95), "Not saved" bar and retry queue (PR 94), audit result docs (PR 93).
-- Merged earlier and now recorded in the plan: news 9b grouping and ranking (PR 81), 9c search (PR 65, 66),
-  9d saved stories (PR 82), stock indicators (PR 70), notes folders (PR 91), stock name search (PR 89).
+- PR 97, audit slice P4: a new release no longer takes over a page with unsaved text.
+  - Cause: `sw.js` called `skipWaiting` at install. The new worker took over every open page and its
+    `activate` deleted the old cache while a dirty page still used it. Measured on main: the dirty page
+    showed the old version but loaded the new `tools.js` (mixed releases).
+  - Fix: the new worker waits. The page sends `zp-activate` with its own dirty state; the worker asks every
+    OTHER window (`zp-dirty?`, 1.5 s, silence counts as dirty) and calls `skipWaiting` only when all are clean.
+    The worker reads only its own cache (`caches.open(CACHE)`), never `caches.match` across releases.
+  - `update.js`: clean page moves at once (or when it goes hidden); dirty page shows "Update ready"; a tap
+    forces the move for that window. Test: `scripts/test_update.js` (37 checks).
 
 ## Verified
-- `git fetch`, then each plan line checked against files and `git log origin/main`. `python3 scripts/check.py` run before the PR.
+- Headless Chrome over CDP, 1440 and 375 px, three releases built with `build-manifest.py`: (1) typed text kept,
+  old and new caches both kept, chip shown; (2) once clean and back in the app, only the new cache is left;
+  (3) a clean page moves to the next release with no tap. 0 page exceptions. Harness: `zp-p4/proof.py` in the
+  week notes folder (outside the repo).
+- First jump from the live release (old worker, no `zp-activate`): the old page stays on its own files (no mix)
+  and moves on the next fresh start (5 of 6 runs; the miss was the harness reopening before the old window closed).
+- `python3 scripts/check.py` green.
 
 ## Not done / known issues
-- Not started: 9e foreign sources, 9f compare, 10 place context (only Commons photos exist, PR 66), 10c threads,
-  10b briefing widget (the glance spoken brief exists, PR 63), 13b PR 2 and 13c sign-in, 16 crypto prototype, 17 to 20.
-- Open measurements: 9b 400 stories in 300 ms and 9c 100 ms on 3,000 stories, on the owner's iPhone.
-- Audit order: P2 back up everything, P3 secret store, P4 hold skipWaiting (own session running), then P11. They
-  share storage code and the version line, so they are stacked, not parallel.
-- Owner idea 2026-12-08 recorded: secure unlock (device biometrics or passcode, strong passcode fallback); design
-  comes from ZimplyTax first.
-- "AI tidy" is not built (owner decision 2026-12-08: not now); it stays in `docs/IDEAS.md`.
-- `feat/e4-tools` is superseded by PR 95; deleting it waits for the owner's approval (audit slice P6).
+- Not checked on the owner's iPhone Home Screen yet (needed for update work). Live copies on the old release
+  update on the next fresh start (swipe away, reopen), not on return, for this one release only.
+- A tap on "Update ready" while ANOTHER window is dirty does nothing visible (that window must be clean first).
+- Next audit slices: P2 back up everything, P3 secret store, then P11. Stacked, not parallel.
+- Still open from earlier: see `docs/PLAN.md` open list and the owner desk.
 
 ## Open decisions (need the owner)
-1. On the phone: Stocks (app key, Finnhub secret), calendars (link or sign-in), notes folders, quiz walk-through.
+1. On the phone: Stocks (app key, Finnhub secret), calendars, notes folders, quiz walk-through.
 2. `www.zimpost.com` DNS and redirect (desk E9); Cloudflare Web Analytics off; Google OAuth client.
-3. For Omer Hanegbi or Omri Siri: the legal list in `docs/news-design.md` section 11, will and funeral plan wording,
-   child accounts, sharing gates.
+3. For Omer Hanegbi or Omri Siri: the legal list in `docs/news-design.md` section 11, child accounts, sharing gates.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Take the next unblocked audit slice (P2 back up everything) or the next
-> not-started plan slice the owner picks; check its done criterion in docs/PLAN.md first.
+> Read CLAUDE.md and docs/HANDOFF.md. Take audit slice P2 (back up everything); check its done criterion in
+> docs/PLAN.md first. On the owner's iPhone, confirm the P4 update path (type in Settings, publish, return).
