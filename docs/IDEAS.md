@@ -35,3 +35,29 @@
 - **News extras for the owner only (L2).** Owner decision, not reviewed by a lawyer. Owner's words: "Build for me only". Every planned news extra (live search, saved stories with notes, Internet Archive copies, the Guardian, Wikipedia text with credit, foreign feeds, translation, audio, read aloud) is built for the owner's own use; nothing is offered to others before the legal consultation at the end.
 - **Stocks, every free data point (L3).** Owner decision, not reviewed by a lawyer. Add every free data point the source terms allow, with a disclaimer; personal use; not a replacement for an official site. Research and slices: ZP-STOCKS (`docs/stocks-free-data.md`, its own PR).
 - **Weather through our own server (ZP-WXPROXY, proposed, waits for the owner's yes).** The app's own server fetches the weather, so the weather company sees only the server and a rounded place, never the phone. Proposed rule for every site: the user's device talks only to the app's own server, never directly to outside companies. Nothing built; after the secret store slice (same server files).
+
+## Family command centre (owner L5, 2026-12-08; none leaves this list until it ships or the owner drops it)
+Owner decision, not reviewed by a lawyer: Zimpost is for the owner and the family, maybe others later. A wall display on an
+old iPad in the living room plus each person's own phone, sharing only what each person chooses. Design:
+`docs/family-command-centre-design.md` (slice ZP-FAMILY); build slices ZP-FAM1 to ZP-FAM14 in `docs/PLAN.md`.
+"Legal point" means children, health, location or photos of other people: the owner decides after asking Omer Hanegbi or Omri Siri.
+- Calendar: C1 shared calendars by choice, "Title and time" or "Busy only" (owner); C2 wall week agenda, colour per person;
+  C3 joint family calendar; C4 who is where today, from shared events only; C5 birthdays and countdowns (legal point for children);
+  C6 children's school and activity times (legal point).
+- Lists: L1 shared shopping list (owner); L2 usual items and aisle groups; L3 "we are out of" tiles on the wall;
+  L4 trip and packing lists; L5 shared house to-dos.
+- Chores: H1 chore chart with turns (legal point when children take part); H2 morning and bedtime routines (legal point);
+  H3 stars and rewards (legal point).
+- Meals: M1 week meal plan on the wall; M2 recipe box, ingredients to the list in one tap; M3 dinner vote;
+  M4 allergies and diet notes (legal point, health).
+- Photos: P1 family photo frame on the wall (owner; legal point, photos of other people); P2 shared albums (legal point);
+  P3 on this day from the family album (legal point).
+- Notes: N1 wall message board; N2 voice message to the wall (legal point, children's voices); N3 house info card;
+  N4 babysitter page (legal point).
+- House: W1 wall shell with clock, date, weather through our server; W2 bin day; W3 Privacy mode for visitors;
+  W4 home care log; W5 bills due dates without amounts; W6 big kitchen timer; W7 guest Wi-Fi QR on tap;
+  W8 "on my way home" typed status, never GPS (legal point, location); W9 medicine reminders (legal point, health).
+- Fun: F1 countdowns; F2 picture of the day and on this day on the wall; F3 question of the day; F4 joke of the day file;
+  F5 game night picker; F6 good things jar; F7 Sunday recap.
+- Existing direct call to an outside company (owner rule 2026-12-08): the phone's Weather card still calls Open-Meteo
+  directly (`site/_headers` connect-src). Fixed by ZP-WXPROXY; the wall never adds a direct call.

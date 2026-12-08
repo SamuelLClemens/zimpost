@@ -559,8 +559,30 @@ ST6 SEC filings (Sonnet); ST7 company news (Sonnet, if free); ST8 crypto (Sonnet
   ZimplyTax first; Zimpost only records the idea and reuses that design later (candidates: the private calendar
   layers PIN, the "If I am gone" notes folder, the vault, later encrypted sync). No code and no decision here yet.
 
+### Family command centre ZP-FAM1 to ZP-FAM14 (design `docs/family-command-centre-design.md`, 2026-12-08)
+Owner L5: for the owner and the family. A wall on an old iPad plus each person's phone; nothing shared by default.
+Owner rule, 2026-12-08: the device talks only to our own server, never directly to an outside company.
+Ideas C1 to F7: `docs/IDEAS.md`. Files and full done lines: design section 8. FAM1 to FAM5 need no legal answer and no sync.
+
+| Id | Model | Done when (short) |
+|---|---|---|
+| ZP-FAM1 | Sonnet | `/wall/` clock, date, night dim, Privacy mode at 1024x768 and 375 px; wall-safe syntax guard green |
+| ZP-FAM2 | Sonnet | Wall weather from `/api/weather` (after ZP-WXPROXY), place rounded |
+| ZP-FAM3 | Sonnet | Set-up guide; the owner's iPad shows the wall 24 hours without sleeping |
+| ZP-FAM4 | Sonnet | Wall-only list and message board survive reload and update; nothing sent |
+| ZP-FAM5 | Sonnet | Fun and house strip (countdowns, bin day, picture of the day via `/api/*`, timer) |
+| ZP-FAM6 | Opus | Web Crypto and key storage proven on the family's iPad; `wall` role in the sharing design |
+| ZP-FAM7 | Sonnet, Opus review | Two phones and the wall join one family (needs slices 16 to 18) |
+| ZP-FAM8 | Sonnet | Shared shopping list phones and wall, nothing lost (needs slice 19) |
+| ZP-FAM9 | Sonnet | Calendars shared by choice, "Busy only" respected on the wall (needs D0 D2) |
+| ZP-FAM10 | Sonnet | "What I share" page, one-tap stop; shared message board |
+| ZP-FAM11 | Sonnet | Meals: recipe to list in one tap, tonight's meal on the wall |
+| ZP-FAM12 | Sonnet | House: Wi-Fi password only on tap, bills without amounts |
+| ZP-FAM13 | Opus check, then Sonnet | Photos frame; legal point and the owner's R2 binding first |
+| ZP-FAM14 | Sonnet | Chores and stars; no child data before the legal answer |
+
 ### Later (unnumbered; each needs its own plan entry first)
-Learn one thing (Wikimedia featured feed), kitchen-wall presence mode, push notifications, a
+Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
 on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow),
 on-device translation (Bergamot WASM on the phone, or the Chrome Translator API on desktop),
