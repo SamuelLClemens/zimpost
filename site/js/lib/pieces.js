@@ -4,6 +4,7 @@
 // pieces live in memory for this visit and the app keeps working.
 // Other open tabs hear about every change on a BroadcastChannel, so a list edited in one tab
 // shows in the other without a reload.
+import { markFailed, markOk } from "./save-state.js";
 const DB = "zimpost";
 const STORE = "pieces";
 const memory = new Map();
@@ -92,6 +93,15 @@ async function flushUnsaved(db) {
   }
 }
 
+// Shows the "Not saved" bar while any piece is only in memory, and retries the flush by itself.
+function syncState() {
+  if (!unsaved.size) { markOk("pieces"); return; }
+  markFailed("pieces", async () => {
+    await withDb((db) => flushUnsaved(db));
+    return unsaved.size === 0;
+  }, "storage full");
+}
+
 async function getRecord(pid) {
   // A newer copy that could not be written wins over the older one on disk.
   if (unsaved.has(pid)) return memory.get(pid) || null;
@@ -110,6 +120,7 @@ async function putRecord(record) {
   });
   // Kept in memory for this visit, and written on the next save that works.
   if (!r.ok) unsaved.add(record.pid);
+  syncState();
 }
 
 function newRecord(pid, type, kind) {
@@ -136,6 +147,7 @@ async function updateRecord(pid, type, kind, fn) {
   if (unsaved.has(pid)) {
     const data = inMemory();
     await withDb((db) => flushUnsaved(db));
+    syncState();
     return data;
   }
   const r = await withDb(async (db) => {
@@ -159,7 +171,9 @@ async function updateRecord(pid, type, kind, fn) {
     memory.set(pid, next);
     return next;
   });
-  return r.ok ? r.value.data : inMemory();
+  const out = r.ok ? r.value.data : inMemory();
+  syncState();
+  return out;
 }
 
 // The handle a widget gets as ctx.piece. It never sees other pieces.
