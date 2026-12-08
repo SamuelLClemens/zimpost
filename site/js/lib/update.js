@@ -1,7 +1,7 @@
 // Update delivery for every install (iOS has no install prompt): on return to the app, read
 // asset-manifest.json with no-store; a new version registers sw.js?v=<version>, which installs and
 // then waits (see sw.js). This page asks the waiting worker to take over only while it holds no
-// unsaved input; the worker also asks every other open window. A page with typed text keeps its
+// unsaved input (and says so in the request); the worker also asks every other open window. A page with typed text keeps its
 // release and shows "Update ready"; the move happens when the person leaves or returns to the app
 // with nothing unsaved, or taps the chip. A reload follows the take-over, never the other way round.
 async function latestVersion() {
@@ -32,7 +32,7 @@ export function initUpdates({ onVersion, onReady, isDirty }) {
       onReady(() => { asked = true; offer(true); });
       return;
     }
-    waiting.postMessage({ type: "zp-activate", force: Boolean(force) });
+    waiting.postMessage({ type: "zp-activate", dirty: isDirty(), force: Boolean(force) });
   }
 
   // register() resolves before the new worker has finished installing, so follow it to "installed".

@@ -2,8 +2,8 @@
 // The version comes from asset-manifest.json (built by scripts/build-manifest.py), never by hand.
 //
 // A new release installs and then WAITS. It takes over (and removes the old release cache) only
-// when a page asks for it with {type: "zp-activate"} and every open window answers that it holds
-// no unsaved input. Until then the old worker keeps serving the old cache, so a page with typed
+// when a page asks for it with {type: "zp-activate", dirty: false} and every OTHER open window
+// answers that it holds no unsaved input (one window, the phone case, needs no question). Until then the old worker keeps serving the old cache, so a page with typed
 // text never runs a mix of two releases and never loses the files it still needs.
 // The very first install has no old worker and activates on its own.
 const PREFIX = "myday-";
@@ -34,18 +34,19 @@ function isClean(client) {
 }
 
 // A waiting worker controls no window yet, so includeUncontrolled is needed to see them all.
-// `except` is the window whose person tapped "Update ready": that tap is their choice.
-async function activateWhenClean(except) {
+// The asking window speaks for itself; only the others are asked.
+async function activateWhenClean(from) {
   const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-  const answers = await Promise.all(wins.filter((c) => c.id !== except).map(isClean));
+  const answers = await Promise.all(wins.filter((c) => c.id !== from).map(isClean));
   if (answers.every(Boolean)) await self.skipWaiting();
 }
 
 self.addEventListener("message", (event) => {
   const data = event.data || {};
   if (data.type !== "zp-activate") return;
-  const from = event.source && event.source.id;
-  event.waitUntil(activateWhenClean(data.force ? from : null));
+  // Unsaved input in the asking window blocks the move, unless its person tapped "Update ready".
+  if (data.dirty !== false && !data.force) return;
+  event.waitUntil(activateWhenClean(event.source ? event.source.id : null));
 });
 
 self.addEventListener("activate", (event) => {

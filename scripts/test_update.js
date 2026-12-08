@@ -32,7 +32,9 @@ class Channel {
     this.port2 = { postMessage: (d) => { if (this.port1.onmessage) this.port1.onmessage({ data: d }); } };
   }
 }
+const asked = [];
 const win = (id, mode) => ({ id, postMessage: (msg, ports) => {
+  asked.push(id);
   if (msg.type === "zp-dirty?" && mode !== "silent") ports[0].postMessage({ dirty: mode === "dirty" });
 } });
 
@@ -66,26 +68,36 @@ const a = worker("A", wins);
 const res = await a.fire("fetch", { request: { method: "GET", url: `${ORIGIN}/js/widgets/notes.js`, mode: "cors" } });
 eq(await res, "myday-A:js/widgets/notes.js", "old page gets the old widget file");
 
-await b.fire("message", { data: { type: "zp-activate" }, source: { id: "w1" } });
-eq(b.self.skipped || 0, 0, "dirty window: no take-over");
+const ask = (w, data, id) => w.fire("message", { data: { type: "zp-activate", ...data }, source: { id } });
+await ask(b, { dirty: true }, "w1");
+eq(b.self.skipped || 0, 0, "asking window with unsaved input: no take-over");
+await ask(b, {}, "w1");
+eq(b.self.skipped || 0, 0, "a request without its own state: no take-over");
+
+const pair = worker("P", [win("w1", "clean"), win("w2", "dirty")]);
+asked.length = 0;
+await ask(pair, { dirty: false }, "w1");
+eq(pair.self.skipped || 0, 0, "another window with unsaved input: no take-over");
+eq(asked, ["w2"], "only the other windows are asked");
 
 wins[0] = win("w1", "clean");
-await b.fire("message", { data: { type: "zp-activate" }, source: { id: "w1" } });
-eq(b.self.skipped, 1, "clean window: take-over");
+asked.length = 0;
+await ask(b, { dirty: false }, "w1");
+eq(b.self.skipped, 1, "one clean window: take-over");
+eq(asked, [], "one window needs no question (no worker-to-page round trip)");
 
-const two = [win("w1", "clean"), win("w2", "silent")];
-const c = worker("C", two);
-const pending = c.fire("message", { data: { type: "zp-activate" }, source: { id: "w1" } });
+const c = worker("C", [win("w1", "clean"), win("w2", "silent")]);
+const pending = ask(c, { dirty: false }, "w1");
 await tick();
 timers.splice(0).forEach((fn) => fn());
 await pending;
 eq(c.self.skipped || 0, 0, "a window that does not answer counts as unsaved");
 
 const d = worker("D", [win("w1", "dirty")]);
-await d.fire("message", { data: { type: "zp-activate", force: true }, source: { id: "w1" } });
+await ask(d, { dirty: true, force: true }, "w1");
 eq(d.self.skipped, 1, "the person's own tap moves their dirty window");
 const e = worker("E", [win("w1", "dirty"), win("w2", "dirty")]);
-await e.fire("message", { data: { type: "zp-activate", force: true }, source: { id: "w1" } });
+await ask(e, { dirty: true, force: true }, "w1");
 eq(e.self.skipped || 0, 0, "a tap never moves another dirty window");
 await e.fire("message", { data: { type: "other" }, source: { id: "w1" } });
 eq(e.self.skipped || 0, 0, "unknown messages ignored");
@@ -144,7 +156,7 @@ eq(p.posted, [], "returning while still dirty does not move");
 p.dirty = false;
 eq(p.ask(), { dirty: false }, "page answers clean");
 p.visibility("hidden");
-eq(p.posted, [{ type: "zp-activate", force: false }], "clean page asks on leaving the app");
+eq(p.posted, [{ type: "zp-activate", dirty: false, force: false }], "clean page asks on leaving the app");
 eq(p.reloads, 0, "no reload before the take-over");
 p.controllerchange();
 eq(p.reloads, 1, "reload after the take-over");
@@ -155,7 +167,7 @@ initUpdates(p.opts);
 await tick();
 eq(p.versions, ["A"], "version line shows the running release");
 p.installed();
-eq(p.posted, [{ type: "zp-activate", force: false }], "clean page asks at once");
+eq(p.posted, [{ type: "zp-activate", dirty: false, force: false }], "clean page asks at once");
 p.controllerchange();
 eq(p.reloads, 1, "clean page reloads into the new release");
 
@@ -165,7 +177,7 @@ initUpdates(p.opts);
 await tick();
 p.installed();
 p.ready();
-eq(p.posted, [{ type: "zp-activate", force: true }], "tap asks with force");
+eq(p.posted, [{ type: "zp-activate", dirty: true, force: true }], "tap asks with force");
 p.controllerchange();
 eq(p.reloads, 1, "tap reloads");
 
@@ -181,7 +193,7 @@ eq(typeof p.ready, "function", "it offers the chip instead");
 p = page({ waiting: "B" });
 initUpdates(p.opts);
 await tick();
-eq(p.posted, [{ type: "zp-activate", force: false }], "earlier waiting worker asked on start");
+eq(p.posted, [{ type: "zp-activate", dirty: false, force: false }], "earlier waiting worker asked on start");
 
 // First install: nothing to take over and nothing to reload.
 p = page({ controller: false });
