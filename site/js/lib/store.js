@@ -2,7 +2,7 @@
 // nowhere else. Schema is versioned; migrations are additive and numbered. Never in the release cache.
 import { markFailed, markOk, reasonOf } from "./save-state.js";
 const KEY = "myday.store";
-const SCHEMA = 13;
+const SCHEMA = 14;
 
 function load() {
   let raw = null;
@@ -126,6 +126,12 @@ function migrate(data) {
   if (data.schema < 13) {
     if (!data.quiz || typeof data.quiz !== "object") data.quiz = { state: fresh ? "pending" : "none" };
     data.schema = 13;
+  }
+  // 13 -> 14 (slice E4): add the Tools card at the end, folded, once. Nothing is removed or reordered.
+  if (data.schema < 14) {
+    const cards = data.layout.cards;
+    if (!cards.some((c) => c && c.type === "tools")) cards.push({ cid: "c-tools", pieceId: null, type: "tools", collapsed: true, size: "compact", span: 1, config: {} });
+    data.schema = 14;
   }
   data.schema = Math.max(data.schema, SCHEMA);
   return data;
