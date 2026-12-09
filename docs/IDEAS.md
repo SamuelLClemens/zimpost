@@ -84,3 +84,16 @@ ZP-AL14 in `docs/PLAN.md`. Every idea is a legal point where the design section 
   AL-I30 open tool for the export format; AL-I31 Face ID unlock; AL-I32 wife's read view with first 48 hours.
 - Found in the design: today the folder's notes are plain text in the notes piece and its own export is a plain
   Markdown file; ZP-AL2 moves them into an encrypted store and removes the plain export.
+
+## Harvest 2026-12-09 (audit session ZP-AUD-A; none leaves this list until it ships or the owner drops it)
+Source: the merged session ZP-N2 (PR 109), the handoff, the owner desk and the audit plan `docs/AUDIT-2026-12-09.md`.
+- **Map: far-off territories.** An outline leaves out far-off territories (for example Alaska); idea: show them as a small inset. Plan slice ZP-N2b.
+- **Map tab on the story page.** Not built in ZP-N2. Plan slice ZP-N2b.
+- **Map and news on the iPhone Home Screen.** Not yet checked there. Owner step ZP-IPHONE1.
+- **Save a copy through our server.** News "Save a copy" still opens web.archive.org from the phone; the owner rule of 2026-12-08 says the device talks only to our server. Owner decision, then slice ZP-ARCH1.
+- **`docs/PLAN.md` is at its size limit** (59,984 of 60,000 bytes on 2026-12-09). Slice ZP-H1 moves merged-slice history to `docs/PLAN-DONE.md`; until then new backlog items go here.
+- **Whole-app backup and restore** (audit finding F2). Slice ZP-B1; it must never read the `keys` store.
+- **Source register per fact** (3 sources or ESTIMATED). Slice ZP-DATA1.
+- **Uptime check and written rollback.** Slice ZP-OPS1.
+- **Open Graph, canonical, sitemap.** The 2026-12-04 deferral stands until the owner reverses it (ZP-OWN-SEO). Slice ZP-SEO1.
+- **String layer and right-to-left proof** for the Hebrew date. Slices ZP-I18N1, ZP-I18N2; a second language is an owner choice.
