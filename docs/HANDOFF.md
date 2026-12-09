@@ -19,7 +19,7 @@
 - Nothing renders, so there is no 375 px screen check for this slice.
 
 ## ZP-T1 API tests (2026-12-09)
-- `scripts/test_api_env.js` (mock Response, fetch, edge cache, no real key), `test_api_guard.js` (37 checks: guard, upstream host, hop, size), `test_api_matrix.js` (87 checks: all 12 functions rejected on method, key, size, shape, bad parameter; weather, news, search, places, placepic, archive host, cap, cache). Run by `check.py`; no `site/` change.
+- `scripts/test_api_env.js` (mock Response, fetch, edge cache, no real key), `test_api_guard.js` (37 checks: guard, upstream host, hop, size), `test_api_matrix.js` (86 checks: all 12 functions rejected on method, key, size, shape, bad parameter; weather, news, search, places, placepic, archive host, cap, cache). Run by `check.py`; no `site/` change.
 - Flakiness: browser tests 5 rounds of 4: 19 of 20 green; the miss was `test_news_screen` at 1280 in round 5. Later reruns failed at Chrome start with load average above 300 (many sessions). Not a code fault; rerun on a quiet machine.
 
 ## ZP-N2 country map (2026-12-09)
