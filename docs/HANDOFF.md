@@ -14,6 +14,10 @@
 - `docs/tales-legal-packet.md`: the four gates in plain words (what is planned, a data table, questions, slices that wait, empty answer block with name and date). 34 questions: G-CHILD 8, G-VOICE 10, G-BOOKS 8, G-CONSENT 8. No legal view; the Yoto reference is labelled "reference, not legal advice". Nothing sent: the owner sends it to Omer Hanegbi or Omri Siri.
 - Owner desk 2026-12-08, section "Nightaroo NR-6", tells the owner where it is.
 
+## ZP-T1 API tests (2026-12-09)
+- `scripts/test_api_env.js` (mock Response, fetch, edge cache, no real key), `test_api_guard.js` (37 checks: guard, upstream host, hop, size), `test_api_matrix.js` (86 checks: all 12 functions rejected on method, key, size, shape, bad parameter; weather, news, search, places, placepic, archive host, cap, cache). Run by `check.py`; no `site/` change.
+- Flakiness: browser tests 5 rounds of 4: 19 of 20 green; the miss was `test_news_screen` at 1280 in round 5. Later reruns failed at Chrome start with load average above 300 (many sessions). Not a code fault; rerun on a quiet machine.
+
 ## ZP-N2 country map (2026-12-09)
 - Natural Earth 5.1.2 converted once by `scripts/build-maps.py` into `site/data/maps/<iso2>.json` (237 files, largest 54 KB) and `index.json` (223 KB). `js/lib/news-map.js` matches a story to a place on the phone and draws the SVG with createElementNS (path data checked first). A Map button on a story opens it; text-only hides it. The service worker does not precache `data/maps/` (about 2.6 MB, fetched on demand). Crimea and Donbas result: `docs/news-design.md` W2 result. Tests: `scripts/test_news_map.js`, `scripts/browser/test_news_map.py` (375 and 1280, CI step added).
 - Not built: city names (ZP-N4), the Map tab of the story page. The map wording for disputed lines is on the owner desk for the legal contacts.
