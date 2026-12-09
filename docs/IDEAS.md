@@ -97,3 +97,19 @@ Source: the merged session ZP-N2 (PR 109), the handoff, the owner desk and the a
 - **Uptime check and written rollback.** Slice ZP-OPS1.
 - **Open Graph, canonical, sitemap.** The 2026-12-04 deferral stands until the owner reverses it (ZP-OWN-SEO). Slice ZP-SEO1.
 - **String layer and right-to-left proof** for the Hebrew date. Slices ZP-I18N1, ZP-I18N2; a second language is an owner choice.
+## Nightaroo (owner, 2026-12-09; copied from the paused standalone `Nightaroo/docs/IDEAS.md`; none leaves this list until it ships or the owner drops it)
+Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT: design section 7.
+- NR-I1 "Any book" mode: the relative reads a book the family owns; audio only, the child follows in the
+  physical book (page-turn chime). Owner, 2026-12-09. Gate: G-BOOKS (book rights).
+- NR-I2 Email sign-in for recording relatives (optional, beside the link). Owner, 2026-12-09. Gate: owner yes
+  on storing an email address.
+- NR-I3 Exact word timing by speech recognition (on our server or on the device). Gate: the voice never goes
+  to an outside company without the owner's decision.
+- NR-I4 Tap-to-fix word timing for the recorder. Gate: after the family test (NR-16).
+- NR-I5 More languages beyond English and Hebrew. Gate: after the Hebrew slice (NR-13).
+- NR-I6 Family photo as the story cover. Gate: photos are personal data, owner and legal decision (G-CHILD).
+- NR-I7 Pricing: research shows family subscriptions at about $2 to $14 a month and one-time purchases
+  (Tonies). Gate: after the family test.
+- NR-I8 Child "thank you" voice note back to the relative. Gate: child voice is child data, G-CHILD first.
+- NR-I9 (new, NR-1 design) A Zimpost card "new story recorded" for the owner's own family, opening `/tales/`.
+  Gate: after NR-11.

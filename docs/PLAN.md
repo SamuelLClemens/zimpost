@@ -156,6 +156,10 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     the health or help the user with the battery. I think remove it"). A web page cannot read battery
     health on an iPhone, so the part could not help. Slice ZP-BATTERY removed the battery inputs, steps
     and texts; the storage steps stay. Old saved battery values are left in storage, unread and unchanged.
+35. **Nightaroo as a section of Zimpost** (owner, 2026-12-09). Until a domain is bought and the name is final,
+    Nightaroo (provisional name) is built inside this repo at `/tales/`, a separate entry with its own worker and
+    version line; design `docs/nightaroo-in-zimpost.md`. Legal gates G-CHILD, G-VOICE, G-BOOKS and G-CONSENT
+    hold the slices that need them until the owner records a decision here with its date.
 
 ## 6. Widget system
 
@@ -410,32 +414,8 @@ tiny step per message.
 
 Open slices follow in full, each listed once.
 
-### Merged slices (one line each; PR numbers from `git log origin/main`, reconciled 2026-12-08)
-
-- Slice 1: shell, weather, self-update. Merged (PR 2). Files: `index.html`, `sw.js`, `js/app.js`, `js/lib/{store,update,weather,icons,dom}.js`, `css/tokens.css`. The iPhone install and second-merge update proof is not recorded in the handoff; confirm it when next on the phone.
-- Slice 2: retro-modern look. Merged (PR 7). Contrast guard `scripts/check_contrast.py`.
-- Slice 2b: logo palette. Merged (PR 13; owner picked option A, 2026-12-03). Section 7 holds the values.
-- Slice 3: widget core, card shell, minimize, IndexedDB pieces. Merged (PR 11). Every record carries `pid`, `sid`, `level`.
-- Slice 4: move and edit (long-press reorder, move up and down, edit sheet from `configFields`, add gallery, remove with 30-day undo, layout export and import). Merged (PR 62). Open: the iPhone touch-drag check.
-- Slice 5: Mekonging weather port. Merged (PR 16); later weather work PR 18, 26, 33, 36.
-- Slice 6: onboarding quiz and presets. Merged (PR 76). Open: the owner walks the quiz on the phone.
-- Slice 7: wide-screen grid from 900 px, Wide switch, grid drag. Merged (PR 75).
-- Slice 8: notes and shopping list. Merged (PR 23).
-- Slice 8b: voice notes (recorder, clips in the note piece, 10 minute cap). Merged (PR 72). Open: the iPhone Home Screen test (record, stop, close, reopen, record again; WebKit bug 215884), which needs the owner.
-- Slice 9: server guard and news core (`/api/news`, `/api/places`, app-key guard, label sheet). Merged (PR 38). Design: `docs/news-design.md` sections 1, 7, 8.
-- Slice 11: stocks data, charts and tables. Merged (PR 70, with 12). Source chosen in section 11 (Finnhub). Open: owner key as Pages secret and the live check against the source site.
-- Slice 12: sourced consensus and advice guard (`scripts/check_advice.py`). Merged (PR 70). Open: user-configured indicators labelled "indicator", and the Opus review of the wording.
-- Slice 13a: calendar design (`docs/calendar-design.md`). Merged (PR 15).
-- Slice 13: merged calendar card with "Show only" links (decision 10). Merged (PR 21). Calendar views and layers since: PR 24, 27, 29, 31, 37, 58.
-- Slice 14: personal calendar with logging (My days card, day entries in the calendar, ICS export). Merged (PR 32).
-- Slice 15: budget log, Mekonging port. Merged (PR 28); reached M1 apart from 13b and 13c.
-- Slice 21: Phone Checkup (`/checkup`, design `docs/phone-checkup-design.md`). Merged (PR 57). Battery part removed 2026-12-08 (decision 34). Open owner step: confirm the UNCONFIRMED storage paths on a real phone.
-- Quick wins A1 to A4: A1 tap any unit (PR 44), A2 tap a time or date (PR 46), A3 Fold all and Settings groups (PR 47), A4 What shows on Home (PR 49), A2b tap the budget total to switch currency (PR 56).
-- Calendar B1 to B3: B1 tapped day with hour rows (PR 52), B2 drag to move and stretch events (PR 53), B3 layers, groups, saved sets, hide private (PR 58). Private layers behind a PIN (slice D, PR 37) await review (SUBSESSIONS row 7).
-- Daily helpers: C1 To-do and reminders (PR 60, toast follow-up PR 71), C2 Calm card, stretches and breathing (PR 67; not the older "calendar slice C2", PR 31), G1 At a glance settings and spoken brief (PR 63), G2 picture of the day and on this day (PR 64), glance line (PR 41).
-- News: N1 search, filters and more sources (PR 65), N2 search all news and place photos (PR 66); these cover part of 9c and 10, which stay listed below until checked against their done criteria.
-- Tools card (ZP-E4): tip and split, units, timer, coin and dice, picker. Merged (PR 95). Audit P1 "Not saved" bar (PR 94). News 9b grouping and ranking (PR 81), 9d saved stories (PR 82).
-- Docs: D0 sharing design and threat model (PR 69; `docs/sharing-design.md`), E0 sports score source (PR 68), owner brief and decision 33 (PR 39), SUBSESSIONS plan (PR 55). Slice 13b PR 1, the iOS Google sign-in spike, merged (PR 30).
+### Merged slices
+One line each, PR numbers reconciled 2026-12-08: moved to `docs/PLAN-history.md` (2026-12-09).
 
 ### Open slices (reconciled 2026-12-08 against `git log origin/main`; a slice counts as shipped only with its PR number)
 
@@ -519,21 +499,8 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
   UI states what the revoked member already saw.
 - Verify: guards, revoke test, a decrypt attempt with the old key fails.
 
-### Audit 2026-12-04: open items (done)
-All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-04.md`.
-- Idea: one policy for `/checkup/` and `/oauth/` (today each sends the main policy plus its own).
-- Owner: Cloudflare Web Analytics is injected on `zimpost.com` and blocked by the policy (report S4); `www` has no DNS record.
-
-### Scores slice 2026-12-05 (headers)
-- Shipped: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-site` on `/*`.
-  No popup sign-in exists (design 2.2 is a full-page redirect), so `same-origin-allow-popups` is not needed;
-  if 13b ever adds a popup, relax COOP then. CORP is `same-site`, not `same-origin`, so the ZimplyTax
-  subdomain could still load Zimpost files. Nothing the app loads is cross-origin (the four Open-Meteo
-  `connect-src` fetches moved to `/api/weather` in ZP-WXPROXY, 2026-12-08; `connect-src` is `'self'`).
-- Not shipped: deferring the widget stylesheets. Upper bound (local Lighthouse, 3 runs): removing 11 of 14 sheets
-  cut FCP from 1.51 s to 0.95 s, but the cards are rendered by JS, so a late-loaded sheet flashes unstyled cards:
-  media="print" swap on load gave CLS 0.218 in one of 3 runs (baseline 0.006) and unstable LCP. Phone LCP is gated
-  by the JS card render, not by CSS. Would need the widget CSS merged or loaded by `app.js` before cards render.
+### Done audit and header notes
+Audit 2026-12-04 (done) and the scores slice 2026-12-05 (headers): `docs/PLAN-history.md`.
 
 ### Audit 2026-12-08 (auditor's claims, not yet confirmed)
 - Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
@@ -613,6 +580,32 @@ owner's wife, where things are). Content locked on the phone; our server never r
 | ZP-AL13 | Sonnet | Guards: no After Life data in logs, export, sync, AI, wall |
 | ZP-AL14 | Opus check, then Sonnet | Encrypted photo of a signed page |
 
+### Nightaroo NR-2 to NR-17 (design `docs/nightaroo-in-zimpost.md`, 2026-12-09)
+Provisional name, one constant (`site/tales/js/brand.js`). Route `/tales/`, own worker and version line.
+Full goals, files, done lines, needs and parallel rules: design section 8. Ideas NR-I1 to NR-I9:
+`docs/IDEAS.md`. A gated slice starts only after the owner's decision on its gate is in section 5.
+
+| Id | Model | Gate | Done when (short) |
+|---|---|---|---|
+| NR-2 | Sonnet | none | Shell at `/tales/`, own update path, name and folder guards |
+| NR-3 | Sonnet | none | Reader and word highlight on our own test story |
+| NR-4 | Opus | none | Story key and link format with test vectors |
+| NR-5 | Sonnet, Opus review | none | Token gate, owner-only family, caps, hashes only |
+| NR-6 | Sonnet | none | Plain-words legal packet for the four gates |
+| NR-7 | Sonnet | G-BOOKS | Three public-domain tales, 3 sources each |
+| NR-8 | Sonnet | G-VOICE | Line recorder, kept on the device |
+| NR-9 | Sonnet, Opus review | G-VOICE, G-CONSENT | Encrypted upload, play and delete |
+| NR-10 | Sonnet | G-VOICE | Words lit in time with a real voice |
+| NR-11 | Sonnet | G-VOICE, G-CONSENT | Share flow on two phones, "New family" in Settings |
+| NR-12 | Sonnet | G-CHILD | Calm child player, offline |
+| NR-13 | Sonnet | G-VOICE; G-BOOKS if not our own text | One Hebrew story, right to left |
+| NR-14 | Sonnet, Opus review | G-CHILD, G-VOICE | Family-written stories, drafts never lost |
+| NR-15 | Sonnet, Opus review | G-VOICE | Privacy page, delete everything, retention |
+| NR-16 | Sonnet | all four | Family test kit, first 5 families |
+| NR-17 | Opus check, then Sonnet | domain (N2) | Move to own domain, no recording lost |
+
+Start now, in parallel: NR-2, NR-5, NR-6. The rest stack on the section's version line.
+
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
@@ -627,10 +620,7 @@ ZimplyTax is a separate app with its own repo, build and Cloudflare Pages projec
 (`/Users/zim/Claude Code/ZimplyTax`). ZimPost only gets a "ZimplyTax" link, added by a small PR
 during ZimplyTax slice T1. No tax code or tax data lives in this repo.
 
-### Renumbering note (2026-12-02)
-Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
-context) fold into 9 and 10; 7 learn one thing is Later; 8 notes is 8; 10 tablet view is 7;
-11 and 12 (boards, sharing) are 16 to 20.
+Renumbering note (2026-12-02): `docs/PLAN-history.md`.
 
 ## 11. Sources
 Verify terms, limits and response shape at the start of the slice that uses each one.
@@ -685,9 +675,12 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - Stocks key as a Pages secret: slice 11.
 - Consistent store for share envelopes (D1, `docs/sharing-design.md` 4.4); KV namespace and recovery code: slice 17.
 - Invite codes handed to family in person: slices 18 to 20.
+- Private R2 bucket bound to the Zimpost Pages project as `TALES`: before the NR-5 preview check.
 - Merges to `main`: Claude merges its own PR once CI is green and mergeable (owner rule, 2026-12-04); never bypass a check.
 
 ## 14. Start addresses (for redirects)
 - Production: `https://zimpost.com/` (confirmed in slice 1). `*.pages.dev` addresses are previews
   only and never installed on the Home Screen.
 - ZimplyTax is not served from zimpost.com; its addresses are tracked in the ZimplyTax repo.
+- Nightaroo: `https://zimpost.com/tales/` until NR-17; then a forwarder that keeps the path and fragment
+  (design section 5). Never moved without a redirect.
