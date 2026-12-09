@@ -171,8 +171,14 @@ def zimpost_scenario(tmp):
         c.ok(cdp2.value(TYPE) is True, "tales window holds typed text (unsaved)")
         cdp.value("window.__zpMarker = 'still-here'")
         srv.root = str(Path(tmp) / "b")
-        cdp.value(RETURN_SHOWN)
-        moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % zb, timeout=60)
+        moved = False
+        for _ in range(4):   # a background window may need the return signal more than once
+            cdp.value(RETURN_SHOWN)
+            moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % zb, timeout=15)
+            if moved:
+                break
+            print("note: return signal sent again,", cdp.value("""(async () => { const r = await navigator.serviceWorker.getRegistration('/');
+              return {waiting: !!(r && r.waiting), installing: !!(r && r.installing)}; })()""", wait=True))
         zs = cdp.value("""(async () => { const r = await navigator.serviceWorker.getRegistration('/');
           return {rel: window.__zpRelease || null, waiting: !!(r && r.waiting), installing: !!(r && r.installing),
                   active: r && r.active ? r.active.scriptURL.slice(-14) : null, vis: document.visibilityState,
