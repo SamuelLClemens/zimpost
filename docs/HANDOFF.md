@@ -1,22 +1,14 @@
-# Handoff: 2026-12-09 (ZP-N2 country map)
+# Handoff: 2026-12-09 (NR-1 Nightaroo design)
 
-## Shipped
-- PR 103 (merge 775366c), design and docs only, no code: `docs/family-command-centre-design.md`.
-  Two surfaces (old iPad on the wall, phone pocket view), old iPad Safari limits and their code rules
-  (separate `site/wall/` in a wall-safe syntax subset, guard `check_wall_syntax.py`), sharing options
-  with end-to-end encryption recommended, the `wall` member role, leaders studied, 41 ideas, threats
-  T-F1 to T-F9, slices ZP-FAM1 to ZP-FAM14, owner questions Q1 to Q7.
-- `docs/PLAN.md`: ZP-FAM table and the owner rule of 2026-12-08 (the device talks only to our own server).
-  `docs/IDEAS.md`: every idea id with its legal points. Owner desk 2026-12-08: Q1 to Q7 appended.
-- Owner decision "build it all" (later PR, same day): Option B chosen, section 4.0 (owner words, plain facts:
-  our server stores locked data, nothing stays on the home Wi-Fi), 4.5 (sync, key handover, lost device,
-  second admin), slices ZP-FAM15 to ZP-FAM22, threats T-F10 to T-F14, Q8 (child account rule kept).
-- Earlier the same day: ZP-NEWS (design `docs/news-design.md` part 14, slices ZP-N1 to ZP-N11).
-
-## Verified
-- iPad facts carry 3 or more sources or say ESTIMATED; links are in the design file. No em dashes;
-  `python3 scripts/check.py` green; CI guards, browser and Pages green on PR 103.
-- Nothing renders, so there is no 375 px screen check for this slice.
+## NR-1 Nightaroo inside Zimpost (2026-12-09), design and docs only, no code
+- `docs/nightaroo-in-zimpost.md`: leader Yoto (and Apple Books Read Aloud, ESTIMATED, vendor pages), route
+  `/tales/` as its own entry with its own worker and version line, the name in one constant with a guard,
+  recordings encrypted on the phone, owner-only family creation, move to its own domain, what leaves the phone,
+  legal gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT, slices NR-2 to NR-17.
+- `docs/PLAN.md`: decision 35, NR table, R2 step (section 13), `/tales/` (section 14). Four done sections moved
+  verbatim to `docs/PLAN-history.md` to stay under 60 KB. `docs/IDEAS.md`: NR-I1 to NR-I9.
+- Owner desk 2026-12-08: section "Nightaroo NR-1" (four legal gates, no view; NR-Q1 to NR-Q7).
+- Verified: `scripts/check.py` green, no em dashes. Nothing renders, so no 375 px check applies.
 
 ## ZP-N2 country map (2026-12-09)
 - Natural Earth 5.1.2 converted once by `scripts/build-maps.py` into `site/data/maps/<iso2>.json` (237 files, largest 54 KB) and `index.json` (223 KB). `js/lib/news-map.js` matches a story to a place on the phone and draws the SVG with createElementNS (path data checked first). A Map button on a story opens it; text-only hides it. The service worker does not precache `data/maps/` (about 2.6 MB, fetched on demand). Crimea and Donbas result: `docs/news-design.md` W2 result. Tests: `scripts/test_news_map.js`, `scripts/browser/test_news_map.py` (375 and 1280, CI step added).
@@ -47,6 +39,7 @@
 4. Rich news choices N-1 to N-5 (design 14.8, owner desk 2026-12-08). ZP-WXPROXY yes or no.
 5. Family command centre Q1, Q3, Q4, Q5, Q7, Q8 (Q2 and Q6 decided: build it all, encrypted). The owner's
    question "is there a legal issue with that?" goes to the legal contacts at the end consultation.
+6. Nightaroo: legal gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT (legal contacts); NR-Q1 to NR-Q7 (owner desk).
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
@@ -55,3 +48,4 @@
 > the `keys` secret store); check its done criterion in docs/PLAN.md first. Rich news starts with ZP-N1
 > (design `docs/news-design.md` 14.7); it needs none of the owner's choices. The family wall starts with
 > ZP-FAM1 (design `docs/family-command-centre-design.md` section 8); it depends on nothing (Q1 only sets the test iPad).
+> Nightaroo starts with NR-2 (Sonnet), NR-5 (Sonnet) and NR-6 (Sonnet), side by side; design section 8.
