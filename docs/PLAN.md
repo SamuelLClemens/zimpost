@@ -591,7 +591,7 @@ Full goals, files, done lines, needs and parallel rules: design section 8. Ideas
 | NR-3 | Sonnet | none | Reader and word highlight on our own test story |
 | NR-4 | Opus | none | Story key and link format with test vectors |
 | NR-5 | Sonnet, Opus review | none | Token gate, owner-only family, caps, hashes only |
-| NR-6 | Sonnet | none | Plain-words legal packet for the four gates |
+| NR-6 | Sonnet | none | Plain-words legal packet for the four gates: `docs/tales-legal-packet.md` (34 questions, built 2026-12-09; the owner sends it to Omer Hanegbi or Omri Siri) |
 | NR-7 | Sonnet | G-BOOKS | Three public-domain tales, 3 sources each |
 | NR-8 | Sonnet | G-VOICE | Line recorder, kept on the device |
 | NR-9 | Sonnet, Opus review | G-VOICE, G-CONSENT | Encrypted upload, play and delete |

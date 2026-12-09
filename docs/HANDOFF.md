@@ -10,6 +10,10 @@
 - Owner desk 2026-12-08: section "Nightaroo NR-1" (four legal gates, no view; NR-Q1 to NR-Q7).
 - Verified: `scripts/check.py` green, no em dashes. Nothing renders, so no 375 px check applies.
 
+## NR-6 Nightaroo legal packet (2026-12-09), docs only
+- `docs/tales-legal-packet.md`: the four gates in plain words (what is planned, a data table, questions, slices that wait, empty answer block with name and date). 34 questions: G-CHILD 8, G-VOICE 10, G-BOOKS 8, G-CONSENT 8. No legal view; the Yoto reference is labelled "reference, not legal advice". Nothing sent: the owner sends it to Omer Hanegbi or Omri Siri.
+- Owner desk 2026-12-08, section "Nightaroo NR-6", tells the owner where it is.
+
 ## ZP-N2 country map (2026-12-09)
 - Natural Earth 5.1.2 converted once by `scripts/build-maps.py` into `site/data/maps/<iso2>.json` (237 files, largest 54 KB) and `index.json` (223 KB). `js/lib/news-map.js` matches a story to a place on the phone and draws the SVG with createElementNS (path data checked first). A Map button on a story opens it; text-only hides it. The service worker does not precache `data/maps/` (about 2.6 MB, fetched on demand). Crimea and Donbas result: `docs/news-design.md` W2 result. Tests: `scripts/test_news_map.js`, `scripts/browser/test_news_map.py` (375 and 1280, CI step added).
 - Not built: city names (ZP-N4), the Map tab of the story page. The map wording for disputed lines is on the owner desk for the legal contacts.
