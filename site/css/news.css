@@ -120,3 +120,16 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
   .nws-detail { grid-area: detail; display: block; position: sticky; top: var(--sp-3); }
   .nws-detail-btn { display: inline-block; }
 }
+
+/* Country map (ZP-N2): drawn by news-map.js from Natural Earth shapes; colours from tokens only. */
+.nws-map { margin: var(--sp-2) 0 0; }
+.nws-map[hidden] { display: none; }
+.nws-textonly .nws-map, .nws-textonly .nws-map-btn { display: none; }
+.nwm { margin: 0; }
+.nwm-svg { display: block; width: 100%; height: auto; max-height: 60vh; background: var(--surface-2); border-radius: var(--r-card); }
+.nwm-out { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.nwm-reg { fill: none; stroke: var(--border-strong); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.nwm-on { fill: var(--stripe-world); fill-opacity: 0.55; stroke: var(--text); stroke-width: 1.2; }
+.nwm-dis { fill: none; stroke: var(--text); stroke-width: 1.8; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.nwm-dlabel { fill: var(--text); font: 700 30px system-ui, sans-serif; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; }
+.nwm figcaption { margin-top: var(--sp-2); color: var(--muted); font-size: var(--fs-s); }

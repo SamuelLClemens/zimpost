@@ -460,7 +460,7 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 | Id | Was | Model | Done when (short) |
 |---|---|---|---|
 | ZP-N1 | shipped 2026-12-09 | Sonnet | `#news` screen with sections, text-only mode and the "That is today's news" end at 375 px and desktop |
-| ZP-N2 | map part of 10 | Sonnet | Self-drawn Natural Earth country map with regions shaded; disputed lines dashed; Crimea and Donbas check in the PR |
+| ZP-N2 | shipped 2026-12-09 | Sonnet | Self-drawn Natural Earth 5.1.2 country map (`js/lib/news-map.js`, `site/data/maps/`, converter `scripts/build-maps.py`) with regions shaded; disputed lines dashed; Map button on a story; Crimea and Donbas check in the PR |
 | ZP-N3 | 10b | Sonnet | One Listen button reads the edition with the phone voice in the Home Screen app; nothing leaves the phone |
 | ZP-N4 | rest of 10 | Sonnet | Context tab and place sheet with Wikipedia credit, "Not this", cache; no tiles |
 | ZP-N5 | new | Sonnet | Credited Commons or NASA picture per story through the proxy, or the map; SVG and oversize refused |

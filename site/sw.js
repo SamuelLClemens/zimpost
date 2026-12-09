@@ -10,13 +10,15 @@ const PREFIX = "myday-";
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
 const CACHE = PREFIX + VERSION;
 const SKIP = new Set(["_redirects", "_headers"]);
+// The country maps (about 3 MB) are fetched when a story needs one, never installed with the release.
+const LAZY = (f) => f.startsWith("data/maps/");
 const ASK_MS = 1500;   // a window that does not answer in time counts as unsaved
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const res = await fetch("asset-manifest.json", { cache: "no-store" });
     const manifest = await res.json();
-    const urls = ["./", "./checkup/"].concat(Object.keys(manifest.files).filter((f) => !SKIP.has(f)));
+    const urls = ["./", "./checkup/"].concat(Object.keys(manifest.files).filter((f) => !SKIP.has(f) && !LAZY(f)));
     const cache = await caches.open(CACHE);
     await cache.addAll(urls.map((u) => new Request(u, { cache: "reload" })));
   })());

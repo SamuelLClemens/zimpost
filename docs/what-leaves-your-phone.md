@@ -19,3 +19,10 @@ it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `
   the Internet Archive sees the user's address and the article link. Listed on the owner desk; not changed here.
 - Google sign-in is a full-page redirect to `accounts.google.com` (OAuth, user starts it).
 - Cloudflare Web Analytics is injected on the production host by Cloudflare (blocked by the policy; owner step).
+
+## Static files read by the phone (ZP-N2)
+- `/data/maps/index.json` (about 220 KB, 66 KB compressed) and `/data/maps/<iso2>.json` (up to 54 KB each) are plain GET
+  requests to our own origin, no key, no body, nothing about the user. The index is read once when the News screen opens;
+  a country file is read when the user taps Map on a story. The matching of a story to a place runs on the phone.
+  The files are Natural Earth shapes, public domain, converted once by `scripts/build-maps.py`. The service worker does
+  not install them with a release (about 2.5 MB); they are fetched when needed.
