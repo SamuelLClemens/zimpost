@@ -13,6 +13,7 @@ const ICONS = {
   note: '<path class="lst-ic-paper" d="M14 8h28l10 10v38H14z"/><path class="lst-ic-line" d="M22 28h22M22 37h22M22 46h14"/><path class="lst-ic-mark" d="M42 8v10h10z"/>',
   calm: '<path class="lst-ic-line" d="M32 50c-10-6-18-14-18-24 8 0 14 4 18 10 4-6 10-10 18-10 0 10-8 18-18 24zM32 36V16"/>',
   stocks: '<path class="stk-ic-line" d="M10 52V12M10 52h46M16 42l12-12 8 8 18-22"/><circle class="stk-ic-mark" cx="54" cy="16" r="4"/>',
+  people: '<circle class="ppl-ic-mark" cx="32" cy="20" r="9"/><path class="ppl-ic-body" d="M12 54c0-12 9-20 20-20s20 8 20 20z"/>',
   tasks: '<path class="lst-ic-paper" d="M14 8h36v48H14z"/><path class="lst-ic-line" d="M22 22l4 4 8-8M22 40l4 4 8-8M40 24h6M40 42h6"/>',
   cart: '<path class="lst-ic-line" d="M6 12h8l6 30h30l5-20H17"/><circle class="lst-ic-mark" cx="24" cy="51" r="4.5"/><circle class="lst-ic-mark" cx="45" cy="51" r="4.5"/>',
   wallet: '<rect class="bud-ic-body" x="8" y="16" width="48" height="38" rx="7"/><path class="bud-ic-line" d="M14 16l26-8 4 8"/><rect class="bud-ic-mark" x="38" y="29" width="18" height="12" rx="4"/>',
