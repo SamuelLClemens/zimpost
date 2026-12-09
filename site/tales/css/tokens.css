@@ -1,0 +1,9 @@
+/* Night-sky tokens for the tales section. Logical properties only in tales.css (Hebrew is right to left).
+   Contrast measured: cream on midnight 14:1, muted on midnight 6.6:1, ink on gold 9:1. */
+:root {
+  --bg: #0B1230; --surface: #141C45; --text: #FFF3D6; --muted: #B8BED8; --line: #2E3866;
+  --gold: #F4C76B; --on-gold: #0B1230; --focus: #FFFFFF;
+  --fs-s: 14px; --fs-m: 17px; --fs-l: 20px; --fs-hero: 44px;
+  --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r: 14px;
+}

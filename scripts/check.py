@@ -12,6 +12,7 @@ Each check exists because the failure it catches actually shipped in an earlier 
   - console:   a Pages Function that logs a request body would leak a secret calendar link into logs.
   - advice:    the Stocks card must never carry own advice wording (scripts/check_advice.py).
   - contrast:  a look change shipped stripe or label colours that failed WCAG on the cream or navy ground.
+  - tales:     the tales section keeps one name constant, stays in its own folder, and its own release list is current.
   - tests:     20 unit test files existed but nothing ran them (audit 2026-12-04), so a red test could merge.
 Add a new check only when a real failure ships; document it here.
 """
@@ -19,7 +20,7 @@ import importlib.util, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_DIRS = ["site/js", "site/oauth", "functions"]  # source JS (ES modules): client and Pages Functions
+SRC_DIRS = ["site/js", "site/oauth", "site/tales", "functions"]  # source JS (ES modules): client and Pages Functions
 MAX_LINES = 1500                  # file-size ceiling for source files, in lines
 MAX_BYTES = 100_000               # file-size ceiling for source files, in bytes
 DOC_LIMITS = {                    # project documents, in bytes
@@ -175,6 +176,39 @@ def check_advice():
     spec.loader.exec_module(mod)
     return mod.check_advice()
 
+def _load(path, name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+def check_tales():
+    """The tales section (its design document): name guard, folder guard, own release list,
+    matching English and Hebrew string keys, and the guards' negative tests."""
+    errs = [f"name: {e}" for e in _load("scripts/tales/check_name.py", "tales_check_name").check()]
+    errs += [f"folder: {e}" for e in _load("scripts/tales/check_folder.py", "tales_check_folder").check()]
+    builder = _load("scripts/tales/build_manifest.py", "tales_build_manifest")
+    mpath = ROOT / "site" / "tales" / "asset-manifest.json"
+    if not mpath.exists():
+        errs.append("site/tales/asset-manifest.json missing; run scripts/tales/build_manifest.py")
+    else:
+        want, have = builder.compute(), json.loads(mpath.read_text())
+        if want != have:
+            errs.append("site/tales/asset-manifest.json is stale; run: python3 scripts/tales/build_manifest.py")
+    i18n = ROOT / "site" / "tales" / "js" / "i18n"
+    en, he = json.loads((i18n / "en.json").read_text(encoding="utf-8")), json.loads((i18n / "he.json").read_text(encoding="utf-8"))
+    for key in sorted(set(en) ^ set(he)):
+        errs.append(f"i18n: key {key!r} is not in both en.json and he.json")
+    for key in sorted(set(en) & set(he)):
+        ph = lambda text: set(re.findall(r"\{(\w+)\}", text)) - {"name", "tagline"}   # filled from brand.js
+        if ph(en[key]) != ph(he[key]):
+            errs.append(f"i18n: key {key!r} uses different {{placeholders}} in en.json and he.json")
+    for test in ("test_check_name.py", "test_check_folder.py"):
+        r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "tales" / test)], capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            errs.append(f"scripts/tales/{test}: " + " | ".join(l for l in r.stdout.splitlines() if l.startswith("FAIL"))[:300])
+    return errs
+
 TEST_FAIL = re.compile(r"^FAIL|\d+ FAILED|\d+ failed|Exception", re.M)
 
 def check_csp():
@@ -238,7 +272,7 @@ def check_tests():
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice),
-          ("csp", check_csp), ("tests", check_tests)]
+          ("csp", check_csp), ("tales", check_tales), ("tests", check_tests)]
 
 def main():
     failed = 0

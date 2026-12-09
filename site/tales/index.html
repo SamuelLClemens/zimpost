@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Nightaroo</title>
+<meta name="theme-color" content="#0B1230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nightaroo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/tales.css">
+</head>
+<body>
+<main id="screen" class="sky">
+  <div class="stars" aria-hidden="true"></div>
+  <h1 id="name" class="name"></h1>
+  <p id="tagline" class="tagline"></p>
+  <p id="soon" class="soon"></p>
+  <form id="wish" class="wish" autocomplete="off">
+    <label for="wish-input" id="wish-label"></label>
+    <input id="wish-input" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p id="wish-note" class="note"></p>
+  </form>
+</main>
+<footer class="foot">
+  <button id="update-chip" class="chip" type="button" hidden></button>
+  <button id="lang" class="chip lang" type="button"></button>
+  <span id="version" class="version"></span>
+</footer>
+<noscript><p class="soon">This page needs JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

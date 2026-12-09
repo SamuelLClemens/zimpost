@@ -1,0 +1,23 @@
+{
+ "version": "a484ae8995",
+ "files": {
+  "css/tales.css": "ae1d2029aba4",
+  "css/tokens.css": "0e5d216321c1",
+  "icons/apple-touch-icon.png": "f4dc523c9024",
+  "icons/icon-192.png": "535c451bb551",
+  "icons/icon-512.png": "a0840abe40bc",
+  "icons/maskable-512.png": "542a5a207bbb",
+  "index.html": "8fc761a358e9",
+  "js/app.js": "15d1a254463c",
+  "js/brand.js": "3c031c70f738",
+  "js/i18n/en.json": "0c79b8fee1f3",
+  "js/i18n/he.json": "3a7b6c6a3bc5",
+  "js/lib/db.js": "5f3d7f97060a",
+  "js/lib/dom.js": "a86b043adac2",
+  "js/lib/i18n.js": "6e72e24c0cf6",
+  "js/lib/store.js": "38bdf0ec0222",
+  "js/lib/update.js": "9cc9b4edef6d",
+  "manifest.webmanifest": "4745a08d21da",
+  "sw.js": "34d9562708a5"
+ }
+}

@@ -39,7 +39,9 @@ function isClean(client) {
 // The asking window speaks for itself; only the others are asked.
 async function activateWhenClean(from) {
   const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-  const answers = await Promise.all(wins.filter((c) => c.id !== from).map(isClean));
+  // Windows of the tales section have their own worker and version line: they never hold back a Zimpost update.
+  const others = wins.filter((c) => c.id !== from && !new URL(c.url).pathname.startsWith("/tales/"));
+  const answers = await Promise.all(others.map(isClean));
   if (answers.every(Boolean)) await self.skipWaiting();
 }
 
@@ -70,6 +72,9 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.endsWith("/asset-manifest.json") || url.pathname.endsWith("/sw.js")) return;
   // The sign-in return page is never cached or answered from the cache: always the network.
   if (url.pathname.startsWith("/oauth/") || url.pathname === "/oauth") return;
+  // The tales section has its own worker, cache and offline page: this worker never answers for it,
+  // so its offline fallback can never show a child the Zimpost shell.
+  if (url.pathname.startsWith("/tales/") || url.pathname === "/tales") return;
   event.respondWith((async () => {
     // Answer from this worker's own release only. While a newer release waits, its cache exists
     // too; a lookup across all caches could hand an old page a file from the new release.
