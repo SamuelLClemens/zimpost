@@ -23,7 +23,10 @@ D1; this document writes it as "Cloudflare SQL" to avoid the clash.
 Owner wishes this answers (owner brief 2026-12-04, section 3): QR or link share, one or several
 calendars bundled under a new name, look-only by default, copy or live, full detail or busy-only,
 a joint calendar both sides edit, "Make it mine", leave cleanly, a one-time link with a second
-check, a friend who scans lands on the shared calendar at once, reminders, no accounts.
+check, a friend who scans lands on the shared calendar at once, reminders, no accounts. One
+wish is met only in part: after the second review a friend who scans with the phone camera lands
+on a page that says "Open Zimpost, tap Receive and scan again" (section 4.3, F1); a friend who
+scans from inside Zimpost lands on the shared calendar at once.
 
 ## 1. Principles
 1. No accounts. Identity is a key pair on the device (PLAN decision 27, owner confirmed as the
@@ -300,8 +303,8 @@ Checked in the code on 2026-12-09:
   `Cache-Control: no-store` exists only for `/oauth/*` and the asset manifests. No `/s/` rule
   exists.
 - Cloudflare's Pages documentation says `_headers` rules are not applied to responses produced by
-  Pages Functions; headers for those must be set in the function's own response (one source, to
-  re-check in D1; finding N2). `guard.js` already sends `no-store` and `nosniff` on its answers.
+  Pages Functions; headers for those must be set in the function's own response. ESTIMATED: one
+  source, re-checked on a preview deploy before D1 (section 12, finding N2). `guard.js` already sends `no-store` and `nosniff` on its answers.
 
 Required before D1 ships:
 1. A `_headers` block for the static page (a browser enforces this policy and the `/*` policy
@@ -450,7 +453,7 @@ in this order before any render or store, and again on every sync pull in D2:
 | | One-time copy | Live share |
 |---|---|---|
 | What moves | A snapshot, once | The bundle, kept current |
-| Server holds | The snapshot ciphertext until claimed, then it is deleted | One encrypted blob per projection until the share ends |
+| Server holds | The snapshot ciphertext until the claim is confirmed, then it is deleted (4.4) | One encrypted blob per projection until the share ends |
 | Receiver gets | A normal layer, detached from the start | A layer that updates on return to the app |
 | Needs sync engine | No (D1) | Yes (D2, PLAN slices 17 to 19) |
 | Sharer can revoke | Not after delivery | Yes (rotates keys, section 8) |
@@ -728,7 +731,7 @@ answered, D1 `full` carries only title, time, place and notes; attendees and org
 the D1 schema. This is a build gate, not a legal view. The question is also on the OWNER DESK
 (`reports/owner-desk-2026-12-08.md`).
 
-## 14. Open owner decisions (defaults apply if unanswered)
+## 14. Open owner decisions (defaults apply if unanswered, except D-S10, which has none)
 - D-S1: Admin sees a child's space (PLAN section 12 item 3). Default: yes, shown plainly. LEGAL.
 - D-S2: Second code is six words or 12 base32 characters (at least 60 bits; the six-digit option
   is removed). Open: add a PAKE later. Default: words, no PAKE yet.
@@ -821,7 +824,7 @@ reviews can check them here (F14).
 
 | Label | First review asked | Where answered | Holds? |
 |---|---|---|---|
-| L1 | T1 must not list "revoke" as a mitigation: a copy share cannot be revoked after delivery | T1 residual says so; the mitigation now lists cancel of an UNCLAIMED share only (4.4) | Holds |
+| L1 | T1 must not list "revoke" as a mitigation: a copy share cannot be revoked after delivery | T1 lists cancel, not revoke: cancel deletes the server ciphertext before or during a claim (4.4); the residual says a delivered copy cannot be revoked | Holds |
 | L2 | Warn that the second code must go by a different app or a call | 4.2, first bullet | Holds |
 | L3 | List the metadata the server sees (addresses and timing, social graph, device token id, change times, sizes) | 8.5, "Server-visible metadata"; 13 for retention | Holds |
 | L4 | Token expiry and rotation | Section 3: lifetime cap 90 days (ESTIMATED), rotated at every key rotation, D2 only (D1 has no device token) | Partly: the figure is ESTIMATED and the rotation is built in D2 |
