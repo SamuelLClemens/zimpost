@@ -173,7 +173,11 @@ def zimpost_scenario(tmp):
         srv.root = str(Path(tmp) / "b")
         cdp.value(RETURN_SHOWN)
         moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % zb, timeout=60)
-        c.ok(bool(moved), "the Zimpost window moved to its new release although a tales window has unsaved text")
+        zs = cdp.value("""(async () => { const r = await navigator.serviceWorker.getRegistration('/');
+          return {rel: window.__zpRelease || null, waiting: !!(r && r.waiting), installing: !!(r && r.installing),
+                  active: r && r.active ? r.active.scriptURL.slice(-14) : null, vis: document.visibilityState,
+                  version: (document.getElementById('version') || {}).textContent}; })()""", wait=True)
+        c.ok(bool(moved), "the Zimpost window moved to its new release although a tales window has unsaved text", f"want {zb}: {zs}")
         s = cdp2.value(STATE, wait=True) or {}
         c.ok(s.get("typed") == TYPED and s.get("marker") is None, "the tales window kept its typed text", str(s))
         c.ok(s.get("ctl") == ta, "the tales window still runs its own release", str(s))
