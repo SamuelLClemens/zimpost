@@ -12,6 +12,7 @@ const registry = {
   todo: () => import("../widgets/todo.js"),
   calm: () => import("../widgets/calm.js"),
   stocks: () => import("../widgets/stocks.js"),
+  sports: () => import("../widgets/sports.js"),
 };
 
 export function known(type) {
