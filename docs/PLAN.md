@@ -403,33 +403,67 @@ real screen (headless Chrome at 375px and desktop, plus the iPhone where stated)
 with `functions/`, `scripts/` or `docs/`. Slice 1 is merged and kept. Owner steps are always one
 tiny step per message.
 
-Open slices follow in full, each listed once. Slices 6 and 7 are being built in sub-sessions (`docs/SUBSESSIONS.md`).
+### Slice 1: shell, weather, self-update (merged, PR 2)
+Kept as built: `index.html`, `sw.js`, `js/app.js`, `js/screens/today.js`, `js/screens/settings.js`,
+`js/lib/{store,update,weather,icons,dom}.js`, `css/tokens.css`, `css/app.css`. The old screens
+become widgets in slices 3 and 5. The iPhone install and second-merge update proof from the earlier
+plan is not recorded in the handoff; confirm it at the start of slice 2.
 
-### Merged slices (one line each; PR numbers from `git log origin/main`, 2026-12-04)
+### Slice 2: retro-modern look (merged, PR 7)
+- Goal: the cream and navy look with the stripe band, on the existing screens.
+- Files: `css/tokens.css`, `css/app.css`, `index.html` (theme-color metas), `js/lib/theme.js`, a
+  contrast checker `scripts/check_contrast.py` (added to `check.py`).
+- Done: light and dark both show the new look at 375px and desktop; contrast pairs pass 4.5:1 for
+  text and 3:1 for stripes and chart colours; the stripe hues are fixed in section 7.
+- Verify: guards, headless screenshots, the owner approves the look on the preview address.
 
-- Slice 1: shell, weather, self-update. Merged (PR 2). Files: `index.html`, `sw.js`, `js/app.js`, `js/lib/{store,update,weather,icons,dom}.js`, `css/tokens.css`. The iPhone install and second-merge update proof is not recorded in the handoff; confirm it when next on the phone.
-- Slice 2: retro-modern look. Merged (PR 7). Contrast guard `scripts/check_contrast.py`.
-- Slice 2b: logo palette. Merged (PR 13; owner picked option A, 2026-12-03). Section 7 holds the values.
-- Slice 3: widget core, card shell, minimize, IndexedDB pieces. Merged (PR 11). Every record carries `pid`, `sid`, `level`.
-- Slice 4: move and edit (long-press reorder, move up and down, edit sheet from `configFields`, add gallery, remove with 30-day undo, layout export and import). Merged (PR 62). Open: the iPhone touch-drag check.
-- Slice 5: Mekonging weather port. Merged (PR 16); later weather work PR 18, 26, 33, 36.
-- Slice 8: notes and shopping list. Merged (PR 23).
-- Slice 8b: voice notes (recorder, clips in the note piece, 10 minute cap). Merged (PR 72). Open: the iPhone Home Screen test (record, stop, close, reopen, record again; WebKit bug 215884), which needs the owner.
-- Slice 9: server guard and news core (`/api/news`, `/api/places`, app-key guard, label sheet). Merged (PR 38). Design: `docs/news-design.md` sections 1, 7, 8.
-- Slice 11: stocks data, charts and tables. Merged (PR 70, with 12). Source chosen in section 11 (Finnhub). Open: owner key as Pages secret and the live check against the source site.
-- Slice 12: sourced consensus and advice guard (`scripts/check_advice.py`). Merged (PR 70). Open: user-configured indicators labelled "indicator", and the Opus review of the wording.
-- Slice 13a: calendar design (`docs/calendar-design.md`). Merged (PR 15).
-- Slice 13: merged calendar card with "Show only" links (decision 10). Merged (PR 21). Calendar views and layers since: PR 24, 27, 29, 31, 37, 58.
-- Slice 14: personal calendar with logging (My days card, day entries in the calendar, ICS export). Merged (PR 32).
-- Slice 15: budget log, Mekonging port. Merged (PR 28); reached M1 apart from 13b and 13c.
-- Slice 21: Phone Checkup (`/checkup`, design `docs/phone-checkup-design.md`). Merged (PR 57). Open owner steps: confirm the UNCONFIRMED paths on a real phone; Omer Hanegbi or Omri Siri review the battery wording (the owner signed off the wording and the page carries a disclaimer).
-- Quick wins A1 to A4: A1 tap any unit (PR 44), A2 tap a time or date (PR 46), A3 Fold all and Settings groups (PR 47), A4 What shows on Home (PR 49), A2b tap the budget total to switch currency (PR 56).
-- Calendar B1 to B3: B1 tapped day with hour rows (PR 52), B2 drag to move and stretch events (PR 53), B3 layers, groups, saved sets, hide private (PR 58). Private layers behind a PIN (slice D, PR 37) await review (SUBSESSIONS row 7).
-- Daily helpers: C1 To-do and reminders (PR 60, toast follow-up PR 71), C2 Calm card, stretches and breathing (PR 67; not the older "calendar slice C2", PR 31), G1 At a glance settings and spoken brief (PR 63), G2 picture of the day and on this day (PR 64), glance line (PR 41).
-- News: N1 search, filters and more sources (PR 65), N2 search all news and place photos (PR 66); these cover part of 9c and 10, which stay listed below until checked against their done criteria.
-- Docs: D0 sharing design and threat model (PR 69; `docs/sharing-design.md`), E0 sports score source (PR 68), owner brief and decision 33 (PR 39), SUBSESSIONS plan (PR 55). Slice 13b PR 1, the iOS Google sign-in spike, merged (PR 30).
+### Build order (owner, 2026-12-03, decision 30; replaces the order of decision 28)
+Done: 2b, 5, 13a, 13. Next: 13b (Gmail sign-in), 13c (Outlook sign-in), then 8 and 8b (notes and
+voice notes), 15 (budget, reaches M1), 4 (move and edit, needed for news topics and places),
+9 (news core), 9b and 9c (verification, ranking, search), 9d (saved articles), 9e (foreign
+sources and translation), 9f (compare coverage), 10 (place context and maps), 10c (threads and
+background), 10b (daily briefing), 11 and 12 (stocks), 6, 7, 14 (reaches M2). Sharing slices 16 to 20 stay
+last. Every
+slice after 13 touches `site/asset-manifest.json`, so they are stacked one at a time on top of
+slice 13, never built in parallel.
 
-### Open slices
+### Slice 2b: logo palette (merged, PR 13; owner picked option A, 2026-12-03)
+- Goal: the look follows the logo (decision 29, section 7).
+- Steps: show the owner two or three palette pictures built from the logo colours (light and dark
+  ground, group band choice) in one form with "You decide"; then apply the chosen one.
+- Files: `css/tokens.css`, `index.html` (theme-color metas), `scripts/check_contrast.py` pairs,
+  section 7 of this plan.
+- Done: light and dark show the logo palette at 375px and desktop; every contrast pair passes;
+  the owner approves on zimpost.com.
+- Verify: guards, headless shots next to the logo.
+
+### Slice 3: widget core and minimize (merged, PR 11)
+- Goal: the contract, registry, card shell, stack, minimize, IndexedDB pieces; weather becomes the
+  first widget.
+- Files: `js/lib/{registry,cards,pieces,layout}.js`, `js/widgets/weather.js`, `js/lib/store.js`
+  (schema 2, additive), `css/cards.css`.
+- Done: the weather card minimizes and expands, the state survives a reload and an update, a
+  widget that throws shows the retry body and the rest still renders; every record carries
+  `pid`, `sid`, `level`.
+- Verify: guards, a throwing test widget, reload and simulated deploy keep the layout, 375px shots.
+
+### Slice 4: move and edit (Sonnet)
+- Goal: long-press reorder, move up and down, edit sheet from `configFields`, add-card gallery,
+  remove with 30-day undo, layout export and import.
+- Files: `js/lib/{drag,sheet,gallery,export}.js`, widget manifests, `css/cards.css`.
+- Done: on the iPhone a card is reordered by long-press and the order survives an update; the edit
+  sheet changes a card; export then import on a fresh browser rebuilds the same layout.
+- Verify: guards, touch-emulated drag in headless Chrome, round-trip import test, iPhone check.
+
+### Slice 5: Mekonging weather port (merged, PR 16)
+- Goal: the weather card shows everything Mekonging's weather shows (widget 1).
+- Read first: `Mekong/js/weather.js` (data, multi-model) and the Mekong code that renders its
+  weather screen and widget (`js/ui-widgets.js` and what it calls). Port, then adapt: ES module
+  in `js/widgets/weather.js` plus helpers in `js/lib/`, storage through `ctx.piece`
+  (no raw `localStorage`), tokens from `css/tokens.css`, each file under the size guard.
+- Done: side by side with Mekonging for the same city, the card shows the same readings, hourly,
+  7 days and model switch; folded it shows one line; a failed fetch shows the last reading.
+- Verify: guards, `jsc -m`, 375px and desktop shots in light and dark next to Mekonging's own.
 
 ### Slice 6: onboarding quiz and presets (Sonnet)
 - Goal: the seven-question quiz sets layout, places and defaults; four presets; re-run with a diff.
@@ -444,6 +478,37 @@ Open slices follow in full, each listed once. Slices 6 and 7 are being built in 
 - Done: at 768 px and wider the grid shows; drag works; the layout moves unchanged between phone
   and wide screen; a dark tablet view reads from across the room.
 - Verify: guards, screenshots at 375, 768 and 1440 px.
+
+### Slice 8: notes and shopping list (Sonnet)
+- Goal: both widgets, local, built to the `doc` and `log` kinds and exportable.
+- Files: `js/widgets/{notes,shopping}.js`, `js/lib/pieces.js`.
+- Done: notes and list items survive reload and update; no automatic reload while a note is
+  unsaved; Markdown export of notes; shopping items tick, clear and merge in a two-tab test.
+- Verify: guards, reload and deploy test, two-tab log merge test.
+
+### Slice 8b: voice notes (Sonnet; design `docs/news-design.md` section 10.1)
+- Status: built on branch `claude/feat-14-voice-notes-74d67d` (recorder, clips in the note piece, 10 minute cap, tested in headless Chrome with a fake microphone at 375 and 1280 px). NOT done: the iPhone Home Screen test below, which needs the owner.
+- Goal: record, play and keep short voice notes inside a note.
+- First step: on the owner's iPhone Home Screen app, record, stop, close, reopen, record again
+  (WebKit bug 215884). If it fails, stop and report before building more.
+- Files: `js/widgets/notes.js`, `js/lib/recorder.js`.
+- Done: a recording survives reload and update; playback works; the 10 minute cap stops it; the
+  type is chosen with `MediaRecorder.isTypeSupported`; no audio leaves the phone.
+- Verify: guards, the iPhone test above, a reload test.
+
+### Slice 9: server guard and news core (merged, PR 38; design `docs/news-design.md` sections 1, 7, 8)
+- Goal: the catalogue feeds through `/api/news`, app-key guard, source label sheet, calm card.
+- Files: `functions/_lib/guard.js`, `functions/_lib/feeds.js`, `functions/api/news.js`,
+  `functions/api/places.js` (GDELT place stories), `js/lib/api.js`, `js/lib/news-sources.js`,
+  `js/widgets/news.js`.
+- Owner step: set the `APP_KEY` secret and type it once in Settings.
+- Done: stories from at least 3 outlets on the phone; headline verbatim, summary about 200
+  characters, link out, no logos, publisher photos off; the label sheet shows owner (with source),
+  fetched time and corrections link; a request without the key returns 401; a feed id outside
+  the allowlist returns 400; real headlines for each chosen place through `/api/places` (POST,
+  catalogue domains by default); no body in logs; no personal value in any URL; "done for
+  today" end.
+- Verify: guards, Pages preview deploy, curl without key gives 401, 375px screenshot.
 
 ### Slice 9b: verification and ranking (Sonnet; design sections 2 and 3)
 - Goal: group stories on the phone, "Reported by N" and "Single source so far", Updated and
@@ -530,11 +595,61 @@ Open slices follow in full, each listed once. Slices 6 and 7 are being built in 
   out; no AI text unless the owner turned it on, and then labelled "AI note, may be wrong".
 - Verify: guards, iPhone listening test, 375px screenshot.
 
+### Slice 11: stocks data, charts and tables (Sonnet; built 2026-12-04, feat-16, owner key and live check open)
+- Goal: picks, day change, SVG charts (1d, 1m, 1y), a table; the source chosen and recorded.
+- First step: confirm the source's terms, free-plan coverage, delay and display licence; record it
+  in section 11; any key is a Pages secret.
+- Files: `functions/api/stocks.js`, `js/widgets/stocks.js`, `js/lib/chart.js`.
+- Done: on the iPhone the card shows picks with change, "as of" stamp and delay note, the chart and
+  the table; tickers appear in no URL, log or commit.
+- Verify: guards, compare prices with the source site, 375px screenshots.
+
+### Slice 12: sourced consensus, indicators, advice guard (Sonnet; Opus reviews the wording; consensus and guard built, indicators and Opus review open)
+- Goal: third-party consensus with provider and date, optional labelled indicators, the standing
+  disclaimer, and a guard that enforces the advice rules of section 8.
+- Files: `functions/api/stocks.js`, `js/widgets/stocks.js`, `scripts/check_advice.py` (in `check.py`).
+- Done: every consensus figure shows provider and "as of"; no own recommendation text exists; the
+  guard fails on a planted forbidden phrase and passes without it.
+- Verify: guards, planted-phrase test, screenshot.
+
+### Slice 13a: calendar design (merged, PR 15; see `docs/calendar-design.md`)
+- Goal: a written design for decision 21 before code: Google and Microsoft app registration steps
+  for the owner, scopes (smallest that can add events), where tokens live (phone only, sent in a
+  POST body), refresh and revocation, Google's unverified-app and 7-day testing-token limits,
+  work-tenant admin consent and the "Show only" fallback, and what Mekonging's calendar code
+  gives us to reuse.
+- Done: the design is in this plan and the owner has the one-step-per-message setup list.
+
+### Slice 13: merged calendar card (Sonnet; merged, PR 21)
+- Goal: Mekonging's calendar look with own events, plus "Show only" links for Gmail and Outlook
+  (decision 10). Sign-in follows in 13b and 13c.
+- Precondition for the work calendar: the IT answer (full, busy only, or not allowed).
+- Files: `functions/api/calendar.js`, `js/widgets/calendar.js`.
+- Done: the card shows today and the next days from both sources with a colour mark; one source
+  failing leaves the other with a notice. (The M1 check moved to slice 15, decision 30.)
+- Verify: guards, compare with the Google and Outlook apps for today, no link in any URL or log.
+
 ### Slices 13b and 13c: Gmail and Outlook sign-in (Sonnet; Opus reviews token handling)
 - Goal: "Connect" for each source per the 13a design; adding an event from Zimpost reaches the
   real calendar; a refused sign-in offers "Show only".
 - Done: an event added in Zimpost appears in the Google and Outlook apps; no token in any URL,
   log, commit or chat; signing out removes the token from the phone.
+
+### Slice 14: personal calendar with logging (Sonnet)
+- Goal: own events and per-day log entries, month strip, ICS export.
+- Files: `js/widgets/mycal.js`, merged into the calendar source list.
+- Done: an event and a day entry persist, appear in the merged calendar and export as valid ICS.
+- Verify: guards, import the ICS into a calendar app, reload and update tests.
+
+### Slice 15: budget log, Mekonging port (Sonnet), reaches M1 (design section 10.2)
+- Goal: Mekonging's budget without the travel parts: quick add, frequent titles, categories with
+  custom ones, donut, trend, monthly or daily target, currency convert, CSV export.
+- Read first in Mekonging: `js/budget-ui.js`, `js/screens/budget.js`, `js/currency.js`,
+  `js/recap-spend.js` (entry points only).
+- Files: `js/widgets/budget.js`, `js/lib/money.js`, `functions/api/fx.js`.
+- Done: entries persist; totals equal a hand sum for a test month; amounts use integer minor units;
+  the target and donut match the entries; `/api/fx` is cached 12 h; the CSV opens in a spreadsheet.
+- Verify: guards, a unit test for the money maths, CSV round trip, 375px screenshot.
 
 ### Slice 16: sharing design spike (Opus)
 - Goal: confirm or change sections 9.2 to 9.6 by prototyping the crypto and protocol, and settle the
@@ -596,6 +711,14 @@ during ZimplyTax slice T1. No tax code or tax data lives in this repo.
 Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
 context) fold into 9 and 10; 7 learn one thing is Later; 8 notes is 8; 10 tablet view is 7;
 11 and 12 (boards, sharing) are 16 to 20.
+
+### Slice 21: Phone Checkup (Sonnet; design `docs/phone-checkup-design.md`)
+- Goal: `/checkup`, a guided, no-AI phone battery and storage plan. Nothing leaves the phone.
+- Files: `js/screens/checkup.js`, `js/lib/checkup-rules.js`, `data/checkup-rules.json`, a test
+  that checks the rules against the six advice safety rules and bans network calls on the route.
+- Owner steps: confirm the UNCONFIRMED paths on a real phone; legal review of the battery wording.
+- Done: at 375px a user types up to five numbers and gets a plan; CSP `connect-src 'none'`.
+- Stacked after the current slice (touches `asset-manifest.json`). Not in the build order yet.
 
 ## 11. Sources
 Verify terms, limits and response shape at the start of the slice that uses each one.

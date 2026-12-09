@@ -47,8 +47,9 @@
 6. Sign-in later or never (decision 27 stays "no accounts"), decide at D0.
 
 ## Next slices (stacked: all change `asset-manifest.json`; merge one, then branch from main)
-- Merged since this handoff: A2b, B3, C1, slice 21, 4, G1, G2, N1, N2, C2, 8b, 11 and 12, D0 (PR numbers in PLAN section 10).
-- Open: 6, 7, 9b, 13b PR 2, 13c; see `docs/PLAN.md` section 10 "Open slices".
+- A2b money tap; B3 layers (tick per calendar exists; user groups that fold, saved sets, hide private);
+  C1 to-do and reminders.
+- 9b news grouping after checking `/api/places` live; Phone Checkup slice 21; 13b PR 2, 13c.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/MyDay.
