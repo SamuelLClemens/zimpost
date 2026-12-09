@@ -1,0 +1,80 @@
+name: uptime
+# Hourly check of https://zimpost.com/. It fetches the start page and asset-manifest.json and
+# compares the live `version` with the one on `main`. No secret, no analytics call.
+# Opens one issue when the check fails, closes it on recovery. Steps: docs/ops.md
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      expect_version:
+        description: "Optional. Compare the live version with this value instead of main (a forced mismatch test)."
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SITE: https://zimpost.com
+      ISSUE_TITLE: "Uptime check failed: zimpost.com is not answering correctly"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check the live site against main
+        id: check
+        continue-on-error: true
+        env:
+          EXPECT_INPUT: ${{ inputs.expect_version }}
+        run: |
+          report="$RUNNER_TEMP/report.txt"
+          main_version=$(python3 -c "import json;print(json.load(open('site/asset-manifest.json'))['version'])")
+          expect="${EXPECT_INPUT:-$main_version}"
+          # A fresh merge needs a few minutes to deploy: three tries, 90 seconds apart.
+          ok=0
+          for i in 1 2 3; do
+            : > "$report"
+            code=$(curl -s -m 20 -o "$RUNNER_TEMP/index.html" -w '%{http_code}' "$SITE/" || echo 000)
+            mcode=$(curl -s -m 20 -H 'Cache-Control: no-cache' -o "$RUNNER_TEMP/manifest.json" -w '%{http_code}' "$SITE/asset-manifest.json" || echo 000)
+            live=$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/manifest.json'))['version'])" 2>/dev/null || echo none)
+            echo "try $i: / = $code, asset-manifest.json = $mcode, live version = $live, expected = $expect" | tee -a "$report"
+            if [ "$code" = 200 ] && [ "$mcode" = 200 ] && grep -q 'id="version"' "$RUNNER_TEMP/index.html" && [ "$live" = "$expect" ]; then ok=1; break; fi
+            [ "$i" -lt 3 ] && sleep 90
+          done
+          if [ "$ok" = 1 ]; then echo "OK: live version $live equals $expect" | tee -a "$report"; exit 0; fi
+          echo "FAIL: live version $live, expected $expect (start page $code, manifest $mcode)" | tee -a "$report"
+          exit 1
+      - name: Find an open uptime issue
+        id: find
+        run: |
+          n=$(gh issue list --state open --label uptime --json number --jq '.[0].number // empty')
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+      - name: Open or update the issue on failure
+        if: ${{ steps.check.outcome == 'failure' && github.event_name == 'schedule' }}
+        run: |
+          body=$(printf 'The hourly check of the live site failed.\n\n%s\n\nRun: %s/%s/actions/runs/%s\n\nWhat to do: docs/ops.md. This issue closes by itself when the check passes again.\n' \
+            "$(cat "$RUNNER_TEMP/report.txt")" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          if [ -n "${{ steps.find.outputs.number }}" ]; then
+            gh issue comment "${{ steps.find.outputs.number }}" --body "$body"
+          else
+            gh label create uptime --description "Live site down or stale" --color B60205 2>/dev/null || true
+            gh issue create --title "$ISSUE_TITLE" --label uptime --body "$body"
+          fi
+      - name: Close the issue on recovery
+        if: ${{ steps.check.outcome == 'success' && steps.find.outputs.number != '' && inputs.expect_version == '' }}
+        run: |
+          gh issue close "${{ steps.find.outputs.number }}" --comment "The check passes again ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Closing."
+      - name: Fail the run when the check failed
+        if: ${{ steps.check.outcome == 'failure' }}
+        run: exit 1
