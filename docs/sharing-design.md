@@ -258,7 +258,10 @@ This flow must not be built until the strongly consistent counter of section 4.4
     claim is impossible by construction; or
   - a Cloudflare SQL row changed by ONE atomic statement on the primary, for example
     `UPDATE shares SET state='claimed', nonce_h=?, claimed_at=? WHERE th=? AND state='offered'
-    AND exp > ? RETURNING iv, ct, flow, exp`. Every counter is also changed by one atomic
+    AND exp > ? RETURNING iv, ct, flow, exp`. That `exp` test applies only to this first claim,
+    from `offered` to `claimed`. A resume with the winning nonce is a separate read, `SELECT iv,
+    ct, flow, exp FROM shares WHERE th=? AND state='claimed' AND nonce_h=? AND claimed_at > ?`
+    (now minus 10 minutes), with no `exp` test (NEW-17). Every counter is also changed by one atomic
     statement (NEW-17), for example `UPDATE shares SET fails = fails + 1, state = CASE WHEN
     fails + 1 >= 5 THEN 'burnt' ELSE state END WHERE th = ? AND state IN ('offered','claimed')
     RETURNING fails, state`, and the same shape for the 20 claim calls per token. Any read that
@@ -607,9 +610,10 @@ So the recipient key is bound to the envelope, not looked up:
   for every later unwrap and signature check. A changed key is handled as section 3 says: valid
   only inside a signed grant manifest, then shown as a visible security event (NEW-3).
 - **Fingerprint (NEW-18, D2).** Input: canonical(`"zimpost/v1/fingerprint"`, ECDH public key,
-  ECDSA public key), each key in its raw uncompressed form. Output: SHA-256 iterated 5,200 times
-  over the previous output and the input (the count is taken from Signal's published safety
-  number practice and is ESTIMATED until checked against three sources before D2), truncated to at
+  ECDSA public key), each key in its raw uncompressed form. Output: SHA-256 (this design's choice) iterated 5,200 times
+  over the previous output and the input (only the iteration count is borrowed from Signal's
+  published safety number practice; it is ESTIMATED until checked against three sources before
+  D2), truncated to at
   least 80 bits and shown as 8 words from the vendored 1024-word list of 4.2. It is non-skippable
   for live shares and joint calendars.
 - **D1 has no fingerprint (NEW-10).** The D1 envelope holds no sharer public key (8.3), so there is
@@ -752,7 +756,7 @@ Child accounts stay blocked until the legal contacts answer (PLAN 9.5, CLAUDE.md
 ## 11. Threat model
 | # | Threat | Who | What they get | Mitigation | Residual |
 |---|---|---|---|---|---|
-| T1 | QR photographed over a shoulder, or the link copied to the clipboard | Stranger; another app or device that reads the clipboard | Entry to that one share | 15 min, single use, sharer can cancel (4.4), "Used by N phones" (server reported, may lag), in-app scan as the primary path, no copy or share action on the sharer's screen, Receive clears its field after use and never writes the link back to the clipboard (4.3) | Window of minutes; a copy share cannot be revoked after delivery; a link copied from the `/s/` fallback sits on the system clipboard, which universal clipboard and other apps (after a paste prompt) can read |
+| T1 | QR photographed over a shoulder, or the link copied to the clipboard | Stranger; another app or device that reads the clipboard | Entry to that one share; for a live share (D2) a claim only, no read access, because the envelope holds no projection key and the sharer must Accept after comparing words (8.2, NEW-2) | 15 min, single use, sharer can cancel (4.4), "Used by N phones" (server reported, may lag), in-app scan as the primary path, no copy or share action on the sharer's screen, Receive clears its field after use and never writes the link back to the clipboard (4.3) | Window of minutes; a copy share cannot be revoked after delivery; a link copied from the `/s/` fallback sits on the system clipboard, which universal clipboard and other apps (after a paste prompt) can read |
 | T2 | Link forwarded or intercepted | Anyone with the link | Nothing alone: the key needs the second code | Link secret plus 60-bit second code through PBKDF2 and HKDF, server-gated release, 5-try burn | A store reader alone cannot grind the code: the salt is only in the fragment (NEW-13). Someone holding the server store AND the link can recover the code offline from SHA-256(proof) (millions of GPU-years, ESTIMATED, 4.2), and then the share is open (H1, F10) |
 | T3 | Second code guessed | Online guesser | The share | 60-bit code, server-gated release, counter in the strongly consistent record, burn after 5, KDF parameters fixed by version (4.2) | Offline attack by someone holding both the store and the link (T2); the share can be burnt by anyone with the link (T18) |
 | T4 | Server or KV compromised | Operator or attacker | Passive: ciphertext and metadata. Active: denial of service, rollback, and key substitution unless pairing and pinning (8.2) are built | End-to-end AES-GCM with AAD and epoch, no key stored, pairing HMAC, pinned keys | Metadata leak accepted (section 8.5); rollback (T20) |
@@ -770,7 +774,7 @@ Child accounts stay blocked until the legal contacts answer (PLAN 9.5, CLAUDE.md
 | T16 | Hostile share content | Malicious sharer | Script in the key-holding origin, phishing, bidi tricks, memory exhaustion | Section 5.1: textContent only, caps, bidi strip, link rules, validation before store, repeated on sync pull; merging into the calendar views AND Make it mine stay disabled until the renderer DOM test passes, and copied events keep `from` for life (NEW-1) | Validation bugs; strict CSP is the backstop |
 | T17 | Malicious code delivery | Anyone who can change what zimpost.com serves | Keys and content in the page | What exists (NEW-5, checked 2026-12-09): CI guards on every PR; a private GitHub repository and a Cloudflare account that only the owner controls; strict CSP; no third-party script. GitHub branch protection is NOT available on this private repository's plan (the API answers 403) and there is no CODEOWNERS file, so nothing technically blocks a merge. The worker updates itself from the server on return to the app, so a release is fixed only until the server serves another. Rule added by this design (D-S11): a PR that changes the share, crypto or `/s/` paths needs an independent security review and the owner's written yes before merge, an exception to the self-merge rule. D1 also records in `docs/ops.md` that two-factor sign-in is on for the GitHub and Cloudflare accounts | Accepted, true of any web end-to-end encryption, and here the merge rule is procedural, not enforced; stated to the owner in one sentence |
 | T18 | Share burnt by guessing | Anyone with the link | Denial of service on one share | Sharer re-issues | Accepted, stated in the UI |
-| T19 | Public key substitution | Active server | Future projection keys | Pairing secret HMAC, pinned sharer keys, fingerprint | Needs section 8.2 built before D2 |
+| T19 | Public key substitution | Active server | Future projection keys | Pairing secret HMAC, pinned sharer keys, comparison words before any wrap (NEW-2), signed grant manifest for any key change (NEW-3), fingerprint | Needs section 8.2 built before D2 |
 | T20 | Rollback or replay of old blobs | Active server or a member | Stale data shown as current | Epoch in AAD, readers reject lower epochs | Same-epoch rollback stays residual unless a signed head ships |
 | T21 | Storage or quota exhaustion by creating shares | Anyone who learns the app key; a bug in the owner's app | Server storage, write budget, cost | Create needs the app key; global caps (50 live shares, 10 MB, 30 creates a day) and the 400 KB body cap, all checked before storing (4.4); expiry deletion (4.4) | Caps are ESTIMATED; a leaked app key lets someone fill the caps and block new shares until it is rotated |
 | T22 | Received data overwrites or poses as own data | Malicious sharer | Changed or deleted own events; a fake "own private" piece | Receiver-generated ids in a `shid` namespace, sender `pid`, `sid` and `level` rejected, allowlist schema with `__proto__` and unknown keys rejected, `from` kept on Make-it-mine copies for life (5.1, NEW-1) | Validator bugs; the DOM and fixture tests (12) are the check |
