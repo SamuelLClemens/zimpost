@@ -1,4 +1,4 @@
-# Handoff: 2026-12-08 (ZP-FAMILY family command centre design)
+# Handoff: 2026-12-09 (ZP-N2 country map)
 
 ## Shipped
 - PR 103 (merge 775366c), design and docs only, no code: `docs/family-command-centre-design.md`.
@@ -17,6 +17,10 @@
 - iPad facts carry 3 or more sources or say ESTIMATED; links are in the design file. No em dashes;
   `python3 scripts/check.py` green; CI guards, browser and Pages green on PR 103.
 - Nothing renders, so there is no 375 px screen check for this slice.
+
+## ZP-N2 country map (2026-12-09)
+- Natural Earth 5.1.2 converted once by `scripts/build-maps.py` into `site/data/maps/<iso2>.json` (237 files, largest 54 KB) and `index.json` (223 KB). `js/lib/news-map.js` matches a story to a place on the phone and draws the SVG with createElementNS (path data checked first). A Map button on a story opens it; text-only hides it. The service worker does not precache `data/maps/` (about 2.6 MB, fetched on demand). Crimea and Donbas result: `docs/news-design.md` W2 result. Tests: `scripts/test_news_map.js`, `scripts/browser/test_news_map.py` (375 and 1280, CI step added).
+- Not built: city names (ZP-N4), the Map tab of the story page. The map wording for disputed lines is on the owner desk for the legal contacts.
 
 ## ZP-N1 News screen (2026-12-09)
 - Route `#/news` (the app's routes are `#/path`), `js/screens/news.js`, `lib/news-sections.js` (pure), `lib/news-screen-ui.js`, CSS in `news.css`; the News card has an "Open News" link. Sections Top, World, My places, Topics, Saved; text-only mode (kept on the device, no picture and no photo request); type labels; end line "That is today's news. Updated HH:MM"; three columns from 900 px with a Details pane (key points).

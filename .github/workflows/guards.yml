@@ -36,3 +36,6 @@ jobs:
       - name: News screen (sections, text-only, three columns at 1280 px, 375 px)
         if: always()
         run: python3 -I scripts/browser/test_news_screen.py
+      - name: News country map (Map button, shaded region, dashed disputed areas, own origin only)
+        if: always()
+        run: python3 -I scripts/browser/test_news_map.py

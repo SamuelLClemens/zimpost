@@ -1184,6 +1184,20 @@ Cost is free for everything chosen. Nothing here needs an account unless it says
 
 **W9. Slant**: method in 14.3.
 
+**W2 result (ZP-N2, built 2026-12-09)**
+- Data: Natural Earth 5.1.2 (tag v5.1.2 of nvkelso/natural-earth-vector), 1:50m countries and disputed areas, 1:10m
+  regions (the 1:50m region file covers only a few countries). 237 countries, 2.58 MB in all, largest `gb.json` 54,010
+  bytes (limit 60,000, measured), `index.json` 223,459 bytes. Far-off parts (Alaska, Hawaii, overseas territories) are left
+  off the outline and the caption says so.
+- Crimea and Donbas check, on the data of the release: the country file draws Crimea and Sevastopol inside Russia (de facto,
+  "Admin. by Russia; Claimed by Ukraine"); Donetsk and Luhansk are inside Ukraine. Natural Earth marks these as breakaway or
+  disputed areas ("Crimea" and two "Ukraine" areas, "Self admin.; Claimed by Ukraine"). Zimpost draws them dashed with the
+  word "disputed" in the Ukraine and Russia files. A separate Ukraine viewpoint file does not exist at v5.1.2 (404).
+  The wording "Zimpost takes no side" is for the legal contacts to confirm (owner desk).
+- Place matcher (`news-map.js`, runs on the phone, headline and summary only): a country named in the text wins; otherwise a
+  region that belongs to one country only. Stoplists keep "Washington", "Georgia", "Chad", "Jordan" and similar from drawing a
+  wrong map. Cities are not matched yet; the gazetteer of ZP-N4 adds them.
+
 ### 14.3 Grouping, counts and slant: the method
 **Grouping** stays on the phone (section 2.2). The ZP-N7 improvement:
 - word vectors (TF-IDF) of headline and summary;
