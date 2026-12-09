@@ -5,7 +5,7 @@ be minimized, moved and edited. Personal first; later the household shares piece
 Formerly "My Day"; the folder and repo history keep that name.
 
 Milestones: M1 daily use (slice 13), M2 personal complete (15), M3 household (20).
-Plan and slice roadmap: `docs/PLAN.md`. Research: `docs/RESEARCH.md`. Last session and next
+Plan and slice roadmap: `docs/PLAN.md` (open work); merged history: `docs/PLAN-DONE.md`. Research: `docs/RESEARCH.md`. Last session and next
 prompt: `docs/HANDOFF.md`. Start each session from this file, the handoff and the files the
 slice names. Never read the whole repo.
 Rollback, restore and running cost: `docs/ops.md`. Hourly live check: `.github/workflows/uptime.yml`.
@@ -111,7 +111,7 @@ Rollback, restore and running cost: `docs/ops.md`. Hourly live check: `.github/w
 ## Guards (`python3 scripts/check.py`, run before every commit; CI runs it on every PR)
 - parse: every JS file in `site/js/`, `site/oauth/` and `functions/` parses (`jsc -m` locally, `node --check` in CI).
 - size: source files at most 1,500 lines and 100 KB. Split by feature before adding more.
-- bytes: `CLAUDE.md` 12 KB and 150 lines, `docs/PLAN.md` 60 KB, `docs/HANDOFF.md` 6 KB.
+- bytes: `CLAUDE.md` 12 KB and 150 lines, `docs/PLAN.md` 50 KB (open work only), `docs/PLAN-DONE.md` 20 KB, `docs/PLAN-history.md` 10 KB, `docs/HANDOFF.md` 6 KB.
 - manifest: `site/asset-manifest.json` equals a fresh rebuild.
 - secrets: no key, token or private calendar link patterns in tracked text files.
 - csp: the `/*` policy in `site/_headers` stays strict; no `style=`, `on...=` or `<style` in shipped code
