@@ -25,8 +25,10 @@ MAX_LINES = 1500                  # file-size ceiling for source files, in lines
 MAX_BYTES = 100_000               # file-size ceiling for source files, in bytes
 DOC_LIMITS = {                    # project documents, in bytes
     "CLAUDE.md": 12_000,
-    "docs/PLAN.md": 60_000,
-    "docs/HANDOFF.md": 6_144,
+    "docs/PLAN.md": 50_000,           # open work only; merged history lives in PLAN-DONE.md (ZP-H1)
+    "docs/PLAN-DONE.md": 20_000,
+    "docs/PLAN-history.md": 10_000,
+    "docs/HANDOFF.md": 6_000,
 }
 CLAUDE_MAX_LINES = 150
 SIZE_EXEMPT = {"site/js/vendor"}  # third-party code
