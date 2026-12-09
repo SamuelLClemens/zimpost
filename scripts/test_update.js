@@ -33,7 +33,7 @@ class Channel {
   }
 }
 const asked = [];
-const win = (id, mode) => ({ id, postMessage: (msg, ports) => {
+const win = (id, mode, path = "/") => ({ id, url: `${ORIGIN}${path}`, postMessage: (msg, ports) => {
   asked.push(id);
   if (msg.type === "zp-dirty?" && mode !== "silent") ports[0].postMessage({ dirty: mode === "dirty" });
 } });
@@ -85,6 +85,15 @@ asked.length = 0;
 await ask(b, { dirty: false }, "w1");
 eq(b.self.skipped, 1, "one clean window: take-over");
 eq(asked, [], "one window needs no question (no worker-to-page round trip)");
+
+// An open window of the tales section (own worker, own version line) is never asked and never blocks a Zimpost update.
+const withTales = worker("T", [win("w1", "clean"), win("t1", "dirty", "/tales/"), win("t2", "silent", "/tales/")]);
+asked.length = 0;
+await ask(withTales, { dirty: false }, "w1");
+eq(withTales.self.skipped, 1, "dirty and silent tales windows do not hold back a Zimpost update");
+eq(asked, [], "tales windows are not asked");
+const talesFetch = await worker("A", wins).fire("fetch", { request: { method: "GET", url: `${ORIGIN}/tales/`, mode: "navigate" } });
+eq(talesFetch, null, "a /tales/ request is left to the network and the tales worker");
 
 const c = worker("C", [win("w1", "clean"), win("w2", "silent")]);
 const pending = ask(c, { dirty: false }, "w1");

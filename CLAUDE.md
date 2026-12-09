@@ -33,6 +33,9 @@ Rollback, restore and running cost: `docs/ops.md`. Hourly live check: `.github/w
   iPhone app only from production; `feat/*` preview addresses are never installed.
 - The BetterVolunteer test site is NOT hosted here (`test.bettervolunteer.org`, PLAN decision 14).
 - `package.json` exists only to mark `.js` as ES modules for `node --check` in CI.
+- Tales section (provisional product name, design `docs/nightaroo-in-zimpost.md`): its own entry `site/tales/`, own worker,
+  own version line (`python3 scripts/tales/build_manifest.py`, not the root builder). The name lives only in `site/tales/js/brand.js`.
+  Guards `scripts/tales/check_name.py` and `check_folder.py` run from `scripts/check.py`; the route and API path stay neutral.
 
 ## Widget platform rules (PLAN section 6)
 - One ES module per widget: `js/widgets/<id>.js` exporting `manifest` and `render(host, ctx)`.
