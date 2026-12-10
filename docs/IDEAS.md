@@ -118,3 +118,9 @@ Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE
 - Desktop CLS is 0.070 (3 of 3 runs, before and after the CSS merge) on a fresh profile with the quiz skipped and no network stubs; find which card shifts (PerformanceObserver layout-shift sources) and reserve its height. Target 0.01.
 - A real speed measure needs a throttle that shapes the whole connection (server-side shaping, as `CLAUDE.md` of the Almanac notes), not CDP per-request shaping, and Lighthouse once Node is available.
 - When the owner picks the new look (ZP-UI), edit the 15 source sheets and rebuild; later the sources could be folded into the bundle once 404, checkup and oauth are moved to it.
+
+## ZP-A11Y1 findings (2026-12-10)
+- Measure the cards with live data (Weather, Stocks, Calendar events, Notes with text): `test_targets.py` runs with the stub for News only, so row and chip controls of those cards are measured only when they show in the empty state. Add stubs for `/api/weather` and `/api/stocks`, then re-run.
+- Lighthouse accessibility, a VoiceOver pass and a real iPhone Home Screen pass stay open (ZP-IPHONE1); `test_targets.py` also does not measure colour contrast (`check.py` does, from the tokens).
+- Hit area is the drawn box plus the `::after` of a control; if the new look (ZP-UI) removes that pattern the test will show it.
+- A calendar link (Hebcal.com) is 40.6 px high at 90 percent text size in Courier; give it a 44 px floor.

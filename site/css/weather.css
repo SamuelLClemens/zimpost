@@ -115,7 +115,8 @@
 .u-tap { cursor: pointer; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; border-radius: 3px; }
 .u-tap, .f-tap { position: relative; cursor: pointer; }
 /* 44 px touch target without moving the text: the hit area reaches past the glyphs. */
-.u-tap::after, .f-tap::after { content: ""; position: absolute; inset: -14px -13px; }
+/* ZP-A11Y1: at least 44 x 44 whatever the font (a short time in another font gave 43 px wide). */
+.u-tap::after, .f-tap::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(calc(100% + 26px), 44px); height: max(calc(100% + 28px), 44px); transform: translate(-50%, -50%); }
 .f-tap { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; border-radius: 3px; }
 .f-tap:hover { text-decoration-style: solid; }
 .f-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

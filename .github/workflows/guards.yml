@@ -51,3 +51,6 @@ jobs:
       - name: Back up everything (round trip, no key in the file, secret store not opened)
         if: always()
         run: python3 -I scripts/browser/test_backup.py
+      - name: Touch targets (44 px, names, Tab path, focus, safe-area insets at 375 px on every screen)
+        if: always()
+        run: python3 -I scripts/browser/test_targets.py
