@@ -187,13 +187,16 @@ def screen(cdp, c, label, listing):
         print("    controls by card:", ", ".join(f"{k}={v}" for k, v in sorted(per.items())))
     if cards:
         print("    small by card:", ", ".join(f"{k}={v}" for k, v in sorted(cards.items())))
-    if listing:
+    if listing or small or unnamed or unreached or inset:   # a failing screen always names its controls (the CI log has no other detail)
         for e in els:
             if not e["focusable"]:
                 print(f"    not tabbable (tabindex -1 or disabled): {e['card'] or '-'} <{e['tag']} .{e['cls']}> '{e['name']}'")
         for tag, rows in (("small", small), ("unnamed", unnamed), ("unreached", unreached), ("nofocus", nofocus), ("inset", inset)):
             for e in rows[:60]:
                 print(f"    {tag}: {e['card'] or '-'} <{e['tag']} .{e['cls']}> '{e['name']}' {e['w']}x{e['h']} top={e['top']}")
+    if os.environ.get("NEAR"):
+        for e in sorted(els, key=lambda e: min(e["w"], e["h"]))[:12]:
+            print(f"    near: {e['card'] or '-'} <{e['tag']} .{e['cls']}> '{e['name']}' {e['w']}x{e['h']}")
     c.ok(not small, f"{label}: no control under 44 by 44 px", str(len(small)))
     c.ok(not unnamed, f"{label}: every control has a name", str(len(unnamed)))
     c.ok(not unreached, f"{label}: Tab reaches every control", f"{len(unreached)} missed")
