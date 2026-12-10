@@ -42,7 +42,7 @@ Measured on 2026-12-10 on the release whose asset manifest version is `4c4fb4e22
 
 Headless Chrome ran only when the 1-minute load was under 20 (owner rule). Readings before the before capture: 47.36, 22.37, 23.93, 59.61, 20.62, then 16.93 at 04:03 (capture ran 04:03 to 04:06). Before the mock capture: 80.82, 48.93, then 19.82 at 04:12 (ran 04:12 to 04:14).
 
-| Screen | Width | Font sizes (px) | Radii (px) | Shadowed elements | Colours | Lowest text contrast | Targets under 44 px | Words above the fold | Cards above the fold | Page height (px) | No sideways scroll |
+| Screen | Width | Font sizes (px) | Radii (px) | Shadowed elements | Colours | Lowest text contrast | Targets under 44 px | Words above the fold | Card parts in the first screen | Page height (px) | No sideways scroll |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | home-375-light | 375 | 8 (3 5 11 12 13 15 17 22) | 2 3 10 12 20 50% 999 | 12 | 15 | 4.76 (0 under) | 80 of 312 | 51 | 20 | 8948 | yes |
 | news-375-light | 375 | 4 (13 15 17 22) | 12 999 | 0 | 7 | 3.54 (1 under) | 0 of 17 | 97 | 0 | 852 | yes |
@@ -126,7 +126,7 @@ Lowest value: 4.81 (look C, accent text on surface-2, light). All are at or abov
 - Targets: rows and buttons at least 48 px tall; ticks, chips and tabs at least 44 x 44 px.
 - Focus: a 3 px outline in the accent colour, never removed.
 - Reduced motion: every transition is off under `prefers-reduced-motion: reduce`.
-- Right to left: the mock CSS uses only logical properties (`margin-inline`, `inset-inline`, `padding-block`). Each line takes its direction from its own text (`unicode-bidi: plaintext`), and prices, changes and temperatures are isolated so they always read left to right. Proof: `docs/design/mock/img/a-today-rtl-375.png` (`dir="rtl"`, English sample text, so the layout is tested, not a translation).
+- Right to left: the mock CSS uses logical properties for layout (`margin-inline`, `inset-inline`, `padding-block`). In the right-to-left mock, text is pinned right-aligned because its English sample text would otherwise resolve to left to right. Each line takes its direction from its own text (`unicode-bidi: plaintext`), and prices, changes and temperatures are isolated so they always read left to right. Proof: `docs/design/mock/img/a-today-rtl-375.png` (`dir="rtl"`, English sample text, so the layout is tested, not a translation).
 - iPhone: the tab bar pads by `env(safe-area-inset-bottom)`.
 
 ## 5. Three look directions
@@ -194,7 +194,7 @@ Mock pages: `docs/design/mock/<a|b|c>/<screen>.html`, built by `python3 -I docs/
 
 ### 5.2 Mocks, measured
 
-| Mock | Font sizes (px) | Radii | Shadowed elements | Colours | Lowest text contrast | Targets under 44 px | Words above the fold | Cards above the fold | Page height (px) | No sideways scroll |
+| Mock | Font sizes (px) | Radii | Shadowed elements | Colours | Lowest text contrast | Targets under 44 px | Words above the fold | Card parts in the first screen | Page height (px) | No sideways scroll |
 |---|---|---|---|---|---|---|---|---|---|---|
 | a-today-375-light | 5 (13 17 20 28 48) | 5 | 0 | 12 | 5.93 (0 under) | 0 of 17 | 60 | 9 | 2118 | yes |
 | a-news-375-light | 4 (13 17 20 28) | 3 | 0 | 8 | 4.76 (0 under) | 0 of 17 | 118 | 2 | 1437 | yes |
@@ -262,6 +262,8 @@ Today against the proposal, Home at 375 px light:
 | Page height (px) | 8948 | 2118 | 2222 | 1775 |
 
 Page height is not a fair race: today's Home has all 12 card types open with their settings rows; the mock Today has 6 cards. The fair gains are the font sizes, the radii, the shadows and the small targets.
+
+"Card parts in the first screen" counts visible elements whose class contains `card` (cards and their heads and bodies), not whole cards. Compare it only between rows of the same table.
 
 ## 6. First run: "add everything"
 
