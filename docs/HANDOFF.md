@@ -1,11 +1,15 @@
-# Handoff: 2026-12-10 (ZP-B1 back up everything)
+# Handoff: 2026-12-10 (ZP-B1 back up everything, ZP-DESIGN1 new look)
 
 ## ZP-B1 back up everything (2026-12-10)
 - Settings card "Back up everything": `site/js/lib/backup.js` (build, parse, restore), `screens/settings-backup.js`, `pieces.allRecords/replaceAll`. File `zimpost-backup` v1: layout, pieces, places, calendar list (id, name, colour, kind, on/off), units, fmt, quiz. Never the secret store, app key, links, caches.
 - Restore: checks every field, preview of counts, confirm, pieces replaced in one transaction, config rolled back on a failed write. Tests: `scripts/test_backup.js`, `scripts/browser/test_backup.py` (21 checks, CI job). Proof picture `docs/proof/zp-b1-375.png`.
 - Not built: merge restore, encrypted backup, calendar links (typed again). Not checked on the iPhone.
 
-## ZP-H1 plan history (2026-12-09)
+
+## ZP-DESIGN1 new look (PR 122), docs and mocks only
+- `docs/design-large-update.md`: principles traced to leaders, today's look measured, tokens, looks A, B, C, first run, slices ZP-UI1 to ZP-UI7. Mocks and pictures in `docs/design/mock/` (`build.py`, `capture.py BEFORE_DIR` without `-I`, needs Pillow). Leaders: workspace `reports/design-leaders-2026-12-10.md`.
+- Measured, Home 375 px: today 8 font sizes, 12 shadows, 80 of 312 targets under 44 px; every mock 0 under 44 px, 0 contrast fails. News "Top" tab 3.54:1 today.
+- HELD: no ZP-UI build until the owner picks a look (OWNER DESK ZP-OWN-DESIGN, A recommended). RTL rule for the build: number runs isolated left to right.
 
 ## ZP-H1 plan history (2026-12-09), docs and guard only
 - `docs/PLAN.md` is open work only (under 50,000 bytes). Merged history moved verbatim to `docs/PLAN-DONE.md`: the shipped-since-reconcile list, audit 2026-12-08 shipped items, rows ZP-N1, ZP-N2, NR-2, NR-6, specs of shipped widgets (weather, notes, list, personal calendar, budget, voice notes), the quiz section 6.4 and decisions 1 to 3, 7 to 9, 12 to 17, 23, 28 to 30 (stubs keep the numbers). Older history stays in `docs/PLAN-history.md`.
@@ -44,6 +48,7 @@
 5. Family command centre Q1, Q3, Q4, Q5, Q7, Q8 (Q2 and Q6 decided: build it all, encrypted). The owner's
    question "is there a legal issue with that?" goes to the legal contacts at the end consultation.
 6. Nightaroo: legal gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT (legal contacts); NR-Q1 to NR-Q7 (owner desk).
+7. ZP-OWN-DESIGN: pick look A, B or C (pictures `docs/design/mock/img/pair-*-today-375.png`).
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
