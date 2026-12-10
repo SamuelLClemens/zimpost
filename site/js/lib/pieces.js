@@ -4,7 +4,8 @@
 // pieces live in memory for this visit and the app keeps working.
 // Other open tabs hear about every change on a BroadcastChannel, so a list edited in one tab
 // shows in the other without a reload.
-import { markFailed, markOk } from "./save-state.js";
+import { markFailed, markOk, reasonOf } from "./save-state.js";
+import { requestPersistence } from "./persist-request.js";
 const DB = "zimpost";
 const STORE = "pieces";
 const memory = new Map();
@@ -12,6 +13,8 @@ const listeners = new Set();
 // Pieces whose newest copy is only in `memory` because a write did not reach IndexedDB.
 const unsaved = new Set();
 let dbPromise = null;
+// Why the newest write failed, for the "Not saved" bar ("storage full" only for a real quota error).
+let lastReason = "storage blocked";
 
 const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("zimpost-pieces") : null;
 if (channel) {
@@ -69,10 +72,11 @@ function tx(db, mode, run) {
 async function withDb(work) {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const db = await openDb();
-    if (!db) return { ok: false };
+    if (!db) { lastReason = "storage blocked"; return { ok: false }; }
     try {
       return { ok: true, value: await work(db) };
     } catch (err) {
+      lastReason = reasonOf(err);
       if (!err || err.name !== "InvalidStateError") return { ok: false };
       dbPromise = null;
     }
@@ -99,7 +103,7 @@ function syncState() {
   markFailed("pieces", async () => {
     await withDb((db) => flushUnsaved(db));
     return unsaved.size === 0;
-  }, "storage full");
+  }, lastReason);
 }
 
 async function getRecord(pid) {
@@ -112,6 +116,7 @@ async function getRecord(pid) {
 }
 
 async function putRecord(record) {
+  requestPersistence();
   memory.set(record.pid, record);
   const r = await withDb(async (db) => {
     await tx(db, "readwrite", (s) => s.put(record));
@@ -138,6 +143,7 @@ function bump(rec, fn) {
 // both keep their change (IndexedDB runs readwrite transactions on one store one after another).
 // `fn` gets the current data and returns the new data; it must not await anything.
 async function updateRecord(pid, type, kind, fn) {
+  requestPersistence();
   const inMemory = () => {
     const next = bump(memory.get(pid) || newRecord(pid, type, kind), fn);
     memory.set(pid, next);

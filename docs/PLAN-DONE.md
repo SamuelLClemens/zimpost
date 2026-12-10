@@ -131,3 +131,6 @@ NR-2 merged as PR 115, NR-6 as PR 113, NR-3 as PR 120.
 | NR-6 | Sonnet | none | Plain-words legal packet for the four gates: `docs/tales-legal-packet.md` (34 questions, built 2026-12-09; the owner sends it to Omer Hanegbi or Omri Siri) |
 
 PR numbers checked against `gh pr list --state merged` on 2026-12-09: ZP-N1 PR 108, ZP-N2 PR 109, ZP-WXPROXY PR 107, ZP-P11 PR 98, ZP-P4 PR 97, ZP-P3 PR 99, ZP-P1 PR 94.
+
+Shipped 2026-12-10: ZP-B1 back up everything and restore, never the secret store (PR 121); ZP-DESIGN1 new look proposal with three mock directions, docs only (PR 122); NR-3 Tales reader and word highlight engine (PR 120). P2 back up everything became ZP-B1. Slice 9d (PR 82) and ZP-P1 (PR 94): nothing open.
+ZP-B2 storage robustness (2026-12-10): `pieces.js` bar reason and persistent storage ask, `store.js` damaged-copy scrub, `scripts/browser/test_idb_failure.py`; ZP-FLAKE-TALES test fix. PR number: see the merge commit.

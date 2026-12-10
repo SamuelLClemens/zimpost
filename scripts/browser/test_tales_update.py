@@ -25,8 +25,10 @@ ROOT = h.ROOT
 TALES_MARK = 'window.__talesRelease = "B";'
 ZP_MARK = 'window.__zpRelease = "B";'
 TYPED = "typed-by-the-test"
+# TYPE is retried by h.wait_for: the page module may attach its input listener after the worker is ready.
 TYPE = f"""(() => {{
   const i = document.getElementById('wish-input');
+  if (!i) return false;
   i.focus();
   i.value = {TYPED!r};
   i.dispatchEvent(new Event('input', {{bubbles: true}}));
@@ -112,7 +114,7 @@ def tales_scenario(tmp, name, dirty):
         c.ok(bool(h.wait_for(cdp, f"document.getElementById('version').textContent.includes('{ta}')")), "version line shows release A")
         cdp.value("window.__talesMarker = 'still-here'")
         if dirty:
-            c.ok(cdp.value(TYPE) is True, "typed text marks the page unsaved")
+            c.ok(h.wait_for(cdp, TYPE, timeout=20) is True, "typed text marks the page unsaved")
         srv.root = str(Path(tmp) / "b")
         cdp.value(RETURN)
         if not dirty:
@@ -168,7 +170,7 @@ def zimpost_scenario(tmp):
         cdp2 = h.CDP(target["webSocketDebuggerUrl"])
         cdp2.call("Page.enable")
         c.ok(boot(cdp2, srv.url + "tales/", ta, "tales-rel-"), "tales window installed and controlled")
-        c.ok(cdp2.value(TYPE) is True, "tales window holds typed text (unsaved)")
+        c.ok(h.wait_for(cdp2, TYPE, timeout=20) is True, "tales window holds typed text (unsaved)")
         cdp.value("window.__zpMarker = 'still-here'")
         srv.root = str(Path(tmp) / "b")
         moved = False

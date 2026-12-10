@@ -12,8 +12,71 @@ function load() {
   } catch (err) {
     // A damaged store starts fresh, but the old text is kept beside it so nothing typed is lost
     // for good (it never leaves this device).
-    try { if (raw) localStorage.setItem(KEY + ".damaged", raw); } catch (err2) { /* storage full or blocked */ }
+    try { if (raw) localStorage.setItem(KEY + ".damaged", scrubDamaged(raw)); } catch (err2) { /* storage full or blocked */ }
     return migratePlaces(migrate({}));
+  }
+}
+
+// The damaged copy must hold no secret. Old releases kept the app key and the calendar links in plain
+// text under "secrets" (and "appKey", "links"); those members are cut out, and any web address that
+// looks like a private calendar link is masked. The text cannot be parsed, so this is a tolerant scan.
+const SECRET_MEMBER = /"(?:secrets|appKey|links)"\s*:\s*/g;
+const PRIVATE_URL = /https?:\/\/[^\s"'\\]*(?:ical|\.ics|private-)[^\s"'\\]*/gi;
+
+function valueEnd(text, i) {
+  const open = text[i];
+  if (open === '"') {
+    for (let j = i + 1; j < text.length; j += 1) {
+      if (text[j] === "\\") j += 1;
+      else if (text[j] === '"') return j + 1;
+    }
+    return text.length;
+  }
+  if (open === "{" || open === "[") {
+    let depth = 0;
+    let inStr = false;
+    for (let j = i; j < text.length; j += 1) {
+      const ch = text[j];
+      if (inStr) {
+        if (ch === "\\") j += 1;
+        else if (ch === '"') inStr = false;
+      } else if (ch === '"') inStr = true;
+      else if (ch === "{" || ch === "[") depth += 1;
+      else if (ch === "}" || ch === "]") { depth -= 1; if (depth === 0) return j + 1; }
+    }
+    return text.length;   // unbalanced (that is why it is damaged): drop the rest, nothing leaks
+  }
+  let j = i;
+  while (j < text.length && !",}]".includes(text[j])) j += 1;
+  return j;
+}
+
+export function scrubDamaged(raw) {
+  let out = "";
+  let from = 0;
+  SECRET_MEMBER.lastIndex = 0;
+  let m;
+  while ((m = SECRET_MEMBER.exec(raw)) !== null) {
+    if (m.index < from) continue;
+    const start = m.index + m[0].length;
+    const end = valueEnd(raw, start);
+    out += raw.slice(from, start) + "null";
+    from = end;
+    SECRET_MEMBER.lastIndex = end;
+  }
+  out += raw.slice(from);
+  return out.replace(PRIVATE_URL, "removed");
+}
+
+// Copies of the damaged text written by older releases are cleaned once at start-up.
+function scrubOldDamaged() {
+  try {
+    const old = localStorage.getItem(KEY + ".damaged");
+    if (!old) return;
+    const clean = scrubDamaged(old);
+    if (clean !== old) localStorage.setItem(KEY + ".damaged", clean);
+  } catch (err) {
+    // Storage blocked: nothing can be read or written anyway.
   }
 }
 
@@ -168,6 +231,7 @@ function migratePlaces(data) {
 }
 
 let data = load();
+scrubOldDamaged();
 
 export function get(key, fallback = null) {
   return key in data ? data[key] : fallback;
