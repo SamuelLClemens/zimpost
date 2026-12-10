@@ -447,7 +447,7 @@ Required before D1 ships:
    missing, if `/*` still says `camera=()` once the Receive screen exists, if the `/s/` script
    contains any of the names listed in 4.3 (NEW-14), if `functions/api/share.js` answers
    without the shared helper, or if `SHARE_RENDER_GATE` is `true` while the DOM test file of 5.1
-   item 4 is missing (R4-4).
+   item 4 is missing or does not name each view listed in section 12 (R4-4).
 7. Outbound links in received content are the reason `no-referrer` matters; the fragment itself is
    never sent in a `Referer` header by a browser.
 
@@ -497,13 +497,14 @@ in this order before any render or store, and again on every sync pull in D2:
    calendar ids are opaque strings of at most 64 characters from `[A-Za-z0-9_-]`, used only to link
    items inside the same bundle, and never compared with or written over the receiver's own ids.
    Received records carry the fixed values `sid: "recv"` and `level: "received"` (never the
-   personal `me` and `private`, R4-9) and a `from: shid` marker set by the receiver, so they can
-   never pass as an own private piece. A received layer's source record has no `url` and no open
-   action, so the calendar views' `href` paths never render for it (R4-12). Make it mine COPIES
-   the events into a calendar the receiver owns, under new receiver ids in the receiver's own
-   namespace, with the receiver's personal `sid` and `level`, but does NOT drop `from` (NEW-1): it stays on every copied event and on the new
-   calendar for their whole life, including after an edit, so no later code path can mistake a
-   sender's string for the owner's own data.
+   personal `me` and `private`, R4-9) and a `from: shid` marker set by the receiver, so a
+   received-layer record can never pass as an own private piece. A received layer's source record
+   has no `url` and no open action, so the calendar views' `href` paths never render for it
+   (R4-12). Make it mine COPIES the events into a calendar the receiver owns, under new receiver
+   ids in the receiver's own namespace. The copies keep `sid: "recv"`, `level: "received"` and
+   `from` (NEW-1) on every copied event and on the new calendar for their whole life, including
+   after an edit, and sync (slice 16) and export keep all three, so no later code path can mistake
+   a sender's string for the owner's own data.
 4. **Rendering (the existing `innerHTML` paths).** Received data reaches the page only through
    `textContent`, `createElement` and attribute setters with fixed names. The calendar views today
    build HTML strings for `innerHTML` (checked 2026-12-09: 77 `innerHTML` sites under `site/js`,
@@ -520,8 +521,8 @@ in this order before any render or store, and again on every sync pull in D2:
    mine is disabled. **The switch is one named constant (R4-4):** `SHARE_RENDER_GATE` in
    `site/js/lib/share-gate.js`, `false` until the test passes. Both the calendar merge and Make
    it mine read only this constant. The guard of 4.5 item 6 fails if it is `true` while the DOM
-   test file (`scripts/browser/test_share_render.py`) is missing or does not run the fixtures
-   through every view named in section 12. The D1 slice lists every view that renders an event or calendar name (found
+   test file (`scripts/browser/test_share_render.py`) is missing or does not name each view
+   listed in section 12; whether the test truly covers them is for the D-S11 review. The D1 slice lists every view that renders an event or calendar name (found
    by a grep for the record fields, written into the slice) and converts each one.
    Trusted Types (`require-trusted-types-for 'script'` in the CSP) is the later backstop, once all
    77 sites are converted; adding it today would break them.
@@ -1104,15 +1105,15 @@ open, which continue as R4-1 and R4-6.
 
 | Finding | Grade | Where | Outcome |
 |---|---|---|---|
-| R4-1 D1 review gate in no file a build session obeys | BLOCKER | 14 D-S11, 15; `docs/PLAN.md` D1 entry; `docs/HANDOFF.md` | Fixed in PLAN and HANDOFF: the D1 entry copies the section 15 "needs first" list and replaces "merge it yourself" with "Do not merge; write the review request to the OWNER DESK" for any PR touching share routes, crypto, `site/s/` or the 5.1 render paths. The `CLAUDE.md` two lines wait for the owner's own yes (a peer session cannot authorise a `CLAUDE.md` edit). The `check.py` guard is not small (CI has no reliable PR body to read): a backlog row in the PLAN D1 entry. The global rules file is an owner action, not this PR |
+| R4-1 D1 review gate in no file a build session obeys | BLOCKER | 14 D-S11, 15; `docs/PLAN.md` D1 entry; `docs/HANDOFF.md` | Fixed in PLAN and HANDOFF: the D1 entry copies the section 15 "needs first" list and replaces "merge it yourself" with "Do not merge; write the review request to the OWNER DESK" for any PR touching share routes, crypto, `site/s/` or the 5.1 render paths. The `CLAUDE.md` two lines wait for the owner's own yes. The `check.py` guard is not small (CI has no reliable PR body to read): a backlog row in the PLAN D1 entry. The global rules file is an owner action, not this PR |
 | R4-2 create cannot pass `guard.js` | SHOULD | 4.4 (`guard.js` changes, size limits), 12 | Fixed: per-route body limit (8 KB default, 400 KB create, 1 KB for the rest), `application/json` required (415), 413 for "too big" in 4.4 and 12, `appKey: false` for claim and confirm with a carve-out and test in `test_api_matrix.js` |
 | R4-3 Leave can delete own edited copies | SHOULD | 5, 5.1 item 3, 12 | Fixed: one verb (copies); copies live in the receiver's own namespace; Leave deletes by namespace only, never by `from`; test: Make it mine, edit, Leave, copy stays |
-| R4-4 renderer gate is a promise | SHOULD | 5.1 item 4, 4.5 item 6, 12 | Fixed: one constant `SHARE_RENDER_GATE` in `site/js/lib/share-gate.js`; the guard fails if it is on while the DOM test file is missing; fixtures also run through the list view, the pre-accept box and the Layers chips |
+| R4-4 renderer gate is a promise | SHOULD | 5.1 item 4, 4.5 item 6, 12 | Fixed: one constant `SHARE_RENDER_GATE` in `site/js/lib/share-gate.js`; the guard fails if it is on while the DOM test file is missing or does not name each view (coverage itself is for the D-S11 review); fixtures also run through the list view, the pre-accept box and the Layers chips |
 | R4-5 imported UIDs fail the id rule | SHOULD | 6 | Fixed: every D1 bundle, `full` and `busy`, uses fresh random ids; source ids and UIDs never enter a bundle |
 | R4-6 rate rule has no fallback | NOTE | 4.4 rate limits | Fixed: an in-function per-address limit in the consistent store (keyed hash, 10 minutes); with neither, D1 does not start |
 | R4-7 production check only on `/s/` releases | NOTE | 12 | Fixed: the byte check also runs in the hourly `uptime.yml` |
 | R4-8 calendar names uncapped | NOTE | 5.1 item 10 | Fixed: 60 characters, same text rules as the bundle name |
-| R4-9 received `sid` and `level` unnamed | NOTE | 5.1 item 3 | Fixed: `sid: "recv"`, `level: "received"` |
+| R4-9 received `sid` and `level` unnamed | NOTE | 5.1 item 3 | Fixed: `sid: "recv"`, `level: "received"`, kept on Make-it-mine copies with `from` |
 | R4-10 first-claim SQL has no proof test | NOTE | 4.4 | Fixed: `AND (ph IS NULL OR ph = ?)` in the same atomic statement |
 | R4-11 two state vocabularies | NOTE | 2 | Fixed: section 2 states are D2 grants; D1 uses the 4.4 table |
 | R4-12 received layer `url` | NOTE | 5.1 item 3 | Fixed: a received layer's source has no `url` and no open action |
