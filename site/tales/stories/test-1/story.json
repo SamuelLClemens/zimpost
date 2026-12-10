@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "id": "test-1",
+  "kind": "test",
+  "title": {"en": "The Sleepy Moon", "he": "הירח הנרדם"},
+  "source": "Written for this test by the team. Original text, no book, no recording, no voice.",
+  "pages": [
+    {"id": "p1", "lines": [
+      {"id": "l1", "text": {"en": "The moon was very sleepy.", "he": "הירח היה עייף מאוד."}},
+      {"id": "l2", "text": {"en": "It yawned a big, slow yawn.", "he": "הוא פיהק פיהוק גדול ואיטי."}}
+    ]},
+    {"id": "p2", "lines": [
+      {"id": "l3", "text": {"en": "A small star said goodnight.", "he": "כוכב קטן אמר לילה טוב."}},
+      {"id": "l4", "text": {"en": "The moon closed one eye.", "he": "הירח עצם עין אחת."}}
+    ]},
+    {"id": "p3", "lines": [
+      {"id": "l5", "text": {"en": "Then the other eye. Goodnight, moon.", "he": "ואז את העין השנייה. לילה טוב, ירח."}}
+    ]}
+  ],
+  "timing": {
+    "v": 1,
+    "made_up": true,
+    "note": "Made-up line times in seconds, for tests. Not from a recording.",
+    "lines": {"l1": [0, 2.4], "l2": [2.4, 5.2], "l3": [5.2, 8], "l4": [8, 10.4], "l5": [10.4, 14]}
+  }
+}

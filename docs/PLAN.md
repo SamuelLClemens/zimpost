@@ -530,7 +530,6 @@ Full goals, files, done lines, needs and parallel rules: design section 8. Ideas
 
 | Id | Model | Gate | Done when (short) |
 |---|---|---|---|
-| NR-3 | Sonnet | none | Reader and word highlight on our own test story |
 | NR-4 | Opus | none | Story key and link format with test vectors |
 | NR-5 | Sonnet, Opus review | none | Token gate, owner-only family, caps, hashes only |
 | NR-7 | Sonnet | G-BOOKS | Three public-domain tales, 3 sources each |

@@ -122,11 +122,12 @@ file edit. "You decide" is always an answer and maps to Morning brief.
 
 ## Nightaroo rows shipped (moved from `docs/PLAN.md` section 10, 2026-12-09)
 
-NR-2 merged as PR 115, NR-6 as PR 113.
+NR-2 merged as PR 115, NR-6 as PR 113, NR-3 as PR 120.
 
 | Id | Model | Gate | Done when (short) |
 |---|---|---|---|
 | NR-2 | Sonnet | none | Shell at `/tales/`, own update path, name and folder guards |
+| NR-3 | Sonnet | none | Reader and word highlight on our own test story (PR 120): `site/tales/js/screens/{library,reader}.js`, `js/lib/{story,timing}.js`, `stories/test-1/`; tests `scripts/test_tales_timing.js`, `scripts/browser/test_tales_reader.py` |
 | NR-6 | Sonnet | none | Plain-words legal packet for the four gates: `docs/tales-legal-packet.md` (34 questions, built 2026-12-09; the owner sends it to Omer Hanegbi or Omri Siri) |
 
 PR numbers checked against `gh pr list --state merged` on 2026-12-09: ZP-N1 PR 108, ZP-N2 PR 109, ZP-WXPROXY PR 107, ZP-P11 PR 98, ZP-P4 PR 97, ZP-P3 PR 99, ZP-P1 PR 94.

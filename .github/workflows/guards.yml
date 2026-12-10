@@ -33,6 +33,9 @@ jobs:
       - name: Tales section update delivery (own release, typed text kept, no hold on a Zimpost update)
         if: always()
         run: python3 -I scripts/browser/test_tales_update.py
+      - name: Tales reader (page turns by tap and swipe, words light in order in English and Hebrew right to left)
+        if: always()
+        run: python3 -I scripts/browser/test_tales_reader.py
       - name: Storage failure (Not saved bar shows, write is retried)
         if: always()
         run: python3 -I scripts/browser/test_storage_failure.py
