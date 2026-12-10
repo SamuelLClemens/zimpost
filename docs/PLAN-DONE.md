@@ -142,3 +142,19 @@ Audit 2026-12-04 (done) and the scores slice 2026-12-05 (headers): `docs/PLAN-hi
 
 Open residue, nothing left:
 - Slice 9d (PR 82) and ZP-P1 (PR 94): nothing open.
+
+## Interview answers (moved verbatim from `docs/PLAN.md` section 3, 2026-12-10, ZP-D0-FIX)
+
+Categories only. Places, city, tickers and links are personal and typed on the phone.
+
+| Topic | Answer |
+|---|---|
+| News places | Home city and country, other places the owner cares about, world headlines. |
+| News style | Images and maps, context and history, under-covered places. |
+| Context source | Free Wikipedia background and optional free AI notes. |
+| Calendar | Google (personal) and Outlook (work), merged into one list. |
+| Phone | iPhone. |
+| Look | Sleek, beautiful, little scrolling. Widened 2026-12-02: retro-modern, navy and cream, 1970s emblem feel (section 7). |
+| Stocks | A few picks plus market numbers, now with charts, tables and sourced analyst consensus. |
+| Reach | Personal first; later wife and children, Lego style (decision 25). |
+| Weather place | A city the owner types. No phone location. |

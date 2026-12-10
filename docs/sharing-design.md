@@ -21,6 +21,10 @@ Revised a fourth time 2026-12-10 (ZP-D0-FIX) after a fourth review that failed o
 (findings R4-1 to R4-16; section 19 maps each one). Fourth review file:
 `reports/zp-d0-review4-2026-12-10.md` in the workspace, outside the repo.
 
+Revised a fifth time 2026-12-10 (ZP-D0-FIX) after a fifth review that failed on R4-1 being only
+partly fixed (findings R5-1 to R5-11; section 20 maps each one). Fifth review file:
+`reports/zp-d0-review5-2026-12-10.md` in the workspace, outside the repo.
+
 ESTIMATED means not measured. Every cap, rate limit, size and time chosen in this document is a
 design target and is ESTIMATED until the slice that builds it measures it; section 12 lists the
 proofs. Where a fact about the repository is stated, it was checked in the code on 2026-12-09.
@@ -226,7 +230,8 @@ This flow must not be built until the strongly consistent counter of section 4.4
   correcting F6). The protection is what its script does: it loads no app module, renders nothing
   taken from the link, makes no request and never touches IndexedDB, storage or a key. A guard
   (4.5 item 6) fails if the `/s/` script contains `innerHTML`, `indexedDB`, `localStorage`,
-  `sessionStorage`, `fetch`, `XMLHttpRequest`, `import` or `eval`. The service worker never
+  `sessionStorage`, `fetch`, `XMLHttpRequest`, `import`, `eval`, `mediaDevices` or `getUserMedia`
+  (R5-11). The service worker never
   answers `/s/` (section 4.5), so a stale or broken release cannot serve an old `/s/` script.
 - **Receive in the app (primary path): scan again.** D1 includes an in-app Receive screen that
   scans the sharer's screen through the camera. The sharer's code is still on screen for up to
@@ -256,6 +261,8 @@ This flow must not be built until the strongly consistent counter of section 4.4
 ### 4.4 Claim protocol and the D1 object (resolves H6, M8, F2, F3)
 - **The D1 object.** A copy share is one ciphertext: the bundle snapshot encrypted under the
   envelope key (format in section 8.3), stored until claimed and then deleted, not just marked.
+  "Deleted" in this document means deleted from the live store; the platform's recovery history
+  still holds it for a time (see "Expiry is enforced" below, R5-3).
   Routes serving it send `Cache-Control: no-store` (PLAN edge-caches public feeds; these routes
   are exempt, L7; section 4.5 names the files).
 - **Where the state lives: one rule (F2).** Claim state, the attempt counter and the ciphertext
@@ -381,7 +388,10 @@ This flow must not be built until the strongly consistent counter of section 4.4
   daily cap above. If the Cloudflare rule is not available on the owner's plan (section 12), the
   function enforces the per-address claim limit itself in the same strongly consistent store,
   keyed by a keyed hash of the address that is kept 10 minutes (the address itself is never
-  stored). If neither the rule nor this limit is in place, D1 does not start (R4-6).
+  stored). If neither the rule nor this limit is in place, D1 does not start (R4-6). On the free
+  plan a Cloudflare rate rule counts over 10 seconds only (ESTIMATED, one source:
+  https://developers.cloudflare.com/waf/rate-limiting-rules/ , read 2026-12-10), so it cannot say
+  "30 per 10 minutes": on that plan the function-side limit is the expected path (R5-4).
 - **Expiry is enforced, not just ignored.** Every request checks, on the server clock, `exp` for an
   `offered` share and the 10-minute claim window for a `claimed` one, and treats a passed one as
   ended. Deletion of the ciphertext at its deadline is
@@ -390,6 +400,18 @@ This flow must not be built until the strongly consistent counter of section 4.4
   the SQL form needs a small scheduled Worker. Target: no ciphertext survives more than one hour
   past its deadline (ESTIMATED; section 12 proves it). This is the answer owed to the legal
   question on how long an unopened envelope may be kept (section 13).
+- **Platform recovery history (R5-3).** Cloudflare keeps a restorable history of both proposed
+  stores: Cloudflare SQL (Time Travel) for 7 days on the Workers Free plan and 30 days on the
+  Workers Paid plan (https://developers.cloudflare.com/d1/reference/time-travel/), and a
+  SQLite-backed Durable Object for 30 days
+  (https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/). Deleted
+  ciphertext and state records stay in that history until they age out; a restore to an earlier
+  point brings them back. They cannot be read without the key, which the server never holds.
+  ESTIMATED: one vendor page per figure, read 2026-12-10 (the vendor is the only first-hand
+  source for its own retention; fewer than three sources). UNKNOWN: whether the Durable Object
+  window depends on the plan, and whether a deleted row can be purged from either history before
+  it ages out. Section 12 re-reads both pages before D1; section 13 carries this sentence to the
+  legal contacts.
 - "Used by N phones" is what the server reports; the UI does not call it proof.
 
 ### 4.5 Headers, caching and the service worker for share routes (F7)
@@ -415,9 +437,19 @@ Required before D1 ships:
      Cache-Control: no-store
      Referrer-Policy: no-referrer
      X-Content-Type-Options: nosniff
-     Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+     Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+     ! Permissions-Policy
      Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
    ```
+
+   The `/s/` page is text and one link only (4.3), so it loads no image at all: `img-src 'none'`
+   closes a same-origin image request as a way out for the fragment (R5-8). The
+   `! Permissions-Policy` line detaches the value the earlier `/*` rule added, so the `/s/*` block
+   must come after the `/*` block in `site/_headers` (R5-10). Whether a detach and a new value of
+   the same header work in one block is ESTIMATED; the browser test below decides. The
+   `Permissions-Policy` header is a Chromium-only layer: Safari and iOS Safari ignore it (R5-11).
+   On an iPhone the protection is that the `/s/` script never asks for the camera, which the 4.3
+   guard names (`mediaDevices`, `getUserMedia`) enforce.
 
    `/s/` must end up with `camera=()` even after item 3 gives the app `camera=(self)` (NEW-15).
    How Cloudflare combines a `/*` and a `/s/*` value of the same header, or whether it can drop
@@ -504,12 +536,18 @@ in this order before any render or store, and again on every sync pull in D2:
    ids in the receiver's own namespace. The copies keep `sid: "recv"`, `level: "received"` and
    `from` (NEW-1) on every copied event and on the new calendar for their whole life, including
    after an edit, and sync (slice 16) and export keep all three, so no later code path can mistake
-   a sender's string for the owner's own data.
+   a sender's string for the owner's own data. `recv` and `received` are added to PLAN 9.2 and 9.6
+   (R5-2). Any code that meets a `level` or `sid` it does not know (sync, export, import, a
+   migration, a widget) refuses the record and keeps it untouched; it never defaults it to `me`
+   or `private`. A test feeds an unknown `level` through import and the store migration and
+   asserts the record is refused, not normalised.
 4. **Rendering (the existing `innerHTML` paths).** Received data reaches the page only through
    `textContent`, `createElement` and attribute setters with fixed names. The calendar views today
    build HTML strings for `innerHTML` (checked 2026-12-09: 77 `innerHTML` sites under `site/js`,
    among them `site/js/widgets/calendar.js` lines 74 and 372, `site/js/widgets/mycal.js` lines 39
-   and 135, `site/js/lib/cal-form.js` line 29), protected by `esc()` in `site/js/lib/dom.js`. They
+   and 135, `site/js/lib/cal-form.js` line 29, and the At-a-glance "Next" line in
+   `site/js/widgets/glance.js`, which reads event titles from `calendar-sources`, R5-6),
+   protected by `esc()` in `site/js/lib/dom.js`. They
    were written for the owner's own data. Before D1 merges any received layer into these views,
    OR enables Make it mine (NEW-1), every path that a received field can reach (title, place,
    notes, bundle name, sender display name, colour, share badge, and the event edit form
@@ -687,7 +725,8 @@ So the recipient key is bound to the envelope, not looked up:
   - AAD = `canonical("zimpost/v1/envelope-aad", v, flow, SHA-256(token), exp)`.
   - The receiver takes `v` and `flow` from the link, not from the server; decrypt fails if the
     server returns an envelope made for another version, flow, token or expiry, and the receiver
-    also checks that the decrypted `flow` and `exp` equal the link's and the server's. So neither a
+    also checks that the decrypted `flow` equals the link's flow and the decrypted `exp` equals
+    the server's `exp` (R5-7; the link carries no `exp`). So neither a
     server nor a swapped envelope can downgrade the format or move a QR envelope into the link flow.
 - **IV limit (F12).** Random 96-bit IVs are safe up to 2^32 encryptions per key (NIST SP 800-38D).
   Every key is rotated well before that: an envelope key encrypts once; a projection or joint
@@ -851,7 +890,8 @@ device or plan, and the measured value.
   separate storage; Safari storage eviction (H3).
 - QR, read side: the round QR from `qr-code-styling` decodes in the iPhone camera, an Android
   camera, `BarcodeDetector` where present, and the vendored pure-JavaScript decoder (no
-  WebAssembly, so no `wasm-unsafe-eval`; F9). QR, draw side: the generator's output passes
+  WebAssembly, so no `wasm-unsafe-eval`; F9). `BarcodeDetector` is off by default in Safari, so
+  the iPhone Receive proof uses the pure-JavaScript decoder (R5-11). QR, draw side: the generator's output passes
   `style-src 'self'` with no `style` attribute and no inline style element (finding N3: many QR
   libraries set inline styles; if this one does, draw to a canvas or pick another library).
 - Camera: `Permissions-Policy: camera=(self)` on the app lets the Receive screen open the camera
@@ -898,11 +938,14 @@ device or plan, and the measured value.
   winning nonce after `exp`; the caps and rate limits of 4.4 answer 413 or 429 and store nothing; a wrong content type answers
   415; claim and confirm work without the app key and every other route still needs it (R4-2).
 - Expiry deletion: a share left unclaimed is gone from the store within one hour after `exp`.
+- Recovery history (R5-3): re-read the two Cloudflare pages of 4.4 and record the window for the
+  store actually bound and the owner's plan.
 - Envelope: tampered AAD fields (version, flow, token hash, expiry) each fail to decrypt; an
   envelope for flow `q` offered to a `c` link fails; an unknown version is refused.
 - Hostile fixtures, run through the validator AND through the real calendar views (5.1 item 4),
   the separate list view used while the gate is off, the pre-accept quoted box (5.1 item 11) and
-  the Layers chips (`site/js/widgets/calendar.js` renders calendar names there today) (R4-4):
+  the Layers chips (`site/js/widgets/calendar.js` renders calendar names there today) (R4-4),
+  and the At-a-glance "Next" line (`site/js/widgets/glance.js`, R5-6):
   `__proto__`, `constructor` and `prototype` keys at several depths; an unknown key; an event or
   calendar id equal to an existing own piece id; sender `pid`, `sid: "me"` and
   `level: "private"`; padded plaintext and ciphertext 1 byte over the cap, a JSON that pads
@@ -951,7 +994,11 @@ it names.
 8. Photos of other people on a shared fridge door and a world photo of the day. Blocks: fridge door.
 Added by this design, same recipients: how long the server may keep an unopened envelope, whether
 a "left" or "revoked" record may be kept for the sharer's history, and what the server may keep
-about network addresses and timing at create and claim (section 8.5).
+about network addresses and timing at create and claim (section 8.5). For the first of these,
+the facts to send with it (R5-3): "Cloudflare keeps a restorable history of the store for 7 days
+(Cloudflare SQL, Free plan) or 30 days (Cloudflare SQL on the Paid plan, and SQLite-backed
+Durable Objects); deleted ciphertext stays in that history until it ages out. It cannot be read
+without the key, which the server never holds." (ESTIMATED, sources in 4.4.) No view is given here.
 Added by the second review (F13), same recipients, no view given here: the `full` detail level
 can carry attendee and organiser data of third parties (calendars imported from elsewhere hold
 other people's names and email addresses). May those cross in a share, and on what terms? Until
@@ -994,18 +1041,27 @@ answered; Make it mine is also gated by the renderer test (5.1 item 4).
   DESK" instead of "merge it yourself") and `docs/HANDOFF.md`, and the two-line exception in the
   `CLAUDE.md` Git section (owner's yes, 2026-12-10); the owner's global rules file is an owner
   action. Default: yes.
+  PROPOSED wording after review 5 (R4-1 remainder, R5-1), waiting on the owner's yes (OWNER DESK,
+  "Zimpost PR 117, sharing design review 5", decision 1); until that yes the text above stands:
+  a PR that touches `functions/api/share.js`, `functions/_lib/guard.js`, `site/_headers`,
+  `site/sw.js`, `site/s/`, `site/js/lib/pieces.js`, `site/js/lib/share-gate.js`, any
+  `site/js/lib/*crypto*` or `*share*` file, the Receive screen, a 5.1 render file listed in the D1
+  slice, `scripts/check.py`, `scripts/test_api_matrix.js` or `scripts/browser/test_share_render.py`
+  is never merged by the session that built it; that session writes a review request to the OWNER
+  DESK. It merges only after an independent review (a session the builder did not start) passes
+  and the owner writes yes.
 
 ## 15. Build map
 | Slice | Builds from this design | Needs first |
 |---|---|---|
-| D1 | One-time copy by round QR; `/s/` static page; envelope (8.3) and claim protocol (4.4); `functions/api/share.js`; headers, worker bypass and guard (4.5); in-app Receive screen with camera scan and paste; hostile-content validation and the calendar renderer conversion (5.1); Make it mine, gated by the renderer DOM test (5.1 item 4); pending-receive record (4.4); boot clears a share-shaped hash (4.5); Leave | An independent security review passes this revision (the fourth failed on R4-1, section 19); D-S11 is in force for every D1 PR; the owner turns off automatic script injection and HTML rewriting for zimpost.com, so the production check of section 12 can pass (NEW-6); two-factor sign-in on the GitHub and Cloudflare accounts recorded in `docs/ops.md` (NEW-5); the section 12 platform and iPhone proofs; a strongly consistent store (Durable Object or Cloudflare SQL) bound by the owner, moved from slice 17, or the owner's written answer to D-S10; `camera=(self)` |
+| D1 | One-time copy by round QR; `/s/` static page; envelope (8.3) and claim protocol (4.4); `functions/api/share.js`; headers, worker bypass and guard (4.5); in-app Receive screen with camera scan and paste; hostile-content validation and the calendar renderer conversion (5.1); Make it mine, gated by the renderer DOM test (5.1 item 4); pending-receive record (4.4); boot clears a share-shaped hash (4.5); Leave | An independent security review passes this revision (the fifth failed on R4-1, section 20); GitHub Actions runs on this repository, so CI and the hourly check have evidence (R5-9); D-S11 is in force for every D1 PR; the owner turns off automatic script injection and HTML rewriting for zimpost.com, so the production check of section 12 can pass (NEW-6); two-factor sign-in on the GitHub and Cloudflare accounts recorded in `docs/ops.md` (NEW-5); the section 12 platform and iPhone proofs; a strongly consistent store (Durable Object or Cloudflare SQL) bound by the owner, moved from slice 17, or the owner's written answer to D-S10; `camera=(self)` |
 | D1b | Link plus second code (4.2), paste as the main path with the clipboard warning (NEW-11) | D1; the strongly consistent attempt counter proved; PBKDF2 cost measured and written into version 1; the 4.2 offline figure recomputed (F10) |
 | D2 | Live shares and the joint calendar; pairing with sharer approval (8.2, F11); key-change security event (3, F11); `K_busy` ids (6, F12); epoch and AAD; revoke and rotate; ACL; signed grant manifest (8.4, mandatory); blob signatures if D-S7; comparison words before any wrap (8.2); recovery re-pairing (3) | PLAN slices 17 to 19, KV setup by the owner, an Opus review of the crypto that re-checks NEW-2, NEW-3, NEW-4, NEW-12, NEW-18, NEW-21, NEW-22 and NEW-24 (section 18) |
 | D3 | Control centers | D2, `LEGAL` items 5, 7, 8 |
 | D4 | Notifications | D2, push proof, `LEGAL` item 3 |
 
-Review needed before D1 starts: a fifth security review of sections 3, 4, 5, 5.1, 6, 8, 11, 14,
-15 and 19 (this revision answers the fourth), and the owner signs the plain-words lines in sections 3, 5 and 8.
+Review needed before D1 starts: a sixth security review of sections 4, 5.1, 8.3, 12, 13, 14, 15
+and 20 (this revision answers the fifth), and the owner signs the plain-words lines in sections 3, 5 and 8.
 
 ## 16. Review labels: what holds, and what is open
 "Written" means the document now specifies it; the build must still meet it and the section 12
@@ -1105,7 +1161,7 @@ open, which continue as R4-1 and R4-6.
 
 | Finding | Grade | Where | Outcome |
 |---|---|---|---|
-| R4-1 D1 review gate in no file a build session obeys | BLOCKER | 14 D-S11, 15; `docs/PLAN.md` D1 entry; `docs/HANDOFF.md` | Fixed in CLAUDE.md, PLAN and HANDOFF: the D1 entry copies the section 15 "needs first" list and replaces "merge it yourself" with "Do not merge; write the review request to the OWNER DESK" for any PR touching share routes, crypto, `site/s/` or the 5.1 render paths. The `CLAUDE.md` Git section has the two-line exception (owner's yes in session, 2026-12-10). The `check.py` guard is not small (CI has no reliable PR body to read): a backlog row in `docs/IDEAS.md` ("Sharing D1"). The global rules file is an owner action, not this PR |
+| R4-1 D1 review gate in no file a build session obeys | BLOCKER | 14 D-S11, 15; `docs/PLAN.md` D1 entry; `docs/HANDOFF.md` | Partly fixed (review 5; the remainder is in section 20). Fixed in CLAUDE.md, PLAN and HANDOFF: the D1 entry copies the section 15 "needs first" list and replaces "merge it yourself" with "Do not merge; write the review request to the OWNER DESK" for any PR touching share routes, crypto, `site/s/` or the 5.1 render paths. The `CLAUDE.md` Git section has the two-line exception (owner's yes in session, 2026-12-10). The `check.py` guard is not small (CI has no reliable PR body to read): a backlog row in `docs/IDEAS.md` ("Sharing D1"). The global rules file is an owner action, not this PR |
 | R4-2 create cannot pass `guard.js` | SHOULD | 4.4 (`guard.js` changes, size limits), 12 | Fixed: per-route body limit (8 KB default, 400 KB create, 1 KB for the rest), `application/json` required (415), 413 for "too big" in 4.4 and 12, `appKey: false` for claim and confirm with a carve-out and test in `test_api_matrix.js` |
 | R4-3 Leave can delete own edited copies | SHOULD | 5, 5.1 item 3, 12 | Fixed: one verb (copies); copies live in the receiver's own namespace; Leave deletes by namespace only, never by `from`; test: Make it mine, edit, Leave, copy stays |
 | R4-4 renderer gate is a promise | SHOULD | 5.1 item 4, 4.5 item 6, 12 | Fixed: one constant `SHARE_RENDER_GATE` in `site/js/lib/share-gate.js`; the guard fails if it is on while the DOM test file is missing or does not name each view (coverage itself is for the D-S11 review); fixtures also run through the list view, the pre-accept box and the Layers chips |
@@ -1121,6 +1177,25 @@ open, which continue as R4-1 and R4-6.
 | R4-14 copies exceed the edit form limits | NOTE | 5.1 item 12 | Fixed: the D1 slice raises `cal-form.js` limits to the item 10 caps, with a test that nothing is cut |
 | R4-15 export wording | NOTE | 5 | Fixed: export goes through the ICS writer's `escapeText` |
 | R4-16 where the sharer keeps `sc` | NOTE | 4.4 (who may do what) | Fixed: `sent-shares` store, never synced or exported, deleted at a final state or 24 hours after `exp` |
+
+## 20. Fifth review findings (R5-1 to R5-11) and how this revision answers them
+Fifth review file: `reports/zp-d0-review5-2026-12-10.md` (workspace, outside the repo). It
+reviewed `cb8374021`; it ruled every review 4 item fixed except R4-1 (partly fixed).
+
+| Finding | Grade | Where | Outcome |
+|---|---|---|---|
+| R4-1 remainder: one gate wording, never merged by its own session | BLOCKER (carried) | 14 D-S11; `docs/PLAN.md` 13 and D1 entry; `CLAUDE.md` Git | Partly fixed. PLAN section 13 now names the D-S11 exception. The `CLAUDE.md` wording replaces two lines the owner approved, so the exact new text is on the OWNER DESK (decision 1) and in 14 as PROPOSED; it is applied after the owner's yes. The global rules file is the owner's own change |
+| R5-1 gate scope leaves out security files | SHOULD | 14 D-S11 (PROPOSED), OWNER DESK decision 1 | Waiting on OWNER DESK decision 1: the explicit path list is written there and in 14 |
+| R5-2 `level: "received"` not allowed elsewhere | SHOULD | 5.1 item 3; `docs/PLAN.md` 5 (decision 26), 9.2, 9.6; `CLAUDE.md` Widget rules | Fixed in PLAN and the design: `recv` and `received` are allowed values; code refuses an unknown `level` or `sid` and never defaults it, with a test. `CLAUDE.md` line: see the PR 117 status in `docs/HANDOFF.md` |
+| R5-3 retention ignores platform recovery copies | SHOULD | 4.4 (platform recovery history), 12, 13 | Fixed: 7 or 30 days named with links, ESTIMATED (one vendor page each), purge and plan dependence UNKNOWN; the sentence goes to Omer Hanegbi or Omri Siri with no view |
+| R5-4 free-plan rate rule cannot say 30 per 10 minutes | NOTE | 4.4 rate limits | Fixed: the function-side limit is the expected path on the free plan |
+| R5-5 PLAN D1 has no Goal, Done or Verify | NOTE | `docs/PLAN.md` Slice D1 | Fixed: Goal, Files, Done and Verify lines, and the owner-signature item in Needs first |
+| R5-6 At-a-glance "Next" line not named | NOTE | 5.1 item 4, 12 | Fixed: `glance.js` is named as a render path and in the fixture list |
+| R5-7 link has no `exp` | NOTE | 8.3 | Fixed: flow equals the link's, `exp` equals the server's |
+| R5-8 `/s/` keeps `img-src 'self'` | NOTE | 4.5 item 1 | Fixed: `img-src 'none'`; the page is text only |
+| R5-9 CI cannot run today | NOTE | 15; `docs/PLAN.md` Slice D1 | Fixed: "GitHub Actions runs on this repository" is a D1 need |
+| R5-10 Permissions-Policy combination | NOTE | 4.5 item 1 | Fixed: `! Permissions-Policy` detach line, `/s/*` block after `/*`; ESTIMATED, the browser test and fallback stay |
+| R5-11 Safari ignores Permissions-Policy | NOTE | 4.3, 4.5 item 1, 12 | Fixed: `mediaDevices` and `getUserMedia` in the guard names; the header is called a Chromium-only layer; the iPhone proof uses the pure-JavaScript decoder |
 
 ## Appendix A. First review findings L1 to L8
 Restated from `d0-crypto-review.md` (first Opus review, kept outside the repo) so that later

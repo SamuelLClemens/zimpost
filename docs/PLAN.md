@@ -26,20 +26,8 @@ Principles (from the lessons in `docs/RESEARCH.md`):
 | M2 Personal complete | end of slice 14 | Plus move and edit, news (grouping, search, saved articles, foreign sources with translation, compare coverage, threads and background, place context, daily briefing), stocks, quiz and presets, wide-screen grid, personal calendar with logging (decision 30). |
 | M3 Household | end of slice 20 | Encrypted sync, members, shared pieces, own spaces, child role, revocation. |
 
-## 3. Interview answers (kept, 2026-11-30 to 2026-12-02)
-Categories only. Places, city, tickers and links are personal and typed on the phone.
-
-| Topic | Answer |
-|---|---|
-| News places | Home city and country, other places the owner cares about, world headlines. |
-| News style | Images and maps, context and history, under-covered places. |
-| Context source | Free Wikipedia background and optional free AI notes. |
-| Calendar | Google (personal) and Outlook (work), merged into one list. |
-| Phone | iPhone. |
-| Look | Sleek, beautiful, little scrolling. Widened 2026-12-02: retro-modern, navy and cream, 1970s emblem feel (section 7). |
-| Stocks | A few picks plus market numbers, now with charts, tables and sourced analyst consensus. |
-| Reach | Personal first; later wife and children, Lego style (decision 25). |
-| Weather place | A city the owner types. No phone location. |
+## 3. Interview answers
+Moved verbatim to `docs/PLAN-DONE.md` (2026-12-10).
 
 ## 4. Out of scope until the owner decides
 Analytics of any kind, ads, a public release, buy or sell recommendations of our own, brokerage
@@ -103,8 +91,8 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
     any or all pieces, or have their own spaces; pieces are visible to others inside one shared
     structure (section 9).
 26. **Personal-first path.** Every record carries the sharing fields from the first widget
-    (`pid`, `sid`, `level`), all fixed to personal values until slice 16. Sharing becomes a
-    field change plus a server, never a rewrite.
+    (`pid`, `sid`, `level`), all fixed to personal values until slice 16, except received records
+    (9.2). Sharing becomes a field change plus a server, never a rewrite.
 27. **Sharing identity without logins.** Members join by a one-time invite code and hold a
     per-device key pair. No email, password or other personal data is collected. The owner has not
     decided this; it is the recommended answer and slice 16 confirms it.
@@ -288,10 +276,12 @@ Each widget lists data source, storage kind, sharing default and what is deliber
 household = { hid, name, created, members: [mid] }
 member    = { mid, name, role: "admin"|"adult"|"child"|"guest", pubKey, joined, revoked? }
 space     = { sid, name, kind: "personal"|"family"|"custom", owner: mid, members: [ {mid, level} ] }
-piece     = { pid, type, sid, owner: mid, schema, rev, level: "private"|"viewers"|"editors",
+piece     = { pid, type, sid, owner: mid, schema, rev, level: "private"|"viewers"|"editors"|"received",
               grants: [ {mid, level: "view"|"edit"} ], kind: "doc"|"log", updated }
 ```
-`level` plus `grants` is the whole permission model: a piece is private to its space owner, or
+Received records (D1) carry `sid: "recv"`, `level: "received"` and `from` for life
+(`docs/sharing-design.md` 5.1); code that meets an unknown `level` or `sid` refuses the record, never
+defaults it. `level` plus `grants` is the whole permission model: a piece is private to its space owner, or
 visible to the listed members as viewers or editors. A space default (the family space grants
 every adult edit) is applied at creation, then editable per piece. This gives the Lego behaviour:
 any piece can be snapped into the family space, or pulled back, at any time, and a card for it
@@ -350,7 +340,7 @@ piece key can read content (9.5). Neither layer is trusted alone.
   Omer Hanegbi or Omri Siri before any child account is created. Not answered here.
 
 ### 9.6 Personal-first path (nothing above is needed to start)
-Until slice 16, every piece has `sid: "me"`, `level: "private"`, no `grants`, and no server calls
+Until slice 16, every piece has `sid: "me"`, `level: "private"` (received records: `recv`, `received`, 9.2), no `grants`, and no server calls
 other than the public-data Functions. The card shell, layout, widgets and export all work. The
 fields exist so slice 17 only adds sync and slices 18 to 20 add people.
 
@@ -408,10 +398,16 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 - Verify: the vectors run and pass; no key or token in any file.
 
 ### Slice D1: calendar copy by QR (`docs/sharing-design.md` 15; NOT started)
+- Goal: one-time copy of a calendar bundle to another phone by round QR (design 15, D1 row).
+- Files: the D-S11 path list (design 14) and the 5.1 render files.
 - Gate D-S11 (design 14, CLAUDE.md): a PR touching share routes, crypto, `site/s/` or 5.1 render paths
   gets the brief line "Do not merge; write the review request to the OWNER DESK".
-- Needs first (design 15): design review PASS; Cloudflare injection off (NEW-6); 2FA on GitHub and
-  Cloudflare (`docs/ops.md`); section 12 proofs; Durable Object or Cloudflare SQL, or D-S10; `camera=(self)`.
+- Needs first (design 15): design review PASS; GitHub Actions runs (R5-9); Cloudflare injection off
+  (NEW-6); 2FA on GitHub and Cloudflare (`docs/ops.md`); section 12 proofs; Durable Object or
+  Cloudflare SQL, or D-S10; `camera=(self)`; the owner signs the plain-words lines of design 3, 5, 8.
+- Done: a second phone receives a calendar by QR; the section 12 tests pass on a preview and on the
+  owner's iPhone; the hostile fixtures create no element.
+- Verify: headless Chrome at 375 px and desktop, the iPhone Home Screen, green CI, D-S11 review PASS.
 
 ### Slice 17: sync engine (Sonnet)
 - Goal: sync across the owner's own devices: change log, revisions, KV functions, recovery code,
@@ -615,7 +611,7 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - D1 store: Slice D1. KV namespace and recovery code: slice 17.
 - Invite codes handed to family in person: slices 18 to 20.
 - Private R2 bucket bound to the Zimpost Pages project as `TALES`: before the NR-5 preview check.
-- Merges to `main`: Claude merges its own PR once CI is green and mergeable (owner rule, 2026-12-04); never bypass a check.
+- Merges to `main`: Claude merges its own PR once CI is green and mergeable (owner rule, 2026-12-04); never bypass a check. Except D-S11 (Slice D1).
 
 ## 14. Start addresses (for redirects)
 - Production: `https://zimpost.com/` (confirmed in slice 1). `*.pages.dev` addresses are previews

@@ -3,6 +3,9 @@
 ## ZP-D0-FIX sharing design (PR 117, 2026-12-10), NOT merged
 - Review 4 answered (design 19). Gate D-S11 (CLAUDE.md Git): a PR touching share routes, crypto,
   `site/s/` or 5.1 render paths never self-merges; review request to the OWNER DESK (PLAN "Slice D1").
+- Review 5 answered (design 20). Waiting on the owner (OWNER DESK, "Zimpost PR 117, sharing design
+  review 5"): decision 1, the D-S11 path list in CLAUDE.md; decision 3, received records in the
+  CLAUDE.md widget rule. CI does not start (GitHub billing).
 
 ## ZP-H1 plan history (2026-12-09), docs and guard only
 - `docs/PLAN.md` is open work only (under 50,000 bytes). Merged history moved verbatim to `docs/PLAN-DONE.md`: the shipped-since-reconcile list, audit 2026-12-08 shipped items, rows ZP-N1, ZP-N2, NR-2, NR-6, specs of shipped widgets (weather, notes, list, personal calendar, budget, voice notes), the quiz section 6.4 and decisions 1 to 3, 7 to 9, 12 to 17, 23, 28 to 30 (stubs keep the numbers). Older history stays in `docs/PLAN-history.md`.
