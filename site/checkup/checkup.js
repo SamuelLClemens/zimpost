@@ -86,9 +86,11 @@ formEl.addEventListener("click", (e) => {
   renderPlan();
 });
 
-// The page waits for the strings (precached, same origin); a failed load still draws, with readable words.
+// The page waits for the strings (precached, same origin).
 i18n.applyDocument(i18n.pickLang());
-i18n.load("en").then(() => {
+i18n.load("en").then((ok) => {
+  // Without the words the form and plan stay empty, and the page says so in the English it holds already.
+  if (!ok) { document.getElementById("ck-failed").hidden = false; return; }
   i18n.applyStatic(document);
   document.title = t("checkup.pageTitle");
   renderForm();

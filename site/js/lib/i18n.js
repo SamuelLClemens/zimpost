@@ -70,9 +70,13 @@ export function load(code = "en", fetcher = (typeof fetch === "function" ? fetch
 }
 export const ready = () => loading || Promise.resolve(Object.keys(table).length > 0);
 
-const readable = (key) => {
+// Words from the last part of the key ("shell.retryNow" gives "Retry now"), then the values that were passed,
+// so "Version 2203d1f873" and "Expand Weather" still read. Only when a key is in no file at all.
+const readable = (key, vars) => {
   const last = String(key).split(".").pop().replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[-_]+/g, " ").trim();
-  return last ? last[0].toUpperCase() + last.slice(1).toLowerCase() : "Text";
+  const words = last ? last[0].toUpperCase() + last.slice(1).toLowerCase() : "Text";
+  const values = Object.values(vars).filter((v) => typeof v === "string" || typeof v === "number");
+  return values.length ? `${words} ${values.join(" ")}` : words;
 };
 
 function pick(entry, vars) {
@@ -87,8 +91,8 @@ export function t(key, vars = {}) {
     entry = base[key];
     missing.set(key, (missing.get(key) || 0) + 1);
   }
-  const text = entry === undefined ? readable(key) : pick(entry, vars);
-  return String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  if (entry === undefined) return readable(key, vars);
+  return String(pick(entry, vars)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 }
 
 // Regional format: English follows the device's own region setting as before; another language uses its own.

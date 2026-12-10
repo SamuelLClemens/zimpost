@@ -57,3 +57,6 @@ jobs:
       - name: Right to left (Hebrew dates and calendar under dir=rtl at 375 px, no sideways scroll, nothing added over left to right)
         if: always()
         run: python3 -I scripts/browser/test_rtl.py
+      - name: Strings file missing (the site still starts; no raw keys on screen; Checkup says so)
+        if: always()
+        run: python3 -I scripts/browser/test_strings_failure.py

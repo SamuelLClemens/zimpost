@@ -2,7 +2,7 @@
 
 ## ZP-I18N1 string layer (2026-12-11)
 - `js/lib/i18n.js` + `site/strings/en.json` (flat keys, `{name}` placeholders, `{one, other}` plurals, `Intl` dates and numbers). Loaded in `app.js` in parallel with the secret store; a failed load still draws, with readable words, and is counted (`stats()`). Home, News and Checkup speak through it; index.html and checkup html keep the same English as first paint, `scripts/check_strings.py` (check `strings`) fails on a literal or a key mismatch. Only `en` is allowed (`LANGS`); no switch, no Hebrew file.
-- `scripts/browser/test_rtl.py`: lang he, dir rtl at 375 px with an Intl Hebrew fixture, three screens, counts against LTR. Checkup CSP is now `connect-src 'self'` (owner desk). Widgets, Settings, quiz: ZP-I18N2. Figures: audit row.
+- `scripts/browser/test_rtl.py`: lang he, dir rtl at 375 px with an Intl Hebrew fixture, three screens, counts against LTR. Checkup CSP is now `connect-src 'self'` (owner desk). Widgets, Settings, quiz: ZP-I18N2. Figures: audit row (speed not claimed: machine load). Out of scope list: top of `scripts/check_strings.py`.
 
 
 ## ZP-A11Y1 touch targets (2026-12-10)

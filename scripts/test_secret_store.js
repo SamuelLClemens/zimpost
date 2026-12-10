@@ -4,6 +4,7 @@
 // layout, a move that stops halfway, storage that throws, a stale plain copy written back by an
 // older window. Every value here is made up for the test; none is a real key or calendar link.
 import "./jsc_shims.js";
+import "./jsc_strings.js";
 let bad = 0;
 const eq = (a, b, n) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; print("FAIL " + n + ": " + JSON.stringify(a)); } };
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));

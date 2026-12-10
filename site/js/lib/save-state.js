@@ -2,6 +2,7 @@
 // Each writer registers its failure under an id with a retry function that returns true when the
 // write now succeeded. The data itself stays in the writer's memory (store.js `data`, pieces.js
 // `memory`), so nothing typed is lost. Pure logic here; the bar is drawn by save-bar.js.
+import { t } from "./i18n.js";
 const failed = new Map();   // id -> { retry, reason }
 const listeners = new Set();
 let timer = null;
@@ -18,7 +19,7 @@ export function reasonOf(err) {
 export function message() {
   const reasons = [...failed.values()].map((f) => f.reason);
   if (!reasons.length) return "";
-  return `Not saved, ${reasons.includes("storage full") ? "storage full" : "storage blocked"}`;
+  return t("shell.notSaved", { reason: t(reasons.includes("storage full") ? "shell.storageFull" : "shell.storageBlocked") });
 }
 
 export function isPending() { return failed.size > 0; }
@@ -28,6 +29,9 @@ export function onChange(fn) {
   fn(message());   // a failure that happened before the bar existed (first write at start-up) still shows
   return () => listeners.delete(fn);
 }
+
+// Draws the message again, for when the strings arrive after a failure was already shown.
+export function refresh() { emit(); }
 
 function emit() {
   for (const fn of [...listeners]) {

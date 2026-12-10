@@ -22,13 +22,31 @@ SITE = ROOT / "site"
 SCREEN_FILES = [
     "site/js/app.js",
     "site/js/screens/today.js", "site/js/screens/news.js",
-    "site/js/lib/cards.js", "site/js/lib/fold-groups.js",
+    "site/js/lib/cards.js", "site/js/lib/fold-groups.js", "site/js/lib/save-bar.js", "site/js/lib/save-state.js", "site/js/lib/news-map.js",
     "site/js/lib/news-screen-ui.js", "site/js/lib/news-label.js", "site/js/lib/news-sections.js", "site/js/lib/news-feed.js",
     "site/js/lib/checkup-rules.js", "site/checkup/checkup.js", "site/checkup/index.html", "site/index.html",
 ]
 
+# Not covered on purpose (listed so nobody assumes they are): the widgets and the libraries only they use
+# (ZP-I18N2), Settings and the quiz (ZP-I18N2), the tap wrappers fmt-tap.js and wx-units-tap.js (they only
+# ever touch widget text), the News card libraries (news-ui, news-saved*, news-rank, news-persist), and
+# catalogue data that is not interface wording (news-sources.js outlet names, owners and topics; place
+# names in data/*.json). Widgets: `site/js/widgets/*`.
+
 # Reviewed exceptions: file -> text that may stay as a literal, with the reason.
 EXCEPTIONS = {
+    "site/js/lib/save-state.js": {
+        "storage full": "internal reason code (compared in other modules); shown only through t()",
+        "storage blocked": "internal reason code; shown only through t()",
+    },
+    "site/js/lib/news-map.js": {
+        "United States": "place-name alias used to match story text, never shown",
+        "Northern Ireland": "place-name alias, never shown",
+        "Ivory Coast": "place-name alias, never shown",
+        "West Bank": "place-name alias, never shown",
+        "South Korea": "place-name alias, never shown",
+        "North Korea": "place-name alias, never shown",
+    },
     "site/index.html": {
         "Zimpost": "the product name (page title and header brand)",
         "ZimplyTax": "the name of a separate app",

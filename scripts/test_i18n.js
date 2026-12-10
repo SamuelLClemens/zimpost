@@ -13,6 +13,8 @@ function eq(label, got, want) {
 eq("readable fallback", i18n.t("news.tryAgain"), "Try again");
 eq("readable fallback, one word", i18n.t("home.retry"), "Retry");
 eq("counted", i18n.stats().missing.indexOf("home.retry") !== -1, true);
+eq("fallback keeps the values", i18n.t("shell.version", { v: "abc123" }), "Version abc123");
+eq("fallback keeps several values", i18n.t("home.expand", { title: "Weather" }), "Expand Weather");
 
 i18n.setStrings({ "a.hello": "Hello {name}", "a.files": { one: "{n} file", other: "{n} files" }, "a.keep": "{x} stays {x}" });
 eq("placeholder", i18n.t("a.hello", { name: "Dana" }), "Hello Dana");

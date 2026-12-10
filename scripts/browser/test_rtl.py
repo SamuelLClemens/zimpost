@@ -103,9 +103,13 @@ MEASURE = r"""(() => {
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) {
       if (r.width <= 1 || r.height <= 1) continue;
-      // Only words a person can see: the topmost thing at the middle of the box is this element or kin of it.
+      // Only words a person can see: what is painted at the middle of the box is this element or kin of it, or is
+      // other text (the lower of two overlapping words is still seen, so it must not be dropped). A box covered by
+      // anything without text, or clipped away, is not seen.
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      if (hit && (n.parentElement.contains(hit) || hit.contains(n.parentElement))) trect.push([r, n.parentElement]);
+      const own = (e) => [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+      const seen = !!hit && (n.parentElement.contains(hit) || hit.contains(n.parentElement) || own(hit));
+      if (seen) trect.push([r, n.parentElement]);
     }
   }
   let textOverlap = 0;

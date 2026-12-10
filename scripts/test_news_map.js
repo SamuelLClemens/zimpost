@@ -1,13 +1,14 @@
 // Runs with: jsc -m scripts/test_news_map.js (node in CI). The country map (ZP-N2): the place matcher, the file check and the
 // shipped Natural Earth files (site/data/maps). Prints the largest file size and the Crimea and Donbas facts.
-import { matchPlaces, validMap, mapUrl, find, ALIASES, CREDIT } from "../site/js/lib/news-map.js";
+import { matchPlaces, validMap, mapUrl, find, ALIASES, credit } from "../site/js/lib/news-map.js";
+import "./jsc_strings.js";
 
 let failed = 0;
 function eq(l, got, want) { const a = JSON.stringify(got); const b = JSON.stringify(want); if (a !== b) failed++; print(a === b ? "ok  " : "FAIL", l, a === b ? "" : `got ${a} wanted ${b}`); }
 const index = JSON.parse(read("site/data/maps/index.json"));
 const file = (iso) => JSON.parse(read(`site/data/maps/${iso}.json`));
 
-eq("credit names the source and the licence", CREDIT, "Natural Earth, public domain");
+eq("credit names the source and the licence", credit(), "Natural Earth, public domain");
 eq("whole word only: Niger is not Nigeria", find("Nigeria votes", "Niger"), -1);
 eq("whole word found", find("Aid for Niger today", "Niger"), 8);
 eq("mapUrl accepts two lowercase letters", mapUrl("ua"), "/data/maps/ua.json");
