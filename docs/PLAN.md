@@ -375,7 +375,6 @@ Open residue of shipped slices (the shipped entries moved to `docs/PLAN-DONE.md`
 - Slice 16 (D0, PR 69): the crypto prototype with test vectors is not built.
 - Slice 13b (PR 30, the iOS sign-in spike only): Connect, event add and sign-out are not built (`calendar-sources.js` says "slice 13b PR 2").
 - ZP-E4 (PR 95): "AI tidy" is not built (owner decision 2026-12-08: not now); it stays in `docs/IDEAS.md`.
-- Slice 9d (PR 82) and ZP-P1 (PR 94): nothing open.
 
 Not started (2026-12-08): ZP-N1 to ZP-N11 below (replace 9e, 9f, 10, 10b, 10c; only Commons place photos exist, PR 66), 13c Outlook sign-in, 17 to 20. Full entries below.
 
@@ -449,7 +448,6 @@ Audit 2026-12-04 (done) and the scores slice 2026-12-05 (headers): `docs/PLAN-hi
 
 ### Audit 2026-12-08 (auditor's claims; shipped items moved to `docs/PLAN-DONE.md`, 2026-12-09)
 - Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
-- P2 back up everything is now ZP-B1 (`docs/AUDIT-2026-12-09.md`). Check each finding on the screen first.
 - ZP-P3 (PR 99) open: `myday.store.damaged` may hold old plain values; no IndexedDB means memory only with the bar.
 - ZP-WXPROXY open: "Save a copy" opens web.archive.org (user-initiated); free Open-Meteo is non-commercial and per-IP limited, so a paid key may be needed at scale.
 - ZP-P11 not covered: IndexedDB (`pieces.js`) failure, real iPhone Home Screen.
@@ -543,12 +541,12 @@ Full goals, files, done lines, needs and parallel rules: design section 8. Ideas
 | NR-16 | Sonnet | all four | Family test kit, first 5 families |
 | NR-17 | Opus check, then Sonnet | domain (N2) | Move to own domain, no recording lost |
 
-Shipped: NR-2 (PR 115) and NR-6 (PR 113), rows in `docs/PLAN-DONE.md`. Start now, in parallel: NR-5. The rest stack on the section's version line.
+Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE.md`. Start now, in parallel: NR-5. The rest stack on the section's version line.
 
 ### Look update ZP-UI1 to ZP-UI7 (design `docs/design-large-update.md`, 2026-12-10)
 Owner, 2026-12-10: "the design for zimpost needs to get updated. it looks outdated. when fixing the design of zimpost and the rest of the sites please ask yourself what are the most widely accepted "best designed" and "most user friendly" sites on the internet? then use those as the models and examples".
 - Leaders: workspace `reports/design-leaders-2026-12-10.md`. HELD until the owner picks a look (desk ZP-OWN-DESIGN).
-- Order (Sonnet, medium, stacked): ZP-B1, B2, PRF1, UI1 to UI7 (doc section 7), A11Y1.
+- Order (Sonnet, medium, stacked): B2, PRF1, UI1 to UI7 (doc section 7), A11Y1.
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a
