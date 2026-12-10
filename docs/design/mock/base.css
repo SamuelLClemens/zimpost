@@ -220,3 +220,7 @@ ul { list-style: none; }
 .f-lab { font-size: var(--fs-small); color: var(--muted); }
 .f-in { min-block-size: 44px; display: flex; align-items: center; padding-inline: var(--sp-3); border: 1px solid var(--border-strong);
   border-radius: var(--r-ctl); background: var(--surface); }
+
+/* RTL: each line takes its direction from its own text; number runs (prices, changes, temperatures) always read left to right. */
+[dir="rtl"] :is(p, h1, h2, h3, .row-title, .row-sub, .row-meta, .kicker) { unicode-bidi: plaintext; text-align: right; }
+[dir="rtl"] :is(.chg, .px-v, .temp) { direction: ltr; unicode-bidi: isolate; }

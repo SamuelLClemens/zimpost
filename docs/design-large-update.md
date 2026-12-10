@@ -9,7 +9,7 @@ Pictures first:
 - First-run flow: `docs/design/mock/img/a-flow.png`
 - Before and after pairs: `docs/design/mock/img/pair-*.png` (section 5)
 
-Leaders study, with every source link: `/Users/zim/Claude Code/reports/design-leaders-2026-12-10.md`. It sits outside the repository and is shared by all sites. Part 2 of that file covers Zimpost.
+Leaders study, with every source link: `reports/design-leaders-2026-12-10.md` in the workspace folder (the parent of this repository). It sits outside the repository and is shared by all sites. Part 2 of that file covers Zimpost.
 
 ## 1. Principles, each traced to a leader
 
@@ -38,9 +38,42 @@ Calendar, Lists, Stocks and Tools are **not routes**. They are cards on Home. So
 
 ## 3. Today's look, measured
 
-Measured on release `{{RELEASE}}` with headless Chrome over CDP, served locally with stubbed `/api/*` replies and sample data only. Script: `docs/design/mock/capture_before.py`; numbers: `docs/design/mock/measure-before.json`; images: `docs/design/mock/img/before/`.
+Measured on 2026-12-10 on the release whose asset manifest version is `4c4fb4e226`, with headless Chrome over CDP, served locally with stubbed `/api/*` replies and sample data only. Script: `docs/design/mock/capture_before.py`; numbers: `docs/design/mock/measure-before.json`; images: `docs/design/mock/img/before/`.
 
-{{BEFORE_TABLE}}
+Headless Chrome ran only when the 1-minute load was under 20 (owner rule). Readings before the before capture: 47.36, 22.37, 23.93, 59.61, 20.62, then 16.93 at 04:03 (capture ran 04:03 to 04:06). Before the mock capture: 80.82, 48.93, then 19.82 at 04:12 (ran 04:12 to 04:14).
+
+| Screen | Width | Font sizes (px) | Radii (px) | Shadowed elements | Colours | Lowest text contrast | Targets under 44 px | Words above the fold | Cards above the fold | Page height (px) | No sideways scroll |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| home-375-light | 375 | 8 (3 5 11 12 13 15 17 22) | 2 3 10 12 20 50% 999 | 12 | 15 | 4.76 (0 under) | 80 of 312 | 51 | 20 | 8948 | yes |
+| news-375-light | 375 | 4 (13 15 17 22) | 12 999 | 0 | 7 | 3.54 (1 under) | 0 of 17 | 97 | 0 | 852 | yes |
+| settings-375-light | 375 | 3 (13 15 17) | 12 999 | 6 | 9 | 4.76 (0 under) | 25 of 86 | 100 | 2 | 3463 | yes |
+| quiz-375-light | 375 | 4 (13 15 17 22) | 3 12 999 | 1 | 6 | 7.27 (0 under) | 0 of 11 | 40 | 1 | 851 | yes |
+| checkup-375-light | 375 | 3 (13 15 17) | 12 999 | 2 | 6 | 7.27 (0 under) | 1 of 7 | 113 | 1 | 1038 | yes |
+| home-1440-light | 1440 | 8 (3 5 11 12 13 15 17 22) | 2 3 10 12 20 50% 999 | 12 | 15 | 4.76 (0 under) | 80 of 312 | 135 | 43 | 4631 | yes |
+| news-1440-light | 1440 | 4 (13 15 17 22) | 12 999 | 0 | 7 | 3.54 (1 under) | 0 of 20 | 113 | 0 | 905 | yes |
+| settings-1440-light | 1440 | 3 (13 15 17) | 12 999 | 6 | 9 | 4.76 (0 under) | 25 of 86 | 110 | 2 | 2734 | yes |
+| quiz-1440-light | 1440 | 4 (13 15 17 22) | 3 12 999 | 1 | 6 | 7.27 (0 under) | 0 of 11 | 42 | 1 | 900 | yes |
+| checkup-1440-light | 1440 | 3 (13 15 17) | 12 999 | 2 | 6 | 7.27 (0 under) | 1 of 7 | 135 | 2 | 911 | yes |
+| home-375-dark | 375 | 8 (3 5 11 12 13 15 17 22) | 2 3 10 12 20 50% 999 | 12 | 15 | 5.67 (0 under) | 80 of 312 | 51 | 20 | 8948 | yes |
+| news-375-dark | 375 | 4 (13 15 17 22) | 12 999 | 0 | 8 | 9.02 (0 under) | 0 of 17 | 97 | 0 | 852 | yes |
+| settings-375-dark | 375 | 3 (13 15 17) | 12 999 | 6 | 9 | 7.09 (0 under) | 25 of 86 | 100 | 2 | 3463 | yes |
+| quiz-375-dark | 375 | 4 (13 15 17 22) | 3 12 999 | 1 | 6 | 7.81 (0 under) | 0 of 11 | 40 | 1 | 851 | yes |
+| checkup-375-dark | 375 | 3 (13 15 17) | 12 999 | 2 | 6 | 7.81 (0 under) | 1 of 7 | 113 | 1 | 1038 | yes |
+| home-1440-dark | 1440 | 8 (3 5 11 12 13 15 17 22) | 2 3 10 12 20 50% 999 | 12 | 15 | 5.67 (0 under) | 80 of 312 | 135 | 43 | 4631 | yes |
+| news-1440-dark | 1440 | 4 (13 15 17 22) | 12 999 | 0 | 8 | 9.02 (0 under) | 0 of 20 | 113 | 0 | 905 | yes |
+| settings-1440-dark | 1440 | 3 (13 15 17) | 12 999 | 6 | 9 | 7.09 (0 under) | 25 of 86 | 110 | 2 | 2734 | yes |
+| quiz-1440-dark | 1440 | 4 (13 15 17 22) | 3 12 999 | 1 | 6 | 7.81 (0 under) | 0 of 11 | 42 | 1 | 900 | yes |
+| checkup-1440-dark | 1440 | 3 (13 15 17) | 12 999 | 2 | 6 | 7.81 (0 under) | 1 of 7 | 135 | 2 | 911 | yes |
+
+Notes on these numbers:
+- Home has 8 font sizes. Six are text (11, 12, 13, 15, 17, 22 px); 5 px and 3.2 px are two tiny marks inside the month grid. The 34 and 56 px tokens are not used on any captured screen.
+- Line heights on Home: 1.40 on 462 text elements, plus 1.00, 1.10, 1.30 and 1.50 on a few. Spacing values in use on Home: 1, 2, 3, 4, 6, 8, 12, 14, 15, 16, 24 px (11 values).
+- Radii on Home: 7 values (2, 3, 10, 12, 20 px, 50 percent and pill). 12 elements carry a shadow.
+- Targets under 44 px on Home: 80 of 312. Examples: tick boxes 22 x 44 px, hour cells 24 x 25 px. Settings: 25 of 86 (24 x 44 px switches). Checkup: 1 of 7.
+- Lowest contrast: 3.54:1 on the News "Top" tab (1 text element under 4.5:1). Everything else passes.
+- Home at 375 px is 8948 px tall (about 11 phone screens) with all 12 card types open.
+- The weather card shows its empty state in these captures: the sample place did not reach it. Weather is compared by layout only.
+- Per-card clips: `docs/design/mock/img/before/before-card-c-<type>-<width>-light.png` (kept for Calendar, To-do and Stocks).
 
 Caveat: the before Home holds all 12 card types expanded; the mock Home holds 6 cards. Words above the fold and cards visible are therefore not like for like. Font sizes, radii, colour count, contrast and targets compare fairly.
 
@@ -53,7 +86,7 @@ Colour stays inside the logo palette (decision 29). Orange is still the only act
 | Token | Today | Look A "Calm paper" | Look B "Bold bands" | Look C "Glance tiles" |
 |---|---|---|---|---|
 | Font sizes (px) | 13 15 17 22 34 56 | 13 15 17 20 28 48 | 13 15 17 22 32 64 | 13 15 17 20 26 40 |
-| Body line height | {{BEFORE_LH}} | 1.45 | 1.45 | 1.45 |
+| Body line height | 1.40 | 1.45 | 1.45 | 1.45 |
 | Spacing (px) | 4 to 32 | 4 8 12 16 24 32 48 | same | same |
 | Radii (px): control, card, big | 12, 20 | 10, 16, 24 | 12, 24, 32 | 12, 20, 28 |
 | Elevation | two-layer shadow | none (1 px line) | soft shadow | none |
@@ -93,7 +126,7 @@ Lowest value: 4.81 (look C, accent text on surface-2, light). All are at or abov
 - Targets: rows and buttons at least 48 px tall; ticks, chips and tabs at least 44 x 44 px.
 - Focus: a 3 px outline in the accent colour, never removed.
 - Reduced motion: every transition is off under `prefers-reduced-motion: reduce`.
-- Right to left: the mock CSS uses only logical properties (`margin-inline`, `inset-inline`, `padding-block`). Proof: `docs/design/mock/img/a-today-rtl-375.png` (Hebrew, `dir="rtl"`).
+- Right to left: the mock CSS uses only logical properties (`margin-inline`, `inset-inline`, `padding-block`). Each line takes its direction from its own text (`unicode-bidi: plaintext`), and prices, changes and temperatures are isolated so they always read left to right. Proof: `docs/design/mock/img/a-today-rtl-375.png` (`dir="rtl"`, English sample text, so the layout is tested, not a translation).
 - iPhone: the tab bar pads by `env(safe-area-inset-bottom)`.
 
 ## 5. Three look directions
@@ -112,13 +145,123 @@ Why A is recommended: it has the calmest page, the fewest font sizes and the cle
 
 Each look has 6 screens at 375 and 1440 px, light: Today, News, Calendar, Lists, Money, Setup. Look A also has dark, right-to-left, Tools and Settings.
 
-{{IMAGE_TABLE}}
+| Picture | Look A, Calm paper | Look B, Bold bands | Look C, Glance tiles |
+|---|---|---|---|
+| Today, 375 px | `docs/design/mock/img/a-today-375.png` | `docs/design/mock/img/b-today-375.png` | `docs/design/mock/img/c-today-375.png` |
+| Today, 1440 px | `docs/design/mock/img/a-today-1440.png` | `docs/design/mock/img/b-today-1440.png` | `docs/design/mock/img/c-today-1440.png` |
+| News, 375 px | `docs/design/mock/img/a-news-375.png` | `docs/design/mock/img/b-news-375.png` | `docs/design/mock/img/c-news-375.png` |
+| News, 1440 px | `docs/design/mock/img/a-news-1440.png` | `docs/design/mock/img/b-news-1440.png` | `docs/design/mock/img/c-news-1440.png` |
+| Calendar, 375 px | `docs/design/mock/img/a-calendar-375.png` | `docs/design/mock/img/b-calendar-375.png` | `docs/design/mock/img/c-calendar-375.png` |
+| Calendar, 1440 px | `docs/design/mock/img/a-calendar-1440.png` | `docs/design/mock/img/b-calendar-1440.png` | `docs/design/mock/img/c-calendar-1440.png` |
+| Lists, 375 px | `docs/design/mock/img/a-lists-375.png` | `docs/design/mock/img/b-lists-375.png` | `docs/design/mock/img/c-lists-375.png` |
+| Lists, 1440 px | `docs/design/mock/img/a-lists-1440.png` | `docs/design/mock/img/b-lists-1440.png` | `docs/design/mock/img/c-lists-1440.png` |
+| Money, 375 px | `docs/design/mock/img/a-money-375.png` | `docs/design/mock/img/b-money-375.png` | `docs/design/mock/img/c-money-375.png` |
+| Money, 1440 px | `docs/design/mock/img/a-money-1440.png` | `docs/design/mock/img/b-money-1440.png` | `docs/design/mock/img/c-money-1440.png` |
+| Setup, 375 px | `docs/design/mock/img/a-setup-375.png` | `docs/design/mock/img/b-setup-375.png` | `docs/design/mock/img/c-setup-375.png` |
+| Setup, 1440 px | `docs/design/mock/img/a-setup-1440.png` | `docs/design/mock/img/b-setup-1440.png` | `docs/design/mock/img/c-setup-1440.png` |
+| Today, 375 px, dark | `docs/design/mock/img/a-today-375-dark.png` | | |
+| Today, 1440 px, dark | `docs/design/mock/img/a-today-1440-dark.png` | | |
+| News, 375 px, dark | `docs/design/mock/img/a-news-375-dark.png` | | |
+| News, 1440 px, dark | `docs/design/mock/img/a-news-1440-dark.png` | | |
+| Calendar, 375 px, dark | `docs/design/mock/img/a-calendar-375-dark.png` | | |
+| Calendar, 1440 px, dark | `docs/design/mock/img/a-calendar-1440-dark.png` | | |
+| Lists, 375 px, dark | `docs/design/mock/img/a-lists-375-dark.png` | | |
+| Lists, 1440 px, dark | `docs/design/mock/img/a-lists-1440-dark.png` | | |
+| Money, 375 px, dark | `docs/design/mock/img/a-money-375-dark.png` | | |
+| Money, 1440 px, dark | `docs/design/mock/img/a-money-1440-dark.png` | | |
+| Setup, 375 px, dark | `docs/design/mock/img/a-setup-375-dark.png` | | |
+| Setup, 1440 px, dark | `docs/design/mock/img/a-setup-1440-dark.png` | | |
+| Today, 375 px, right to left | `docs/design/mock/img/a-today-rtl-375.png` | | |
+| Tools, 375 px | `docs/design/mock/img/a-tools-375.png` | | |
+| Settings, 375 px | `docs/design/mock/img/a-settings-375.png` | | |
+| First run, 4 steps | `docs/design/mock/img/a-flow.png` | | |
+| Before and after, Today, 375 px | `docs/design/mock/img/pair-a-today-375.png` | `docs/design/mock/img/pair-b-today-375.png` | `docs/design/mock/img/pair-c-today-375.png` |
+| Before and after, News, 375 px | `docs/design/mock/img/pair-a-news-375.png` | `docs/design/mock/img/pair-b-news-375.png` | `docs/design/mock/img/pair-c-news-375.png` |
+| Before and after, Calendar, 375 px | `docs/design/mock/img/pair-a-calendar-375.png` | `docs/design/mock/img/pair-b-calendar-375.png` | `docs/design/mock/img/pair-c-calendar-375.png` |
+| Before and after, Lists, 375 px | `docs/design/mock/img/pair-a-lists-375.png` | `docs/design/mock/img/pair-b-lists-375.png` | `docs/design/mock/img/pair-c-lists-375.png` |
+| Before and after, Money, 375 px | `docs/design/mock/img/pair-a-money-375.png` | `docs/design/mock/img/pair-b-money-375.png` | `docs/design/mock/img/pair-c-money-375.png` |
+| Before and after, Setup, 375 px | `docs/design/mock/img/pair-a-setup-375.png` | `docs/design/mock/img/pair-b-setup-375.png` | `docs/design/mock/img/pair-c-setup-375.png` |
+| Before and after, Today, 1440 px | `docs/design/mock/img/pair-a-today-1440.png` | | |
+| Before and after, News, 1440 px | `docs/design/mock/img/pair-a-news-1440.png` | | |
+| Before and after, Calendar, 1440 px | `docs/design/mock/img/pair-a-calendar-1440.png` | | |
+| Before and after, Lists, 1440 px | `docs/design/mock/img/pair-a-lists-1440.png` | | |
+| Before and after, Money, 1440 px | `docs/design/mock/img/pair-a-money-1440.png` | | |
+| Before and after, Setup, 1440 px | `docs/design/mock/img/pair-a-setup-1440.png` | | |
+
+Before pictures used in the pairs: `docs/design/mock/img/before/` (today's app, release in section 3). Pairs put today's screen on the left and the proposal on the right. Today's Calendar, Lists and Money are clips of the Home cards, since they are not routes.
 
 Mock pages: `docs/design/mock/<a|b|c>/<screen>.html`, built by `python3 -I docs/design/mock/build.py`. Pictures: `python3 docs/design/mock/capture.py BEFORE_DIR` (needs Pillow, so not `-I` on the system Python). Sample data only; no external font, script or CDN.
 
 ### 5.2 Mocks, measured
 
-{{MOCK_TABLE}}
+| Mock | Font sizes (px) | Radii | Shadowed elements | Colours | Lowest text contrast | Targets under 44 px | Words above the fold | Cards above the fold | Page height (px) | No sideways scroll |
+|---|---|---|---|---|---|---|---|---|---|---|
+| a-today-375-light | 5 (13 17 20 28 48) | 5 | 0 | 12 | 5.93 (0 under) | 0 of 17 | 60 | 9 | 2118 | yes |
+| a-news-375-light | 4 (13 17 20 28) | 3 | 0 | 8 | 4.76 (0 under) | 0 of 17 | 118 | 2 | 1437 | yes |
+| a-calendar-375-light | 4 (13 17 20 28) | 5 | 0 | 12 | 4.76 (0 under) | 0 of 14 | 56 | 4 | 812 | yes |
+| a-lists-375-light | 4 (13 17 20 28) | 4 | 0 | 11 | 4.76 (0 under) | 0 of 12 | 43 | 8 | 1222 | yes |
+| a-money-375-light | 5 (13 17 20 28 48) | 3 | 0 | 9 | 6.45 (0 under) | 0 of 10 | 70 | 3 | 1200 | yes |
+| a-setup-375-light | 4 (13 17 20 28) | 3 | 0 | 6 | 4.76 (0 under) | 0 of 4 | 59 | 0 | 973 | yes |
+| b-today-375-light | 5 (13 17 22 32 64) | 4 | 7 | 12 | 5.83 (0 under) | 0 of 17 | 60 | 8 | 2222 | yes |
+| b-news-375-light | 4 (13 17 22 32) | 2 | 4 | 8 | 4.76 (0 under) | 0 of 17 | 118 | 2 | 1460 | yes |
+| b-calendar-375-light | 4 (13 17 22 32) | 5 | 2 | 12 | 4.76 (0 under) | 0 of 14 | 56 | 4 | 812 | yes |
+| b-lists-375-light | 4 (13 17 22 32) | 3 | 5 | 11 | 4.76 (0 under) | 0 of 12 | 43 | 8 | 1254 | yes |
+| b-money-375-light | 5 (13 17 22 32 64) | 2 | 4 | 9 | 6.34 (0 under) | 0 of 10 | 70 | 2 | 1235 | yes |
+| b-setup-375-light | 4 (13 17 22 32) | 3 | 0 | 6 | 4.76 (0 under) | 0 of 4 | 55 | 0 | 1015 | yes |
+| c-today-375-light | 6 (13 15 17 20 26 40) | 5 | 0 | 12 | 6.03 (0 under) | 0 of 15 | 64 | 15 | 1775 | yes |
+| c-news-375-light | 5 (13 15 17 20 26) | 3 | 0 | 8 | 4.76 (0 under) | 0 of 17 | 118 | 2 | 1431 | yes |
+| c-calendar-375-light | 5 (13 15 17 20 26) | 6 | 0 | 12 | 4.76 (0 under) | 0 of 14 | 56 | 4 | 812 | yes |
+| c-lists-375-light | 5 (13 15 17 20 26) | 4 | 0 | 11 | 4.76 (0 under) | 0 of 12 | 43 | 8 | 1213 | yes |
+| c-money-375-light | 6 (13 15 17 20 26 40) | 3 | 0 | 9 | 6.39 (0 under) | 0 of 10 | 72 | 5 | 1186 | yes |
+| c-setup-375-light | 4 (13 17 20 26) | 3 | 0 | 6 | 4.76 (0 under) | 0 of 4 | 59 | 0 | 971 | yes |
+| a-today-rtl-375-light | 5 (13 17 20 28 48) | 5 | 0 | 12 | 5.93 (0 under) | 0 of 17 | 60 | 9 | 2118 | yes |
+| a-tools-375-light | 5 (13 17 20 28 48) | 4 | 0 | 9 | 4.76 (0 under) | 0 of 10 | 39 | 10 | 1003 | yes |
+| a-settings-375-light | 4 (13 17 20 28) | 2 | 0 | 5 | 7.88 (0 under) | 0 of 12 | 41 | 2 | 812 | yes |
+| a-today-375-dark | 5 (13 17 20 28 48) | 5 | 0 | 13 | 6.92 (0 under) | 0 of 17 | 60 | 9 | 2118 | yes |
+| a-news-375-dark | 4 (13 17 20 28) | 3 | 0 | 9 | 6.92 (0 under) | 0 of 17 | 118 | 2 | 1437 | yes |
+| a-calendar-375-dark | 4 (13 17 20 28) | 5 | 0 | 12 | 7.09 (0 under) | 0 of 14 | 56 | 4 | 812 | yes |
+| a-lists-375-dark | 4 (13 17 20 28) | 4 | 0 | 11 | 6.92 (0 under) | 0 of 12 | 43 | 8 | 1222 | yes |
+| a-money-375-dark | 5 (13 17 20 28 48) | 3 | 0 | 9 | 6.92 (0 under) | 0 of 10 | 70 | 3 | 1200 | yes |
+| a-setup-375-dark | 4 (13 17 20 28) | 3 | 0 | 7 | 7.09 (0 under) | 0 of 4 | 59 | 0 | 973 | yes |
+| a-today-1440-light | 5 (13 17 20 28 48) | 5 | 0 | 12 | 5.93 (0 under) | 0 of 18 | 122 | 22 | 1219 | yes |
+| a-news-1440-light | 4 (13 17 20 28) | 4 | 0 | 8 | 4.76 (0 under) | 0 of 18 | 188 | 6 | 900 | yes |
+| a-calendar-1440-light | 4 (13 17 20 28) | 6 | 0 | 13 | 4.76 (0 under) | 0 of 15 | 111 | 8 | 900 | yes |
+| a-lists-1440-light | 4 (13 17 20 28) | 4 | 0 | 11 | 4.76 (0 under) | 0 of 13 | 67 | 12 | 900 | yes |
+| a-money-1440-light | 5 (13 17 20 28 48) | 4 | 0 | 9 | 6.45 (0 under) | 0 of 11 | 111 | 6 | 900 | yes |
+| a-setup-1440-light | 4 (13 17 20 28) | 3 | 0 | 6 | 4.76 (0 under) | 0 of 3 | 65 | 0 | 900 | yes |
+| b-today-1440-light | 5 (13 17 22 32 64) | 4 | 6 | 12 | 5.83 (0 under) | 0 of 18 | 118 | 20 | 1281 | yes |
+| b-news-1440-light | 4 (13 17 22 32) | 3 | 3 | 8 | 4.76 (0 under) | 0 of 18 | 188 | 6 | 900 | yes |
+| b-calendar-1440-light | 4 (13 17 22 32) | 6 | 2 | 13 | 4.76 (0 under) | 0 of 15 | 111 | 8 | 900 | yes |
+| b-lists-1440-light | 4 (13 17 22 32) | 3 | 4 | 11 | 4.76 (0 under) | 0 of 13 | 67 | 12 | 900 | yes |
+| b-money-1440-light | 5 (13 17 22 32 64) | 3 | 3 | 9 | 6.34 (0 under) | 0 of 11 | 111 | 6 | 900 | yes |
+| b-setup-1440-light | 4 (13 17 22 32) | 3 | 0 | 6 | 4.76 (0 under) | 0 of 3 | 65 | 0 | 900 | yes |
+| c-today-1440-light | 6 (13 15 17 20 26 40) | 5 | 0 | 12 | 6.03 (0 under) | 0 of 16 | 159 | 24 | 982 | yes |
+| c-news-1440-light | 5 (13 15 17 20 26) | 4 | 0 | 8 | 4.76 (0 under) | 0 of 18 | 188 | 6 | 900 | yes |
+| c-calendar-1440-light | 5 (13 15 17 20 26) | 7 | 0 | 13 | 4.76 (0 under) | 0 of 15 | 111 | 8 | 900 | yes |
+| c-lists-1440-light | 5 (13 15 17 20 26) | 4 | 0 | 11 | 4.76 (0 under) | 0 of 13 | 67 | 12 | 900 | yes |
+| c-money-1440-light | 6 (13 15 17 20 26 40) | 4 | 0 | 9 | 6.39 (0 under) | 0 of 11 | 111 | 6 | 900 | yes |
+| c-setup-1440-light | 4 (13 17 20 26) | 3 | 0 | 6 | 4.76 (0 under) | 0 of 3 | 65 | 0 | 900 | yes |
+| a-today-1440-dark | 5 (13 17 20 28 48) | 5 | 0 | 13 | 6.92 (0 under) | 0 of 18 | 122 | 22 | 1219 | yes |
+| a-news-1440-dark | 4 (13 17 20 28) | 4 | 0 | 9 | 6.92 (0 under) | 0 of 18 | 188 | 6 | 900 | yes |
+| a-calendar-1440-dark | 4 (13 17 20 28) | 6 | 0 | 13 | 7.09 (0 under) | 0 of 15 | 111 | 8 | 900 | yes |
+| a-lists-1440-dark | 4 (13 17 20 28) | 4 | 0 | 11 | 6.92 (0 under) | 0 of 13 | 67 | 12 | 900 | yes |
+| a-money-1440-dark | 5 (13 17 20 28 48) | 4 | 0 | 9 | 6.92 (0 under) | 0 of 11 | 111 | 6 | 900 | yes |
+| a-setup-1440-dark | 4 (13 17 20 28) | 3 | 0 | 7 | 7.09 (0 under) | 0 of 3 | 65 | 0 | 900 | yes |
+
+All 51 mock captures: 0 targets under 44 px, 0 text elements under 4.5:1 (lowest 4.76:1), 0 with sideways scroll.
+
+Today against the proposal, Home at 375 px light:
+
+| Measure | Today | A | B | C |
+|---|---|---|---|---|
+| Font sizes | 8 | 5 | 5 | 6 |
+| Corner radii | 7 | 5 | 4 | 5 |
+| Shadowed elements | 12 | 0 | 7 | 0 |
+| Targets under 44 px | 80 of 312 | 0 of 17 | 0 of 17 | 0 of 15 |
+| Lowest text contrast | 4.76 | 5.93 | 5.83 | 6.03 |
+| Page height (px) | 8948 | 2118 | 2222 | 1775 |
+
+Page height is not a fair race: today's Home has all 12 card types open with their settings rows; the mock Today has 6 cards. The fair gains are the font sizes, the radii, the shadows and the small targets.
 
 ## 6. First run: "add everything"
 

@@ -150,9 +150,9 @@ HOURS = [("Now", "sun", 12), ("11", "sun", 13), ("12", "cloud", 14), ("13", "clo
 EVENTS = [("09:30", "Team call", "Video, 30 min", "sky"), ("13:00", "Lunch break", "Sample Cafe", "sun"), ("15:00", "Dentist", "Main Street 12", "purple"), ("16:30", "School pickup", "Every weekday", "navy")]
 TODOS = [("Call the dentist", "Today", False), ("Pay the water bill", "Friday", False), ("Book train tickets", "", False), ("Return the library book", "", True)]
 SHOP = [("Milk", False), ("Bread", False), ("Apples", False), ("Coffee", True)]
-STOCKS = [("SAMPLEA", "Sample Company A", "182.40", "+1.32", "+0.73%", "up", "4,12 8,10 12,11 16,7 20,8 24,5 28,6 32,3"),
-          ("SAMPLEB", "Sample Company B", "61.05", "-0.84", "-1.36%", "down", "4,4 8,5 12,4 16,7 20,6 24,9 28,8 32,11"),
-          ("SAMPLEC", "Sample Company C", "412.90", "+3.10", "+0.76%", "up", "4,10 8,11 12,8 16,9 20,6 24,7 28,5 32,4")]
+STOCKS = [("SAMPLEA", "Sample Co. A", "182.40", "+1.32", "+0.73%", "up", "4,12 8,10 12,11 16,7 20,8 24,5 28,6 32,3"),
+          ("SAMPLEB", "Sample Co. B", "61.05", "-0.84", "-1.36%", "down", "4,4 8,5 12,4 16,7 20,6 24,9 28,8 32,11"),
+          ("SAMPLEC", "Sample Co. C", "412.90", "+3.10", "+0.76%", "up", "4,10 8,11 12,8 16,9 20,6 24,7 28,5 32,4")]
 NEWS = [("World", "Sample headline: talks resume after a pause", "Delegations met for a second day.", "Reported by 4 outlets", "1 h ago"),
         ("My places", "Sample headline: floods close a main road", "Heavy rain cut the road on Tuesday night.", "Reported by 2 outlets", "2 h ago"),
         ("Topics", "Sample headline: city opens a new library", "The library opens on Monday with longer hours.", "Single source", "3 h ago"),
@@ -299,7 +299,7 @@ def flow():
     frames = [
         ("1 Welcome", '<h2 class="f-h">Your day on one page</h2><p class="row-sub">Weather, calendar, lists, stocks and news. Everything stays on this phone.</p><span class="btn btn-wide">Start</span><span class="btn-text">I will set it up later</span>'),
         ("2 Pick", '<h2 class="f-h">What should Today show?</h2>' + "".join(f'<p class="f-pick">{icon("check", "ic f-ic")} {n}</p>' for n in ("Weather", "Calendars", "To-do and shopping", "Stocks", "News", "Notes")) + '<span class="btn btn-wide">Add all 6</span>'),
-        ("3 Fill in", '<h2 class="f-h">Three quick ones</h2><p class="f-lab">Your city</p><p class="f-in">Sample City</p><p class="f-lab">Stocks: type a company</p><p class="f-in">Sample Company A</p><p class="f-lab">Calendar link (you paste it, it stays on this phone)</p><p class="f-in">Paste link</p><p class="row-sub">Notes need nothing. Skip any line.</p><span class="btn btn-wide">Done</span>'),
+        ("3 Fill in", '<h2 class="f-h">Three quick ones</h2><p class="f-lab">Your city</p><p class="f-in">Sample City</p><p class="f-lab">Stocks: type a company</p><p class="f-in">Sample Co. A</p><p class="f-lab">Calendar link (you paste it, it stays on this phone)</p><p class="f-in">Paste link</p><p class="row-sub">Notes need nothing. Skip any line.</p><span class="btn btn-wide">Done</span>'),
         ("4 Today", '<h2 class="f-h">All set</h2><p class="f-card">Weather 12°, partly cloudy</p><p class="f-card">Next up: Team call 09:30</p><p class="f-card">To-do: 3 open</p><p class="f-card">Stocks: 3 picks</p><p class="f-card">News: 5 stories</p><p class="row-sub">Hold a card to move it. Tap its title to edit.</p>'),
     ]
     inner = "".join(f'<figure class="frame"><figcaption class="f-cap">{c}</figcaption><div class="f-screen">{b}</div></figure>' for c, b in frames)
