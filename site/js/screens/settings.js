@@ -6,6 +6,7 @@ import { secretsHtml, bindSecrets } from "./settings-secrets.js";
 import { foldGroups } from "../lib/fold-groups.js";
 import { homeListHtml, bindHomeList } from "../lib/home-list.js";
 import { quizSettingsHtml } from "./quiz.js";
+import { backupHtml, bindBackup } from "./settings-backup.js";
 import { persistCardHtml, showPersist } from "../lib/news-persist.js";
 
 // Weather places (2026-12-03): type a place, add it, and Home gets a weather card named after it.
@@ -42,10 +43,12 @@ export function render(root) {
     ${homeListHtml()}
     ${quizSettingsHtml()}
     ${persistCardHtml()}
+    ${backupHtml()}
     ${secretsHtml()}`;
   showPersist(root);
   bindSecrets(root);
   bindHomeList(root);
+  bindBackup(root);
   const form = root.querySelector("#places");
   const rows = root.querySelector("#pl-rows");
   const city = root.querySelector("#city");

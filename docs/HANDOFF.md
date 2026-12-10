@@ -1,4 +1,11 @@
-# Handoff: 2026-12-09 (ZP-H1 plan history)
+# Handoff: 2026-12-10 (ZP-B1 back up everything)
+
+## ZP-B1 back up everything (2026-12-10)
+- Settings card "Back up everything": `site/js/lib/backup.js` (build, parse, restore), `screens/settings-backup.js`, `pieces.allRecords/replaceAll`. File `zimpost-backup` v1: layout, pieces, places, calendar list (id, name, colour, kind, on/off), units, fmt, quiz. Never the secret store, app key, links, caches.
+- Restore: checks every field, preview of counts, confirm, pieces replaced in one transaction, config rolled back on a failed write. Tests: `scripts/test_backup.js`, `scripts/browser/test_backup.py` (21 checks, CI job). Proof picture `docs/proof/zp-b1-375.png`.
+- Not built: merge restore, encrypted backup, calendar links (typed again). Not checked on the iPhone.
+
+## ZP-H1 plan history (2026-12-09)
 
 ## ZP-H1 plan history (2026-12-09), docs and guard only
 - `docs/PLAN.md` is open work only (under 50,000 bytes). Merged history moved verbatim to `docs/PLAN-DONE.md`: the shipped-since-reconcile list, audit 2026-12-08 shipped items, rows ZP-N1, ZP-N2, NR-2, NR-6, specs of shipped widgets (weather, notes, list, personal calendar, budget, voice notes), the quiz section 6.4 and decisions 1 to 3, 7 to 9, 12 to 17, 23, 28 to 30 (stubs keep the numbers). Older history stays in `docs/PLAN-history.md`.
@@ -23,7 +30,6 @@
 
 ## Still open from ZP-P3 (secret store, PR 99)
 - `myday.store.damaged` (kept when the store cannot be parsed) may still hold old plain values.
-- P2 (back up everything) must not read the `keys` store.
 - No IndexedDB (some private modes): the key lives in memory only, with the "Not saved" bar.
 - A rollback to an older build would not see the moved key; it would need to be typed again.
 - Not yet checked on the owner's iPhone Home Screen.
@@ -42,8 +48,7 @@
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Take the next open audit slice (P2 back up everything; it must not read
-> the `keys` secret store); check its done criterion in docs/PLAN.md first. Rich news starts with ZP-N1
+> Read CLAUDE.md and docs/HANDOFF.md. Take the next open audit slice (ZP-B2 storage robustness); check its done criterion in docs/PLAN.md first. Rich news starts with ZP-N1
 > (design `docs/news-design.md` 14.7); it needs none of the owner's choices. The family wall starts with
 > ZP-FAM1 (design `docs/family-command-centre-design.md` section 8); it depends on nothing (Q1 only sets the test iPad).
 > Nightaroo starts with NR-2 (Sonnet), NR-5 (Sonnet) and NR-6 (Sonnet), side by side; design section 8.
