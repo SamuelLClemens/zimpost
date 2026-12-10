@@ -123,3 +123,4 @@ Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE
 - Measure the cards with live data (Weather, Stocks, Calendar events, Notes with text): `test_targets.py` runs with the stub for News only, so row and chip controls of those cards are measured only when they show in the empty state. Add stubs for `/api/weather` and `/api/stocks`, then re-run.
 - Lighthouse accessibility, a VoiceOver pass and a real iPhone Home Screen pass stay open (ZP-IPHONE1); `test_targets.py` also does not measure colour contrast (`check.py` does, from the tokens).
 - Hit area is the drawn box plus the `::after` of a control; if the new look (ZP-UI) removes that pattern the test will show it.
+- A calendar link (Hebcal.com) is 40.6 px high at 90 percent text size in Courier; give it a 44 px floor.

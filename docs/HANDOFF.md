@@ -1,8 +1,8 @@
 # Handoff: 2026-12-10 (ZP-A11Y1 targets)
 
 ## ZP-A11Y1 touch targets (2026-12-10)
-- `scripts/browser/test_targets.py` (CI browser job, about 30 s): 375 px, insets 47 and 34; quiz walk, Home with 12 cards open, News, Settings, Checkup. Fails on a control under 44 by 44, no name, Tab miss, no focus change, or a control in an inset. `LIST=1` prints each one, `SHOTS=dir` saves screens.
-- Baseline 31 under 44 (5 real once the `::after` tap area of `.f-tap` counts); fix in `site/css/news.css` only (Open News link, outlet buttons). Now 0. Figures: audit row ZP-A11Y1. Not measured: Lighthouse, iPhone, VoiceOver, cards with live data (IDEAS).
+- `scripts/browser/test_targets.py` (CI browser job, about 52 s: two passes, the second with all fonts monospace): 375 px, insets 47 and 34; quiz walk, Home with 12 cards open, News, Settings, Checkup. Fails on a control under 44 by 44, no name, Tab miss, no focus change, or a control in an inset. `LIST=1` prints each one, `SHOTS=dir` saves screens.
+- Baseline 31 under 44 (5 real once the `::after` tap area of `.f-tap` counts); fix in `news.css`, `weather.css` (`.f-tap` and `.u-tap` tap area, 44 px floor) and `mycal.css`. Now 0. Figures: audit row ZP-A11Y1. Not measured: Lighthouse, iPhone, VoiceOver, cards with live data (IDEAS).
 
 ## ZP-PRF1 CSS bundle (2026-12-10)
 - `index.html` links one sheet, `css/zimpost.css`, built by `scripts/build-css.py` (15 sources in the old link order; `build-manifest.py` runs it first; guard `css-bundle`). Sources stay (404, checkup, oauth and old cached pages use them). 0 differing pixels in 24 screens. Medians: audit row ZP-PRF1.

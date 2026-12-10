@@ -15,6 +15,7 @@ Per screen it lists every visible control (links, buttons, fields, role and tabi
 The test fails on any small, unnamed or unreached control and on any inset overlap.
 """
 import base64
+import json
 import os
 import shutil
 import sys
@@ -77,9 +78,9 @@ MEASURE = r"""(() => {
     const cs = getComputedStyle(el, '::after');
     if (cs.content === 'none' || cs.position !== 'absolute') return r;
     const px = (v) => (/px$/.test(v) ? parseFloat(v) : NaN);
-    const t = px(cs.top), b = px(cs.bottom), l = px(cs.left), rt = px(cs.right);
-    if ([t, b, l, rt].some(Number.isNaN)) return r;
-    return {width: r.width - l - rt, height: r.height - t - b};
+    const w = px(cs.width), h = px(cs.height);   // used size of the pseudo-element
+    if (Number.isNaN(w) || Number.isNaN(h)) return r;
+    return {width: Math.max(r.width, w), height: Math.max(r.height, h)};
   };
   const rectOf = (el) => {
     let r = grown(el, el.getBoundingClientRect());
@@ -211,12 +212,12 @@ def shoot(cdp, shots, name):
         Path(shots, f"{name}.png").write_bytes(base64.b64decode(data))
 
 
-def main():
+def run(fontcss):
     shots = os.environ.get("SHOTS")
     listing = bool(os.environ.get("LIST"))
     width = int(os.environ.get("WIDTH", "375"))
     tmp = tempfile.mkdtemp(prefix="zp-targets-")
-    c = h.Checks("targets")
+    c = h.Checks("targets-monospace" if fontcss else "targets")
     h.build_release(Path(tmp) / "site")
     srv = h.Server(Path(tmp) / "site")
     chrome, profile, cdp = h.start_chrome(width, 812)
@@ -226,6 +227,8 @@ def main():
         if os.environ.get("DARK"):
             cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark"}])
         cdp.call("Page.addScriptToEvaluateOnNewDocument", source=news.STUB)
+        if fontcss:   # text-metric variation: the CI machine has other fonts, and a size must not depend on them
+            cdp.call("Page.addScriptToEvaluateOnNewDocument", source="document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = %s; document.head.appendChild(s); });" % json.dumps(fontcss))
         # 1. First visit: a fresh profile goes to the quiz. Walk every step.
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "location.hash === '#/quiz' && !!document.querySelector('.qz')")
@@ -297,7 +300,14 @@ def main():
         h.stop_chrome(chrome, profile)
         srv.close()
         shutil.rmtree(tmp, ignore_errors=True)
-    c.finish()
+    print(f"{c.name}: {c.n - c.bad} of {c.n} checks passed")
+    return c.bad
+
+
+def main():
+    # Pass 1 as shipped; pass 2 with every font forced to monospace (FONTCSS=... replaces it for a one-off try).
+    bad = run("") + run(os.environ.get("FONTCSS") or "* { font-family: monospace !important }")
+    raise SystemExit(1 if bad else 0)
 
 
 if __name__ == "__main__":
