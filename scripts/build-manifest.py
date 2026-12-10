@@ -30,6 +30,9 @@ def compute():
     return {"version": version, "files": hashes}
 
 def main():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_css", ROOT / "scripts" / "build-css.py")
+    css = importlib.util.module_from_spec(spec); spec.loader.exec_module(css); css.main()   # the CSS bundle first (ZP-PRF1)
     m = compute()
     MANIFEST.write_text(json.dumps(m, indent=1) + "\n")
     print(f"site/asset-manifest.json: {len(m['files'])} files, version {m['version']}")

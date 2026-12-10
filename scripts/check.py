@@ -108,6 +108,20 @@ def check_bytes():
             errs.append(f"{name}: {p.stat().st_size} bytes > {cap}: trim it (history lives in git)")
     return errs
 
+def check_css_bundle():
+    """site/css/zimpost.css must equal a fresh build of the sources (ZP-PRF1), and index.html must link only it."""
+    spec = importlib.util.spec_from_file_location("build_css", ROOT / "scripts" / "build-css.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    errs = []
+    if not mod.OUT.exists() or mod.OUT.read_text() != mod.build():
+        errs.append("site/css/zimpost.css is stale; fix: python3 scripts/build-css.py")
+    html = (ROOT / "site" / "index.html").read_text()
+    links = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
+    if links != ["css/zimpost.css"]:
+        errs.append(f"site/index.html must link only css/zimpost.css, found {links}")
+    return errs
+
 def check_manifest():
     """asset-manifest.json must equal a fresh rebuild, or returning users get stale files."""
     if not MANIFEST.exists():
@@ -273,7 +287,7 @@ def check_tests():
     return errs
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice),
+          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice),
           ("csp", check_csp), ("tales", check_tales), ("tests", check_tests)]
 
 def main():

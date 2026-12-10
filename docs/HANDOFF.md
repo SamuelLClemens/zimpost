@@ -1,6 +1,10 @@
-# Handoff: 2026-12-10 (ZP-S1 rate limit and CORS)
+# Handoff: 2026-12-10 (ZP-PRF1 CSS bundle)
+
+## ZP-PRF1 CSS bundle (2026-12-10)
+- `index.html` links one sheet, `css/zimpost.css`, built by `scripts/build-css.py` (14 sources in the old link order; `build-manifest.py` runs it first; guard `css-bundle`). Sources stay (404, checkup, oauth and old cached pages use them). 0 differing pixels in 24 screens. Medians: audit row ZP-PRF1.
 
 ## ZP-S1 rate limit and CORS (2026-12-10)
+- Live check 2026-12-10: `https://zimpost.com/` 200, release 348774af58, no `access-control-allow-origin` header; `/api/news` answers 405 with `allow: POST`.
 - `functions/_lib/guard.js`: 60 calls per address per minute, the 61st gets 429 with `Retry-After`, before the key check (401, 403, 405, 400 bodies unchanged). Address only from `cf-connecting-ip`; counter key is a SHA-256 digest with the minute and app key, so no address is kept; fails open on a Cache API fault. Per data centre, fixed window: it blunts floods only.
 - `site/_headers`: `! Access-Control-Allow-Origin` removes the wildcard Cloudflare adds to static files. No `/api/*` answer set CORS. Test `scripts/test_guard.js`. Not checked: a real burst (not run on production).
 
