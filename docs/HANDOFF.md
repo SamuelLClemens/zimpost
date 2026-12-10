@@ -5,6 +5,10 @@
 - `scripts/check.py` caps: PLAN 50,000, PLAN-DONE 20,000, PLAN-history 10,000, HANDOFF 6,000. A new slice is recorded in PLAN; when it merges, move its entry to PLAN-DONE with its PR number.
 - Proof: every slice id and PR number before equals the union of both files after (counts in the PR).
 
+## NR-3 reader (2026-12-10), `site/tales/` only
+- Story format v1 `stories/<id>/story.json` (lines carry text per language; optional `timing` block, made-up in the test story). `js/lib/timing.js` word times by length; reader taps (forward half), swipes, buttons, arrow keys; Hebrew mirrors. Route `#/read/<id>`; other hashes stay free for NR-4 links.
+- Tests: `scripts/test_tales_timing.js`, `scripts/browser/test_tales_reader.py` (CI browser job). Not built: real audio clock (NR-10), offline story saving, position kept across an update.
+
 ## NR-6 and NR-1 (docs only)
 - `docs/nightaroo-in-zimpost.md` (design, slices NR-2 to NR-17, gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT); `docs/tales-legal-packet.md` (34 questions for Omer Hanegbi or Omri Siri, nothing sent). Owner desk: NR-Q1 to NR-Q7.
 
