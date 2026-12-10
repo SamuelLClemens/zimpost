@@ -1,0 +1,1536 @@
+{
+ "home-375-light": {
+  "url": "#/",
+  "docHeight": 8948,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 19,
+   "15px": 241,
+   "13px": 234,
+   "12px": 32,
+   "11px": 24,
+   "22px": 1,
+   "5px": 1,
+   "3.2px": 1
+  },
+  "distinctFontSizes": 8,
+  "fontWeights": {
+   "400": 253,
+   "600": 70,
+   "700": 229,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 462,
+   "1.00": 32,
+   "1.10": 55,
+   "1.30": 3,
+   "1.50": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   12,
+   14,
+   15,
+   16,
+   24
+  ],
+  "distinctSpacing": 11,
+  "radii": {
+   "999px": 121,
+   "20px": 12,
+   "10px": 13,
+   "50%": 34,
+   "3px": 34,
+   "12px": 90,
+   "2px": 1
+  },
+  "shadowElements": 12,
+  "distinctColours": 15,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 553,
+  "targets": 312,
+  "smallTargets": 80,
+  "smallTargetList": [
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 24x44 ",
+   "INPUT 24x44 ",
+   "INPUT 24x44 ",
+   "f-tap 22x25 1:00 AM",
+   "f-tap 24x25 2:00 AM",
+   "f-tap 24x25 3:00 AM",
+   "f-tap 24x25 4:00 AM",
+   "f-tap 24x25 5:00 AM",
+   "f-tap 24x25 6:00 AM",
+   "f-tap 24x25 7:00 AM",
+   "f-tap 24x25 8:00 AM"
+  ],
+  "wordsAboveFold": 51,
+  "textElementsAboveFold": 20,
+  "cardsVisible": 20,
+  "scrollWidthOk": true
+ },
+ "cards-375-light": [
+  {
+   "t": "c-glance",
+   "x": 16,
+   "y": 150,
+   "w": 343,
+   "h": 186
+  },
+  {
+   "t": "c-todo",
+   "x": 16,
+   "y": 348,
+   "w": 343,
+   "h": 419
+  },
+  {
+   "t": "c-weather",
+   "x": 16,
+   "y": 779,
+   "w": 343,
+   "h": 232
+  },
+  {
+   "t": "c-calendar",
+   "x": 16,
+   "y": 1023,
+   "w": 343,
+   "h": 2037.75
+  },
+  {
+   "t": "c-notes",
+   "x": 16,
+   "y": 3072.75,
+   "w": 343,
+   "h": 301
+  },
+  {
+   "t": "c-shopping",
+   "x": 16,
+   "y": 3385.75,
+   "w": 343,
+   "h": 365
+  },
+  {
+   "t": "c-budget",
+   "x": 16,
+   "y": 3762.75,
+   "w": 343,
+   "h": 1290.921875
+  },
+  {
+   "t": "c-mycal",
+   "x": 16,
+   "y": 5065.671875,
+   "w": 343,
+   "h": 748.71875
+  },
+  {
+   "t": "c-news",
+   "x": 16,
+   "y": 5826.390625,
+   "w": 343,
+   "h": 1198.5
+  },
+  {
+   "t": "c-calm",
+   "x": 16,
+   "y": 7036.890625,
+   "w": 343,
+   "h": 590.75
+  },
+  {
+   "t": "c-stocks",
+   "x": 16,
+   "y": 7639.640625,
+   "w": 343,
+   "h": 735.125
+  },
+  {
+   "t": "c-tools",
+   "x": 16,
+   "y": 8386.765625,
+   "w": 343,
+   "h": 394.5
+  }
+ ],
+ "news-375-light": {
+  "url": "#/news",
+  "docHeight": 852,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 4,
+   "15px": 13,
+   "22px": 1,
+   "13px": 13
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 19,
+   "600": 2,
+   "700": 9,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 28,
+   "1.30": 3
+  },
+  "spacingValues": [
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 4,
+  "radii": {
+   "999px": 4,
+   "12px": 5
+  },
+  "shadowElements": 0,
+  "distinctColours": 7,
+  "contrastMin": 3.54,
+  "contrastFails": [
+   "nws-tab:Top:3.54"
+  ],
+  "contrastFailCount": 1,
+  "textElements": 31,
+  "targets": 17,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 97,
+  "textElementsAboveFold": 30,
+  "cardsVisible": 0,
+  "scrollWidthOk": true
+ },
+ "settings-375-light": {
+  "url": "#/settings",
+  "docHeight": 3463,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 7,
+   "15px": 80,
+   "13px": 12
+  },
+  "distinctFontSizes": 3,
+  "fontWeights": {
+   "400": 10,
+   "600": 28,
+   "700": 60,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 99
+  },
+  "spacingValues": [
+   3,
+   4,
+   8,
+   12,
+   15,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 52,
+   "12px": 9
+  },
+  "shadowElements": 6,
+  "distinctColours": 9,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 99,
+  "targets": 86,
+  "smallTargets": 25,
+  "smallTargetList": [
+   "INPUT 24x44 Show At a glance on Home",
+   "INPUT 24x44 Wide card for At a glanc",
+   "INPUT 24x44 Show To-do on Home",
+   "INPUT 24x44 Wide card for To-do",
+   "INPUT 24x44 Show Weather on Home",
+   "INPUT 24x44 Wide card for Weather",
+   "INPUT 24x44 Show Calendar on Home",
+   "INPUT 24x44 Wide card for Calendar",
+   "INPUT 24x44 Show Notes on Home",
+   "INPUT 24x44 Wide card for Notes",
+   "INPUT 24x44 Show Shopping list on Ho",
+   "INPUT 24x44 Wide card for Shopping l",
+   "INPUT 24x44 Show Budget on Home",
+   "INPUT 24x44 Wide card for Budget",
+   "INPUT 24x44 Show My days on Home"
+  ],
+  "wordsAboveFold": 100,
+  "textElementsAboveFold": 21,
+  "cardsVisible": 2,
+  "scrollWidthOk": true
+ },
+ "quiz-375-light": {
+  "url": "#/quiz",
+  "docHeight": 851,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 1,
+   "15px": 9,
+   "13px": 5,
+   "22px": 1
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 2,
+   "600": 2,
+   "700": 11,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 16
+  },
+  "spacingValues": [
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 3,
+  "radii": {
+   "999px": 3,
+   "12px": 7,
+   "3px": 1
+  },
+  "shadowElements": 1,
+  "distinctColours": 6,
+  "contrastMin": 7.27,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 16,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 40,
+  "textElementsAboveFold": 15,
+  "cardsVisible": 1,
+  "scrollWidthOk": true
+ },
+ "checkup-375-light": {
+  "url": "/checkup/",
+  "docHeight": 1038,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 3,
+   "15px": 7,
+   "13px": 6
+  },
+  "distinctFontSizes": 3,
+  "fontWeights": {
+   "400": 6,
+   "600": 6,
+   "700": 3,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 16
+  },
+  "spacingValues": [
+   3,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 4,
+  "radii": {
+   "999px": 2,
+   "12px": 7
+  },
+  "shadowElements": 2,
+  "distinctColours": 6,
+  "contrastMin": 7.27,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 16,
+  "targets": 7,
+  "smallTargets": 1,
+  "smallTargetList": [
+   "INPUT 24x44 "
+  ],
+  "wordsAboveFold": 113,
+  "textElementsAboveFold": 13,
+  "cardsVisible": 1,
+  "scrollWidthOk": true
+ },
+ "home-375-dark": {
+  "url": "#/",
+  "docHeight": 8948,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 19,
+   "15px": 241,
+   "13px": 234,
+   "12px": 32,
+   "11px": 24,
+   "22px": 1,
+   "5px": 1,
+   "3.2px": 1
+  },
+  "distinctFontSizes": 8,
+  "fontWeights": {
+   "400": 253,
+   "600": 70,
+   "700": 229,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 462,
+   "1.00": 32,
+   "1.10": 55,
+   "1.30": 3,
+   "1.50": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   12,
+   14,
+   15,
+   16,
+   24
+  ],
+  "distinctSpacing": 11,
+  "radii": {
+   "999px": 121,
+   "20px": 12,
+   "10px": 13,
+   "50%": 34,
+   "3px": 34,
+   "12px": 90,
+   "2px": 1
+  },
+  "shadowElements": 12,
+  "distinctColours": 15,
+  "contrastMin": 5.67,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 553,
+  "targets": 312,
+  "smallTargets": 80,
+  "smallTargetList": [
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 24x44 ",
+   "INPUT 24x44 ",
+   "INPUT 24x44 ",
+   "f-tap 22x25 1:00 AM",
+   "f-tap 24x25 2:00 AM",
+   "f-tap 24x25 3:00 AM",
+   "f-tap 24x25 4:00 AM",
+   "f-tap 24x25 5:00 AM",
+   "f-tap 24x25 6:00 AM",
+   "f-tap 24x25 7:00 AM",
+   "f-tap 24x25 8:00 AM"
+  ],
+  "wordsAboveFold": 51,
+  "textElementsAboveFold": 20,
+  "cardsVisible": 20,
+  "scrollWidthOk": true
+ },
+ "cards-375-dark": [
+  {
+   "t": "c-glance",
+   "x": 16,
+   "y": 150,
+   "w": 343,
+   "h": 186
+  },
+  {
+   "t": "c-todo",
+   "x": 16,
+   "y": 348,
+   "w": 343,
+   "h": 419
+  },
+  {
+   "t": "c-weather",
+   "x": 16,
+   "y": 779,
+   "w": 343,
+   "h": 232
+  },
+  {
+   "t": "c-calendar",
+   "x": 16,
+   "y": 1023,
+   "w": 343,
+   "h": 2037.75
+  },
+  {
+   "t": "c-notes",
+   "x": 16,
+   "y": 3072.75,
+   "w": 343,
+   "h": 301
+  },
+  {
+   "t": "c-shopping",
+   "x": 16,
+   "y": 3385.75,
+   "w": 343,
+   "h": 365
+  },
+  {
+   "t": "c-budget",
+   "x": 16,
+   "y": 3762.75,
+   "w": 343,
+   "h": 1290.921875
+  },
+  {
+   "t": "c-mycal",
+   "x": 16,
+   "y": 5065.671875,
+   "w": 343,
+   "h": 748.71875
+  },
+  {
+   "t": "c-news",
+   "x": 16,
+   "y": 5826.390625,
+   "w": 343,
+   "h": 1198.5
+  },
+  {
+   "t": "c-calm",
+   "x": 16,
+   "y": 7036.890625,
+   "w": 343,
+   "h": 590.75
+  },
+  {
+   "t": "c-stocks",
+   "x": 16,
+   "y": 7639.640625,
+   "w": 343,
+   "h": 735.125
+  },
+  {
+   "t": "c-tools",
+   "x": 16,
+   "y": 8386.765625,
+   "w": 343,
+   "h": 394.5
+  }
+ ],
+ "news-375-dark": {
+  "url": "#/news",
+  "docHeight": 852,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 4,
+   "15px": 13,
+   "22px": 1,
+   "13px": 13
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 19,
+   "600": 2,
+   "700": 9,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 28,
+   "1.30": 3
+  },
+  "spacingValues": [
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 4,
+  "radii": {
+   "999px": 4,
+   "12px": 5
+  },
+  "shadowElements": 0,
+  "distinctColours": 8,
+  "contrastMin": 9.02,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 31,
+  "targets": 17,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 97,
+  "textElementsAboveFold": 30,
+  "cardsVisible": 0,
+  "scrollWidthOk": true
+ },
+ "settings-375-dark": {
+  "url": "#/settings",
+  "docHeight": 3463,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 7,
+   "15px": 80,
+   "13px": 12
+  },
+  "distinctFontSizes": 3,
+  "fontWeights": {
+   "400": 10,
+   "600": 28,
+   "700": 60,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 99
+  },
+  "spacingValues": [
+   3,
+   4,
+   8,
+   12,
+   15,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 52,
+   "12px": 9
+  },
+  "shadowElements": 6,
+  "distinctColours": 9,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 99,
+  "targets": 86,
+  "smallTargets": 25,
+  "smallTargetList": [
+   "INPUT 24x44 Show At a glance on Home",
+   "INPUT 24x44 Wide card for At a glanc",
+   "INPUT 24x44 Show To-do on Home",
+   "INPUT 24x44 Wide card for To-do",
+   "INPUT 24x44 Show Weather on Home",
+   "INPUT 24x44 Wide card for Weather",
+   "INPUT 24x44 Show Calendar on Home",
+   "INPUT 24x44 Wide card for Calendar",
+   "INPUT 24x44 Show Notes on Home",
+   "INPUT 24x44 Wide card for Notes",
+   "INPUT 24x44 Show Shopping list on Ho",
+   "INPUT 24x44 Wide card for Shopping l",
+   "INPUT 24x44 Show Budget on Home",
+   "INPUT 24x44 Wide card for Budget",
+   "INPUT 24x44 Show My days on Home"
+  ],
+  "wordsAboveFold": 100,
+  "textElementsAboveFold": 21,
+  "cardsVisible": 2,
+  "scrollWidthOk": true
+ },
+ "quiz-375-dark": {
+  "url": "#/quiz",
+  "docHeight": 851,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 1,
+   "15px": 9,
+   "13px": 5,
+   "22px": 1
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 2,
+   "600": 2,
+   "700": 11,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 16
+  },
+  "spacingValues": [
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 3,
+  "radii": {
+   "999px": 3,
+   "12px": 7,
+   "3px": 1
+  },
+  "shadowElements": 1,
+  "distinctColours": 6,
+  "contrastMin": 7.81,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 16,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 40,
+  "textElementsAboveFold": 15,
+  "cardsVisible": 1,
+  "scrollWidthOk": true
+ },
+ "checkup-375-dark": {
+  "url": "/checkup/",
+  "docHeight": 1038,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "17px": 3,
+   "15px": 7,
+   "13px": 6
+  },
+  "distinctFontSizes": 3,
+  "fontWeights": {
+   "400": 6,
+   "600": 6,
+   "700": 3,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 16
+  },
+  "spacingValues": [
+   3,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 4,
+  "radii": {
+   "999px": 2,
+   "12px": 7
+  },
+  "shadowElements": 2,
+  "distinctColours": 6,
+  "contrastMin": 7.81,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 16,
+  "targets": 7,
+  "smallTargets": 1,
+  "smallTargetList": [
+   "INPUT 24x44 "
+  ],
+  "wordsAboveFold": 113,
+  "textElementsAboveFold": 13,
+  "cardsVisible": 1,
+  "scrollWidthOk": true
+ },
+ "home-1440-light": {
+  "url": "#/",
+  "docHeight": 4631,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 19,
+   "15px": 241,
+   "13px": 234,
+   "12px": 32,
+   "11px": 24,
+   "22px": 1,
+   "5px": 1,
+   "3.2px": 1
+  },
+  "distinctFontSizes": 8,
+  "fontWeights": {
+   "400": 253,
+   "600": 70,
+   "700": 229,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 462,
+   "1.00": 32,
+   "1.10": 55,
+   "1.30": 3,
+   "1.50": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   12,
+   14,
+   15,
+   16,
+   24
+  ],
+  "distinctSpacing": 11,
+  "radii": {
+   "999px": 121,
+   "20px": 12,
+   "10px": 13,
+   "50%": 34,
+   "3px": 34,
+   "12px": 90,
+   "2px": 1
+  },
+  "shadowElements": 12,
+  "distinctColours": 15,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 553,
+  "targets": 312,
+  "smallTargets": 80,
+  "smallTargetList": [
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 24x44 ",
+   "INPUT 24x44 ",
+   "INPUT 24x44 ",
+   "f-tap 22x25 1:00 AM",
+   "f-tap 24x25 2:00 AM",
+   "f-tap 24x25 3:00 AM",
+   "f-tap 24x25 4:00 AM",
+   "f-tap 24x25 5:00 AM",
+   "f-tap 24x25 6:00 AM",
+   "f-tap 24x25 7:00 AM",
+   "f-tap 24x25 8:00 AM"
+  ],
+  "wordsAboveFold": 135,
+  "textElementsAboveFold": 59,
+  "cardsVisible": 43,
+  "scrollWidthOk": true
+ },
+ "cards-1440-light": [
+  {
+   "t": "c-glance",
+   "x": 28.5,
+   "y": 150,
+   "w": 445.328125,
+   "h": 165
+  },
+  {
+   "t": "c-todo",
+   "x": 489.828125,
+   "y": 150,
+   "w": 445.328125,
+   "h": 419
+  },
+  {
+   "t": "c-weather",
+   "x": 951.15625,
+   "y": 150,
+   "w": 445.34375,
+   "h": 211
+  },
+  {
+   "t": "c-calendar",
+   "x": 28.5,
+   "y": 585,
+   "w": 445.328125,
+   "h": 1923.59375
+  },
+  {
+   "t": "c-notes",
+   "x": 489.828125,
+   "y": 585,
+   "w": 445.328125,
+   "h": 280
+  },
+  {
+   "t": "c-shopping",
+   "x": 951.15625,
+   "y": 585,
+   "w": 445.34375,
+   "h": 365
+  },
+  {
+   "t": "c-budget",
+   "x": 28.5,
+   "y": 2524.59375,
+   "w": 445.328125,
+   "h": 1187.734375
+  },
+  {
+   "t": "c-mycal",
+   "x": 489.828125,
+   "y": 2524.59375,
+   "w": 445.328125,
+   "h": 741.9375
+  },
+  {
+   "t": "c-news",
+   "x": 951.15625,
+   "y": 2524.59375,
+   "w": 445.34375,
+   "h": 1134.75
+  },
+  {
+   "t": "c-calm",
+   "x": 28.5,
+   "y": 3728.328125,
+   "w": 445.328125,
+   "h": 468.5625
+  },
+  {
+   "t": "c-stocks",
+   "x": 489.828125,
+   "y": 3728.328125,
+   "w": 445.328125,
+   "h": 735.125
+  },
+  {
+   "t": "c-tools",
+   "x": 951.15625,
+   "y": 3728.328125,
+   "w": 445.34375,
+   "h": 342.5
+  }
+ ],
+ "news-1440-light": {
+  "url": "#/news",
+  "docHeight": 905,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 4,
+   "15px": 17,
+   "22px": 1,
+   "13px": 13
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 20,
+   "600": 2,
+   "700": 12,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 32,
+   "1.30": 3
+  },
+  "spacingValues": [
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 5,
+  "radii": {
+   "999px": 7,
+   "12px": 5
+  },
+  "shadowElements": 0,
+  "distinctColours": 7,
+  "contrastMin": 3.54,
+  "contrastFails": [
+   "nws-tab:Top:3.54"
+  ],
+  "contrastFailCount": 1,
+  "textElements": 35,
+  "targets": 20,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 113,
+  "textElementsAboveFold": 35,
+  "cardsVisible": 0,
+  "scrollWidthOk": true
+ },
+ "settings-1440-light": {
+  "url": "#/settings",
+  "docHeight": 2734,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 7,
+   "15px": 80,
+   "13px": 12
+  },
+  "distinctFontSizes": 3,
+  "fontWeights": {
+   "400": 10,
+   "600": 28,
+   "700": 60,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 99
+  },
+  "spacingValues": [
+   3,
+   4,
+   8,
+   12,
+   15,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 52,
+   "12px": 9
+  },
+  "shadowElements": 6,
+  "distinctColours": 9,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 99,
+  "targets": 86,
+  "smallTargets": 25,
+  "smallTargetList": [
+   "INPUT 24x44 Show At a glance on Home",
+   "INPUT 24x44 Wide card for At a glanc",
+   "INPUT 24x44 Show To-do on Home",
+   "INPUT 24x44 Wide card for To-do",
+   "INPUT 24x44 Show Weather on Home",
+   "INPUT 24x44 Wide card for Weather",
+   "INPUT 24x44 Show Calendar on Home",
+   "INPUT 24x44 Wide card for Calendar",
+   "INPUT 24x44 Show Notes on Home",
+   "INPUT 24x44 Wide card for Notes",
+   "INPUT 24x44 Show Shopping list on Ho",
+   "INPUT 24x44 Wide card for Shopping l",
+   "INPUT 24x44 Show Budget on Home",
+   "INPUT 24x44 Wide card for Budget",
+   "INPUT 24x44 Show My days on Home"
+  ],
+  "wordsAboveFold": 110,
+  "textElementsAboveFold": 31,
+  "cardsVisible": 2,
+  "scrollWidthOk": true
+ },
+ "quiz-1440-light": {
+  "url": "#/quiz",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 1,
+   "15px": 9,
+   "13px": 5,
+   "22px": 1
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 2,
+   "600": 2,
+   "700": 11,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 16
+  },
+  "spacingValues": [
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 3,
+  "radii": {
+   "999px": 3,
+   "12px": 7,
+   "3px": 1
+  },
+  "shadowElements": 1,
+  "distinctColours": 6,
+  "contrastMin": 7.27,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 16,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 42,
+  "textElementsAboveFold": 16,
+  "cardsVisible": 1,
+  "scrollWidthOk": true
+ },
+ "checkup-1440-light": {
+  "url": "/checkup/",
+  "docHeight": 911,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 3,
+   "15px": 7,
+   "13px": 6
+  },
+  "distinctFontSizes": 3,
+  "fontWeights": {
+   "400": 6,
+   "600": 6,
+   "700": 3,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 16
+  },
+  "spacingValues": [
+   3,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 4,
+  "radii": {
+   "999px": 2,
+   "12px": 7
+  },
+  "shadowElements": 2,
+  "distinctColours": 6,
+  "contrastMin": 7.27,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 16,
+  "targets": 7,
+  "smallTargets": 1,
+  "smallTargetList": [
+   "INPUT 24x44 "
+  ],
+  "wordsAboveFold": 135,
+  "textElementsAboveFold": 16,
+  "cardsVisible": 2,
+  "scrollWidthOk": true
+ },
+ "home-1440-dark": {
+  "url": "#/",
+  "docHeight": 4631,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 19,
+   "15px": 241,
+   "13px": 234,
+   "12px": 32,
+   "11px": 24,
+   "22px": 1,
+   "5px": 1,
+   "3.2px": 1
+  },
+  "distinctFontSizes": 8,
+  "fontWeights": {
+   "400": 253,
+   "600": 70,
+   "700": 229,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 462,
+   "1.00": 32,
+   "1.10": 55,
+   "1.30": 3,
+   "1.50": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   12,
+   14,
+   15,
+   16,
+   24
+  ],
+  "distinctSpacing": 11,
+  "radii": {
+   "999px": 121,
+   "20px": 12,
+   "10px": 13,
+   "50%": 34,
+   "3px": 34,
+   "12px": 90,
+   "2px": 1
+  },
+  "shadowElements": 12,
+  "distinctColours": 15,
+  "contrastMin": 5.67,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 553,
+  "targets": 312,
+  "smallTargets": 80,
+  "smallTargetList": [
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 22x44 ",
+   "INPUT 24x44 ",
+   "INPUT 24x44 ",
+   "INPUT 24x44 ",
+   "f-tap 22x25 1:00 AM",
+   "f-tap 24x25 2:00 AM",
+   "f-tap 24x25 3:00 AM",
+   "f-tap 24x25 4:00 AM",
+   "f-tap 24x25 5:00 AM",
+   "f-tap 24x25 6:00 AM",
+   "f-tap 24x25 7:00 AM",
+   "f-tap 24x25 8:00 AM"
+  ],
+  "wordsAboveFold": 135,
+  "textElementsAboveFold": 59,
+  "cardsVisible": 43,
+  "scrollWidthOk": true
+ },
+ "cards-1440-dark": [
+  {
+   "t": "c-glance",
+   "x": 28.5,
+   "y": 150,
+   "w": 445.328125,
+   "h": 165
+  },
+  {
+   "t": "c-todo",
+   "x": 489.828125,
+   "y": 150,
+   "w": 445.328125,
+   "h": 419
+  },
+  {
+   "t": "c-weather",
+   "x": 951.15625,
+   "y": 150,
+   "w": 445.34375,
+   "h": 211
+  },
+  {
+   "t": "c-calendar",
+   "x": 28.5,
+   "y": 585,
+   "w": 445.328125,
+   "h": 1923.59375
+  },
+  {
+   "t": "c-notes",
+   "x": 489.828125,
+   "y": 585,
+   "w": 445.328125,
+   "h": 280
+  },
+  {
+   "t": "c-shopping",
+   "x": 951.15625,
+   "y": 585,
+   "w": 445.34375,
+   "h": 365
+  },
+  {
+   "t": "c-budget",
+   "x": 28.5,
+   "y": 2524.59375,
+   "w": 445.328125,
+   "h": 1187.734375
+  },
+  {
+   "t": "c-mycal",
+   "x": 489.828125,
+   "y": 2524.59375,
+   "w": 445.328125,
+   "h": 741.9375
+  },
+  {
+   "t": "c-news",
+   "x": 951.15625,
+   "y": 2524.59375,
+   "w": 445.34375,
+   "h": 1134.75
+  },
+  {
+   "t": "c-calm",
+   "x": 28.5,
+   "y": 3728.328125,
+   "w": 445.328125,
+   "h": 468.5625
+  },
+  {
+   "t": "c-stocks",
+   "x": 489.828125,
+   "y": 3728.328125,
+   "w": 445.328125,
+   "h": 735.125
+  },
+  {
+   "t": "c-tools",
+   "x": 951.15625,
+   "y": 3728.328125,
+   "w": 445.34375,
+   "h": 342.5
+  }
+ ],
+ "news-1440-dark": {
+  "url": "#/news",
+  "docHeight": 905,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 4,
+   "15px": 17,
+   "22px": 1,
+   "13px": 13
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 20,
+   "600": 2,
+   "700": 12,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 32,
+   "1.30": 3
+  },
+  "spacingValues": [
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 5,
+  "radii": {
+   "999px": 7,
+   "12px": 5
+  },
+  "shadowElements": 0,
+  "distinctColours": 8,
+  "contrastMin": 9.02,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 35,
+  "targets": 20,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 113,
+  "textElementsAboveFold": 35,
+  "cardsVisible": 0,
+  "scrollWidthOk": true
+ },
+ "settings-1440-dark": {
+  "url": "#/settings",
+  "docHeight": 2734,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 7,
+   "15px": 80,
+   "13px": 12
+  },
+  "distinctFontSizes": 3,
+  "fontWeights": {
+   "400": 10,
+   "600": 28,
+   "700": 60,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 99
+  },
+  "spacingValues": [
+   3,
+   4,
+   8,
+   12,
+   15,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 52,
+   "12px": 9
+  },
+  "shadowElements": 6,
+  "distinctColours": 9,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 99,
+  "targets": 86,
+  "smallTargets": 25,
+  "smallTargetList": [
+   "INPUT 24x44 Show At a glance on Home",
+   "INPUT 24x44 Wide card for At a glanc",
+   "INPUT 24x44 Show To-do on Home",
+   "INPUT 24x44 Wide card for To-do",
+   "INPUT 24x44 Show Weather on Home",
+   "INPUT 24x44 Wide card for Weather",
+   "INPUT 24x44 Show Calendar on Home",
+   "INPUT 24x44 Wide card for Calendar",
+   "INPUT 24x44 Show Notes on Home",
+   "INPUT 24x44 Wide card for Notes",
+   "INPUT 24x44 Show Shopping list on Ho",
+   "INPUT 24x44 Wide card for Shopping l",
+   "INPUT 24x44 Show Budget on Home",
+   "INPUT 24x44 Wide card for Budget",
+   "INPUT 24x44 Show My days on Home"
+  ],
+  "wordsAboveFold": 110,
+  "textElementsAboveFold": 31,
+  "cardsVisible": 2,
+  "scrollWidthOk": true
+ },
+ "quiz-1440-dark": {
+  "url": "#/quiz",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 1,
+   "15px": 9,
+   "13px": 5,
+   "22px": 1
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 2,
+   "600": 2,
+   "700": 11,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 16
+  },
+  "spacingValues": [
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 3,
+  "radii": {
+   "999px": 3,
+   "12px": 7,
+   "3px": 1
+  },
+  "shadowElements": 1,
+  "distinctColours": 6,
+  "contrastMin": 7.81,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 16,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 42,
+  "textElementsAboveFold": 16,
+  "cardsVisible": 1,
+  "scrollWidthOk": true
+ },
+ "checkup-1440-dark": {
+  "url": "/checkup/",
+  "docHeight": 911,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "17px": 3,
+   "15px": 7,
+   "13px": 6
+  },
+  "distinctFontSizes": 3,
+  "fontWeights": {
+   "400": 6,
+   "600": 6,
+   "700": 3,
+   "800": 1
+  },
+  "lineHeights": {
+   "1.40": 16
+  },
+  "spacingValues": [
+   3,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 4,
+  "radii": {
+   "999px": 2,
+   "12px": 7
+  },
+  "shadowElements": 2,
+  "distinctColours": 6,
+  "contrastMin": 7.81,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 16,
+  "targets": 7,
+  "smallTargets": 1,
+  "smallTargetList": [
+   "INPUT 24x44 "
+  ],
+  "wordsAboveFold": 135,
+  "textElementsAboveFold": 16,
+  "cardsVisible": 2,
+  "scrollWidthOk": true
+ }
+}

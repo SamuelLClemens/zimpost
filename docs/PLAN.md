@@ -196,8 +196,7 @@ Shipped (slice 6, PR 76; the owner walk on the phone is open). The seven questio
 **Owner, 2026-12-03 (decision 29): the Zimpost logo is the design guide and sets the palette.**
 Logo colours (`design/logo-options/B.svg`): ink `#0F1420`, deep navy `#1C2F6B`, sky blue
 `#2B6CC4`, cream `#FFF3D6`, sunflower `#FFC21A`, orange `#F58220`, red `#E63A2E`, purple `#3A1F63`.
-Slice 2b applied them (owner picked option A from three pictures, 2026-12-03). Values live in
-`css/tokens.css` and are measured by `scripts/check_contrast.py` (4.5:1 text, 3:1 stripes and fill).
+Slice 2b applied them (option A, 2026-12-03); values in `css/tokens.css`, checked by `scripts/check_contrast.py`.
 - Ground: logo cream by day (`#FFF3D6`, cards `#FFFBF0`), logo ink by night (`#0F1420`, cards
   `#18213A`), following the phone's light or dark setting. `theme-color` metas and the web manifest match.
 - Four-stripe band: the logo bands mark the card groups (**today**, **money**, **world**, **home**;
@@ -215,8 +214,8 @@ Slice 2b applied them (owner picked option A from three pictures, 2026-12-03). V
 - Chart colours: eight fixed hues in one order, 3:1 against the card, checked for colour-vision
   deficiency, following the method in Mekong's S1 notes. Charts are lines, bars and stacks only.
 - Motion 150 to 250 ms, off for reduced motion. Icons: one inline line-icon family in the repo.
-- Token names from slice 1 stay so earlier screens keep working.
-- Earlier source, kept for method only: `Mekong/DESIGN_SYSTEM.md` (1970s emblem).
+- Slice 1 token names stay. Method source: `Mekong/DESIGN_SYSTEM.md`.
+- New look proposal: `docs/design-large-update.md` (ZP-UI1 to UI7, section 10).
 
 ## 8. Widgets
 Each widget lists data source, storage kind, sharing default and what is deliberately left out.
@@ -378,7 +377,7 @@ Open residue of shipped slices (the shipped entries moved to `docs/PLAN-DONE.md`
 - ZP-E4 (PR 95): "AI tidy" is not built (owner decision 2026-12-08: not now); it stays in `docs/IDEAS.md`.
 - Slice 9d (PR 82) and ZP-P1 (PR 94): nothing open.
 
-Not started (no file or PR found, 2026-12-08): the rich news slices ZP-N1 to ZP-N11 below (they replace 9e, 9f, 10, 10b and 10c; only Commons place photos exist, PR 66, `functions/api/placepic.js`), 13c Outlook sign-in, 17 to 20 sync, household, sharing, spaces. The full entries stay below as the plan for each.
+Not started (2026-12-08): ZP-N1 to ZP-N11 below (replace 9e, 9f, 10, 10b, 10c; only Commons place photos exist, PR 66), 13c Outlook sign-in, 17 to 20. Full entries below.
 
 ### Rich news slices ZP-N1 to ZP-N11 (design `docs/news-design.md` part 14, 2026-12-08)
 Owner decisions L1 and L2 (`docs/IDEAS.md`): rich news, built for the owner only. These ids are new
@@ -450,13 +449,13 @@ Audit 2026-12-04 (done) and the scores slice 2026-12-05 (headers): `docs/PLAN-hi
 
 ### Audit 2026-12-08 (auditor's claims; shipped items moved to `docs/PLAN-DONE.md`, 2026-12-09)
 - Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
-- Open: P2 back up everything (stacked after P1, PR 94; touches storage code and the version line; must skip the `keys` store). Check each finding on the screen first.
+- P2 back up everything is now ZP-B1 (`docs/AUDIT-2026-12-09.md`). Check each finding on the screen first.
 - ZP-P3 (PR 99) open: `myday.store.damaged` may hold old plain values; no IndexedDB means memory only with the bar.
-- ZP-WXPROXY open: news "Save a copy" opens web.archive.org (user-initiated); the free Open-Meteo tier is non-commercial and limited per IP (one shared Cloudflare address), so a paid key (Cloudflare secret) may be needed at scale.
+- ZP-WXPROXY open: "Save a copy" opens web.archive.org (user-initiated); free Open-Meteo is non-commercial and per-IP limited, so a paid key may be needed at scale.
 - ZP-P11 not covered: IndexedDB (`pieces.js`) failure, real iPhone Home Screen.
 - Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).
-- Owner direction: a large update, fresher look, stocks and calendars, easy way to get everything in, leaders as
-- `feat/e4-tools` ideas were carried over and rebuilt (slice ZP-E4, PR 95, `docs/IDEAS.md`); the old branch waits for the owner to see the list, then the week master deletes it.
+- Owner direction (large update, fresher look, leaders as models): see "Look update" below.
+- `feat/e4-tools` ideas rebuilt (ZP-E4, PR 95, `docs/IDEAS.md`); the old branch waits for the owner, then is deleted.
 
 ### Stocks: free data (ZP-STOCKS research, 2026-12-08; owner decision, not reviewed by a lawyer)
 Owner: add all the free data we can, with a disclaimer, personal use. Research and the full slice table: `docs/stocks-free-data.md`.
@@ -545,6 +544,11 @@ Full goals, files, done lines, needs and parallel rules: design section 8. Ideas
 | NR-17 | Opus check, then Sonnet | domain (N2) | Move to own domain, no recording lost |
 
 Shipped: NR-2 (PR 115) and NR-6 (PR 113), rows in `docs/PLAN-DONE.md`. Start now, in parallel: NR-5. The rest stack on the section's version line.
+
+### Look update ZP-UI1 to ZP-UI7 (design `docs/design-large-update.md`, 2026-12-10)
+Owner, 2026-12-10: "the design for zimpost needs to get updated. it looks outdated. when fixing the design of zimpost and the rest of the sites please ask yourself what are the most widely accepted "best designed" and "most user friendly" sites on the internet? then use those as the models and examples".
+- Leaders: workspace `reports/design-leaders-2026-12-10.md`. HELD until the owner picks a look (desk ZP-OWN-DESIGN).
+- Order (Sonnet, medium, stacked): ZP-B1, B2, PRF1, UI1 to UI7 (doc section 7), A11Y1.
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a

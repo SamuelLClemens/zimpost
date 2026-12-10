@@ -1,0 +1,11 @@
+/* Look B, Bold bands: each card wears its group colour as a band across the top, big numbers,
+   a soft shadow. Closest to the current look, made larger and calmer. Taken from CARROT Weather
+   and Robinhood (one big number first) and Google Calendar (colour per source). */
+.look-b .card { box-shadow: var(--elev-1); padding: 0; overflow: hidden; border-block-start: 6px solid var(--g); }
+.look-b .card-head { margin: 0; padding: var(--sp-3) var(--sp-4);
+  background: color-mix(in srgb, var(--g) 12%, var(--surface)); }
+.look-b .card-body { padding: var(--sp-4); }
+.look-b .dot { display: none; }
+.look-b .card-title { font-weight: 750; }
+.look-b .display { font-weight: 800; }
+.look-b .tabbar { border-block-start: 0; box-shadow: 0 -1px 0 var(--line), var(--elev-1); }
