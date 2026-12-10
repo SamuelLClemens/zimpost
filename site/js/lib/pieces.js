@@ -226,3 +226,41 @@ export function watch(pid, fn) {
   listeners.add(l);
   return () => listeners.delete(l);
 }
+
+// Backup support (ZP-B1). Both functions touch only the "pieces" store of this module, nothing else.
+// Every piece record on this device: the copy on disk, with a newer in-memory copy (a write that did
+// not reach disk yet) winning over it. Returns a new array of plain records.
+export async function allRecords() {
+  const r = await withDb((db) => new Promise((resolve, reject) => {
+    const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  }));
+  const byPid = new Map();
+  for (const rec of r.ok ? r.value : []) if (rec && typeof rec.pid === "string") byPid.set(rec.pid, rec);
+  for (const pid of unsaved) if (memory.has(pid)) byPid.set(pid, memory.get(pid));
+  if (!r.ok) for (const [pid, rec] of memory) byPid.set(pid, rec);
+  return [...byPid.values()].map((rec) => JSON.parse(JSON.stringify(rec)));
+}
+
+// Replaces every piece with `records` in ONE transaction: it completes whole or not at all, so the
+// old pieces stay when anything fails. Returns true only when the new pieces are on disk.
+export async function replaceAll(records) {
+  const r = await withDb((db) => new Promise((resolve, reject) => {
+    const t = db.transaction(STORE, "readwrite");
+    const s = t.objectStore(STORE);
+    s.clear();
+    for (const rec of records) s.put(rec);
+    t.oncomplete = () => resolve(true);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error);
+  }));
+  if (!r.ok) return false;
+  const before = new Set(memory.keys());
+  memory.clear();
+  unsaved.clear();
+  for (const rec of records) memory.set(rec.pid, rec);
+  syncState();
+  for (const pid of new Set([...before, ...records.map((x) => x.pid)])) announce(pid);
+  return true;
+}

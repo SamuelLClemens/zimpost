@@ -45,3 +45,6 @@ jobs:
       - name: News country map (Map button, shaded region, dashed disputed areas, own origin only)
         if: always()
         run: python3 -I scripts/browser/test_news_map.py
+      - name: Back up everything (round trip, no key in the file, secret store not opened)
+        if: always()
+        run: python3 -I scripts/browser/test_backup.py
