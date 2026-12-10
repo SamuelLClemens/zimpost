@@ -115,3 +115,6 @@ eq(p4.all.length, 1, "old pieces stay when the pieces write is refused");
 
 print(bad === 0 ? "test_backup: all passed" : bad + " FAILED");
 if (bad) throw new Error("test_backup failed");
+// Importing the real pieces module opens a BroadcastChannel, which keeps Node's event loop alive after the
+// test is done (CI timed out after 60 s on this). Leave on purpose; jsc and the Node shim both define quit.
+quit(0);
