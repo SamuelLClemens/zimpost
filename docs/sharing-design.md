@@ -397,7 +397,7 @@ This flow must not be built until the strongly consistent counter of section 4.4
   ended. Deletion of the ciphertext at its deadline is
   done by a Durable Object alarm (first form) or, for Cloudflare SQL, by a sweep on every share
   request plus a scheduled cleanup; Pages Functions have no schedule of their own (ESTIMATED), so
-  the SQL form needs a small scheduled Worker. Target: no ciphertext survives more than one hour
+  the SQL form needs a small scheduled Worker. Target: no ciphertext stays in the live store more than one hour
   past its deadline (ESTIMATED; section 12 proves it). This is the answer owed to the legal
   question on how long an unopened envelope may be kept (section 13).
 - **Platform recovery history (R5-3).** Cloudflare keeps a restorable history of both proposed
@@ -937,7 +937,7 @@ device or plan, and the measured value.
   20 claim calls give `burnt` (NEW-17); a share claimed just before `exp` still resumes with the
   winning nonce after `exp`; the caps and rate limits of 4.4 answer 413 or 429 and store nothing; a wrong content type answers
   415; claim and confirm work without the app key and every other route still needs it (R4-2).
-- Expiry deletion: a share left unclaimed is gone from the store within one hour after `exp`.
+- Expiry deletion: a share left unclaimed is gone from the live store within one hour after `exp`.
 - Recovery history (R5-3): re-read the two Cloudflare pages of 4.4 and record the window for the
   store actually bound and the owner's plan.
 - Envelope: tampered AAD fields (version, flow, token hash, expiry) each fail to decrypt; an
@@ -1061,7 +1061,8 @@ answered; Make it mine is also gated by the renderer test (5.1 item 4).
 | D4 | Notifications | D2, push proof, `LEGAL` item 3 |
 
 Review needed before D1 starts: a sixth security review of sections 4, 5.1, 8.3, 12, 13, 14, 15
-and 20 (this revision answers the fifth), and the owner signs the plain-words lines in sections 3, 5 and 8.
+and 20, and the `docs/PLAN.md` and `CLAUDE.md` lines named in section 20 (this revision answers
+the fifth), and the owner signs the plain-words lines in sections 3, 5 and 8.
 
 ## 16. Review labels: what holds, and what is open
 "Written" means the document now specifies it; the build must still meet it and the section 12
@@ -1187,7 +1188,7 @@ reviewed `cb8374021`; it ruled every review 4 item fixed except R4-1 (partly fix
 | R4-1 remainder: one gate wording, never merged by its own session | BLOCKER (carried) | 14 D-S11; `docs/PLAN.md` 13 and D1 entry; `CLAUDE.md` Git | Partly fixed. PLAN section 13 now names the D-S11 exception. The `CLAUDE.md` wording replaces two lines the owner approved, so the exact new text is on the OWNER DESK (decision 1) and in 14 as PROPOSED; it is applied after the owner's yes. The global rules file is the owner's own change |
 | R5-1 gate scope leaves out security files | SHOULD | 14 D-S11 (PROPOSED), OWNER DESK decision 1 | Waiting on OWNER DESK decision 1: the explicit path list is written there and in 14 |
 | R5-2 `level: "received"` not allowed elsewhere | SHOULD | 5.1 item 3; `docs/PLAN.md` 5 (decision 26), 9.2, 9.6; `CLAUDE.md` Widget rules | Fixed in PLAN and the design: `recv` and `received` are allowed values; code refuses an unknown `level` or `sid` and never defaults it, with a test. `CLAUDE.md` Widget rules carry the same exception (owner's yes in session, 2026-12-10) |
-| R5-3 retention ignores platform recovery copies | SHOULD | 4.4 (platform recovery history), 12, 13 | Fixed: 7 or 30 days named with links, ESTIMATED (one vendor page each), purge and plan dependence UNKNOWN; the sentence goes to Omer Hanegbi or Omri Siri with no view |
+| R5-3 retention ignores platform recovery copies | SHOULD | 4.4 (platform recovery history), 12, 13 | Fixed: the one-hour target now names the live store only; 7 or 30 days named with links, ESTIMATED (one vendor page each), purge and plan dependence UNKNOWN; the sentence goes to Omer Hanegbi or Omri Siri with no view |
 | R5-4 free-plan rate rule cannot say 30 per 10 minutes | NOTE | 4.4 rate limits | Fixed: the function-side limit is the expected path on the free plan |
 | R5-5 PLAN D1 has no Goal, Done or Verify | NOTE | `docs/PLAN.md` Slice D1 | Fixed: Goal, Files, Done and Verify lines, and the owner-signature item in Needs first |
 | R5-6 At-a-glance "Next" line not named | NOTE | 5.1 item 4, 12 | Fixed: `glance.js` is named as a render path and in the fixture list |
