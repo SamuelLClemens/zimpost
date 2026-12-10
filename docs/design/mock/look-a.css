@@ -1,0 +1,5 @@
+/* Look A, Calm paper: flat cards on a pale paper ground, a hairline edge, the group shown by a
+   small coloured dot. Few sizes, lots of air. Taken from GOV.UK (plain type, one column on the
+   phone), Things 3 (calm lists, one accent) and Apple Reminders (round ticks, quiet rows). */
+.look-a .card { border: 1px solid var(--line); }
+.look-a .c-weather .temp { font-size: var(--fs-hero); }

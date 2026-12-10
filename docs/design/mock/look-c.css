@@ -1,0 +1,17 @@
+/* Look C, Glance tiles: square-ish tiles, two across on the phone and four on a wide screen,
+   each showing one fact large. Taken from CARROT Weather (the glance shows the key facts, a tap gives the
+   detail) and Duolingo (big friendly targets). */
+.look-c .card { background: var(--surface); }
+.look-c .card-title { font-size: var(--fs-ui); color: var(--muted); font-weight: 600; }
+.look-c .dot { inline-size: 12px; block-size: 12px; border-radius: 4px; }
+.look-c .home-grid { grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.look-c .home-grid > .card { grid-column: 1 / -1; }
+.look-c .home-grid > .c-cal, .look-c .home-grid > .c-todo { grid-column: auto; }
+.look-c .home-grid .c-cal .row-sub, .look-c .home-grid .c-todo .row-sub, .look-c .home-grid .c-cal .more,
+.look-c .home-grid .c-todo .more { display: none; }
+.look-c .home-grid .c-cal .row, .look-c .home-grid .c-todo .row { font-size: var(--fs-ui); }
+@media (min-width: 1024px) {
+  .look-c .home-grid { grid-template-columns: repeat(4, 1fr); gap: var(--sp-4); }
+  .look-c .home-grid > .card { grid-column: span 2; }
+  .look-c .home-grid > .c-cal, .look-c .home-grid > .c-todo { grid-column: span 1; }
+}
