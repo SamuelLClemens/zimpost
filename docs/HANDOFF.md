@@ -1,4 +1,9 @@
-# Handoff: 2026-12-10 (ZP-B1 back up everything, ZP-DESIGN1 new look)
+# Handoff: 2026-12-10 (ZP-B2 storage robustness; ZP-B1, ZP-DESIGN1 merged)
+
+## ZP-B2 storage robustness (2026-12-10)
+- `pieces.js`: the "Not saved" bar now says the real reason (blocked or full); `lib/persist-request.js` asks `navigator.storage.persist()` once, on the first piece save. `store.js`: `scrubDamaged` cuts `secrets`, `appKey`, `links` and private calendar addresses out of `myday.store.damaged`, also an old copy at start-up. No crypto file touched.
+- Test `scripts/browser/test_idb_failure.py` (27 checks, CI browser job). Proof `docs/proof/zp-b2-375.png`. ZP-FLAKE-TALES: `test_tales_update.py` now waits for the typed-text mark (the page module may attach its listener late); 10 of 10 local passes.
+- Not checked on the iPhone. The Notes card still says "Saved on this phone" while the bar shows Not saved.
 
 ## ZP-B1 back up everything (2026-12-10)
 - Settings card "Back up everything": `site/js/lib/backup.js` (build, parse, restore), `screens/settings-backup.js`, `pieces.allRecords/replaceAll`. File `zimpost-backup` v1: layout, pieces, places, calendar list (id, name, colour, kind, on/off), units, fmt, quiz. Never the secret store, app key, links, caches.
@@ -23,9 +28,6 @@
 ## NR-6 and NR-1 (docs only)
 - `docs/nightaroo-in-zimpost.md` (design, slices NR-2 to NR-17, gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT); `docs/tales-legal-packet.md` (34 questions for Omer Hanegbi or Omri Siri, nothing sent). Owner desk: NR-Q1 to NR-Q7.
 
-## ZP-T1 API tests
-- `scripts/test_api_env.js`, `test_api_guard.js`, `test_api_matrix.js` run by `check.py`; no `site/` change. Browser tests were flaky only under load average above 300.
-
 ## ZP-N1 and ZP-N2 (news screen, country map)
 - `#/news` with sections and text-only mode; Natural Earth maps in `site/data/maps/`, `js/lib/news-map.js`. Not built: city names (ZP-N4), followed threads (N6), story pictures (N5). Map wording for disputed lines is with the legal contacts.
 
@@ -33,10 +35,7 @@
 - Weather goes through `/api/weather`; checked at 375 px on a local stand-in, not on the iPhone or a Pages preview.
 
 ## Still open from ZP-P3 (secret store, PR 99)
-- `myday.store.damaged` (kept when the store cannot be parsed) may still hold old plain values.
-- No IndexedDB (some private modes): the key lives in memory only, with the "Not saved" bar.
-- A rollback to an older build would not see the moved key; it would need to be typed again.
-- Not yet checked on the owner's iPhone Home Screen.
+- A rollback to an older build would not see the moved key; it would need to be typed again. Not yet checked on the owner's iPhone Home Screen.
 
 ## Open decisions (need the owner)
 1. On the phone: Stocks (app key, Finnhub secret), calendars, notes folders, quiz walk-through; confirm the
@@ -53,7 +52,7 @@
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Take the next open audit slice (ZP-B2 storage robustness); check its done criterion in docs/PLAN.md first. Rich news starts with ZP-N1
+> Read CLAUDE.md and docs/HANDOFF.md. Take the next open audit slice (see docs/AUDIT-2026-12-09.md, after ZP-B2); check its done criterion first. Rich news starts with ZP-N1
 > (design `docs/news-design.md` 14.7); it needs none of the owner's choices. The family wall starts with
 > ZP-FAM1 (design `docs/family-command-centre-design.md` section 8); it depends on nothing (Q1 only sets the test iPad).
 > Nightaroo starts with NR-2 (Sonnet), NR-5 (Sonnet) and NR-6 (Sonnet), side by side; design section 8.

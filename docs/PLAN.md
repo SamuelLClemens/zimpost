@@ -546,7 +546,7 @@ Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE
 ### Look update ZP-UI1 to ZP-UI7 (design `docs/design-large-update.md`, 2026-12-10)
 Owner, 2026-12-10: "the design for zimpost needs to get updated. it looks outdated. when fixing the design of zimpost and the rest of the sites please ask yourself what are the most widely accepted "best designed" and "most user friendly" sites on the internet? then use those as the models and examples".
 - Leaders: workspace `reports/design-leaders-2026-12-10.md`. HELD until the owner picks a look (desk ZP-OWN-DESIGN).
-- Order (Sonnet, medium, stacked): B2, PRF1, UI1 to UI7 (doc section 7), A11Y1.
+- Order (Sonnet, medium, stacked): PRF1, UI1 to UI7 (doc section 7), A11Y1.
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a
