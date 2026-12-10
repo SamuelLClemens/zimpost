@@ -991,9 +991,9 @@ answered; Make it mine is also gated by the renderer test (5.1 item 4).
   that session, an exception to the self-merge rule. Nothing technically enforces it (no branch
   protection on this plan). The rule is copied where a build session takes its orders: the D1
   entry in `docs/PLAN.md` (its brief says "Do not merge; write the review request to the OWNER
-  DESK" instead of "merge it yourself") and `docs/HANDOFF.md`; the two-line exception for the
-  `CLAUDE.md` Git section waits for the owner's own yes, and the owner's global rules file is an
-  owner action. Default: yes.
+  DESK" instead of "merge it yourself") and `docs/HANDOFF.md`, and the two-line exception in the
+  `CLAUDE.md` Git section (owner's yes, 2026-12-10); the owner's global rules file is an owner
+  action. Default: yes.
 
 ## 15. Build map
 | Slice | Builds from this design | Needs first |
@@ -1105,7 +1105,7 @@ open, which continue as R4-1 and R4-6.
 
 | Finding | Grade | Where | Outcome |
 |---|---|---|---|
-| R4-1 D1 review gate in no file a build session obeys | BLOCKER | 14 D-S11, 15; `docs/PLAN.md` D1 entry; `docs/HANDOFF.md` | Fixed in PLAN and HANDOFF: the D1 entry copies the section 15 "needs first" list and replaces "merge it yourself" with "Do not merge; write the review request to the OWNER DESK" for any PR touching share routes, crypto, `site/s/` or the 5.1 render paths. The `CLAUDE.md` two lines wait for the owner's own yes. The `check.py` guard is not small (CI has no reliable PR body to read): a backlog row in the PLAN D1 entry. The global rules file is an owner action, not this PR |
+| R4-1 D1 review gate in no file a build session obeys | BLOCKER | 14 D-S11, 15; `docs/PLAN.md` D1 entry; `docs/HANDOFF.md` | Fixed in CLAUDE.md, PLAN and HANDOFF: the D1 entry copies the section 15 "needs first" list and replaces "merge it yourself" with "Do not merge; write the review request to the OWNER DESK" for any PR touching share routes, crypto, `site/s/` or the 5.1 render paths. The `CLAUDE.md` Git section has the two-line exception (owner's yes in session, 2026-12-10). The `check.py` guard is not small (CI has no reliable PR body to read): a backlog row in the PLAN D1 entry. The global rules file is an owner action, not this PR |
 | R4-2 create cannot pass `guard.js` | SHOULD | 4.4 (`guard.js` changes, size limits), 12 | Fixed: per-route body limit (8 KB default, 400 KB create, 1 KB for the rest), `application/json` required (415), 413 for "too big" in 4.4 and 12, `appKey: false` for claim and confirm with a carve-out and test in `test_api_matrix.js` |
 | R4-3 Leave can delete own edited copies | SHOULD | 5, 5.1 item 3, 12 | Fixed: one verb (copies); copies live in the receiver's own namespace; Leave deletes by namespace only, never by `from`; test: Make it mine, edit, Leave, copy stays |
 | R4-4 renderer gate is a promise | SHOULD | 5.1 item 4, 4.5 item 6, 12 | Fixed: one constant `SHARE_RENDER_GATE` in `site/js/lib/share-gate.js`; the guard fails if it is on while the DOM test file is missing or does not name each view (coverage itself is for the D-S11 review); fixtures also run through the list view, the pre-accept box and the Layers chips |
