@@ -1,15 +1,11 @@
-# Handoff: 2026-12-10 (ZP-B2 storage robustness; ZP-B1, ZP-DESIGN1 merged)
+# Handoff: 2026-12-10 (ZP-S1 rate limit and CORS)
 
-## ZP-B2 storage robustness (2026-12-10)
-- `pieces.js`: the "Not saved" bar now says the real reason (blocked or full); `lib/persist-request.js` asks `navigator.storage.persist()` once, on the first piece save. `store.js`: `scrubDamaged` cuts `secrets`, `appKey`, `links` and private calendar addresses out of `myday.store.damaged`, also an old copy at start-up. No crypto file touched.
-- Test `scripts/browser/test_idb_failure.py` (27 checks, CI browser job). Proof `docs/proof/zp-b2-375.png`. ZP-FLAKE-TALES: `test_tales_update.py` now waits for the typed-text mark (the page module may attach its listener late); 10 of 10 local passes.
-- Not checked on the iPhone. The Notes card still says "Saved on this phone" while the bar shows Not saved.
+## ZP-S1 rate limit and CORS (2026-12-10)
+- `functions/_lib/guard.js`: 60 calls per address per minute, the 61st gets 429 with `Retry-After`, before the key check (401, 403, 405, 400 bodies unchanged). Address only from `cf-connecting-ip`; counter key is a SHA-256 digest with the minute and app key, so no address is kept; fails open on a Cache API fault. Per data centre, fixed window: it blunts floods only.
+- `site/_headers`: `! Access-Control-Allow-Origin` removes the wildcard Cloudflare adds to static files. No `/api/*` answer set CORS. Test `scripts/test_guard.js`. Not checked: a real burst (not run on production).
 
-## ZP-B1 back up everything (2026-12-10)
-- Settings card "Back up everything": `site/js/lib/backup.js` (build, parse, restore), `screens/settings-backup.js`, `pieces.allRecords/replaceAll`. File `zimpost-backup` v1: layout, pieces, places, calendar list (id, name, colour, kind, on/off), units, fmt, quiz. Never the secret store, app key, links, caches.
-- Restore: checks every field, preview of counts, confirm, pieces replaced in one transaction, config rolled back on a failed write. Tests: `scripts/test_backup.js`, `scripts/browser/test_backup.py` (21 checks, CI job). Proof picture `docs/proof/zp-b1-375.png`.
-- Not built: merge restore, encrypted backup, calendar links (typed again). Not checked on the iPhone.
-
+## ZP-B2 and ZP-B1 (2026-12-10, merged)
+- B2: "Not saved" shows the reason; `lib/persist-request.js` asks for persistent storage at the first save; `scrubDamaged` cleans `myday.store.damaged`. B1: Settings "Back up everything" (`lib/backup.js`), never the secret store; restore previews counts. Not built: merge restore, encrypted backup. Not checked on the iPhone.
 
 ## ZP-DESIGN1 new look (PR 122), docs and mocks only
 - `docs/design-large-update.md`: principles traced to leaders, today's look measured, tokens, looks A, B, C, first run, slices ZP-UI1 to ZP-UI7. Mocks and pictures in `docs/design/mock/` (`build.py`, `capture.py BEFORE_DIR` without `-I`, needs Pillow). Leaders: workspace `reports/design-leaders-2026-12-10.md`.
