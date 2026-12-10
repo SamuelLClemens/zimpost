@@ -1,5 +1,6 @@
 // Run with: jsc -m scripts/test_save_state.js (no Node on this machine).
 // Forces a throwing localStorage: the failure must be reported, the data kept, the write retried.
+import "./jsc_strings.js";
 let bad = 0;
 const eq = (a, b, n) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; print("FAIL " + n + ": " + JSON.stringify(a)); } };
 

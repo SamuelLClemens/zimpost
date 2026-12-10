@@ -13,6 +13,8 @@ Each check exists because the failure it catches actually shipped in an earlier 
   - advice:    the Stocks card must never carry own advice wording (scripts/check_advice.py).
   - contrast:  a look change shipped stripe or label colours that failed WCAG on the cream or navy ground.
   - tales:     the tales section keeps one name constant, stays in its own folder, and its own release list is current.
+  - strings:   Home, News and Checkup words live in site/strings/en.json (ZP-I18N1); a hard-coded visible
+               literal there, or a key that is not in the file, fails (scripts/check_strings.py).
   - tests:     20 unit test files existed but nothing ran them (audit 2026-12-04), so a red test could merge.
 Add a new check only when a real failure ships; document it here.
 """
@@ -192,6 +194,9 @@ def check_advice():
     spec.loader.exec_module(mod)
     return mod.check_advice()
 
+def check_strings():
+    return _load("scripts/check_strings.py", "check_strings").check_strings()
+
 def _load(path, name):
     spec = importlib.util.spec_from_file_location(name, ROOT / path)
     mod = importlib.util.module_from_spec(spec)
@@ -288,7 +293,7 @@ def check_tests():
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice),
-          ("csp", check_csp), ("tales", check_tales), ("tests", check_tests)]
+          ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("tests", check_tests)]
 
 def main():
     failed = 0

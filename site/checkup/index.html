@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Phone Checkup - Zimpost</title>
 <meta name="theme-color" content="#FFF3D6" media="(prefers-color-scheme: light)">
@@ -13,20 +13,22 @@
 <link rel="stylesheet" href="../css/app.css">
 <link rel="stylesheet" href="../css/cards.css">
 <link rel="stylesheet" href="../css/checkup.css">
+<link rel="preload" href="../strings/en.json" as="fetch" crossorigin="anonymous">
 <script type="module" src="checkup.js"></script>
 </head>
 <body>
 <header class="top">
   <span class="brand">Zimpost</span>
-  <nav aria-label="Main"><a href="../">Back to Zimpost</a></nav>
+  <nav aria-label="Main" data-i18n-attr="aria-label:checkup.navLabel"><a href="../" data-i18n="checkup.back">Back to Zimpost</a></nav>
 </header>
 <div class="band" aria-hidden="true"></div>
 <main id="screen">
   <section class="card" id="ck">
-    <h1 class="pl-h">Phone Checkup</h1>
-    <p class="hint">Pick your phone, type your storage numbers, and get a plan for the storage. Everything stays on this phone. Nothing is sent anywhere. Zimpost cannot read or change your phone: you do each step yourself.</p>
-    <p class="hint">Do not type a serial number, IMEI, phone number, account name or anything private. There is no field for them.</p>
-    <p class="ck-disclaimer" id="ck-disclaimer">Disclaimer: this page gives general information only. It is not a diagnosis, a warranty or professional advice. You choose what to do with your phone.</p>
+    <h1 class="pl-h" data-i18n="checkup.title">Phone Checkup</h1>
+    <p class="hint" data-i18n="checkup.intro">Pick your phone, type your storage numbers, and get a plan for the storage. Everything stays on this phone. Nothing is sent anywhere. Zimpost cannot read or change your phone: you do each step yourself.</p>
+    <p class="hint" data-i18n="checkup.privacy">Do not type a serial number, IMEI, phone number, account name or anything private. There is no field for them.</p>
+    <p class="ck-disclaimer" id="ck-disclaimer" data-i18n="checkup.disclaimer">Disclaimer: this page gives general information only. It is not a diagnosis, a warranty or professional advice. You choose what to do with your phone.</p>
+    <p class="hint" id="ck-failed" data-i18n="checkup.loadFailed" hidden>The checkup could not load its words. Reload the page to try again.</p>
     <div id="ck-form"></div>
   </section>
   <section class="card" id="ck-plan" aria-live="polite"></section>

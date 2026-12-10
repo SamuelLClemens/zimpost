@@ -1,19 +1,33 @@
 // Zimpost router (at most 300 lines). Screens live in js/screens/, helpers in js/lib/.
 import { initUpdates } from "./lib/update.js";
 import { initSaveBar } from "./lib/save-bar.js";
-import { isPending } from "./lib/save-state.js";
+import { isPending, refresh as refreshSaveBar } from "./lib/save-state.js";
 import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
 import { render as quiz } from "./screens/quiz.js";
 import { render as news } from "./screens/news.js";
 import * as store from "./lib/store.js";
 import * as secrets from "./lib/secrets.js";
-import { watchCss } from "./lib/dom.js";
+import { watchCss, esc } from "./lib/dom.js";
+import * as i18n from "./lib/i18n.js";
 
 export const APP_NAME = "Zimpost";
 const routes = { "/": today, "/settings": settings, "/quiz": quiz, "/news": news };
 const root = document.getElementById("screen");
 watchCss(root);
+// One validated language for the document (lang and dir); the strings start loading at once, in parallel with the secret store.
+const lang = i18n.applyDocument(i18n.pickLang(store.get("lang")));
+const versionLine = document.getElementById("version");
+let shownVersion = "";
+const stringsReady = i18n.load(lang).then((ok) => {
+  // Only a real load rewrites the fixed words of index.html (they already hold the same English); a failed one leaves them alone.
+  if (ok) {
+    i18n.applyStatic(document);
+    if (shownVersion) versionLine.textContent = i18n.t("shell.version", { v: shownVersion });
+  }
+  refreshSaveBar();
+  return ok;
+});
 
 function current() {
   const path = location.hash.replace(/^#/, "") || "/";
@@ -26,7 +40,7 @@ function route() {
   if (path === "/" && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
   // A screen that throws must not leave a blank page.
   const failed = () => {
-    root.innerHTML = '<section class="card"><p class="wcard-note" role="alert">This page could not load.</p><button class="btn" type="button">Try again</button></section>';
+    root.innerHTML = `<section class="card"><p class="wcard-note" role="alert">${esc(i18n.t("shell.pageCouldNotLoad"))}</p><button class="btn" type="button">${esc(i18n.t("shell.tryAgain"))}</button></section>`;
     root.querySelector("button").addEventListener("click", () => location.reload());
   };
   try {
@@ -47,18 +61,24 @@ document.addEventListener("visibilitychange", () => {
   // Never re-render under unsaved input (an open note, a half-typed item).
   if (document.visibilityState === "visible" && current() === "/" && clean()) route();
 });
-// The first screen waits for the secret store (app key, calendar links) at most 1.5 s. If it answers
-// later, the screen is drawn again, unless something is being typed.
+// The first screen waits for the secret store (app key, calendar links) at most 1.5 s, and for the strings at
+// most 4 s (a failed load answers at once, with readable words). A later answer from either draws the screen
+// again, unless something is being typed.
 let started = false;
 const start = () => { if (!started) { started = true; route(); } };
-secrets.ready().then(() => { if (!started) start(); else if (clean()) route(); });
-setTimeout(start, 1500);
+const got = { secrets: false, strings: false };
+const capped = { secrets: false, strings: false };
+const maybe = () => { if (!started && (got.secrets || capped.secrets) && (got.strings || capped.strings)) start(); };
+setTimeout(() => { capped.secrets = true; maybe(); }, 1500);
+setTimeout(() => { capped.strings = true; maybe(); }, 4000);
+const arrive = (k) => { got[k] = true; if (started) { if (clean()) route(); } else maybe(); };
+secrets.ready().then(() => arrive("secrets"), () => arrive("secrets"));
+stringsReady.then(() => arrive("strings"));
 
 initSaveBar();
 const chip = document.getElementById("update-chip");
-const versionLine = document.getElementById("version");
 initUpdates({
-  onVersion: (v) => { if (v) versionLine.textContent = `Version ${v}`; },
+  onVersion: (v) => { if (v) { shownVersion = v; versionLine.textContent = i18n.t("shell.version", { v }); } },
   onReady: (reload) => { chip.hidden = false; chip.onclick = reload; },
   isDirty: () => isPending() || document.querySelector("[data-dirty='1']") !== null,
 });

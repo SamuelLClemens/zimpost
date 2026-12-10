@@ -3,8 +3,9 @@
 // no tile host, no outside call. The map is built with createElementNS and textContent only; the path strings
 // from the file are checked against a strict pattern first, so nothing from a file or a feed is parsed as markup.
 // Pure parts (matchPlaces, validMap, mapUrl) have no DOM and are tested in scripts/test_news_map.js.
+import { t } from "./i18n.js";
 
-export const CREDIT = "Natural Earth, public domain";
+export const credit = () => t("news.map.credit");
 const SVG = "http://www.w3.org/2000/svg";
 const PATH_RE = /^[MLZ0-9 \-]{1,200000}$/;
 const ISO_RE = /^[a-z]{2}$/;
@@ -110,20 +111,20 @@ export function renderMap(doc, map, shade = []) {
   const fig = doc.createElement("figure");
   fig.className = "nwm";
   const svg = el(doc, "svg", { viewBox: `0 0 ${map.w} ${map.h}`, class: "nwm-svg", role: "img", preserveAspectRatio: "xMidYMid meet" });
-  svg.setAttribute("aria-label", `Map of ${map.name}${shade.length ? `, ${shade.join(", ")} shaded` : ""}`);
+  svg.setAttribute("aria-label", shade.length ? t("news.map.ariaShaded", { name: map.name, places: shade.join(", ") }) : t("news.map.aria", { name: map.name }));
   svg.appendChild(el(doc, "path", { d: map.outline, class: "nwm-out", "fill-rule": "evenodd" }));
   for (const r of map.regions) svg.appendChild(el(doc, "path", { d: r.d, class: on.has(r.n) ? "nwm-reg nwm-on" : "nwm-reg", "fill-rule": "evenodd" }));
   for (const r of map.disputed) {
     svg.appendChild(el(doc, "path", { d: r.d, class: r.line ? "nwm-dis nwm-dline" : "nwm-dis", "fill-rule": "evenodd" }));
-    if (!r.line) { const [x, y] = centre(r.d); svg.appendChild(el(doc, "text", { x, y, class: "nwm-dlabel", "text-anchor": "middle" }, "disputed")); }
+    if (!r.line) { const [x, y] = centre(r.d); svg.appendChild(el(doc, "text", { x, y, class: "nwm-dlabel", "text-anchor": "middle" }, t("news.map.disputed"))); }
   }
   fig.appendChild(svg);
   const cap = doc.createElement("figcaption");
-  const parts = [`Map of ${map.name}.`];
-  if (shade.length) parts.push(`Places named: ${shade.join(", ")}.`);
-  const names = [...new Set(map.disputed.filter((r) => !r.line).map((r) => (r.n === map.name ? "areas in the east" : r.n)).filter(Boolean))];
-  if (map.disputed.length) parts.push(`Dashed lines are disputed${names.length ? ` (${names.join(", ")})` : ""}; Natural Earth draws borders as they are held today and Zimpost takes no side.`);
-  parts.push(`Borders are simplified${map.trimmed ? " and far-off islands and territories are left off" : ""}. ${CREDIT}.`);
+  const parts = [t("news.map.capName", { name: map.name })];
+  if (shade.length) parts.push(t("news.map.capPlaces", { places: shade.join(", ") }));
+  const names = [...new Set(map.disputed.filter((r) => !r.line).map((r) => (r.n === map.name ? t("news.map.eastAreas") : r.n)).filter(Boolean))];
+  if (map.disputed.length) parts.push(t(names.length ? "news.map.capDisputedAreas" : "news.map.capDisputed", { areas: names.join(", ") }));
+  parts.push(t(map.trimmed ? "news.map.capBordersTrimmed" : "news.map.capBorders", { credit: credit() }));
   cap.textContent = parts.join(" ");
   fig.appendChild(cap);
   return fig;

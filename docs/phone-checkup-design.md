@@ -103,7 +103,7 @@ These hold for every rule and every future edit. A test checks the rules file ag
 
 "Nothing uploaded" is enforced by the page, not only promised:
 
-- CSP on the checkup page: `connect-src 'none'`, no inline scripts, no third-party scripts.
+- CSP on the checkup page: `connect-src 'self'` since ZP-I18N1 (2026-12-11; it was `'none'`): the only request is the string layer's GET of `strings/en.json`, same origin, no data in it. No inline scripts, no third-party scripts. `scripts/test_checkup.js` pins both.
 - No analytics on the checkup route.
 - Inputs never go in the URL.
 - Saving is off by default. If the user chooses "Remember on this phone", the data goes to local storage inside try/catch, and a visible "Clear my data" button removes it.

@@ -1,33 +1,36 @@
 // Phone Checkup rules (slice 21, docs/phone-checkup-design.md). A fixed table: the same inputs always
 // give the same plan. No model, no network, no storage here: pure functions only. The wording of the
 // battery part was removed on 2026-12-08 (owner decision: a web page cannot read battery health).
+import { t } from "./i18n.js";
+
+// Words come from strings/en.json through the layer (ZP-I18N1); labels below are keys, shown with t().
 // Safety rules (tested by scripts/test_checkup.js): no third-party cleaner or booster apps, no
 // advice to force-close apps, a backup step before any step that deletes, no factory reset, no hidden
 // codes or developer settings.
 
 export const PHONES = [
-  { id: "iphone15", label: "iPhone 15 or later" },
-  { id: "iphone14", label: "iPhone 14 or earlier" },
-  { id: "pixel", label: "Pixel" },
-  { id: "samsung", label: "Samsung" },
-  { id: "android", label: "Other Android" },
+  { id: "iphone15", label: "checkup.phone.iphone15" },
+  { id: "iphone14", label: "checkup.phone.iphone14" },
+  { id: "pixel", label: "checkup.phone.pixel" },
+  { id: "samsung", label: "checkup.phone.samsung" },
+  { id: "android", label: "checkup.phone.android" },
 ];
 
 export const BIGGEST = [
-  { id: "photos", label: "Photos and videos" },
-  { id: "apps", label: "Apps" },
-  { id: "other", label: "Something else" },
+  { id: "photos", label: "checkup.big.photos" },
+  { id: "apps", label: "checkup.big.apps" },
+  { id: "other", label: "checkup.big.other" },
 ];
 
 const isIphone = (p) => p === "iphone15" || p === "iphone14";
 
 // Where the storage numbers live, per phone (vendor support pages; see the design table).
 export const WHERE = {
-  iphone15: { storage: "Settings > General > iPhone Storage" },
-  iphone14: { storage: "Settings > General > iPhone Storage" },
-  pixel: { storage: "Settings > Storage" },
-  samsung: { storage: "Settings > Battery and device care > Storage" },
-  android: { storage: "Settings > Storage" },
+  iphone15: { storage: "checkup.where.iphone" },
+  iphone14: { storage: "checkup.where.iphone" },
+  pixel: { storage: "checkup.where.android" },
+  samsung: { storage: "checkup.where.samsung" },
+  android: { storage: "checkup.where.android" },
 };
 
 const num = (v) => {
@@ -47,21 +50,21 @@ export function makePlan(inp) {
   if (total !== null && used !== null && total > 0 && used >= 0 && used <= total) {
     const free = ((total - used) / total) * 100;
     if (free < 10) {
-      out.push({ id: "S1", title: "Storage: free space soon", basis: "ESTIMATED: a Zimpost threshold, not a maker figure",
-        steps: ["Less than 10 percent of your storage is free, which can slow the phone and stop updates.", "Work through the steps below, biggest category first."] });
+      out.push({ id: "S1", title: t("checkup.s1.title"), basis: t("checkup.basis.estimated"),
+        steps: [t("checkup.s1.a"), t("checkup.s1.b")] });
     } else if (free < 20) {
-      out.push({ id: "S2", title: "Storage: a light cleanup", basis: "ESTIMATED: a Zimpost threshold, not a maker figure",
-        steps: ["Between 10 and 20 percent of your storage is free.", "A short cleanup now keeps it comfortable."] });
+      out.push({ id: "S2", title: t("checkup.s2.title"), basis: t("checkup.basis.estimated"),
+        steps: [t("checkup.s2.a"), t("checkup.s2.b")] });
     }
   }
   if (inp.biggest === "photos") {
-    out.push({ id: "S3", title: "Storage: photos and videos", basis: "Apple and Google support pages",
-      steps: ["First, make sure your photos are backed up and that you can open them from the backup.",
-        isIphone(phone) ? "Then empty Recently Deleted in Photos." : "Then empty the trash in your photos app.",
-        isIphone(phone) ? "Then turn on Optimize iPhone Storage in Settings > Photos." : "Then use Free up space in Settings > Storage."] });
+    out.push({ id: "S3", title: t("checkup.s3.title"), basis: t("checkup.basis.support"),
+      steps: [t("checkup.s3.backup"),
+        t(isIphone(phone) ? "checkup.s3.emptyIphone" : "checkup.s3.emptyAndroid"),
+        t(isIphone(phone) ? "checkup.s3.optimizeIphone" : "checkup.s3.freeUpAndroid")] });
   } else if (inp.biggest === "apps") {
-    out.push({ id: "S4", title: "Storage: apps", basis: "Apple and Google support pages",
-      steps: [isIphone(phone) ? "Open Settings > General > iPhone Storage and tap Offload Unused Apps. Your data stays." : "Open Settings > Storage and tap Free up space."] });
+    out.push({ id: "S4", title: t("checkup.s4.title"), basis: t("checkup.basis.support"),
+      steps: [t(isIphone(phone) ? "checkup.s4.iphone" : "checkup.s4.android")] });
   }
   return out;
 }

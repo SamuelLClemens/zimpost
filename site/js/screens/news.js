@@ -10,6 +10,7 @@ import * as sv from "../lib/news-saved.js";
 import * as rank from "../lib/news-rank.js";
 import { api } from "../lib/api.js";
 import { esc } from "../lib/dom.js";
+import { t } from "../lib/i18n.js";
 import { DEFAULT_FEEDS, byId } from "../lib/news-sources.js";
 import { parse } from "../lib/news-feed.js";
 import { group } from "../lib/news-group.js";
@@ -20,18 +21,10 @@ import { sectionHtml, detailHtml, placePicHtml, savedHtml } from "../lib/news-sc
 
 const CHUNK = 12;
 const MAX_FEEDS = 24;
-const ERRORS = {
-  no_key: "Add the app key in Settings to read the news.",
-  unauthorized: "The app key was not accepted. Check it in Settings.",
-  offline: "You are offline. The news comes back when the phone does.",
-  busy: "The news service is busy. Try again in a minute.",
-};
-const EMPTY = {
-  top: "No stories yet.",
-  world: "No world stories in your sources yet. Add world feeds in the News card.",
-  places: "No story names one of your places. Add a place in Settings.",
-  topics: "Your sources have no topic feeds yet. Add some in the News card.",
-};
+// An error is kept as a key and turned into words when it is drawn, so the words follow the language.
+const ERRORS = { no_key: "news.error.noKey", unauthorized: "news.error.unauthorized", offline: "news.error.offline", busy: "news.error.busy" };
+const GENERIC = "news.error.generic";
+const NEEDS_SETTINGS = ["news.error.noKey", "news.error.unauthorized"];
 
 const newsCard = () => layout.cards().find((c) => c.type === "news") || null;
 
@@ -42,7 +35,7 @@ export function render(root) {
   const wanted = cfg.filter((id) => byId(id)).slice(0, MAX_FEEDS);
   const st = { tab: "top", textOnly: store.get("newsTextOnly") === true, stories: [], at: 0, busy: true, error: "", saved: [], detail: "", pics: {}, index: null, maps: new Set(), files: {} };
 
-  root.innerHTML = '<div class="nws"><header class="nws-head"><a class="btn-quiet" href="#/">Home</a><h1 class="nws-name">News</h1><button class="btn-quiet nws-text" type="button" aria-pressed="false">Text only</button></header><nav class="nws-tabs" aria-label="News sections"></nav><div class="nws-main"></div><aside class="nws-detail" aria-label="Story details"></aside></div>';
+  root.innerHTML = `<div class="nws"><header class="nws-head"><a class="btn-quiet" href="#/">${esc(t("news.home"))}</a><h1 class="nws-name">${esc(t("news.title"))}</h1><button class="btn-quiet nws-text" type="button" aria-pressed="false">${esc(t("news.textOnly"))}</button></header><nav class="nws-tabs" aria-label="${esc(t("news.sectionsLabel"))}"></nav><div class="nws-main"></div><aside class="nws-detail" aria-label="${esc(t("news.detailLabel"))}"></aside></div>`;
   const wrap = root.querySelector(".nws");
   const tabs = wrap.querySelector(".nws-tabs");
   const main = wrap.querySelector(".nws-main");
@@ -51,7 +44,7 @@ export function render(root) {
 
   const names = () => places.list().map((p) => p.name);
   const groups = () => rank.rank(group(st.stories, { places: names() }), rank.emptyPrefs(), { now: Date.now(), places: names() });
-  const endLine = () => `<p class="nws-end">That is today's news.${st.at ? ` Updated ${esc(clock(st.at))}` : ""}</p>`;
+  const endLine = () => `<p class="nws-end">${esc(t("news.end"))}${st.at ? ` ${esc(t("news.updatedAt", { time: clock(st.at) }))}` : ""}</p>`;
 
   // A story's place hit, from its headline and summary only (news-map.js); null until the index has loaded.
   const hitCache = new Map();
@@ -79,12 +72,12 @@ export function render(root) {
       if (!open || box.firstChild) continue;
       const h = hit(g);
       if (!h) continue;
-      box.textContent = "Loading the map...";
+      box.textContent = t("news.mapLoading");
       const map = await loadMap(h.iso);
       if (!root.isConnected || !li.isConnected || !st.maps.has(link)) continue;
       box.textContent = "";
       if (map) box.appendChild(nmap.renderMap(document, map, h.regions));
-      else { const p = document.createElement("p"); p.className = "nws-note"; p.textContent = "The map is not available now."; box.appendChild(p); }
+      else { const p = document.createElement("p"); p.className = "nws-note"; p.textContent = t("news.mapUnavailable"); box.appendChild(p); }
     }
   }
   async function loadMap(iso) {
@@ -102,20 +95,20 @@ export function render(root) {
   function paint() {
     wrap.classList.toggle("nws-textonly", st.textOnly);
     toggle.setAttribute("aria-pressed", String(st.textOnly));
-    tabs.innerHTML = SECTIONS.map(([id, name]) => `<button class="nws-tab" type="button" data-tab="${id}" aria-pressed="${st.tab === id}">${esc(name)}</button>`).join("");
-    if (st.tab === "saved") { main.innerHTML = `<h2 class="nws-h">Saved</h2>${savedHtml(sv.live(st.saved))}`; return; }
+    tabs.innerHTML = SECTIONS.map(([id, key]) => `<button class="nws-tab" type="button" data-tab="${id}" aria-pressed="${st.tab === id}">${esc(t(key))}</button>`).join("");
+    if (st.tab === "saved") { main.innerHTML = `<h2 class="nws-h">${esc(t("news.saved"))}</h2>${savedHtml(sv.live(st.saved))}`; return; }
     const all = groups();
     const secs = build(st.tab, all, { places: names() });
     let body;
-    if (st.busy && !st.stories.length) body = '<p class="nws-note" role="status">Loading the news...</p>';
-    else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(st.error)}</p>${/Settings/.test(st.error) ? '<a class="btn" href="#/settings">Open Settings</a>' : ""}`;
-    else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note">${esc(EMPTY[st.tab])}</p>`;
+    if (st.busy && !st.stories.length) body = `<p class="nws-note" role="status">${esc(t("news.loading"))}</p>`;
+    else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(t(st.error))}</p>${NEEDS_SETTINGS.includes(st.error) ? `<a class="btn" href="#/settings">${esc(t("news.openSettings"))}</a>` : ""}`;
+    else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note">${esc(t(`news.empty.${st.tab}`))}</p>`;
     else body = sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g)) + endLine();
     const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id]).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
-    main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(st.error)} Showing stories from ${esc(clock(st.at))}.</p>` : ""}${pics}${body}<p class="nws-fine">Headlines belong to the outlets; tap one to read it on their site.</p>`;
+    main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: clock(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
     const g = st.detail && all.find((x) => x.lead.link === st.detail);
     mountMaps(all);
-    side.innerHTML = g ? detailHtml(g, Date.now()) : '<p class="nws-note">Choose Details on a story to see what each outlet says.</p>';
+    side.innerHTML = g ? detailHtml(g, Date.now()) : `<p class="nws-note">${esc(t("news.detailHint"))}</p>`;
   }
 
   async function load() {
@@ -130,9 +123,9 @@ export function render(root) {
         if (r && !r.error) { items.push(...r.items.filter((s) => !s.time || Date.now() - s.time < 14 * 86400000)); st.at = Math.max(st.at, f.fetchedAt || Date.now()); }
       }
       st.stories = items;
-      st.error = items.length ? "" : "The news did not load. Try again in a moment.";
+      st.error = items.length ? "" : GENERIC;
     } catch (err) {
-      st.error = ERRORS[err && err.code] || "The news did not load. Try again in a moment.";
+      st.error = ERRORS[err && err.code] || GENERIC;
     }
     st.busy = false;
     if (root.isConnected) { paint(); loadPics(); }

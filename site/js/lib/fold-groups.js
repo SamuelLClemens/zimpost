@@ -3,13 +3,15 @@
 // this device (store key "foldS", additive), so it survives a reload and an update. Nodes are
 // moved, never copied, so the forms inside keep their listeners and any text typed in them.
 import * as store from "./store.js";
+import { t } from "./i18n.js";
+import { esc } from "./dom.js";
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
 
 export function makeBar(onFold, onOpen) {
   const bar = document.createElement("div");
   bar.className = "fold-bar";
-  bar.innerHTML = '<button type="button" class="btn-quiet" data-all="fold">Fold all</button>' +
-    '<button type="button" class="btn-quiet" data-all="open">Open all</button>';
+  bar.innerHTML = `<button type="button" class="btn-quiet" data-all="fold">${esc(t("home.foldAll"))}</button>` +
+    `<button type="button" class="btn-quiet" data-all="open">${esc(t("home.openAll"))}</button>`;
   bar.addEventListener("click", (e) => {
     const b = e.target.closest("[data-all]");
     if (!b) return;

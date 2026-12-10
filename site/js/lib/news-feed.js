@@ -3,6 +3,8 @@
 // (docs/news-design.md 1.4, T4). A link must be https and on the outlet's own domain, else the story
 // is dropped and counted. The summary is the outlet's description with its markup removed and
 // trimmed to about 200 characters at a word boundary.
+import { t, d } from "./i18n.js";
+
 const SUMMARY_CHARS = 200;
 
 const clean = (text) => String(text || "").replace(/\s+/g, " ").trim();
@@ -94,9 +96,9 @@ export function merge(lists, per = 5, total = 30) {
 export function ago(time, now = Date.now()) {
   if (!time) return "";
   const min = Math.round((now - time) / 60000);
-  if (min < 1) return "Just now";
-  if (min < 60) return `${min} min`;
-  if (min < 24 * 60) return `${Math.round(min / 60)} h`;
-  if (min < 48 * 60) return "Yesterday";
-  return new Date(time).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  if (min < 1) return t("news.ago.now");
+  if (min < 60) return t("news.ago.min", { n: min });
+  if (min < 24 * 60) return t("news.ago.hour", { n: Math.round(min / 60) });
+  if (min < 48 * 60) return t("news.ago.yesterday");
+  return d(new Date(time), { day: "numeric", month: "short" });
 }

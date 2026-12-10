@@ -1,4 +1,9 @@
-# Handoff: 2026-12-10 (ZP-A11Y1 targets)
+# Handoff: 2026-12-11 (ZP-I18N1 string layer)
+
+## ZP-I18N1 string layer (2026-12-11)
+- `js/lib/i18n.js` + `site/strings/en.json` (flat keys, `{name}` placeholders, `{one, other}` plurals, `Intl` dates and numbers). Loaded in `app.js` in parallel with the secret store; a failed load still draws, with readable words, and is counted (`stats()`). Home, News and Checkup speak through it; index.html and checkup html keep the same English as first paint, `scripts/check_strings.py` (check `strings`) fails on a literal or a key mismatch. Only `en` is allowed (`LANGS`); no switch, no Hebrew file.
+- `scripts/browser/test_rtl.py`: lang he, dir rtl at 375 px with an Intl Hebrew fixture, three screens, counts against LTR. Checkup CSP is now `connect-src 'self'` (owner desk). Widgets, Settings, quiz: ZP-I18N2. Figures: audit row (speed not claimed: machine load). Out of scope list: top of `scripts/check_strings.py`.
+
 
 ## ZP-A11Y1 touch targets (2026-12-10)
 - `scripts/browser/test_targets.py` (CI browser job, about 52 s: two passes, the second with all fonts monospace): 375 px, insets 47 and 34; quiz walk, Home with 12 cards open, News, Settings, Checkup. Fails on a control under 44 by 44, no name, Tab miss, no focus change, or a control in an inset. `LIST=1` prints each one, `SHOTS=dir` saves screens.
@@ -20,8 +25,7 @@
 - `docs/PLAN.md` is open work only; merged history is in `docs/PLAN-DONE.md` and `docs/PLAN-history.md`. Byte caps are in `scripts/check.py`. A merged slice moves from PLAN to PLAN-DONE with its PR number.
 
 ## NR-3 reader (2026-12-10), `site/tales/` only
-- Story format v1 `stories/<id>/story.json` (lines carry text per language; optional `timing` block, made-up in the test story). `js/lib/timing.js` word times by length; reader taps (forward half), swipes, buttons, arrow keys; Hebrew mirrors. Route `#/read/<id>`; other hashes stay free for NR-4 links.
-- Tests: `scripts/test_tales_timing.js`, `scripts/browser/test_tales_reader.py` (CI browser job). Not built: real audio clock (NR-10), offline story saving, position kept across an update.
+- Story format v1 `stories/<id>/story.json`; `js/lib/timing.js`; route `#/read/<id>`; Hebrew mirrors. Tests: `scripts/test_tales_timing.js`, `scripts/browser/test_tales_reader.py`. Not built: audio clock (NR-10), offline stories.
 
 ## NR-6 and NR-1 (docs only)
 - `docs/nightaroo-in-zimpost.md` (design, slices NR-2 to NR-17, gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT); `docs/tales-legal-packet.md` (34 questions for Omer Hanegbi or Omri Siri, nothing sent). Owner desk: NR-Q1 to NR-Q7.

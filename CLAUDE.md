@@ -37,6 +37,9 @@ Rollback, restore and running cost: `docs/ops.md`. Hourly live check: `.github/w
   own version line (`python3 scripts/tales/build_manifest.py`, not the root builder). The name lives only in `site/tales/js/brand.js`.
   Guards `scripts/tales/check_name.py` and `check_folder.py` run from `scripts/check.py`; the route and API path stay neutral.
 
+## Strings (ZP-I18N1)
+- Words a person reads come from `site/strings/en.json` through `js/lib/i18n.js` (`t(key, vars)`; only `en` is allowed in `LANGS`). Home, News and Checkup are moved; guard `strings` in `scripts/check.py`. Widgets still carry their own text until ZP-I18N2.
+
 ## Widget platform rules (PLAN section 6)
 - One ES module per widget: `js/widgets/<id>.js` exporting `manifest` and `render(host, ctx)`.
   The core loads widgets lazily from the registry and never imports one directly.

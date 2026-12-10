@@ -96,7 +96,10 @@ Source: the merged session ZP-N2 (PR 109), the handoff, the owner desk and the a
 - **Source register per fact** (3 sources or ESTIMATED). Slice ZP-DATA1.
 - **Uptime check and written rollback.** Slice ZP-OPS1.
 - **Open Graph, canonical, sitemap.** The 2026-12-04 deferral stands until the owner reverses it (ZP-OWN-SEO). Slice ZP-SEO1.
-- **String layer and right-to-left proof** for the Hebrew date. Slices ZP-I18N1, ZP-I18N2; a second language is an owner choice.
+- **String layer and right-to-left proof** for the Hebrew date. ZP-I18N1 shipped Home, News and Checkup (2026-12-11); ZP-I18N2 moves the widgets, Settings and the quiz; a second language is an owner choice.
+- **Found by the right-to-left test (ZP-I18N1), both already in English** at 375 px with 12 cards open: one pair of words overlaps on Home ("Christian" and "Groups", a card in the calendar area) and the News card Refresh button starts 8 px left of the window. Neither is caused by rtl.
+- **After ZP-I18N2:** a language picker in Settings (the `lang` key is already read and checked in `app.js`), a native Hebrew review before any `he.json`, and `Intl` dates in the widgets (they still use their own wording).
+- **Checkup strings without a request:** the page now fetches one same-origin file (CSP `connect-src 'self'`). A JSON module import would keep `'none'` but needs Safari 17.2 or later; decide if the old `'none'` proof matters more than old phones.
 ## Nightaroo (owner, 2026-12-09; copied from the paused standalone `Nightaroo/docs/IDEAS.md`; none leaves this list until it ships or the owner drops it)
 Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT: design section 7.
 - NR-I1 "Any book" mode: the relative reads a book the family owns; audio only, the child follows in the
