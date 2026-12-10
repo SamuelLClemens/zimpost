@@ -10,6 +10,7 @@
   Strict-Transport-Security: max-age=15552000
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-site
+  ! Access-Control-Allow-Origin
 /sw.js
   Cache-Control: no-cache
 /asset-manifest.json
