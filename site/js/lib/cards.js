@@ -5,6 +5,7 @@ import * as registry from "./registry.js";
 import * as pieces from "./pieces.js";
 import * as store from "./store.js";
 import { esc } from "./dom.js";
+import { t } from "./i18n.js";
 import { icon } from "./icons.js";
 import { api } from "./api.js";
 import * as calendar from "./calendar-sources.js";
@@ -83,7 +84,7 @@ function fold(el, collapsed) {
   el.dataset.collapsed = collapsed ? "1" : "0";
   el.querySelector(".wcard-body").hidden = collapsed;
   btn.setAttribute("aria-expanded", String(!collapsed));
-  btn.setAttribute("aria-label", `${collapsed ? "Expand" : "Minimize"} ${title}`);
+  btn.setAttribute("aria-label", t(collapsed ? "home.expand" : "home.minimize", { title }));
 }
 
 function head(el, title, iconKind, group) {
@@ -126,7 +127,7 @@ function context(el, card, manifest, piece) {
       const now = layout.cards().find((c) => c.cid === card.cid);
       layout.update(card.cid, { config: { ...((now && now.config) || {}), ...patch } });
     },
-    t: (text) => text,
+    t: (text) => text,   // widgets keep their own wording until ZP-I18N2
     summary: (text) => summary(el, text),
     // The card's own title, such as a weather place's name. Empty text goes back to the widget's title.
     title: (text) => head(el, text || manifest.title, manifest.icon, manifest.group),
@@ -157,12 +158,12 @@ async function mount(el, cid) {
   const body = el.querySelector(".wcard-body");
   if (!card) return;
   if (!registry.known(card.type)) {
-    head(el, "Update needed", "", "me");
-    summary(el, "Update needed");
-    body.innerHTML = '<p class="wcard-note">This card comes from a newer version of Zimpost. It is kept and comes back after the next update.</p>';
+    head(el, t("home.updateNeeded"), "", "me");
+    summary(el, t("home.updateNeeded"));
+    body.innerHTML = `<p class="wcard-note">${esc(t("home.newerCard"))}</p>`;
     return;
   }
-  body.innerHTML = '<p class="wcard-note">Loading...</p>';
+  body.innerHTML = `<p class="wcard-note">${esc(t("home.loading"))}</p>`;
   try {
     const mod = await registry.load(card.type);
     const m = mod.manifest;
@@ -181,7 +182,7 @@ async function mount(el, cid) {
 
 function failed(el, cid) {
   const body = el.querySelector(".wcard-body");
-  summary(el, "Could not load");
-  body.innerHTML = '<p class="wcard-note">This card could not load.</p><button class="btn-quiet" type="button">Retry</button>';
+  summary(el, t("home.couldNotLoad"));
+  body.innerHTML = `<p class="wcard-note">${esc(t("home.cardCouldNotLoad"))}</p><button class="btn-quiet" type="button">${esc(t("home.retry"))}</button>`;
   body.querySelector("button").addEventListener("click", () => mount(el, cid));
 }

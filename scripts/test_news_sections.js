@@ -1,6 +1,7 @@
 // Runs with: jsc -m scripts/test_news_sections.js. The News screen sections and type labels (ZP-N1) on hand-made cases
 // and the saved fixture of real feeds (scripts/fixtures/news-stories.json, 2026-12-04). Prints how many fixture stories carry a type.
 import { build, typeOf, regionOf, SECTIONS, TOP_LIMIT } from "../site/js/lib/news-sections.js";
+import "./jsc_strings.js";
 import { group } from "../site/js/lib/news-group.js";
 import { rank, emptyPrefs } from "../site/js/lib/news-rank.js";
 

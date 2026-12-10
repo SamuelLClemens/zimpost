@@ -4,25 +4,28 @@
 import { byId } from "./news-sources.js";
 import { placesIn } from "./news-rank.js";
 import { isAnalysis } from "./news-group.js";
+import { t } from "./i18n.js";
 
-export const SECTIONS = [["top", "Top"], ["world", "World"], ["places", "My places"], ["topics", "Topics"], ["saved", "Saved"]];
+// [id, string key]: the words come from the layer when the tab is drawn.
+export const SECTIONS = [["top", "news.section.top"], ["world", "news.section.world"], ["places", "news.section.places"], ["topics", "news.section.topics"], ["saved", "news.section.saved"]];
 export const TOP_LIMIT = 20;
 
 // Feed topics that name a region or the whole world. "World" holds the general ones.
 const REGIONS = {
-  world: "World", top: "World", all: "World", news: "World",
-  europe: "Europe", asia: "Asia", africa: "Africa", "middle east": "Middle East",
-  "us and canada": "US and Canada", "latin america": "Latin America", uk: "UK", national: "New Zealand",
+  world: "world", top: "world", all: "world", news: "world",
+  europe: "europe", asia: "asia", africa: "africa", "middle east": "middleEast",
+  "us and canada": "usCanada", "latin america": "latinAmerica", uk: "uk", national: "newZealand",
 };
+const REGION_ORDER = ["world", "europe", "asia", "middleEast", "africa", "usCanada", "latinAmerica"];
 const topicOf = (s) => { const f = byId(s.feed); return f ? f.topic : ""; };
-export const regionOf = (s) => REGIONS[topicOf(s)] || "";
+export const regionOf = (s) => (REGIONS[topicOf(s)] ? t(`news.region.${REGIONS[topicOf(s)]}`) : "");
 
 // "Opinion", "Analysis", "Live" or "": from the path of the link or the start of the title, as the feed gave them.
 export function typeOf(s) {
   const path = String(s.link || "").replace(/^https?:\/\/[^/]+/i, "").split(/[?#]/)[0];
-  if (/\/live(\/|-|$)/i.test(path) || /^live\s*:/i.test(s.title || "")) return "Live";
-  if (/\/(opinion|commentary|editorial|viewpoint|comment)(\/|$)/i.test(path) || /^(opinion|comment|editorial)\s*:/i.test(s.title || "")) return "Opinion";
-  if (isAnalysis(s)) return "Analysis";
+  if (/\/live(\/|-|$)/i.test(path) || /^live\s*:/i.test(s.title || "")) return t("news.type.live");
+  if (/\/(opinion|commentary|editorial|viewpoint|comment)(\/|$)/i.test(path) || /^(opinion|comment|editorial)\s*:/i.test(s.title || "")) return t("news.type.opinion");
+  if (isAnalysis(s)) return t("news.type.analysis");
   return "";
 }
 
@@ -35,7 +38,7 @@ export function build(id, groups, { places = [] } = {}) {
   if (id === "world") {
     const m = new Map();
     for (const g of groups) { const r = regionOf(g.lead); if (r) push(m, r, g); }
-    return asList(m, ["World", "Europe", "Asia", "Middle East", "Africa", "US and Canada", "Latin America"]);
+    return asList(m, REGION_ORDER.map((k) => t(`news.region.${k}`)));
   }
   if (id === "places") {
     const m = new Map();

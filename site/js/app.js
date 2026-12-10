@@ -8,12 +8,22 @@ import { render as quiz } from "./screens/quiz.js";
 import { render as news } from "./screens/news.js";
 import * as store from "./lib/store.js";
 import * as secrets from "./lib/secrets.js";
-import { watchCss } from "./lib/dom.js";
+import { watchCss, esc } from "./lib/dom.js";
+import * as i18n from "./lib/i18n.js";
 
 export const APP_NAME = "Zimpost";
 const routes = { "/": today, "/settings": settings, "/quiz": quiz, "/news": news };
 const root = document.getElementById("screen");
 watchCss(root);
+// One validated language for the document (lang and dir); the strings start loading at once, in parallel with the secret store.
+const lang = i18n.applyDocument(i18n.pickLang(store.get("lang")));
+let shownVersion = "";
+const stringsReady = i18n.load(lang).then((ok) => {
+  // The fixed words in index.html already hold the same English; this writes them from the layer (the version line is set below).
+  i18n.applyStatic(document);
+  if (shownVersion) versionLine.textContent = i18n.t("shell.version", { v: shownVersion });
+  return ok;
+});
 
 function current() {
   const path = location.hash.replace(/^#/, "") || "/";
@@ -26,7 +36,7 @@ function route() {
   if (path === "/" && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
   // A screen that throws must not leave a blank page.
   const failed = () => {
-    root.innerHTML = '<section class="card"><p class="wcard-note" role="alert">This page could not load.</p><button class="btn" type="button">Try again</button></section>';
+    root.innerHTML = `<section class="card"><p class="wcard-note" role="alert">${esc(i18n.t("shell.pageCouldNotLoad"))}</p><button class="btn" type="button">${esc(i18n.t("shell.tryAgain"))}</button></section>`;
     root.querySelector("button").addEventListener("click", () => location.reload());
   };
   try {
@@ -51,14 +61,15 @@ document.addEventListener("visibilitychange", () => {
 // later, the screen is drawn again, unless something is being typed.
 let started = false;
 const start = () => { if (!started) { started = true; route(); } };
-secrets.ready().then(() => { if (!started) start(); else if (clean()) route(); });
+// The English strings are part of the same wait (a failed load still resolves, with readable fallback words).
+Promise.all([secrets.ready(), stringsReady]).then(() => { if (!started) start(); else if (clean()) route(); });
 setTimeout(start, 1500);
 
 initSaveBar();
 const chip = document.getElementById("update-chip");
 const versionLine = document.getElementById("version");
 initUpdates({
-  onVersion: (v) => { if (v) versionLine.textContent = `Version ${v}`; },
+  onVersion: (v) => { if (v) { shownVersion = v; versionLine.textContent = i18n.t("shell.version", { v }); } },
   onReady: (reload) => { chip.hidden = false; chip.onclick = reload; },
   isDirty: () => isPending() || document.querySelector("[data-dirty='1']") !== null,
 });

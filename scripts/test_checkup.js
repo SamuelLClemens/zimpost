@@ -1,6 +1,10 @@
 // Runs with: jsc -m scripts/test_checkup.js (macOS, no Node). Phone Checkup: the six advice safety
 // rules against every plan the rules can produce, determinism, and a ban on network use in the page.
 import { makePlan, allText } from "../site/js/lib/checkup-rules.js";
+import { setStrings } from "../site/js/lib/i18n.js";
+
+const STR = JSON.parse(read("site/strings/en.json"));
+setStrings(STR);
 
 let failed = 0;
 function ok(label, cond, detail) {
@@ -29,7 +33,7 @@ for (const p of photoPlans) {
 
 // The battery part was removed on 2026-12-08: no plan mentions a battery.
 ok("no battery in any plan", joined.indexOf("battery") === -1);
-const pageText = read("site/checkup/index.html") + read("site/checkup/checkup.js");
+const pageText = read("site/checkup/index.html") + read("site/checkup/checkup.js") + Object.keys(STR).filter((k) => k.indexOf("checkup.") === 0 && k.indexOf("checkup.where.") !== 0).map((k) => JSON.stringify(STR[k])).join(" ");
 ok("no battery on the page", !/battery/i.test(pageText));
 
 // Same inputs, same plan.
@@ -49,11 +53,15 @@ for (const f of files) {
   for (const w of forbid) ok(`${f} has no ${w}`, text.indexOf(w) === -1, w);
 }
 const html = read("site/checkup/index.html");
-ok("page CSP has connect-src none", html.indexOf("connect-src 'none'") !== -1);
+// ZP-I18N1: the page reads its words from strings/en.json on our own origin, so connect-src is 'self' (it was
+// 'none'). Nothing the person types is ever sent: the only request is the layer's GET of that one file.
+ok("page CSP has connect-src self", html.indexOf("connect-src 'self'") !== -1);
 const headers = read("site/_headers");
-ok("headers CSP for /checkup/", /\/checkup\/\*\n(.*\n)*?\s+Content-Security-Policy: .*connect-src 'none'/.test(headers));
+ok("headers CSP for /checkup/", /\/checkup\/\*\n(.*\n)*?\s+Content-Security-Policy: .*connect-src 'self'/.test(headers));
+const layer = read("site/js/lib/i18n.js");
+ok("the layer has exactly one fetch, a GET of strings/<lang>.json", (layer.match(/fetcher\(/g) || []).length === 1 && layer.indexOf("strings/${v}.json") !== -1 && layer.indexOf("method") === -1 && layer.indexOf("body") === -1);
 
-ok("visible disclaimer on the page", html.indexOf("id=\"ck-disclaimer\"") !== -1 && html.indexOf("not a diagnosis") !== -1);
+ok("visible disclaimer on the page", html.indexOf("id=\"ck-disclaimer\"") !== -1 && STR["checkup.disclaimer"].indexOf("not a diagnosis") !== -1);
 
 print(failed ? `${failed} failed` : "all ok");
 if (failed) throw new Error("test_checkup failed");

@@ -15,22 +15,23 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/zimpost.css">
+<link rel="preload" href="strings/en.json" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 <header class="top">
   <h1 class="brand">Zimpost</h1>
-  <nav aria-label="Main">
-    <a href="#/" data-nav="/">Today</a>
-    <a href="#/settings" data-nav="/settings">Settings</a>
+  <nav aria-label="Main" data-i18n-attr="aria-label:shell.mainNav">
+    <a href="#/" data-nav="/" data-i18n="shell.today">Today</a>
+    <a href="#/settings" data-nav="/settings" data-i18n="shell.settings">Settings</a>
   </nav>
 </header>
 <div class="band" aria-hidden="true"></div>
 <main id="screen" aria-live="polite"></main>
 <footer class="foot">
-  <button id="update-chip" class="chip" type="button" hidden>Update ready. Tap to reload</button>
-  <a class="foot-link" href="checkup/">Phone Checkup</a>
+  <button id="update-chip" class="chip" type="button" hidden data-i18n="shell.updateReady">Update ready. Tap to reload</button>
+  <a class="foot-link" href="checkup/" data-i18n="shell.phoneCheckup">Phone Checkup</a>
   <a class="foot-link" href="https://zimplytax.zimpost.com/">ZimplyTax</a>
-  <span id="version">Version ...</span>
+  <span id="version" data-i18n="shell.versionLoading">Version ...</span>
 </footer>
 <noscript><p class="card">Zimpost needs JavaScript.</p></noscript>
 <script type="module" src="js/app.js"></script>
