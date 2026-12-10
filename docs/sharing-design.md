@@ -17,6 +17,10 @@ Revised a third time 2026-12-09 (ZP-D0-FIX) after a third review that failed on 
 (findings NEW-1 to NEW-25, cited below as NEW-1 and so on; section 18 maps each one). Third
 review file: `reports/zp-d0-review3-2026-12-09.md` in the workspace, outside the repo.
 
+Revised a fourth time 2026-12-10 (ZP-D0-FIX) after a fourth review that failed on one blocker
+(findings R4-1 to R4-16; section 19 maps each one). Fourth review file:
+`reports/zp-d0-review4-2026-12-10.md` in the workspace, outside the repo.
+
 ESTIMATED means not measured. Every cap, rate limit, size and time chosen in this document is a
 design target and is ESTIMATED until the slice that builds it measures it; section 12 lists the
 proofs. Where a fact about the repository is stated, it was checked in the code on 2026-12-09.
@@ -48,8 +52,10 @@ scans from inside Zimpost lands on the shared calendar at once.
 ## 2. Vocabulary (adds to PLAN 9.1)
 - **Bundle**: a named set of calendars (or other pieces) chosen by the sharer, with its own name
   and colour. A bundle has a **detail level** (`full` or `busy`) and a **mode** (`copy` or `live`).
-- **Share**: a bundle sent to one recipient. A share has an id (`shid`), a direction, and a state:
-  `offered`, `active`, `left`, `revoked`, `expired`.
+- **Share**: a bundle sent to one recipient. A share has an id (`shid`), a direction, and a state.
+  For a D2 live share (a grant) the states are `offered`, `active`, `left`, `revoked`, `expired`.
+  A D1 one-time copy uses the server states of the 4.4 table instead (`offered`, `claimed`,
+  `received`, `lapsed`, `expired`, `cancelled`, `burnt`) (R4-11).
 - **Joint calendar**: a calendar piece owned by two or more members, all `edit`. It is a normal
   `doc`/`log` piece in a custom space, not a share.
 - **Envelope**: the small encrypted object a QR code or link points to. For a live share it holds
@@ -258,7 +264,9 @@ This flow must not be built until the strongly consistent counter of section 4.4
     claim is impossible by construction; or
   - a Cloudflare SQL row changed by ONE atomic statement on the primary, for example
     `UPDATE shares SET state='claimed', nonce_h=?, claimed_at=? WHERE th=? AND state='offered'
-    AND exp > ? RETURNING iv, ct, flow, exp`. That `exp` test applies only to this first claim,
+    AND exp > ? AND (ph IS NULL OR ph = ?) RETURNING iv, ct, flow, exp` (the D1b proof is checked
+    in the same atomic statement, R4-10; a wrong proof then runs the counter statement below).
+    That `exp` test applies only to this first claim,
     from `offered` to `claimed`. A resume with the winning nonce is a separate read, `SELECT iv,
     ct, flow, exp FROM shares WHERE th=? AND state='claimed' AND nonce_h=? AND claimed_at > ?`
     (now minus 10 minutes), with no `exp` test (NEW-17). Every counter is also changed by one atomic
@@ -276,13 +284,25 @@ This flow must not be built until the strongly consistent counter of section 4.4
   - Create, status and cancel are sharer actions. They need the `x-app-key` header checked by
     `functions/_lib/guard.js` (the owner's existing key, typed on the owner's phones, held only as
     a Cloudflare Pages secret, never in a file). Status and cancel also need the per-share
-    **sharer secret** `sc` (128 bits, made at create, kept on the sharer's device; the server
-    stores only `SHA-256(sc)`), so one share's controls do not open another's.
+    **sharer secret** `sc` (128 bits, made at create; the server stores only `SHA-256(sc)`), so
+    one share's controls do not open another's. The sharer's device keeps `sc` with `th` in the
+    `sent-shares` object store of the same database as the pending-receive record (below), never
+    synced, exported or backed up, and deletes it when the share reaches a final state or 24 hours
+    after `exp`, whichever is first (R4-16).
   - Claim and confirm are receiver actions. The receiver is a friend whose own Zimpost install has
     no app key, so these two routes do NOT use the app key; they are gated by the token hash and
     the claim nonce, the body caps and the rate limits below.
   - The app key is one shared secret. If it leaks, anyone can create shares, so the global caps
     below bound storage whatever happens to the key.
+  - **`guard.js` changes (R4-2).** Today `functions/_lib/guard.js` has one `MAX_BODY` of 8 KB,
+    answers 400 above it, requires the app key on every route and does not check the content
+    type. D1 gives `guard()` per-route options: a body limit (8 KB default as today, 400 KB for
+    create, 1 KB for claim, confirm, status and cancel), a required `application/json` content
+    type (415 otherwise), and `appKey: false` for claim and confirm only. "Too big" is 413 on the
+    share routes, both for a declared `Content-Length` and for the counted bytes; the existing
+    routes keep their answers. `scripts/test_api_matrix.js`, which today rejects any route without
+    the app key, gets an explicit carve-out for exactly these two routes and a test that every
+    other route still requires the key.
 - **Endpoints.** One function file, `functions/api/share.js`, five routes, all `POST`, all
   `Content-Type: application/json` only (anything else gets 415, and a cross-site POST of that
   type needs a CORS preflight, which the function never approves). Secrets travel only in the
@@ -320,7 +340,11 @@ This flow must not be built until the strongly consistent counter of section 4.4
 - **The pending-receive record (NEW-9).** Resuming after a reload or crash needs the token (to
   claim again) and the key (to decrypt), not only the nonce. So, at the tap and BEFORE the claim
   is sent, the app writes the token, the key, the nonce, the flow and `exp` together in ONE
-  IndexedDB record in a store of its own. That store is never synced, exported, included in a
+  IndexedDB record in a store of its own, `pending-receive`, in the app's existing `zimpost`
+  database (`site/js/lib/pieces.js`, version 1 today). Adding it and `sent-shares` (above) is a
+  numbered, additive migration: the version rises to 2, `onupgradeneeded` only creates the two new
+  stores, and every open connection closes on `onversionchange` so another tab cannot block the
+  upgrade (R4-13). That store is never synced, exported, included in a
   backup or shown. The record is deleted on confirm, on a final `unavailable`, or 10 minutes
   after the claim (or at `exp` if no claim answered), whichever comes first; the app also sweeps
   stale records on every start. A test asserts the record is gone after each of these paths.
@@ -343,8 +367,8 @@ This flow must not be built until the strongly consistent counter of section 4.4
   PADDED plaintext (section 6): at most 256 KiB (262,144 bytes), so the JSON is at most 256 KiB
   minus the 4-byte length field, and the ciphertext at most 256 KiB plus the 16-byte tag. The
   ciphertext travels as base64url in the JSON body (about 4/3 larger), so the create body cap is
-  400 KB (guard.js gains a per-route `maxBody`; every other share route keeps 1 KB). The receiver
-  checks the ciphertext length BEFORE decrypting and the padded plaintext length and the length
+  400 KB (guard.js gains a per-route body limit, above; every other share route keeps 1 KB; over
+  the limit the answer is 413). The receiver checks the ciphertext length BEFORE decrypting and the padded plaintext length and the length
   field BEFORE parsing. D1 uses no compression (so there is no decompression bomb). Content caps
   are in section 5.1.
 - **Storage caps, whatever the credential (ESTIMATED design targets).** At most 50 live shares
@@ -354,9 +378,13 @@ This flow must not be built until the strongly consistent counter of section 4.4
   enforced by a Cloudflare rate-limiting rule on `/api/share/claim` (the free plan's allowance is
   ESTIMATED, section 12), plus 20 claim calls per token in its lifetime, counted in the strongly
   consistent record, after which the share is burnt. Status: 60 per hour per share. Create: the
-  daily cap above.
-- **Expiry is enforced, not just ignored.** Every request checks `exp` and the claim window on the
-  server clock and treats a passed one as ended. Deletion of the ciphertext at its deadline is
+  daily cap above. If the Cloudflare rule is not available on the owner's plan (section 12), the
+  function enforces the per-address claim limit itself in the same strongly consistent store,
+  keyed by a keyed hash of the address that is kept 10 minutes (the address itself is never
+  stored). If neither the rule nor this limit is in place, D1 does not start (R4-6).
+- **Expiry is enforced, not just ignored.** Every request checks, on the server clock, `exp` for an
+  `offered` share and the 10-minute claim window for a `claimed` one, and treats a passed one as
+  ended. Deletion of the ciphertext at its deadline is
   done by a Durable Object alarm (first form) or, for Cloudflare SQL, by a sweep on every share
   request plus a scheduled cleanup; Pages Functions have no schedule of their own (ESTIMATED), so
   the SQL form needs a small scheduled Worker. Target: no ciphertext survives more than one hour
@@ -417,8 +445,9 @@ Required before D1 ships:
    only other share data at rest is the short-lived pending-receive record of 4.4 (NEW-9).
 6. A new guard in `scripts/check.py` fails if the `/s/*` block or any of its five headers is
    missing, if `/*` still says `camera=()` once the Receive screen exists, if the `/s/` script
-   contains any of the names listed in 4.3 (NEW-14), or if `functions/api/share.js` answers
-   without the shared helper.
+   contains any of the names listed in 4.3 (NEW-14), if `functions/api/share.js` answers
+   without the shared helper, or if `SHARE_RENDER_GATE` is `true` while the DOM test file of 5.1
+   item 4 is missing (R4-4).
 7. Outbound links in received content are the reason `no-referrer` matters; the fragment itself is
    never sent in a `Referer` header by a browser.
 
@@ -432,15 +461,19 @@ Required before D1 ships:
   can always make valid ciphertext (M4).
 - On the receiver's screen the bundle merges into their own calendar as a layer with its own
   tick box (B3 Layers), marked with a small share badge so it is never mistaken for their own.
-- **Make it mine**: copies the events into a new calendar the receiver owns, detaches it from the
-  share and stops updates. It does not change what the sharer sees. The sharer is not notified
+- **Make it mine**: copies the events into a new calendar the receiver owns, in the receiver's own
+  calendar namespace (not the share's `shid` namespace), detaches it from the share and stops
+  updates. The received layer stays until the receiver removes it (R4-3). It does not change what the sharer sees. The sharer is not notified
   that a copy was made (a copy cannot be undone; stated in the share sheet beforehand; the
   consent question is in section 13 and D-S3 waits on it). **Make it mine is inside the renderer
   gate of 5.1 item 4 (NEW-1):** it stays disabled until the DOM test passes, and the copied events
-  keep their `from` provenance (5.1 item 3) for their whole life, so they are always rendered,
-  edited and exported through the converted, `textContent`-only paths.
+  keep their `from` provenance (5.1 item 3) for their whole life, so they are always rendered
+  and edited through the converted, `textContent`-only paths; an export goes through the ICS
+  writer's `escapeText` (`site/js/lib/ics.js`) like every own event (R4-15).
 - **Leave**: one tap on the receiver's side removes the layer. In D1 (copy shares) this deletes
-  the layer and every event stored under that share's `shid` namespace (section 5.1); no envelope
+  the layer and every event stored under that share's `shid` namespace (section 5.1). It finds
+  them by namespace only, never by the `from` marker, so a Make-it-mine copy (in the receiver's
+  own namespace, with `from` for life) is never deleted by Leave (R4-3); no envelope
   is kept after a claim, so there is nothing else to delete, and the sharer is NOT told: a copy
   share has no connection back to the sharer after the claim (F15). In D2 (live shares) Leave also
   deletes the local projection key, and the server marks the grant `left`, which the sharer sees.
@@ -463,9 +496,12 @@ in this order before any render or store, and again on every sync pull in D2:
    `pid`, `sid` and `level` are rejected if present (they are not in the schema). Sender event and
    calendar ids are opaque strings of at most 64 characters from `[A-Za-z0-9_-]`, used only to link
    items inside the same bundle, and never compared with or written over the receiver's own ids.
-   Received records carry the fixed `sid`, `level` and a `from: shid` marker set by the receiver,
-   so they can never pass as an own private piece. Make it mine moves the events into a calendar
-   the receiver owns but does NOT drop `from` (NEW-1): it stays on every copied event and on the new
+   Received records carry the fixed values `sid: "recv"` and `level: "received"` (never the
+   personal `me` and `private`, R4-9) and a `from: shid` marker set by the receiver, so they can
+   never pass as an own private piece. A received layer's source record has no `url` and no open
+   action, so the calendar views' `href` paths never render for it (R4-12). Make it mine COPIES
+   the events into a calendar the receiver owns, under new receiver ids in the receiver's own
+   namespace, with the receiver's personal `sid` and `level`, but does NOT drop `from` (NEW-1): it stays on every copied event and on the new
    calendar for their whole life, including after an edit, so no later code path can mistake a
    sender's string for the owner's own data.
 4. **Rendering (the existing `innerHTML` paths).** Received data reaches the page only through
@@ -481,7 +517,11 @@ in this order before any render or store, and again on every sync pull in D2:
    calendar views, both as a received layer and after Make it mine, and asserts that no element,
    attribute or script was created from them. Until that test passes, received bundles show only
    in a separate list view built with `textContent`, not merged into the calendar, and Make it
-   mine is disabled. The D1 slice lists every view that renders an event or calendar name (found
+   mine is disabled. **The switch is one named constant (R4-4):** `SHARE_RENDER_GATE` in
+   `site/js/lib/share-gate.js`, `false` until the test passes. Both the calendar merge and Make
+   it mine read only this constant. The guard of 4.5 item 6 fails if it is `true` while the DOM
+   test file (`scripts/browser/test_share_render.py`) is missing or does not run the fixtures
+   through every view named in section 12. The D1 slice lists every view that renders an event or calendar name (found
    by a grep for the record fields, written into the slice) and converts each one.
    Trusted Types (`require-trusted-types-for 'script'` in the CSP) is the later backstop, once all
    77 sites are converted; adding it today would break them.
@@ -514,6 +554,7 @@ in this order before any render or store, and again on every sync pull in D2:
     | Place | 200 characters |
     | Notes | 2,000 characters |
     | Bundle name | 60 characters |
+    | Each calendar name (shown in the Layers chips; same text rules as the bundle name, R4-8) | 60 characters |
     | Sender display name | 40 characters |
     | Events per bundle | 2,000 |
     | Calendars per bundle | 20 |
@@ -523,6 +564,11 @@ in this order before any render or store, and again on every sync pull in D2:
 
 11. The pre-accept screen shows sender text only in a visibly quoted box, never next to trust
     cues.
+12. **The edit form takes the full caps (R4-14).** `site/js/lib/cal-form.js` has `maxlength`
+    120 for title and place and 1,000 for the note, below the caps of item 10. The D1 slice raises
+    them to 200, 200 and 2,000, so a Make-it-mine copy opens and saves whole; a test opens a copy
+    with a 200-character title and a 2,000-character note, saves it unchanged and checks that
+    nothing was cut.
 
 ## 6. Detail level
 - `full`: title, time, place, notes. Attendees and organisers are not in the D1 schema (NEW-8):
@@ -535,7 +581,10 @@ in this order before any render or store, and again on every sync pull in D2:
   recurrence rule (instances are expanded as plain events, 7 days back to 365 days ahead, at most
   2,000, section 5.1), no attendee, organiser, conference link, alarm, colour or `updated` time.
   Events the owner marked "free" (transparent) are skipped, not shown as Busy.
-- **Opaque ids (F12).** A D1 copy uses a fresh random id per event (nothing links two copies). A
+- **Opaque ids (F12, R4-5).** Every D1 bundle, `full` and `busy`, uses fresh random ids made on
+  the sharer's device for each event and calendar (nothing links two copies); source ids and
+  imported UIDs (`${UID}|...` today, `functions/_lib/ics.js`) never enter a bundle, so every id
+  passes the receiver's `[A-Za-z0-9_-]{1,64}` rule. A
   D2 live share needs stable ids across updates, so it uses
   `HMAC-SHA-256(K_busy, source id)` with `K_busy = HKDF(projection key, salt = empty,
   info = "zimpost/v1/busy-id")`: the AES-GCM projection key is never used directly as an HMAC key.
@@ -825,13 +874,15 @@ device or plan, and the measured value.
   Chrome run against production (with no real share in the fragment) records zero requests after
   load and no CSP violation. This needs the owner to turn off automatic script injection and
   HTML-rewriting features for zimpost.com first (15, D1 needs first); until then the check fails
-  by design.
+  by design. Because those features can be turned on in the dashboard without a release, the
+  byte-equality part also runs in the hourly `.github/workflows/uptime.yml` (R4-7).
 - Pending-receive record (NEW-9): a test asserts the record is deleted on confirm, on a final
   `unavailable`, after 10 minutes, and by the start-up sweep, and that it is never in an export
   or a sync push.
 - Make it mine (NEW-1): disabled while the renderer DOM test fails; after it is enabled, the
   hostile fixtures are rendered again through the calendar views and the edit form after Make
-  it mine, and a copied event still carries `from` after an edit.
+  it mine, and a copied event still carries `from` after an edit. Make it mine, edit a copy, Leave: the copy
+  is still there, whole (R4-3).
 - Receive accepts only `https://zimpost.com/s/#` (NEW-19): another host, `http:`, `/s` without the
   slash and a lookalike host are refused before any request.
 - iPhone: "Install Zimpost" on `/s/` opens the home page, not an install from `/s/` (NEW-7).
@@ -843,11 +894,14 @@ device or plan, and the measured value.
   answer "unavailable"; unknown and used tokens get identical answers (and similar timing,
   measured, with the cost per million unknown-token claims recorded, NEW-25); 5 bad proofs or
   20 claim calls give `burnt` (NEW-17); a share claimed just before `exp` still resumes with the
-  winning nonce after `exp`; the caps and rate limits of 4.4 answer 413 or 429 and store nothing.
+  winning nonce after `exp`; the caps and rate limits of 4.4 answer 413 or 429 and store nothing; a wrong content type answers
+  415; claim and confirm work without the app key and every other route still needs it (R4-2).
 - Expiry deletion: a share left unclaimed is gone from the store within one hour after `exp`.
 - Envelope: tampered AAD fields (version, flow, token hash, expiry) each fail to decrypt; an
   envelope for flow `q` offered to a `c` link fails; an unknown version is refused.
-- Hostile fixtures, run through the validator AND through the real calendar views (5.1 item 4):
+- Hostile fixtures, run through the validator AND through the real calendar views (5.1 item 4),
+  the separate list view used while the gate is off, the pre-accept quoted box (5.1 item 11) and
+  the Layers chips (`site/js/widgets/calendar.js` renders calendar names there today) (R4-4):
   `__proto__`, `constructor` and `prototype` keys at several depths; an unknown key; an event or
   calendar id equal to an existing own piece id; sender `pid`, `sid: "me"` and
   `level: "private"`; padded plaintext and ciphertext 1 byte over the cap, a JSON that pads
@@ -931,22 +985,26 @@ answered; Make it mine is also gated by the renderer test (5.1 item 4).
   copy. Only the owner decides; an implementer may not pick (b), and nothing is built until the
   answer is written here. Asked on the OWNER DESK. This decision exists only if the section 12
   platform check fails.
-- D-S11 (NEW-5): a PR that changes the share routes, the crypto code or `/s/` is merged only
-  after an independent security review and the owner's written yes in that session, an exception
-  to the self-merge rule. Nothing technically enforces it (no branch protection on this plan).
-  Default: yes.
+- D-S11 (NEW-5, R4-1): a PR that changes the share routes, the crypto code, `site/s/` or the 5.1
+  render paths is merged only after an independent security review and the owner's written yes in
+  that session, an exception to the self-merge rule. Nothing technically enforces it (no branch
+  protection on this plan). The rule is copied where a build session takes its orders: the D1
+  entry in `docs/PLAN.md` (its brief says "Do not merge; write the review request to the OWNER
+  DESK" instead of "merge it yourself") and `docs/HANDOFF.md`; the two-line exception for the
+  `CLAUDE.md` Git section waits for the owner's own yes, and the owner's global rules file is an
+  owner action. Default: yes.
 
 ## 15. Build map
 | Slice | Builds from this design | Needs first |
 |---|---|---|
-| D1 | One-time copy by round QR; `/s/` static page; envelope (8.3) and claim protocol (4.4); `functions/api/share.js`; headers, worker bypass and guard (4.5); in-app Receive screen with camera scan and paste; hostile-content validation and the calendar renderer conversion (5.1); Make it mine, gated by the renderer DOM test (5.1 item 4); pending-receive record (4.4); boot clears a share-shaped hash (4.5); Leave | A fourth security review passes this revision; the owner turns off automatic script injection and HTML rewriting for zimpost.com, so the production check of section 12 can pass (NEW-6); two-factor sign-in on the GitHub and Cloudflare accounts recorded in `docs/ops.md` (NEW-5); the section 12 platform and iPhone proofs; a strongly consistent store (Durable Object or Cloudflare SQL) bound by the owner, moved from slice 17, or the owner's written answer to D-S10; `camera=(self)` |
+| D1 | One-time copy by round QR; `/s/` static page; envelope (8.3) and claim protocol (4.4); `functions/api/share.js`; headers, worker bypass and guard (4.5); in-app Receive screen with camera scan and paste; hostile-content validation and the calendar renderer conversion (5.1); Make it mine, gated by the renderer DOM test (5.1 item 4); pending-receive record (4.4); boot clears a share-shaped hash (4.5); Leave | An independent security review passes this revision (the fourth failed on R4-1, section 19); D-S11 is in force for every D1 PR; the owner turns off automatic script injection and HTML rewriting for zimpost.com, so the production check of section 12 can pass (NEW-6); two-factor sign-in on the GitHub and Cloudflare accounts recorded in `docs/ops.md` (NEW-5); the section 12 platform and iPhone proofs; a strongly consistent store (Durable Object or Cloudflare SQL) bound by the owner, moved from slice 17, or the owner's written answer to D-S10; `camera=(self)` |
 | D1b | Link plus second code (4.2), paste as the main path with the clipboard warning (NEW-11) | D1; the strongly consistent attempt counter proved; PBKDF2 cost measured and written into version 1; the 4.2 offline figure recomputed (F10) |
 | D2 | Live shares and the joint calendar; pairing with sharer approval (8.2, F11); key-change security event (3, F11); `K_busy` ids (6, F12); epoch and AAD; revoke and rotate; ACL; signed grant manifest (8.4, mandatory); blob signatures if D-S7; comparison words before any wrap (8.2); recovery re-pairing (3) | PLAN slices 17 to 19, KV setup by the owner, an Opus review of the crypto that re-checks NEW-2, NEW-3, NEW-4, NEW-12, NEW-18, NEW-21, NEW-22 and NEW-24 (section 18) |
 | D3 | Control centers | D2, `LEGAL` items 5, 7, 8 |
 | D4 | Notifications | D2, push proof, `LEGAL` item 3 |
 
-Review needed before D1 starts: a fourth security review of sections 3, 4, 5, 5.1, 6, 8, 11 and
-18 (this revision answers the third), and the owner signs the plain-words lines in sections 3, 5 and 8.
+Review needed before D1 starts: a fifth security review of sections 3, 4, 5, 5.1, 6, 8, 11, 14,
+15 and 19 (this revision answers the fourth), and the owner signs the plain-words lines in sections 3, 5 and 8.
 
 ## 16. Review labels: what holds, and what is open
 "Written" means the document now specifies it; the build must still meet it and the section 12
@@ -1038,6 +1096,30 @@ Found while fixing, not in the report: the size caps did not say whether they me
 plaintext or ciphertext, and a base64 ciphertext near the cap did not fit the old 300 KB body cap
 (both now in 4.4, with NEW-20); and the report's open question on how a pre-D1 worker treats `/s/`
 is answered from the code in 4.5 item 4 and T25.
+
+## 19. Fourth review findings (R4-1 to R4-16) and how this revision answers them
+Fourth review file: `reports/zp-d0-review4-2026-12-10.md` (workspace, outside the repo). It
+reviewed `8bec8a0`; it closed 23 of the 25 third-review findings and found NEW-5 and NEW-25 partly
+open, which continue as R4-1 and R4-6.
+
+| Finding | Grade | Where | Outcome |
+|---|---|---|---|
+| R4-1 D1 review gate in no file a build session obeys | BLOCKER | 14 D-S11, 15; `docs/PLAN.md` D1 entry; `docs/HANDOFF.md` | Fixed in PLAN and HANDOFF: the D1 entry copies the section 15 "needs first" list and replaces "merge it yourself" with "Do not merge; write the review request to the OWNER DESK" for any PR touching share routes, crypto, `site/s/` or the 5.1 render paths. The `CLAUDE.md` two lines wait for the owner's own yes (a peer session cannot authorise a `CLAUDE.md` edit). The `check.py` guard is not small (CI has no reliable PR body to read): a backlog row in the PLAN D1 entry. The global rules file is an owner action, not this PR |
+| R4-2 create cannot pass `guard.js` | SHOULD | 4.4 (`guard.js` changes, size limits), 12 | Fixed: per-route body limit (8 KB default, 400 KB create, 1 KB for the rest), `application/json` required (415), 413 for "too big" in 4.4 and 12, `appKey: false` for claim and confirm with a carve-out and test in `test_api_matrix.js` |
+| R4-3 Leave can delete own edited copies | SHOULD | 5, 5.1 item 3, 12 | Fixed: one verb (copies); copies live in the receiver's own namespace; Leave deletes by namespace only, never by `from`; test: Make it mine, edit, Leave, copy stays |
+| R4-4 renderer gate is a promise | SHOULD | 5.1 item 4, 4.5 item 6, 12 | Fixed: one constant `SHARE_RENDER_GATE` in `site/js/lib/share-gate.js`; the guard fails if it is on while the DOM test file is missing; fixtures also run through the list view, the pre-accept box and the Layers chips |
+| R4-5 imported UIDs fail the id rule | SHOULD | 6 | Fixed: every D1 bundle, `full` and `busy`, uses fresh random ids; source ids and UIDs never enter a bundle |
+| R4-6 rate rule has no fallback | NOTE | 4.4 rate limits | Fixed: an in-function per-address limit in the consistent store (keyed hash, 10 minutes); with neither, D1 does not start |
+| R4-7 production check only on `/s/` releases | NOTE | 12 | Fixed: the byte check also runs in the hourly `uptime.yml` |
+| R4-8 calendar names uncapped | NOTE | 5.1 item 10 | Fixed: 60 characters, same text rules as the bundle name |
+| R4-9 received `sid` and `level` unnamed | NOTE | 5.1 item 3 | Fixed: `sid: "recv"`, `level: "received"` |
+| R4-10 first-claim SQL has no proof test | NOTE | 4.4 | Fixed: `AND (ph IS NULL OR ph = ?)` in the same atomic statement |
+| R4-11 two state vocabularies | NOTE | 2 | Fixed: section 2 states are D2 grants; D1 uses the 4.4 table |
+| R4-12 received layer `url` | NOTE | 5.1 item 3 | Fixed: a received layer's source has no `url` and no open action |
+| R4-13 new store needs a version bump | NOTE | 4.4 pending-receive record | Fixed: `zimpost` database, version 1 to 2, additive, `onversionchange` closes |
+| R4-14 copies exceed the edit form limits | NOTE | 5.1 item 12 | Fixed: the D1 slice raises `cal-form.js` limits to the item 10 caps, with a test that nothing is cut |
+| R4-15 export wording | NOTE | 5 | Fixed: export goes through the ICS writer's `escapeText` |
+| R4-16 where the sharer keeps `sc` | NOTE | 4.4 (who may do what) | Fixed: `sent-shares` store, never synced or exported, deleted at a final state or 24 hours after `exp` |
 
 ## Appendix A. First review findings L1 to L8
 Restated from `d0-crypto-review.md` (first Opus review, kept outside the repo) so that later

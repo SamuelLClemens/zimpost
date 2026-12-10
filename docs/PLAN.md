@@ -465,6 +465,19 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
   shown; the legal and child-data questions are named for the owner's contacts; PLAN updated.
 - Verify: the vectors run and pass; no key or token in any file.
 
+### Slice D1: one-time calendar copy by QR (design `docs/sharing-design.md` 15; Sonnet builds, Opus reviews; NOT started)
+- Merge gate D-S11 (design section 14): a PR touching the share routes (`functions/api/share.js`,
+  `functions/_lib/guard.js`), crypto code, `site/s/` or the 5.1 render paths merges only after an
+  independent security review and the owner's written yes in that session. Its brief replaces the
+  standard "merge it yourself" line with: "Do not merge; write the review request to the OWNER DESK".
+- Needs first (copied from design section 15): an independent security review passes the design
+  (the fourth failed on R4-1); the owner turns off automatic script injection and HTML rewriting
+  for zimpost.com (NEW-6); two-factor sign-in on GitHub and Cloudflare recorded in `docs/ops.md`
+  (NEW-5); the section 12 platform and iPhone proofs; a strongly consistent store (Durable Object
+  or Cloudflare SQL) bound by the owner, or the owner's written answer to D-S10; `camera=(self)`.
+- Backlog: a `scripts/check.py` guard that turns a D-S11 merge without a named review file red
+  (needs the PR body in CI; not built in ZP-D0-FIX, review 4 R4-1).
+
 ### Slice 17: sync engine (Sonnet)
 - Goal: sync across the owner's own devices: change log, revisions, KV functions, recovery code,
   "Sync now". No other people yet.
@@ -676,7 +689,7 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
 - Consistent store for share envelopes (D1, `docs/sharing-design.md` 4.4); KV namespace and recovery code: slice 17.
 - Invite codes handed to family in person: slices 18 to 20.
 - Private R2 bucket bound to the Zimpost Pages project as `TALES`: before the NR-5 preview check.
-- Merges to `main`: Claude merges its own PR once CI is green and mergeable (owner rule, 2026-12-04); never bypass a check.
+- Merges to `main`: Claude merges its own PR once CI is green and mergeable (owner rule, 2026-12-04); never bypass a check. Exception D-S11: share, crypto, `site/s/` and 5.1 render-path PRs (Slice D1 above).
 
 ## 14. Start addresses (for redirects)
 - Production: `https://zimpost.com/` (confirmed in slice 1). `*.pages.dev` addresses are previews
