@@ -51,7 +51,8 @@ Rollback, restore and running cost: `docs/ops.md`. Hourly live check: `.github/w
 - Layouts never reset on an update. Migrations are additive and numbered. An unknown widget
   type is kept and shown as "Update needed".
 - Every record carries `pid`, `sid`, `level` from the first widget, fixed to personal values
-  (`sid: "me"`, `level: "private"`) until slice 16.
+  (`sid: "me"`, `level: "private"`) until slice 16, except received records (`sid: "recv"`,
+  `level: "received"`, `docs/sharing-design.md` 5.1); an unknown value is refused, never defaulted.
 - Presets and quiz answers are data in `js/lib/presets.js`, not code.
 
 ## Look (PLAN section 7)
