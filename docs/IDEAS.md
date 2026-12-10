@@ -113,3 +113,8 @@ Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE
 - NR-I8 Child "thank you" voice note back to the relative. Gate: child voice is child data, G-CHILD first.
 - NR-I9 (new, NR-1 design) A Zimpost card "new story recorded" for the owner's own family, opening `/tales/`.
   Gate: after NR-11.
+
+## ZP-PRF1 findings (2026-12-10)
+- Desktop CLS is 0.070 (3 of 3 runs, before and after the CSS merge) on a fresh profile with the quiz skipped and no network stubs; find which card shifts (PerformanceObserver layout-shift sources) and reserve its height. Target 0.01.
+- A real speed measure needs a throttle that shapes the whole connection (server-side shaping, as `CLAUDE.md` of the Almanac notes), not CDP per-request shaping, and Lighthouse once Node is available.
+- When the owner picks the new look (ZP-UI), edit the 15 source sheets and rebuild; later the sources could be folded into the bundle once 404, checkup and oauth are moved to it.
