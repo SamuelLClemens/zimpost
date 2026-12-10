@@ -1,5 +1,5 @@
 {
- "version": "771cfd67ce",
+ "version": "dad3475678",
  "files": {
   "index.html": "7d3511ccdd5f",
   "sw.js": "51e9245da276",
@@ -14,13 +14,13 @@
   "css/grid.css": "44b665904eca",
   "css/lists.css": "826471d09f55",
   "css/mycal.css": "a48315e4c44c",
-  "css/news.css": "0d18ec34a2e2",
+  "css/news.css": "bd3fa0ee427f",
   "css/quiz.css": "51bc15ddfa32",
   "css/stocks.css": "6f580c3a02c6",
   "css/tokens.css": "89608805bc14",
   "css/tools.css": "b9d9c20dc837",
   "css/weather.css": "728c218caf26",
-  "css/zimpost.css": "651f5c3f52d5",
+  "css/zimpost.css": "3076f98f9a04",
   "js/app.js": "4351c4f452ac",
   "js/lib/api.js": "26532b099a54",
   "js/lib/backup.js": "0488ef94992c",

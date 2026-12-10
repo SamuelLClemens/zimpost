@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build site/css/zimpost.css: the 14 stylesheets of index.html joined in their link order (ZP-PRF1).
+"""Build site/css/zimpost.css: the 15 stylesheets of index.html joined in their link order (ZP-PRF1).
 
-One request instead of 14, same cascade. The separate files stay: 404.html, checkup/ and oauth/ still
+One request instead of 15, same cascade. The separate files stay: 404.html, checkup/ and oauth/ still
 link them, and old cached pages that ask for them keep working. scripts/check.py fails when the bundle is
 stale. Run `python3 scripts/build-css.py` after any edit to a file listed here, then build-manifest.py.
 """
