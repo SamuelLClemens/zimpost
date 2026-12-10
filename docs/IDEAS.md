@@ -113,3 +113,7 @@ Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE
 - NR-I8 Child "thank you" voice note back to the relative. Gate: child voice is child data, G-CHILD first.
 - NR-I9 (new, NR-1 design) A Zimpost card "new story recorded" for the owner's own family, opening `/tales/`.
   Gate: after NR-11.
+
+## Sharing D1 (review 4, 2026-12-10; stays until it ships or the owner drops it)
+- A `scripts/check.py` guard that turns a D-S11 merge red when the diff touches share routes, crypto,
+  `site/s/` or 5.1 render paths and the PR body names no review file (needs the PR body in CI; R4-1).

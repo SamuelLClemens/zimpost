@@ -4,6 +4,9 @@ import { NAME } from "./brand.js";
 import { initUpdates } from "./lib/update.js";
 import { loadLang, pickLang, currentLang, t } from "./lib/i18n.js";
 import * as store from "./lib/store.js";
+import { validId } from "./lib/story.js";
+import { renderLibrary } from "./screens/library.js";
+import { renderReader, leaveReader } from "./screens/reader.js";
 
 const $ = (id) => document.getElementById(id);
 let version = "";
@@ -22,9 +25,22 @@ function paint() {
   if (version) $("version").textContent = t("version", { v: version });
 }
 
+// Routes: "#/" is the library, "#/read/<id>" the reader. Any other hash (later: a link with a key
+// in its fragment) shows the library and is left alone.
+function route() {
+  const m = /^#\/read\/([^/]+)$/.exec(location.hash);
+  const id = m && validId(m[1]) ? m[1] : null;
+  $("screen").hidden = Boolean(id);
+  $("reader").hidden = !id;
+  if (id) renderReader($("reader"), id);
+  else { leaveReader(); renderLibrary($("library")); }
+}
+window.addEventListener("hashchange", route);
+
 async function setLang(next) {
   await loadLang(next);
   paint();
+  route();
 }
 
 $("lang").addEventListener("click", async () => {

@@ -6,5 +6,15 @@
   "update": "Update ready. Tap to reload",
   "version": "Version {v}",
   "lang_switch": "עברית",
-  "lang_switch_label": "Hebrew"
+  "lang_switch_label": "Hebrew",
+  "library_empty": "No stories yet.",
+  "test_story": "Test story",
+  "back": "Library",
+  "prev": "Back",
+  "next": "Next",
+  "play": "Play",
+  "stop": "Stop",
+  "page_of": "Page {n} of {total}",
+  "story_missing": "This story could not be opened.",
+  "made_up_times": "The word times here are made up, for a test. There is no recording yet."
 }

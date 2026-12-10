@@ -1,12 +1,13 @@
 # Zimpost competitor research (2026-12-02)
 
-Source: three search-based sweeps. Items marked UNVERIFIED come from memory or thin sources;
-spot-check before relying on them. No legal advice: contract or legal questions go to the
+Source: three search-based sweeps. Items marked ESTIMATED come from memory or thin sources (fewer
+than 3 sources); spot-check before relying on them. The per-fact source register, with links and
+spot-check results for every shipped fact, is `docs/sources-register.md`. No legal advice: contract or legal questions go to the
 owner's named internal contacts.
 
 ## Lessons from dashboards and briefing products
 - Owners abandon products: iGoogle (closed 2013), Artifact (closed 2024), Netvibes consumer
-  (reported 2025, UNVERIFIED). Zimpost answer: open data, export, no platform dependence.
+  (reported 2025, ESTIMATED). Zimpost answer: open data, export, no platform dependence.
 - Paywalling basics drives churn (Momentum, Widgetsmith). Zimpost: no paywall, no ads.
 - Updates that reset layouts anger users (Widgetsmith). Zimpost: layouts never reset.
 - Stale, spammy or irrelevant algorithmic feeds (Discover). Zimpost: only what the user chose.
@@ -25,10 +26,10 @@ owner's named internal contacts.
 - Storage: device storage as source of truth; optional sync of one encrypted JSON blob per
   widget (WebCrypto PBKDF2 + AES-GCM) in Cloudflare KV; export/import as backup.
   iOS may evict storage for sites unused about 7 days; Home Screen installs generally exempt
-  (UNVERIFIED).
-- Most praised (UNVERIFIED): quick capture, natural-language entry, one agenda across
+  (ESTIMATED).
+- Most praised (ESTIMATED): quick capture, natural-language entry, one agenda across
   accounts, offline, shared lists, one-tap logging, export, local-first privacy.
-- Common complaints (UNVERIFIED): subscription creep, sync conflicts, clutter, lock-in,
+- Common complaints (ESTIMATED): subscription creep, sync conflicts, clutter, lock-in,
   no cross-account merge.
 
 ## Stocks, advice, news context, weather, data sources

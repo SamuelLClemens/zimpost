@@ -6,5 +6,15 @@
   "update": "עדכון מוכן. הקישו כדי לרענן",
   "version": "גרסה {v}",
   "lang_switch": "English",
-  "lang_switch_label": "אנגלית"
+  "lang_switch_label": "אנגלית",
+  "library_empty": "אין עדיין סיפורים.",
+  "test_story": "סיפור לבדיקה",
+  "back": "ספרייה",
+  "prev": "הקודם",
+  "next": "הבא",
+  "play": "נגן",
+  "stop": "עצור",
+  "page_of": "עמוד {n} מתוך {total}",
+  "story_missing": "אי אפשר לפתוח את הסיפור הזה.",
+  "made_up_times": "זמני המילים כאן הומצאו לבדיקה. עדיין אין הקלטה."
 }

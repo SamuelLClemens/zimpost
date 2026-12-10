@@ -1,0 +1,31 @@
+/* Reader and library. Logical properties only (Hebrew is right to left). */
+.library { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); inline-size: min(100%, 22rem); }
+.story-card {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2);
+  min-block-size: 56px; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--surface); color: var(--text); text-decoration: none; text-align: start;
+}
+.story-title { font-size: var(--fs-l); color: var(--gold); }
+.story-tag { font-size: var(--fs-s); color: var(--muted); }
+.reader {
+  flex: 1; display: flex; flex-direction: column; gap: var(--sp-3); align-items: center;
+  padding: var(--sp-4); padding-inline: max(var(--sp-4), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.reader[hidden], #screen[hidden] { display: none; }
+.reader-head { display: flex; align-items: center; gap: var(--sp-3); inline-size: min(100%, 40rem); }
+.reader-title { margin: 0; font-size: var(--fs-l); color: var(--gold); overflow-wrap: anywhere; }
+.back { display: inline-flex; align-items: center; text-decoration: none; }
+.page {
+  flex: 1; inline-size: min(100%, 40rem); min-block-size: 14rem; display: flex; flex-direction: column; justify-content: center;
+  gap: var(--sp-4); padding: var(--sp-5) var(--sp-4); border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+.line { margin: 0; font-size: 26px; line-height: 1.6; text-align: start; }
+.w { border-radius: 6px; padding-inline: 2px; transition: background-color 0.12s, color 0.12s; }
+.w.said { color: var(--muted); }
+.w.on { background: var(--gold); color: var(--on-gold); }
+.reader-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); inline-size: min(100%, 40rem); }
+.reader-bar .chip:disabled { opacity: 0.4; cursor: default; }
+.pos { color: var(--muted); font-size: var(--fs-s); }
+.reader .note { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .w { transition: none; } }

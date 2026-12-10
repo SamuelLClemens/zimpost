@@ -15,6 +15,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/tales.css">
+<link rel="stylesheet" href="css/reader.css">
 </head>
 <body>
 <main id="screen" class="sky">
@@ -27,7 +28,9 @@
     <input id="wish-input" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
     <p id="wish-note" class="note"></p>
   </form>
+  <nav id="library" class="library" aria-label="Stories"></nav>
 </main>
+<section id="reader" class="reader" hidden></section>
 <footer class="foot">
   <button id="update-chip" class="chip" type="button" hidden></button>
   <button id="lang" class="chip lang" type="button"></button>
