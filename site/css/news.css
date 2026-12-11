@@ -4,7 +4,7 @@
 .nw-ic-line { stroke: var(--stripe-world); stroke-width: 4; stroke-linecap: round; fill: none; }
 
 .nw { min-width: 0; }
-.nw-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.nw-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); }
 .nw-status { margin: 0; color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .nw-refresh { flex: none; }
 .nw-calm { display: grid; justify-items: start; gap: var(--sp-3); padding: var(--sp-3) 0; }
@@ -86,7 +86,8 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
 .nws-name { margin: 0; font-size: var(--fs-xl); }
 .nws-tabs { display: flex; gap: var(--sp-2); overflow-x: auto; padding: var(--sp-2) 0; }
 .nws-tab { flex: none; min-height: 44px; padding: 0 var(--sp-4); font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); cursor: pointer; }
-.nws-tab[aria-pressed="true"] { background: var(--stripe-world); color: var(--on-accent); font-weight: 700; }
+/* ZP-UI5: the open tab is the inverse ground (text on cream, cream on ink), 16:1 in light and dark; the blue gave 3.54:1 with dark text. */
+.nws-tab[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
 .nws-h { margin: var(--sp-4) 0 0; font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .nws-list { list-style: none; margin: 0; padding: 0; }
 .nws-story { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
@@ -99,11 +100,18 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
 .nws-title a { display: block; min-height: 44px; box-sizing: border-box; padding: var(--sp-1) 0; color: var(--text); text-decoration: none; }
 .nws-title a:hover, .nws-title a:focus-visible { text-decoration: underline; }
 .nws-sum { margin: 0; color: var(--muted); font-size: var(--fs-m); line-height: 1.4; overflow-wrap: anywhere; }
+.nws-story > .nws-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Lead headline (look D): 22 px; the other headlines keep 17 px. */
+.nws-lead .nws-title { font-size: var(--fs-title); line-height: 1.25; }
+.nws-search { margin: 0 0 var(--sp-2); }
+.nws-search input[type="search"] { width: 100%; min-height: 44px; box-sizing: border-box; font: inherit; font-size: 16px; padding: 0 var(--sp-3); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); }
 .nws-acts { margin: 0; }
 .nws-detail-btn { display: none; }
 .nws-note { margin: var(--sp-3) 0; color: var(--muted); font-size: var(--fs-m); }
 .nws-fine { margin: var(--sp-3) 0 0; color: var(--muted); font-size: var(--fs-s); }
-.nws-end { margin: var(--sp-4) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+.nws-end { display: grid; justify-items: center; gap: var(--sp-2); margin: var(--sp-4) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+.nws-end-t { margin: 0; }
+.nws-refresh { min-width: 120px; border: 1px solid var(--border-strong); }
 .nws-pic { margin: var(--sp-3) 0 0; }
 .nws-pic img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-ctl); }
 .nws-pic figcaption { color: var(--muted); font-size: var(--fs-s); }
@@ -120,7 +128,7 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
   .nws { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head head head" "tabs main detail"; column-gap: var(--sp-5); align-items: start; }
   .nws-head { grid-area: head; }
   .nws-tabs { grid-area: tabs; flex-direction: column; overflow: visible; }
-  .nws-main { grid-area: main; }
+  .nws-col { grid-area: main; }
   .nws-detail { grid-area: detail; display: block; position: sticky; top: var(--sp-3); }
   .nws-detail-btn { display: inline-block; }
 }

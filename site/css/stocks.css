@@ -7,6 +7,27 @@
 .stk-list { list-style: none; margin: 0; padding: 0; }
 .stk-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--sp-1) var(--sp-3); min-height: 44px; padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
 .stk-sym { font-weight: 700; letter-spacing: 0.04em; }
+.stk-pickbtn { display: block; min-height: 44px; padding: 0; font: inherit; color: var(--text); text-align: start; background: none; border: 0; border-radius: var(--r-ctl); cursor: pointer; }
+.stk-pickbtn[aria-pressed="true"] .stk-sym { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.stk-pickbtn:focus-visible, .stk-segb:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.stk-note { margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); color: var(--text); font-size: var(--fs-s); background: var(--surface-2); border-radius: var(--r-ctl); }
+
+/* The stock page (ZP-UI5, look D): a 48 px price, the change with an arrow and a sign (up is green, down is slate,
+   never red; the arrow and the sign carry the direction on their own), one range switch and one chart. */
+.stk-page { margin: 0 0 var(--sp-3); padding: 0 0 var(--sp-3); border-bottom: 1px solid var(--line); }
+.stk-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); margin: 0; }
+.stk-bigsym { font-size: var(--fs-ui); font-weight: 700; letter-spacing: 0.04em; }
+.stk-bigname { color: var(--muted); font-size: var(--fs-small); }
+.stk-big { margin: 0; font-size: var(--fs-hero); line-height: var(--lh-tight, 1.1); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.stk-dir { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); margin: 0 0 var(--sp-3); font-size: var(--fs-body); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+.stk-dir.is-up { color: var(--up); }
+.stk-dir.is-down { color: var(--down); }
+.stk-when { font-weight: 400; color: var(--muted); font-size: var(--fs-small); }
+.stk-seg { display: flex; gap: var(--sp-1); padding: 3px; background: var(--surface-2); border-radius: 999px; }
+.stk-segb { flex: 1 1 0; min-height: 44px; font: inherit; font-size: var(--fs-ui); color: var(--text); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.stk-segb[aria-pressed="true"] { font-weight: 700; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.stk-page .stk-range, .stk-page .stk-line { max-width: none; }
+
 .stk-px { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
 .stk-ch { grid-column: 1 / 3; font-size: var(--fs-s); font-variant-numeric: tabular-nums; color: var(--muted); }
 .stk-ch.is-up, .stk-ch.is-down { color: var(--text); }

@@ -112,6 +112,8 @@
  "news.openSettings": "Open Settings",
  "news.photoAlt": "A photo of {name}",
  "news.photoCaption": "Photo of {name}, not of a news event.",
+ "news.refresh": "Refresh",
+ "news.refreshing": "Refreshing...",
  "news.region.africa": "Africa",
  "news.region.asia": "Asia",
  "news.region.europe": "Europe",
@@ -124,6 +126,9 @@
  "news.reportedBy": "Reported by {n}",
  "news.saved": "Saved",
  "news.savedEmpty": "Nothing saved yet. Use Save on a story in the News card.",
+ "news.search.count": {"one": "{n} story matches.", "other": "{n} stories match."},
+ "news.search.label": "Search today's stories",
+ "news.search.none": "No story loaded today matches that. Search looks only at the stories already on this phone.",
  "news.section.places": "My places",
  "news.section.saved": "Saved",
  "news.section.top": "Top",
@@ -166,6 +171,9 @@
  "today.nextAllDay": "Today: {title}.",
  "today.nextFull": "Next up: {title}, {time}",
  "today.nextUp": "Next up",
+ "today.stocksFine": "Information only, may be delayed.",
+ "today.stocksFull": "Stocks: {symbol} {price}, {dir} {change}. Information only, may be delayed.",
+ "today.stocksName": "Stocks",
  "today.tasksDue": {"one": "{n} task open, {due} due.", "other": "{n} tasks open, {due} due."},
  "today.tasksOpen": {"one": "{n} task open.", "other": "{n} tasks open."}
 }
