@@ -5,6 +5,8 @@
 import { esc } from "../lib/dom.js";
 import * as log from "../lib/cal-log.js";
 import { saveText, stamp } from "../lib/download.js";
+import * as snack from "../lib/snack.js";
+import { listHtml, escapeMenu } from "../lib/list-row.js";
 
 export const manifest = {
   id: "shopping",
@@ -42,6 +44,8 @@ export async function render(host, ctx) {
   const uid = `shp-${++seq}`;
   let items = [];
   let note = "";
+  let openId = null; // the row whose "..." menu is open
+  let foldOpen = false; // the "N done" fold
   host.innerHTML = '<div class="shp"></div>';
   const root = host.firstChild;
 
@@ -66,11 +70,7 @@ export async function render(host, ctx) {
     const hadFocus = field && document.activeElement === field;
     const open = items.filter((i) => !i.done);
     const done = items.filter((i) => i.done);
-    const row = (i) => `<li class="shp-row${i.done ? " is-done" : ""}">
-      <label class="shp-tick"><input type="checkbox" data-act="tick" data-id="${esc(i.id)}"${i.done ? " checked" : ""}>
-      <span>${esc(i.text)}</span></label>
-      <button class="btn-quiet shp-x" type="button" data-act="del" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.text)}">Remove</button></li>`;
-    const list = items.length ? `<ul class="shp-list">${[...open, ...done].map(row).join("")}</ul>`
+    const list = items.length ? listHtml("shp", [...open, ...done], null, openId, foldOpen)
       : '<p class="wcard-note">The list is empty. Type an item and tap Add.</p>';
     const tools = items.length ? `<div class="shp-tools">
       ${done.length ? `<button class="btn-quiet" type="button" data-act="clear">Clear ticked (${done.length})</button>` : ""}
@@ -112,17 +112,53 @@ export async function render(host, ctx) {
     paint();
   });
 
+  // Remove and Undo: removed items stay in the log as tombstones; Undo adds them back by id.
+  async function removeItems(gone, text) {
+    if (!gone.length) return;
+    const ok = await change((cur) => gone.reduce((l, i) => log.append(l, { op: "del", id: i.id }), cur));
+    if (!ok) return;
+    snack.show(text, async () => {
+      await change((cur) => {
+        const live = new Set(log.fold(cur).map((i) => i.id));
+        // The whole item comes back, whatever fields it carries.
+        return gone.filter((i) => !live.has(i.id)).reduce((l, i) => { const { id, ...item } = i; return log.append(l, { op: "add", id, item }); }, cur);
+      });
+      paint();
+    }, { after: host.closest(".wcard") || host });
+  }
+  // After a remove the focus goes to the next row's "..." button, else to the add line, so Undo is a few Tabs away.
+  const refocus = () => { const t = root.querySelector(".lr-more") || root.querySelector("input[type='text']"); if (t) t.focus(); };
+
+  root.addEventListener("toggle", (event) => { if (event.target.classList && event.target.classList.contains("lr-fold")) foldOpen = event.target.open; }, true);
+  root.addEventListener("keydown", (event) => { if (escapeMenu(event, root, () => { openId = null; paint(); })) event.preventDefault(); });
+
   root.addEventListener("click", async (event) => {
     const btn = event.target.closest("button[data-act]");
     if (!btn || !root.contains(btn)) return;
     const act = btn.dataset.act;
-    if (act === "del") {
-      await change((cur) => log.append(cur, { op: "del", id: btn.dataset.id }));
+    const id = btn.dataset.id;
+    if (act === "menu") {
+      openId = openId === id ? null : id;
       paint();
+      const back = [...root.querySelectorAll(".lr-more")].find((b) => b.dataset.id === id);
+      const first = root.querySelector(".lr-menu .lr-act");
+      if (openId && first) first.focus(); else if (back) back.focus();
+    } else if (act === "toggle") {
+      const i = items.find((x) => x.id === id);
+      openId = null;
+      if (i) await change((cur) => log.append(cur, { op: "edit", id, patch: { done: !i.done } }));
+      paint();
+    } else if (act === "del") {
+      const i = items.find((x) => x.id === id);
+      openId = null;
+      if (i) await removeItems([i], `Removed "${i.text.length > 30 ? i.text.slice(0, 30) + "..." : i.text}"`);
+      paint();
+      refocus();
     } else if (act === "clear") {
-      // Clears what is ticked at the moment of the change, also items another tab ticked.
-      await change((cur) => log.fold(cur).filter((i) => i.done).reduce((l, i) => log.append(l, { op: "del", id: i.id }), cur));
+      const gone = items.filter((i) => i.done);
+      await removeItems(gone, `Cleared ${gone.length} ticked`);
       paint();
+      refocus();
     } else if (act === "export") {
       await saveText(`zimpost-shopping-${stamp()}.md`, toMarkdown(items));
     }

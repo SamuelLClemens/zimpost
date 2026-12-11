@@ -7,7 +7,8 @@ Run: python3 -I scripts/browser/test_update_delivery.py   (needs Chrome; CHROME=
 2. Page with typed text (also after switching tabs and back): same publish. The page is NOT reloaded, the typed text is still there, the page still
    runs release A's files (no mix), "Update ready" shows and both caches are kept.
 3. The text is cleared and the person leaves the app: the page moves to B and the old cache is removed.
-Runs 2 and 3 twice: with the Settings calendar form, and with the Today quick add (ZP-UI3: the to-do field).
+Runs 2 and 3 three times: with the Settings calendar form, with the Today quick add (ZP-UI3: the to-do field), and with the
+add line of the Shopping list on the Lists tab (ZP-UI4).
 """
 import shutil
 import sys
@@ -46,6 +47,16 @@ CLEAR = """(() => {
 # The field the typed text goes in; the quick add on Today replaces the Settings field for the third scenario.
 SETTINGS_FIELD = "#calendars input[type=text]"
 QUICK_FIELD = "[data-cid=c-todo] .td-add input[type=text]"
+LISTS_FIELD = "[data-cid=c-shopping] input[type=text]"
+OPEN_LISTS = """(async () => {
+  const st = await import('/js/lib/store.js');
+  st.set('quiz', {state: 'skipped', at: Date.now()});
+  const mk = (type) => ({cid: 'c-' + type, pieceId: null, type, collapsed: false, size: 'compact', span: 1, config: {}});
+  st.set('layout', {schema: 1, mode: 'stack', cards: [mk('todo'), mk('shopping')]});
+  location.hash = '#/lists';
+  await new Promise(r => setTimeout(r, 1500));
+  return document.querySelector(%r) ? 'ok' : 'no add line';
+})()""" % LISTS_FIELD
 OPEN_TODAY = """(async () => {
   const st = await import('/js/lib/store.js');
   st.set('quiz', {state: 'skipped', at: Date.now()});
@@ -99,7 +110,9 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
         h.wait_for(cdp, f"document.getElementById('version').textContent.includes('{ver_a}')")
         cdp.value("window.__zpMarker = 'still-here'")
         if dirty:
-            if field == QUICK_FIELD:
+            if field == LISTS_FIELD:
+                c.ok(cdp.value(OPEN_LISTS, wait=True) == "ok", "Lists add line shown")
+            elif field == QUICK_FIELD:
                 c.ok(cdp.value(OPEN_TODAY, wait=True) == "ok", "Today quick add shown")
             else:
                 c.ok(cdp.value(OPEN_FORM, wait=True) == "ok", "settings form opened")
@@ -108,7 +121,7 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
             cdp.value("location.hash = '#/news'; true")
             cdp.sleep(600)
             c.ok(cdp.value("document.querySelector('.tab[aria-current=page]').dataset.nav") == "/news", "News is the open tab")
-            cdp.value("location.hash = '#/' + %r; true" % ("" if field == QUICK_FIELD else "settings"))
+            cdp.value("location.hash = '#/' + %r; true" % {QUICK_FIELD: "", LISTS_FIELD: "lists"}.get(field, "settings"))
             cdp.sleep(600)
             back = cdp.value(swap(STATE), wait=True) or {}
             c.ok(back.get("typed") == TYPED, "text typed before switching tabs is still there after coming back", str(back))
@@ -147,7 +160,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="zp-upd-")
     bad = 0
     try:
-        for name, dirty, field in (("update-clean-page", False, SETTINGS_FIELD), ("update-unsaved-text", True, SETTINGS_FIELD), ("update-unsaved-quick-add", True, QUICK_FIELD)):
+        for name, dirty, field in (("update-clean-page", False, SETTINGS_FIELD), ("update-unsaved-text", True, SETTINGS_FIELD), ("update-unsaved-quick-add", True, QUICK_FIELD), ("update-unsaved-lists-add-line", True, LISTS_FIELD)):
             sub = Path(tmp) / name
             sub.mkdir()
             c = scenario(sub, name, dirty, field)

@@ -63,3 +63,6 @@ jobs:
       - name: Today (look D, 375 x 812 with insets, fold, order, labels, font sizes)
         if: always()
         run: python3 -I scripts/browser/test_today.py
+      - name: Calendar and Lists (look D, week strip, Now line, round ticks, ... menu, Undo bar, bin, typed text kept)
+        if: always()
+        run: python3 -I scripts/browser/test_lists.py

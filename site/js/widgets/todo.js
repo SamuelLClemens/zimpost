@@ -5,6 +5,8 @@ import { esc } from "../lib/dom.js";
 import * as log from "../lib/cal-log.js";
 import { notifySupported, notifyGranted, requestNotify, fire } from "../lib/reminders.js";
 import * as tt from "../lib/todo-toast.js";
+import * as snack from "../lib/snack.js";
+import { listHtml, escapeMenu } from "../lib/list-row.js";
 
 export const manifest = {
   id: "todo",
@@ -41,6 +43,8 @@ export async function render(host, ctx) {
   const uid = `td-${++seq}`;
   let items = [];
   let note = "";
+  let openId = null; // the row whose "..." menu is open
+  let foldOpen = false; // the "N done" fold
   host.innerHTML = '<div class="td"></div>';
   const root = host.firstChild;
 
@@ -68,11 +72,8 @@ export async function render(host, ctx) {
     const list = order(items);
     const open = items.filter((t) => !t.done);
     const dueNow = open.filter((t) => t.due && t.due <= now).length;
-    const row = (t) => `<li class="td-row${t.done ? " is-done" : ""}">
-      <label class="td-tick"><input type="checkbox" data-act="tick" data-id="${esc(t.id)}"${t.done ? " checked" : ""}>
-      <span class="td-t">${esc(t.text)}${t.due && !t.done ? `<span class="td-due${t.due < now ? " is-over" : ""}">${esc(dueLabel(t.due, now))}</span>` : ""}</span></label>
-      <button class="btn-quiet td-x" type="button" data-act="del" data-id="${esc(t.id)}" aria-label="Remove ${esc(t.text)}">Remove</button></li>`;
-    const body = items.length ? `<ul class="td-list">${list.map(row).join("")}</ul>` : '<p class="wcard-note">No tasks yet. Type one and tap Add.</p>';
+    const extra = (t) => (t.due && !t.done ? `<span class="td-due${t.due < now ? " is-over" : ""}">${esc(dueLabel(t.due, now))}</span>` : "");
+    const body = items.length ? listHtml("td", list, extra, openId, foldOpen) : '<p class="wcard-note">No tasks yet. Type one and tap Add.</p>';
     const done = items.filter((t) => t.done).length;
     const bell = notifySupported() ? `<label class="td-bell"><input type="checkbox" data-act="bell"${ctx.device.get("notify") && notifyGranted() ? " checked" : ""}> <span>Notify me when tasks are due</span></label>` : "";
     root.innerHTML = `<form class="td-add" autocomplete="off">
@@ -151,12 +152,55 @@ export async function render(host, ctx) {
     paint();
   });
 
+  // Remove and Undo: the removed items stay in the log as tombstones; Undo adds them back by id.
+  async function removeItems(gone, text) {
+    if (!gone.length) return;
+    const ok = await change((cur) => gone.reduce((acc, t) => log.append(acc, { op: "del", id: t.id }), cur));
+    if (!ok) return;
+    snack.show(text, async () => {
+      await change((cur) => {
+        const live = new Set(log.fold(cur).map((t) => t.id));
+        // The whole item comes back, whatever fields it carries.
+        return gone.filter((t) => !live.has(t.id)).reduce((acc, t) => { const { id, ...item } = t; return log.append(acc, { op: "add", id, item }); }, cur);
+      });
+      paint();
+    }, { after: host.closest(".wcard") || host });
+  }
+  // After a remove the focus goes to the next row's "..." button, else to the add line, so Undo is a few Tabs away.
+  const refocus = () => { const t = root.querySelector(".lr-more") || root.querySelector("input[type='text']"); if (t) t.focus(); };
+
+  root.addEventListener("toggle", (event) => { if (event.target.classList && event.target.classList.contains("lr-fold")) foldOpen = event.target.open; }, true);
+  root.addEventListener("keydown", (event) => { if (escapeMenu(event, root, () => { openId = null; paint(); })) event.preventDefault(); });
+
   root.addEventListener("click", async (event) => {
     const btn = event.target.closest("button[data-act]");
     if (!btn || !root.contains(btn)) return;
-    if (btn.dataset.act === "del") await change((cur) => log.append(cur, { op: "del", id: btn.dataset.id }));
-    else if (btn.dataset.act === "clear") {
-      await change((cur) => log.fold(cur).filter((t) => t.done).reduce((acc, t) => log.append(acc, { op: "del", id: t.id }), cur));
+    const id = btn.dataset.id;
+    if (btn.dataset.act === "menu") {
+      openId = openId === id ? null : id;
+      paint();
+      const nowBtn = [...root.querySelectorAll(".lr-more")].find((b) => b.dataset.id === id);
+      const first = root.querySelector(".lr-menu .lr-act");
+      if (openId && first) first.focus(); else if (nowBtn) nowBtn.focus();
+      return;
+    }
+    if (btn.dataset.act === "toggle") {
+      const t = items.find((x) => x.id === id);
+      openId = null;
+      if (t) await change((cur) => log.append(cur, { op: "edit", id, patch: { done: !t.done } }));
+    } else if (btn.dataset.act === "del") {
+      const t = items.find((x) => x.id === id);
+      openId = null;
+      if (t) await removeItems([t], `Removed "${t.text.length > 30 ? t.text.slice(0, 30) + "..." : t.text}"`);
+      paint();
+      refocus();
+      return;
+    } else if (btn.dataset.act === "clear") {
+      const gone = items.filter((t) => t.done);
+      await removeItems(gone, `Cleared ${gone.length} done`);
+      paint();
+      refocus();
+      return;
     }
     paint();
   });
