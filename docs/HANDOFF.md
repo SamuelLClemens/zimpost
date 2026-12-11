@@ -1,4 +1,7 @@
-# Handoff: 2026-12-11 (ZP-I18N1 string layer, ZP-DESIGN2 look D)
+# Handoff: 2026-12-11 (ZP-UI1 tokens, ZP-I18N1, ZP-DESIGN2)
+
+## ZP-UI1 tokens for look D (2026-12-11)
+- ZP-OWN-DESIGN2 closed: owner chose D on 2026-12-11. `site/css/tokens.css` now has D's ground, sizes (13 15 17 22 28 48, `--fs-small..hero`, old `--fs-s..2xl` are aliases), `--on-stripe`, `--inv-*`, `--skel`, `--r-chip`, `--up`/`--down`, `--sp-7`, `--r-ctl/big/pill`. `--r-card` stays 12 (D wants 20; ZP-UI3). Guard covers chip glyph, Undo bar, up/down. Layout: 0 elements moved. Home still has 8 font sizes (hardcoded 11 and 12 px in calendar and weather CSS, UI3 and UI4). Next: ZP-UI2.
 
 ## ZP-I18N1 string layer (2026-12-11)
 - `js/lib/i18n.js` + `site/strings/en.json` (flat keys, `{name}` placeholders, `{one, other}` plurals, `Intl` dates and numbers). Loaded in `app.js` in parallel with the secret store; a failed load still draws, with readable words, and is counted (`stats()`). Home, News and Checkup speak through it; index.html and checkup html keep the same English as first paint, `scripts/check_strings.py` (check `strings`) fails on a literal or a key mismatch. Only `en` is allowed (`LANGS`); no switch, no Hebrew file.
@@ -9,17 +12,11 @@
 - `scripts/browser/test_targets.py` (CI browser job, about 52 s: two passes, the second with all fonts monospace): 375 px, insets 47 and 34; quiz walk, Home with 12 cards open, News, Settings, Checkup. Fails on a control under 44 by 44, no name, Tab miss, no focus change, or a control in an inset. `LIST=1` prints each one, `SHOTS=dir` saves screens.
 - Baseline 31 under 44 (5 real once the `::after` tap area of `.f-tap` counts); fix in `news.css`, `weather.css` (`.f-tap` and `.u-tap` tap area, 44 px floor) and `mycal.css`. Now 0. Figures: audit row ZP-A11Y1. Not measured: Lighthouse, iPhone, VoiceOver, cards with live data (IDEAS).
 
-## ZP-PRF1 CSS bundle (2026-12-10)
-- `index.html` links one sheet, `css/zimpost.css`, built by `scripts/build-css.py` (15 sources in the old link order; `build-manifest.py` runs it first; guard `css-bundle`). Sources stay (404, checkup, oauth and old cached pages use them). 0 differing pixels in 24 screens. Medians: audit row ZP-PRF1.
-
-## ZP-S1 rate limit and CORS (2026-12-10)
-- `functions/_lib/guard.js`: 60 calls per address per minute, then 429 with `Retry-After`; address only from `cf-connecting-ip`, kept as a digest; fails open. `site/_headers` removes the wildcard CORS header. Test `scripts/test_guard.js`. Not checked: a real burst.
-
 ## ZP-B2 and ZP-B1 (2026-12-10, merged)
 - B2: "Not saved" shows the reason; `lib/persist-request.js` asks for persistent storage at the first save; `scrubDamaged` cleans `myday.store.damaged`. B1: Settings "Back up everything" (`lib/backup.js`), never the secret store; restore previews counts. Not built: merge restore, encrypted backup. Not checked on the iPhone.
 
 ## ZP-DESIGN1 and ZP-DESIGN2 looks, docs and mocks only
-- `docs/design-large-update.md` (section 9: merged look D), mocks in `docs/design/mock/` (`build_d.py`, `capture_d.py`). HELD: no ZP-UI build until the owner picks C or D (desk ZP-OWN-DESIGN2).
+- `docs/design-large-update.md` (section 9: merged look D), mocks in `docs/design/mock/` (`build_d.py`, `capture_d.py`). Owner chose D (closed); build slices ZP-UI1 to UI7.
 
 ## ZP-H1 plan history (2026-12-09)
 - `docs/PLAN.md` is open work only; merged history is in `docs/PLAN-DONE.md` and `docs/PLAN-history.md`. Byte caps are in `scripts/check.py`. A merged slice moves from PLAN to PLAN-DONE with its PR number.
@@ -49,7 +46,6 @@
 5. Family command centre Q1, Q3, Q4, Q5, Q7, Q8 (Q2 and Q6 decided: build it all, encrypted). The owner's
    question "is there a legal issue with that?" goes to the legal contacts at the end consultation.
 6. Nightaroo: legal gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT (legal contacts); NR-Q1 to NR-Q7 (owner desk).
-7. ZP-OWN-DESIGN2: look C or D (pictures `docs/design/mock/img/pair-cd-*-375.png`).
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.

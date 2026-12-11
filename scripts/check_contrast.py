@@ -29,6 +29,11 @@ UI_PAIRS += [(c, "surface") for c in CATS]
 # My days (slice 14): the source dot and pressed chips on the card and the page, and their label.
 UI_PAIRS += [("src-days", "surface"), ("src-days", "bg"), ("src-days", "surface-2")]
 TEXT_PAIRS += [("on-days", "src-days")]
+# Look D (ZP-UI1): the glyph on every group colour chip, the Undo bar text and its orange action word,
+# and money up/down text. --skel (loading shapes) is decoration and exempt.
+TEXT_PAIRS += [("on-stripe", c) for c in STRIPES] + [("inv-text", "inv-bg"), ("inv-accent", "inv-bg"),
+               ("up", "bg"), ("up", "surface"), ("up", "surface-2"),
+               ("down", "bg"), ("down", "surface"), ("down", "surface-2")]
 # Slice 2b (2026-12-03, logo palette): logo orange #F58220 is 2.35:1 on cream, so light mode uses the
 # darker #D45F00 (3.50:1 on the page, 3.74:1 on the card). Buttons keep their 1px --accent edge.
 
