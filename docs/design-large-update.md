@@ -305,3 +305,141 @@ Suggested order: ZP-B1, ZP-B2, ZP-PRF1, ZP-UI1 to ZP-UI7, ZP-A11Y1.
 - Which look (owner, OWNER DESK entry ZP-OWN-DESIGN).
 - A self-hosted web font (section 12 of `docs/PLAN.md`); the mocks use the system font.
 - Whether Calendar and Lists become tabs (ZP-UI2 assumes yes; the owner can keep them as cards).
+
+## 9. Merged look D (ZP-DESIGN2)
+
+Owner, 2026-12-11: "can we do better on the design by taking a merged look and design and fuctionality from all the most successful and popular and profitable sites out there as a model".
+
+Look D is look C (the owner's pick on 2026-12-11) with the best pattern from each leader added. Nothing under `site/` changes. Pictures first:
+- C and D side by side at 375 px: `docs/design/mock/img/pair-cd-today-375.png`, `-news-`, `-calendar-`, `-lists-`, `-money-`, `-setup-` (same name pattern)
+- The first phone screen (375 x 667) of both: `docs/design/mock/img/pair-cd-today-fold-375.png`
+- Every D screen at 375 and 1440 px, light and dark: `docs/design/mock/img/d-<screen>-<width>[-dark].png`; Hebrew: `d-today-rtl-375.png`
+- Mock pages: `docs/design/mock/d/*.html` (built by `build_d.py`, tokens `tokens-d.css`, look `look-d.css`)
+
+Every source link: `docs/design-leaders-zimpost.md`.
+
+### 9.1 Leaders: what D takes and what it leaves
+
+A leader needs 3 independent agreeing sources (section 1 of the source file). Size and profit were searched; where only one source was read the figure is ESTIMATED and decides nothing.
+
+| Leader | Area | Sources (3 or more, links in `design-leaders-zimpost.md`) | D takes | D does not take, and why |
+|---|---|---|---|---|
+| GOV.UK | Plain pages | Dezeen, Wallpaper, Gizmodo | Plain words, sentence case, one filled orange button per screen at most (measured: 0 or 1) | Its typeface and crown look (brand) |
+| Things 3 | Lists | Apple Design Awards 2017, TechRadar, The Sweet Setup, MacRumors, Zapier | Round 44 px ticks, finished items folded under "1 done", calm space between rows | The drag-down "magic plus" gesture (no button fallback) |
+| Todoist | Lists | Zapier, The Sweet Setup, TechRadar, MacRumors | A typed add line with one orange "Add" at the top of every list, also on Today; "Undo" after a remove | Karma points and streaks (engagement trick) |
+| Apple Reminders | Simple lists | TechRadar, The Sweet Setup, Zapier | A coloured 32 px icon chip per list; a visible "..." button on every row that holds the swipe actions | Actions reachable only by swipe (WCAG 2.5.7) |
+| Fantastical | Calendar | Zapier, The Sweet Setup, TechRadar | Agenda first under a week strip; a "now" line between events; the next event counted down ("In 2 h 55 min") | Paid tiers; a dense month grid as the first view |
+| Google Calendar | Calendar | TechRadar, Zapier, The Sweet Setup | One colour bar per calendar, dots on the week strip, search from the top bar | The floating round add button (D keeps the add action in place, one per screen) |
+| The Guardian | News | Webby 2016, SND award, Creative Boom 2025 | A finite list that ends with "That is today's news"; a bigger lead headline (22 px); a small section label above each headline | Endless feed, support banners, trackers |
+| Robinhood | Stock page | TechRadar, Apple Design Awards 2015, Pratt IxD | One big price (48 px), change with arrow and sign, one line chart, one range switch | Red for losses, buy and sell buttons, confetti, price alerts (Zimpost stocks rules) |
+| CARROT Weather | Weather | The Sweet Setup, MacStories, Apple Design Awards 2021, Macworld | Big temperature (48 px), an hourly strip with "Now" marked, the place as a small note in the card head | The joking voice, ads, achievements |
+| Duolingo | First run | Apple Design Awards 2023, GoodUX, Screens Design | One question per step, a 4-part progress bar, "Add all" as the main button | Streak pressure, guilt reminders, the mascot |
+| Headspace | First run | Apple Design Awards 2023, GoodUX, Irrational Labs | Calm wording, "Skip for now" on every step, "You can change it any time" | The paywall at the end of setup |
+
+### 9.2 The ten function patterns
+
+| Pattern | Decision | Leader or rule, and why | Where in the mocks |
+|---|---|---|---|
+| Quick add | KEEP | Todoist, Things 3: capture first, sort later | To-do card on Today, every list on Lists |
+| One primary action | KEEP (Zimpost rule) | GOV.UK plain pages; no study found, so it is a house rule. At most one filled orange button per screen (measured: 0 or 1) | "Add" on Today and Lists, "Add event", "Add all 6", "Read the full story" |
+| Search | KEEP | Google Calendar, NN/g (ESTIMATED: one study): a box where people search a lot, an icon elsewhere | Icon in every top bar; a box on News, Settings and the wide rail. Searches only what is on the phone |
+| Undo | KEEP | Gmail Undo Send, Material snackbar, NN/g, WCAG 2.2.1 | Bar above the tabs after a remove, 10 seconds, longer while touched; the 30-day bin stays |
+| Pull to refresh | REJECT | NN/g: a hidden gesture; WCAG 2.5.7. No leader evidence that it helps | A "Refresh" button with "Updated 10:05" at the end of News |
+| Loading placeholders | KEEP, limited | NN/g (ESTIMATED: one study): only for whole-screen loads over 1 second | States page |
+| Empty states | KEEP | NN/g (ESTIMATED: one study): say what goes here, one button that starts it | States page: "No tasks yet" with "Add your first task" |
+| Swipe, with a button | KEEP | WCAG 2.5.7 (AA) and Apple Reminders: every swipe action also sits behind a visible "..." button | Every task row; States page shows the swiped row |
+| Today summary sentence | KEEP (Zimpost choice) | No study found. Written by code from counts, never by AI, so it cannot be wrong | "Next: Lunch break at 13:00. 3 tasks, light rain at 14:00." |
+| Large numbers | KEEP | Robinhood, CARROT Weather: one big number first | 48 px temperature and price, 28 px tile numbers |
+
+### 9.3 Per screen: what D keeps from C and what it adds
+
+| Screen | Kept from C | Added in D | From |
+|---|---|---|---|
+| Today | Date, summary line, weather, tile grid (2 columns, 4 from 1024 px) | Icon chips, To-do with quick add right after weather, Next up tile with a countdown, Stocks tile, short labels on 1 line, place in the weather card head | Todoist, Fantastical, CARROT Weather, Robinhood |
+| News | Tabs, finite list, end line, key points beside the list on wide screens | Search box, 22 px lead headline, one-line summary under each headline, Refresh button with time, fewer tabs (Top, World, My places, Saved) | The Guardian, NN/g |
+| Calendar | Week strip with dots, agenda, colour bars, "Add event" | A "Now 10:05" line between events, icon chip in the card head | Fantastical, Google Calendar |
+| Lists | Tabs, round ticks, typed add line, "1 done" fold | "..." button on every row, Undo bar after a remove, icon chip per list | Things 3, Todoist, Apple Reminders |
+| Money | Big price, arrow and sign, one range switch, provider and date, "Indicator" tag, "Information only" line | Icon chip, the "Information only" line inside each card | Robinhood (pattern), Zimpost stocks rules |
+| First run | 4 steps, "Add all 6", "Skip for now" | Coloured chips per choice, a 4-part progress bar | Duolingo, Headspace |
+| Settings | Plain groups | Search box, grouped rows that show the current value, chevrons | NN/g settings, Apple Settings (ESTIMATED) |
+| Tools | Timer, calculator, converter | Icon chips, one orange "Start" | GOV.UK (one primary action) |
+
+### 9.4 One system
+
+- Type: 6 sizes, 13, 15, 17, 22, 28 and 48 px. Labels 15, body 17, page titles 28, big numbers 28 (tiles) and 48 (temperature, price).
+- Space: 4, 8, 12, 16, 24, 32, 48 px. Radius: 12 (controls), 20 (cards), 28 (sheets), pill (buttons, search, tab pill), 9 (icon chips).
+- One card: cream or ink surface, 1 px hairline border, no shadow, a 32 px icon chip in the group's logo colour, a 15 px title, optional "More" link on the right.
+- One navigation: bottom tabs (Today, News, Calendar, Lists, More) with a pill behind the open tab on the phone; a side rail from 1024 px. Search sits in the top bar on every screen, as a box on News and Settings.
+- The 2-line rule: at 375 px no tile title or list row label runs past 2 lines; a longer label is cut at 2 lines only where the full text is reachable (the row opens its page, and the link carries the full text as its name). Short labels (task, event, setting) stay on 1 line inside tiles, because tiles are only used for one number and one short line.
+
+### 9.5 Measured, C against D
+
+All numbers come from `docs/design/mock/measure.js` in headless Chrome (rows `d-*` and `c-*-design2`, `*-fold667` in `measure-mocks.json`, 2026-12-11). Light mode at 375 px unless a column says otherwise. "Short labels wrapped" counts task, event and setting names that break onto a second line; it is the number that shows C's weakness. Headlines may use 2 lines and are counted only when they pass 2.
+
+| Screen, 375 px | Look | Targets under 44 px | Font sizes | Lowest text contrast, light / dark | Lowest UI contrast, light / dark | Labels over 2 lines | Short labels wrapped | Sideways scroll | Filled orange buttons |
+|---|---|---|---|---|---|---|---|---|---|
+| Today | C | 0 of 15 | 6 | 6.03 / 6.82 | 4.69 / 4.10 | 0 | **5** | none | 0 |
+| Today | D | 0 of 21 | 6 | 4.76 / 6.82 | 4.69 / 4.10 | 0 | **0** | none | 1 |
+| News | C | 0 of 17 | 5 | 4.76 / 6.82 | 5.19 / 7.62 | 0 | 0 | none | 1 |
+| News | D | 0 of 18 | 5 | 6.39 / 6.82 | 4.16 / 4.61 | 0 | 0 | none | 0 |
+| Calendar | C | 0 of 14 | 5 | 4.76 / 7.09 | 4.16 / 4.10 | 0 | 0 | none | 1 |
+| Calendar | D | 0 of 15 | 5 | 4.76 / 7.09 | 4.16 / 4.10 | 0 | 0 | none | 1 |
+| Lists | C | 0 of 12 | 5 | 4.76 / 6.82 | 3.86 / 4.61 | 0 | 0 | none | 1 |
+| Lists | D | 0 of 17 | 5 | 4.76 / 5.47 | 3.86 / 4.61 | 0 | 0 | none | 1 |
+| Money | C | 0 of 10 | 6 | 6.39 / 6.82 | 6.03 / 4.10 | 0 | 0 | none | 0 |
+| Money | D | 0 of 11 | 6 | 6.39 / 6.82 | 4.81 / 4.10 | 0 | 0 | none | 0 |
+| First run | C | 0 of 4 | 4 | 4.76 / 7.09 | 3.43 / 4.61 | 0 | 0 | none | 1 |
+| First run | D | 0 of 5 | 4 | 4.76 / 7.09 | 3.43 / 4.10 | 0 | 0 | none | 1 |
+| Settings | D | 0 of 15 | 4 | 7.12 / 7.86 | 4.16 / 4.10 | 0 | 0 | none | 0 |
+| Tools | D | 0 of 11 | 6 | 4.76 / 7.09 | 4.81 / 6.60 | 0 | 0 | none | 1 |
+| States | D | 0 of 13 | 5 | 4.76 / 5.47 | 4.69 / 4.61 | 0 | 0 | none | 1 |
+| Today, Hebrew | D | 0 of 21 | 6 | 4.76 | 4.69 | 0 | 0 | none | 1 |
+
+- Every row: 0 text under 4.5:1 and 0 UI parts under 3:1, in both modes. At 1440 px all 18 D pictures have 0 targets under 44 px, no sideways scroll and no contrast fail.
+- Font sizes on Today: C 13, 15, 17, 20, 26, 40; D 13, 15, 17, 22, 28, 48 (6 each).
+- Text overlapping other text: 0 on every D picture, Hebrew included (fixed bars and screen-reader labels are left out of the count).
+- Labels cut and not reachable: 0. A cut label is always a link that opens the full item.
+- Token contrast (from `tokens-d.css`, the guard's own formula): text at least 4.76 light and 5.47 dark; the white or ink glyph on each group colour chip at least 4.69. The loading shapes (`--skel`, 1.41) are decoration and carry no meaning.
+- C's weakness, measured: in C's half-width tiles 5 task and event names break onto 2 lines ("Team / call", "Call the / dentist"). D shows them in full-width cards on 1 line; its tiles hold one big number and one short line.
+
+What the first phone screen shows (375 x 667, the bottom bar covers the rest):
+
+| Look | Whole | Partly |
+|---|---|---|
+| C | Date and summary, Weather | Next up and To-do tiles, 42 percent |
+| D | Date and summary (it names the next event), Weather | To-do card, 39 percent: its head and the add line |
+
+Look D names the next event in the summary sentence, so the next event is above the fold at 375 x 667. The 375 x 812 size (the ZP-UI3 done line) was not measured here.
+
+### 9.6 Conflicts with the brand and safety rules (owner decisions)
+
+The brand and safety rules win; where a leader pattern met one, D follows the rule. Open points for the owner are marked **Owner**.
+
+| Point | Leader pattern | Zimpost rule | D does |
+|---|---|---|---|
+| Stock colours | Robinhood shows losses in red | Red is for danger only; stocks never red for down | Down is slate grey with a down arrow and a minus sign; up is green with an up arrow and a plus |
+| Stock call to action | Robinhood puts "Buy" on the stock page | No own buy or sell call, "Information only, may be delayed" always shown | No buy button; the line sits in every stock card and tile |
+| Streaks and reminders | Duolingo streaks, Todoist karma | No engagement tricks | Left out |
+| Floating add button | Google Calendar, Todoist | Logo orange is the only primary colour, one per screen | The add action sits where the list is; at most 1 filled orange button per screen (measured) |
+| Delete in a swiped row | Apple Reminders red delete | Red for danger only | Delete is red: it is the danger case |
+| Icon chips | Apple Reminders coloured list icons | Logo bands mark card groups | **Owner**: D turns C's small group square into a 32 px chip in the same band colour, with a white or ink glyph (contrast at least 4.69). Keep the chips, or keep C's square |
+| Search everywhere | Google Calendar, NN/g | No new data collection | Searches only what is on the phone; nothing is sent. **Owner**: search across the whole app now, or later (idea in `docs/IDEAS.md`) |
+| Undo bar colours | Material snackbar (dark bar) | Cream day, ink night | The bar uses the opposite ground (ink by day, cream by night) so it stands out; Undo in orange text |
+
+No point needs Omer Hanegbi or Omri Siri: nothing here touches consent, children or contracts.
+
+### 9.7 If the owner picks D
+
+Section 7 stays as written; with D, each slice changes as below. The forbidden areas of section 7 stay (no `site/tales/`, `site/s/`, share, crypto or ZP-B1 and ZP-B2 storage files). Since ZP-PRF1 the page loads one bundle, `site/css/zimpost.css`: every slice edits the source CSS files in `site/css/`, then runs `python3 scripts/build-css.py`, then `python3 scripts/build-manifest.py`.
+
+| Slice | Change with D | Extra files | Extra done line (measured with `measure.js`) |
+|---|---|---|---|
+| ZP-UI1 Tokens | Take `docs/design/mock/tokens-d.css`: sizes 13, 15, 17, 22, 28, 48; new roles `--on-stripe`, `--inv-bg`, `--inv-text`, `--inv-accent`, `--skel`, `--r-chip` | `site/css/tokens.css`, `scripts/check_contrast.py` (add chip glyph and undo bar pairs; `--skel` is decoration) | Chip glyph on every group colour at least 4.5:1 and undo text at least 4.5:1, both modes |
+| ZP-UI2 Shell and tabs | Pill behind the open tab; tabs 64 px tall. The search icon and the rail search box ship only if the owner approves search (decision below) | `site/css/app.css` | Open tab has `aria-current` and a pill; tab bar clears a 34 px inset |
+| ZP-UI3 Cards and Today | Card head with a 32 px icon chip and a 15 px title; hairline border, no shadow; tiles hold one number and one short line; labels cut at 2 lines only when the full text is reachable. Today order: weather, To-do with quick add, Next up and Stocks tiles, Later today, News, Tools. Summary sentence built from counts | `cards.css`, `grid.css`, `weather.css`, `glance.css`, `site/js/screens/today.js`, `site/js/lib/cards.js` | 0 labels over 2 lines and 0 short labels wrapped at 375 px; weather, the next event and the first to-do above the fold at 375 x 812 |
+| ZP-UI4 Calendar and Lists | "Now" line in the agenda; a "..." button on every row holding Done and Delete; a 10-second Undo bar after a remove (the 30-day bin stays) | `calendar.css`, `lists.css`, `cal-list.js`, `todo.js`, `shopping.js`, new `site/js/lib/snack.js` | Every row action works by keyboard without a swipe; Undo restores the item (test) |
+| ZP-UI5 News and Money | Lead headline 22 px, a summary line under each headline, a "Refresh" button with the time, no pull gesture; News search filters today's loaded stories on the phone | `news.css`, `news.js`, `news-ui.js`, `news-screen-ui.js`, `stocks.css` | Refresh is a button of at least 44 px; no story text leaves the phone for search |
+| ZP-UI6 First run | Icon chip per choice, 4-part progress bar | `quiz.css`, `quiz.js` | Unchanged |
+| ZP-UI7 Settings, Tools, Checkup, right to left | Grouped settings rows that show the current value, a settings search box (filters the rows), icon chips on Tools | `settings.js`, `tools.css`, `checkup.css` | Hebrew screenshot: every "More" link at least 44 px wide |
+
+Not in any ZP-UI slice: search across the whole app (idea in `docs/IDEAS.md`, needs the owner's yes).

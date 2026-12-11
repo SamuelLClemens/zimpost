@@ -1,4 +1,4 @@
-# Handoff: 2026-12-11 (ZP-I18N1 string layer)
+# Handoff: 2026-12-11 (ZP-I18N1 string layer, ZP-DESIGN2 look D)
 
 ## ZP-I18N1 string layer (2026-12-11)
 - `js/lib/i18n.js` + `site/strings/en.json` (flat keys, `{name}` placeholders, `{one, other}` plurals, `Intl` dates and numbers). Loaded in `app.js` in parallel with the secret store; a failed load still draws, with readable words, and is counted (`stats()`). Home, News and Checkup speak through it; index.html and checkup html keep the same English as first paint, `scripts/check_strings.py` (check `strings`) fails on a literal or a key mismatch. Only `en` is allowed (`LANGS`); no switch, no Hebrew file.
@@ -18,8 +18,8 @@
 ## ZP-B2 and ZP-B1 (2026-12-10, merged)
 - B2: "Not saved" shows the reason; `lib/persist-request.js` asks for persistent storage at the first save; `scrubDamaged` cleans `myday.store.damaged`. B1: Settings "Back up everything" (`lib/backup.js`), never the secret store; restore previews counts. Not built: merge restore, encrypted backup. Not checked on the iPhone.
 
-## ZP-DESIGN1 new look (PR 122), docs and mocks only
-- `docs/design-large-update.md`, mocks in `docs/design/mock/`. HELD: no ZP-UI build until the owner picks a look (ZP-OWN-DESIGN, A recommended).
+## ZP-DESIGN1 and ZP-DESIGN2 looks, docs and mocks only
+- `docs/design-large-update.md` (section 9: merged look D), mocks in `docs/design/mock/` (`build_d.py`, `capture_d.py`). HELD: no ZP-UI build until the owner picks C or D (desk ZP-OWN-DESIGN2).
 
 ## ZP-H1 plan history (2026-12-09)
 - `docs/PLAN.md` is open work only; merged history is in `docs/PLAN-DONE.md` and `docs/PLAN-history.md`. Byte caps are in `scripts/check.py`. A merged slice moves from PLAN to PLAN-DONE with its PR number.
@@ -49,7 +49,7 @@
 5. Family command centre Q1, Q3, Q4, Q5, Q7, Q8 (Q2 and Q6 decided: build it all, encrypted). The owner's
    question "is there a legal issue with that?" goes to the legal contacts at the end consultation.
 6. Nightaroo: legal gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT (legal contacts); NR-Q1 to NR-Q7 (owner desk).
-7. ZP-OWN-DESIGN: pick look A, B or C (pictures `docs/design/mock/img/pair-*-today-375.png`).
+7. ZP-OWN-DESIGN2: look C or D (pictures `docs/design/mock/img/pair-cd-*-375.png`).
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.

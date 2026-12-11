@@ -1,0 +1,38 @@
+/* Look D (merged look) tokens. ZP-DESIGN2 proposal, docs only.
+   Ground and surfaces from look C. Same --name: #hex form as site/css/tokens.css. */
+:root {
+  color-scheme: light dark;
+  --bg: #F7F1E3; --surface: #FFFFFF; --surface-2: #EFE5CC; --line: #E4D8BC;
+  --text: #0F1420; --muted: #46506B; --border-strong: #6B7390;
+  --accent-fill: #D45F00; --on-accent: #0F1420; --accent: #A34800; --danger: #B3261C;
+  --up: #236B28; --down: #46506B;
+  --stripe-today: #9C6A00; --stripe-money: #1C2F6B; --stripe-world: #2B6CC4; --stripe-home: #6A3FA6;
+  --cal-sun: #9C6A00; --cal-navy: #1C2F6B; --cal-sky: #2B6CC4; --cal-purple: #6A3FA6;
+  --cal-green: #2E7D32; --cal-teal: #00796B; --cal-pink: #A3336E; --cal-slate: #4F5B66;
+  --cat-food: #9C6A00; --cat-home: #6A3FA6; --cat-transport: #2B6CC4; --cat-shopping: #2E7D32; --cat-other: #6B7390;
+  --cat-x1: #B0306A; --cat-x2: #00796B; --cat-x3: #7A4A2A; --cat-x4: #1C2F6B; --cat-x5: #6E7400; --cat-x6: #A21CAF;
+  --src-days: #1E7A5A; --on-days: #FFFFFF;
+  --on-stripe: #FFFFFF; --inv-bg: #0F1420; --inv-text: #FFF3D6; --inv-accent: #F58220; --skel: #E4D8BC;
+  --fs-small: 13px; --fs-ui: 15px; --fs-body: 17px; --fs-title: 22px; --fs-display: 28px; --fs-hero: 48px;
+  --lh-body: 1.45; --lh-snug: 1.3; --lh-tight: 1.15;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --r-ctl: 12px; --r-card: 20px; --r-big: 28px; --r-pill: 999px; --r-chip: 9px;
+  --elev-1: none;
+  --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --t-fast: 120ms; --t-slow: 240ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B0F18; --surface: #1A2133; --surface-2: #232C42; --line: #2E3852;
+    --text: #FFF3D6; --muted: #BDB5A2; --border-strong: #7E89A8;
+    --accent-fill: #F58220; --on-accent: #0F1420; --accent: #FF9A4A; --danger: #FF6A5C;
+    --up: #6CCB73; --down: #BDB5A2;
+    --stripe-today: #FFC21A; --stripe-money: #5C7BE0; --stripe-world: #6EC1FF; --stripe-home: #C88AD8;
+    --cal-sun: #FFC21A; --cal-navy: #5C7BE0; --cal-sky: #6EC1FF; --cal-purple: #C88AD8;
+    --cal-green: #6CCB73; --cal-teal: #4FD1C5; --cal-pink: #F28DC0; --cal-slate: #A9B6C2;
+    --cat-food: #FFC21A; --cat-home: #C88AD8; --cat-transport: #6EC1FF; --cat-shopping: #7BD88F; --cat-other: #BDB5A2;
+    --cat-x1: #FF8FC0; --cat-x2: #4DD8C8; --cat-x3: #E0A878; --cat-x4: #8C9EFF; --cat-x5: #D4DC5A; --cat-x6: #FFFFFF;
+    --src-days: #5FD3A4; --on-days: #0F1420;
+    --on-stripe: #0F1420; --inv-bg: #FFF3D6; --inv-text: #0F1420; --inv-accent: #A34800; --skel: #2E3852;
+  }
+}

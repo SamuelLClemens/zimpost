@@ -1,5 +1,56 @@
 // ZP-DESIGN1: one expression that measures the rendered look (fonts, spacing, radii, colours,
 // contrast, tap targets, density). Read by capture_before.py and capture.py.
+// ZP-DESIGN2 additions: label lines, cut text, filled orange buttons, UI contrast, text overlap, the fold.
+function design2(vis, textEls, parse, ratio, bgOf) {
+  const LABELS = '.row-title, .card-title, .tile-label, .headline, .kicker, .seg, .chip, .btn, .btn-text, .tab span, .rail-link span, .group-h';
+  const textNodes = (e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); const out = []; let n; while ((n = w.nextNode())) if (n.textContent.trim()) out.push(n); return out; };
+  const lines = (e) => { const tops = new Set(); textNodes(e).forEach((n) => { const r = document.createRange(); r.selectNodeContents(n);
+    [...r.getClientRects()].forEach((q) => { if (q.width > 1 && q.height > 1) tops.add(Math.round(q.top / 4)); }); }); return tops.size; };
+  const labels = [...document.querySelectorAll(LABELS)].filter(vis);
+  const name = (e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName) + ':' + e.textContent.trim().slice(0, 32);
+  const short = labels.filter((e) => !e.matches('.headline, .btn, .btn-text, .kicker'));
+  const wrapped = short.map((e) => [e, lines(e)]).filter(([, n]) => n >= 2).map(([e, n]) => name(e) + ':' + n);
+  const over2 = labels.map((e) => [e, lines(e)]).filter(([, n]) => n > 2).map(([e, n]) => name(e) + ':' + n + ' lines');
+  const clipped = labels.filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1)
+    .filter((e) => getComputedStyle(e).overflow !== 'visible');
+  const unreachable = clipped.filter((e) => !e.closest('[title], a[href]')).map(name);
+  const accent = parse(getComputedStyle(document.body).getPropertyValue('--accent-fill').trim().replace(/^#(..)(..)(..)$/, (m, r, g, b) => `rgb(${parseInt(r, 16)}, ${parseInt(g, 16)}, ${parseInt(b, 16)})`));
+  const same = (c) => c && accent && c.a > 0.5 && c.r === accent.r && c.g === accent.g && c.b === accent.b;
+  const orange = [...document.querySelectorAll('a, button, label, summary')].filter(vis)
+    .filter((e) => e.textContent.trim() && same(parse(getComputedStyle(e).backgroundColor))).map(name);
+  // UI parts that carry meaning (3:1 against what is behind them). Card borders and row lines are decoration.
+  const UI = [['.tick', '::before', 'borderTopColor'], ['.ev-bar', '', 'backgroundColor'], ['.day-dots i', '', 'backgroundColor'],
+    ['.chip-ic', '', 'backgroundColor'], ['.chip-ic .ic', '', 'stroke'], ['.add input', '', 'borderTopColor'], ['.search', '', 'borderTopColor'],
+    ['.tab[aria-current] .ic', '', 'stroke'], ['.rail-link[aria-current] .ic', '', 'stroke'], ['.spark', '', 'stroke'], ['.chart-line', '', 'stroke'],
+    ['.steps .is-on', '', 'backgroundColor'], ['.pick.is-on', '', 'borderTopColor'], ['.now-line', '::after', 'backgroundColor'],
+    ['.btn-quiet', '', 'borderTopColor'], ['.dot', '', 'backgroundColor'], ['.sw-del', '', 'backgroundColor']];
+  const ui = [];
+  UI.forEach(([sel, pseudo, prop]) => document.querySelectorAll(sel).forEach((e) => { if (!vis(e)) return;
+    const own = parse(getComputedStyle(e, pseudo || null)[prop]); if (!own || own.a < 0.5) return;
+    const host = prop === 'stroke' ? bgOf(e) : bgOf(pseudo ? e : (e.parentElement || e));
+    ui.push([sel + pseudo, +ratio(own, host).toFixed(2)]); }));
+  const uiMin = ui.length ? Math.min(...ui.map((x) => x[1])) : null;
+  const uiFails = ui.filter((x) => x[1] < 3).map((x) => x.join(':'));
+  // Text boxes that overlap (right to left proof): line boxes of different, unrelated elements.
+  const boxes = [];
+  const fixed = (e) => { for (let x = e; x; x = x.parentElement) if (getComputedStyle(x).position === 'fixed') return true; return false; };
+  textEls.filter((e) => !fixed(e) && !e.closest('.sr')).forEach((e) => textNodes(e).filter((n) => n.parentElement === e).forEach((n) => { const r = document.createRange(); r.selectNodeContents(n);
+    [...r.getClientRects()].forEach((q) => { if (q.width > 1 && q.height > 1) boxes.push([e, q]); }); }));
+  const overlaps = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const [a, p] = boxes[i], [b, q] = boxes[j]; if (a === b || a.contains(b) || b.contains(a)) continue;
+    const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+    if (w > 2 && h > 2) overlaps.push(name(a) + ' / ' + name(b));
+  }
+  const bar = document.querySelector('.tabbar'); const barTop = bar && vis(bar) ? bar.getBoundingClientRect().top : innerHeight;
+  const fold = [...document.querySelectorAll('.hello, .card')].filter(vis).map((c) => { const r = c.getBoundingClientRect();
+    const t = c.querySelector('.card-title, .display'); return {part: t ? t.textContent.trim() : c.className, top: Math.round(r.top), bottom: Math.round(r.bottom),
+      seen: r.top >= barTop ? 'no' : r.bottom <= barTop ? 'whole' : Math.round(100 * (barTop - r.top) / r.height) + '%'}; }).filter((x) => x.seen !== 'no');
+  return { labelsChecked: labels.length, labelsOver2Lines: over2.length, shortLabelsWrapped: wrapped.length, wrappedList: wrapped.slice(0, 12), labelsOver2List: over2.slice(0, 12),
+    labelsClipped: clipped.length, labelsClippedUnreachable: unreachable.length, unreachableList: unreachable.slice(0, 8),
+    orangeButtons: orange.length, orangeList: orange, uiChecked: ui.length, uiContrastMin: uiMin, uiFails: uiFails.slice(0, 10),
+    textOverlaps: overlaps.length, overlapList: overlaps.slice(0, 8), foldBottom: Math.round(barTop), fold };
+}
 (() => {
   const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; };
@@ -38,5 +89,6 @@
     targets: targets.length, smallTargets: small.length, smallTargetList: small.slice(0, 15),
     wordsAboveFold: words, textElementsAboveFold: inFold.length, cardsVisible: cards.filter((c) => c.getBoundingClientRect().top < vh).length,
     scrollWidthOk: document.documentElement.scrollWidth <= innerWidth,
+    ...design2(vis, textEls, parse, ratio, bgOf),
   };
 })()

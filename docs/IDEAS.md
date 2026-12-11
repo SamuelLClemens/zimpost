@@ -127,3 +127,9 @@ Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE
 - Lighthouse accessibility, a VoiceOver pass and a real iPhone Home Screen pass stay open (ZP-IPHONE1); `test_targets.py` also does not measure colour contrast (`check.py` does, from the tokens).
 - Hit area is the drawn box plus the `::after` of a control; if the new look (ZP-UI) removes that pattern the test will show it.
 - A calendar link (Hebcal.com) is 40.6 px high at 90 percent text size in Courier; give it a 44 px floor.
+
+## ZP-DESIGN2 function ideas (2026-12-11; outside the ZP-UI slices; none leaves this list until it ships or the owner drops it)
+- Search across the whole app (cards, tasks, events, notes, settings) from the search button in the top bar; today only News and Settings get a search field in the ZP-UI slices.
+- A one-line summary under the date on Today ("4 events, 3 tasks, light rain at 14:00"), written by code from the cards, not by AI.
+- Swipe on a list row for Done and Delete, always with the same actions in a visible row button (WCAG 2.5.7).
+- Loading placeholders (grey shapes) for a whole screen that takes more than 1 second; nothing for shorter waits.
