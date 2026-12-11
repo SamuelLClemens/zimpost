@@ -21,10 +21,12 @@ const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 
 
 // One unit switch for the whole stack: a tap on any printed unit changes that family in every
 // card ("zim:units"), and the focus goes back to the same switch so a keyboard user stays put.
-let unitsAbort = null;
+// One controller per page host, so a kept page (unsaved text) and a new one never cancel each other.
+const unitsAborts = new WeakMap();
 function wireUnitTaps(root) {
-  if (unitsAbort) unitsAbort.abort();
-  unitsAbort = new AbortController();
+  if (unitsAborts.has(root)) unitsAborts.get(root).abort();
+  const unitsAbort = new AbortController();
+  unitsAborts.set(root, unitsAbort);
   const wrapNow = tapUnits(root, units.get, (fam, span) => {
     const i = [...root.querySelectorAll(".u-tap")].indexOf(span);
     units.toggle(fam);
@@ -36,7 +38,8 @@ function wireUnitTaps(root) {
   tapFormats(root, unitsAbort.signal);
 }
 
-export function renderStack(root) {
+// `only` (optional) is a predicate on a layout card: the Calendar, Lists and More pages show a part of the stack.
+export function renderStack(root, only) {
   root.innerHTML = '<div class="stack"></div>';
   wireUnitTaps(root);
   const stack = root.firstChild;
@@ -47,6 +50,7 @@ export function renderStack(root) {
   root.prepend(makeBar(() => foldAll(true), () => foldAll(false)));
   for (const card of layout.cards()) {
     if (card.hidden || card.removed) continue;
+    if (only && !only(card)) continue;
     const el = shell(card);
     stack.appendChild(el);
     mount(el, card.cid);

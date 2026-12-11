@@ -1,4 +1,7 @@
-# Handoff: 2026-12-11 (ZP-UI1 tokens, ZP-I18N1, ZP-DESIGN2)
+# Handoff: 2026-12-11 (ZP-UI2 shell, ZP-UI1 tokens, ZP-I18N1)
+
+## ZP-UI2 shell and tabs (2026-12-11)
+- Look D shell: top bar (name, Settings), `nav.tabbar` (Today, News, Calendar, Lists, More; 64 px, pill, `aria-current`), a side rail from 1024 px (start side, right in Hebrew). `js/lib/nav.js` checks the hash and keeps one host per route: a page with typed text stays hidden and comes back as it was, and counts as unsaved for the update check. `#/calendar`, `#/lists`, `#/more` draw the existing cards (`screens/pages.js`); Today still shows all. No search. Test `scripts/browser/test_shell.py`; update test extended. Not done: iPhone Home Screen (owner desk). Next: ZP-UI3.
 
 ## ZP-UI1 tokens for look D (2026-12-11)
 - ZP-OWN-DESIGN2 closed: owner chose D on 2026-12-11. `site/css/tokens.css` now has D's ground, sizes (13 15 17 22 28 48, `--fs-small..hero`, old `--fs-s..2xl` are aliases), `--on-stripe`, `--inv-*`, `--skel`, `--r-chip`, `--up`/`--down`, `--sp-7`, `--r-ctl/big/pill`. `--r-card` stays 12 (D wants 20; ZP-UI3). Guard covers chip glyph, Undo bar, up/down. Layout: 0 elements moved. Home still has 8 font sizes (hardcoded 11 and 12 px in calendar and weather CSS, UI3 and UI4). Next: ZP-UI2.
@@ -21,11 +24,8 @@
 ## ZP-H1 plan history (2026-12-09)
 - `docs/PLAN.md` is open work only; merged history is in `docs/PLAN-DONE.md` and `docs/PLAN-history.md`. Byte caps are in `scripts/check.py`. A merged slice moves from PLAN to PLAN-DONE with its PR number.
 
-## NR-3 reader (2026-12-10), `site/tales/` only
-- Story format v1 `stories/<id>/story.json`; `js/lib/timing.js`; route `#/read/<id>`; Hebrew mirrors. Tests: `scripts/test_tales_timing.js`, `scripts/browser/test_tales_reader.py`. Not built: audio clock (NR-10), offline stories.
-
-## NR-6 and NR-1 (docs only)
-- `docs/nightaroo-in-zimpost.md` (design, slices NR-2 to NR-17, gates G-CHILD, G-VOICE, G-BOOKS, G-CONSENT); `docs/tales-legal-packet.md` (34 questions for Omer Hanegbi or Omri Siri, nothing sent). Owner desk: NR-Q1 to NR-Q7.
+## Nightaroo (NR-1, NR-3, NR-6)
+- Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.
 
 ## ZP-N1 and ZP-N2 (news screen, country map)
 - `#/news` with sections and text-only mode; Natural Earth maps in `site/data/maps/`, `js/lib/news-map.js`. Not built: city names (ZP-N4), followed threads (N6), story pictures (N5). Map wording for disputed lines is with the legal contacts.
