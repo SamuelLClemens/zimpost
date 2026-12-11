@@ -570,8 +570,8 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 /* Slice C2: Day and Week time grid. 44 px per hour, scrolls inside the card, never sideways. */
 .cal-top { flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .cw { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); overflow: hidden; }
-.cw-row { display: grid; grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); }
-.cw-gut { font-size: var(--fs-small); color: var(--muted); }
+.cw-row { display: grid; grid-template-columns: 56px repeat(var(--cols), minmax(0, 1fr)); }
+.cw-gut { font-size: var(--fs-small); color: var(--muted); white-space: nowrap; }
 .cw-gut-t { padding: var(--sp-1); align-self: center; }
 .cw-h { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 0; border-left: 1px solid var(--line); cursor: pointer; min-height: 44px; min-width: 0; overflow: hidden; }
 .cw-wd { font-size: var(--fs-s); color: var(--muted); font-weight: 700; }
@@ -603,7 +603,7 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .cw-pill.cw-e-pink, .cw-ev.cw-e-pink { border-left-color: var(--cal-pink); }
 .cw-pill.cw-e-slate, .cw-ev.cw-e-slate { border-left-color: var(--cal-slate); }
 .cw-pill.cw-e-days, .cw-ev.cw-e-days { border-left-color: var(--src-days); }
-@container (min-width: 440px) { .cw-scroll { height: 480px; } .cw-row { grid-template-columns: 48px repeat(var(--cols), minmax(0, 1fr)); } }
+@container (min-width: 440px) { .cw-scroll { height: 480px; } .cw-row { grid-template-columns: 64px repeat(var(--cols), minmax(0, 1fr)); } }
 
 /* Slice D: private layers. Small purple marks (the logo purple, never red), no text on a phone. */
 .cal-pv { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--stripe-home); flex: none; }
