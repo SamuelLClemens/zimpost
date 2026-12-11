@@ -398,7 +398,7 @@ All numbers come from `docs/design/mock/measure.js` in headless Chrome (rows `d-
 - Every row: 0 text under 4.5:1 and 0 UI parts under 3:1, in both modes. At 1440 px all 18 D pictures have 0 targets under 44 px, no sideways scroll and no contrast fail.
 - Font sizes on Today: C 13, 15, 17, 20, 26, 40; D 13, 15, 17, 22, 28, 48 (6 each).
 - Text overlapping other text: 0 on every D picture, Hebrew included (fixed bars and screen-reader labels are left out of the count).
-- Labels cut and not reachable: 0. A cut label is always a link that opens the full item.
+- Labels cut: 0 on all 38 D pictures (`labelsClipped`, `labelsClippedUnreachable` in `measure-mocks.json`). D clamps labels at 2 lines in CSS, but no sample label reaches the clamp.
 - Token contrast (from `tokens-d.css`, the guard's own formula): text at least 4.76 light and 5.47 dark; the white or ink glyph on each group colour chip at least 4.69. The loading shapes (`--skel`, 1.41) are decoration and carry no meaning.
 - C's weakness, measured: in C's half-width tiles 5 task and event names break onto 2 lines ("Team / call", "Call the / dentist"). D shows them in full-width cards on 1 line; its tiles hold one big number and one short line.
 
@@ -424,7 +424,7 @@ The brand and safety rules win; where a leader pattern met one, D follows the ru
 | Delete in a swiped row | Apple Reminders red delete | Red for danger only | Delete is red: it is the danger case |
 | Icon chips | Apple Reminders coloured list icons | Logo bands mark card groups | **Owner**: D turns C's small group square into a 32 px chip in the same band colour, with a white or ink glyph (contrast at least 4.69). Keep the chips, or keep C's square |
 | Search everywhere | Google Calendar, NN/g | No new data collection | Searches only what is on the phone; nothing is sent. **Owner**: search across the whole app now, or later (idea in `docs/IDEAS.md`) |
-| Undo bar colours | Material snackbar (dark bar) | Cream day, ink night | The bar uses the opposite ground (ink by day, cream by night) so it stands out; Undo in orange text |
+| Undo bar colours | Material snackbar (dark bar) | Cream day, ink night | **Owner**: the bar uses the opposite ground (ink by day, cream by night) so it stands out, Undo in orange text. Keep it, or use the card surface with a border |
 
 No point needs Omer Hanegbi or Omri Siri: nothing here touches consent, children or contracts.
 
