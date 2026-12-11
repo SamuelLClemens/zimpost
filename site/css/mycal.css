@@ -50,6 +50,6 @@
 .myc-acts .btn-quiet { font-size: var(--fs-s); }
 .myc-del { color: var(--danger); border-color: var(--danger); }
 .myc-add { display: grid; gap: var(--sp-2); }
-.myc textarea { display: block; width: 100%; min-height: 88px; font: inherit; font-size: 16px; line-height: 1.45; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); resize: vertical; }
+.myc textarea { display: block; width: 100%; min-height: 88px; font: inherit; font-size: 16px; line-height: 1.45; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--sp-3); resize: vertical; }
 .myc-add .btn { justify-self: start; }
 .myc-tools { margin-top: var(--sp-4); }

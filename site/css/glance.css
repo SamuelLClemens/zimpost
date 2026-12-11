@@ -15,7 +15,7 @@
 .gl-say { margin-top: var(--sp-2); min-height: 44px; }
 .gl-sun { color: var(--muted); }
 .gl-pic { margin: var(--sp-3) 0 0; }
-.gl-pic img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--r-card); background: var(--surface-2); }
+.gl-pic img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--r-ctl); background: var(--surface-2); }
 .gl-pic figcaption { margin-top: var(--sp-2); font-size: var(--fs-s); color: var(--text); }
 .gl-credit { display: block; margin-top: var(--sp-1); font-size: var(--fs-s); color: var(--muted); }
 .gl-hist { margin-top: var(--sp-2); }

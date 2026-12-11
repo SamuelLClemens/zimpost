@@ -7,6 +7,7 @@ Run: python3 -I scripts/browser/test_update_delivery.py   (needs Chrome; CHROME=
 2. Page with typed text (also after switching tabs and back): same publish. The page is NOT reloaded, the typed text is still there, the page still
    runs release A's files (no mix), "Update ready" shows and both caches are kept.
 3. The text is cleared and the person leaves the app: the page moves to B and the old cache is removed.
+Runs 2 and 3 twice: with the Settings calendar form, and with the Today quick add (ZP-UI3: the to-do field).
 """
 import shutil
 import sys
@@ -42,6 +43,16 @@ CLEAR = """(() => {
   i.dispatchEvent(new Event('change', {bubbles: true}));
   return !document.querySelector("[data-dirty='1']");
 })()"""
+# The field the typed text goes in; the quick add on Today replaces the Settings field for the third scenario.
+SETTINGS_FIELD = "#calendars input[type=text]"
+QUICK_FIELD = "[data-cid=c-todo] .td-add input[type=text]"
+OPEN_TODAY = """(async () => {
+  const st = await import('/js/lib/store.js');
+  st.set('quiz', {state: 'skipped', at: Date.now()});
+  location.hash = '#/';
+  await new Promise(r => setTimeout(r, 1200));
+  return document.querySelector(%r) ? 'ok' : 'no quick add';
+})()""" % QUICK_FIELD
 # Returning to the app: the page checks for a release on visibilitychange to visible.
 RETURN = "document.dispatchEvent(new Event('visibilitychange')); true"
 # Leaving the app with nothing unsaved: the page moves unseen. The state is faked for this one call.
@@ -74,8 +85,9 @@ def boot(cdp, url, ver):
     return ready
 
 
-def scenario(tmp, name, dirty):
+def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
     c = h.Checks(name)
+    swap = lambda js: js.replace(SETTINGS_FIELD, field)
     dir_a, dir_b = Path(tmp) / "a", Path(tmp) / "b"
     ver_a = h.build_release(dir_a)
     ver_b = h.build_release(dir_b, mutate=MARK)
@@ -87,15 +99,18 @@ def scenario(tmp, name, dirty):
         h.wait_for(cdp, f"document.getElementById('version').textContent.includes('{ver_a}')")
         cdp.value("window.__zpMarker = 'still-here'")
         if dirty:
-            c.ok(cdp.value(OPEN_FORM, wait=True) == "ok", "settings form opened")
-            c.ok(cdp.value(TYPE) is True, "typed text marks the page unsaved")
+            if field == QUICK_FIELD:
+                c.ok(cdp.value(OPEN_TODAY, wait=True) == "ok", "Today quick add shown")
+            else:
+                c.ok(cdp.value(OPEN_FORM, wait=True) == "ok", "settings form opened")
+            c.ok(cdp.value(swap(TYPE)) is True, "typed text marks the page unsaved")
             # ZP-UI2: leave through the tabs and come back; the text is kept and the page keeps its state.
             cdp.value("location.hash = '#/news'; true")
             cdp.sleep(600)
             c.ok(cdp.value("document.querySelector('.tab[aria-current=page]').dataset.nav") == "/news", "News is the open tab")
-            cdp.value("location.hash = '#/settings'; true")
+            cdp.value("location.hash = '#/' + %r; true" % ("" if field == QUICK_FIELD else "settings"))
             cdp.sleep(600)
-            back = cdp.value(STATE, wait=True) or {}
+            back = cdp.value(swap(STATE), wait=True) or {}
             c.ok(back.get("typed") == TYPED, "text typed before switching tabs is still there after coming back", str(back))
         srv.root = str(dir_b)   # publish release B
         cdp.value(RETURN)
@@ -108,7 +123,7 @@ def scenario(tmp, name, dirty):
         else:
             h.wait_for(cdp, "document.getElementById('update-chip') && !document.getElementById('update-chip').hidden", timeout=20)
             cdp.sleep(3500)   # longer than the worker's 1.5 s question to other windows
-            s = cdp.value(STATE, wait=True) or {}
+            s = cdp.value(swap(STATE), wait=True) or {}
             c.ok(s.get("marker") == "still-here", "page with typed text was not reloaded", str(s))
             c.ok(s.get("typed") == TYPED, "typed text is still there", str(s))
             c.ok(s.get("chip") is True, "Update ready is shown", str(s))
@@ -116,7 +131,7 @@ def scenario(tmp, name, dirty):
             c.ok(s.get("ctl") == ver_a, "old worker still controls the page", str(s))
             c.ok(s.get("app") is False, "page still gets the old release files (no mix)", str(s))
             c.ok(s.get("caches") == sorted([f"myday-{ver_a}", f"myday-{ver_b}"]), "both release caches kept", str(s))
-            c.ok(cdp.value(CLEAR) is True, "text cleared, page is clean")
+            c.ok(cdp.value(swap(CLEAR)) is True, "text cleared, page is clean")
             cdp.value(LEAVE)
             moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % ver_b, timeout=30)
             s = cdp.value(STATE, wait=True) or {}
@@ -132,10 +147,10 @@ def main():
     tmp = tempfile.mkdtemp(prefix="zp-upd-")
     bad = 0
     try:
-        for name, dirty in (("update-clean-page", False), ("update-unsaved-text", True)):
+        for name, dirty, field in (("update-clean-page", False, SETTINGS_FIELD), ("update-unsaved-text", True, SETTINGS_FIELD), ("update-unsaved-quick-add", True, QUICK_FIELD)):
             sub = Path(tmp) / name
             sub.mkdir()
-            c = scenario(sub, name, dirty)
+            c = scenario(sub, name, dirty, field)
             print(f"{name}: {c.n - c.bad} of {c.n} checks passed")
             bad += c.bad
     finally:

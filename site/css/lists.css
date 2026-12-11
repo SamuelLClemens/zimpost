@@ -17,7 +17,7 @@
 .nts-tag { justify-self: start; font-size: var(--fs-s); font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0 var(--sp-2); }
 .nts-more { margin-top: var(--sp-2); }
 .nts-undo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0 0; font-size: var(--fs-s); color: var(--text); }
-.nts-ed textarea { display: block; width: 100%; min-height: 200px; font: inherit; font-size: 16px; line-height: 1.45; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); resize: vertical; }
+.nts-ed textarea { display: block; width: 100%; min-height: 200px; font: inherit; font-size: 16px; line-height: 1.45; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--sp-3); resize: vertical; }
 .nts-actions { margin-top: var(--sp-3); }
 .nts-voice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); }
 .nts-rec { min-height: 44px; }
@@ -38,8 +38,12 @@
 .shp-tools { margin-top: var(--sp-3); }
 
 /* To-do (slice C1). */
-.td-add { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-2); }
-.td-add input[type="text"] { grid-column: 1 / -1; }
+.td-add { position: relative; display: grid; grid-template-columns: 1fr auto; gap: var(--sp-2); }
+.td-add input[type="text"] { grid-column: 1; grid-row: 1; }
+.td-add .btn { grid-column: 2; grid-row: 1; min-height: 44px; }
+.td-add input[type="date"] { grid-column: 1 / -1; grid-row: 2; }
+/* Quick add (ZP-UI3): one line, text and Add. The due date opens under it when the form has focus (so Tab reaches it) or a date is set. */
+.td-add:not(:focus-within):not(.has-due) input[type="date"] { display: none; }
 .td-add input { min-height: 44px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 var(--sp-3); min-width: 0; }
 .td-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
 .td-row { display: flex; align-items: center; gap: var(--sp-2); }

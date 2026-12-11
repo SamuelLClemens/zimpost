@@ -118,6 +118,9 @@ export async function render(host, ctx) {
   const mark = () => {
     const t = root.querySelector("input[type='text']");
     if (t && t.value.trim()) root.dataset.dirty = "1"; else delete root.dataset.dirty;
+    const dd = root.querySelector("input[type='date']");
+    const form = root.querySelector(".td-add");
+    if (form && dd) form.classList.toggle("has-due", Boolean(dd.value));
   };
   root.addEventListener("input", mark);
 

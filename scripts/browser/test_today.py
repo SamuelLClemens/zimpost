@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Headless Chrome: Today in look D (ZP-UI3) at 375 x 812 with insets 47 and 34 (and 1440 px with WIDTH=1440).
+
+Run: python3 -I scripts/browser/test_today.py   (needs Chrome; CHROME=path to override)
+Env: LIST=1 prints the measured numbers; DARK=1 dark mode; SHOTS=dir saves a screenshot.
+Fixture: a stand-in for /api/weather and /api/calendar (today_fixture.py), two to-dos typed through the real form.
+Font sizes count HTML text (SVG text is in drawing units, scaled by its picture).
+Checks: weather, the next event (summary and tile) and the first to-do above the fold; the order weather, To-do,
+Next up, Calendar, News, Tools; 0 labels over 2 lines and 0 short labels wrapped; scroll width equals the viewport;
+at most 6 font sizes of visible text; no search field; a moved card keeps the person's own order.
+"""
+import base64
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness as h
+import test_news_screen as news
+import today_fixture as fx
+
+MEASURE = """(() => {
+  const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; };
+  const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+  const page = document.querySelector('.page:not([hidden])');
+  const lineCount = (e) => { const cs = getComputedStyle(e); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3; return Math.round(e.getBoundingClientRect().height / lh); };
+  const LABELS = '.wcard-title, .wcard-sum, .tile-name, .tile-label, .tile-num, .td-t, .td-due, .tab-label, .brand, .wx-more';
+  const labels = [...document.querySelectorAll(LABELS)].filter(vis);
+  const text = [...page.querySelectorAll('*')].filter((e) => !e.closest('svg') && vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+  const types = [...page.querySelectorAll('.stack > .wcard, .stack > .tile')].map((e) => e.dataset.type || 'tile');
+  const bar = document.querySelector('.tabbar');
+  const row = page.querySelector('[data-cid=c-todo] .td-row');
+  return {
+    H: innerHeight, W: innerWidth, sw: document.documentElement.scrollWidth,
+    barTop: bar && getComputedStyle(bar).display !== 'none' ? r(bar)[0] : innerHeight,
+    weather: r(page.querySelector('[data-type=weather]')), todoRow: row ? r(row) : null,
+    sum: page.querySelector('.today-sum').getBoundingClientRect().bottom, sumText: page.querySelector('.today-sum').textContent,
+    tile: (() => { const t = page.querySelector('.tile'); return t && !t.hidden ? [r(t), t.querySelector('.tile-label').textContent, t.getAttribute('title')] : null; })(),
+    types,
+    over2: labels.filter((e) => lineCount(e) > 2).map((e) => e.className + ':' + e.textContent.slice(0, 30)),
+    wrapped: labels.filter((e) => e.textContent.trim().length <= 16 && lineCount(e) > 1).map((e) => e.className + ':' + e.textContent.slice(0, 30)),
+    sizes: [...new Set(text.map((e) => getComputedStyle(e).fontSize))].sort((a, b) => parseFloat(a) - parseFloat(b)),
+    bigSmall: text.filter((e) => ['10px', '30px'].includes(getComputedStyle(e).fontSize)).map((e) => e.tagName + '.' + (e.getAttribute('class') || '') + ' in ' + ((e.closest('[data-cid]') || {}).dataset || {}).cid).slice(0, 4),
+    search: document.querySelectorAll('.top [type=search], .tabbar [type=search]').length,
+    radius: getComputedStyle(page.querySelector('.wcard')).borderRadius, shadow: getComputedStyle(page.querySelector('.wcard')).boxShadow,
+    chip: [...page.querySelectorAll('.wcard-icon')].map((e) => Math.round(e.getBoundingClientRect().width)),
+    titleSize: getComputedStyle(page.querySelector('.wcard-title')).fontSize,
+  };
+})()"""
+
+
+def main():
+    width = int(os.environ.get("WIDTH", "375"))
+    dark = bool(os.environ.get("DARK"))
+    tag = f"{width}{'-dark' if dark else ''}"
+    tmp = tempfile.mkdtemp(prefix="zp-today-")
+    c = h.Checks("today-" + tag)
+    h.build_release(Path(tmp) / "site")
+    srv = h.Server(Path(tmp) / "site")
+    chrome, profile, cdp = h.start_chrome(width, 812)
+    try:
+        cdp.call("Emulation.setFocusEmulationEnabled", enabled=True)
+        if width < 1024:
+            cdp.call("Emulation.setSafeAreaInsetsOverride", insets={"top": 47, "bottom": 34, "left": 0, "right": 0})
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=news.STUB)
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=fx.STUB)
+        cdp.call("Page.navigate", url=srv.url)
+        h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
+        c.ok(cdp.value(fx.SETUP, wait=True) is True, "fixture set")
+        cdp.sleep(1000)
+        cdp.value(fx.SETUP, wait=True)
+        cdp.call("Page.navigate", url=srv.url + "?again=1#/")
+        h.wait_for(cdp, "document.querySelectorAll('.wcard').length >= 6")
+        h.wait_for(cdp, "document.querySelector('.wx-top') !== null", timeout=20)
+        for word in ("Call the dentist", "Pay the invoice"):
+            cdp.value(f"""(() => {{ const f = document.querySelector('[data-cid=c-todo] form'); const i = f.querySelector('input[type=text]');
+              i.value = {word!r}; i.dispatchEvent(new Event('input', {{bubbles: true}})); f.requestSubmit(); return true; }})()""")
+            cdp.sleep(500)
+        cdp.value("document.activeElement.blur(); window.scrollTo(0, 0); true")
+        h.wait_for(cdp, "!!document.querySelector('.tile:not([hidden])')", timeout=15)
+        cdp.sleep(800)
+        m = cdp.value(MEASURE)
+        if os.environ.get("LIST"):
+            print(f"  {tag}: {m}")
+        c.ok(m["sw"] <= m["W"], "scroll width equals the viewport", f"{m['sw']} of {m['W']}")
+        c.ok(m["types"][:6] == ["weather", "todo", "tile", "calendar", "news", "tools"], "order: weather, To-do, Next up, Calendar, News, Tools", str(m["types"]))
+        if width < 1024:
+            limit = m["barTop"]
+            c.ok(m["weather"][1] <= limit, "weather above the fold (375 x 812, insets 47 and 34)", f"bottom {m['weather'][1]} of {limit}")
+            c.ok(m["sum"] <= limit and "Team call" in m["sumText"], "the next event is in the summary above the fold", f"{m['sum']} {m['sumText']}")
+            c.ok(m["todoRow"] is not None and m["todoRow"][1] <= limit, "the first to-do is above the fold", f"{m['todoRow']} of {limit}")
+        c.ok(m["tile"] is not None and "Team call" in m["tile"][1] and "Next up" in m["tile"][2], "Next up tile holds the event and its full text", str(m["tile"]))
+        c.ok(not m["over2"], "0 labels over 2 lines", str(m["over2"]))
+        c.ok(not m["wrapped"], "0 short labels wrapped", str(m["wrapped"]))
+        c.ok(len(m["sizes"]) <= 6, "at most 6 font sizes of visible text", str(m["sizes"]))
+        c.ok(m["search"] == 0, "no search field", str(m["search"]))
+        c.ok(m["radius"] == "20px" and m["shadow"] == "none", "card: 20 px corner, hairline, no shadow", f"{m['radius']} {m['shadow']}")
+        c.ok(all(w == 32 for w in m["chip"] if w) and m["titleSize"] == "15px", "card head: 32 px chip, 15 px title", f"{m['chip']} {m['titleSize']}")
+        if os.environ.get("SHOTS"):
+            Path(os.environ["SHOTS"], f"today-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+        # A moved card keeps the person's own order: News goes before Weather, and Today now shows the stored order (glance, news, weather).
+        cdp.value("""(async () => { (await import('/js/lib/layout.js')).moveBefore('c-news', 'c-weather'); return true; })()""", wait=True)
+        cdp.value("location.hash = '#/news'; true")
+        cdp.sleep(500)
+        cdp.value("location.hash = '#/'; true")
+        cdp.sleep(1200)
+        first = cdp.value("[...document.querySelectorAll('.page:not([hidden]) .stack > .wcard')].map((e) => e.dataset.type).slice(0, 2).join()")
+        c.ok(first == "glance,news", "after a move, Today keeps the person's own order", str(first))
+        # Calendar, Lists and More still draw their cards through the same code.
+        for route, want in (("/calendar", "c-calendar"), ("/lists", "c-todo"), ("/more", "c-tools")):
+            cdp.value(f"location.hash = '#{route}'; true")
+            cdp.sleep(900)
+            c.ok(cdp.value(f"!!document.querySelector('.page:not([hidden]) [data-cid={want}]')"), f"{route} still shows {want}")
+    finally:
+        h.stop_chrome(chrome, profile)
+        srv.close()
+        shutil.rmtree(tmp, ignore_errors=True)
+    c.finish()
+
+
+if __name__ == "__main__":
+    main()

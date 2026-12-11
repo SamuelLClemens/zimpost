@@ -32,7 +32,7 @@
 .cal-nav .btn-quiet { padding: 0 var(--sp-3); min-width: 44px; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .cal-wk { text-align: center; color: var(--muted); font-size: var(--fs-s); font-weight: 700; padding: var(--sp-1) 0; }
-.cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 48px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-card); cursor: pointer; }
+.cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 48px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-ctl); cursor: pointer; }
 /* A phone card is about 307 px wide: seven columns would be 42 px. Let the month grid use the card padding. */
 @container (max-width: 330px) { .cal-grid { margin-inline: calc(var(--sp-2) * -1); } }
 .cal-empty { visibility: hidden; }
@@ -44,7 +44,7 @@
 
 .cal-h { margin: 0 0 var(--sp-2); font-size: var(--fs-m); font-weight: 700; }
 .cal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.cal-item { display: flex; align-items: stretch; gap: var(--sp-3); background: var(--surface-2); border-radius: var(--r-card); padding: var(--sp-3); }
+.cal-item { display: flex; align-items: stretch; gap: var(--sp-3); background: var(--surface-2); border-radius: var(--r-ctl); padding: var(--sp-3); }
 .cal-mark { flex: none; width: 6px; border-radius: 3px; }
 .cal-body { flex: 1; min-width: 0; display: grid; gap: 2px; align-content: start; }
 .cal-t { overflow-wrap: anywhere; }
@@ -61,7 +61,7 @@
 
 .cal-form { display: grid; gap: 0; }
 .cal-form-title { margin: 0 0 var(--sp-3); font-size: var(--fs-l); }
-.cal-form textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); resize: vertical; }
+.cal-form textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--sp-3); resize: vertical; }
 .cal-check { display: flex; align-items: center; gap: var(--sp-3); }
 .cal-check input { width: 24px; height: 24px; min-height: 0; flex: none; }
 .cal-check label { margin: 0; }
@@ -73,14 +73,14 @@
 /* Slice A: day cells carry their entries when the card is wide enough; narrow cards keep dots. */
 .cal-head { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; padding: 0 var(--sp-1); }
 .cal-badge { font-size: var(--fs-s); line-height: 1; }
-.cal-sub2 { font-size: 12px; color: var(--muted); line-height: 1.1; }
-.cal-mk { font-size: 11px; line-height: 1.1; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-sub2 { font-size: var(--fs-small); color: var(--muted); line-height: 1.1; }
+.cal-mk { font-size: var(--fs-small); line-height: 1.1; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal-lines { display: none; width: 100%; text-align: left; }
-.cal-ln { display: flex; align-items: center; gap: 3px; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-ln { display: flex; align-items: center; gap: 3px; font-size: var(--fs-small); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-ln .cal-dot { width: 6px; height: 6px; }
 .cal-lt { color: var(--muted); font-variant-numeric: tabular-nums; }
 .cal-sel .cal-lt, .cal-sel .cal-sub2 { color: inherit; }
-.cal-more { display: block; font-size: 11px; color: var(--muted); }
+.cal-more { display: block; font-size: var(--fs-small); color: var(--muted); }
 .cal-sel .cal-more { color: inherit; }
 @container (min-width: 440px) {
   .cal-cell { min-height: 92px; align-items: stretch; padding: var(--sp-1); }
@@ -127,7 +127,7 @@
 
 /* Settings > Calendars: the owner's list (slice 13b) */
 .cal-list { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }
-.cal-row { border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-3); background: var(--surface-2); }
+.cal-row { border: 1px solid var(--line); border-radius: var(--r-ctl); padding: var(--sp-3); background: var(--surface-2); }
 .cal-row[data-off] .cal-row-text, .cal-row[data-off] > .cal-row-head > .cal-swatch { opacity: 0.6; }
 .cal-row-head { display: flex; align-items: center; gap: var(--sp-3); }
 .cal-row-text { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
@@ -148,9 +148,9 @@
 
 /* Slice C2: Day and Week time grid. 44 px per hour, scrolls inside the card, never sideways. */
 .cal-top { flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
-.cw { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.cw { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); overflow: hidden; }
 .cw-row { display: grid; grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); }
-.cw-gut { font-size: 11px; color: var(--muted); }
+.cw-gut { font-size: var(--fs-small); color: var(--muted); }
 .cw-gut-t { padding: var(--sp-1); align-self: center; }
 .cw-h { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 0; border-left: 1px solid var(--line); cursor: pointer; min-height: 44px; min-width: 0; overflow: hidden; }
 .cw-wd { font-size: var(--fs-s); color: var(--muted); font-weight: 700; }
@@ -159,18 +159,18 @@
 .cw-h .cal-mk { width: calc(100% - 6px); }
 .cw-alldays { border-top: 1px solid var(--line); }
 .cw-ad { border-left: 1px solid var(--line); padding: 2px; display: grid; gap: 2px; align-content: start; min-width: 0; }
-.cw-pill { font: inherit; font-size: 11px; border-radius: 4px; padding: 2px 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.cw-pill { font: inherit; font-size: var(--fs-small); border-radius: 4px; padding: 2px 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .cw-scroll { height: 360px; overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line); }
 .cw-body { height: calc(24 * var(--row)); position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px), var(--line) var(--row)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2)); }
 .cw-hours { position: relative; }
 .cw-hr { position: absolute; right: 4px; transform: translateY(-50%); text-align: right; line-height: 1.1; max-width: calc(100% - 4px); }
 .cw-col { position: relative; border-left: 1px solid var(--line); min-width: 0; cursor: cell; }
 .cw-today { background: color-mix(in srgb, var(--stripe-today) 8%, transparent); }
-.cw-ev { position: absolute; font: inherit; font-size: 11px; line-height: 1.2; border-radius: 4px; padding: 2px 3px; text-align: left; overflow: hidden; cursor: pointer; box-sizing: border-box; }
+.cw-ev { position: absolute; font: inherit; font-size: var(--fs-small); line-height: 1.2; border-radius: 4px; padding: 2px 3px; text-align: left; overflow: hidden; cursor: pointer; box-sizing: border-box; }
 .cw-et { font-weight: 700; font-variant-numeric: tabular-nums; }
 .cw-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 2; pointer-events: none; }
 .cw-sh { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--stripe-today); z-index: 1; pointer-events: none; }
-.cw-sh-t { position: absolute; top: 1px; right: 2px; font-size: 10px; color: var(--muted); background: var(--bg); padding: 0 2px; border-radius: 2px; }
+.cw-sh-t { position: absolute; top: 1px; right: 2px; font-size: var(--fs-small); color: var(--muted); background: var(--bg); padding: 0 2px; border-radius: 2px; }
 /* Blocks stay legible in both themes: neutral fill, a thick edge in the source colour. */
 .cw-pill, .cw-ev { background: var(--surface-2); color: var(--text); border-left: 4px solid var(--text); }
 .cw-pill.cw-e-sun, .cw-ev.cw-e-sun { border-left-color: var(--cal-sun); }
@@ -187,7 +187,7 @@
 /* Slice D: private layers. Small purple marks (the logo purple, never red), no text on a phone. */
 .cal-pv { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--stripe-home); flex: none; }
 .cal-pvs { display: flex; gap: 3px; justify-content: center; min-height: 7px; }
-.cal-pv-t { display: none; font-size: 11px; color: var(--muted); }
+.cal-pv-t { display: none; font-size: var(--fs-small); color: var(--muted); }
 .cal-sel .cal-pv { box-shadow: 0 0 0 1.5px var(--bg); }
 @container (min-width: 440px) { .cal-pvs { justify-content: flex-start; align-items: center; padding: 0 var(--sp-1); } .cal-pv-t { display: inline; margin-left: 2px; } }
 .cw-h .cal-pvs { padding: 0; }
@@ -195,7 +195,7 @@
 .cal-priv, .cal-priv-day { border-top: 1px solid var(--line); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
 .cal-priv .cal-chip .cal-pv { margin-right: 2px; }
 .cal-pvform { display: grid; gap: 0; }
-.cal-pvform select, .cal-pvform input[type="password"], .cal-pvform input[type="text"] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); min-height: 44px; }
+.cal-pvform select, .cal-pvform input[type="password"], .cal-pvform input[type="text"] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--sp-3); min-height: 44px; }
 .cal-sel .cal-pv-t { color: inherit; }
 
 /* Drag to move and stretch (slice B2). The grip is the foot of an own event; it reaches 34 px, mostly below the block, so the rest of the block still moves it. */

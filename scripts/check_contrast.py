@@ -31,7 +31,8 @@ UI_PAIRS += [("src-days", "surface"), ("src-days", "bg"), ("src-days", "surface-
 TEXT_PAIRS += [("on-days", "src-days")]
 # Look D (ZP-UI1): the glyph on every group colour chip, the Undo bar text and its orange action word,
 # and money up/down text. --skel (loading shapes) is decoration and exempt.
-TEXT_PAIRS += [("on-stripe", c) for c in STRIPES] + [("inv-text", "inv-bg"), ("inv-accent", "inv-bg"),
+# ZP-UI3: the card chip of the "me" group (and any card with no group) is the text colour; its glyph is --on-stripe.
+TEXT_PAIRS += [("on-stripe", c) for c in STRIPES] + [("on-stripe", "text"), ("inv-text", "inv-bg"), ("inv-accent", "inv-bg"),
                ("up", "bg"), ("up", "surface"), ("up", "surface-2"),
                ("down", "bg"), ("down", "surface"), ("down", "surface-2")]
 # Slice 2b (2026-12-03, logo palette): logo orange #F58220 is 2.35:1 on cream, so light mode uses the

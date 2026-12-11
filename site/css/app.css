@@ -50,7 +50,7 @@ body[data-route="/quiz"] { padding-block-end: env(safe-area-inset-bottom); }
   body[data-route="/quiz"] { padding-inline-start: 0; }
 }
 main { flex: 1; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-4); box-shadow: var(--shadow); margin: 0 0 var(--sp-3); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-4); margin: 0 0 var(--sp-3); }
 .hero { position: relative; overflow: hidden; border-radius: var(--r-hero); padding: calc(var(--sp-5) + var(--stripe-h)) var(--sp-4) var(--sp-5); }
 .hero::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--stripe-h); background: var(--stripes); }
 .hero h1 { margin: 0; font-size: var(--fs-xl); }
@@ -69,7 +69,7 @@ main { flex: 1; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
 .drop { stroke: var(--accent-news); stroke-width: 3; stroke-linecap: round; fill: none; }
 .bolt { fill: var(--accent-weather); }
 label { display: block; font-weight: 600; margin: 0 0 var(--sp-2); }
-input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); min-height: 44px; }
+input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--sp-3); min-height: 44px; }
 .field { margin-bottom: var(--sp-4); }
 /* The sun orange is the only primary-action colour. The --accent edge keeps the button's boundary at 3:1 or more. */
 .btn { display: inline-block; font: inherit; font-weight: 700; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 999px; padding: var(--sp-3) var(--sp-5); min-height: 44px; text-decoration: none; cursor: pointer; }

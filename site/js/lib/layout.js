@@ -1,4 +1,5 @@
 // The card layout (layout.v1, PLAN 6.3): personal, per device, array order is display order.
+// `ordered: true` (additive) is set when the person moves a card; until then Today shows the look D order.
 // Cards of a type this build does not know are kept untouched, so a rollback never loses them.
 import * as store from "./store.js";
 
@@ -27,6 +28,7 @@ export function move(cid, step) {
   if (i < 0 || j < 0 || j >= layout.cards.length) return false;
   const [c] = layout.cards.splice(i, 1);
   layout.cards.splice(j, 0, c);
+  layout.ordered = true;
   store.set("layout", layout);
   return true;
 }
@@ -81,6 +83,7 @@ export function moveBefore(cid, beforeCid) {
   const [c] = layout.cards.splice(i, 1);
   const j = beforeCid ? layout.cards.findIndex((x) => x.cid === beforeCid) : -1;
   if (j < 0) layout.cards.push(c); else layout.cards.splice(j, 0, c);
+  layout.ordered = true;
   store.set("layout", layout);
   return true;
 }
