@@ -98,7 +98,7 @@ MEASURE = r"""(() => {
   const trect = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    if (!n.textContent.trim() || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('script, style, noscript, svg')) continue;
+    if (!n.textContent.trim() || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('script, style, noscript, svg, .tabbar, .sr-only')) continue;  // the fixed tab bar sits over scrolled content on purpose; sr-only text is not painted
     const range = document.createRange();
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) {
@@ -125,7 +125,7 @@ MEASURE = r"""(() => {
   }
   const clipped = all.filter((el) => { const cs = getComputedStyle(el); return (cs.overflowX === 'hidden' || cs.overflowX === 'clip') && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && el.textContent.trim().length > 0; });
   const brand = document.querySelector('.brand');
-  const nav = document.querySelector('header.top nav');
+  const nav = document.querySelector('header.top .top-link');
   return {
     dir: document.documentElement.dir, lang: document.documentElement.lang,
     scrollW: document.documentElement.scrollWidth, W,

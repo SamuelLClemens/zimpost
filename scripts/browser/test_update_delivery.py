@@ -4,7 +4,7 @@
 Run: python3 -I scripts/browser/test_update_delivery.py   (needs Chrome; CHROME=path to override)
 1. Clean page: an old copy (release A) is open, release B is published, the page returns to the app:
    it moves to B (version line, cache, reload) with no tap.
-2. Page with typed text: same publish. The page is NOT reloaded, the typed text is still there, the page still
+2. Page with typed text (also after switching tabs and back): same publish. The page is NOT reloaded, the typed text is still there, the page still
    runs release A's files (no mix), "Update ready" shows and both caches are kept.
 3. The text is cleared and the person leaves the app: the page moves to B and the old cache is removed.
 """
@@ -89,6 +89,14 @@ def scenario(tmp, name, dirty):
         if dirty:
             c.ok(cdp.value(OPEN_FORM, wait=True) == "ok", "settings form opened")
             c.ok(cdp.value(TYPE) is True, "typed text marks the page unsaved")
+            # ZP-UI2: leave through the tabs and come back; the text is kept and the page keeps its state.
+            cdp.value("location.hash = '#/news'; true")
+            cdp.sleep(600)
+            c.ok(cdp.value("document.querySelector('.tab[aria-current=page]').dataset.nav") == "/news", "News is the open tab")
+            cdp.value("location.hash = '#/settings'; true")
+            cdp.sleep(600)
+            back = cdp.value(STATE, wait=True) or {}
+            c.ok(back.get("typed") == TYPED, "text typed before switching tabs is still there after coming back", str(back))
         srv.root = str(dir_b)   # publish release B
         cdp.value(RETURN)
         if not dirty:

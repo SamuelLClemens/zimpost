@@ -6,13 +6,16 @@ import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
 import { render as quiz } from "./screens/quiz.js";
 import { render as news } from "./screens/news.js";
+import { calendar, lists, more } from "./screens/pages.js";
+import * as nav from "./lib/nav.js";
 import * as store from "./lib/store.js";
 import * as secrets from "./lib/secrets.js";
 import { watchCss, esc } from "./lib/dom.js";
 import * as i18n from "./lib/i18n.js";
 
 export const APP_NAME = "Zimpost";
-const routes = { "/": today, "/settings": settings, "/quiz": quiz, "/news": news };
+const routes = { "/": today, "/settings": settings, "/quiz": quiz, "/news": news, "/calendar": calendar, "/lists": lists, "/more": more };
+const KNOWN = Object.keys(routes);
 const root = document.getElementById("screen");
 watchCss(root);
 // One validated language for the document (lang and dir); the strings start loading at once, in parallel with the secret store.
@@ -29,34 +32,33 @@ const stringsReady = i18n.load(lang).then((ok) => {
   return ok;
 });
 
-function current() {
-  const path = location.hash.replace(/^#/, "") || "/";
-  return Object.hasOwn(routes, path) ? path : "/";
-}
+// An unknown or malformed hash is Today; the address bar is left as it is.
+const current = () => nav.validPath(location.hash, KNOWN);
 
-function route() {
+function route(moveFocus) {
   const path = current();
   // A fresh install runs the quiz once (store.quiz.state is "pending" until it is finished or skipped).
-  if (path === "/" && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
+  if (["/", "/calendar", "/lists", "/more"].includes(path) && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
   // A screen that throws must not leave a blank page.
+  // Each route draws into its own host; a page holding unsaved typed text is kept and shown as it was.
+  const { host, fresh } = nav.enter(root, path);
+  nav.mark(path, host, moveFocus === true);
+  if (!fresh) return;
   const failed = () => {
-    root.innerHTML = `<section class="card"><p class="wcard-note" role="alert">${esc(i18n.t("shell.pageCouldNotLoad"))}</p><button class="btn" type="button">${esc(i18n.t("shell.tryAgain"))}</button></section>`;
-    root.querySelector("button").addEventListener("click", () => location.reload());
+    host.innerHTML = `<section class="card"><p class="wcard-note" role="alert">${esc(i18n.t("shell.pageCouldNotLoad"))}</p><button class="btn" type="button">${esc(i18n.t("shell.tryAgain"))}</button></section>`;
+    host.querySelector("button").addEventListener("click", () => location.reload());
   };
   try {
-    const done = routes[path](root);
+    const done = routes[path](host);
     if (done && typeof done.catch === "function") done.catch(failed);
   } catch (err) {
     failed();
   }
-  document.querySelectorAll("[data-nav]").forEach((a) => {
-    if (a.dataset.nav === path) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
 }
 
-const clean = () => !isPending() && !document.querySelector("[data-dirty='1']");
-window.addEventListener("hashchange", route);
+const unsavedNow = () => isPending() || document.querySelector("[data-dirty='1']") !== null || nav.anyUnsaved();
+const clean = () => !unsavedNow();
+window.addEventListener("hashchange", () => route(true));
 document.addEventListener("visibilitychange", () => {
   // Never re-render under unsaved input (an open note, a half-typed item).
   if (document.visibilityState === "visible" && current() === "/" && clean()) route();
@@ -80,5 +82,5 @@ const chip = document.getElementById("update-chip");
 initUpdates({
   onVersion: (v) => { if (v) { shownVersion = v; versionLine.textContent = i18n.t("shell.version", { v }); } },
   onReady: (reload) => { chip.hidden = false; chip.onclick = reload; },
-  isDirty: () => isPending() || document.querySelector("[data-dirty='1']") !== null,
+  isDirty: unsavedNow,
 });

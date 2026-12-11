@@ -20,19 +20,23 @@
 <body>
 <header class="top">
   <h1 class="brand">Zimpost</h1>
-  <nav aria-label="Main" data-i18n-attr="aria-label:shell.mainNav">
-    <a href="#/" data-nav="/" data-i18n="shell.today">Today</a>
-    <a href="#/settings" data-nav="/settings" data-i18n="shell.settings">Settings</a>
-  </nav>
+  <a class="top-link" href="#/settings" data-nav="/settings" data-i18n="shell.settings">Settings</a>
 </header>
 <div class="band" aria-hidden="true"></div>
-<main id="screen" aria-live="polite"></main>
+<main id="screen" aria-live="polite"><h2 id="page-title" class="sr-only" tabindex="-1"></h2></main>
 <footer class="foot">
   <button id="update-chip" class="chip" type="button" hidden data-i18n="shell.updateReady">Update ready. Tap to reload</button>
   <a class="foot-link" href="checkup/" data-i18n="shell.phoneCheckup">Phone Checkup</a>
   <a class="foot-link" href="https://zimplytax.zimpost.com/">ZimplyTax</a>
   <span id="version" data-i18n="shell.versionLoading">Version ...</span>
 </footer>
+<nav class="tabbar" aria-label="Main" data-i18n-attr="aria-label:shell.mainNav">
+    <a class="tab" href="#/" data-nav="/"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></span><span class="tab-label" data-i18n="shell.today">Today</span></a>
+    <a class="tab" href="#/news" data-nav="/news"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span class="tab-label" data-i18n="shell.news">News</span></a>
+    <a class="tab" href="#/calendar" data-nav="/calendar"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></span><span class="tab-label" data-i18n="shell.calendar">Calendar</span></a>
+    <a class="tab" href="#/lists" data-nav="/lists"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 7l1.5 1.5L8.5 5.5M4.5 13.5L6 15l2.5-3M4.5 19.5L6 21l2.5-3M12 7h8M12 14h8M12 21h8" transform="translate(0 -2)"/></svg></span><span class="tab-label" data-i18n="shell.lists">Lists</span></a>
+    <a class="tab" href="#/more" data-nav="/more"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg></span><span class="tab-label" data-i18n="shell.more">More</span></a>
+</nav>
 <noscript><p class="card">Zimpost needs JavaScript.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body>
