@@ -74,13 +74,13 @@
 .cal-head { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; padding: 0 var(--sp-1); }
 .cal-badge { font-size: var(--fs-s); line-height: 1; }
 .cal-sub2 { font-size: var(--fs-small); color: var(--muted); line-height: 1.1; }
-.cal-mk { font-size: var(--fs-small); line-height: 1.1; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-mk { font-size: 11px; line-height: 1.1; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal-lines { display: none; width: 100%; text-align: left; }
-.cal-ln { display: flex; align-items: center; gap: 3px; font-size: var(--fs-small); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-ln { display: flex; align-items: center; gap: 3px; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-ln .cal-dot { width: 6px; height: 6px; }
 .cal-lt { color: var(--muted); font-variant-numeric: tabular-nums; }
 .cal-sel .cal-lt, .cal-sel .cal-sub2 { color: inherit; }
-.cal-more { display: block; font-size: var(--fs-small); color: var(--muted); }
+.cal-more { display: block; font-size: 11px; color: var(--muted); }
 .cal-sel .cal-more { color: inherit; }
 @container (min-width: 440px) {
   .cal-cell { min-height: 92px; align-items: stretch; padding: var(--sp-1); }
@@ -159,7 +159,7 @@
 .cw-h .cal-mk { width: calc(100% - 6px); }
 .cw-alldays { border-top: 1px solid var(--line); }
 .cw-ad { border-left: 1px solid var(--line); padding: 2px; display: grid; gap: 2px; align-content: start; min-width: 0; }
-.cw-pill { font: inherit; font-size: var(--fs-small); border-radius: 4px; padding: 2px 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.cw-pill { font: inherit; font-size: 11px; border-radius: 4px; padding: 2px 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .cw-scroll { height: 360px; overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line); }
 .cw-body { height: calc(24 * var(--row)); position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px), var(--line) var(--row)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2)); }
 .cw-hours { position: relative; }
@@ -170,7 +170,7 @@
 .cw-et { font-weight: 700; font-variant-numeric: tabular-nums; }
 .cw-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 2; pointer-events: none; }
 .cw-sh { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--stripe-today); z-index: 1; pointer-events: none; }
-.cw-sh-t { position: absolute; top: 1px; right: 2px; font-size: var(--fs-small); color: var(--muted); background: var(--bg); padding: 0 2px; border-radius: 2px; }
+.cw-sh-t { position: absolute; top: 1px; right: 2px; font-size: 10px; color: var(--muted); background: var(--bg); padding: 0 2px; border-radius: 2px; }
 /* Blocks stay legible in both themes: neutral fill, a thick edge in the source colour. */
 .cw-pill, .cw-ev { background: var(--surface-2); color: var(--text); border-left: 4px solid var(--text); }
 .cw-pill.cw-e-sun, .cw-ev.cw-e-sun { border-left-color: var(--cal-sun); }
@@ -187,7 +187,7 @@
 /* Slice D: private layers. Small purple marks (the logo purple, never red), no text on a phone. */
 .cal-pv { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--stripe-home); flex: none; }
 .cal-pvs { display: flex; gap: 3px; justify-content: center; min-height: 7px; }
-.cal-pv-t { display: none; font-size: var(--fs-small); color: var(--muted); }
+.cal-pv-t { display: none; font-size: 11px; color: var(--muted); }
 .cal-sel .cal-pv { box-shadow: 0 0 0 1.5px var(--bg); }
 @container (min-width: 440px) { .cal-pvs { justify-content: flex-start; align-items: center; padding: 0 var(--sp-1); } .cal-pv-t { display: inline; margin-left: 2px; } }
 .cw-h .cal-pvs { padding: 0; }
