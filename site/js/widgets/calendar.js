@@ -13,7 +13,8 @@ import * as hebcal from "../lib/hebcal.js";
 import { sunTimes, clock } from "../lib/sun.js";
 import { build as buildIcs } from "../lib/ics.js";
 import { saveText, stamp } from "../lib/download.js";
-import { timeGrid, toMin, ROW } from "../lib/cal-week.js";
+import { timeGrid, toMin, ROW, nowSlot } from "../lib/cal-week.js";
+import * as snack from "../lib/snack.js";
 import { wireDrag } from "../lib/cal-drag.js";
 import { createPrivate } from "../lib/cal-private.js";
 
@@ -58,7 +59,7 @@ export async function render(host, ctx) {
     il: typeof cfg.il === "boolean" ? cfg.il : /israel/i.test((cfg.place && cfg.place.country) || ""),
     heb: {}, hebError: "",
     sel: today, y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1,
-    log: null, own: [], remote: [], days: [], notices: [], confirm: null, token: 0, dayToken: 0,
+    log: null, own: [], remote: [], days: [], notices: [], token: 0, dayToken: 0,
   };
   const sources = ctx.calendar ? ctx.calendar.sources() : [];
   // My days entries (slice 14), read only, when a My days card is on this device.
@@ -99,23 +100,25 @@ export async function render(host, ctx) {
     return [...own, ...st.remote, ...st.days].filter((it) => st.show[it.source] !== false).sort(log.compare);
   }
 
-  function rows(list) {
-    return list.map((it) => {
+  // `nowAt`: minutes since midnight when this list is today's (a "Now" line goes between the events), else null.
+  function rows(list, nowAt = null) {
+    const out = list.map((it) => {
       const src = meta(it.source);
       const when = it.allDay ? "All day" : it.time ? (it.end && it.end !== it.time ? `${it.time} to ${it.end}` : it.time) : "";
       const sub = [it.place, src.label].filter(Boolean).join(", ");
       let actions;
       if (it.own) {
-        actions = st.confirm === it.id
-          ? `<button class="btn-quiet cal-del" type="button" data-act="delok" data-id="${esc(it.id)}">Tap to delete</button><button class="btn-quiet" type="button" data-act="delno">Keep</button>`
-          : `<button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button><button class="btn-quiet" type="button" data-act="del" data-id="${esc(it.id)}">Delete</button>`;
+        actions = `<button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button><button class="btn-quiet" type="button" data-act="del" data-id="${esc(it.id)}">Delete</button>`;
       } else {
         actions = src.url ? `<a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>` : "";
       }
       return `<li class="cal-item"><span class="cal-mark cal-c-${esc(src.colour)}" aria-hidden="true"></span>
         <div class="cal-body"><strong class="cal-t">${when ? `<span class="cal-when">${esc(when)}</span> ` : ""}${it.own ? `${ICON[it.type] || ICON.event} ` : ""}${esc(it.title)}</strong>
         <span class="cal-sub">${esc(sub)}</span></div><div class="cal-actions">${actions}</div></li>`;
-    }).join("");
+    });
+    const at = nowAt == null ? -1 : nowSlot(list, nowAt);
+    if (at >= 0) out.splice(at, 0, `<li class="cal-now"><span class="cal-now-t">Now ${esc(log.hhmm(new Date()))}</span></li>`);
+    return out.join("");
   }
 
   const quick = () => `<div class="cal-quick" role="group" aria-label="Add to ${esc(dayLabel(st.sel, { day: "numeric", month: "long" }))}">
@@ -214,7 +217,24 @@ export async function render(host, ctx) {
   function dayPanel(byDate) {
     const day = byDate[st.sel] || [];
     return `<section class="cal-day-panel"><h3 class="cal-h">${esc(dayLabel(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
-      ${astroLine(st.sel)}${holidayList(st.sel)}${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay))}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>${pv.dayHtml(st.sel)}`;
+      ${astroLine(st.sel)}${holidayList(st.sel)}${allDayStrip(day)}${day.length ? `<ul class="cal-list">${rows(day.filter((it) => !it.allDay), st.sel === today ? nowMin() : null)}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}${quick()}</section>${pv.dayHtml(st.sel)}`;
+  }
+
+  // Week strip (ZP-UI4): the seven days (Monday first) around the picked day, each with a dot per calendar that has
+  // something on it. Tapping a day picks it and the agenda below follows. Phones only for Week; Day keeps it.
+  function weekStrip(byDate) {
+    const start = log.addDays(st.sel, -((log.dateOf(st.sel).getDay() + 6) % 7));
+    const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+    const cells = Array.from({ length: 7 }, (_, i) => {
+      const ds = log.addDays(start, i);
+      const day = byDate[ds] || [];
+      const classes = [...new Set(day.map((it) => meta(it.source).colour))].slice(0, 4);
+      const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
+      return `<button class="cal-sd${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
+        <span class="cal-sd-w">${esc(fmt.format(log.dateOf(ds)))}</span><span class="cal-day">${Number(ds.slice(8))}</span>
+        <span class="cal-dots">${classes.map((c) => `<span class="cal-dot cal-c-${esc(c)}"></span>`).join("")}</span></button>`;
+    });
+    return `<div class="cal-strip cal-strip-${st.view}" role="group" aria-label="This week">${cells.join("")}</div>`;
   }
 
   // The days the time grid shows: 1 for Day, 7 (Monday first) when the card is wide, else 3 from the selected day.
@@ -255,9 +275,7 @@ export async function render(host, ctx) {
     return `<ul class="cal-allday" aria-label="All day">${all.map((it) => {
       const src = meta(it.source);
       const open = it.own || !src.url ? "" : ` <a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
-      const edit = !it.own ? "" : st.confirm === it.id
-        ? ` <button class="btn-quiet cal-del" type="button" data-act="delok" data-id="${esc(it.id)}">Tap to delete</button> <button class="btn-quiet" type="button" data-act="delno">Keep</button>`
-        : ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button> <button class="btn-quiet" type="button" data-act="del" data-id="${esc(it.id)}">Delete</button>`;
+      const edit = !it.own ? "" : ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button> <button class="btn-quiet" type="button" data-act="del" data-id="${esc(it.id)}">Delete</button>`;
       return `<li class="cal-pill"><span class="cal-dot cal-c-${esc(src.colour)}" aria-hidden="true"></span><strong>${esc(it.title)}</strong><span class="cal-sub">${esc(src.label)}</span>${open}${edit}</li>`;
     }).join("")}</ul>`;
   }
@@ -349,7 +367,7 @@ export async function render(host, ctx) {
       const title = a === b ? dayLabel(a, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${dayLabel(a, { day: "numeric", month: "short" })} to ${dayLabel(b, { day: "numeric", month: "short", year: "numeric" })}`;
       body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous ${st.view}">&lsaquo;</button>
         <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(a, b))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next ${st.view}">&rsaquo;</button>
-        <button class="btn-quiet" type="button" data-act="today">Today</button></div>${weekGrid(byDate)}${dayPanel(byDate)}`;
+        <button class="btn-quiet" type="button" data-act="today">Today</button></div>${weekStrip(byDate)}${dayPanel(byDate)}${weekGrid(byDate)}`;
     } else {
       const parts = [];
       for (let i = 0; i < days; i++) {
@@ -357,7 +375,7 @@ export async function render(host, ctx) {
         const day = byDate[ds] || [];
         if (i > 0 && !day.length) continue;
         const name = i === 0 ? "Today" : i === 1 ? "Tomorrow" : dayLabel(ds, { weekday: "long", day: "numeric", month: "short" });
-        parts.push(`<section class="cal-daysec"><h3 class="cal-h">${esc(name)}</h3>${day.length ? `<ul class="cal-list">${rows(day)}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}</section>`);
+        parts.push(`<section class="cal-daysec"><h3 class="cal-h">${esc(name)}</h3>${day.length ? `<ul class="cal-list">${rows(day, i === 0 ? nowMin() : null)}</ul>` : '<p class="cal-empty-line">Nothing planned.</p>'}</section>`);
       }
       st.sel = st.sel < today ? today : st.sel;
       body = `${parts.join("")}${quick()}`;
@@ -526,14 +544,24 @@ export async function render(host, ctx) {
     else if (act === "edit") {
       const it = st.own.find((o) => o.id === el.dataset.id);
       if (it) showForm({ editId: it.id, fields: { date: it.date, allDay: Boolean(it.allDay), time: it.time || "", end: it.end || "", type: it.type || "event", title: it.title || "", place: it.place || "", note: it.note || "", remind: it.remind == null ? -1 : it.remind } });
-    } else if (act === "del") { st.confirm = el.dataset.id; paint(); }
-    else if (act === "delno") { st.confirm = null; paint(); }
-    else if (act === "delok") {
+    } else if (act === "del") {
+      // Delete at once, with an Undo bar for 10 seconds; the event stays in the stored log, so nothing is erased.
+      const it = st.own.find((o) => o.id === el.dataset.id);
+      if (!it) return;
       const fresh = await ctx.piece.read();
-      await ctx.piece.write(log.append(fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog(), { op: "del", id: el.dataset.id }));
-      st.confirm = null;
+      await ctx.piece.write(log.append(fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog(), { op: "del", id: it.id }));
       await reload();
       paint();
+      const { id, ...item } = it;
+      snack.show(`Deleted "${it.title.length > 30 ? it.title.slice(0, 30) + "..." : it.title}"`, async () => {
+        const cur = await ctx.piece.read();
+        const base = cur && Array.isArray(cur.ops) ? cur : log.emptyLog();
+        if (!log.fold(base).some((o) => o.id === id)) await ctx.piece.write(log.append(base, { op: "add", id, item }));
+        await reload();
+        paint();
+      }, { after: host.closest(".wcard") || host });
+      const quickAdd = main.querySelector("[data-act=add]"); // focus stays on the card, a few Tabs from Undo
+      if (quickAdd) quickAdd.focus();
     } else if (act === "ics") { await exportIcs(); }
     else if (act === "notify") { await rem.requestNotify(); rem.tick(st.own, ctx.device); paint(); }
   });

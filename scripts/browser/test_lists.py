@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""Headless Chrome: Calendar and Lists in look D (ZP-UI4) at 375 x 812 with insets 47 and 34 (and 1440 px with WIDTH=1440).
+
+Run: python3 -I scripts/browser/test_lists.py   (needs Chrome; CHROME=path to override; takes about 1 minute)
+Env: LIST=1 prints the measured numbers; DARK=1 dark mode; LANG_HE=1 sets lang he, dir rtl (words stay English); SHOTS=dir saves screens.
+Calendar (Week view): a strip of seven day buttons with dots, the agenda above the hour grid, a "Now" line between two
+events, hour labels at the token size without wrapping or overlap, the Delete / Undo path by keyboard.
+Lists (To-do, Shopping): round ticks and "..." buttons at least 44 x 44, Done and Delete by keyboard (no swipe), finished
+items folded under "N done" (keyboard), a 10-second Undo bar after a remove (Remove, Undo; Remove, wait past 10 s: the
+item is gone from the list but its record is still in the stored log (not a screen: no in-app bin for items); a reload in between loses nothing),
+text typed in the add line survives a tab switch, Undo bar and ticks keep the contrast.
+Synthetic data only.
+"""
+import base64
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness as h
+
+SETUP = """(async () => {
+  const st = await import('/js/lib/store.js');
+  st.set('quiz', {state: 'skipped', at: Date.now()});
+  const off = {usa: false, israel: false, jewish: false, christian: false, muslim: false, parsha: false, shabbat: false};
+  const mk = (type, extra = {}) => ({cid: 'c-' + type, pieceId: null, type, collapsed: false, size: 'compact', span: 1, config: {}, ...extra});
+  st.set('layout', {schema: 1, mode: 'stack', cards: [mk('calendar', {config: {view: 'week', sets: off, il: false, hebrew: false, moon: false}}), mk('todo'), mk('shopping')]});
+  return true;
+})()"""
+
+HELP = """window.__t = {
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  page: () => document.querySelector('.page:not([hidden])'),
+  lum: (c) => { const m = c.match(/[\\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); },
+  ratio: (a, b) => { const x = __t.lum(a), y = __t.lum(b); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; },
+  bg: (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\\(0, 0, 0, 0\\)|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; },
+  box: (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; },
+};
+true"""
+
+ADD_EVENT = """(async (title, time) => {
+  const p = __t.page();
+  p.querySelector('[data-act=add][data-type=event]').click();
+  await __t.sleep(250);
+  const f = p.querySelector('.cal-form');
+  f.elements.title.value = title; f.elements.time.value = time; f.elements.end.value = '';
+  f.requestSubmit();
+  await __t.sleep(600);
+  return p.querySelector('[data-zone=form]').hidden;
+})"""
+
+ADD_ITEM = """(async (cid, text) => {
+  const f = __t.page().querySelector('[data-cid=' + cid + '] form');
+  const i = f.querySelector('input[type=text]');
+  i.value = text; i.dispatchEvent(new Event('input', {bubbles: true}));
+  f.requestSubmit();
+  await __t.sleep(350);
+  return true;
+})"""
+
+CAL = """(() => {
+  const p = __t.page();
+  const strip = [...p.querySelectorAll('.cal-strip .cal-sd')];
+  const panel = p.querySelector('.cal-day-panel'), grid = p.querySelector('.cw');
+  const items = [...p.querySelectorAll('.cal-day-panel .cal-list > li')].map((l) => l.className.split(' ')[0]);
+  const hrs = [...p.querySelectorAll('.cw-hr')].filter((e) => e.textContent.trim());
+  const gut = p.querySelector('.cw-hours').getBoundingClientRect();
+  const lh = (e) => parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.2;
+  const rects = hrs.map((e) => e.getBoundingClientRect());
+  let hrOverlap = 0; for (let i = 1; i < rects.length; i++) if (rects[i].top < rects[i - 1].bottom - 1) hrOverlap++;
+  const text = [...p.querySelectorAll('.cw *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+  const now = p.querySelector('.cal-now');
+  return {
+    strip: strip.map(__t.box), pressed: strip.filter((b) => b.getAttribute('aria-pressed') === 'true').length,
+    dots: strip.map((b) => b.querySelectorAll('.cal-dot').length),
+    agendaFirst: !!(panel && grid && (panel.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    items, nowText: now ? now.textContent.trim() : null, nowColor: now ? __t.ratio(getComputedStyle(now).color, __t.bg(now)) : 0,
+    hrCount: hrs.length, hrWrapped: hrs.filter((e) => e.getBoundingClientRect().height > lh(e) * 1.5).length, hrOutside: hrs.filter((e) => { const r = e.getBoundingClientRect(); return r.left < gut.left - 1 || r.right > gut.right + 1; }).length, hrOverlap,
+    hrLabels: hrs.slice(0, 3).map((e) => e.textContent.trim()), hrSize: hrs.length ? getComputedStyle(hrs[0]).fontSize : null,
+    gridSizes: [...new Set(text.map((e) => getComputedStyle(e).fontSize))],
+    scrollW: document.documentElement.scrollWidth, W: innerWidth,
+  };
+})()"""
+
+LISTS = """(() => {
+  const p = __t.page();
+  const sel = (c) => [...p.querySelectorAll('[data-cid=' + c + '] .lr-box')];
+  const more = [...p.querySelectorAll('.lr-more')];
+  const ring = sel('c-todo')[0] ? getComputedStyle(sel('c-todo')[0], '::before').borderRadius : '';
+  const text = [...p.querySelectorAll('*')].filter((e) => !e.closest('svg') && e.getBoundingClientRect().width > 0 && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+  const sizes = [...new Set(text.map((e) => getComputedStyle(e).fontSize))].sort((a, b) => parseFloat(a) - parseFloat(b));
+  const row = p.querySelector('[data-cid=c-todo] .lr-t');
+  const done = p.querySelector('[data-cid=c-todo] .lr.is-done .lr-t');
+  return {
+    ticks: sel('c-todo').concat(sel('c-shopping')).map(__t.box), more: more.map(__t.box), ring,
+    folds: [...p.querySelectorAll('.lr-fold')].map((d) => [d.open, d.querySelector('summary').textContent.trim(), __t.box(d.querySelector('summary'))[1]]),
+    todo: [...p.querySelectorAll('[data-cid=c-todo] .lr-list > li')].filter((l) => !l.closest('.lr-fold')).map((l) => l.querySelector('.lr-t').textContent.trim().slice(0, 12)),
+    shop: [...p.querySelectorAll('[data-cid=c-shopping] .lr-list > li')].filter((l) => !l.closest('.lr-fold')).map((l) => l.querySelector('.lr-t').textContent.trim().slice(0, 12)),
+    sizes, rowContrast: row ? __t.ratio(getComputedStyle(row).color, __t.bg(row)) : 0, doneContrast: done ? __t.ratio(getComputedStyle(done).color, __t.bg(done)) : 0,
+    scrollW: document.documentElement.scrollWidth, W: innerWidth,
+  };
+})()"""
+
+SNACK = """(() => {
+  const s = document.querySelector('.snack');
+  if (!s) return null;
+  const b = s.querySelector('.snack-undo'), t = s.querySelector('.snack-t');
+  const bar = document.querySelector('.tabbar').getBoundingClientRect(), r = s.getBoundingClientRect();
+  return { text: t.textContent, undo: __t.box(b), text_c: __t.ratio(getComputedStyle(t).color, getComputedStyle(s).backgroundColor), undo_c: __t.ratio(getComputedStyle(b).color, getComputedStyle(s).backgroundColor),
+    bottom: Math.round(r.bottom), barTop: Math.round(bar.top), W: innerWidth, left: Math.round(r.left), right: Math.round(r.right), role: s.getAttribute('role') };
+})()"""
+
+def key(cdp, name, code, vk, text=""):
+    cdp.call("Input.dispatchKeyEvent", type="keyDown", key=name, code=code, windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk, text=text)
+    cdp.call("Input.dispatchKeyEvent", type="keyUp", key=name, code=code, windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk)
+
+
+def enter(cdp):
+    key(cdp, "Enter", "Enter", 13, "\r")
+
+
+def space(cdp):
+    key(cdp, " ", "Space", 32, " ")
+
+
+def stored(cdp, word):
+    """True when the word is still somewhere in the stored pieces (the log keeps removed items)."""
+    return cdp.value("(async () => JSON.stringify(await (await import('/js/lib/pieces.js')).allRecords()).includes(%r))()" % word, wait=True)
+
+
+def more_of(word):
+    """JS for the ... button of the shopping row that holds the word (Undo puts an item back at the end, so no position is assumed)."""
+    return "[...__t.page().querySelectorAll('[data-cid=c-shopping] .lr')].find((l) => l.textContent.includes(%r)).querySelector('.lr-more')" % word
+
+
+def tab_to(cdp, selector, limit=25):
+    """Press Tab until the focus is on an element that matches the selector; returns how many Tabs it took, or -1."""
+    for n in range(limit + 1):
+        if cdp.value("document.activeElement.matches(%r)" % selector):
+            return n
+        key(cdp, "Tab", "Tab", 9)
+    return -1
+
+
+def go(cdp, route, ms=900):
+    cdp.value(f"location.hash = '#{route}'; true")
+    cdp.sleep(ms)
+
+
+def focus(cdp, js):
+    return cdp.value("(() => { const e = %s; if (!e) return false; e.focus(); return document.activeElement === e; })()" % js)
+
+
+def shoot(cdp, shots, name):
+    if shots:
+        Path(shots, f"{name}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+
+
+def main():
+    shots = os.environ.get("SHOTS")
+    width = int(os.environ.get("WIDTH", "375"))
+    dark = bool(os.environ.get("DARK"))
+    he = bool(os.environ.get("LANG_HE"))
+    tag = f"{width}{'-dark' if dark else ''}{'-he' if he else ''}"
+    listing = bool(os.environ.get("LIST"))
+    tmp = tempfile.mkdtemp(prefix="zp-lists-")
+    c = h.Checks("lists-" + tag)
+    h.build_release(Path(tmp) / "site")
+    srv = h.Server(Path(tmp) / "site")
+    chrome, profile, cdp = h.start_chrome(width, 812)
+    try:
+        cdp.call("Emulation.setFocusEmulationEnabled", enabled=True)
+        if width < 1024:
+            cdp.call("Emulation.setSafeAreaInsetsOverride", insets={"top": 47, "bottom": 34, "left": 0, "right": 0})
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
+        cdp.call("Page.navigate", url=srv.url)
+        h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
+        c.ok(cdp.value(SETUP, wait=True) is True, "fixture set")
+        cdp.call("Page.navigate", url=srv.url + "?s=1#/calendar")
+        h.wait_for(cdp, "document.getElementById('version').textContent.includes('Version ') && document.querySelector('.cal-day-panel')")
+        cdp.value(HELP)
+        if he:
+            cdp.value("document.documentElement.lang = 'he'; document.documentElement.dir = 'rtl'; true")
+
+        # ---- Calendar ----
+        add = lambda title, time: cdp.value(f"({ADD_EVENT})({title!r}, {time!r})", wait=True)
+        c.ok(add("Early test call", "00:01") is True, "first event saved")
+        c.ok(add("Late test call", "23:59") is True, "second event saved")
+        m = cdp.value(CAL)
+        if listing:
+            print(f"  {tag} calendar: {m}")
+        # The strip shows wherever the Week card is narrow (a phone, and a card in a column on a wide screen); a card of 440 px or more hides it, its grid heads are the days.
+        if m["strip"][0][0] > 0:
+            c.ok(len(m["strip"]) == 7 and m["pressed"] == 1, "the week strip has seven days, one picked", str(m["strip"]))
+            c.ok(all(w >= 44 and hh >= 44 for w, hh in m["strip"]), "every strip day is at least 44 x 44", str(m["strip"]))
+            c.ok(sum(1 for d in m["dots"] if d) >= 1, "a day with an event shows a dot", str(m["dots"]))
+        else:
+            c.ok(width >= 1024, "the strip is hidden only on a wide card", str(m["strip"]))
+        c.ok(m["agendaFirst"], "the agenda comes before the hour grid")
+        c.ok(m["items"] == ["cal-item", "cal-now", "cal-item"], "the Now line sits between the two events", str(m["items"]))
+        c.ok(bool(m["nowText"]) and m["nowText"].startswith("Now ") and m["nowColor"] >= 4.5, "the Now line reads Now and keeps 4.5:1", f"{m['nowText']} {m['nowColor']}")
+        c.ok(m["hrCount"] == 23 and m["hrWrapped"] == 0 and m["hrOutside"] == 0 and m["hrOverlap"] == 0, "hour labels: 23, none wrapped, none outside the hour column, none overlapping", str(m))
+        c.ok(set(m["gridSizes"]) <= {"13px", "15px"} and m["hrSize"] == "13px", "all text in the week grid uses token sizes (13 px; 15 px only for the day numbers)", str(m["gridSizes"]))
+        c.ok(m["scrollW"] <= m["W"], "no sideways scroll on Calendar", f"{m['scrollW']} > {m['W']}")
+        shoot(cdp, shots, f"{tag}-calendar")
+        # Delete and Undo by keyboard.
+        c.ok(focus(cdp, "__t.page().querySelector('.cal-day-panel .cal-item [data-act=del]')"), "Delete takes focus")
+        enter(cdp)
+        cdp.sleep(500)
+        s = cdp.value(SNACK)
+        c.ok(s is not None and s["text"].startswith('Deleted "Early test call'), "an Undo bar says what was deleted", str(s))
+        c.ok(cdp.value("__t.page().querySelectorAll('.cal-day-panel .cal-item').length") == 1, "the event left the agenda")
+        tabs = tab_to(cdp, ".snack-undo")
+        c.ok(0 <= tabs <= 25, "Tab reaches Undo from where the focus was left (a few Tabs, no mouse)", f"{tabs} Tabs; active {cdp.value('document.activeElement.className')}")
+        enter(cdp)
+        cdp.sleep(600)
+        c.ok(cdp.value("__t.page().querySelectorAll('.cal-day-panel .cal-item').length") == 2 and cdp.value("!document.querySelector('.snack')"), "Undo by keyboard brings the event back and closes the bar")
+
+        # ---- Lists ----
+        go(cdp, "/lists", 1100)
+        for word in ("Alpha task", "Beta task", "Gamma task"):
+            cdp.value(f"({ADD_ITEM})('c-todo', {word!r})", wait=True)
+        for word in ("Milk", "Bread"):
+            cdp.value(f"({ADD_ITEM})('c-shopping', {word!r})", wait=True)
+        m = cdp.value(LISTS)
+        if listing:
+            print(f"  {tag} lists: {m}")
+        c.ok(len(m["ticks"]) == 5 and all(w >= 44 and hh >= 44 for w, hh in m["ticks"]), "every tick is at least 44 x 44", str(m["ticks"]))
+        c.ok(m["ring"] == "50%", "the tick is round", m["ring"])
+        c.ok(len(m["more"]) == 5 and all(w >= 44 and hh >= 44 for w, hh in m["more"]), "every ... button is at least 44 x 44", str(m["more"]))
+        c.ok(m["scrollW"] <= m["W"], "no sideways scroll on Lists", f"{m['scrollW']} > {m['W']}")
+        c.ok(m["rowContrast"] >= 4.5, "row text keeps 4.5:1", str(m["rowContrast"]))
+        # "..." by keyboard: Done, then fold.
+        c.ok(focus(cdp, "__t.page().querySelector('[data-cid=c-todo] .lr-more')"), "the ... button takes focus")
+        enter(cdp)
+        cdp.sleep(300)
+        c.ok(cdp.value("document.activeElement.textContent.trim()") == "Done" and cdp.value("document.querySelector('[data-cid=c-todo] .lr-more').getAttribute('aria-expanded')") == "true", "Enter opens Done and Delete and moves focus to Done")
+        c.ok(cdp.value("[...__t.page().querySelectorAll('.lr-menu button')].map((b) => b.textContent.trim()).join()") == "Done,Delete", "the menu holds Done and Delete")
+        ind = cdp.value("(() => { const b = __t.page().querySelector('.lr-menu button').getBoundingClientRect(), r = __t.page().querySelector('.lr-menu').closest('.lr').getBoundingClientRect(); return [Math.round(b.left - r.left), Math.round(r.right - b.right)]; })()")
+        c.ok((ind[1] >= 40 and ind[1] < ind[0]) if he else (ind[0] >= 40 and ind[1] > 0), "the menu is indented on the start side (under the text, not under the tick)", f"left {ind[0]} right {ind[1]}")
+        key(cdp, "Escape", "Escape", 27)
+        cdp.sleep(300)
+        c.ok(cdp.value("!__t.page().querySelector('.lr-menu')") and cdp.value("document.activeElement.className") == "lr-more", "Escape closes the menu and returns focus to ...")
+        enter(cdp)
+        cdp.sleep(300)
+        enter(cdp)   # Done is focused
+        cdp.sleep(500)
+        m = cdp.value(LISTS)
+        c.ok(m["folds"] and m["folds"][0][1] == "1 done" and m["folds"][0][0] is False and m["folds"][0][2] >= 44, "the finished item folds under '1 done' (closed, 44 px high)", str(m["folds"]))
+        c.ok(len(m["todo"]) == 2, "two open tasks remain above the fold", str(m["todo"]))
+        c.ok(focus(cdp, "__t.page().querySelector('.lr-fold summary')"), "the fold takes focus")
+        space(cdp)
+        cdp.sleep(300)
+        c.ok(cdp.value("__t.page().querySelector('.lr-fold').open") is True, "Space opens the fold by keyboard")
+        cdp.value("__t.page().querySelector('[data-cid=c-todo] .lr-box').click(); true")   # a tick on an open item repaints
+        cdp.sleep(500)
+        c.ok(cdp.value("__t.page().querySelector('.lr-fold').open") is True, "the fold stays open across a repaint")
+        m = cdp.value(LISTS)
+        c.ok(m["doneContrast"] >= 4.5, "a finished item keeps 4.5:1", str(m["doneContrast"]))
+
+        # Remove, then Undo (Delete by keyboard, Undo by tap).
+        n0 = cdp.value("__t.page().querySelectorAll('[data-cid=c-shopping] .lr').length")
+        focus(cdp, more_of("Milk"))
+        enter(cdp)
+        cdp.sleep(300)
+        c.ok(focus(cdp, "__t.page().querySelector('.lr-menu .lr-del')"), "Delete takes focus")
+        enter(cdp)
+        cdp.sleep(500)
+        s = cdp.value(SNACK)
+        if listing:
+            print(f"  {tag} snack: {s}")
+        c.ok(s is not None and s["undo"][0] >= 44 and s["undo"][1] >= 44, "the Undo bar shows with a 44 px Undo", str(s))
+        c.ok(s is not None and s["text_c"] >= 4.5 and s["undo_c"] >= 4.5, "Undo bar text and the Undo word keep 4.5:1", str(s))
+        c.ok(s is not None and s["role"] == "status" and s["bottom"] <= s["barTop"] if width < 1024 else s is not None and s["bottom"] <= 812, "the bar is a status line above the tabs", str(s))
+        shoot(cdp, shots, f"{tag}-undo-bar")
+        c.ok(cdp.value("__t.page().querySelectorAll('[data-cid=c-shopping] .lr').length") == n0 - 1, "the item left the list")
+        tabs = tab_to(cdp, ".snack-undo")
+        c.ok(0 <= tabs <= 12, "after Delete the focus stays in the card and Tab reaches Undo", f"{tabs} Tabs; active {cdp.value('document.activeElement.className')}")
+        enter(cdp)
+        cdp.sleep(600)
+        c.ok(cdp.value("__t.page().querySelectorAll('[data-cid=c-shopping] .lr').length") == n0 and not cdp.value("!!document.querySelector('.snack')"), "Undo restores the item and closes the bar")
+        c.ok(cdp.value("__t.page().querySelector('[data-cid=c-shopping]').textContent.includes('Milk')"), "the restored item is the same one")
+
+        # Remove, wait past 10 seconds: gone from the list, still in the stored log; a reload in between loses nothing.
+        focus(cdp, more_of("Milk"))
+        enter(cdp)
+        cdp.sleep(300)
+        focus(cdp, "__t.page().querySelector('.lr-menu .lr-del')")
+        enter(cdp)
+        cdp.sleep(600)
+        c.ok(cdp.value("!!document.querySelector('.snack')"), "the bar is up after the remove")
+        cdp.sleep(5000)
+        c.ok(cdp.value("!!document.querySelector('.snack')"), "the bar is still up after 5 seconds")
+        cdp.value("document.querySelector('.snack').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); true")   # a finger on the bar holds it
+        cdp.sleep(7000)
+        c.ok(cdp.value("!!document.querySelector('.snack')"), "a finger on the bar holds it past 10 seconds")
+        cdp.value("document.querySelector('.snack').dispatchEvent(new PointerEvent('pointerup', {bubbles: true})); true")
+        cdp.sleep(10600)
+        c.ok(cdp.value("!document.querySelector('.snack')"), "the bar closes 10 seconds after the finger lifts")
+        gone = cdp.value("__t.page().querySelector('[data-cid=c-shopping]').textContent")
+        c.ok("Milk" not in gone and "Bread" in gone, "the removed item is not on the list")
+        c.ok(stored(cdp, "Milk") is True, "the removed item is still in the stored log (no screen lists it)")
+        cdp.call("Page.navigate", url=srv.url + "?s=2#/lists")
+        h.wait_for(cdp, "document.querySelectorAll('.lr').length > 0")
+        cdp.value(HELP)
+        c.ok(cdp.value("!__t.page().querySelector('[data-cid=c-shopping]').textContent.includes('Milk')") and cdp.value("__t.page().querySelector('[data-cid=c-shopping]').textContent.includes('Bread')"), "after a reload the list is the same (nothing lost or brought back)")
+        c.ok(cdp.value("__t.page().querySelectorAll('[data-cid=c-todo] .lr').length") == 3, "the to-do list is intact after the reload")
+        # Remove, reload before the time is up: the item stays removed and stays in the log.
+        focus(cdp, more_of("Bread"))
+        enter(cdp)
+        cdp.sleep(300)
+        focus(cdp, "__t.page().querySelector('.lr-menu .lr-del')")
+        enter(cdp)
+        cdp.sleep(500)
+        cdp.call("Page.navigate", url=srv.url + "?s=3#/lists")
+        h.wait_for(cdp, "document.querySelectorAll('.lr').length > 0")
+        cdp.value(HELP)
+        c.ok(cdp.value("__t.page().querySelectorAll('[data-cid=c-shopping] .lr').length") == 0 and stored(cdp, "Bread") is True, "a reload during the 10 seconds keeps the remove and the log record")
+
+        # Typed text in the add line survives a tab switch.
+        cdp.value("""(() => { const i = __t.page().querySelector('[data-cid=c-todo] input[type=text]'); i.focus(); i.value = 'half-typed-task'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()""")
+        go(cdp, "/news", 700)
+        go(cdp, "/lists", 700)
+        c.ok(cdp.value("[...__t.page().querySelectorAll('input')].some((i) => i.value === 'half-typed-task')"), "text typed in the add line is still there after a tab switch")
+        c.ok(cdp.value("!!__t.page().querySelector('[data-cid=c-todo] [data-dirty]')"), "the add line counts as unsaved for the update check")
+        shoot(cdp, shots, f"{tag}-lists")
+    finally:
+        h.stop_chrome(chrome, profile)
+        srv.close()
+        shutil.rmtree(tmp, ignore_errors=True)
+    c.finish()
+
+
+if __name__ == "__main__":
+    main()

@@ -36,7 +36,21 @@ export function layoutDay(events) {
   return out;
 }
 
-const hourLabel = (h) => (h === 0 ? "" : `${String(h).padStart(2, "0")}:00`);
+// Short hour labels ("09", not "09:00"): at 13 px they fit the 40 px hour column in English and Hebrew (ZP-UI4).
+const hourLabel = (h) => (h === 0 ? "" : String(h).padStart(2, "0"));
+
+// Where the "Now" line goes in a day's agenda: before the first timed item that starts after now, else after
+// the last timed one. -1 when the day has no timed item (no line). `list` is in time order.
+export function nowSlot(list, nowMin) {
+  let last = -1;
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    if (it.allDay || !it.time) continue;
+    if (toMin(it.time) > nowMin) return i;
+    last = i;
+  }
+  return last < 0 ? -1 : last + 1;
+}
 
 // opts: { days: ["YYYY-MM-DD"], byDate, today, sel, nowMin, dayExtras(ds), dayLabel(ds), meta(id), ownIcon(it) }
 export function timeGrid(o) {

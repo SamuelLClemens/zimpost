@@ -1,16 +1,12 @@
-# Handoff: 2026-12-11 (ZP-UI3 cards and Today, ZP-UI2 shell, ZP-UI1 tokens, ZP-I18N1)
+# Handoff: 2026-12-11 (ZP-UI4 Calendar and Lists, ZP-UI3, ZP-UI2, ZP-UI1)
 
-## ZP-UI3 cards and Today (2026-12-11)
-- Cards: hairline, no shadow, `--r-card` 20 (inner rows and inputs use `--r-ctl` 12), 32 px group-colour chip, 15 px title. Today (`screens/today.js`, `lib/today-sum.js`): date, a summary sentence from counts (next event, open and due tasks), then weather, To-do (one-line quick add; the date opens on focus), Next up tile, Calendar, News, Tools. The order applies until the person moves a card (`layout.ordered`, additive). Weather on Today is the temperature row; the ring is under "Next 24 hours" (owner desk question). Font sizes 6 outside the calendar week grid, 7 with it (was 8); the week grid's 11 px is for ZP-UI4. Test `scripts/browser/test_today.py` (fixture `today_fixture.py`); update test has a quick-add run. Not built: Stocks tile. Not done: iPhone Home Screen (owner desk). Next: ZP-UI4.
+## ZP-UI4 Calendar and Lists (2026-12-11)
+- Calendar: Week and Day show a 7-day strip with dots (phones), the agenda above the hour grid, a "Now" line in the agenda (`nowSlot` in `lib/cal-week.js`). Hour labels are short ("09"), so the whole grid is 13 px (was 11 and 10); Today shows 6 font sizes in all (13 15 16 17 28 48; 16 px is the input zoom guard).
+- Lists: round 44 px ticks, a "..." button per row (Done, Delete), finished items under "N done" (`lib/list-row.js`). Delete in To-do, Shopping and Calendar gives a 10 s Undo bar (`lib/snack.js`); the removed item stays in the stored log but no screen lists it (no in-app bin for items), Undo adds it back at the end of an undated list. Calendar Delete no longer asks first. Owner choices (desk): chips kept, bar inverse, search later.
+- Tests: `scripts/browser/test_lists.py` (new, in CI); update test has a Lists add-line run. Not done: iPhone Home Screen (owner desk), a "Recently removed" screen for the bin. Next: ZP-UI5.
 
-## ZP-UI2 shell and tabs (2026-12-11)
-- Look D shell: top bar (name, Settings), `nav.tabbar` (Today, News, Calendar, Lists, More; 64 px, pill, `aria-current`), a side rail from 1024 px (start side, right in Hebrew). `js/lib/nav.js` checks the hash and keeps one host per route: a page with typed text stays hidden and comes back as it was, and counts as unsaved for the update check. `#/calendar`, `#/lists`, `#/more` draw the existing cards (`screens/pages.js`); Today still shows all. No search. Test `scripts/browser/test_shell.py`; update test extended. Not done: iPhone Home Screen (owner desk). Next: ZP-UI3.
-
-## ZP-UI1 tokens for look D (2026-12-11)
-- ZP-OWN-DESIGN2 closed: owner chose D on 2026-12-11. `site/css/tokens.css` now has D's ground, sizes (13 15 17 22 28 48, `--fs-small..hero`, old `--fs-s..2xl` are aliases), `--on-stripe`, `--inv-*`, `--skel`, `--r-chip`, `--up`/`--down`, `--sp-7`, `--r-ctl/big/pill`. `--r-card` stays 12 (D wants 20; ZP-UI3). Guard covers chip glyph, Undo bar, up/down. Layout: 0 elements moved. Home still has 8 font sizes (hardcoded 11 and 12 px in calendar and weather CSS, UI3 and UI4). Next: ZP-UI2.
-
-## ZP-I18N1 string layer (2026-12-11)
-- `js/lib/i18n.js` + `site/strings/en.json` (flat keys, `{name}`, `{one, other}`); Home, News, Checkup speak through it; guard `strings`; only `en`. `test_rtl.py` is a Hebrew fixture, not a language. Widgets, Settings, quiz: ZP-I18N2.
+## ZP-UI1 to ZP-UI3 (2026-12-11)
+- Look D tokens (`tokens.css`), shell with five tabs and a side rail (`lib/nav.js`), cards and Today (`screens/today.js`). Details: `docs/design-large-update.md` "Shipped" notes. Tests `test_shell.py`, `test_today.py`.
 
 ## ZP-A11Y1 touch targets (2026-12-10)
 - `scripts/browser/test_targets.py` (CI browser job): 375 px, insets 47 and 34; fails on a control under 44 by 44, no name, Tab miss or a control in an inset. `LIST=1` prints each, `SHOTS=dir` saves screens. Baseline 31, now 0. Not measured: Lighthouse, iPhone, VoiceOver.
