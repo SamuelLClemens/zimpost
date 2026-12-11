@@ -1,19 +1,19 @@
-/* Card shell (PLAN 6.2). Colours come from tokens.css only, so the contrast guard covers them.
-   Each card wears its group stripe on top: today, money, world, home; "me" uses a hairline. */
+/* Card shell (PLAN 6.2), look D (ZP-UI3): hairline border, no shadow, 20 px corner, a 32 px chip in the group
+   colour holds the icon, a 15 px title. Colours come from tokens.css only, so the contrast guard covers them. */
 .stack { display: grid; gap: var(--sp-3); }
-.wcard { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-hero); box-shadow: var(--shadow); padding-top: var(--stripe-h); }
-.wcard::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--stripe-h); background: var(--line); }
-.wcard[data-group="today"]::before { background: var(--stripe-today); }
-.wcard[data-group="money"]::before { background: var(--stripe-money); }
-.wcard[data-group="world"]::before { background: var(--stripe-world); }
-.wcard[data-group="home"]::before { background: var(--stripe-home); }
+.wcard { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .wcard-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); min-height: 56px; }
-.wcard-icon { flex: none; width: 28px; height: 28px; }
-.wcard-icon svg { width: 28px; height: 28px; }
+.wcard-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-chip); background: var(--text); color: var(--on-stripe); }
+.wcard-icon svg { width: 20px; height: 20px; }
+.wcard-icon svg * { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
 .wcard-icon:empty { display: none; }
+.wcard[data-group="today"] .wcard-icon { background: var(--stripe-today); }
+.wcard[data-group="money"] .wcard-icon { background: var(--stripe-money); }
+.wcard[data-group="world"] .wcard-icon { background: var(--stripe-world); }
+.wcard[data-group="home"] .wcard-icon { background: var(--stripe-home); }
 .wcard-titles { flex: 1; min-width: 0; }
-.wcard-title { margin: 0; font-size: var(--fs-l); font-weight: 700; }
-.wcard-sum { margin: 0; color: var(--muted); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wcard-title { margin: 0; font-size: var(--fs-ui); font-weight: 650; }
+.wcard-sum { margin: 0; color: var(--muted); font-size: var(--fs-small); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .wcard[data-collapsed="0"] .wcard-sum { display: none; }
 .wcard-fold { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 1px solid transparent; border-radius: 999px; color: var(--text); cursor: pointer; }
 .wcard-fold:hover { background: var(--surface-2); }

@@ -159,5 +159,13 @@
  "shell.tryAgain": "Try again",
  "shell.updateReady": "Update ready. Tap to reload",
  "shell.version": "Version {v}",
- "shell.versionLoading": "Version ..."
+ "shell.versionLoading": "Version ...",
+ "today.allDay": "All day",
+ "today.clear": "A clear day.",
+ "today.next": "Next: {title} at {time}.",
+ "today.nextAllDay": "Today: {title}.",
+ "today.nextFull": "Next up: {title}, {time}",
+ "today.nextUp": "Next up",
+ "today.tasksDue": {"one": "{n} task open, {due} due.", "other": "{n} tasks open, {due} due."},
+ "today.tasksOpen": {"one": "{n} task open.", "other": "{n} tasks open."}
 }

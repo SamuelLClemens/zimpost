@@ -5,7 +5,7 @@
 .cm-b.is-on { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent); }
 .cm-sub { font-size: var(--fs-s); color: var(--muted); font-weight: 400; }
 .cm-sel { display: grid; gap: var(--sp-1); }
-.cm-sel select { min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.cm-sel select { min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }
 .cm-count { margin: 0; color: var(--muted); font-size: var(--fs-s); }
 .cm-name { margin: var(--sp-1) 0; font: 400 var(--fs-xl)/1.2 ui-serif, Georgia, "Times New Roman", serif; }
 .cm-clock { margin: var(--sp-2) 0; font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -237,7 +237,7 @@ export async function render(host, ctx) {
   let fmt = makeFmt(unitsNow());
   const key = weatherKey(place);
   const state = {
-    metric: "temp", sel: null, open: new Set(), calOpen: false, hintOpen: false,
+    metric: "temp", sel: null, open: new Set(), calOpen: false, hintOpen: false, ringOpen: false,
     source: "average", busy: false, full: false,
   };
   const viz = (v) => (state.full ? vizSection : wheelSection)(v.src, state, fmt, place);
@@ -280,7 +280,13 @@ export async function render(host, ctx) {
     const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
     ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}`);
     if (!state.full) {
-      host.innerHTML = `<section class="wx-sec wx-wheel" data-slot="viz">${viz(v)}</section>
+      // Look D (ZP-UI3): the temperature, the sky and today's high and low first; the ring opens under "Next 24 hours".
+      const [skyLabel, skyEmoji] = wmo(c.code);
+      const day0 = v.daily[0];
+      const hl = day0 && day0.tmax != null && day0.tmin != null ? `High ${fmt.temp(day0.tmax)}, low ${fmt.temp(day0.tmin)}` : "";
+      host.innerHTML = `<div class="wx-top"><span class="wx-top-emo" aria-hidden="true">${skyEmoji}</span>
+        <div class="wx-top-main"><div class="wx-now-temp">${esc(fmt.temp(c.temp))}</div><div class="wx-muted">${esc(skyLabel)}${hl ? ` · ${esc(hl)}` : ""}</div></div></div>
+        <details class="wx-ringbox"${state.ringOpen ? " open" : ""}><summary>Next 24 hours</summary><section class="wx-sec wx-wheel" data-slot="viz">${viz(v)}</section></details>
         <div class="wx-foot">
           ${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
           <button type="button" class="wx-more" data-act="more" aria-expanded="false">More weather: now, air, ${hasSea(data.sea) ? "sea, " : ""}${SHOW_DAYS} days</button>
@@ -407,6 +413,7 @@ export async function render(host, ctx) {
     if (!cl) return;
     if (cl.contains("wx-cal-fold")) state.calOpen = e.target.open;
     if (cl.contains("wx-hint")) state.hintOpen = e.target.open;
+    if (cl.contains("wx-ringbox")) state.ringOpen = e.target.open;
   }, { capture: true, signal: ac.signal });
 
   // A tap on a unit is handled once for the whole stack (lib/cards.js); this card repaints on "zim:units".

@@ -60,8 +60,8 @@
 .wx-ring-lbl-now { fill: var(--text); font-weight: 700; }
 .wx-ring-now { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
 .wx-ring-val { fill: var(--text); font-size: 30px; font-weight: 700; text-anchor: middle; }
-.wx-ring-sub { fill: var(--muted); font-size: 12px; text-anchor: middle; }
-.wx-ring-sub2 { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.wx-ring-sub { fill: var(--muted); font-size: var(--fs-small); text-anchor: middle; }
+.wx-ring-sub2 { fill: var(--muted); font-size: var(--fs-small); text-anchor: middle; }
 
 .wx-hour-detail { background: var(--surface-2); border-radius: var(--sp-2); padding: var(--sp-3); margin: var(--sp-3) 0; }
 .wx-detail-head { font-weight: 700; margin: 0 0 var(--sp-2); }
@@ -79,9 +79,9 @@
 .wx-cal-dow { color: var(--muted); font-size: var(--fs-s); text-align: center; }
 .wx-cal-cell { background: color-mix(in srgb, var(--wx-c) 40%, var(--surface)); border: 1px solid var(--line); border-radius: 6px; padding: 3px 1px; text-align: center; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .wx-cal-cell.today { border: 2px solid var(--accent); }
-.wx-cal-num { font-size: 11px; color: var(--muted); }
+.wx-cal-num { font-size: var(--fs-small); color: var(--muted); }
 .wx-cal-emo { font-size: 16px; line-height: 1.2; }
-.wx-cal-v { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wx-cal-v { font-size: var(--fs-small); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 10-day list */
 .wx-days { border-top: 1px solid var(--line); }
@@ -145,8 +145,8 @@
 .wx-sea-day { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 3px 1px; border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 6px; background: var(--surface-2); }
 .wx-sea-day.on { border-top-color: var(--stripe-home); }
 .wx-sea-day.off { border-top-color: var(--accent-fill); }
-.wx-sea-day-d { font-size: 11px; color: var(--muted); }
-.wx-sea-day-v { font-size: 11px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wx-sea-day-d { font-size: var(--fs-small); color: var(--muted); }
+.wx-sea-day-v { font-size: var(--fs-small); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wx-sea-foot { margin: var(--sp-2) 0 0; }
 
 @media (prefers-reduced-motion: reduce) { .wx-chev, .wx-cal-fold > summary::after { transition: none; } }
@@ -157,5 +157,19 @@
 .wx-rain-svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
 .wx-rain-bar { fill: var(--stripe-world); }
 .wx-rain-base { stroke: var(--border-strong); stroke-width: 1; }
-.wx-rain-lbl { fill: var(--muted); font-size: 12px; }
+.wx-rain-lbl { fill: var(--muted); font-size: var(--fs-small); }
 .wx-rain-cap { margin: var(--sp-1) 0 0; text-align: center; }
+
+/* Today view, look D (ZP-UI3): the temperature and sky on one row; the ring sits under "Next 24 hours". */
+.wx-top { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-2); }
+.wx-top-emo { font-size: var(--fs-display); line-height: 1; }
+.wx-top-main { min-width: 0; }
+.wx-top-main .wx-now-temp { line-height: var(--lh-tight); }
+.wx-ringbox { margin: 0 0 var(--sp-2); border-top: 1px solid var(--line); }
+.wx-ringbox > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: var(--fs-ui); cursor: pointer; }
+.wx-ringbox > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.wx-ringbox .wx-wheel { margin: 0; }
+.wx-top + .wx-ringbox { border-top: 0; }
+.wcard[data-type="weather"] .wcard-body { padding-bottom: var(--sp-3); }
+.wcard[data-type="weather"] .wx-foot { border-top: 0; padding-top: 0; gap: 0; }
+.wcard[data-type="weather"] .wx-foot .wx-more { min-height: 44px; padding-block: 0; }

@@ -32,7 +32,7 @@
 .cal-nav .btn-quiet { padding: 0 var(--sp-3); min-width: 44px; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .cal-wk { text-align: center; color: var(--muted); font-size: var(--fs-s); font-weight: 700; padding: var(--sp-1) 0; }
-.cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 48px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-card); cursor: pointer; }
+.cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 48px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-ctl); cursor: pointer; }
 /* A phone card is about 307 px wide: seven columns would be 42 px. Let the month grid use the card padding. */
 @container (max-width: 330px) { .cal-grid { margin-inline: calc(var(--sp-2) * -1); } }
 .cal-empty { visibility: hidden; }
@@ -44,7 +44,7 @@
 
 .cal-h { margin: 0 0 var(--sp-2); font-size: var(--fs-m); font-weight: 700; }
 .cal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.cal-item { display: flex; align-items: stretch; gap: var(--sp-3); background: var(--surface-2); border-radius: var(--r-card); padding: var(--sp-3); }
+.cal-item { display: flex; align-items: stretch; gap: var(--sp-3); background: var(--surface-2); border-radius: var(--r-ctl); padding: var(--sp-3); }
 .cal-mark { flex: none; width: 6px; border-radius: 3px; }
 .cal-body { flex: 1; min-width: 0; display: grid; gap: 2px; align-content: start; }
 .cal-t { overflow-wrap: anywhere; }
@@ -61,7 +61,7 @@
 
 .cal-form { display: grid; gap: 0; }
 .cal-form-title { margin: 0 0 var(--sp-3); font-size: var(--fs-l); }
-.cal-form textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); resize: vertical; }
+.cal-form textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--sp-3); resize: vertical; }
 .cal-check { display: flex; align-items: center; gap: var(--sp-3); }
 .cal-check input { width: 24px; height: 24px; min-height: 0; flex: none; }
 .cal-check label { margin: 0; }
@@ -73,7 +73,7 @@
 /* Slice A: day cells carry their entries when the card is wide enough; narrow cards keep dots. */
 .cal-head { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; padding: 0 var(--sp-1); }
 .cal-badge { font-size: var(--fs-s); line-height: 1; }
-.cal-sub2 { font-size: 12px; color: var(--muted); line-height: 1.1; }
+.cal-sub2 { font-size: var(--fs-small); color: var(--muted); line-height: 1.1; }
 .cal-mk { font-size: 11px; line-height: 1.1; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal-lines { display: none; width: 100%; text-align: left; }
 .cal-ln { display: flex; align-items: center; gap: 3px; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -127,7 +127,7 @@
 
 /* Settings > Calendars: the owner's list (slice 13b) */
 .cal-list { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }
-.cal-row { border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-3); background: var(--surface-2); }
+.cal-row { border: 1px solid var(--line); border-radius: var(--r-ctl); padding: var(--sp-3); background: var(--surface-2); }
 .cal-row[data-off] .cal-row-text, .cal-row[data-off] > .cal-row-head > .cal-swatch { opacity: 0.6; }
 .cal-row-head { display: flex; align-items: center; gap: var(--sp-3); }
 .cal-row-text { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
@@ -148,7 +148,7 @@
 
 /* Slice C2: Day and Week time grid. 44 px per hour, scrolls inside the card, never sideways. */
 .cal-top { flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
-.cw { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.cw { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); overflow: hidden; }
 .cw-row { display: grid; grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); }
 .cw-gut { font-size: 11px; color: var(--muted); }
 .cw-gut-t { padding: var(--sp-1); align-self: center; }
@@ -195,7 +195,7 @@
 .cal-priv, .cal-priv-day { border-top: 1px solid var(--line); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
 .cal-priv .cal-chip .cal-pv { margin-right: 2px; }
 .cal-pvform { display: grid; gap: 0; }
-.cal-pvform select, .cal-pvform input[type="password"], .cal-pvform input[type="text"] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: var(--sp-3); min-height: 44px; }
+.cal-pvform select, .cal-pvform input[type="password"], .cal-pvform input[type="text"] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--sp-3); min-height: 44px; }
 .cal-sel .cal-pv-t { color: inherit; }
 
 /* Drag to move and stretch (slice B2). The grip is the foot of an own event; it reaches 34 px, mostly below the block, so the rest of the block still moves it. */

@@ -39,7 +39,9 @@ function wireUnitTaps(root) {
 }
 
 // `only` (optional) is a predicate on a layout card: the Calendar, Lists and More pages show a part of the stack.
-export function renderStack(root, only) {
+// opts.rank (optional) gives a card a sort number; it is used only while the person has not moved a card.
+// opts.barLast puts Fold all / Open all after the stack instead of before it.
+export function renderStack(root, only, opts = {}) {
   root.innerHTML = '<div class="stack"></div>';
   wireUnitTaps(root);
   const stack = root.firstChild;
@@ -47,8 +49,12 @@ export function renderStack(root, only) {
     layout.update(el.dataset.cid, { collapsed });
     fold(el, collapsed);
   });
-  root.prepend(makeBar(() => foldAll(true), () => foldAll(false)));
-  for (const card of layout.cards()) {
+  const bar = makeBar(() => foldAll(true), () => foldAll(false));
+  if (opts.barLast) root.appendChild(bar); else root.prepend(bar);
+  const all = layout.cards();
+  const moved = (store.get("layout") || {}).ordered === true;
+  const list = opts.rank && !moved ? all.map((c, i) => [c, i]).sort((a, b) => opts.rank(a[0]) - opts.rank(b[0]) || a[1] - b[1]).map((p) => p[0]) : all;
+  for (const card of list) {
     if (card.hidden || card.removed) continue;
     if (only && !only(card)) continue;
     const el = shell(card);
@@ -61,6 +67,7 @@ export function renderStack(root, only) {
 function shell(card) {
   const el = document.createElement("section");
   el.className = "wcard";
+  el.dataset.type = card.type;
   el.dataset.cid = card.cid;
   el.dataset.group = "me";
   el.dataset.span = Number(card.span) === 2 ? "2" : "1";

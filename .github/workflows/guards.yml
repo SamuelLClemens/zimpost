@@ -60,3 +60,6 @@ jobs:
       - name: Strings file missing (the site still starts; no raw keys on screen; Checkup says so)
         if: always()
         run: python3 -I scripts/browser/test_strings_failure.py
+      - name: Today (look D, 375 x 812 with insets, fold, order, labels, font sizes)
+        if: always()
+        run: python3 -I scripts/browser/test_today.py
