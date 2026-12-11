@@ -14,6 +14,7 @@ import { t } from "../lib/i18n.js";
 import { DEFAULT_FEEDS, byId } from "../lib/news-sources.js";
 import { parse } from "../lib/news-feed.js";
 import { group } from "../lib/news-group.js";
+import { search } from "../lib/news-search.js";
 import { clock, openLabel } from "../lib/news-label.js";
 import { SECTIONS, build } from "../lib/news-sections.js";
 import * as nmap from "../lib/news-map.js";
@@ -33,18 +34,22 @@ export function render(root) {
   const card = newsCard();
   const cfg = card && card.config && Array.isArray(card.config.feeds) ? card.config.feeds : DEFAULT_FEEDS;
   const wanted = cfg.filter((id) => byId(id)).slice(0, MAX_FEEDS);
-  const st = { tab: "top", textOnly: store.get("newsTextOnly") === true, stories: [], at: 0, busy: true, error: "", saved: [], detail: "", pics: {}, index: null, maps: new Set(), files: {} };
+  const st = { tab: "top", textOnly: store.get("newsTextOnly") === true, stories: [], q: "", at: 0, busy: true, error: "", saved: [], detail: "", pics: {}, index: null, maps: new Set(), files: {} };
 
-  root.innerHTML = `<div class="nws"><header class="nws-head"><a class="btn-quiet" href="#/">${esc(t("news.home"))}</a><h1 class="nws-name">${esc(t("news.title"))}</h1><button class="btn-quiet nws-text" type="button" aria-pressed="false">${esc(t("news.textOnly"))}</button></header><nav class="nws-tabs" aria-label="${esc(t("news.sectionsLabel"))}"></nav><div class="nws-main"></div><aside class="nws-detail" aria-label="${esc(t("news.detailLabel"))}"></aside></div>`;
+  root.innerHTML = `<div class="nws"><header class="nws-head"><a class="btn-quiet" href="#/">${esc(t("news.home"))}</a><h1 class="nws-name">${esc(t("news.title"))}</h1><button class="btn-quiet nws-text" type="button" aria-pressed="false">${esc(t("news.textOnly"))}</button></header><nav class="nws-tabs" aria-label="${esc(t("news.sectionsLabel"))}"></nav><div class="nws-col"><form class="nws-search" role="search" autocomplete="off"><label class="nw-sr" for="nws-q">${esc(t("news.search.label"))}</label><input id="nws-q" type="search" maxlength="80" placeholder="${esc(t("news.search.label"))}" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false"></form><div class="nws-main"></div></div><aside class="nws-detail" aria-label="${esc(t("news.detailLabel"))}"></aside></div>`;
   const wrap = root.querySelector(".nws");
   const tabs = wrap.querySelector(".nws-tabs");
   const main = wrap.querySelector(".nws-main");
   const side = wrap.querySelector(".nws-detail");
   const toggle = wrap.querySelector(".nws-text");
+  const box = wrap.querySelector(".nws-search input");
 
   const names = () => places.list().map((p) => p.name);
-  const groups = () => rank.rank(group(st.stories, { places: names() }), rank.emptyPrefs(), { now: Date.now(), places: names() });
-  const endLine = () => `<p class="nws-end">${esc(t("news.end"))}${st.at ? ` ${esc(t("news.updatedAt", { time: clock(st.at) }))}` : ""}</p>`;
+  // Search works only on the stories already loaded on this phone (news-search.js is pure: no network, no storage).
+  const shown = () => (st.q.trim() ? search(st.stories, { q: st.q }) : st.stories);
+  const groups = () => rank.rank(group(shown(), { places: names() }), rank.emptyPrefs(), { now: Date.now(), places: names() });
+  // The end of the list: the end line, when it was fetched, and the Refresh button (a button, never a pull gesture).
+  const endLine = (done) => `<div class="nws-end">${done ? `<p class="nws-end-t">${esc(t("news.end"))}${st.at ? ` ${esc(t("news.updatedAt", { time: clock(st.at) }))}` : ""}</p>` : ""}<button class="btn-quiet nws-refresh" type="button" data-act="refresh"${st.busy ? " disabled" : ""}>${esc(t(st.busy ? "news.refreshing" : "news.refresh"))}</button></div>`;
 
   // A story's place hit, from its headline and summary only (news-map.js); null until the index has loaded.
   const hitCache = new Map();
@@ -98,12 +103,15 @@ export function render(root) {
     tabs.innerHTML = SECTIONS.map(([id, key]) => `<button class="nws-tab" type="button" data-tab="${id}" aria-pressed="${st.tab === id}">${esc(t(key))}</button>`).join("");
     if (st.tab === "saved") { main.innerHTML = `<h2 class="nws-h">${esc(t("news.saved"))}</h2>${savedHtml(sv.live(st.saved))}`; return; }
     const all = groups();
-    const secs = build(st.tab, all, { places: names() });
+    const searching = !!st.q.trim();
+    wrap.classList.toggle("nws-searching", searching);
+    tabs.querySelectorAll(".nws-tab").forEach((b) => b.setAttribute("aria-pressed", String(!searching && st.tab === b.dataset.tab)));
+    const secs = searching ? [{ heading: "", groups: all }] : build(st.tab, all, { places: names() });
     let body;
     if (st.busy && !st.stories.length) body = `<p class="nws-note" role="status">${esc(t("news.loading"))}</p>`;
-    else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(t(st.error))}</p>${NEEDS_SETTINGS.includes(st.error) ? `<a class="btn" href="#/settings">${esc(t("news.openSettings"))}</a>` : ""}`;
-    else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note">${esc(t(`news.empty.${st.tab}`))}</p>`;
-    else body = sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g)) + endLine();
+    else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(t(st.error))}</p>${NEEDS_SETTINGS.includes(st.error) ? `<a class="btn" href="#/settings">${esc(t("news.openSettings"))}</a>` : ""}${endLine(false)}`;
+    else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${st.tab}`))}</p>${endLine(false)}`;
+    else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top") + endLine(!searching);
     const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id]).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
     main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: clock(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
     const g = st.detail && all.find((x) => x.lead.link === st.detail);
@@ -112,7 +120,9 @@ export function render(root) {
   }
 
   async function load() {
+    if (st.busy && st.stories.length) return;
     st.busy = true;
+    if (st.stories.length) paint();
     try {
       const got = [];
       for (let i = 0; i < wanted.length; i += CHUNK) got.push(...((await api("news", { feeds: wanted.slice(i, i + CHUNK) })).feeds || []));
@@ -157,11 +167,17 @@ export function render(root) {
     const b = e.target.closest("button");
     if (!b) return;
     if (b === toggle) { st.textOnly = !st.textOnly; store.set("newsTextOnly", st.textOnly); paint(); if (!st.textOnly) loadPics(); }
-    else if (b.dataset.tab) { st.tab = b.dataset.tab; st.detail = ""; paint(); }
+    else if (b.dataset.tab) { st.tab = b.dataset.tab; st.detail = ""; st.q = ""; box.value = ""; mark(); paint(); }
+    else if (b.dataset.act === "refresh") load();
     else if (b.dataset.map) { if (st.maps.has(b.dataset.map)) st.maps.delete(b.dataset.map); else st.maps.add(b.dataset.map); mountMaps(); }
     else if (b.dataset.detail) { st.detail = b.dataset.detail; paint(); }
     else if (b.dataset.feed) { const feed = byId(b.dataset.feed); if (feed) openLabel(root, feed, st.at); }
   });
+
+  // Typed search text counts as unsaved input for the update check, and it is kept while the tab is hidden.
+  const mark = () => { if (box.value.trim()) wrap.dataset.dirty = "1"; else delete wrap.dataset.dirty; };
+  box.addEventListener("input", () => { st.q = box.value; st.detail = ""; mark(); if (st.tab === "saved") st.tab = "top"; paint(); });
+  wrap.querySelector(".nws-search").addEventListener("submit", (e) => e.preventDefault());
 
   paint();
   loadSaved();

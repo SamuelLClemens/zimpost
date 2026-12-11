@@ -1,9 +1,11 @@
-# Handoff: 2026-12-11 (ZP-UI4 Calendar and Lists, ZP-UI3, ZP-UI2, ZP-UI1)
+# Handoff: 2026-12-12 (ZP-UI5 News and Money, ZP-UI4, ZP-UI3, ZP-UI2, ZP-UI1)
+
+## ZP-UI5 News and Money (2026-12-12)
+- News: 22 px lead headline, summary under each headline, end line with "Updated" and a Refresh button (44 px, no pull), search box on the loaded stories (no request, `data-dirty` so an update waits), open tab 16.34:1 (was 3.54). The News card bar wraps (Refresh was 41 px outside at 375 px on main).
+- Money: stock page in the Stocks card (48 px price, arrow and sign, Day/Week/Month/All from this phone's readings, no request, no red), a Stocks tile on Today (`lib/today-stocks.js`, only with a Stocks card and a reading). Tests: `scripts/browser/test_stocks_page.py` (new), news and update tests extended. Details: `docs/design-large-update.md` "Shipped, ZP-UI5". Not done: iPhone check (owner desk), VoiceOver. Next: ZP-UI6.
 
 ## ZP-UI4 Calendar and Lists (2026-12-11)
-- Calendar: Week and Day show a 7-day strip with dots (phones), the agenda above the hour grid, a "Now" line in the agenda (`nowSlot` in `lib/cal-week.js`). Hour labels are short ("09"), so the whole grid is 13 px (was 11 and 10); Today shows 6 font sizes in all (13 15 16 17 28 48; 16 px is the input zoom guard).
-- Lists: round 44 px ticks, a "..." button per row (Done, Delete), finished items under "N done" (`lib/list-row.js`). Delete in To-do, Shopping and Calendar gives a 10 s Undo bar (`lib/snack.js`); the removed item stays in the stored log but no screen lists it (no in-app bin for items), Undo adds it back at the end of an undated list. Calendar Delete no longer asks first. Owner choices (desk): chips kept, bar inverse, search later.
-- Tests: `scripts/browser/test_lists.py` (new, in CI); update test has a Lists add-line run. Not done: iPhone Home Screen (owner desk), a "Recently removed" screen for the bin. Next: ZP-UI5.
+- Week/Day strip with dots and a "Now" line; Lists: round 44 px ticks, "..." menu, "N done" fold, Undo bar (`lib/snack.js`). No in-app bin for list items. Tests `test_lists.py`.
 
 ## ZP-UI1 to ZP-UI3 (2026-12-11)
 - Look D tokens (`tokens.css`), shell with five tabs and a side rail (`lib/nav.js`), cards and Today (`screens/today.js`). Details: `docs/design-large-update.md` "Shipped" notes. Tests `test_shell.py`, `test_today.py`.

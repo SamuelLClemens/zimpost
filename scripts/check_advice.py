@@ -9,7 +9,7 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = ["site/js/widgets/stocks.js", "site/js/lib/stocks-data.js", "site/css/stocks.css"]
+FILES = ["site/js/widgets/stocks.js", "site/js/lib/stocks-data.js", "site/css/stocks.css", "site/js/lib/today-stocks.js"]
 FORBIDDEN = re.compile(r"\b(buy\w*|sell\w*|recommend\w*|should\s+(?:own|hold)|price\s+target|outperform|underperform|undervalued|overvalued)\b", re.I)
 REQUIRED = ("site/js/widgets/stocks.js", "Information only, may be delayed")
 

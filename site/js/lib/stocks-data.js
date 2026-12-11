@@ -131,3 +131,21 @@ export function ratingsRows(ratings) {
   const max = Math.max(1, ...ratings.rows.map((r) => r.n));
   return ratings.rows.map((r) => ({ label: String(r.label), n: r.n, w: Math.round((r.n / max) * 100) }));
 }
+
+// The range switch on the stock page (look D): Day shows today's low to high bar from the provider's quote; Week, Month
+// and All draw this phone's own closing readings. Pure: no network, nothing stored. `days` is the card's [date, close] list.
+export const RANGES = [["day", "Day", 0], ["week", "Week", 7], ["month", "Month", 30], ["all", "All", 0]];
+export function rangePoints(days, range) {
+  const list = Array.isArray(days) ? days.filter((p) => Array.isArray(p) && typeof p[1] === "number") : [];
+  const r = RANGES.find((x) => x[0] === range);
+  if (!r || !r[2] || !list.length) return list;
+  const last = new Date(`${list[list.length - 1][0]}T00:00:00Z`).getTime();
+  if (!Number.isFinite(last)) return list;
+  const cutoff = last - (r[2] - 1) * 86400000;
+  return list.filter((p) => new Date(`${p[0]}T00:00:00Z`).getTime() >= cutoff);
+}
+
+// The direction as an arrow glyph and a word, always beside the signed figure (never colour alone).
+export function dirMark(dir) {
+  return dir === "up" ? { arrow: "\u25B2", word: "Up" } : dir === "down" ? { arrow: "\u25BC", word: "Down" } : { arrow: "\u25AC", word: "Unchanged" };
+}

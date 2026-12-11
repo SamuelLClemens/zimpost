@@ -10,23 +10,25 @@ import { safePicture } from "./daily.js";
 
 const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
 
-export function rowHtml(g, now = Date.now(), hasMap = false) {
+// lead: the first story of the Top list is drawn larger (look D, 22 px); the others keep the body size.
+export function rowHtml(g, now = Date.now(), hasMap = false, lead = false) {
   const s = g.lead;
   const f = byId(s.feed);
   const lb = label(g);
   const type = typeOf(s);
   const count = lb.kind === "reported" ? t("news.reportedBy", { n: lb.n }) : t("news.singleSource");
-  return `<li class="nws-story" data-link="${esc(s.link)}">
+  return `<li class="nws-story${lead ? " nws-lead" : ""}" data-link="${esc(s.link)}">
     <p class="nws-meta"><button class="nws-outlet" type="button" data-feed="${esc(s.feed)}" aria-label="${esc(t("news.about", { outlet: f.outlet }))}">${esc(f.outlet)}</button>${s.time ? `<span>${esc(ago(s.time, now))}</span>` : ""}<span>${esc(count)}</span>${type ? `<span class="nws-type">${esc(type)}</span>` : ""}</p>
     <h3 class="nws-title">${link(s.link, s.title)}</h3>
-    ${s.summary ? `<p class="nws-sum">${esc(s.summary)}</p>` : ""}
+    ${s.summary ? `<p class="nws-sum" title="${esc(s.summary)}">${esc(s.summary)}</p>` : ""}
     <p class="nws-acts"><button class="btn-quiet nws-detail-btn" type="button" data-detail="${esc(s.link)}">${esc(t("news.details"))}</button>${hasMap ? `<button class="btn-quiet nws-map-btn" type="button" data-map="${esc(s.link)}" aria-expanded="false">${esc(t("news.map"))}</button>` : ""}</p>
     <div class="nws-map" hidden></div>
   </li>`;
 }
 
-export function sectionHtml(sections, now, hasMap = () => false) {
-  return sections.map((sec) => `<section class="nws-sec">${sec.heading ? `<h2 class="nws-h">${esc(sec.heading)}</h2>` : ""}<ol class="nws-list">${sec.groups.map((g) => rowHtml(g, now, hasMap(g))).join("")}</ol></section>`).join("");
+export function sectionHtml(sections, now, hasMap = () => false, lead = false) {
+  let first = lead;
+  return sections.map((sec) => `<section class="nws-sec">${sec.heading ? `<h2 class="nws-h">${esc(sec.heading)}</h2>` : ""}<ol class="nws-list">${sec.groups.map((g) => { const on = first; first = false; return rowHtml(g, now, hasMap(g), on); }).join("")}</ol></section>`).join("");
 }
 
 // The right-hand column on a wide screen: what each outlet says about the story, in its own words.

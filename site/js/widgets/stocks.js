@@ -48,6 +48,8 @@ export async function render(host, ctx) {
   let matches = [];
   let found = "";
   let searchSeq = 0;
+  let sel = "";
+  let range = "day";
   let timer = 0;
   host.innerHTML = '<div class="stk"></div>';
   const root = host.firstChild;
@@ -66,7 +68,39 @@ export async function render(host, ctx) {
 
   const byKey = () => new Map(items.map((i) => [i.symbol, i]));
 
-  const label = (sym) => `<span class="stk-sym">${esc(sym)}${doc.names[sym] ? `<span class="stk-name">${esc(doc.names[sym])}</span>` : ""}</span>`;
+  // The symbol is a button: it picks which stock the page above the list shows.
+  const label = (sym) => `<button class="stk-pickbtn" type="button" data-act="sel" data-sym="${esc(sym)}" aria-pressed="${sym === chosen()}"><span class="stk-sym">${esc(sym)}${doc.names[sym] ? `<span class="stk-name">${esc(doc.names[sym])}</span>` : ""}</span></button>`;
+
+  // The stock shown on the page: the person's choice, else the first pick that has a reading.
+  function chosen() {
+    const map = byKey();
+    if (sel && doc.picks.includes(sel) && map.get(sel) && typeof map.get(sel).price === "number") return sel;
+    const first = doc.picks.find((s) => map.get(s) && typeof map.get(s).price === "number");
+    return first || "";
+  }
+
+  // The stock page (look D): a big price, the change with an arrow and a sign, a range switch and one chart.
+  function pageHtml() {
+    const sym = chosen();
+    if (!sym || !full()) return "";
+    const it = byKey().get(sym);
+    const ch = sd.fmtChange(it);
+    const mk = sd.dirMark(ch.dir);
+    const days = doc.days[sym] || [];
+    const pts = sd.rangePoints(days, range);
+    let chart;
+    if (range === "day") chart = sd.rangeSvg(it) || '<p class="stk-cap">Today\'s range is not available.</p>';
+    else chart = sd.historySvg(pts) || '<p class="stk-cap">A line needs three days of closing readings on this phone.</p>';
+    const cap = range === "day" ? "Today, low to high" : pts.length ? `Closing readings on this phone, ${esc(pts[0][0])} to ${esc(pts[pts.length - 1][0])}` : "";
+    return `<section class="stk-page" aria-label="${esc(sym)}">
+      <p class="stk-top"><span class="stk-bigsym">${esc(sym)}</span>${doc.names[sym] ? `<span class="stk-bigname">${esc(doc.names[sym])}</span>` : ""}</p>
+      <p class="stk-big">${esc(sd.fmtPrice(it.price))}</p>
+      <p class="stk-dir is-${ch.dir}"><span class="stk-arrow" aria-hidden="true">${mk.arrow}</span><span class="nw-sr">${mk.word} </span><span class="stk-chg">${esc(ch.text)}</span><span class="stk-when">today</span></p>
+      <div class="stk-seg" role="group" aria-label="Range">${sd.RANGES.map((r) => `<button class="stk-segb" type="button" data-act="range" data-range="${r[0]}" aria-pressed="${r[0] === range}">${r[1]}</button>`).join("")}</div>
+      ${chart}${cap ? `<p class="stk-cap">${cap}</p>` : ""}
+      <p class="stk-info">${DISCLAIMER}${fetchedAt ? ` Source: Finnhub, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p>
+    </section>`;
+  }
 
   function suggHtml() {
     const list = matches.length ? `<ul class="stk-sugg" aria-label="Matching companies">${matches.map((m) => `<li><button class="stk-hit" type="button" data-act="pick" data-sym="${esc(m.symbol)}" data-name="${esc(m.name)}"><span class="stk-sym">${esc(m.symbol)}</span><span class="stk-hit-name">${esc(m.name)}</span></button></li>`).join("")}</ul>` : "";
@@ -117,14 +151,14 @@ export async function render(host, ctx) {
     const draft = text ? text.value : "";
     const hadFocus = text && document.activeElement === text;
     const map = byKey();
-    const list = doc.picks.length ? `<ul class="stk-list">${doc.picks.map((s) => rowHtml(s, map.get(s))).join("")}</ul>` : '<p class="wcard-note">No picks yet. Type a company name, then tap it in the list.</p>';
-    const msg = problem ? `<p class="hint" role="alert">${esc(problem)}</p>` : "";
+    const list = doc.picks.length ? `<ul class="stk-list">${doc.picks.map((s) => rowHtml(s, map.get(s))).join("")}</ul>` : '<p class="stk-cap">No picks yet. Type a company name, then tap it in the list.</p>';
+    const msg = problem ? `<p class="stk-note" role="alert">${esc(problem)}</p>` : "";
     root.innerHTML = `<form class="stk-add" autocomplete="off">
       <label class="lst-sr" for="${uid}">Company name or ticker symbol</label>
       <input id="${uid}" type="text" maxlength="40" placeholder="Company or symbol" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <button class="btn" type="submit">Add</button></form>
       <div class="stk-find">${suggHtml()}</div>
-      ${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${msg}${list}
+      ${note ? `<p class="stk-note" role="alert">${esc(note)}</p>` : ""}${msg}${pageHtml()}${list}
       <div class="stk-opt"><label for="${uid}-i">Indicator (your setting)</label>
         <select id="${uid}-i" data-act="sma"><option value="0">Off</option>${sd.SMA_CHOICES.map((n) => `<option value="${n}"${doc.sma === n ? " selected" : ""}>${n}-day average</option>`).join("")}</select></div>
       <div class="stk-foot"><button class="btn-quiet" type="button" data-act="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing..." : "Refresh"}</button>
@@ -228,6 +262,8 @@ export async function render(host, ctx) {
     const btn = event.target.closest("button[data-act]");
     if (!btn || !root.contains(btn)) return;
     if (btn.dataset.act === "pick") await add(btn.dataset.sym, btn.dataset.name || "");
+    else if (btn.dataset.act === "sel") { sel = btn.dataset.sym; paint(); }
+    else if (btn.dataset.act === "range") { range = btn.dataset.range; paint(); }
     else if (btn.dataset.act === "del") {
       await save(sd.removePick(doc, btn.dataset.sym));
       items = items.filter((i) => i.symbol !== btn.dataset.sym);

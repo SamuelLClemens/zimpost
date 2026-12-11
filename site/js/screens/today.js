@@ -3,6 +3,7 @@
 // until the person moves a card (layout.ordered); after that their own order shows.
 import { renderStack } from "../lib/cards.js";
 import { bind } from "../lib/today-sum.js";
+import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 
@@ -26,4 +27,15 @@ export function render(root) {
   const after = stack.querySelector('.wcard[data-type="todo"]') || stack.querySelector('.wcard[data-type="weather"]');
   if (after) after.after(tile); else stack.prepend(tile);
   bind({ el: hello.querySelector(".today-sum"), tile, alive: () => root.isConnected });
+  // The Stocks tile sits right after the Next up tile; it exists only when the person has a Stocks card, and stays
+  // hidden until that card has a reading.
+  if (hasStocks()) {
+    const money = document.createElement("a");
+    money.className = "tile tile-money";
+    money.href = "#/more";
+    money.hidden = true;
+    money.innerHTML = `<span class="tile-head"><span class="wcard-icon tile-chip" aria-hidden="true"></span><span class="tile-name">${esc(t("today.stocksName"))}</span></span><span class="tile-num"></span><span class="tile-label"></span><span class="tile-fine">${esc(t("today.stocksFine"))}</span>`;
+    tile.after(money);
+    bindStocks({ tile: money, alive: () => root.isConnected });
+  }
 }
