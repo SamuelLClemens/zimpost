@@ -143,10 +143,10 @@ BEFORE_JS = r"""(() => {
 
 
 def tab_walk(cdp, count):
-    """Press Tab up to count + 5 times; return the set of element indexes reached."""
+    """Press Tab up to count + 15 times; return the set of element indexes reached."""
     cdp.value(BEFORE_JS)
     reached = set()
-    for _ in range(count + 5):
+    for _ in range(count + 15):   # CI run of PR 133: the last control (an add line far down Home) was missed with a margin of 5 on the slower runner
         cdp.call("Input.dispatchKeyEvent", **KEY_TAB)
         cdp.call("Input.dispatchKeyEvent", **KEY_UP)
         i = cdp.value(SNAP_JS)
