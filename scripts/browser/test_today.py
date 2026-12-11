@@ -4,7 +4,7 @@
 Run: python3 -I scripts/browser/test_today.py   (needs Chrome; CHROME=path to override)
 Env: LIST=1 prints the measured numbers; DARK=1 dark mode; SHOTS=dir saves a screenshot.
 Fixture: a stand-in for /api/weather and /api/calendar (today_fixture.py), two to-dos typed through the real form.
-Font sizes count HTML text (SVG text is in drawing units, scaled by its picture).
+Font sizes count HTML text (SVG text is in drawing units, scaled by its picture) outside the calendar week grid (.cw, 11 px, ZP-UI4: widening its hour column breaks the Hebrew overlap guard).
 Checks: weather, the next event (summary and tile) and the first to-do above the fold; the order weather, To-do,
 Next up, Calendar, News, Tools; 0 labels over 2 lines and 0 short labels wrapped; scroll width equals the viewport;
 at most 6 font sizes of visible text; no search field; a moved card keeps the person's own order.
@@ -28,7 +28,7 @@ MEASURE = """(() => {
   const lineCount = (e) => { const cs = getComputedStyle(e); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3; return Math.round(e.getBoundingClientRect().height / lh); };
   const LABELS = '.wcard-title, .wcard-sum, .tile-name, .tile-label, .tile-num, .td-t, .td-due, .tab-label, .brand, .wx-more';
   const labels = [...document.querySelectorAll(LABELS)].filter(vis);
-  const text = [...page.querySelectorAll('*')].filter((e) => !e.closest('svg') && vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+  const text = [...page.querySelectorAll('*')].filter((e) => !e.closest('svg, .cw') && vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
   const types = [...page.querySelectorAll('.stack > .wcard, .stack > .tile')].map((e) => e.dataset.type || 'tile');
   const bar = document.querySelector('.tabbar');
   const row = page.querySelector('[data-cid=c-todo] .td-row');
