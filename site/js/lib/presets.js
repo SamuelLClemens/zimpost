@@ -100,3 +100,15 @@ export const QUESTIONS = [
     ],
   },
 ];
+
+// First run (ZP-UI6): the six tiles of the "add everything" flow, in display order. `card` is what a card
+// is made with when none of its type exists yet (the same size and fold as a fresh install gives it).
+// The tile names are strings (screens/first-run.js); `icon` and `group` match the card's own manifest.
+export const FIRST_RUN_TILES = [
+  { id: "weather", icon: "sun", group: "today", card: { size: "full", collapsed: false } },
+  { id: "calendar", icon: "calendar", group: "today", card: { size: "compact", collapsed: false } },
+  { id: "todo", icon: "tasks", group: "today", card: { size: "compact", collapsed: false } },
+  { id: "shopping", icon: "cart", group: "home", card: { size: "compact", collapsed: false } },
+  { id: "stocks", icon: "stocks", group: "money", card: { size: "full", collapsed: false } },
+  { id: "news", icon: "news", group: "world", card: { size: "full", collapsed: false } },
+];

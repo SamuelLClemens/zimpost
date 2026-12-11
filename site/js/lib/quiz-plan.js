@@ -1,7 +1,8 @@
 // The logic behind the onboarding quiz (PLAN 6.4). Pure: no DOM, no storage. It reads the data in
 // presets.js and turns answers into a layout. Cards keep their cid and data; cards the preset does
 // not show get `removed` (30 day undo, the same field layout.remove uses).
-import { PRESETS, PRESET_ORDER, QUESTIONS, CARD_TYPES } from "./presets.js";
+import { PRESETS, PRESET_ORDER, QUESTIONS, CARD_TYPES, FIRST_RUN_TILES } from "./presets.js";
+import { cleanSymbol } from "./stocks-data.js";
 
 // The effects (score and fx) of every answer given, in question order.
 function chosen(answers) {
@@ -119,4 +120,59 @@ export function diff(before, after) {
 // A short fingerprint of what Home shows. Saved after the quiz; if it differs later, the owner customised Home.
 export function signature(cards) {
   return (cards || []).filter(shown).map((c) => `${c.cid}:${c.collapsed ? 1 : 0}:${c.size || ""}`).join("|");
+}
+
+// ---- First run (ZP-UI6). Pure, additive. ----
+// "Add all": for each picked type, make sure Today has a card of it. A type that has a visible card is left
+// exactly as it is (the same object, no field touched). A type whose cards are all in the 30-day bin comes
+// back with its data. A type with no card at all gets a new one at the end. Nothing is removed, reordered,
+// folded or replaced, so running it twice gives the same cards as running it once.
+export function addAll(cards, picked) {
+  const list = Array.isArray(cards) ? cards.slice() : [];
+  const added = [];
+  const restored = [];
+  for (const id of FIRST_RUN_TILES.map((t) => t.id)) {
+    if (!picked.includes(id)) continue;
+    const mine = list.map((c, i) => [c, i]).filter(([c]) => c && c.type === id);
+    if (mine.some(([c]) => !c.removed && !c.hidden)) continue;
+    if (mine.length) {
+      const [c, i] = mine[0];
+      const back = { ...c };
+      delete back.removed;
+      delete back.hidden;
+      list[i] = back;
+      restored.push(id);
+    } else {
+      const tile = FIRST_RUN_TILES.find((t) => t.id === id);
+      list.push({ cid: freshCid(list, id), pieceId: null, type: id, collapsed: tile.card.collapsed, size: tile.card.size, span: 1, config: {} });
+      added.push(id);
+    }
+  }
+  return { cards: list, added, restored };
+}
+
+// Typed tickers: split on commas, spaces and semicolons; letters, digits, dot and dash only. At most `max`.
+export function parseTickers(text, max = 5) {
+  const symbols = [];
+  const bad = [];
+  for (const raw of String(text || "").split(/[\s,;]+/).filter(Boolean)) {
+    const s = cleanSymbol(raw);
+    if (!s) bad.push(raw.slice(0, 12));
+    else if (!symbols.includes(s)) symbols.push(s);
+  }
+  return { symbols: symbols.slice(0, max), bad, over: symbols.length > max };
+}
+
+// A calendar link must be https and on an allowed host (the host list is given, so this file stays pure).
+// The answer names the problem by code and never repeats any part of the link.
+export function checkCalendarLink(value, allowedHosts) {
+  const text = String(value || "").trim();
+  if (!text) return { error: "empty" };
+  // A plain pattern, not the URL class, so the same code runs under the jsc test. It accepts only
+  // https://host[:port][/path], so a user-info part (name@host) is refused.
+  const m = /^https:\/\/([A-Za-z0-9.-]+)(?::[0-9]{1,5})?(?:[/?#]|$)/.exec(text);
+  if (!m) return { error: "https" };
+  const host = m[1].toLowerCase();
+  if (!allowedHosts.includes(host)) return { error: "host" };
+  return { host, link: text };
 }

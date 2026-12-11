@@ -1,8 +1,11 @@
-# Handoff: 2026-12-12 (ZP-UI5 News and Money, ZP-UI4, ZP-UI3, ZP-UI2, ZP-UI1)
+# Handoff: 2026-12-12 (ZP-UI6 First run, ZP-UI5, ZP-UI4, ZP-UI3, ZP-UI2, ZP-UI1)
+
+## ZP-UI6 First run (2026-12-12)
+- `screens/first-run.js` (four steps, "Add all", "Skip for now" on every step) shows only while the quiz record is `pending` (a new install); the old quiz stays at `#/quiz` for Settings. Additive `addAll` in `lib/quiz-plan.js`; words under `firstrun.*`. Tests: `test_first_run.py` (new, in CI), `test_update_delivery.py` (first-run text kept; existing user byte-identical), `test_targets.py` walks it. Details: `docs/design-large-update.md` "Shipped, ZP-UI6".
+- Owner desk: a fresh phone has no app key, so the city lookup fails until Settings has it; iPhone check. Next: ZP-UI7 (Settings, Tools, Checkup, right to left).
 
 ## ZP-UI5 News and Money (2026-12-12)
-- News: 22 px lead headline, summary under each headline, end line with "Updated" and a Refresh button (44 px, no pull), search box on the loaded stories (no request, `data-dirty` so an update waits), open tab 16.34:1 (was 3.54). The News card bar wraps (Refresh was 41 px outside at 375 px on main).
-- Money: stock page in the Stocks card (48 px price, arrow and sign, Day/Week/Month/All from this phone's readings, no request, no red), a Stocks tile on Today (`lib/today-stocks.js`, only with a Stocks card and a reading). Tests: `scripts/browser/test_stocks_page.py` (new), news and update tests extended. Details: `docs/design-large-update.md` "Shipped, ZP-UI5". Not done: iPhone check (owner desk), VoiceOver. Next: ZP-UI6.
+- News: 22 px lead, summaries, end line with Refresh, search on loaded stories. Money: stock page (48 px price, arrow and sign, no red, range from this phone's readings) and a Today tile. Tests `test_stocks_page.py`; details in the design doc. Not done: iPhone check, VoiceOver.
 
 ## ZP-UI4 Calendar and Lists (2026-12-11)
 - Week/Day strip with dots and a "Now" line; Lists: round 44 px ticks, "..." menu, "N done" fold, Undo bar (`lib/snack.js`). No in-app bin for list items. Tests `test_lists.py`.

@@ -18,3 +18,32 @@
 .qz-cards { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
 .qz-diff { border: 1px solid var(--line); border-radius: var(--r-ctl); padding: var(--sp-3); margin-bottom: var(--sp-3); background: var(--surface-2); }
 .qz-diff ul { margin: 0; padding-left: var(--sp-5); }
+
+/* First run (ZP-UI6, look D). Tokens only; every control 44 px or more; the order mirrors in right to left
+   because the bar and the rows are flex rows in the start direction. */
+.fr-bar { display: flex; gap: var(--sp-1); margin: 0 0 var(--sp-4); }
+.fr-seg { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); }
+.fr-seg[data-on] { background: var(--accent-fill); }
+.fr-tiles { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.fr-tile { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; padding: 0 var(--sp-3); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); cursor: pointer; }
+.fr-tile:has(input:checked) { background: var(--surface-2); border-color: var(--text); }
+.fr-chip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-chip); background: var(--text); color: var(--on-stripe); }
+.fr-chip svg { width: 20px; height: 20px; }
+.fr-chip svg * { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
+.fr-chip[data-group="today"] { background: var(--stripe-today); }
+.fr-chip[data-group="money"] { background: var(--stripe-money); }
+.fr-chip[data-group="world"] { background: var(--stripe-world); }
+.fr-chip[data-group="home"] { background: var(--stripe-home); }
+.fr-name { flex: 1; font-weight: 700; color: var(--text); }
+.fr-tile input { appearance: none; flex: none; display: grid; place-items: center; width: 24px; min-height: 24px; height: 24px; padding: 0; margin: 0; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-chip); }
+.fr-tile input:checked { border-color: var(--accent); }
+.fr-tile input:checked::after { content: ""; width: 6px; height: 12px; margin-bottom: 3px; border: solid var(--accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.fr-fields .field { margin-bottom: var(--sp-3); }
+.fr-got { margin: 0 0 var(--sp-3); font-weight: 700; }
+.fr-list { list-style: none; margin: var(--sp-3) 0; padding: 0; display: grid; gap: var(--sp-2); }
+.fr-list li { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; }
+.fr-status:empty { display: none; }
+.fr-actions { display: grid; gap: var(--sp-2); margin-top: var(--sp-4); }
+.fr-main { width: 100%; text-align: center; }
+.fr-actions .btn-quiet { width: 100%; }
+.fr-fields input::placeholder { color: var(--muted); opacity: 1; }

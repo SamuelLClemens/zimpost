@@ -1,7 +1,7 @@
 // Runs with: jsc -m scripts/test_quiz.js. The preset logic of the onboarding quiz (slice 6): which preset an answer set
 // picks, the cards each preset produces, additive behaviour (cids and data kept, removal with 30-day undo), the diff.
-import { pickPreset, buildSpec, arrange, diff, signature } from "../site/js/lib/quiz-plan.js";
-import { PRESETS, PRESET_ORDER, QUESTIONS, CARD_TYPES } from "../site/js/lib/presets.js";
+import { pickPreset, buildSpec, arrange, diff, signature, addAll, parseTickers, checkCalendarLink } from "../site/js/lib/quiz-plan.js";
+import { PRESETS, PRESET_ORDER, QUESTIONS, CARD_TYPES, FIRST_RUN_TILES } from "../site/js/lib/presets.js";
 
 let failed = 0;
 function eq(label, got, want) { const a = JSON.stringify(got); const b = JSON.stringify(want); if (a !== b) failed++; print(a === b ? "ok  " : "FAIL", label, a === b ? "" : `got ${a} wanted ${b}`); }
@@ -47,5 +47,44 @@ eq("diff sees an order change", d.orderChanged, true);
 eq("diff of nothing is empty", diff(all(), all()), { changes: [], orderChanged: false });
 eq("signature changes when a card folds", (() => { const a = all(); const s = signature(a); a[0].collapsed = true; return s !== signature(a); })(), true);
 eq("no em dash in the data", JSON.stringify(PRESETS).includes(String.fromCharCode(0x2014)) || JSON.stringify(QUESTIONS).includes(String.fromCharCode(0x2014)), false);
+
+// ---- First run (ZP-UI6): addAll is additive and runs twice with the same result ----
+const SIX = ["weather", "calendar", "todo", "shopping", "stocks", "news"];
+eq("six first-run tiles in order", FIRST_RUN_TILES.map((t) => t.id), SIX);
+eq("every tile is a known card type", FIRST_RUN_TILES.every((t) => CARD_TYPES.includes(t.id)), true);
+const mk = (type, extra) => ({ cid: `c-${type}`, pieceId: null, type, collapsed: false, size: "compact", span: 1, config: { keep: type }, ...extra });
+const had = SIX.map((t) => mk(t)).concat([mk("glance"), mk("calm", { collapsed: true })]);
+const snap = JSON.stringify(had);
+const r1 = addAll(had, SIX);
+eq("a full layout is returned unchanged, object for object", r1.cards.every((c, i) => c === had[i]) && r1.cards.length === had.length, true);
+eq("nothing added or restored when all six exist", [r1.added, r1.restored], [[], []]);
+eq("input array and cards are never touched", JSON.stringify(had), snap);
+const lone = [mk("weather", { collapsed: true, size: "full" })];
+const r2 = addAll(lone, SIX);
+eq("a layout with one card gets the other five", r2.cards.map((c) => c.type), ["weather", "calendar", "todo", "shopping", "stocks", "news"]);
+eq("the existing card keeps its fold, size and config", r2.cards[0], lone[0]);
+eq("added list", r2.added, ["calendar", "todo", "shopping", "stocks", "news"]);
+const r3 = addAll(r2.cards, SIX);
+eq("running twice makes no duplicates", [r3.cards.length, r3.added, r3.restored], [6, [], []]);
+eq("running twice leaves every card identical", r3.cards.every((c, i) => c === r2.cards[i]), true);
+const binned = had.map((c) => (c.type === "news" ? { ...c, removed: 5 } : c));
+const r4 = addAll(binned, ["news"]);
+eq("a binned card comes back with its cid, piece and config", (() => { const c = r4.cards.find((x) => x.type === "news"); return [c.removed === undefined, c.cid, c.config.keep, r4.cards.length]; })(), [true, "c-news", "news", binned.length]);
+eq("the binned input is not changed", binned.find((c) => c.type === "news").removed, 5);
+eq("a type that was not picked is left alone", addAll(lone, ["weather"]).cards, lone);
+eq("a second weather card (another place) counts as one", addAll([mk("weather"), mk("weather", { cid: "c-wx-1" })], ["weather"]).cards.length, 2);
+eq("a fresh cid avoids clashes", (() => { const x = addAll([mk("glance", { cid: "c-news" })], ["news"]); return x.cards.map((c) => c.cid); })(), ["c-news", "c-news-2"]);
+eq("unknown card types stay", addAll([{ cid: "c-future", type: "future", config: { a: 1 } }], ["news"]).cards[0], { cid: "c-future", type: "future", config: { a: 1 } });
+eq("tickers split on commas and spaces", parseTickers("aapl, msft;  goog").symbols, ["AAPL", "MSFT", "GOOG"]);
+eq("tickers: duplicates dropped, bad kept apart", (() => { const p = parseTickers("AAPL aapl $$ BRK.B"); return [p.symbols, p.bad]; })(), [["AAPL", "BRK.B"], ["$$"]]);
+eq("tickers: at most five", parseTickers("A B C D E F G").symbols.length, 5);
+const HOSTS = ["calendar.google.com", "outlook.office365.com"];
+eq("link: empty", checkCalendarLink("  ", HOSTS), { error: "empty" });
+eq("link: http is refused", checkCalendarLink("http://calendar.google.com/x", HOSTS), { error: "https" });
+eq("link: not a link", checkCalendarLink("hello", HOSTS), { error: "https" });
+eq("link: a host that is not allowed", checkCalendarLink("https://example.com/x.ics", HOSTS), { error: "host" });
+eq("link: allowed host", checkCalendarLink("https://calendar.google.com/calendar/ical/x/basic.ics", HOSTS).host, "calendar.google.com");
+eq("an error answer never holds the link", JSON.stringify(checkCalendarLink("https://example.com/secret-part.ics", HOSTS)).includes("secret-part"), false);
+eq("no em dash in the first-run data", JSON.stringify(FIRST_RUN_TILES).includes(String.fromCharCode(0x2014)), false);
 if (failed) throw new Error(`${failed} failed`);
 print("all passed");
