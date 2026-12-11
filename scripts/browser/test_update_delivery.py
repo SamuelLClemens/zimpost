@@ -10,7 +10,13 @@ Run: python3 -I scripts/browser/test_update_delivery.py   (needs Chrome; CHROME=
 Runs 2 and 3 four times: with the Settings calendar form, with the Today quick add (ZP-UI3: the to-do field), and with the
 add line of the Shopping list on the Lists tab (ZP-UI4), and with the News search box (ZP-UI5; the text also survives a tab switch). The clean-page run also stores saved news stories and an older-shaped
 watch list before the update and reads them back, and opens News Saved and More, after it (ZP-UI5).
+ZP-UI6 adds two scenarios: update-unsaved-first-run (a city typed in the first run, also across a tab switch, is never
+reloaded away) and update-existing-user (an install with cards, a place, lists, events, saved stories and a watch list
+gets the new release: every stored value is byte-identical, Today opens and not the first run, and an older store
+without a quiz record is migrated to "none" and is never sent to the first run).
 """
+import json
+import os
 import shutil
 import sys
 import tempfile
@@ -50,6 +56,15 @@ SETTINGS_FIELD = "#calendars input[type=text]"
 QUICK_FIELD = "[data-cid=c-todo] .td-add input[type=text]"
 LISTS_FIELD = "[data-cid=c-shopping] input[type=text]"
 NEWS_FIELD = "#nws-q"
+FIRST_FIELD = "#fr-city"
+# ZP-UI6: a fresh install runs the first run (quiz state pending). Walk to step 3, where the city is typed.
+OPEN_FIRST = """(async () => {
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  location.hash = '#/quiz';
+  await wait(800);
+  for (let i = 0; i < 2; i++) { const b = document.querySelector('.fr [data-main]'); if (!b) return 'no first run'; b.click(); await wait(300); }
+  return document.querySelector(%r) ? 'ok' : 'no city field';
+})()""" % FIRST_FIELD
 OPEN_NEWS = """(async () => {
   const st = await import('/js/lib/store.js');
   st.set('quiz', {state: 'skipped', at: Date.now()});
@@ -161,6 +176,8 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
                 c.ok(cdp.value(OPEN_NEWS, wait=True) == "ok", "News search box shown")
             elif field == LISTS_FIELD:
                 c.ok(cdp.value(OPEN_LISTS, wait=True) == "ok", "Lists add line shown")
+            elif field == FIRST_FIELD:
+                c.ok(cdp.value(OPEN_FIRST, wait=True) == "ok", "first run step 3 shown")
             elif field == QUICK_FIELD:
                 c.ok(cdp.value(OPEN_TODAY, wait=True) == "ok", "Today quick add shown")
             else:
@@ -171,7 +188,7 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
             cdp.value("location.hash = '#/%s'; true" % away)
             cdp.sleep(600)
             c.ok(cdp.value("document.querySelector('.tab[aria-current=page]').dataset.nav") == "/" + away, "%s is the open tab" % away)
-            cdp.value("location.hash = '#/' + %r; true" % {QUICK_FIELD: "", LISTS_FIELD: "lists", NEWS_FIELD: "news"}.get(field, "settings"))
+            cdp.value("location.hash = '#/' + %r; true" % {QUICK_FIELD: "", LISTS_FIELD: "lists", NEWS_FIELD: "news", FIRST_FIELD: "quiz"}.get(field, "settings"))
             cdp.sleep(600)
             back = cdp.value(swap(STATE), wait=True) or {}
             c.ok(back.get("typed") == TYPED, "text typed before switching tabs is still there after coming back", str(back))
@@ -213,16 +230,129 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
     return c
 
 
+# ZP-UI6: an existing install. Invented values only. Everything is written through the app's own modules, then the page
+# is taken to Today so every card has mounted (lazy piece ids are written then), and a snapshot of every stored value is taken.
+SEED_EXISTING = """(async () => {
+  const st = await import('/js/lib/store.js');
+  const L = await import('/js/lib/cal-log.js');
+  const P = await import('/js/lib/pieces.js');
+  st.set('quiz', {state: 'done', preset: 'morning', at: 1700000000000, sig: 'seed'});
+  st.set('places', [{id: 'pl-seed1', name: 'Sampleville', lat: 10.12, lon: 20.43}]);
+  const lay = st.get('layout');
+  lay.cards.find((c) => c.type === 'weather').collapsed = true;
+  lay.cards.find((c) => c.type === 'news').size = 'compact';
+  st.set('layout', lay);
+  const mk = (items) => items.reduce((log, item, i) => L.append(log, {op: 'add', id: 'ev-seed000' + i, item}), L.emptyLog());
+  await P.handle('p-c-todo', 'todo', 'log').write(mk([{text: 'Invented task one', done: false}, {text: 'Invented task two', done: true}]));
+  await P.handle('p-c-shopping', 'shopping', 'log').write(mk([{text: 'Invented item one', done: false}]));
+  await P.handle('p-c-calendar', 'calendar', 'log').write(mk([{title: 'Invented meeting', date: '2026-12-20', time: '09:30'}]));
+  await P.handle('p-c-news', 'news', 'doc').write({saved: [{id: 'sv-seed0001', url: 'https://www.bbc.co.uk/news/invented-1', feed: 'bbc-world', outlet: 'Invented Outlet', published: null, saved: '2026-12-01T10:00:00Z', title: 'Invented saved headline', summary: 'An invented summary.', note: 'my own note', tags: []}]});
+  await P.handle('p-c-stocks', 'stocks', 'doc').write({schema: 1, picks: ['SAMPLEA'], days: {SAMPLEA: [['2026-12-01', 100.5]]}, last: null});
+  location.hash = '#/';
+  await new Promise(r => setTimeout(r, 2500));
+  return document.querySelectorAll('.page:not([hidden]) .wcard').length;
+})()"""
+SNAPSHOT = """(async () => {
+  const P = await import('/js/lib/pieces.js');
+  const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls[k] = localStorage.getItem(k); }
+  const recs = (await P.allRecords()).map((r) => JSON.stringify(r)).sort();
+  return {ls, recs};
+})()"""
+STATE_EXISTING = """(async () => ({
+  hash: location.hash, quiz: !!document.querySelector('.qz'), fr: !!document.querySelector('.fr'),
+  cards: document.querySelectorAll('.page:not([hidden]) .wcard').length,
+  version: (document.getElementById('version') || {}).textContent || '',
+  rel: window.__zpRelease || null,
+  record: (await import('/js/lib/store.js')).get('quiz'),
+}))()"""
+
+
+def diff_snapshots(a, b, ignore=()):
+    out = []
+    for k in sorted(set(a["ls"]) | set(b["ls"])):
+        if k in ignore:
+            continue
+        if a["ls"].get(k) != b["ls"].get(k):
+            out.append(k)
+    if sorted(a["recs"]) != sorted(b["recs"]):
+        out.append("pieces: %s vs %s" % ([r[:80] for r in set(a["recs"]) - set(b["recs"])], [r[:80] for r in set(b["recs"]) - set(a["recs"])]))
+    return out
+
+
+def existing_user(tmp):
+    name = "update-existing-user"
+    c = h.Checks(name)
+    dir_a, dir_b = Path(tmp) / "a", Path(tmp) / "b"
+    old = os.environ.get("OLD_SITE")   # a site/ folder of an older release (the real update); CI builds both from this tree
+    if old:
+        shutil.copytree(old, dir_a)
+        mod = h._manifest_module()
+        mod.SITE = dir_a
+        m = mod.compute()
+        (dir_a / "asset-manifest.json").write_text(json.dumps(m, indent=1) + "\n")
+        ver_a = m["version"]
+    else:
+        ver_a = h.build_release(dir_a)
+    ver_b = h.build_release(dir_b, mutate=MARK)
+    c.ok(ver_a != ver_b, "two different releases built" + (" (A is the older tree in OLD_SITE)" if old else " (both from this tree)"))
+    srv = h.Server(dir_a)
+    chrome, profile, cdp = h.start_chrome(375, 812)
+    try:
+        c.ok(boot(cdp, srv.url, ver_a), "old copy installed and controlled by its worker")
+        h.wait_for(cdp, f"document.getElementById('version').textContent.includes('{ver_a}')")
+        n = cdp.value(SEED_EXISTING, wait=True)
+        c.ok(isinstance(n, int) and n >= 6, "an existing install: cards, a place, lists, events, saved stories and a watch list are stored and Today shows", str(n))
+        before = cdp.value(SNAPSHOT, wait=True)
+        c.ok(len(before["recs"]) >= 5, "the snapshot holds every stored piece", str(len(before["recs"])))
+        srv.root = str(dir_b)
+        cdp.value(RETURN)
+        moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % ver_b, timeout=30)
+        c.ok(bool(moved), "the clean page moved to the new release")
+        cdp.sleep(2500)
+        s = cdp.value(STATE_EXISTING, wait=True)
+        c.ok(s["hash"] in ("", "#/") and not s["quiz"] and not s["fr"] and s["cards"] >= 6, "after the update Today opens, not the first run", str(s))
+        c.ok(s["record"] == {"state": "done", "preset": "morning", "at": 1700000000000, "sig": "seed"}, "the quiz record is untouched", str(s["record"]))
+        after = cdp.value(SNAPSHOT, wait=True)
+        d = diff_snapshots(before, after)
+        c.ok(not d, "every stored value is byte-identical after the update (all local keys and every piece)", str(d))
+        # An older store without a quiz record (made before the quiz existed): migrated to "none", never sent to the first run.
+        cdp.value("""(() => { const raw = JSON.parse(localStorage.getItem('myday.store')); delete raw.quiz; raw.schema = 12; localStorage.setItem('myday.store', JSON.stringify(raw)); return true; })()""")
+        cdp.call("Page.navigate", url=srv.url + "?old=1#/")
+        h.wait_for(cdp, "document.querySelectorAll('.page:not([hidden]) .wcard').length > 0", timeout=20)
+        cdp.sleep(1500)
+        s = cdp.value(STATE_EXISTING, wait=True)
+        c.ok(s["hash"] in ("", "#/") and not s["fr"] and s["cards"] >= 6, "an older store with no quiz record opens Today, not the first run", str(s))
+        c.ok(s["record"] == {"state": "none"}, "its quiz record becomes none", str(s["record"]))
+        again = cdp.value(SNAPSHOT, wait=True)
+        d = diff_snapshots(before, again, ignore=("myday.store",))
+        c.ok(not d, "its pieces are byte-identical too", str(d))
+        lay_a = json.loads(before["ls"]["myday.store"])["layout"]
+        lay_b = json.loads(again["ls"]["myday.store"])["layout"]
+        c.ok(lay_a == lay_b, "its layout is the same, card for card", str(lay_b)[:200])
+        a_keys = json.loads(before["ls"]["myday.store"])
+        b_keys = json.loads(again["ls"]["myday.store"])
+        c.ok(all(a_keys[k] == b_keys[k] for k in a_keys if k not in ("quiz", "schema")), "every other stored key is the same", str([k for k in a_keys if k not in ("quiz", "schema") and a_keys[k] != b_keys.get(k)]))
+    finally:
+        h.stop_chrome(chrome, profile)
+        srv.close()
+    return c
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="zp-upd-")
     bad = 0
     try:
-        for name, dirty, field in (("update-clean-page", False, SETTINGS_FIELD), ("update-unsaved-text", True, SETTINGS_FIELD), ("update-unsaved-quick-add", True, QUICK_FIELD), ("update-unsaved-lists-add-line", True, LISTS_FIELD), ("update-unsaved-news-search", True, NEWS_FIELD)):
+        for name, dirty, field in (("update-clean-page", False, SETTINGS_FIELD), ("update-unsaved-text", True, SETTINGS_FIELD), ("update-unsaved-quick-add", True, QUICK_FIELD), ("update-unsaved-lists-add-line", True, LISTS_FIELD), ("update-unsaved-news-search", True, NEWS_FIELD), ("update-unsaved-first-run", True, FIRST_FIELD)):
             sub = Path(tmp) / name
             sub.mkdir()
             c = scenario(sub, name, dirty, field)
             print(f"{name}: {c.n - c.bad} of {c.n} checks passed")
             bad += c.bad
+        sub = Path(tmp) / "update-existing-user"
+        sub.mkdir()
+        c = existing_user(sub)
+        print(f"update-existing-user: {c.n - c.bad} of {c.n} checks passed")
+        bad += c.bad
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     sys.exit(1 if bad else 0)

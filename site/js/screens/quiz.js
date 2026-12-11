@@ -7,11 +7,14 @@ import { esc } from "../lib/dom.js";
 import { findPlace } from "../lib/weather.js";
 import { QUESTIONS, PRESETS, CARD_TITLES } from "../lib/presets.js";
 import { buildSpec, arrange, diff, signature } from "../lib/quiz-plan.js";
+import { renderFirstRun } from "./first-run.js";
 
 const WORDS = { add: "Add", remove: "Remove", fold: "Fold", open: "Open", size: "Change the size of" };
 
 export function render(root) {
   root.dataset.screen = "quiz";
+  // A fresh install (state "pending") gets the four-step first run (ZP-UI6). Everyone else, and Settings, get the quiz.
+  if ((store.get("quiz") || {}).state === "pending") { renderFirstRun(root); return; }
   const answers = {};
   const typed = { home: "", other: "" };
   const total = QUESTIONS.length;

@@ -21,7 +21,7 @@ SITE = ROOT / "site"
 # build its markup, the Checkup page and its rules). Widgets are ZP-I18N2.
 SCREEN_FILES = [
     "site/js/app.js",
-    "site/js/screens/today.js", "site/js/screens/news.js",
+    "site/js/screens/today.js", "site/js/screens/news.js", "site/js/screens/first-run.js",
     "site/js/lib/cards.js", "site/js/lib/fold-groups.js", "site/js/lib/save-bar.js", "site/js/lib/save-state.js", "site/js/lib/news-map.js",
     "site/js/lib/news-screen-ui.js", "site/js/lib/news-label.js", "site/js/lib/news-sections.js", "site/js/lib/news-feed.js",
     "site/js/lib/checkup-rules.js", "site/checkup/checkup.js", "site/checkup/index.html", "site/index.html",

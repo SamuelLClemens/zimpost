@@ -143,10 +143,10 @@ BEFORE_JS = r"""(() => {
 
 
 def tab_walk(cdp, count):
-    """Press Tab up to count + 5 times; return the set of element indexes reached."""
+    """Press Tab up to count + 15 times; return the set of element indexes reached."""
     cdp.value(BEFORE_JS)
     reached = set()
-    for _ in range(count + 5):
+    for _ in range(count + 15):   # CI run of PR 133: the last control (an add line far down Home) was missed with a margin of 5 on the slower runner
         cdp.call("Input.dispatchKeyEvent", **KEY_TAB)
         cdp.call("Input.dispatchKeyEvent", **KEY_UP)
         i = cdp.value(SNAP_JS)
@@ -233,22 +233,29 @@ def run(fontcss):
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "location.hash === '#/quiz' && !!document.querySelector('.qz')")
         c.ok(cdp.value("location.hash") == "#/quiz", "a fresh profile starts at the quiz", str(cdp.value("location.hash")))
-        for step in range(1, 12):
-            if not cdp.value("!!document.querySelector('.qz')"):
-                break
-            screen(cdp, c, f"first visit, screen {step}", listing)
-            shoot(cdp, shots, f"quiz-{step}")
-            # Answer: a choice button, else a field screen (type nothing), else the final "Show me" button.
-            went = cdp.value("""(() => {
-              const q = (s) => document.querySelector(s);
-              if (q('.qz-opt')) { q('.qz-opt').click(); return 'opt'; }
-              if (q('[data-next]')) { q('[data-next]').click(); return 'next'; }
-              if (q('.qz-form')) { q('.qz-form [type=submit]').click(); return 'form'; }
-              return 'end';
-            })()""")
-            if went == "end":
-                break
-            cdp.sleep(300)
+        # ZP-UI6: the first run (a fresh profile), then the older quiz that Settings still opens at #/quiz.
+        for label, tag in (("first visit", "quiz"), ("older quiz", "oldquiz")):
+            if tag == "oldquiz":
+                cdp.value("(async () => (await import('/js/lib/store.js')).set('quiz', {state: 'skipped', at: Date.now()}))()", wait=True)
+                cdp.call("Page.navigate", url=srv.url + "?old=1#/quiz")
+                h.wait_for(cdp, "!!document.querySelector('.qz')")
+            for step in range(1, 12):
+                if not cdp.value("!!document.querySelector('.qz')"):
+                    break
+                screen(cdp, c, f"{label}, screen {step}", listing)
+                shoot(cdp, shots, f"{tag}-{step}")
+                # Answer: a choice button, else a field screen (type nothing), else the final "Show me" button.
+                went = cdp.value("""(() => {
+                  const q = (s) => document.querySelector(s);
+                  if (q('.fr [data-main]')) { q('.fr [data-main]').click(); return 'main'; }   // ZP-UI6: the four-step first run
+                  if (q('.qz-opt')) { q('.qz-opt').click(); return 'opt'; }
+                  if (q('[data-next]')) { q('[data-next]').click(); return 'next'; }
+                  if (q('.qz-form')) { q('.qz-form [type=submit]').click(); return 'form'; }
+                  return 'end';
+                })()""")
+                if went == "end":
+                    break
+                cdp.sleep(300)
         cdp.value("(async () => (await import('/js/lib/store.js')).set('quiz', {state: 'skipped', at: Date.now()}))()", wait=True)
         # 2. Home with all twelve cards open.
         cdp.call("Page.navigate", url=srv.url + "?seed=1#/")
