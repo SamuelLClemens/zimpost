@@ -2916,5 +2916,6096 @@
   "textElementsAboveFold": 20,
   "cardsVisible": 0,
   "scrollWidthOk": true
+ },
+ "d-today-375-light": {
+  "url": "/d/today.html",
+  "docHeight": 1925,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "13px": 33,
+   "28px": 3,
+   "17px": 27,
+   "15px": 7,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 31,
+   "550": 12,
+   "600": 13,
+   "650": 11,
+   "700": 5
+  },
+  "lineHeights": {
+   "1.45": 58,
+   "1.15": 10,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 12,
+   "20px": 7,
+   "9px": 7,
+   "12px": 7,
+   "2px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 15,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 72,
+  "targets": 21,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 65,
+  "textElementsAboveFold": 37,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 30,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 21,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 76,
+    "bottom": 180,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 196,
+    "bottom": 461,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 473,
+    "bottom": 800,
+    "seen": "84%"
+   }
+  ]
+ },
+ "d-news-375-light": {
+  "url": "/d/news.html",
+  "docHeight": 1147,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 2,
+   "28px": 1,
+   "17px": 10,
+   "13px": 22,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 18,
+   "550": 4,
+   "600": 5,
+   "650": 6,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 30,
+   "1.15": 2,
+   "1.30": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 14,
+   "20px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 7,
+  "contrastMin": 6.39,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 36,
+  "targets": 18,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 111,
+  "textElementsAboveFold": 30,
+  "cardsVisible": 2,
+  "scrollWidthOk": true,
+  "labelsChecked": 20,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 3,
+  "uiContrastMin": 4.16,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "News",
+    "top": 76,
+    "bottom": 137,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-world c-newslist",
+    "top": 285,
+    "bottom": 1051,
+    "seen": "60%"
+   }
+  ]
+ },
+ "d-calendar-375-light": {
+  "url": "/d/calendar.html",
+  "docHeight": 812,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "13px": 19,
+   "28px": 1,
+   "17px": 16,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 16,
+   "550": 4,
+   "600": 6,
+   "650": 10,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 36,
+   "1.15": 2
+  },
+  "spacingValues": [
+   2,
+   3,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 8,
+   "12px": 7,
+   "50%": 11,
+   "20px": 1,
+   "9px": 1,
+   "2px": 4
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 38,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 58,
+  "textElementsAboveFold": 38,
+  "cardsVisible": 4,
+  "scrollWidthOk": true,
+  "labelsChecked": 11,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add event"
+  ],
+  "uiChecked": 19,
+  "uiContrastMin": 4.16,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Calendar",
+    "top": 76,
+    "bottom": 136,
+    "seen": "whole"
+   },
+   {
+    "part": "Wednesday 10 December",
+    "top": 237,
+    "bottom": 622,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-lists-375-light": {
+  "url": "/d/lists.html",
+  "docHeight": 1214,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "28px": 1,
+   "17px": 16,
+   "15px": 5,
+   "13px": 10
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 11,
+   "550": 8,
+   "600": 7,
+   "650": 4,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 29,
+   "1.15": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 15,
+   "20px": 3,
+   "9px": 3,
+   "12px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 33,
+  "targets": 17,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 49,
+  "textElementsAboveFold": 27,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 20,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 16,
+  "uiContrastMin": 3.86,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Lists",
+    "top": 76,
+    "bottom": 137,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 221,
+    "bottom": 588,
+    "seen": "whole"
+   },
+   {
+    "part": "Shopping",
+    "top": 604,
+    "bottom": 925,
+    "seen": "45%"
+   }
+  ]
+ },
+ "d-money-375-light": {
+  "url": "/d/money.html",
+  "docHeight": 1269,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "28px": 1,
+   "17px": 17,
+   "15px": 2,
+   "48px": 1,
+   "13px": 22
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 15,
+   "550": 3,
+   "600": 21,
+   "650": 2,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 40,
+   "1.15": 3,
+   "1.00": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 5,
+  "radii": {
+   "999px": 13,
+   "20px": 2,
+   "9px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 9,
+  "contrastMin": 6.39,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 44,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 80,
+  "textElementsAboveFold": 27,
+  "cardsVisible": 4,
+  "scrollWidthOk": true,
+  "labelsChecked": 14,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 9,
+  "uiContrastMin": 4.81,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Money",
+    "top": 76,
+    "bottom": 161,
+    "seen": "whole"
+   },
+   {
+    "part": "SAMPLEA \u00b7 Sample Co. A",
+    "top": 177,
+    "bottom": 843,
+    "seen": "86%"
+   }
+  ]
+ },
+ "d-setup-375-light": {
+  "url": "/d/setup.html",
+  "docHeight": 969,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "13px": 7,
+   "28px": 1,
+   "17px": 10
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 7,
+   "600": 9,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 18,
+   "1.15": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 3,
+   "2px": 4,
+   "20px": 6,
+   "9px": 6
+  },
+  "shadowElements": 0,
+  "distinctColours": 11,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 19,
+  "targets": 5,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 59,
+  "textElementsAboveFold": 18,
+  "cardsVisible": 0,
+  "scrollWidthOk": true,
+  "labelsChecked": 9,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Add all 6"
+  ],
+  "uiChecked": 24,
+  "uiContrastMin": 3.43,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 812,
+  "fold": [
+   {
+    "part": "What should Today show?",
+    "top": 92,
+    "bottom": 196,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-settings-375-light": {
+  "url": "/d/settings.html",
+  "docHeight": 877,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 8,
+   "28px": 1,
+   "17px": 8,
+   "13px": 15
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 19,
+   "550": 7,
+   "600": 1,
+   "650": 3,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 31,
+   "1.15": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 8,
+   "20px": 3,
+   "9px": 7
+  },
+  "shadowElements": 0,
+  "distinctColours": 12,
+  "contrastMin": 7.12,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 32,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 51,
+  "textElementsAboveFold": 32,
+  "cardsVisible": 3,
+  "scrollWidthOk": true,
+  "labelsChecked": 15,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 16,
+  "uiContrastMin": 4.16,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Settings",
+    "top": 76,
+    "bottom": 108,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 231,
+    "bottom": 490,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 533,
+    "bottom": 667,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 710,
+    "bottom": 781,
+    "seen": "52%"
+   }
+  ]
+ },
+ "d-tools-375-light": {
+  "url": "/d/tools.html",
+  "docHeight": 995,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 17,
+   "28px": 2,
+   "17px": 6,
+   "15px": 3,
+   "48px": 1,
+   "13px": 6
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 6,
+   "550": 4,
+   "600": 17,
+   "650": 5,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 30,
+   "1.15": 4,
+   "1.00": 1
+  },
+  "spacingValues": [
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 5,
+  "radii": {
+   "999px": 11,
+   "20px": 3,
+   "9px": 3,
+   "12px": 16
+  },
+  "shadowElements": 0,
+  "distinctColours": 9,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 35,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 40,
+  "textElementsAboveFold": 33,
+  "cardsVisible": 11,
+  "scrollWidthOk": true,
+  "labelsChecked": 13,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Start"
+  ],
+  "uiChecked": 7,
+  "uiContrastMin": 4.81,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Tools",
+    "top": 76,
+    "bottom": 137,
+    "seen": "whole"
+   },
+   {
+    "part": "Timer",
+    "top": 153,
+    "bottom": 383,
+    "seen": "whole"
+   },
+   {
+    "part": "Calculator",
+    "top": 399,
+    "bottom": 761,
+    "seen": "96%"
+   }
+  ]
+ },
+ "d-states-375-light": {
+  "url": "/d/states.html",
+  "docHeight": 1481,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "28px": 1,
+   "17px": 5,
+   "15px": 10,
+   "13px": 12
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 14,
+   "550": 3,
+   "650": 9,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 23,
+   "1.15": 6
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "999px": 10,
+   "20px": 5,
+   "9px": 5,
+   "7px": 5,
+   "12px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 29,
+  "targets": 13,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 57,
+  "textElementsAboveFold": 19,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 15,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add your first task"
+  ],
+  "uiChecked": 14,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "States",
+    "top": 76,
+    "bottom": 161,
+    "seen": "whole"
+   },
+   {
+    "part": "Loading",
+    "top": 177,
+    "bottom": 411,
+    "seen": "whole"
+   },
+   {
+    "part": "Empty",
+    "top": 427,
+    "bottom": 685,
+    "seen": "whole"
+   },
+   {
+    "part": "Swipe, with a visible button",
+    "top": 701,
+    "bottom": 970,
+    "seen": "17%"
+   }
+  ]
+ },
+ "d-today-rtl-375-light": {
+  "url": "/d/today-rtl.html",
+  "docHeight": 1903,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "13px": 33,
+   "28px": 3,
+   "17px": 27,
+   "15px": 7,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 31,
+   "550": 12,
+   "600": 13,
+   "650": 11,
+   "700": 5
+  },
+  "lineHeights": {
+   "1.45": 58,
+   "1.15": 10,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 12,
+   "20px": 7,
+   "9px": 7,
+   "12px": 7,
+   "2px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 15,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 72,
+  "targets": 21,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 64,
+  "textElementsAboveFold": 37,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 30,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:\u05d4\u05d5\u05e1\u05e4\u05d4"
+  ],
+  "uiChecked": 21,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "10 \u05d1\u05d3\u05e6\u05de\u05d1\u05e8",
+    "top": 76,
+    "bottom": 180,
+    "seen": "whole"
+   },
+   {
+    "part": "\u05de\u05d6\u05d2 \u05d0\u05d5\u05d5\u05d9\u05e8",
+    "top": 196,
+    "bottom": 461,
+    "seen": "whole"
+   },
+   {
+    "part": "\u05de\u05e9\u05d9\u05de\u05d5\u05ea",
+    "top": 473,
+    "bottom": 800,
+    "seen": "84%"
+   }
+  ]
+ },
+ "c-today-375-light-design2": {
+  "url": "/c/today.html",
+  "docHeight": 1775,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 33,
+   "26px": 1,
+   "17px": 22,
+   "15px": 15,
+   "40px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 26,
+   "550": 16,
+   "600": 25,
+   "650": 3,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 62,
+   "1.15": 7,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 5,
+   "20px": 6,
+   "4px": 6,
+   "12px": 6,
+   "2px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 12,
+  "contrastMin": 6.03,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 73,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 64,
+  "textElementsAboveFold": 41,
+  "cardsVisible": 15,
+  "scrollWidthOk": true,
+  "labelsChecked": 30,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 5,
+  "wrappedList": [
+   "row-title:Team call:2",
+   "row-title:Lunch break:2",
+   "row-title:Call the dentist:2",
+   "row-title:Pay the water bill:2",
+   "row-title:Book train tickets:2"
+  ],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 16,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 80,
+    "bottom": 157,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 181,
+    "bottom": 489,
+    "seen": "whole"
+   },
+   {
+    "part": "Next up",
+    "top": 501,
+    "bottom": 759,
+    "seen": "98%"
+   },
+   {
+    "part": "To-do",
+    "top": 501,
+    "bottom": 759,
+    "seen": "98%"
+   }
+  ]
+ },
+ "c-news-375-light-design2": {
+  "url": "/c/news.html",
+  "docHeight": 1431,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 2,
+   "26px": 1,
+   "17px": 15,
+   "13px": 23,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 20,
+   "550": 5,
+   "600": 7,
+   "650": 8,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 34,
+   "1.15": 2,
+   "1.30": 6
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 8,
+   "20px": 2,
+   "4px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 8,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 42,
+  "targets": 17,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 118,
+  "textElementsAboveFold": 31,
+  "cardsVisible": 2,
+  "scrollWidthOk": true,
+  "labelsChecked": 23,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Read the full story"
+  ],
+  "uiChecked": 2,
+  "uiContrastMin": 5.19,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "News",
+    "top": 80,
+    "bottom": 139,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-world c-newslist",
+    "top": 231,
+    "bottom": 915,
+    "seen": "77%"
+   }
+  ]
+ },
+ "c-calendar-375-light-design2": {
+  "url": "/c/calendar.html",
+  "docHeight": 812,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 18,
+   "26px": 1,
+   "17px": 16,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 16,
+   "550": 4,
+   "600": 7,
+   "650": 8,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 35,
+   "1.15": 2
+  },
+  "spacingValues": [
+   2,
+   3,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 2,
+   "12px": 7,
+   "50%": 11,
+   "20px": 1,
+   "4px": 1,
+   "2px": 4
+  },
+  "shadowElements": 0,
+  "distinctColours": 12,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 37,
+  "targets": 14,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 56,
+  "textElementsAboveFold": 37,
+  "cardsVisible": 4,
+  "scrollWidthOk": true,
+  "labelsChecked": 11,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add event"
+  ],
+  "uiChecked": 17,
+  "uiContrastMin": 4.16,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "Calendar",
+    "top": 80,
+    "bottom": 140,
+    "seen": "whole"
+   },
+   {
+    "part": "Wednesday 10 December",
+    "top": 249,
+    "bottom": 605,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-lists-375-light-design2": {
+  "url": "/c/lists.html",
+  "docHeight": 1213,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "26px": 1,
+   "17px": 16,
+   "15px": 3,
+   "13px": 10
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 10,
+   "550": 8,
+   "600": 10,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 27,
+   "1.15": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 6,
+   "20px": 3,
+   "4px": 3,
+   "12px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 11,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 31,
+  "targets": 12,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 43,
+  "textElementsAboveFold": 24,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 20,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 13,
+  "uiContrastMin": 3.86,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "Lists",
+    "top": 80,
+    "bottom": 139,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 231,
+    "bottom": 600,
+    "seen": "whole"
+   },
+   {
+    "part": "Shopping",
+    "top": 616,
+    "bottom": 935,
+    "seen": "44%"
+   }
+  ]
+ },
+ "c-money-375-light-design2": {
+  "url": "/c/money.html",
+  "docHeight": 1186,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "26px": 1,
+   "17px": 17,
+   "13px": 22,
+   "40px": 1,
+   "15px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 14,
+   "550": 3,
+   "600": 23,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 40,
+   "1.15": 2,
+   "1.00": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 7,
+   "20px": 2,
+   "4px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 9,
+  "contrastMin": 6.39,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 43,
+  "targets": 10,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 72,
+  "textElementsAboveFold": 27,
+  "cardsVisible": 5,
+  "scrollWidthOk": true,
+  "labelsChecked": 13,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 6,
+  "uiContrastMin": 6.03,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "Money",
+    "top": 80,
+    "bottom": 163,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-money c-quote span-2",
+    "top": 187,
+    "bottom": 770,
+    "seen": "97%"
+   }
+  ]
+ },
+ "c-setup-375-light-design2": {
+  "url": "/c/setup.html",
+  "docHeight": 971,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 7,
+   "26px": 1,
+   "17px": 10
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 7,
+   "550": 6,
+   "600": 3,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 18,
+   "1.15": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 2,
+   "2px": 4,
+   "20px": 6
+  },
+  "shadowElements": 0,
+  "distinctColours": 6,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 19,
+  "targets": 4,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 59,
+  "textElementsAboveFold": 18,
+  "cardsVisible": 0,
+  "scrollWidthOk": true,
+  "labelsChecked": 9,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Add all 6"
+  ],
+  "uiChecked": 12,
+  "uiContrastMin": 3.43,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 812,
+  "fold": [
+   {
+    "part": "What should Today show?",
+    "top": 96,
+    "bottom": 198,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-today-375-dark": {
+  "url": "/d/today.html",
+  "docHeight": 1925,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "13px": 33,
+   "28px": 3,
+   "17px": 27,
+   "15px": 7,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 31,
+   "550": 12,
+   "600": 13,
+   "650": 11,
+   "700": 5
+  },
+  "lineHeights": {
+   "1.45": 58,
+   "1.15": 10,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 12,
+   "20px": 7,
+   "9px": 7,
+   "12px": 7,
+   "2px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 16,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 72,
+  "targets": 21,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 65,
+  "textElementsAboveFold": 37,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 30,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 21,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 76,
+    "bottom": 180,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 196,
+    "bottom": 461,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 473,
+    "bottom": 800,
+    "seen": "84%"
+   }
+  ]
+ },
+ "d-news-375-dark": {
+  "url": "/d/news.html",
+  "docHeight": 1147,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 2,
+   "28px": 1,
+   "17px": 10,
+   "13px": 22,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 18,
+   "550": 4,
+   "600": 5,
+   "650": 6,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 30,
+   "1.15": 2,
+   "1.30": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 14,
+   "20px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 7,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 36,
+  "targets": 18,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 111,
+  "textElementsAboveFold": 30,
+  "cardsVisible": 2,
+  "scrollWidthOk": true,
+  "labelsChecked": 20,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 3,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "News",
+    "top": 76,
+    "bottom": 137,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-world c-newslist",
+    "top": 285,
+    "bottom": 1051,
+    "seen": "60%"
+   }
+  ]
+ },
+ "d-calendar-375-dark": {
+  "url": "/d/calendar.html",
+  "docHeight": 812,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "13px": 19,
+   "28px": 1,
+   "17px": 16,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 16,
+   "550": 4,
+   "600": 6,
+   "650": 10,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 36,
+   "1.15": 2
+  },
+  "spacingValues": [
+   2,
+   3,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 8,
+   "12px": 7,
+   "50%": 11,
+   "20px": 1,
+   "9px": 1,
+   "2px": 4
+  },
+  "shadowElements": 0,
+  "distinctColours": 14,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 38,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 58,
+  "textElementsAboveFold": 38,
+  "cardsVisible": 4,
+  "scrollWidthOk": true,
+  "labelsChecked": 11,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add event"
+  ],
+  "uiChecked": 19,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Calendar",
+    "top": 76,
+    "bottom": 136,
+    "seen": "whole"
+   },
+   {
+    "part": "Wednesday 10 December",
+    "top": 237,
+    "bottom": 622,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-lists-375-dark": {
+  "url": "/d/lists.html",
+  "docHeight": 1214,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "28px": 1,
+   "17px": 16,
+   "15px": 5,
+   "13px": 10
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 11,
+   "550": 8,
+   "600": 7,
+   "650": 4,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 29,
+   "1.15": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 15,
+   "20px": 3,
+   "9px": 3,
+   "12px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 5.47,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 33,
+  "targets": 17,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 49,
+  "textElementsAboveFold": 27,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 20,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 16,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Lists",
+    "top": 76,
+    "bottom": 137,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 221,
+    "bottom": 588,
+    "seen": "whole"
+   },
+   {
+    "part": "Shopping",
+    "top": 604,
+    "bottom": 925,
+    "seen": "45%"
+   }
+  ]
+ },
+ "d-money-375-dark": {
+  "url": "/d/money.html",
+  "docHeight": 1269,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "28px": 1,
+   "17px": 17,
+   "15px": 2,
+   "48px": 1,
+   "13px": 22
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 15,
+   "550": 3,
+   "600": 21,
+   "650": 2,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 40,
+   "1.15": 3,
+   "1.00": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 5,
+  "radii": {
+   "999px": 13,
+   "20px": 2,
+   "9px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 10,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 44,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 80,
+  "textElementsAboveFold": 27,
+  "cardsVisible": 4,
+  "scrollWidthOk": true,
+  "labelsChecked": 14,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 9,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Money",
+    "top": 76,
+    "bottom": 161,
+    "seen": "whole"
+   },
+   {
+    "part": "SAMPLEA \u00b7 Sample Co. A",
+    "top": 177,
+    "bottom": 843,
+    "seen": "86%"
+   }
+  ]
+ },
+ "d-setup-375-dark": {
+  "url": "/d/setup.html",
+  "docHeight": 969,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "13px": 7,
+   "28px": 1,
+   "17px": 10
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 7,
+   "600": 9,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 18,
+   "1.15": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 3,
+   "2px": 4,
+   "20px": 6,
+   "9px": 6
+  },
+  "shadowElements": 0,
+  "distinctColours": 12,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 19,
+  "targets": 5,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 59,
+  "textElementsAboveFold": 18,
+  "cardsVisible": 0,
+  "scrollWidthOk": true,
+  "labelsChecked": 9,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Add all 6"
+  ],
+  "uiChecked": 24,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 812,
+  "fold": [
+   {
+    "part": "What should Today show?",
+    "top": 92,
+    "bottom": 196,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-settings-375-dark": {
+  "url": "/d/settings.html",
+  "docHeight": 877,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 8,
+   "28px": 1,
+   "17px": 8,
+   "13px": 15
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 19,
+   "550": 7,
+   "600": 1,
+   "650": 3,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 31,
+   "1.15": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 8,
+   "20px": 3,
+   "9px": 7
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 7.86,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 32,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 51,
+  "textElementsAboveFold": 32,
+  "cardsVisible": 3,
+  "scrollWidthOk": true,
+  "labelsChecked": 15,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 16,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Settings",
+    "top": 76,
+    "bottom": 108,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 231,
+    "bottom": 490,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 533,
+    "bottom": 667,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 710,
+    "bottom": 781,
+    "seen": "52%"
+   }
+  ]
+ },
+ "d-tools-375-dark": {
+  "url": "/d/tools.html",
+  "docHeight": 995,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 17,
+   "28px": 2,
+   "17px": 6,
+   "15px": 3,
+   "48px": 1,
+   "13px": 6
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 6,
+   "550": 4,
+   "600": 17,
+   "650": 5,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 30,
+   "1.15": 4,
+   "1.00": 1
+  },
+  "spacingValues": [
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 5,
+  "radii": {
+   "999px": 11,
+   "20px": 3,
+   "9px": 3,
+   "12px": 16
+  },
+  "shadowElements": 0,
+  "distinctColours": 10,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 35,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 40,
+  "textElementsAboveFold": 33,
+  "cardsVisible": 11,
+  "scrollWidthOk": true,
+  "labelsChecked": 13,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Start"
+  ],
+  "uiChecked": 7,
+  "uiContrastMin": 6.6,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "Tools",
+    "top": 76,
+    "bottom": 137,
+    "seen": "whole"
+   },
+   {
+    "part": "Timer",
+    "top": 153,
+    "bottom": 383,
+    "seen": "whole"
+   },
+   {
+    "part": "Calculator",
+    "top": 399,
+    "bottom": 761,
+    "seen": "96%"
+   }
+  ]
+ },
+ "d-states-375-dark": {
+  "url": "/d/states.html",
+  "docHeight": 1481,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "28px": 1,
+   "17px": 5,
+   "15px": 10,
+   "13px": 12
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 14,
+   "550": 3,
+   "650": 9,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 23,
+   "1.15": 6
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "999px": 10,
+   "20px": 5,
+   "9px": 5,
+   "7px": 5,
+   "12px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 5.47,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 29,
+  "targets": 13,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 57,
+  "textElementsAboveFold": 19,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 15,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add your first task"
+  ],
+  "uiChecked": 14,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 747,
+  "fold": [
+   {
+    "part": "States",
+    "top": 76,
+    "bottom": 161,
+    "seen": "whole"
+   },
+   {
+    "part": "Loading",
+    "top": 177,
+    "bottom": 411,
+    "seen": "whole"
+   },
+   {
+    "part": "Empty",
+    "top": 427,
+    "bottom": 685,
+    "seen": "whole"
+   },
+   {
+    "part": "Swipe, with a visible button",
+    "top": 701,
+    "bottom": 970,
+    "seen": "17%"
+   }
+  ]
+ },
+ "c-today-375-dark-design2": {
+  "url": "/c/today.html",
+  "docHeight": 1775,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 33,
+   "26px": 1,
+   "17px": 22,
+   "15px": 15,
+   "40px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 26,
+   "550": 16,
+   "600": 25,
+   "650": 3,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 62,
+   "1.15": 7,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 5,
+   "20px": 6,
+   "4px": 6,
+   "12px": 6,
+   "2px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 73,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 64,
+  "textElementsAboveFold": 41,
+  "cardsVisible": 15,
+  "scrollWidthOk": true,
+  "labelsChecked": 30,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 5,
+  "wrappedList": [
+   "row-title:Team call:2",
+   "row-title:Lunch break:2",
+   "row-title:Call the dentist:2",
+   "row-title:Pay the water bill:2",
+   "row-title:Book train tickets:2"
+  ],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 16,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 80,
+    "bottom": 157,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 181,
+    "bottom": 489,
+    "seen": "whole"
+   },
+   {
+    "part": "Next up",
+    "top": 501,
+    "bottom": 759,
+    "seen": "98%"
+   },
+   {
+    "part": "To-do",
+    "top": 501,
+    "bottom": 759,
+    "seen": "98%"
+   }
+  ]
+ },
+ "c-news-375-dark-design2": {
+  "url": "/c/news.html",
+  "docHeight": 1431,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 2,
+   "26px": 1,
+   "17px": 15,
+   "13px": 23,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 20,
+   "550": 5,
+   "600": 7,
+   "650": 8,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 34,
+   "1.15": 2,
+   "1.30": 6
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 8,
+   "20px": 2,
+   "4px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 9,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 42,
+  "targets": 17,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 118,
+  "textElementsAboveFold": 31,
+  "cardsVisible": 2,
+  "scrollWidthOk": true,
+  "labelsChecked": 23,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Read the full story"
+  ],
+  "uiChecked": 2,
+  "uiContrastMin": 7.62,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "News",
+    "top": 80,
+    "bottom": 139,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-world c-newslist",
+    "top": 231,
+    "bottom": 915,
+    "seen": "77%"
+   }
+  ]
+ },
+ "c-calendar-375-dark-design2": {
+  "url": "/c/calendar.html",
+  "docHeight": 812,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 18,
+   "26px": 1,
+   "17px": 16,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 16,
+   "550": 4,
+   "600": 7,
+   "650": 8,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 35,
+   "1.15": 2
+  },
+  "spacingValues": [
+   2,
+   3,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 2,
+   "12px": 7,
+   "50%": 11,
+   "20px": 1,
+   "4px": 1,
+   "2px": 4
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 37,
+  "targets": 14,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 56,
+  "textElementsAboveFold": 37,
+  "cardsVisible": 4,
+  "scrollWidthOk": true,
+  "labelsChecked": 11,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add event"
+  ],
+  "uiChecked": 17,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "Calendar",
+    "top": 80,
+    "bottom": 140,
+    "seen": "whole"
+   },
+   {
+    "part": "Wednesday 10 December",
+    "top": 249,
+    "bottom": 605,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-lists-375-dark-design2": {
+  "url": "/c/lists.html",
+  "docHeight": 1213,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "26px": 1,
+   "17px": 16,
+   "15px": 3,
+   "13px": 10
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 10,
+   "550": 8,
+   "600": 10,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 27,
+   "1.15": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 7,
+  "radii": {
+   "999px": 6,
+   "20px": 3,
+   "4px": 3,
+   "12px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 12,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 31,
+  "targets": 12,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 43,
+  "textElementsAboveFold": 24,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 20,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 13,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "Lists",
+    "top": 80,
+    "bottom": 139,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 231,
+    "bottom": 600,
+    "seen": "whole"
+   },
+   {
+    "part": "Shopping",
+    "top": 616,
+    "bottom": 935,
+    "seen": "44%"
+   }
+  ]
+ },
+ "c-money-375-dark-design2": {
+  "url": "/c/money.html",
+  "docHeight": 1186,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "26px": 1,
+   "17px": 17,
+   "13px": 22,
+   "40px": 1,
+   "15px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 14,
+   "550": 3,
+   "600": 23,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 40,
+   "1.15": 2,
+   "1.00": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 7,
+   "20px": 2,
+   "4px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 9,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 43,
+  "targets": 10,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 72,
+  "textElementsAboveFold": 27,
+  "cardsVisible": 5,
+  "scrollWidthOk": true,
+  "labelsChecked": 13,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 6,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 755,
+  "fold": [
+   {
+    "part": "Money",
+    "top": 80,
+    "bottom": 163,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-money c-quote span-2",
+    "top": 187,
+    "bottom": 770,
+    "seen": "97%"
+   }
+  ]
+ },
+ "c-setup-375-dark-design2": {
+  "url": "/c/setup.html",
+  "docHeight": 971,
+  "viewport": [
+   375,
+   812
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 7,
+   "26px": 1,
+   "17px": 10
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 7,
+   "550": 6,
+   "600": 3,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 18,
+   "1.15": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 2,
+   "2px": 4,
+   "20px": 6
+  },
+  "shadowElements": 0,
+  "distinctColours": 7,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 19,
+  "targets": 4,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 59,
+  "textElementsAboveFold": 18,
+  "cardsVisible": 0,
+  "scrollWidthOk": true,
+  "labelsChecked": 9,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Add all 6"
+  ],
+  "uiChecked": 12,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 812,
+  "fold": [
+   {
+    "part": "What should Today show?",
+    "top": 96,
+    "bottom": 198,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-today-1440-light": {
+  "url": "/d/today.html",
+  "docHeight": 1136,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 35,
+   "13px": 29,
+   "28px": 3,
+   "15px": 7,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 29,
+   "500": 6,
+   "550": 12,
+   "600": 13,
+   "650": 11,
+   "700": 5
+  },
+  "lineHeights": {
+   "1.45": 62,
+   "1.15": 10,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 6,
+   "12px": 14,
+   "20px": 7,
+   "9px": 7,
+   "2px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 15,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 76,
+  "targets": 22,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 142,
+  "textElementsAboveFold": 72,
+  "cardsVisible": 26,
+  "scrollWidthOk": true,
+  "labelsChecked": 32,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 22,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 40,
+    "bottom": 120,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 136,
+    "bottom": 401,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 136,
+    "bottom": 463,
+    "seen": "whole"
+   },
+   {
+    "part": "Next up",
+    "top": 479,
+    "bottom": 655,
+    "seen": "whole"
+   },
+   {
+    "part": "Stocks",
+    "top": 479,
+    "bottom": 655,
+    "seen": "whole"
+   },
+   {
+    "part": "Later today",
+    "top": 479,
+    "bottom": 693,
+    "seen": "whole"
+   },
+   {
+    "part": "News",
+    "top": 709,
+    "bottom": 1040,
+    "seen": "58%"
+   },
+   {
+    "part": "Tools",
+    "top": 709,
+    "bottom": 883,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-news-1440-light": {
+  "url": "/d/news.html",
+  "docHeight": 997,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 3,
+   "17px": 22,
+   "13px": 20,
+   "28px": 1,
+   "15px": 2
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 20,
+   "500": 6,
+   "550": 4,
+   "600": 5,
+   "650": 10,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 40,
+   "1.15": 3,
+   "1.30": 5
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 9,
+   "12px": 7,
+   "20px": 2,
+   "9px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 10,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 48,
+  "targets": 20,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 189,
+  "textElementsAboveFold": 48,
+  "cardsVisible": 6,
+  "scrollWidthOk": true,
+  "labelsChecked": 25,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Read the full story"
+  ],
+  "uiChecked": 6,
+  "uiContrastMin": 4.16,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "News",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-world c-newslist",
+    "top": 249,
+    "bottom": 901,
+    "seen": "100%"
+   },
+   {
+    "part": "Key points",
+    "top": 249,
+    "bottom": 643,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-calendar-1440-light": {
+  "url": "/d/calendar.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 24,
+   "13px": 46,
+   "28px": 1,
+   "15px": 2
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 26,
+   "500": 6,
+   "550": 4,
+   "600": 18,
+   "650": 18,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 47,
+   "1.15": 3,
+   "1.30": 24
+  },
+  "spacingValues": [
+   1,
+   2,
+   3,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 10,
+  "radii": {
+   "999px": 2,
+   "12px": 21,
+   "50%": 11,
+   "20px": 2,
+   "9px": 2,
+   "2px": 4,
+   "6px": 12
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 74,
+  "targets": 16,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 114,
+  "textElementsAboveFold": 74,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 14,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add event"
+  ],
+  "uiChecked": 22,
+  "uiContrastMin": 4.16,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Calendar",
+    "top": 40,
+    "bottom": 100,
+    "seen": "whole"
+   },
+   {
+    "part": "Wednesday 10 December",
+    "top": 201,
+    "bottom": 586,
+    "seen": "whole"
+   },
+   {
+    "part": "This week",
+    "top": 201,
+    "bottom": 548,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-lists-1440-light": {
+  "url": "/d/lists.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 24,
+   "13px": 6,
+   "28px": 1,
+   "15px": 5
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 9,
+   "500": 6,
+   "550": 8,
+   "600": 7,
+   "650": 4,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 33,
+   "1.15": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 10,
+  "radii": {
+   "999px": 9,
+   "12px": 9,
+   "20px": 3,
+   "9px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 37,
+  "targets": 18,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 73,
+  "textElementsAboveFold": 37,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 22,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 17,
+  "uiContrastMin": 3.86,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Lists",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 185,
+    "bottom": 552,
+    "seen": "whole"
+   },
+   {
+    "part": "Shopping",
+    "top": 185,
+    "bottom": 506,
+    "seen": "whole"
+   },
+   {
+    "part": "Notes",
+    "top": 185,
+    "bottom": 362,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-money-1440-light": {
+  "url": "/d/money.html",
+  "docHeight": 912,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 25,
+   "13px": 18,
+   "28px": 1,
+   "15px": 2,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 13,
+   "500": 6,
+   "550": 3,
+   "600": 21,
+   "650": 2,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 44,
+   "1.15": 3,
+   "1.00": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 7,
+   "12px": 7,
+   "20px": 2,
+   "9px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 10,
+  "contrastMin": 6.39,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 48,
+  "targets": 12,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 122,
+  "textElementsAboveFold": 48,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 16,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 10,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Money",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "SAMPLEA \u00b7 Sample Co. A",
+    "top": 117,
+    "bottom": 816,
+    "seen": "whole"
+   },
+   {
+    "part": "Your picks",
+    "top": 117,
+    "bottom": 431,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-setup-1440-light": {
+  "url": "/d/setup.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 11,
+   "13px": 8,
+   "28px": 1
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 9,
+   "600": 9,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 20,
+   "1.15": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 2,
+   "2px": 4,
+   "20px": 6,
+   "9px": 6
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 21,
+  "targets": 4,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 66,
+  "textElementsAboveFold": 21,
+  "cardsVisible": 0,
+  "scrollWidthOk": true,
+  "labelsChecked": 9,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Add all 6"
+  ],
+  "uiChecked": 25,
+  "uiContrastMin": 3.43,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "What should Today show?",
+    "top": 56,
+    "bottom": 136,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-settings-1440-light": {
+  "url": "/d/settings.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 8,
+   "17px": 16,
+   "13px": 11,
+   "28px": 1
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 17,
+   "500": 6,
+   "550": 7,
+   "600": 1,
+   "650": 3,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 35,
+   "1.15": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 2,
+   "12px": 7,
+   "20px": 3,
+   "9px": 7
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 7.12,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 36,
+  "targets": 16,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 57,
+  "textElementsAboveFold": 36,
+  "cardsVisible": 3,
+  "scrollWidthOk": true,
+  "labelsChecked": 17,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 17,
+  "uiContrastMin": 4.16,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Settings",
+    "top": 40,
+    "bottom": 72,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 195,
+    "bottom": 454,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 497,
+    "bottom": 631,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 674,
+    "bottom": 745,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-tools-1440-light": {
+  "url": "/d/tools.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 17,
+   "17px": 14,
+   "13px": 2,
+   "28px": 2,
+   "15px": 3,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 4,
+   "500": 6,
+   "550": 4,
+   "600": 17,
+   "650": 5,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 34,
+   "1.15": 4,
+   "1.00": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 5,
+   "12px": 23,
+   "20px": 3,
+   "9px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 10,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 39,
+  "targets": 12,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 57,
+  "textElementsAboveFold": 39,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 15,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Start"
+  ],
+  "uiChecked": 8,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Tools",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "Timer",
+    "top": 117,
+    "bottom": 347,
+    "seen": "whole"
+   },
+   {
+    "part": "Calculator",
+    "top": 117,
+    "bottom": 479,
+    "seen": "whole"
+   },
+   {
+    "part": "Converter",
+    "top": 117,
+    "bottom": 238,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-states-1440-light": {
+  "url": "/d/states.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 13,
+   "13px": 8,
+   "28px": 1,
+   "15px": 10
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 11,
+   "500": 7,
+   "550": 3,
+   "650": 9,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 27,
+   "1.15": 6
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 10,
+  "radii": {
+   "999px": 4,
+   "12px": 10,
+   "20px": 5,
+   "9px": 5,
+   "7px": 5
+  },
+  "shadowElements": 0,
+  "distinctColours": 14,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 33,
+  "targets": 14,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 137,
+  "textElementsAboveFold": 33,
+  "cardsVisible": 20,
+  "scrollWidthOk": true,
+  "labelsChecked": 17,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add your first task"
+  ],
+  "uiChecked": 15,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "States",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "Loading",
+    "top": 117,
+    "bottom": 351,
+    "seen": "whole"
+   },
+   {
+    "part": "Empty",
+    "top": 117,
+    "bottom": 374,
+    "seen": "whole"
+   },
+   {
+    "part": "Swipe, with a visible button",
+    "top": 117,
+    "bottom": 386,
+    "seen": "whole"
+   },
+   {
+    "part": "Undo after remove",
+    "top": 410,
+    "bottom": 604,
+    "seen": "whole"
+   },
+   {
+    "part": "Refresh",
+    "top": 410,
+    "bottom": 599,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-today-1440-light-design2": {
+  "url": "/c/today.html",
+  "docHeight": 982,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "17px": 29,
+   "13px": 29,
+   "26px": 1,
+   "15px": 15,
+   "40px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 23,
+   "500": 6,
+   "550": 16,
+   "600": 25,
+   "650": 3,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 65,
+   "1.15": 7,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "12px": 13,
+   "20px": 6,
+   "4px": 6,
+   "2px": 3,
+   "999px": 4
+  },
+  "shadowElements": 0,
+  "distinctColours": 12,
+  "contrastMin": 6.03,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 76,
+  "targets": 16,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 159,
+  "textElementsAboveFold": 76,
+  "cardsVisible": 24,
+  "scrollWidthOk": true,
+  "labelsChecked": 32,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 16,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 44,
+    "bottom": 121,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 145,
+    "bottom": 453,
+    "seen": "whole"
+   },
+   {
+    "part": "Next up",
+    "top": 145,
+    "bottom": 365,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 145,
+    "bottom": 403,
+    "seen": "whole"
+   },
+   {
+    "part": "Stocks",
+    "top": 469,
+    "bottom": 774,
+    "seen": "whole"
+   },
+   {
+    "part": "News",
+    "top": 469,
+    "bottom": 798,
+    "seen": "whole"
+   },
+   {
+    "part": "Tools",
+    "top": 814,
+    "bottom": 934,
+    "seen": "71%"
+   }
+  ]
+ },
+ "c-news-1440-light-design2": {
+  "url": "/c/news.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 2,
+   "17px": 22,
+   "13px": 19,
+   "26px": 1,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 17,
+   "500": 6,
+   "550": 5,
+   "600": 7,
+   "650": 8,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 37,
+   "1.15": 2,
+   "1.30": 6
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "12px": 7,
+   "999px": 7,
+   "20px": 2,
+   "4px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 8,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 45,
+  "targets": 18,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 188,
+  "textElementsAboveFold": 45,
+  "cardsVisible": 6,
+  "scrollWidthOk": true,
+  "labelsChecked": 25,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Read the full story"
+  ],
+  "uiChecked": 2,
+  "uiContrastMin": 4.81,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "News",
+    "top": 44,
+    "bottom": 103,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-world c-newslist",
+    "top": 195,
+    "bottom": 769,
+    "seen": "whole"
+   },
+   {
+    "part": "Key points",
+    "top": 195,
+    "bottom": 582,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-calendar-1440-light-design2": {
+  "url": "/c/calendar.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "17px": 23,
+   "13px": 45,
+   "26px": 1,
+   "15px": 2
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 25,
+   "500": 6,
+   "550": 4,
+   "600": 20,
+   "650": 15,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 45,
+   "1.15": 3,
+   "1.30": 24
+  },
+  "spacingValues": [
+   2,
+   3,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "12px": 21,
+   "999px": 1,
+   "50%": 11,
+   "20px": 2,
+   "4px": 2,
+   "2px": 4,
+   "6px": 12
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 72,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 111,
+  "textElementsAboveFold": 72,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 14,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add event"
+  ],
+  "uiChecked": 18,
+  "uiContrastMin": 4.16,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Calendar",
+    "top": 44,
+    "bottom": 104,
+    "seen": "whole"
+   },
+   {
+    "part": "Wednesday 10 December",
+    "top": 213,
+    "bottom": 569,
+    "seen": "whole"
+   },
+   {
+    "part": "This week",
+    "top": 213,
+    "bottom": 558,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-lists-1440-light-design2": {
+  "url": "/c/lists.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "17px": 23,
+   "13px": 6,
+   "26px": 1,
+   "15px": 3
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 7,
+   "500": 6,
+   "550": 8,
+   "600": 10,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 30,
+   "1.15": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "12px": 8,
+   "999px": 5,
+   "20px": 3,
+   "4px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 11,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 34,
+  "targets": 13,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 67,
+  "textElementsAboveFold": 34,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 22,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 13,
+  "uiContrastMin": 3.86,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Lists",
+    "top": 44,
+    "bottom": 103,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 195,
+    "bottom": 564,
+    "seen": "whole"
+   },
+   {
+    "part": "Shopping",
+    "top": 195,
+    "bottom": 514,
+    "seen": "whole"
+   },
+   {
+    "part": "Notes",
+    "top": 195,
+    "bottom": 370,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-money-1440-light-design2": {
+  "url": "/c/money.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "17px": 24,
+   "13px": 18,
+   "26px": 1,
+   "40px": 1,
+   "15px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 11,
+   "500": 6,
+   "550": 3,
+   "600": 23,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 43,
+   "1.15": 2,
+   "1.00": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "12px": 7,
+   "20px": 2,
+   "999px": 6,
+   "4px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 9,
+  "contrastMin": 6.39,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 46,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 111,
+  "textElementsAboveFold": 46,
+  "cardsVisible": 6,
+  "scrollWidthOk": true,
+  "labelsChecked": 15,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 6,
+  "uiContrastMin": 4.81,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Money",
+    "top": 44,
+    "bottom": 103,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-money c-quote span-2",
+    "top": 127,
+    "bottom": 737,
+    "seen": "whole"
+   },
+   {
+    "part": "Your picks",
+    "top": 127,
+    "bottom": 439,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-setup-1440-light-design2": {
+  "url": "/c/setup.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 8,
+   "26px": 1,
+   "17px": 10
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 8,
+   "550": 6,
+   "600": 3,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 19,
+   "1.15": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "2px": 4,
+   "20px": 6,
+   "999px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 6,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 20,
+  "targets": 3,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 65,
+  "textElementsAboveFold": 20,
+  "cardsVisible": 0,
+  "scrollWidthOk": true,
+  "labelsChecked": 9,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Add all 6"
+  ],
+  "uiChecked": 12,
+  "uiContrastMin": 3.43,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "What should Today show?",
+    "top": 60,
+    "bottom": 137,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-today-1440-dark": {
+  "url": "/d/today.html",
+  "docHeight": 1136,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 35,
+   "13px": 29,
+   "28px": 3,
+   "15px": 7,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 29,
+   "500": 6,
+   "550": 12,
+   "600": 13,
+   "650": 11,
+   "700": 5
+  },
+  "lineHeights": {
+   "1.45": 62,
+   "1.15": 10,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 6,
+   "12px": 14,
+   "20px": 7,
+   "9px": 7,
+   "2px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 16,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 76,
+  "targets": 22,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 142,
+  "textElementsAboveFold": 72,
+  "cardsVisible": 26,
+  "scrollWidthOk": true,
+  "labelsChecked": 32,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 22,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 40,
+    "bottom": 120,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 136,
+    "bottom": 401,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 136,
+    "bottom": 463,
+    "seen": "whole"
+   },
+   {
+    "part": "Next up",
+    "top": 479,
+    "bottom": 655,
+    "seen": "whole"
+   },
+   {
+    "part": "Stocks",
+    "top": 479,
+    "bottom": 655,
+    "seen": "whole"
+   },
+   {
+    "part": "Later today",
+    "top": 479,
+    "bottom": 693,
+    "seen": "whole"
+   },
+   {
+    "part": "News",
+    "top": 709,
+    "bottom": 1040,
+    "seen": "58%"
+   },
+   {
+    "part": "Tools",
+    "top": 709,
+    "bottom": 883,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-news-1440-dark": {
+  "url": "/d/news.html",
+  "docHeight": 997,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 3,
+   "17px": 22,
+   "13px": 20,
+   "28px": 1,
+   "15px": 2
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 20,
+   "500": 6,
+   "550": 4,
+   "600": 5,
+   "650": 10,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 40,
+   "1.15": 3,
+   "1.30": 5
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 9,
+   "12px": 7,
+   "20px": 2,
+   "9px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 11,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 48,
+  "targets": 20,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 189,
+  "textElementsAboveFold": 48,
+  "cardsVisible": 6,
+  "scrollWidthOk": true,
+  "labelsChecked": 25,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Read the full story"
+  ],
+  "uiChecked": 6,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "News",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-world c-newslist",
+    "top": 249,
+    "bottom": 901,
+    "seen": "100%"
+   },
+   {
+    "part": "Key points",
+    "top": 249,
+    "bottom": 643,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-calendar-1440-dark": {
+  "url": "/d/calendar.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 24,
+   "13px": 46,
+   "28px": 1,
+   "15px": 2
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 26,
+   "500": 6,
+   "550": 4,
+   "600": 18,
+   "650": 18,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 47,
+   "1.15": 3,
+   "1.30": 24
+  },
+  "spacingValues": [
+   1,
+   2,
+   3,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 10,
+  "radii": {
+   "999px": 2,
+   "12px": 21,
+   "50%": 11,
+   "20px": 2,
+   "9px": 2,
+   "2px": 4,
+   "6px": 12
+  },
+  "shadowElements": 0,
+  "distinctColours": 14,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 74,
+  "targets": 16,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 114,
+  "textElementsAboveFold": 74,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 14,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add event"
+  ],
+  "uiChecked": 22,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Calendar",
+    "top": 40,
+    "bottom": 100,
+    "seen": "whole"
+   },
+   {
+    "part": "Wednesday 10 December",
+    "top": 201,
+    "bottom": 586,
+    "seen": "whole"
+   },
+   {
+    "part": "This week",
+    "top": 201,
+    "bottom": 548,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-lists-1440-dark": {
+  "url": "/d/lists.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 24,
+   "13px": 6,
+   "28px": 1,
+   "15px": 5
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 9,
+   "500": 6,
+   "550": 8,
+   "600": 7,
+   "650": 4,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 33,
+   "1.15": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 10,
+  "radii": {
+   "999px": 9,
+   "12px": 9,
+   "20px": 3,
+   "9px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 5.47,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 37,
+  "targets": 18,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 73,
+  "textElementsAboveFold": 37,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 22,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 17,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Lists",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 185,
+    "bottom": 552,
+    "seen": "whole"
+   },
+   {
+    "part": "Shopping",
+    "top": 185,
+    "bottom": 506,
+    "seen": "whole"
+   },
+   {
+    "part": "Notes",
+    "top": 185,
+    "bottom": 362,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-money-1440-dark": {
+  "url": "/d/money.html",
+  "docHeight": 912,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 25,
+   "13px": 18,
+   "28px": 1,
+   "15px": 2,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 13,
+   "500": 6,
+   "550": 3,
+   "600": 21,
+   "650": 2,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 44,
+   "1.15": 3,
+   "1.00": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 7,
+   "12px": 7,
+   "20px": 2,
+   "9px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 11,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 48,
+  "targets": 12,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 122,
+  "textElementsAboveFold": 48,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 16,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 10,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Money",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "SAMPLEA \u00b7 Sample Co. A",
+    "top": 117,
+    "bottom": 816,
+    "seen": "whole"
+   },
+   {
+    "part": "Your picks",
+    "top": 117,
+    "bottom": 431,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-setup-1440-dark": {
+  "url": "/d/setup.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 11,
+   "13px": 8,
+   "28px": 1
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 9,
+   "600": 9,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 20,
+   "1.15": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 2,
+   "2px": 4,
+   "20px": 6,
+   "9px": 6
+  },
+  "shadowElements": 0,
+  "distinctColours": 14,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 21,
+  "targets": 4,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 66,
+  "textElementsAboveFold": 21,
+  "cardsVisible": 0,
+  "scrollWidthOk": true,
+  "labelsChecked": 9,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Add all 6"
+  ],
+  "uiChecked": 25,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "What should Today show?",
+    "top": 56,
+    "bottom": 136,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-settings-1440-dark": {
+  "url": "/d/settings.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 8,
+   "17px": 16,
+   "13px": 11,
+   "28px": 1
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 17,
+   "500": 6,
+   "550": 7,
+   "600": 1,
+   "650": 3,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 35,
+   "1.15": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 2,
+   "12px": 7,
+   "20px": 3,
+   "9px": 7
+  },
+  "shadowElements": 0,
+  "distinctColours": 14,
+  "contrastMin": 7.86,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 36,
+  "targets": 16,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 57,
+  "textElementsAboveFold": 36,
+  "cardsVisible": 3,
+  "scrollWidthOk": true,
+  "labelsChecked": 17,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 17,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Settings",
+    "top": 40,
+    "bottom": 72,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 195,
+    "bottom": 454,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 497,
+    "bottom": 631,
+    "seen": "whole"
+   },
+   {
+    "part": "card set-card",
+    "top": 674,
+    "bottom": 745,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-tools-1440-dark": {
+  "url": "/d/tools.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 17,
+   "17px": 14,
+   "13px": 2,
+   "28px": 2,
+   "15px": 3,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 4,
+   "500": 6,
+   "550": 4,
+   "600": 17,
+   "650": 5,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 34,
+   "1.15": 4,
+   "1.00": 1
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "999px": 5,
+   "12px": 23,
+   "20px": 3,
+   "9px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 11,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 39,
+  "targets": 12,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 57,
+  "textElementsAboveFold": 39,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 15,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Start"
+  ],
+  "uiChecked": 8,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Tools",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "Timer",
+    "top": 117,
+    "bottom": 347,
+    "seen": "whole"
+   },
+   {
+    "part": "Calculator",
+    "top": 117,
+    "bottom": 479,
+    "seen": "whole"
+   },
+   {
+    "part": "Converter",
+    "top": 117,
+    "bottom": 238,
+    "seen": "whole"
+   }
+  ]
+ },
+ "d-states-1440-dark": {
+  "url": "/d/states.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "17px": 13,
+   "13px": 8,
+   "28px": 1,
+   "15px": 10
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 11,
+   "500": 7,
+   "550": 3,
+   "650": 9,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 27,
+   "1.15": 6
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16,
+   24,
+   32,
+   381
+  ],
+  "distinctSpacing": 10,
+  "radii": {
+   "999px": 4,
+   "12px": 10,
+   "20px": 5,
+   "9px": 5,
+   "7px": 5
+  },
+  "shadowElements": 0,
+  "distinctColours": 14,
+  "contrastMin": 5.47,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 33,
+  "targets": 14,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 137,
+  "textElementsAboveFold": 33,
+  "cardsVisible": 20,
+  "scrollWidthOk": true,
+  "labelsChecked": 17,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add your first task"
+  ],
+  "uiChecked": 15,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "States",
+    "top": 40,
+    "bottom": 101,
+    "seen": "whole"
+   },
+   {
+    "part": "Loading",
+    "top": 117,
+    "bottom": 351,
+    "seen": "whole"
+   },
+   {
+    "part": "Empty",
+    "top": 117,
+    "bottom": 374,
+    "seen": "whole"
+   },
+   {
+    "part": "Swipe, with a visible button",
+    "top": 117,
+    "bottom": 386,
+    "seen": "whole"
+   },
+   {
+    "part": "Undo after remove",
+    "top": 410,
+    "bottom": 604,
+    "seen": "whole"
+   },
+   {
+    "part": "Refresh",
+    "top": 410,
+    "bottom": 599,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-today-1440-dark-design2": {
+  "url": "/c/today.html",
+  "docHeight": 982,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "17px": 29,
+   "13px": 29,
+   "26px": 1,
+   "15px": 15,
+   "40px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 23,
+   "500": 6,
+   "550": 16,
+   "600": 25,
+   "650": 3,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 65,
+   "1.15": 7,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "12px": 13,
+   "20px": 6,
+   "4px": 6,
+   "2px": 3,
+   "999px": 4
+  },
+  "shadowElements": 0,
+  "distinctColours": 13,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 76,
+  "targets": 16,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 159,
+  "textElementsAboveFold": 76,
+  "cardsVisible": 24,
+  "scrollWidthOk": true,
+  "labelsChecked": 32,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 16,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 44,
+    "bottom": 121,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 145,
+    "bottom": 453,
+    "seen": "whole"
+   },
+   {
+    "part": "Next up",
+    "top": 145,
+    "bottom": 365,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 145,
+    "bottom": 403,
+    "seen": "whole"
+   },
+   {
+    "part": "Stocks",
+    "top": 469,
+    "bottom": 774,
+    "seen": "whole"
+   },
+   {
+    "part": "News",
+    "top": 469,
+    "bottom": 798,
+    "seen": "whole"
+   },
+   {
+    "part": "Tools",
+    "top": 814,
+    "bottom": 934,
+    "seen": "71%"
+   }
+  ]
+ },
+ "c-news-1440-dark-design2": {
+  "url": "/c/news.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 2,
+   "17px": 22,
+   "13px": 19,
+   "26px": 1,
+   "15px": 1
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 17,
+   "500": 6,
+   "550": 5,
+   "600": 7,
+   "650": 8,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 37,
+   "1.15": 2,
+   "1.30": 6
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "12px": 7,
+   "999px": 7,
+   "20px": 2,
+   "4px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 9,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 45,
+  "targets": 18,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 188,
+  "textElementsAboveFold": 45,
+  "cardsVisible": 6,
+  "scrollWidthOk": true,
+  "labelsChecked": 25,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Read the full story"
+  ],
+  "uiChecked": 2,
+  "uiContrastMin": 6.6,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "News",
+    "top": 44,
+    "bottom": 103,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-world c-newslist",
+    "top": 195,
+    "bottom": 769,
+    "seen": "whole"
+   },
+   {
+    "part": "Key points",
+    "top": 195,
+    "bottom": 582,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-calendar-1440-dark-design2": {
+  "url": "/c/calendar.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "17px": 23,
+   "13px": 45,
+   "26px": 1,
+   "15px": 2
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 25,
+   "500": 6,
+   "550": 4,
+   "600": 20,
+   "650": 15,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 45,
+   "1.15": 3,
+   "1.30": 24
+  },
+  "spacingValues": [
+   2,
+   3,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "12px": 21,
+   "999px": 1,
+   "50%": 11,
+   "20px": 2,
+   "4px": 2,
+   "2px": 4,
+   "6px": 12
+  },
+  "shadowElements": 0,
+  "distinctColours": 14,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 72,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 111,
+  "textElementsAboveFold": 72,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 14,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add event"
+  ],
+  "uiChecked": 18,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Calendar",
+    "top": 44,
+    "bottom": 104,
+    "seen": "whole"
+   },
+   {
+    "part": "Wednesday 10 December",
+    "top": 213,
+    "bottom": 569,
+    "seen": "whole"
+   },
+   {
+    "part": "This week",
+    "top": 213,
+    "bottom": 558,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-lists-1440-dark-design2": {
+  "url": "/c/lists.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "17px": 23,
+   "13px": 6,
+   "26px": 1,
+   "15px": 3
+  },
+  "distinctFontSizes": 5,
+  "fontWeights": {
+   "400": 7,
+   "500": 6,
+   "550": 8,
+   "600": 10,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 30,
+   "1.15": 4
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 9,
+  "radii": {
+   "12px": 8,
+   "999px": 5,
+   "20px": 3,
+   "4px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 12,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 34,
+  "targets": 13,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 67,
+  "textElementsAboveFold": 34,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 22,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 13,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Lists",
+    "top": 44,
+    "bottom": 103,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 195,
+    "bottom": 564,
+    "seen": "whole"
+   },
+   {
+    "part": "Shopping",
+    "top": 195,
+    "bottom": 514,
+    "seen": "whole"
+   },
+   {
+    "part": "Notes",
+    "top": 195,
+    "bottom": 370,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-money-1440-dark-design2": {
+  "url": "/c/money.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "17px": 24,
+   "13px": 18,
+   "26px": 1,
+   "40px": 1,
+   "15px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 11,
+   "500": 6,
+   "550": 3,
+   "600": 23,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 43,
+   "1.15": 2,
+   "1.00": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "12px": 7,
+   "20px": 2,
+   "999px": 6,
+   "4px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 9,
+  "contrastMin": 6.82,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 46,
+  "targets": 11,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 111,
+  "textElementsAboveFold": 46,
+  "cardsVisible": 6,
+  "scrollWidthOk": true,
+  "labelsChecked": 15,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 6,
+  "uiContrastMin": 4.1,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "Money",
+    "top": 44,
+    "bottom": 103,
+    "seen": "whole"
+   },
+   {
+    "part": "card g-money c-quote span-2",
+    "top": 127,
+    "bottom": 737,
+    "seen": "whole"
+   },
+   {
+    "part": "Your picks",
+    "top": 127,
+    "bottom": 439,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-setup-1440-dark-design2": {
+  "url": "/c/setup.html",
+  "docHeight": 900,
+  "viewport": [
+   1440,
+   900
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 8,
+   "26px": 1,
+   "17px": 10
+  },
+  "distinctFontSizes": 4,
+  "fontWeights": {
+   "400": 8,
+   "550": 6,
+   "600": 3,
+   "650": 1,
+   "700": 2
+  },
+  "lineHeights": {
+   "1.45": 19,
+   "1.15": 1
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   448
+  ],
+  "distinctSpacing": 8,
+  "radii": {
+   "2px": 4,
+   "20px": 6,
+   "999px": 1
+  },
+  "shadowElements": 0,
+  "distinctColours": 7,
+  "contrastMin": 7.09,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 20,
+  "targets": 3,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 65,
+  "textElementsAboveFold": 20,
+  "cardsVisible": 0,
+  "scrollWidthOk": true,
+  "labelsChecked": 9,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn btn-wide:Add all 6"
+  ],
+  "uiChecked": 12,
+  "uiContrastMin": 4.61,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 900,
+  "fold": [
+   {
+    "part": "What should Today show?",
+    "top": 60,
+    "bottom": 137,
+    "seen": "whole"
+   }
+  ]
+ },
+ "c-today-375-light-fold667": {
+  "url": "/c/today.html",
+  "docHeight": 1775,
+  "viewport": [
+   375,
+   667
+  ],
+  "fontSizes": {
+   "20px": 1,
+   "13px": 33,
+   "26px": 1,
+   "17px": 22,
+   "15px": 15,
+   "40px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 26,
+   "550": 16,
+   "600": 25,
+   "650": 3,
+   "700": 3
+  },
+  "lineHeights": {
+   "1.45": 62,
+   "1.15": 7,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   24
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 5,
+   "20px": 6,
+   "4px": 6,
+   "12px": 6,
+   "2px": 3
+  },
+  "shadowElements": 0,
+  "distinctColours": 12,
+  "contrastMin": 6.03,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 73,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 57,
+  "textElementsAboveFold": 36,
+  "cardsVisible": 12,
+  "scrollWidthOk": true,
+  "labelsChecked": 30,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 5,
+  "wrappedList": [
+   "row-title:Team call:2",
+   "row-title:Lunch break:2",
+   "row-title:Call the dentist:2",
+   "row-title:Pay the water bill:2",
+   "row-title:Book train tickets:2"
+  ],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 0,
+  "orangeList": [],
+  "uiChecked": 16,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 610,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 80,
+    "bottom": 157,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 181,
+    "bottom": 489,
+    "seen": "whole"
+   },
+   {
+    "part": "Next up",
+    "top": 501,
+    "bottom": 759,
+    "seen": "42%"
+   },
+   {
+    "part": "To-do",
+    "top": 501,
+    "bottom": 759,
+    "seen": "42%"
+   }
+  ]
+ },
+ "d-today-375-light-fold667": {
+  "url": "/d/today.html",
+  "docHeight": 1925,
+  "viewport": [
+   375,
+   667
+  ],
+  "fontSizes": {
+   "22px": 1,
+   "13px": 33,
+   "28px": 3,
+   "17px": 27,
+   "15px": 7,
+   "48px": 1
+  },
+  "distinctFontSizes": 6,
+  "fontWeights": {
+   "400": 31,
+   "550": 12,
+   "600": 13,
+   "650": 11,
+   "700": 5
+  },
+  "lineHeights": {
+   "1.45": 58,
+   "1.15": 10,
+   "1.00": 1,
+   "1.30": 3
+  },
+  "spacingValues": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "distinctSpacing": 6,
+  "radii": {
+   "999px": 12,
+   "20px": 7,
+   "9px": 7,
+   "12px": 7,
+   "2px": 2
+  },
+  "shadowElements": 0,
+  "distinctColours": 15,
+  "contrastMin": 4.76,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "textElements": 72,
+  "targets": 21,
+  "smallTargets": 0,
+  "smallTargetList": [],
+  "wordsAboveFold": 56,
+  "textElementsAboveFold": 34,
+  "cardsVisible": 8,
+  "scrollWidthOk": true,
+  "labelsChecked": 30,
+  "labelsOver2Lines": 0,
+  "shortLabelsWrapped": 0,
+  "wrappedList": [],
+  "labelsOver2List": [],
+  "labelsClipped": 0,
+  "labelsClippedUnreachable": 0,
+  "unreachableList": [],
+  "orangeButtons": 1,
+  "orangeList": [
+   "btn:Add"
+  ],
+  "uiChecked": 21,
+  "uiContrastMin": 4.69,
+  "uiFails": [],
+  "textOverlaps": 0,
+  "overlapList": [],
+  "foldBottom": 602,
+  "fold": [
+   {
+    "part": "10 December",
+    "top": 76,
+    "bottom": 180,
+    "seen": "whole"
+   },
+   {
+    "part": "Weather",
+    "top": 196,
+    "bottom": 461,
+    "seen": "whole"
+   },
+   {
+    "part": "To-do",
+    "top": 473,
+    "bottom": 800,
+    "seen": "39%"
+   }
+  ]
  }
 }
