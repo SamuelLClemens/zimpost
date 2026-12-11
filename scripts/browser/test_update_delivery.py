@@ -8,7 +8,8 @@ Run: python3 -I scripts/browser/test_update_delivery.py   (needs Chrome; CHROME=
    runs release A's files (no mix), "Update ready" shows and both caches are kept.
 3. The text is cleared and the person leaves the app: the page moves to B and the old cache is removed.
 Runs 2 and 3 four times: with the Settings calendar form, with the Today quick add (ZP-UI3: the to-do field), and with the
-add line of the Shopping list on the Lists tab (ZP-UI4), and with the News search box (ZP-UI5; the text also survives a tab switch).
+add line of the Shopping list on the Lists tab (ZP-UI4), and with the News search box (ZP-UI5; the text also survives a tab switch). The clean-page run also stores saved news stories and an older-shaped
+watch list before the update and reads them back, and opens News Saved and More, after it (ZP-UI5).
 """
 import shutil
 import sys
@@ -72,6 +73,44 @@ OPEN_TODAY = """(async () => {
   await new Promise(r => setTimeout(r, 1200));
   return document.querySelector(%r) ? 'ok' : 'no quick add';
 })()""" % QUICK_FIELD
+# ZP-UI5: saved news stories and an older-shaped stocks list (no names, no indicator) are stored before the update and
+# must open unchanged after it. Invented values only. The check reads them back through the new release's own modules.
+SEED_PIECES = """(async () => {
+  const st = await import('/js/lib/store.js');
+  st.set('quiz', {state: 'skipped', at: Date.now()});
+  const mk = (type, extra = {}) => ({cid: 'c-' + type, pieceId: null, type, collapsed: false, size: 'compact', span: 1, config: {}, ...extra});
+  st.set('layout', {schema: 1, mode: 'stack', cards: [mk('news'), mk('stocks', {size: 'full'})]});
+  const P = await import('/js/lib/pieces.js');
+  const saved = [{id: 'sv-test0001', url: 'https://www.bbc.co.uk/news/invented-1', feed: 'bbc-world', outlet: 'Invented Outlet', published: null, saved: '2026-12-01T10:00:00Z', title: 'Invented saved headline', summary: 'An invented summary.', note: 'my own note', tags: []}];
+  const stocks = {schema: 1, picks: ['SAMPLEA', 'SAMPLEB'], days: {SAMPLEA: [['2026-12-01', 100.5], ['2026-12-02', 101.25], ['2026-12-03', 99.75]]}, last: null};
+  await P.handle('p-c-news', 'news', 'doc').write({saved});
+  await P.handle('p-c-stocks', 'stocks', 'doc').write(stocks);
+  localStorage.setItem('zp-test-seed2', JSON.stringify({saved, picks: stocks.picks, days: stocks.days}));
+  return 'ok';
+})()"""
+CHECK_PIECES = """(async () => {
+  const seed = JSON.parse(localStorage.getItem('zp-test-seed2'));
+  const P = await import('/js/lib/pieces.js');
+  const n = await P.handle('p-c-news', 'news', 'doc').read();
+  const s = await P.handle('p-c-stocks', 'stocks', 'doc').read();
+  if (JSON.stringify(n.saved) !== JSON.stringify(seed.saved)) return 'saved stories changed: ' + JSON.stringify(n).slice(0, 200);
+  if (JSON.stringify(s.picks) !== JSON.stringify(seed.picks) || JSON.stringify(s.days) !== JSON.stringify(seed.days)) return 'watch list changed: ' + JSON.stringify(s).slice(0, 200);
+  return 'same';
+})()"""
+SHOW_SAVED = """(async () => {
+  location.hash = '#/news';
+  await new Promise(r => setTimeout(r, 1200));
+  const tab = document.querySelector('[data-tab=saved]'); if (!tab) return 'no Saved tab';
+  tab.click();
+  await new Promise(r => setTimeout(r, 600));
+  return document.querySelector('.nws-main').textContent.includes('Invented saved headline') ? 'ok' : document.querySelector('.nws-main').textContent.slice(0, 120);
+})()"""
+SHOW_STOCKS = """(async () => {
+  location.hash = '#/more';
+  await new Promise(r => setTimeout(r, 2500));
+  const syms = [...document.querySelectorAll('.page:not([hidden]) .stk-sym')].map(e => e.firstChild.textContent);
+  return syms.join();
+})()"""
 # Returning to the app: the page checks for a release on visibilitychange to visible.
 RETURN = "document.dispatchEvent(new Event('visibilitychange')); true"
 # Leaving the app with nothing unsaved: the page moves unseen. The state is faked for this one call.
@@ -136,6 +175,8 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
             cdp.sleep(600)
             back = cdp.value(swap(STATE), wait=True) or {}
             c.ok(back.get("typed") == TYPED, "text typed before switching tabs is still there after coming back", str(back))
+        if not dirty:
+            c.ok(cdp.value(SEED_PIECES, wait=True) == "ok", "saved news stories and an older-shaped watch list stored before the update")
         srv.root = str(dir_b)   # publish release B
         cdp.value(RETURN)
         if not dirty:
@@ -144,6 +185,11 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
             c.ok(bool(moved), "clean page moved to the new release by itself", str(s))
             c.ok(s.get("marker") is None, "page was reloaded", str(s))
             c.ok(s.get("caches") == [f"myday-{ver_b}"], "only the new release cache is left", str(s))
+            same = cdp.value(CHECK_PIECES, wait=True)
+            c.ok(same == "same", "after the update the saved stories and the watch list are stored exactly as before", str(same))
+            shown = cdp.value(SHOW_SAVED, wait=True)
+            c.ok(shown == "ok", "after the update News, Saved lists the saved story", str(shown))
+            c.ok(cdp.value(SHOW_STOCKS, wait=True) == "SAMPLEA,SAMPLEB", "after the update More lists the stored watch list")
         else:
             h.wait_for(cdp, "document.getElementById('update-chip') && !document.getElementById('update-chip').hidden", timeout=20)
             cdp.sleep(3500)   # longer than the worker's 1.5 s question to other windows

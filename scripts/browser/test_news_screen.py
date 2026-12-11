@@ -25,6 +25,7 @@ STUB = """(() => {
   const hosts = {bbc: 'www.bbc.co.uk', npr: 'www.npr.org', dw: 'www.dw.com', cbc: 'www.cbc.ca', abc: 'www.abc.net.au', alj: 'www.aljazeera.com'};
   window.__calls = [];
   window.__reqs = [];   // every fetch the page makes: [url, body]
+  performance.setResourceTimingBufferSize(5000);   // the default 250 entries would fill up and hide a late request
   const rss = (id) => {
     const host = hosts[id.split('-')[0]];
     const item = (n, t, d, path) => `<item><title>${t}</title><link>https://${host}/${path || 'news'}/${id}-${n}</link><description>${d}</description><pubDate>${new Date(Date.now() - n * 3600000).toUTCString()}</pubDate></item>`;
@@ -35,6 +36,7 @@ STUB = """(() => {
     const u = String(url);
     window.__reqs.push([u, init && init.body ? String(init.body) : '']);
     if (u.startsWith('/api/news')) {
+      if (sessionStorage.getItem('zpNewsFail') === '1') return new Response(JSON.stringify({error: 'busy'}), {status: 503});
       const ids = JSON.parse(init.body).feeds;
       window.__calls.push('news');
       return new Response(JSON.stringify({feeds: ids.map((id) => ({id, status: 'ok', fetchedAt: Date.now(), xml: rss(id)}))}), {status: 200});
@@ -96,6 +98,9 @@ def look_d(cdp, c, width):
     if os.environ.get("LIST"):
         print(f"  news-{width}: refresh {r}, open tab {round(ratio, 2)}, other tabs {round(ratio2, 2)}")
     c.ok(ratio2 >= 4.5, "the other tabs are at least 4.5:1", str(round(ratio2, 2)))
+    if os.environ.get("SHOTS"):
+        cdp.value("document.querySelector('.nws-text').getAttribute('aria-pressed') === 'true' && document.querySelector('.nws-text').click(); window.scrollTo(0, 0); true")
+        Path(os.environ["SHOTS"], f"news-top-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
     # Search: filters the loaded stories, makes no request, keeps its text, counts as unsaved input.
     total = cdp.value("document.querySelectorAll('.nws-story').length")
     reqs = cdp.value("window.__reqs.length")
@@ -108,16 +113,27 @@ def look_d(cdp, c, width):
     c.ok(cdp.value("[...document.querySelectorAll('.nws-story')].every(li => /floods/i.test(li.textContent))") is True, "every story shown holds the search word")
     c.ok("match" in (cdp.value("document.querySelector('.nws-main [role=status]').textContent") or ""), "a count line says how many match", str(cdp.value("document.querySelector('.nws-main').innerText.slice(0, 80)")))
     c.ok(cdp.value("document.querySelector('.nws').dataset.dirty") == "1", "typed search text marks the page unsaved")
+    if os.environ.get("SHOTS"):
+        Path(os.environ["SHOTS"], f"news-search-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
     c.ok(cdp.value("document.querySelector('[data-tab=top]').getAttribute('aria-pressed')") == "false", "no tab is shown as open while a search is on")
     cdp.value("(() => { const i = document.querySelector('#nws-q'); i.value = 'qqqzzz'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()")
     c.ok(cdp.value("document.querySelectorAll('.nws-story').length") == 0 and "No story loaded today" in (cdp.value("document.querySelector('.nws-main').textContent") or ""), "a search with no match says so")
     c.ok(cdp.value("document.querySelector('.nws-refresh') !== null") is True, "Refresh stays on screen when nothing matches")
     c.ok(cdp.value("window.__reqs.length") == reqs, "search made no request", str(cdp.value("window.__reqs.slice(%d)" % reqs)))
     c.ok(cdp.value("performance.getEntriesByType('resource').length") == res, "search loaded no resource")
-    c.ok(cdp.value("JSON.stringify(window.__reqs).toLowerCase().includes('floods') || JSON.stringify(performance.getEntriesByType('resource').map(e => e.name)).toLowerCase().includes('qqqzzz')") is False, "the search words are in no request")
+    c.ok(cdp.value("(() => { const all = (JSON.stringify(window.__reqs) + JSON.stringify(performance.getEntriesByType('resource').map(e => e.name))).toLowerCase(); return all.includes('floods') || all.includes('qqqzzz'); })()") is False, "the search words are in no fetch and no loaded resource")
+    c.ok(cdp.value("performance.getEntriesByType('resource').length") < 4000, "the resource record is far from its limit (nothing was dropped)")
     c.ok(cdp.value("document.documentElement.scrollWidth <= window.innerWidth") is True, "no sideways scroll with a search on", str(cdp.value("[document.documentElement.scrollWidth, window.innerWidth]")))
     cdp.value("document.querySelector('[data-tab=world]').click(); true")
     c.ok(cdp.value("document.querySelector('#nws-q').value") == "" and cdp.value("document.querySelector('.nws').dataset.dirty") is None, "choosing a tab clears the search and the unsaved mark")
+    # A first load that fails still offers Refresh (a retry is most needed there).
+    cdp.value("sessionStorage.setItem('zpNewsFail', '1'); location.reload(); true")
+    h.wait_for(cdp, "!!document.querySelector('.nws-note[role=alert]')", timeout=15)
+    r = cdp.value("(() => { const b = document.querySelector('.nws-main .nws-refresh'); if (!b) return null; const x = b.getBoundingClientRect(); return [Math.round(x.width), Math.round(x.height)]; })()")
+    c.ok(r is not None and r[1] >= 44, "a failed first load still shows a Refresh button of at least 44 px", str(r))
+    cdp.value("sessionStorage.removeItem('zpNewsFail'); true")
+    cdp.value("document.querySelector('.nws-main .nws-refresh').click(); true")
+    c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.nws-story').length > 0", timeout=10)), "Refresh after a failed load brings the stories")
 
 
 def run(width, shots):
