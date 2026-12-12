@@ -457,7 +457,7 @@ Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE
 - Shipped, owner chose look D (2026-12-11): UI1 to UI6 are PRs 128 to 133; UI7 (Settings, Tools, Checkup) is the next PR. Leaders: `reports/design-leaders-2026-12-10.md`.
 - ZP-FLAKE1 (queued): CI-only misses (the Tab walk in `test_targets.py`, fixed waits in browser tests); idea: press Tab until focus wraps.
 - ZP-UI4b (queued): a bin screen for list items and events, the Undo position in an undated list, the Undo bar on a tab switch.
-- ZP-UPD1 (queued): past addresses (every old start address and manifest reaches the new release).
+- ZP-UPD1 (shipped): past addresses, manifests and workers reach the current release, data intact (`docs/update-delivery.md`). Open: owner phone check (desk).
 - ZP-A11Y1 (queued): a screen pass after the new look (VoiceOver, Lighthouse, iPhone).
 
 ### Later (unnumbered; each needs its own plan entry first)
