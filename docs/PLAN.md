@@ -456,8 +456,9 @@ Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE
 ### Look update ZP-UI1 to ZP-UI7 (design `docs/design-large-update.md`)
 - Shipped, owner chose look D (2026-12-11): UI1 to UI6 are PRs 128 to 133; UI7 (Settings, Tools, Checkup) is the next PR. Leaders: `reports/design-leaders-2026-12-10.md`.
 - ZP-FLAKE1 (queued): CI-only misses (the Tab walk in `test_targets.py`, fixed waits in browser tests); idea: press Tab until focus wraps.
+- ZP-RTL1 (queued): on the Saturday 10:00 UTC content RTL adds 17 home text overlaps vs 12 at 03:30 UTC (Shabbat times, Israel schedule, Parshat Hashavua rows); look at the screen. `test_rtl.py` now pins the clock to 03:30 UTC.
 - ZP-UI4b (queued): a bin screen for list items and events, the Undo position in an undated list, the Undo bar on a tab switch.
-- ZP-UPD1 (shipped): past addresses, manifests and workers reach the current release, data intact (`docs/update-delivery.md`). Open: owner phone check (desk).
+- ZP-UPD1 (shipped): past installs reach the current release (`docs/update-delivery.md`). Open: owner phone check.
 - ZP-A11Y1 (queued): a screen pass after the new look (VoiceOver, Lighthouse, iPhone).
 
 ### Later (unnumbered; each needs its own plan entry first)

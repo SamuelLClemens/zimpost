@@ -27,6 +27,20 @@ import harness as h
 import test_news_screen as news   # the fetch stub: feeds and a place photo, no network
 import test_targets as tg         # the twelve-card layout set-up
 
+# The home cards show day and time dependent content (Shabbat times, week days), so the overlap count moved with the
+# clock on CI (LTR 81 at 03:30 UTC, 75 at 10:00 UTC on the same site files). The page clock and time zone are pinned
+# to the instant where Linux CI measured 81, 93, limit 98 (2026-12-12 03:30 UTC). RTL_PIN overrides it for experiments.
+PIN = os.environ.get("RTL_PIN", "2026-12-12T03:30:00Z")
+CLOCK = """(() => {
+  const Real = Date, off = Real.parse(%r) - Real.now();
+  class D extends Real {
+    constructor(...a) { if (a.length === 0) super(Real.now() + off); else super(...a); }
+    static now() { return Real.now() + off; }
+  }
+  D.parse = Real.parse; D.UTC = Real.UTC;
+  window.Date = D;
+})()"""
+
 # The fixture: a card with a Hebrew date line, the Hebrew-calendar date and a month grid, all from Intl.
 FIXTURE = r"""(() => {
   const old = document.getElementById('rtl-fixture');
@@ -176,6 +190,8 @@ def main():
     srv = h.Server(Path(tmp) / "site")
     chrome, profile, cdp = h.start_chrome(375, 812)
     try:
+        cdp.call("Emulation.setTimezoneOverride", timezoneId="UTC")
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=CLOCK % PIN)
         cdp.call("Page.addScriptToEvaluateOnNewDocument", source=news.STUB)
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "document.getElementById('version') && document.getElementById('version').textContent.includes('Version ')")
