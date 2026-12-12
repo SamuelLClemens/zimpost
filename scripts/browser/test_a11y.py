@@ -301,7 +301,7 @@ def tab_walk(cdp):
     settle(cdp)
     info = cdp.value(WALK_SETUP)
     reached = set()
-    for _ in range(info["n"] + 8):
+    for _ in range(info["n"] + 30):   # CI (Linux fonts) needed more than 8 spare presses: some controls hold several stops
         cdp.call("Input.dispatchKeyEvent", type="keyDown", **KEY)
         cdp.call("Input.dispatchKeyEvent", type="keyUp", **KEY)
         i = cdp.value(WALK_STEP)

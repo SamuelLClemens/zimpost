@@ -651,7 +651,7 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .cal-now::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .cal-now::after { content: ""; flex: 1; height: 2px; background: var(--accent); }
 /* ZP-A11Y1: at 320 px (or 200 percent text on a phone) the four view buttons must fit inside the card. */
-@media (max-width: 340px) { .cal-grid { margin-inline: 0; } .cal-seg { max-width: 100%; } .cal-seg button { padding: 0 var(--sp-2); } }
+@media (max-width: 340px) { .cal-chips, .cal-top { max-width: 100%; min-width: 0; } .cal-chip { max-width: 100%; white-space: normal; } .cal-grid { margin-inline: 0; } .cal-seg { max-width: 100%; } .cal-seg button { padding: 0 var(--sp-2); } }
 /* ---- lists.css ---- */
 /* Notes and shopping list (slice 8). Colours from tokens.css only. Every target is at least 44 px. */
 .lst-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
