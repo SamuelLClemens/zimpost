@@ -1,4 +1,7 @@
-# Handoff: 2026-12-12 (ZP-UPD1, ZP-UI7 Settings, ZP-UI6 First run, ZP-UI5 to ZP-UI1)
+# Handoff: 2026-12-12 (ZP-P0, ZP-P3 council; ZP-UPD1, ZP-UI1 to UI7)
+
+## ZP-P0 and ZP-P3 (council plan, 2026-12-12)
+- Link inside `.hint` padded to 44 px (`app.css`); Refresh buttons wrap. 375 and 1440 px: 0 overflow, 0 targets under 44 px. Refresh overflow and clipped Home items did not reproduce. Harvest check in IDEAS. PR 117 conflicts with main.
 
 ## ZP-UPD1 past installs (2026-12-12)
 - `docs/update-delivery.md` lists every past address, manifest and worker; `scripts/browser/test_past_installs.py` (5 old configurations in `scripts/browser/past/`) proves each reaches the current release, data identical. Pre-PR 97 copies move only after the app is closed. Owner desk: 5-step phone check.
@@ -8,7 +11,6 @@
 
 ## ZP-UI6 First run (2026-12-12)
 - `screens/first-run.js` (four steps, "Add all", "Skip for now" on every step) shows only while the quiz record is `pending` (a new install); the old quiz stays at `#/quiz` for Settings. Additive `addAll` in `lib/quiz-plan.js`; words under `firstrun.*`. Tests: `test_first_run.py` (new, in CI), `test_update_delivery.py` (first-run text kept; existing user byte-identical), `test_targets.py` walks it. Details: `docs/design-large-update.md` "Shipped, ZP-UI6".
-- Owner desk: a fresh phone has no app key, so the city lookup fails until Settings has it; iPhone check. Next: ZP-UI7 (Settings, Tools, Checkup, right to left).
 
 ## ZP-UI5 News and Money (2026-12-12)
 - News: 22 px lead, summaries, end line with Refresh, search on loaded stories. Money: stock page (48 px price, arrow and sign, no red, range from this phone's readings) and a Today tile. Tests `test_stocks_page.py`; details in the design doc. Not done: iPhone check, VoiceOver.

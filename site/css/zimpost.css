@@ -142,6 +142,8 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .btn { display: inline-block; font: inherit; font-weight: 700; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 999px; padding: var(--sp-3) var(--sp-5); min-height: 44px; text-decoration: none; cursor: pointer; }
 .btn[disabled] { opacity: 0.6; }
 .hint { color: var(--muted); font-size: var(--fs-s); margin: var(--sp-2) 0 0; }
+/* A link inside a hint is small text: pad the tap area to 44 px high without moving the line (ZP-P3). */
+.hint a { display: inline-block; padding: 14px 4px; margin: -14px -4px; }
 .foot { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding-top: var(--sp-3); padding-bottom: var(--sp-4); color: var(--muted); font-size: var(--fs-s); border-top: 1px solid var(--line); }
 .chip { font: inherit; font-size: var(--fs-s); font-weight: 700; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 var(--sp-4); min-height: 44px; cursor: pointer; }
 .chip[hidden] { display: none; }
@@ -349,6 +351,7 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .wx-foot p { margin: 0; }
 .wx-foot a { color: var(--accent); }
 .wx-refresh[disabled] { opacity: 0.6; }
+.wx-refresh { max-width: 100%; white-space: normal; text-align: center; }
 
 /* Home view link: the wheel alone, "More weather" opens the rest. */
 .wx-wheel { border-bottom: 0; }
@@ -1151,6 +1154,7 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
 .stk-rb span { display: block; height: 100%; background: var(--stripe-money); border-radius: 4px; }
 .stk-rn { text-align: right; font-variant-numeric: tabular-nums; }
 .stk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); }
+.stk-foot .btn-quiet { max-width: 100%; white-space: normal; }
 .stk-info { margin: 0; color: var(--muted); font-size: var(--fs-s); }
 .stk-opt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); font-size: var(--fs-s); color: var(--muted); }
 .stk-opt select { min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }

@@ -104,6 +104,7 @@
 .wx-foot p { margin: 0; }
 .wx-foot a { color: var(--accent); }
 .wx-refresh[disabled] { opacity: 0.6; }
+.wx-refresh { max-width: 100%; white-space: normal; text-align: center; }
 
 /* Home view link: the wheel alone, "More weather" opens the rest. */
 .wx-wheel { border-bottom: 0; }

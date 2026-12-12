@@ -133,3 +133,12 @@ Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE
 - A one-line summary under the date on Today ("4 events, 3 tasks, light rain at 14:00"), written by code from the cards, not by AI.
 - Swipe on a list row for Done and Delete, always with the same actions in a visible row button (WCAG 2.5.7).
 - Loading placeholders (grey shapes) for a whole screen that takes more than 1 second; nothing for shorter waits.
+
+## Council 2026-12-12 harvest check (ZP-P0, verified against the code and docs on 2026-12-12)
+Missing and now recorded:
+- **Sharing design proofs** (belong to the open sharing design pull request 117, which is in conflict with `main` and needs a rebase by its owner session): the envelope AAD and flow marker in the share link, share route headers (CSP, Referrer-Policy, no-store), and the section 12 proofs (pure-JS QR decoder, token network test).
+- **Quiet-machine rerun of the browser tests** (a flaky one is queued as ZP-FLAKE1): run the browser suite once on an idle machine and record the result.
+- **Plan size:** `docs/PLAN.md` was trimmed into `docs/PLAN-DONE.md`; the owner says whether any moved section goes back.
+- **An unpushed docs-only handoff commit** (`1263174`, ZP-DESIGN1 hand-off) sits on no branch and holds nothing else; its text is recorded in `docs/HANDOFF.md` terms only when the sharing design lands.
+Checked and already covered or built: the Notes "Saved on this phone" and "Not saved" wording (the save bar exists), breathing and stretches (PR 67), checkup touch and the Tools timer (listed as phone checks), rate limit (ZP-S1, PR 124; live burst test still not run).
+
