@@ -134,3 +134,77 @@ PR numbers checked against `gh pr list --state merged` on 2026-12-09: ZP-N1 PR 1
 
 Shipped 2026-12-10: ZP-B1 back up everything and restore, never the secret store (PR 121); ZP-DESIGN1 new look proposal with three mock directions, docs only (PR 122); NR-3 Tales reader and word highlight engine (PR 120). P2 back up everything became ZP-B1. Slice 9d (PR 82) and ZP-P1 (PR 94): nothing open.
 ZP-B2 storage robustness (2026-12-10): `pieces.js` bar reason and persistent storage ask, `store.js` damaged-copy scrub, `scripts/browser/test_idb_failure.py`; ZP-FLAKE-TALES test fix. PR number: see the merge commit.
+
+## Moved out of docs/PLAN.md on 2026-12-12 (ZP-DOCS1, verbatim)
+Shipped widget specs and settled decisions, moved to keep the plan under its byte guard.
+
+31. **News design choices** (owner, 2026-12-03, recommended options; `docs/news-design.md`
+    section 13): phone voice for read-aloud; no AI note in the briefing; publisher photos off;
+    serif headlines; voice to text by the keyboard's dictation button; live search through GDELT
+    on; briefing at 07:00, built on the next open. The legal items in that file's section 11
+    still block the features they name until Omer Hanegbi or Omri Siri answer.
+32. **News, second round** (owner, 2026-12-03; `docs/news-design.md` sections 6a to 6e and
+    13.1). Saved articles keep headline, outlet, date, summary, own note and an Internet Archive
+    link on the phone for good, with no full text. Trust is shown as facts (outlet and country
+    counts, owner, funding, headlines side by side, what only some outlets say), never as one
+    score. Stories are joined into threads with a timeline and background, foreign outlets are
+    added in their own languages, and the news card gets more controls. On 2026-12-04 the owner
+    took the recommended option for each open choice: Workers AI `m2m100-1.2b` for languages
+    that pass the 20 headline test, DeepL Free for headlines as the fallback; state-run outlets
+    shown with a label; the archive lookup on; no AI framing note in Compare.
+33. **Expansion brief** (owner interview, 2026-12-04; full answers, limits and slices in
+    `docs/owner-brief-2026-12-04.md`, research in `docs/COMPETITORS-2.md`). Tap a unit anywhere
+    to change it everywhere; the Units row leaves Settings. Everything folds and remembers its
+    state. The owner picks and orders the home cards. Calendar follows Google Calendar (month on
+    top, day grid with half hours, tap, drag) with tick-box layers, user groups and saved sets.
+    Sharing: a round QR code or a link plus a second code; the sharer picks which calendars, the
+    bundle name, live or copy, full or busy only; shares are look-only, plus a joint calendar
+    both sides edit. Friends may be invited; no accounts first, optional sign-in later.
+    Notifications are opt-in per person and topic. New cards and control centers are listed in
+    the brief. Order: quick wins, calendar, daily helpers, sharing, new cards (brief section 5;
+    slices not yet numbered here). A public launch still waits for the legal contacts.
+2. **News** (design: `docs/news-design.md`, slices 9 to 9d, then rich news ZP-N1 to ZP-N11 in part 14:
+   pictures, maps, listen, context, counts and slant signals, owner decision L1 of 2026-12-08). A fixed catalogue of
+   outlet RSS feeds (BBC, NPR, DW, France 24, CBC, ABC, RNZ, Al Jazeera, WHO, NASA and others)
+   through `functions/api/news.js` with a feed-id allowlist; GDELT DOC for place stories and live
+   search. Stories are grouped on the phone into "Reported by N" or "Single source so far"; no
+   truth or bias score. Ranked on the phone by freshness, coverage, the owner's places and topics,
+   and "More like this" or "Less like this", with "Why am I seeing this?". Search covers 14 days
+   on the phone plus optional live GDELT search by POST. A daily briefing (default 07:00, built on
+   the next open) can be read aloud with the phone voice. Headline verbatim, short summary, link
+   out; no outlet logos; publisher photos off by default. Refreshed when the app becomes visible
+   and the last fetch is older than the card's window; edge cache 15 minutes. A bounded "done for
+   today" end (about 20 stories). Storage: cache, "read" marks (log), `news.prefs` (doc, private).
+   Sharing: shareable (places list only); preferences never.
+   Second round (decision 32): "Save" keeps a story on the phone for good with a note and an
+   Internet Archive link (`news.saved`, log, private); threads join a story across days with a
+   timeline, Wikipedia and Wikidata background and "may be related" links (`news.threads`,
+   private); "Compare" shows each outlet's headline with country, owner and funding, and the
+   words and numbers that differ, with no score; foreign outlets in their own languages are
+   machine translated through `/api/translate`, labelled, with the original one tap away.
+3. **Stocks.** Source decided in slice 11 (research: Finnhub free key through a Function with
+   caching; verify free-plan quote coverage and the display licence before any build). Parts:
+   picks list with day change and an "as of, delayed" stamp; a self-drawn SVG chart (1 day,
+   1 month, 1 year); a table (price, change, volume, 52-week range); a consensus block from a named
+   third-party provider with its "as of" date; optional user-configured indicators (for example a
+   moving average) labelled "indicator". **Advice rules (hard):** no own buy or sell call, no
+   personalised recommendation, no ranking of picks, no affiliate links, a visible "Information
+   only, may be delayed" line, provider named on every consensus figure. A guard in slice 12 fails
+   the build if the words "buy", "sell" or "recommend" appear in stock widget output outside the
+   quoted provider field. Any public release, money handling or EU users needs a lawyer: ask
+   Omer Hanegbi or Omri Siri first. Storage: picks (doc), quote cache. Sharing: shareable (the
+   picks list), never holdings.
+4. **Place history and context.** Wikipedia and Wikidata REST summaries for the owner's places and
+   a story's place, cached, descriptive User-Agent, CC BY-SA attribution kept. Optional Workers AI
+   note labelled "AI note, may be wrong" (slice 10; check the free allocation first). Pattern from
+   Kagi News: a short timeline plus a context block per story. A place named in a story opens a
+   sheet with a self-drawn Natural Earth map (no tiles, design 14.2), a Wikimedia Commons photo with
+   its author and licence (no licence, no photo) and Wikidata facts (`docs/news-design.md`
+   section 5). Storage: cache. Sharing: none.
+7. **One merged calendar, Mekonging style** (decisions 21 and 28). Mekonging's calendar look and
+   own-event entry, plus Gmail and Outlook in one list, each tagged by source with a colour mark.
+   Per source: "Connect" by sign-in (read and add events) or "Show only" by secret ICS link through
+   `functions/api/calendar.js` (link in the POST body; parses all-day, recurring and time zones;
+   can lag hours, stated in the card). One failing source shows the others plus a small notice.
+   Events cache on the device. Links and tokens are secrets (decision 5). Sharing: shareable as
+   an events snapshot published by the owner's device, never a link or token.
