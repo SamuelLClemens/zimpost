@@ -10,6 +10,7 @@ Run: python3 -I scripts/browser/test_update_delivery.py   (needs Chrome; CHROME=
 Runs 2 and 3 four times: with the Settings calendar form, with the Today quick add (ZP-UI3: the to-do field), and with the
 add line of the Shopping list on the Lists tab (ZP-UI4), and with the News search box (ZP-UI5; the text also survives a tab switch). The clean-page run also stores saved news stories and an older-shaped
 watch list before the update and reads them back, and opens News Saved and More, after it (ZP-UI5).
+ZP-UI4b: the existing user also has a removed task and a removed event (a \"del\" op); the Bin shows them, the live items are unchanged, opening the Bin writes nothing.
 ZP-UI6 adds two scenarios: update-unsaved-first-run (a city typed in the first run, also across a tab switch, is never
 reloaded away) and update-existing-user (an install with cards, a place, lists, events, saved stories and a watch list
 gets the new release: every stored value is byte-identical, Today opens and not the first run, and an older store
@@ -251,9 +252,11 @@ SEED_EXISTING = """(async () => {
   lay.cards.find((c) => c.type === 'news').size = 'compact';
   st.set('layout', lay);
   const mk = (items) => items.reduce((log, item, i) => L.append(log, {op: 'add', id: 'ev-seed000' + i, item}), L.emptyLog());
-  await P.handle('p-c-todo', 'todo', 'log').write(mk([{text: 'Invented task one', done: false}, {text: 'Invented task two', done: true}]));
+  // One removed task and one removed event, as every earlier release stored them: a "del" op, nothing else (ZP-UI4b: they are the Bin).
+  const gone = (log, id) => L.append(log, {op: 'del', id});
+  await P.handle('p-c-todo', 'todo', 'log').write(gone(mk([{text: 'Invented task one', done: false}, {text: 'Invented task two', done: true}, {text: 'Invented task gone', done: false}]), 'ev-seed0002'));
   await P.handle('p-c-shopping', 'shopping', 'log').write(mk([{text: 'Invented item one', done: false}]));
-  await P.handle('p-c-calendar', 'calendar', 'log').write(mk([{title: 'Invented meeting', date: '2026-12-20', time: '09:30'}]));
+  await P.handle('p-c-calendar', 'calendar', 'log').write(gone(mk([{title: 'Invented meeting', date: '2026-12-20', time: '09:30'}, {title: 'Invented event gone', date: '2026-12-21', time: '10:00'}]), 'ev-seed0001'));
   await P.handle('p-c-news', 'news', 'doc').write({saved: [{id: 'sv-seed0001', url: 'https://www.bbc.co.uk/news/invented-1', feed: 'bbc-world', outlet: 'Invented Outlet', published: null, saved: '2026-12-01T10:00:00Z', title: 'Invented saved headline', summary: 'An invented summary.', note: 'my own note', tags: []}]});
   await P.handle('p-c-stocks', 'stocks', 'doc').write({schema: 1, picks: ['SAMPLEA'], days: {SAMPLEA: [['2026-12-01', 100.5]]}, last: null});
   location.hash = '#/';
@@ -336,6 +339,18 @@ def existing_user(tmp):
         after_settings = cdp.value(SNAPSHOT, wait=True)
         d = diff_snapshots(before, after_settings)
         c.ok(not d, "opening and searching Settings wrote nothing (every stored value still byte-identical)", str(d))
+        # ZP-UI4b: what an earlier release deleted is in the new Bin, the live items are untouched, and opening the Bin writes nothing.
+        cdp.value("location.hash = '#/bin'; true")
+        h.wait_for(cdp, "document.querySelectorAll('.bin-row').length === 2", timeout=15)
+        binned = cdp.value("[...document.querySelectorAll('.bin-name')].map((e) => e.textContent.trim()).sort()")
+        c.ok(binned == ["Invented event gone", "Invented task gone"], "after the update the Bin lists what the old release deleted", str(binned))
+        live = cdp.value("(async () => { const L = await import('/js/lib/cal-log.js'); const P = await import('/js/lib/pieces.js'); const f = async (pid, ty) => L.fold(await P.handle(pid, ty, 'log').read()).map((x) => x.text || x.title); return [await f('p-c-todo', 'todo'), await f('p-c-shopping', 'shopping'), await f('p-c-calendar', 'calendar')]; })()", wait=True)
+        c.ok(live == [["Invented task one", "Invented task two"], ["Invented item one"], ["Invented meeting"]], "the live items are exactly the ones before the update", str(live))
+        cdp.value("location.hash = '#/'; true")
+        cdp.sleep(600)
+        after_bin = cdp.value(SNAPSHOT, wait=True)
+        d = diff_snapshots(before, after_bin)
+        c.ok(not d, "opening the Bin wrote nothing (every stored value still byte-identical)", str(d))
         # An older store without a quiz record (made before the quiz existed): migrated to "none", never sent to the first run.
         cdp.value("""(() => { const raw = JSON.parse(localStorage.getItem('myday.store')); delete raw.quiz; raw.schema = 12; localStorage.setItem('myday.store', JSON.stringify(raw)); return true; })()""")
         cdp.call("Page.navigate", url=srv.url + "?old=1#/")

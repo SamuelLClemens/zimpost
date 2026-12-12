@@ -5,9 +5,9 @@ import { t } from "./i18n.js";
 
 export const TABS = ["/", "/news", "/calendar", "/lists", "/more"];
 // Settings is reached from More, so More stays marked there.
-const TAB_OF = { "/settings": "/more" };
+const TAB_OF = { "/settings": "/more", "/bin": "/more" };
 const TITLES = { "/": "shell.today", "/news": "shell.news", "/calendar": "shell.calendar", "/lists": "shell.lists",
-  "/more": "shell.more", "/settings": "shell.settings", "/quiz": "shell.today" };
+  "/more": "shell.more", "/settings": "shell.settings", "/bin": "shell.bin", "/quiz": "shell.today" };
 
 // The hash is outside input: only a short "/word" that is a known route is used, anything else is Today.
 export function validPath(hash, known) {

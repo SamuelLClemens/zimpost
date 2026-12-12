@@ -457,7 +457,11 @@ Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE
 - Shipped, owner chose look D (2026-12-11): UI1 to UI6 are PRs 128 to 133; UI7 (Settings, Tools, Checkup) is the next PR. Leaders: `reports/design-leaders-2026-12-10.md`.
 - ZP-FLAKE1 (queued): CI-only misses (the Tab walk in `test_targets.py`, fixed waits in browser tests); idea: press Tab until focus wraps.
 - ZP-RTL1 (queued): on the Saturday 10:00 UTC content RTL adds 17 home text overlaps vs 12 at 03:30 UTC (Shabbat times, Israel schedule, Parshat Hashavua rows); look at the screen. `test_rtl.py` now pins the clock to 03:30 UTC.
-- ZP-UI4b (queued): a bin screen for list items and events, the Undo position in an undated list, the Undo bar on a tab switch.
+- ZP-UI4b (shipped, this PR; open: owner phone check and the retention question on the desk): leaders Google Keep and Gmail (trash with Restore and "Delete forever" behind a confirm), Apple Notes (Recently Deleted). Data: no new store; the bin IS the stored log (`cal-log.js`): an item whose last op is `del` is in the bin. Additive ops: `restore` (brings the item back at its first position) and a permanent delete that erases every op of that id in one atomic update. Old logs fold exactly as before; backups carry the bin because they carry the pieces.
+  (a) Screen `#/bin` (link on More, title "Bin"): one list of deleted To-do, Shopping and Calendar items, newest first, each with Restore and "Delete for good"; "Empty the bin" at the top. Restore puts the item back where it was; permanent delete and Empty ask first (inline, focus on Keep) and say "cannot be undone". No automatic purge; retention is an owner question (OWNER DESK). Empty bin text when nothing is in it.
+  (b) Undo and Restore return an item to its first position (before: Undo put it at the end of an undated list). Done: shopping list of 5, delete item 2, Undo, item is 2nd again (before: 5th).
+  (c) The Undo bar survives a tab switch for its 10 seconds (moved out of the page that is dropped); the item is in the bin either way. Done: delete, switch to Today, the bar is still shown and Undo restores (before: bar gone with the page, no way back but a backup).
+  Numbers for all: 0 px sideways scroll, 0 targets under 44 px at 375 and 1440, contrast 4.5:1, rtl, keyboard, update scenario with existing items loses nothing.
 - ZP-UPD1 (shipped): past installs reach the current release (`docs/update-delivery.md`). Open: owner phone check.
 - ZP-A11Y1 (queued): a screen pass after the new look (VoiceOver, Lighthouse, iPhone).
 

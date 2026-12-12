@@ -7,8 +7,11 @@ Calendar (Week view): a strip of seven day buttons with dots, the agenda above t
 events, hour labels at the token size without wrapping or overlap, the Delete / Undo path by keyboard.
 Lists (To-do, Shopping): round ticks and "..." buttons at least 44 x 44, Done and Delete by keyboard (no swipe), finished
 items folded under "N done" (keyboard), a 10-second Undo bar after a remove (Remove, Undo; Remove, wait past 10 s: the
-item is gone from the list but its record is still in the stored log (not a screen: no in-app bin for items); a reload in between loses nothing),
+item is gone from the list and is in the Bin screen (ZP-UI4b); a reload in between loses nothing),
 text typed in the add line survives a tab switch, Undo bar and ticks keep the contrast.
+Bin (ZP-UI4b): a calendar event and list items deleted land in #/bin; Restore puts them back in their first position;
+Delete for good and Empty the bin ask first (Keep leaves it) and erase the stored record; Undo keeps its position
+(delete item 2 of 4, Undo, still 2nd) and the Undo bar survives a tab switch. All waits are conditions, no clock.
 Synthetic data only.
 """
 import base64
@@ -164,6 +167,55 @@ def shoot(cdp, shots, name):
         Path(shots, f"{name}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
 
 
+def route(cdp, path, ready, timeout=30):
+    """Go to a hash route and wait until it is drawn (a condition, not a fixed sleep)."""
+    cdp.value(f"location.hash = '#{path}'; true")
+    r = h.wait_for(cdp, f"document.body.dataset.route === {path!r} && !!({ready})", timeout=timeout)
+    cdp.value(HELP)
+    return r
+
+
+def until(cdp, expr, timeout=15):
+    return bool(h.wait_for(cdp, expr, timeout=timeout))
+
+
+def names(cdp, cid):
+    return cdp.value("[...__t.page().querySelectorAll('[data-cid=%s] .lr-list > li .lr-t')].map((e) => e.textContent.trim())" % cid)
+
+
+def menu_delete(cdp, cid, word):
+    """Open the ... menu of the row holding the word and press Delete (keyboard path)."""
+    focus(cdp, "[...__t.page().querySelectorAll('[data-cid=%s] .lr')].find((l) => l.textContent.includes(%r)).querySelector('.lr-more')" % (cid, word))
+    enter(cdp)
+    until(cdp, "!!__t.page().querySelector('.lr-menu .lr-del')")
+    focus(cdp, "__t.page().querySelector('.lr-menu .lr-del')")
+    enter(cdp)
+    # The bar of THIS remove (an older bar for another item may still be up until it is replaced).
+    until(cdp, "(document.querySelector('.snack-t') || {}).textContent === 'Removed \"%s\"'" % word)
+    until(cdp, "![...__t.page().querySelectorAll('[data-cid=%s] .lr-t')].some((e) => e.textContent.includes(%r))" % (cid, word))
+
+
+BIN = """(() => {
+  const p = __t.page();
+  const rows = [...p.querySelectorAll('.bin-row')];
+  const btns = [...p.querySelectorAll('.bin button, .bin a')];
+  const text = [...p.querySelectorAll('.bin *')].filter((e) => e.getBoundingClientRect().width > 0 && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+  const n = p.querySelector('.bin-name');
+  return { names: rows.map((r) => r.querySelector('.bin-name').textContent.trim()), subs: rows.map((r) => r.querySelector('.bin-sub').textContent.trim()),
+    small: btns.map(__t.box).filter(([w, hh]) => w < 44 || hh < 44), all: btns.length, scrollW: document.documentElement.scrollWidth, W: innerWidth,
+    contrast: Math.min(...text.map((e) => __t.ratio(getComputedStyle(e).color, __t.bg(e))), 21),
+    empty: !!p.querySelector('[data-bin-empty]'), say: (p.querySelector('[data-bin-say]') || {}).textContent || '' };
+})()"""
+
+
+def bin_row(word, act):
+    return "[...__t.page().querySelectorAll('.bin-row')].find((r) => r.querySelector('.bin-name').textContent.includes(%r)).querySelector('[data-act=%s]')" % (word, act)
+
+
+def click(cdp, js):
+    return cdp.value("(() => { const e = %s; if (!e) return false; e.click(); return true; })()" % js)
+
+
 def main():
     shots = os.environ.get("SHOTS")
     width = int(os.environ.get("WIDTH", "375"))
@@ -313,7 +365,7 @@ def main():
         c.ok(cdp.value("!document.querySelector('.snack')"), "the bar closes 10 seconds after the finger lifts")
         gone = cdp.value("__t.page().querySelector('[data-cid=c-shopping]').textContent")
         c.ok("Milk" not in gone and "Bread" in gone, "the removed item is not on the list")
-        c.ok(stored(cdp, "Milk") is True, "the removed item is still in the stored log (no screen lists it)")
+        c.ok(stored(cdp, "Milk") is True, "the removed item is still in the stored log (the Bin screen lists it)")
         cdp.call("Page.navigate", url=srv.url + "?s=2#/lists")
         h.wait_for(cdp, "document.querySelectorAll('.lr').length > 0")
         cdp.value(HELP)
@@ -330,6 +382,82 @@ def main():
         h.wait_for(cdp, "document.querySelectorAll('.lr').length > 0")
         cdp.value(HELP)
         c.ok(cdp.value("__t.page().querySelectorAll('[data-cid=c-shopping] .lr').length") == 0 and stored(cdp, "Bread") is True, "a reload during the 10 seconds keeps the remove and the log record")
+
+
+        # ---- Bin and Undo position (ZP-UI4b) ----
+        # Shopping is empty here (Milk and Bread were removed above). The More page links to the Bin.
+        c.ok(route(cdp, "/more", "document.querySelector('.more-links a[href=\\'#/bin\\']')"), "More has a Bin link")
+        c.ok(route(cdp, "/bin", "document.querySelector('.bin')"), "the Bin screen is drawn")
+        b = cdp.value(BIN)
+        if listing:
+            print(f"  {tag} bin: {b}")
+        c.ok(sorted(b["names"]) == ["Bread", "Milk"], "the Bin lists the two removed shopping items", str(b))
+        c.ok(all(x.startswith("Shopping") for x in b["subs"]), "each row says where it came from", str(b["subs"]))
+        c.ok(b["all"] >= 5 and not b["small"], "every Bin button is at least 44 x 44 (Restore, Delete for good, Empty)", str(b))
+        c.ok(b["scrollW"] <= b["W"], "no sideways scroll on the Bin", f"{b['scrollW']} > {b['W']}")
+        c.ok(b["contrast"] >= 4.5, "Bin text keeps 4.5:1", str(b["contrast"]))
+        shoot(cdp, shots, f"{tag}-bin")
+        # Restore by keyboard.
+        c.ok(focus(cdp, bin_row("Bread", "restore")), "Restore takes focus")
+        enter(cdp)
+        c.ok(until(cdp, "[...__t.page().querySelectorAll('.bin-name')].map((e) => e.textContent.trim()).join() === 'Milk'"), "Restore takes the item out of the Bin")
+        c.ok("Restored" in cdp.value(BIN)["say"], "the screen says what was restored")
+        # A calendar event goes to the Bin and comes back.
+        c.ok(route(cdp, "/calendar", "document.querySelector('.cal-day-panel .cal-item [data-act=del]')"), "Calendar again")
+        n_ev = cdp.value("__t.page().querySelectorAll('.cal-day-panel .cal-item').length")
+        focus(cdp, "[...__t.page().querySelectorAll('.cal-day-panel .cal-item')].find((l) => l.textContent.includes('Late test call')).querySelector('[data-act=del]')")
+        enter(cdp)
+        c.ok(until(cdp, "!!document.querySelector('.snack')"), "an event delete shows the Undo bar")
+        c.ok(route(cdp, "/bin", "document.querySelector('.bin')"), "Bin after an event delete")
+        b = cdp.value(BIN)
+        c.ok("Late test call" in b["names"] and any(x.startswith("Calendar") for x in b["subs"]), "the deleted event is in the Bin", str(b))
+        c.ok(click(cdp, bin_row("Late test call", "restore")) and until(cdp, "![...__t.page().querySelectorAll('.bin-name')].some((e) => e.textContent.includes('Late test call'))"), "Restore on the event")
+        c.ok(route(cdp, "/calendar", "document.querySelector('.cal-day-panel .cal-item')") and until(cdp, "__t.page().querySelectorAll('.cal-day-panel .cal-item').length === %d" % n_ev), "the event is back on the calendar")
+
+        # (b) Undo keeps the position: shopping holds Bread, then three more; delete the 2nd, Undo, still 2nd.
+        c.ok(route(cdp, "/lists", "document.querySelector('[data-cid=c-shopping] form')"), "Lists again")
+        for word in ("Cheese", "Eggs", "Rice"):
+            cdp.value(f"({ADD_ITEM})('c-shopping', {word!r})", wait=True)
+        before = names(cdp, "c-shopping")
+        c.ok(before == ["Bread", "Cheese", "Eggs", "Rice"], "four shopping items in order", str(before))
+        menu_delete(cdp, "c-shopping", "Cheese")
+        c.ok(names(cdp, "c-shopping") == ["Bread", "Eggs", "Rice"], "Cheese left the list", str(names(cdp, "c-shopping")))
+        c.ok(click(cdp, "document.querySelector('.snack-undo')") and until(cdp, "!document.querySelector('.snack')"), "Undo pressed")
+        after = names(cdp, "c-shopping")
+        if listing:
+            print(f"  {tag} undo position: before {before}, after Undo {after}")
+        c.ok(after == before, "Undo puts the item back in its place (2nd of 4, not last)", str(after))
+
+        # (c) The Undo bar survives a tab switch.
+        menu_delete(cdp, "c-shopping", "Eggs")
+        cdp.value("location.hash = '#/'; true")
+        until(cdp, "document.body.dataset.route === '/'")
+        s = cdp.value(SNACK)
+        if listing:
+            print(f"  {tag} bar after tab switch: {s}")
+        c.ok(s is not None and s["text"].startswith('Removed "Eggs'), "the Undo bar is still shown after a tab switch", str(s))
+        c.ok(s is not None and s["undo"][0] >= 44 and s["undo"][1] >= 44 and s["bottom"] <= (s["barTop"] if width < 1024 else 812), "and it is still above the tabs with a 44 px Undo", str(s))
+        c.ok(click(cdp, "document.querySelector('.snack-undo')") and until(cdp, "!document.querySelector('.snack')"), "Undo from another tab works")
+        c.ok(route(cdp, "/lists", "document.querySelector('[data-cid=c-shopping] .lr')") and names(cdp, "c-shopping") == before, "after Undo from another tab the order is unchanged", str(names(cdp, "c-shopping")))
+
+        # A missed Undo is in the Bin; Delete for good asks first, Keep leaves it; Empty the bin asks too.
+        menu_delete(cdp, "c-shopping", "Rice")
+        c.ok(route(cdp, "/bin", "document.querySelector('.bin-row')"), "Bin after a remove")
+        c.ok(until(cdp, "document.querySelector('.bin-name') && [...__t.page().querySelectorAll('.bin-name')].some((e) => e.textContent.includes('Rice'))"), "Rice is in the Bin")
+        c.ok(click(cdp, bin_row("Rice", "ask-one")) and until(cdp, "!!__t.page().querySelector('.bin-ask [data-act=yes-one]')"), "Delete for good asks first")
+        c.ok(cdp.value("document.activeElement.dataset.act") == "keep" and "cannot be undone" in cdp.value("__t.page().querySelector('.bin-ask').textContent"), "the question says it cannot be undone and focus is on Keep")
+        c.ok(stored(cdp, "Rice") is True, "nothing is erased before the confirm")
+        enter(cdp)
+        c.ok(until(cdp, "!__t.page().querySelector('.bin-ask')") and stored(cdp, "Rice") is True, "Keep leaves the item in the Bin")
+        c.ok(click(cdp, bin_row("Rice", "ask-one")) and until(cdp, "!!__t.page().querySelector('[data-act=yes-one]')") and click(cdp, "__t.page().querySelector('[data-act=yes-one]')"), "confirm Delete for good")
+        c.ok(until(cdp, "![...__t.page().querySelectorAll('.bin-name')].some((e) => e.textContent.includes('Rice'))") and stored(cdp, "Rice") is False, "Rice is erased from the Bin and from the stored log")
+        c.ok(stored(cdp, "Bread") is True, "other items are untouched")
+        n_bin = cdp.value("__t.page().querySelectorAll('.bin-row').length")
+        c.ok(click(cdp, "__t.page().querySelector('[data-act=ask-all]')") and until(cdp, "!!__t.page().querySelector('[data-act=yes-all]')") and "%d" % n_bin in cdp.value("__t.page().querySelector('.bin-ask').textContent"), "Empty the bin asks and names the count", str(n_bin))
+        c.ok(click(cdp, "__t.page().querySelector('[data-act=yes-all]')") and until(cdp, "!!__t.page().querySelector('[data-bin-empty]')"), "confirmed: the Bin is empty")
+        c.ok(stored(cdp, "Milk") is False, "emptying erased the stored records")
+        c.ok(cdp.value("document.documentElement.scrollWidth") <= cdp.value("innerWidth"), "no sideways scroll on the empty Bin")
+        c.ok(route(cdp, "/lists", "document.querySelector('[data-cid=c-todo] .lr')") and names(cdp, "c-shopping") == ["Bread", "Cheese", "Eggs"], "the lists keep what is still in them", str(names(cdp, "c-shopping")))
 
         # Typed text in the add line survives a tab switch.
         cdp.value("""(() => { const i = __t.page().querySelector('[data-cid=c-todo] input[type=text]'); i.focus(); i.value = 'half-typed-task'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()""")
