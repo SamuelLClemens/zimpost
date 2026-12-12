@@ -1176,6 +1176,13 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
 .tl-out { margin: 0 0 var(--sp-2); font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tl-clock { margin: var(--sp-2) 0; font-size: var(--fs-2xl); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
 .tl-big { margin: var(--sp-2) 0; font-size: var(--fs-xl); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+/* Look D (ZP-UI7): each tab holds a 24 px icon chip (the "me" chip: text colour, glyph in --on-stripe); the open tab keeps the orange fill. */
+.tl-tab { display: inline-flex; align-items: center; gap: var(--sp-2); padding-inline: var(--sp-3); }
+.tl-chip { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-chip); background: var(--text); color: var(--on-stripe); }
+.tl-chip svg { width: 16px; height: 16px; }
+.tl-chip svg * { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
+.tl-panel { padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-ctl); }
+.tl-out { padding: var(--sp-2) var(--sp-3); background: var(--surface); border-radius: var(--r-ctl); }
 /* ---- quiz.css ---- */
 /* Onboarding quiz (slice 6). Tokens only; 44 px targets. */
 .qz-step { margin: 0 0 var(--sp-2); color: var(--muted); font-size: var(--fs-s); font-weight: 700; }
@@ -1241,7 +1248,7 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
    one number and one short label. Labels cut at 2 lines only where the full text is on the tile's title and in the
    Calendar tab. */
 .today-hello { margin: 0 0 var(--sp-3); }
-.today-date { margin: 0; font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 700; }
+.today-date { margin: 0; font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .today-sum { margin: var(--sp-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-snug); color: var(--text); overflow-wrap: anywhere; }
 .tile { display: grid; align-content: start; gap: 2px; padding: var(--sp-3) var(--sp-4); min-height: 44px; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .tile[hidden] { display: none; }
@@ -1259,3 +1266,32 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
 .tile-money[data-dir="down"] .tile-arrow { color: var(--down); }
 .tile-fine { color: var(--muted); font-size: var(--fs-small); }
 .fold-bar { margin-block-start: var(--sp-3); }
+/* ---- settings.css ---- */
+/* Settings overview, look D (ZP-UI7): a search box and grouped rows, each with a chip, a label, its current value
+   and a chevron. Colours come from tokens.css only, so the contrast guard covers them. */
+.card[hidden], .set-group[hidden], .set-li[hidden] { display: none; }
+.card[data-find] { scroll-margin-top: var(--sp-5); }
+.set-find { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.set-find input { flex: 1 1 auto; min-width: 0; box-sizing: border-box; min-height: 44px; font: inherit; font-size: 16px; padding: 0 var(--sp-3); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); }
+.set-find input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.set-clear { flex: none; min-height: 44px; min-width: 44px; }
+.set-none { margin: 0 0 var(--sp-3); }
+.set-groups { display: grid; gap: var(--sp-4); margin: 0 0 var(--sp-5); }
+.set-gh { margin: 0 0 var(--sp-2); padding: 0 var(--sp-2); font-size: var(--fs-small); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.set-list { list-style: none; margin: 0; padding: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.set-li + .set-li { border-top: 1px solid var(--line); }
+.set-row { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 56px; box-sizing: border-box; padding: var(--sp-2) var(--sp-4); font: inherit; color: var(--text); background: none; border: 0; text-align: start; cursor: pointer; }
+.set-row:active { background: var(--surface-2); }
+.set-chip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-chip); background: var(--text); color: var(--on-stripe); }
+.set-chip svg { width: 20px; height: 20px; }
+.set-chip svg * { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
+.set-row[data-group="home"] .set-chip { background: var(--stripe-home); }
+.set-row[data-group="today"] .set-chip { background: var(--stripe-today); }
+.set-row[data-group="money"] .set-chip { background: var(--stripe-money); }
+.set-row[data-group="world"] .set-chip { background: var(--stripe-world); }
+.set-label { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 600; overflow-wrap: anywhere; }
+.set-value { flex: 0 1 auto; max-width: 42%; color: var(--muted); font-size: var(--fs-ui); text-align: end; overflow-wrap: anywhere; }
+.set-chev { flex: none; width: 8px; height: 8px; border-inline-end: 2px solid var(--muted); border-block-end: 2px solid var(--muted); transform: rotate(-45deg); }
+[dir="rtl"] .set-chev { transform: rotate(45deg); }
+/* A placeholder is text: --muted keeps 4.5:1 in light and dark (the browser default is about 3.7:1 and 3.0:1). */
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }

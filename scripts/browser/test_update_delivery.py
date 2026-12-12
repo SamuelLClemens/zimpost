@@ -57,6 +57,12 @@ QUICK_FIELD = "[data-cid=c-todo] .td-add input[type=text]"
 LISTS_FIELD = "[data-cid=c-shopping] input[type=text]"
 NEWS_FIELD = "#nws-q"
 FIRST_FIELD = "#fr-city"
+SEARCH_FIELD = "#set-q"   # ZP-UI7: the Settings search box
+OPEN_SEARCH = """(async () => {
+  location.hash = '#/settings';
+  await new Promise(r => setTimeout(r, 700));
+  return document.querySelector('#set-q') ? 'ok' : 'no search box';
+})()"""
 # ZP-UI6: a fresh install runs the first run (quiz state pending). Walk to step 3, where the city is typed.
 OPEN_FIRST = """(async () => {
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -178,6 +184,8 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
                 c.ok(cdp.value(OPEN_LISTS, wait=True) == "ok", "Lists add line shown")
             elif field == FIRST_FIELD:
                 c.ok(cdp.value(OPEN_FIRST, wait=True) == "ok", "first run step 3 shown")
+            elif field == SEARCH_FIELD:
+                c.ok(cdp.value(OPEN_SEARCH, wait=True) == "ok", "Settings search box shown")
             elif field == QUICK_FIELD:
                 c.ok(cdp.value(OPEN_TODAY, wait=True) == "ok", "Today quick add shown")
             else:
@@ -315,6 +323,19 @@ def existing_user(tmp):
         after = cdp.value(SNAPSHOT, wait=True)
         d = diff_snapshots(before, after)
         c.ok(not d, "every stored value is byte-identical after the update (all local keys and every piece)", str(d))
+        # ZP-UI7: the new Settings screen shows the stored values, and opening it writes nothing.
+        cdp.value("location.hash = '#/settings'; true")
+        h.wait_for(cdp, "document.querySelectorAll('.set-row').length === 8", timeout=15)
+        cdp.sleep(600)
+        rows = cdp.value("Object.fromEntries([...document.querySelectorAll('.set-li')].map((l) => [l.querySelector('.set-label').textContent, l.querySelector('.set-value').textContent]))")
+        c.ok(rows.get("Weather places") == "1 place" and rows.get("Set up Home again") == "Done", "after the update the Settings rows show the stored place and quiz state", str(rows))
+        type_into = cdp.value("(() => { const i = document.querySelector('#set-q'); i.value = 'cal'; i.dispatchEvent(new Event('input', {bubbles: true})); return document.querySelectorAll('.set-li:not([hidden])').length; })()")
+        c.ok(type_into == 2, "after the update the Settings search filters the rows", str(type_into))
+        cdp.value("(() => { const i = document.querySelector('#set-q'); i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); location.hash = '#/'; return true; })()")
+        cdp.sleep(800)
+        after_settings = cdp.value(SNAPSHOT, wait=True)
+        d = diff_snapshots(before, after_settings)
+        c.ok(not d, "opening and searching Settings wrote nothing (every stored value still byte-identical)", str(d))
         # An older store without a quiz record (made before the quiz existed): migrated to "none", never sent to the first run.
         cdp.value("""(() => { const raw = JSON.parse(localStorage.getItem('myday.store')); delete raw.quiz; raw.schema = 12; localStorage.setItem('myday.store', JSON.stringify(raw)); return true; })()""")
         cdp.call("Page.navigate", url=srv.url + "?old=1#/")
@@ -342,7 +363,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="zp-upd-")
     bad = 0
     try:
-        for name, dirty, field in (("update-clean-page", False, SETTINGS_FIELD), ("update-unsaved-text", True, SETTINGS_FIELD), ("update-unsaved-quick-add", True, QUICK_FIELD), ("update-unsaved-lists-add-line", True, LISTS_FIELD), ("update-unsaved-news-search", True, NEWS_FIELD), ("update-unsaved-first-run", True, FIRST_FIELD)):
+        for name, dirty, field in (("update-clean-page", False, SETTINGS_FIELD), ("update-unsaved-text", True, SETTINGS_FIELD), ("update-unsaved-quick-add", True, QUICK_FIELD), ("update-unsaved-lists-add-line", True, LISTS_FIELD), ("update-unsaved-news-search", True, NEWS_FIELD), ("update-unsaved-first-run", True, FIRST_FIELD), ("update-unsaved-settings-search", True, SEARCH_FIELD)):
             sub = Path(tmp) / name
             sub.mkdir()
             c = scenario(sub, name, dirty, field)

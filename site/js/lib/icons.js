@@ -19,6 +19,11 @@ const ICONS = {
   wallet: '<rect class="bud-ic-body" x="8" y="16" width="48" height="38" rx="7"/><path class="bud-ic-line" d="M14 16l26-8 4 8"/><rect class="bud-ic-mark" x="38" y="29" width="18" height="12" rx="4"/>',
   days: '<rect class="myc-ic-body" x="8" y="14" width="48" height="42" rx="7"/><path class="myc-ic-line" d="M8 27h48M21 8v12M43 8v12M19 41l7 7 13-14"/><circle class="myc-ic-mark" cx="46" cy="46" r="5"/>',
   news: '<path class="nw-ic-paper" d="M10 12h34v38a6 6 0 0 0 6 6H16a6 6 0 0 1-6-6z"/><path class="nw-ic-paper" d="M44 22h10v28a6 6 0 0 1-6 6"/><path class="nw-ic-line" d="M17 22h20M17 31h20M17 40h12"/>',
+  tip: '<circle cx="21" cy="21" r="7"/><circle cx="43" cy="43" r="7"/><path d="M47 15L17 49"/>',
+  units: '<path d="M10 32h44M18 24l-8 8 8 8M46 24l8 8-8 8"/>',
+  timer: '<circle cx="32" cy="36" r="20"/><path d="M32 36V24M26 8h12"/>',
+  dice: '<rect x="10" y="10" width="44" height="44" rx="9"/><path d="M22 22h.1M42 42h.1M32 32h.1M42 22h.1M22 42h.1"/>',
+  pick: '<path d="M10 20l5 5 9-10M30 20h24M10 44l5 5 9-10M30 44h24"/>',
   storm: CLOUD + '<path class="bolt" d="M34 44l-7 10h6l-3 8 10-12h-6z"/>',
 };
 

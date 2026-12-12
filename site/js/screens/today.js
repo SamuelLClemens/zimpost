@@ -10,6 +10,26 @@ import { t, d } from "../lib/i18n.js";
 const ORDER = ["weather", "todo", "calendar", "mycal", "shopping", "notes", "stocks", "budget", "news", "tools", "calm", "glance"];
 const rank = (card) => { const i = ORDER.indexOf(card.type); return i < 0 ? ORDER.length : i; };
 
+// The date line stays on one line on every font and for every long date: the long form first, then a short weekday,
+// then a short month too. It is checked when drawn, after the fonts load and when the window changes size.
+const DATE_FORMS = [
+  { weekday: "long", day: "numeric", month: "long" },
+  { weekday: "short", day: "numeric", month: "long" },
+  { weekday: "short", day: "numeric", month: "short" },
+];
+function fitDate(el, now, alive) {
+  const fit = () => {
+    if (!alive() || !el.isConnected) { window.removeEventListener("resize", fit); return; }
+    for (const form of DATE_FORMS) {
+      el.textContent = d(now, form);
+      if (el.scrollWidth <= el.clientWidth) break;
+    }
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit, () => {});
+  window.addEventListener("resize", fit);
+}
+
 export function render(root) {
   root.dataset.screen = "today";
   renderStack(root, null, { rank, barLast: true });
@@ -18,6 +38,7 @@ export function render(root) {
   hello.className = "today-hello";
   hello.innerHTML = `<p class="today-date" data-no-units>${esc(d(now, { weekday: "long", day: "numeric", month: "long" }))}</p><p class="today-sum" aria-live="polite"></p>`;
   root.prepend(hello);
+  fitDate(hello.querySelector(".today-date"), now, () => root.isConnected);
   const tile = document.createElement("a");
   tile.className = "tile";
   tile.href = "#/calendar";
