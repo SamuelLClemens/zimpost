@@ -51,6 +51,7 @@
 .stk-rb span { display: block; height: 100%; background: var(--stripe-money); border-radius: 4px; }
 .stk-rn { text-align: right; font-variant-numeric: tabular-nums; }
 .stk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); }
+.stk-foot .btn-quiet { max-width: 100%; white-space: normal; }
 .stk-info { margin: 0; color: var(--muted); font-size: var(--fs-s); }
 .stk-opt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); font-size: var(--fs-s); color: var(--muted); }
 .stk-opt select { min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }
