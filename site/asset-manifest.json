@@ -1,5 +1,5 @@
 {
- "version": "d26f57cf7d",
+ "version": "d644528370",
  "files": {
   "index.html": "47a0fe197df6",
   "sw.js": "51e9245da276",
@@ -11,7 +11,7 @@
   "css/cards.css": "c4347bd29906",
   "css/checkup.css": "f90beeefde51",
   "css/glance.css": "94855e7e8058",
-  "css/grid.css": "7ec3b03d07fb",
+  "css/grid.css": "c6ae2e2e48a9",
   "css/lists.css": "801ee362e632",
   "css/mycal.css": "78420bbcca92",
   "css/news.css": "1b260ca5652e",
@@ -21,7 +21,7 @@
   "css/tokens.css": "4134863e2bae",
   "css/tools.css": "27238d6f7179",
   "css/weather.css": "ae3f19cdd86e",
-  "css/zimpost.css": "34726fde4861",
+  "css/zimpost.css": "192b6b361a1d",
   "js/app.js": "755fcace42cb",
   "js/lib/api.js": "26532b099a54",
   "js/lib/backup.js": "0488ef94992c",
@@ -114,7 +114,7 @@
   "js/screens/settings-index.js": "0be859b3872d",
   "js/screens/settings-secrets.js": "cd1fdc4b0ee6",
   "js/screens/settings.js": "da341b62387c",
-  "js/screens/today.js": "27bde04c1bdc",
+  "js/screens/today.js": "fbe982db4bd4",
   "js/widgets/budget.js": "4f8dbae3fb56",
   "js/widgets/calendar.js": "465b8b05bb60",
   "js/widgets/calm.js": "742d58aae858",

@@ -12,7 +12,7 @@
    one number and one short label. Labels cut at 2 lines only where the full text is on the tile's title and in the
    Calendar tab. */
 .today-hello { margin: 0 0 var(--sp-3); }
-.today-date { margin: 0; font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 700; }
+.today-date { margin: 0; font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .today-sum { margin: var(--sp-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-snug); color: var(--text); overflow-wrap: anywhere; }
 .tile { display: grid; align-content: start; gap: 2px; padding: var(--sp-3) var(--sp-4); min-height: 44px; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .tile[hidden] { display: none; }
