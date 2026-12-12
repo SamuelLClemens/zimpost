@@ -135,6 +135,9 @@ def run(width, dark, he, full):
             cdp.value("document.documentElement.lang = 'he'; document.documentElement.dir = 'rtl'; true")
 
     def measure(what):
+        if he:   # the app sets lang and dir again when its words finish loading; on a slow machine that is after rtl() ran
+            rtl()
+            cdp.sleep(200)
         m = cdp.value(MEASURE)
         if listing:
             print(f"  {tag} {what}: scroll {m['sw']}/{m['W']}, controls {m['nctl']}, lowest text {round(m['worst']['ratio'], 2)} ({m['worst']['who']}), small {m['small']}, overlaps {m['nOverlap']} {m['overlaps']}, more {m['more']}")
@@ -161,7 +164,8 @@ def run(width, dark, he, full):
         h.wait_for(cdp, "document.getElementById('version').textContent.includes('Version ') && document.querySelector('.set-row')")
         cdp.value(HOOK)
         rtl()
-        cdp.sleep(500)
+        ok_rows = h.wait_for(cdp, "(() => { const v = Object.fromEntries([...document.querySelectorAll('.set-li')].map((l) => [l.querySelector('.set-label').textContent, l.querySelector('.set-value').textContent])); return v['App key'] === 'Set' && v['Calendar links'] === 'Set' && v['Weather places'] === '1 place' && v['Saved stories storage'] !== 'Checking'; })()", timeout=30)
+        c.ok(bool(ok_rows), "the rows are filled in (secrets and storage answered, waited up to 30 s)")
         rows = cdp.value(ROWS)
         c.ok(len(rows) == 8, "Settings lists eight rows in four groups", str(rows))
         values = dict(rows)
@@ -180,7 +184,7 @@ def run(width, dark, he, full):
         if full:
             # ---- secrets show Not set when there is none
             cdp.value("document.querySelector('#appkey [data-remove]').click(); true")
-            cdp.sleep(400)
+            h.wait_for(cdp, "[...document.querySelectorAll('.set-li')].some((l) => l.querySelector('.set-label').textContent === 'App key' && l.querySelector('.set-value').textContent === 'Not set')", timeout=15)
             v2 = dict(cdp.value(ROWS))
             c.ok(v2.get("App key") == "Not set", "after Remove on the App key section the row reads Not set", str(v2))
             cdp.value("""(async () => { const sc = await import('/js/lib/secrets.js'); await sc.setAppKey(%r); return true; })()""" % KEY, wait=True)

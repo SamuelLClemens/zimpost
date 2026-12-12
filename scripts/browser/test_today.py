@@ -91,7 +91,12 @@ def main():
             limit = m["barTop"]
             c.ok(m["weather"][1] <= limit, "weather above the fold (375 x 812, insets 47 and 34)", f"bottom {m['weather'][1]} of {limit}")
             c.ok(m["sum"] <= limit and "Team call" in m["sumText"], "the next event is in the summary above the fold", f"{m['sum']} {m['sumText']}")
-            c.ok(m["todoRow"] is not None and m["todoRow"][1] <= limit, "the first to-do is above the fold", f"{m['todoRow']} of {limit}")
+            diag = ""
+        if not (m["todoRow"] is not None and m["todoRow"][1] <= limit):   # evidence for a CI-only miss: what stands above the row
+            diag = " " + str(cdp.value("""(() => { const p = document.querySelector('.page:not([hidden])'); const row = p.querySelector('[data-cid=c-todo] .td-row'); const d = p.querySelector('[data-cid=c-todo] input[type=date]');
+              return {above: [...p.querySelectorAll('.stack > *, [data-cid=c-todo] .wcard-body > *')].map((e) => [e.tagName + '.' + e.className.toString().slice(0, 24), Math.round(e.getBoundingClientRect().top), Math.round(e.getBoundingClientRect().height)]).slice(0, 14),
+                dateShown: d ? getComputedStyle(d).display : null, focus: document.activeElement ? document.activeElement.tagName + '.' + document.activeElement.className : null, rowTop: row ? Math.round(row.getBoundingClientRect().top) : null}; })()"""))
+        c.ok(m["todoRow"] is not None and m["todoRow"][1] <= limit, "the first to-do is above the fold", f"{m['todoRow']} of {limit}{diag}")
         c.ok(m["tile"] is not None and "Team call" in m["tile"][1] and "Next up" in m["tile"][2], "Next up tile holds the event and its full text", str(m["tile"]))
         c.ok(not m["over2"], "0 labels over 2 lines", str(m["over2"]))
         c.ok(not m["wrapped"], "0 short labels wrapped", str(m["wrapped"]))
