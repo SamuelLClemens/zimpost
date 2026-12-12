@@ -10,7 +10,7 @@
 - `screens/settings-index.js` (search by label text only, eight grouped rows with values, secret rows "Set" or "Not set"), `settings.css`, Tools icon chips, Checkup chips; Checkup CSP untouched. Tests: `test_settings.py` (new, in CI, 148 checks), `test_update_delivery.py` (search-box scenario, existing user opens Settings). Part A: `test_lists.py` waits for conditions (fails at 4x to 6x CPU slowdown before, passes at 6x and 8x after). Details in the design doc "Shipped, ZP-UI7". Queued in PLAN: ZP-FLAKE1, ZP-UI4b, ZP-UPD1, ZP-A11Y1. Next: ZP-A11Y1 or the owner's iPhone check (desk).
 
 ## ZP-UI6 First run (2026-12-12)
-- `screens/first-run.js` (four steps, "Add all", "Skip for now" on every step) shows only while the quiz record is `pending` (a new install); the old quiz stays at `#/quiz` for Settings. Additive `addAll` in `lib/quiz-plan.js`; words under `firstrun.*`. Tests: `test_first_run.py` (new, in CI), `test_update_delivery.py` (first-run text kept; existing user byte-identical), `test_targets.py` walks it. Details: `docs/design-large-update.md` "Shipped, ZP-UI6".
+- `screens/first-run.js`: four steps, "Add all", "Skip for now"; shown only while the quiz record is `pending`. Tests `test_first_run.py`.
 
 ## ZP-UI5 News and Money (2026-12-12)
 - News: 22 px lead, summaries, end line with Refresh, search on loaded stories. Money: stock page (48 px price, arrow and sign, no red, range from this phone's readings) and a Today tile. Tests `test_stocks_page.py`; details in the design doc. Not done: iPhone check, VoiceOver.
