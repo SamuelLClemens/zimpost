@@ -41,14 +41,20 @@ HELP = """window.__t = {
 true"""
 
 ADD_EVENT = """(async (title, time) => {
-  const p = __t.page();
-  p.querySelector('[data-act=add][data-type=event]').click();
-  await __t.sleep(250);
-  const f = p.querySelector('.cal-form');
+  // Condition waits, not fixed ones: a slow machine (CI, a throttled CPU) needs longer, never a different answer.
+  const until = async (test, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const v = test(); if (v) return v; await __t.sleep(50); } return test(); };
+  const p = await until(() => __t.page(), 8000);
+  if (!p) return 'no page';
+  const btn = await until(() => p.querySelector('[data-act=add][data-type=event]'), 8000);
+  if (!btn) return 'no add button';
+  btn.click();
+  const f = await until(() => { const e = p.querySelector('.cal-form'); const z = p.querySelector('[data-zone=form]'); return e && z && !z.hidden && e.getClientRects().length ? e : null; }, 8000);
+  if (!f) return 'form not shown';
   f.elements.title.value = title; f.elements.time.value = time; f.elements.end.value = '';
   f.requestSubmit();
-  await __t.sleep(600);
-  return p.querySelector('[data-zone=form]').hidden;
+  const gone = await until(() => p.querySelector('[data-zone=form]').hidden, 8000);
+  await __t.sleep(100);
+  return gone === true;
 })"""
 
 ADD_ITEM = """(async (cid, text) => {
@@ -179,16 +185,22 @@ def main():
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
         c.ok(cdp.value(SETUP, wait=True) is True, "fixture set")
         cdp.call("Page.navigate", url=srv.url + "?s=1#/calendar")
-        h.wait_for(cdp, "document.getElementById('version').textContent.includes('Version ') && document.querySelector('.cal-day-panel')")
+        ready = h.wait_for(cdp, "document.getElementById('version').textContent.includes('Version ') && !!document.querySelector('.page:not([hidden]) .cal-day-panel')", timeout=60)
+        c.ok(bool(ready), "the Calendar page is drawn (waited up to 60 s)", str(ready))
         cdp.value(HELP)
         if he:
             cdp.value("document.documentElement.lang = 'he'; document.documentElement.dir = 'rtl'; true")
 
         # ---- Calendar ----
         add = lambda title, time: cdp.value(f"({ADD_EVENT})({title!r}, {time!r})", wait=True)
-        c.ok(add("Early test call", "00:01") is True, "first event saved")
-        c.ok(add("Late test call", "23:59") is True, "second event saved")
+        r1 = add("Early test call", "00:01")
+        c.ok(r1 is True, "first event saved", str(r1))
+        r2 = add("Late test call", "23:59")
+        c.ok(r2 is True, "second event saved", str(r2))
         m = cdp.value(CAL)
+        c.ok(isinstance(m, dict) and "strip" in m, "the calendar data was read (strip, agenda, grid)", str(m)[:200])
+        if not (isinstance(m, dict) and "strip" in m):
+            c.finish()
         if listing:
             print(f"  {tag} calendar: {m}")
         # The strip shows wherever the Week card is narrow (a phone, and a card in a column on a wide screen); a card of 440 px or more hides it, its grid heads are the days.
