@@ -36,9 +36,6 @@
 ## ZP-DESIGN1 and ZP-DESIGN2 looks, docs and mocks only
 - `docs/design-large-update.md` (section 9: merged look D), mocks in `docs/design/mock/` (`build_d.py`, `capture_d.py`). Owner chose D (closed); build slices ZP-UI1 to UI7.
 
-## ZP-H1 plan history (2026-12-09)
-- `docs/PLAN.md` is open work only; merged history is in `docs/PLAN-DONE.md` and `docs/PLAN-history.md`. Byte caps are in `scripts/check.py`. A merged slice moves from PLAN to PLAN-DONE with its PR number.
-
 ## Nightaroo (NR-1, NR-3, NR-6)
 - Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.
 
