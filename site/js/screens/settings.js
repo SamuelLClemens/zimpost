@@ -7,6 +7,7 @@ import { foldGroups } from "../lib/fold-groups.js";
 import { homeListHtml, bindHomeList } from "../lib/home-list.js";
 import { quizSettingsHtml } from "./quiz.js";
 import { backupHtml, bindBackup } from "./settings-backup.js";
+import { indexHtml, bindIndex } from "./settings-index.js";
 import { persistCardHtml, showPersist } from "../lib/news-persist.js";
 
 // Weather places (2026-12-03): type a place, add it, and Home gets a weather card named after it.
@@ -29,6 +30,7 @@ function placeRows() {
 export function render(root) {
   root.dataset.screen = "settings";
   root.innerHTML = `
+    ${indexHtml()}
     <form class="card" id="places" novalidate>
       <h2 class="pl-h">Weather places</h2>
       <p class="hint">Each place gets its own weather card on Home. Places are stored on this phone only.</p>
@@ -49,6 +51,7 @@ export function render(root) {
   bindSecrets(root);
   bindHomeList(root);
   bindBackup(root);
+  bindIndex(root);
   const form = root.querySelector("#places");
   const rows = root.querySelector("#pl-rows");
   const city = root.querySelector("#city");

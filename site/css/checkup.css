@@ -10,3 +10,14 @@
 .ck-item li { margin: 0 0 var(--sp-2); }
 
 .ck-disclaimer { margin: var(--sp-3) 0 var(--sp-4); padding: var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); background: var(--surface-2); font-size: var(--fs-s); }
+
+/* Look D (ZP-UI7): hairline cards come from cards.css; the plan items carry a numbered chip and the steps a counter chip. */
+#ck-form { display: grid; gap: var(--sp-3); }
+#ck-form .field { margin: 0; }
+.ck-item { counter-reset: ckstep; border-top: 0; padding: var(--sp-3); margin-top: var(--sp-3); background: var(--surface-2); border-radius: var(--r-ctl); }
+.ck-item h3 { font-size: var(--fs-body); }
+.ck-item ol { list-style: none; padding: 0; }
+.ck-item li { counter-increment: ckstep; display: flex; gap: var(--sp-3); align-items: flex-start; }
+.ck-item li::before { content: counter(ckstep); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-chip); background: var(--text); color: var(--on-stripe); font-size: var(--fs-small); font-weight: 700; }
+.ck-disclaimer { background: var(--surface-2); border: 1px solid var(--line); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }

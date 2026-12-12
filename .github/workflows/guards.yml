@@ -72,3 +72,6 @@ jobs:
       - name: First run (look D, four steps, Add all, Skip for now on every step, calendar link never leaves the page, 375 and 1440 px, light, dark, right to left)
         if: always()
         run: python3 -I scripts/browser/test_first_run.py
+      - name: Settings, Tools and Checkup (look D, 375 and 1440 px, light, dark, right to left, 44 px targets, 4.5:1, More links, search by label only, secret rows Set or Not set)
+        if: always()
+        run: python3 -I scripts/browser/test_settings.py

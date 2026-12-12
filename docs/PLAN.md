@@ -543,10 +543,12 @@ Full goals, files, done lines, needs and parallel rules: design section 8. Ideas
 
 Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE.md`. Start now, in parallel: NR-5. The rest stack on the section's version line.
 
-### Look update ZP-UI1 to ZP-UI7 (design `docs/design-large-update.md`, 2026-12-10)
-Owner, 2026-12-10: "the design for zimpost needs to get updated. it looks outdated. when fixing the design of zimpost and the rest of the sites please ask yourself what are the most widely accepted "best designed" and "most user friendly" sites on the internet? then use those as the models and examples".
-- Leaders: workspace `reports/design-leaders-2026-12-10.md`. HELD until the owner picks a look (desk ZP-OWN-DESIGN).
-- Order (Sonnet, medium, stacked): PRF1, UI1 to UI7 (doc section 7), A11Y1.
+### Look update ZP-UI1 to ZP-UI7 (design `docs/design-large-update.md`)
+- Shipped, owner chose look D (2026-12-11): UI1 to UI6 are PRs 128 to 133; UI7 (Settings, Tools, Checkup) is the next PR. Leaders: `reports/design-leaders-2026-12-10.md`.
+- ZP-FLAKE1 (queued): CI-only misses (the Tab walk in `test_targets.py`, fixed waits in browser tests); idea: press Tab until focus wraps.
+- ZP-UI4b (queued): a bin screen for list items and events, the Undo position in an undated list, the Undo bar on a tab switch.
+- ZP-UPD1 (queued): past addresses (every old start address and manifest reaches the new release).
+- ZP-A11Y1 (queued): a screen pass after the new look (VoiceOver, Lighthouse, iPhone).
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a

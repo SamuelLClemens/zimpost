@@ -2,6 +2,7 @@
 // Everything runs on the phone and nothing is sent anywhere. Typed text and a running timer set the
 // card's dirty flag so an app update waits. Touches only host and ctx.
 import { esc } from "../lib/dom.js";
+import { icon } from "../lib/icons.js";
 import { UNITS, convert, tip, randInt, options, clock, fmt } from "../lib/tools-calc.js";
 
 export const manifest = {
@@ -99,7 +100,7 @@ export async function render(host, ctx) {
   };
 
   function paint() {
-    root.innerHTML = `<div class="tl-tabs" role="tablist" aria-label="Tools">${TABS.map(([k, n]) => `<button class="btn-quiet tl-tab${k === st.tab ? " is-on" : ""}" type="button" role="tab" aria-selected="${k === st.tab}" data-tab="${k}">${n}</button>`).join("")}</div>
+    root.innerHTML = `<div class="tl-tabs" role="tablist" aria-label="Tools">${TABS.map(([k, n]) => `<button class="btn-quiet tl-tab${k === st.tab ? " is-on" : ""}" type="button" role="tab" aria-selected="${k === st.tab}" data-tab="${k}"><span class="tl-chip" aria-hidden="true">${icon(k)}</span>${n}</button>`).join("")}</div>
       <div class="tl-panel" role="tabpanel">${panel[st.tab]()}</div>`;
     setDirty();
   }

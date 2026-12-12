@@ -1,4 +1,7 @@
-# Handoff: 2026-12-12 (ZP-UI6 First run, ZP-UI5, ZP-UI4, ZP-UI3, ZP-UI2, ZP-UI1)
+# Handoff: 2026-12-12 (ZP-UI7 Settings, ZP-UI6 First run, ZP-UI5 to ZP-UI1)
+
+## ZP-UI7 Settings, Tools, Checkup (2026-12-12)
+- `screens/settings-index.js` (search by label text only, eight grouped rows with values, secret rows "Set" or "Not set"), `settings.css`, Tools icon chips, Checkup chips; Checkup CSP untouched. Tests: `test_settings.py` (new, in CI, 148 checks), `test_update_delivery.py` (search-box scenario, existing user opens Settings). Part A: `test_lists.py` waits for conditions (fails at 4x to 6x CPU slowdown before, passes at 6x and 8x after). Details in the design doc "Shipped, ZP-UI7". Queued in PLAN: ZP-FLAKE1, ZP-UI4b, ZP-UPD1, ZP-A11Y1. Next: ZP-A11Y1 or the owner's iPhone check (desk).
 
 ## ZP-UI6 First run (2026-12-12)
 - `screens/first-run.js` (four steps, "Add all", "Skip for now" on every step) shows only while the quiz record is `pending` (a new install); the old quiz stays at `#/quiz` for Settings. Additive `addAll` in `lib/quiz-plan.js`; words under `firstrun.*`. Tests: `test_first_run.py` (new, in CI), `test_update_delivery.py` (first-run text kept; existing user byte-identical), `test_targets.py` walks it. Details: `docs/design-large-update.md` "Shipped, ZP-UI6".
