@@ -50,3 +50,34 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
 Old slices map: 2 news is now 9; 3 calendar is 13; 3b stocks is 11 and 12; 4 and 5 (rich news,
 context) fold into 9 and 10; 7 learn one thing is Later; 8 notes is 8; 10 tablet view is 7;
 11 and 12 (boards, sharing) are 16 to 20.
+
+## Moved from PLAN section 3: Interview answers (kept, 2026-11-30 to 2026-12-02)
+Categories only. Places, city, tickers and links are personal and typed on the phone.
+
+| Topic | Answer |
+|---|---|
+| News places | Home city and country, other places the owner cares about, world headlines. |
+| News style | Images and maps, context and history, under-covered places. |
+| Context source | Free Wikipedia background and optional free AI notes. |
+| Calendar | Google (personal) and Outlook (work), merged into one list. |
+| Phone | iPhone. |
+| Look | Sleek, beautiful, little scrolling. Widened 2026-12-02: retro-modern, navy and cream, 1970s emblem feel (section 7). |
+| Stocks | A few picks plus market numbers, now with charts, tables and sourced analyst consensus. |
+| Reach | Personal first; later wife and children, Lego style (decision 25). |
+| Weather place | A city the owner types. No phone location. |
+
+## Moved from PLAN section 7 (palette, stripes, action colour), 2026-12-12
+Logo colours (`design/logo-options/B.svg`): ink `#0F1420`, deep navy `#1C2F6B`, sky blue
+`#2B6CC4`, cream `#FFF3D6`, sunflower `#FFC21A`, orange `#F58220`, red `#E63A2E`, purple `#3A1F63`.
+Slice 2b applied them (option A, 2026-12-03); values in `css/tokens.css`, checked by `scripts/check_contrast.py`.
+- Ground: logo cream by day (`#FFF3D6`, cards `#FFFBF0`), logo ink by night (`#0F1420`, cards
+  `#18213A`), following the phone's light or dark setting. `theme-color` metas and the web manifest match.
+- Four-stripe band: the logo bands mark the card groups (**today**, **money**, **world**, **home**;
+  **me** uses a hairline). It appears under the page header and on the hero card. Day / night values:
+  today sunflower (`#9C6A00` / `#FFC21A`), money navy (`#1C2F6B` / `#5C7BE0`), world sky blue
+  (`#2B6CC4` / `#6EC1FF`), home purple (`#6A3FA6` / `#C88AD8`). Light mode uses darker shades where a
+  logo band fails 3:1 on cream; dark mode lightens navy and purple so they show on ink. A stripe sits
+  CIE76 25 or more away from the orange action fill.
+- Logo orange is the only primary-action colour: `#D45F00` by day (logo `#F58220` is 2.35:1 on
+  cream), `#F58220` by night, label in ink, 1px `--accent` edge. Logo red means danger only
+  (`#B3261C` / `#FF6A5C`). A pressed chip is ink by day, cream by night, not colour.

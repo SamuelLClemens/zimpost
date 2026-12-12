@@ -1,4 +1,7 @@
-# Handoff: 2026-12-12 (ZP-UI7 Settings, ZP-UI6 First run, ZP-UI5 to ZP-UI1)
+# Handoff: 2026-12-12 (ZP-UPD1, ZP-UI7 Settings, ZP-UI6 First run, ZP-UI5 to ZP-UI1)
+
+## ZP-UPD1 past installs (2026-12-12)
+- `docs/update-delivery.md` lists every past address, manifest and worker; `scripts/browser/test_past_installs.py` (5 old configurations in `scripts/browser/past/`) proves each reaches the current release, data identical. Pre-PR 97 copies move only after the app is closed. Owner desk: 5-step phone check.
 
 ## ZP-UI7 Settings, Tools, Checkup (2026-12-12)
 - `screens/settings-index.js` (search by label text only, eight grouped rows with values, secret rows "Set" or "Not set"), `settings.css`, Tools icon chips, Checkup chips; Checkup CSP untouched. Tests: `test_settings.py` (new, in CI, 148 checks), `test_update_delivery.py` (search-box scenario, existing user opens Settings). Part A: `test_lists.py` waits for conditions (fails at 4x to 6x CPU slowdown before, passes at 6x and 8x after). Details in the design doc "Shipped, ZP-UI7". Queued in PLAN: ZP-FLAKE1, ZP-UI4b, ZP-UPD1, ZP-A11Y1. Next: ZP-A11Y1 or the owner's iPhone check (desk).

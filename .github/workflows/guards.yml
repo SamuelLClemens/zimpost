@@ -30,6 +30,9 @@ jobs:
       - name: Update delivery (old copy gets the new release, typed text is never reloaded away)
         if: always()
         run: python3 -I scripts/browser/test_update_delivery.py
+      - name: Past installs (five old worker, update script and manifest configurations from git history reach the current release, stored data byte-identical)
+        if: always()
+        run: python3 -I scripts/browser/test_past_installs.py
       - name: Tales section update delivery (own release, typed text kept, no hold on a Zimpost update)
         if: always()
         run: python3 -I scripts/browser/test_tales_update.py

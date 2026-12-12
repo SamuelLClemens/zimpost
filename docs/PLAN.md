@@ -27,19 +27,7 @@ Principles (from the lessons in `docs/RESEARCH.md`):
 | M3 Household | end of slice 20 | Encrypted sync, members, shared pieces, own spaces, child role, revocation. |
 
 ## 3. Interview answers (kept, 2026-11-30 to 2026-12-02)
-Categories only. Places, city, tickers and links are personal and typed on the phone.
-
-| Topic | Answer |
-|---|---|
-| News places | Home city and country, other places the owner cares about, world headlines. |
-| News style | Images and maps, context and history, under-covered places. |
-| Context source | Free Wikipedia background and optional free AI notes. |
-| Calendar | Google (personal) and Outlook (work), merged into one list. |
-| Phone | iPhone. |
-| Look | Sleek, beautiful, little scrolling. Widened 2026-12-02: retro-modern, navy and cream, 1970s emblem feel (section 7). |
-| Stocks | A few picks plus market numbers, now with charts, tables and sourced analyst consensus. |
-| Reach | Personal first; later wife and children, Lego style (decision 25). |
-| Weather place | A city the owner types. No phone location. |
+Answers of 2026-11-30 to 2026-12-02 moved verbatim to `docs/PLAN-history.md` (2026-12-12).
 
 ## 4. Out of scope until the owner decides
 Analytics of any kind, ads, a public release, buy or sell recommendations of our own, brokerage
@@ -111,31 +99,7 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
 28. Settled, full text in PLAN-DONE: weather and calendar first (PR 16, 21).
 29. Settled, full text in PLAN-DONE: the logo is the design guide (PR 13).
 30. Settled, full text in PLAN-DONE: build order and milestones.
-31. **News design choices** (owner, 2026-12-03, recommended options; `docs/news-design.md`
-    section 13): phone voice for read-aloud; no AI note in the briefing; publisher photos off;
-    serif headlines; voice to text by the keyboard's dictation button; live search through GDELT
-    on; briefing at 07:00, built on the next open. The legal items in that file's section 11
-    still block the features they name until Omer Hanegbi or Omri Siri answer.
-32. **News, second round** (owner, 2026-12-03; `docs/news-design.md` sections 6a to 6e and
-    13.1). Saved articles keep headline, outlet, date, summary, own note and an Internet Archive
-    link on the phone for good, with no full text. Trust is shown as facts (outlet and country
-    counts, owner, funding, headlines side by side, what only some outlets say), never as one
-    score. Stories are joined into threads with a timeline and background, foreign outlets are
-    added in their own languages, and the news card gets more controls. On 2026-12-04 the owner
-    took the recommended option for each open choice: Workers AI `m2m100-1.2b` for languages
-    that pass the 20 headline test, DeepL Free for headlines as the fallback; state-run outlets
-    shown with a label; the archive lookup on; no AI framing note in Compare.
-33. **Expansion brief** (owner interview, 2026-12-04; full answers, limits and slices in
-    `docs/owner-brief-2026-12-04.md`, research in `docs/COMPETITORS-2.md`). Tap a unit anywhere
-    to change it everywhere; the Units row leaves Settings. Everything folds and remembers its
-    state. The owner picks and orders the home cards. Calendar follows Google Calendar (month on
-    top, day grid with half hours, tap, drag) with tick-box layers, user groups and saved sets.
-    Sharing: a round QR code or a link plus a second code; the sharer picks which calendars, the
-    bundle name, live or copy, full or busy only; shares are look-only, plus a joint calendar
-    both sides edit. Friends may be invited; no accounts first, optional sign-in later.
-    Notifications are opt-in per person and topic. New cards and control centers are listed in
-    the brief. Order: quick wins, calendar, daily helpers, sharing, new cards (brief section 5;
-    slices not yet numbered here). A public launch still waits for the legal contacts.
+31 to 33. Settled, full text in PLAN-DONE: news design choices, news second round, expansion brief.
 34. **Phone Checkup: battery part removed** (owner, 2026-12-08: "remove the battery part if you cant see
     the health or help the user with the battery. I think remove it"). A web page cannot read battery
     health on an iPhone, so the part could not help. Slice ZP-BATTERY removed the battery inputs, steps
@@ -194,20 +158,7 @@ Shipped (slice 6, PR 76; the owner walk on the phone is open). The seven questio
 
 ## 7. Look: retro-modern
 **Owner, 2026-12-03 (decision 29): the Zimpost logo is the design guide and sets the palette.**
-Logo colours (`design/logo-options/B.svg`): ink `#0F1420`, deep navy `#1C2F6B`, sky blue
-`#2B6CC4`, cream `#FFF3D6`, sunflower `#FFC21A`, orange `#F58220`, red `#E63A2E`, purple `#3A1F63`.
-Slice 2b applied them (option A, 2026-12-03); values in `css/tokens.css`, checked by `scripts/check_contrast.py`.
-- Ground: logo cream by day (`#FFF3D6`, cards `#FFFBF0`), logo ink by night (`#0F1420`, cards
-  `#18213A`), following the phone's light or dark setting. `theme-color` metas and the web manifest match.
-- Four-stripe band: the logo bands mark the card groups (**today**, **money**, **world**, **home**;
-  **me** uses a hairline). It appears under the page header and on the hero card. Day / night values:
-  today sunflower (`#9C6A00` / `#FFC21A`), money navy (`#1C2F6B` / `#5C7BE0`), world sky blue
-  (`#2B6CC4` / `#6EC1FF`), home purple (`#6A3FA6` / `#C88AD8`). Light mode uses darker shades where a
-  logo band fails 3:1 on cream; dark mode lightens navy and purple so they show on ink. A stripe sits
-  CIE76 25 or more away from the orange action fill.
-- Logo orange is the only primary-action colour: `#D45F00` by day (logo `#F58220` is 2.35:1 on
-  cream), `#F58220` by night, label in ink, 1px `--accent` edge. Logo red means danger only
-  (`#B3261C` / `#FF6A5C`). A pressed chip is ink by day, cream by night, not colour.
+Palette values, the stripe band and the action colour (shipped as look A, PR 7 and slice 2b; look D since PR 128 to 134): `docs/PLAN-history.md`; live values in `css/tokens.css`.
 - Calm base, vivid moments: quiet grounds, vivid stripes, plain controls, 44 px targets.
 - Type: system stack by default (rule: no font CDN). Self-hosting Be Vietnam Pro as Mekong does is
   an open owner choice (section 12). Figures use tabular numerals.
@@ -221,53 +172,12 @@ Slice 2b applied them (option A, 2026-12-03); values in `css/tokens.css`, checke
 Each widget lists data source, storage kind, sharing default and what is deliberately left out.
 
 1. Weather, Mekonging port (slice 5, PR 16): spec moved to PLAN-DONE.
-2. **News** (design: `docs/news-design.md`, slices 9 to 9d, then rich news ZP-N1 to ZP-N11 in part 14:
-   pictures, maps, listen, context, counts and slant signals, owner decision L1 of 2026-12-08). A fixed catalogue of
-   outlet RSS feeds (BBC, NPR, DW, France 24, CBC, ABC, RNZ, Al Jazeera, WHO, NASA and others)
-   through `functions/api/news.js` with a feed-id allowlist; GDELT DOC for place stories and live
-   search. Stories are grouped on the phone into "Reported by N" or "Single source so far"; no
-   truth or bias score. Ranked on the phone by freshness, coverage, the owner's places and topics,
-   and "More like this" or "Less like this", with "Why am I seeing this?". Search covers 14 days
-   on the phone plus optional live GDELT search by POST. A daily briefing (default 07:00, built on
-   the next open) can be read aloud with the phone voice. Headline verbatim, short summary, link
-   out; no outlet logos; publisher photos off by default. Refreshed when the app becomes visible
-   and the last fetch is older than the card's window; edge cache 15 minutes. A bounded "done for
-   today" end (about 20 stories). Storage: cache, "read" marks (log), `news.prefs` (doc, private).
-   Sharing: shareable (places list only); preferences never.
-   Second round (decision 32): "Save" keeps a story on the phone for good with a note and an
-   Internet Archive link (`news.saved`, log, private); threads join a story across days with a
-   timeline, Wikipedia and Wikidata background and "may be related" links (`news.threads`,
-   private); "Compare" shows each outlet's headline with country, owner and funding, and the
-   words and numbers that differ, with no score; foreign outlets in their own languages are
-   machine translated through `/api/translate`, labelled, with the original one tap away.
-3. **Stocks.** Source decided in slice 11 (research: Finnhub free key through a Function with
-   caching; verify free-plan quote coverage and the display licence before any build). Parts:
-   picks list with day change and an "as of, delayed" stamp; a self-drawn SVG chart (1 day,
-   1 month, 1 year); a table (price, change, volume, 52-week range); a consensus block from a named
-   third-party provider with its "as of" date; optional user-configured indicators (for example a
-   moving average) labelled "indicator". **Advice rules (hard):** no own buy or sell call, no
-   personalised recommendation, no ranking of picks, no affiliate links, a visible "Information
-   only, may be delayed" line, provider named on every consensus figure. A guard in slice 12 fails
-   the build if the words "buy", "sell" or "recommend" appear in stock widget output outside the
-   quoted provider field. Any public release, money handling or EU users needs a lawyer: ask
-   Omer Hanegbi or Omri Siri first. Storage: picks (doc), quote cache. Sharing: shareable (the
-   picks list), never holdings.
-4. **Place history and context.** Wikipedia and Wikidata REST summaries for the owner's places and
-   a story's place, cached, descriptive User-Agent, CC BY-SA attribution kept. Optional Workers AI
-   note labelled "AI note, may be wrong" (slice 10; check the free allocation first). Pattern from
-   Kagi News: a short timeline plus a context block per story. A place named in a story opens a
-   sheet with a self-drawn Natural Earth map (no tiles, design 14.2), a Wikimedia Commons photo with
-   its author and licence (no licence, no photo) and Wikidata facts (`docs/news-design.md`
-   section 5). Storage: cache. Sharing: none.
+2. News: spec shipped (PR 65, 66, 81, 82); moved to PLAN-DONE (plan trim).
+3. Stocks: spec shipped (PR 70); moved to PLAN-DONE.
+4. Place history and context: spec moved to PLAN-DONE (PR 66).
 5. Notes (slice 8, PR 23): spec moved to PLAN-DONE.
 6. Shopping list (slice 8, PR 23): spec moved to PLAN-DONE.
-7. **One merged calendar, Mekonging style** (decisions 21 and 28). Mekonging's calendar look and
-   own-event entry, plus Gmail and Outlook in one list, each tagged by source with a colour mark.
-   Per source: "Connect" by sign-in (read and add events) or "Show only" by secret ICS link through
-   `functions/api/calendar.js` (link in the POST body; parses all-day, recurring and time zones;
-   can lag hours, stated in the card). One failing source shows the others plus a small notice.
-   Events cache on the device. Links and tokens are secrets (decision 5). Sharing: shareable as
-   an events snapshot published by the owner's device, never a link or token.
+7. Merged calendar: spec moved to PLAN-DONE (PR 21, 32).
 8. Personal calendar with logging (slice 14, PR 32): spec moved to PLAN-DONE.
 9. Budget log, Mekonging port (slice 15, PR 28): spec moved to PLAN-DONE.
 10. Voice notes (slice 8b, PR 72): spec moved to PLAN-DONE.
@@ -546,8 +456,9 @@ Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE
 ### Look update ZP-UI1 to ZP-UI7 (design `docs/design-large-update.md`)
 - Shipped, owner chose look D (2026-12-11): UI1 to UI6 are PRs 128 to 133; UI7 (Settings, Tools, Checkup) is the next PR. Leaders: `reports/design-leaders-2026-12-10.md`.
 - ZP-FLAKE1 (queued): CI-only misses (the Tab walk in `test_targets.py`, fixed waits in browser tests); idea: press Tab until focus wraps.
+- ZP-RTL1 (queued): on the Saturday 10:00 UTC content RTL adds 17 home text overlaps vs 12 at 03:30 UTC (Shabbat times, Israel schedule, Parshat Hashavua rows); look at the screen. `test_rtl.py` now pins the clock to 03:30 UTC.
 - ZP-UI4b (queued): a bin screen for list items and events, the Undo position in an undated list, the Undo bar on a tab switch.
-- ZP-UPD1 (queued): past addresses (every old start address and manifest reaches the new release).
+- ZP-UPD1 (shipped): past installs reach the current release (`docs/update-delivery.md`). Open: owner phone check.
 - ZP-A11Y1 (queued): a screen pass after the new look (VoiceOver, Lighthouse, iPhone).
 
 ### Later (unnumbered; each needs its own plan entry first)
