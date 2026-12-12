@@ -111,7 +111,7 @@ export async function render(host, ctx) {
         <div class="nw-sel"><label for="nw-topic">Topic</label><select id="nw-topic" data-f="topic">${opt("", q.topic, "Any topic")}${fx.topics.map((t) => opt(t, q.topic, t)).join("")}</select></div>
         <div class="nw-sel"><label for="nw-outlet">Outlet</label><select id="nw-outlet" data-f="outlet">${opt("", q.outlet, "Any outlet")}${fx.outlets.map((o) => opt(o.key, q.outlet, o.name)).join("")}</select></div>
         <div class="nw-sel"><label for="nw-days">Age</label><select id="nw-days" data-f="days">${[[1, "Today"], [3, "3 days"], [14, "14 days"]].map(([v, l]) => opt(String(v), String(q.days), l)).join("")}</select></div>
-        <h4 class="nw-sub">Sources (up to ${MAX_FEEDS})</h4>
+        <h3 class="nw-sub">Sources (up to ${MAX_FEEDS})</h3>
         <div class="nw-srcs">${Object.entries(OUTLETS).map(([key, o]) => `<fieldset class="nw-src"><legend>${esc(o.outlet)}</legend>${FEEDS.filter((f) => f.key === key).map((f) => `<label class="nw-pick"><input type="checkbox" data-src="${esc(f.id)}"${wanted.includes(f.id) ? " checked" : ""}> <span>${esc(f.topic)}</span></label>`).join("")}</fieldset>`).join("")}</div>
       </details></form>`;
   }
@@ -133,7 +133,7 @@ export async function render(host, ctx) {
     if (c && c.articles.length) {
       body = `<ol class="nw-list">${c.articles.slice(0, PLACE_ROWS).map((a) => `<li class="nw-story nw-story-small">
         <p class="nw-meta">${esc(hostOutlet(a.host))}${a.seen ? `<span class="nw-time">${esc(ago(Date.parse(a.seen)))}</span>` : ""}</p>
-        <h4 class="nw-title"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h4></li>`).join("")}</ol>`;
+        <h3 class="nw-title"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3></li>`).join("")}</ol>`;
     } else if (err) {
       body = `<p class="nw-note">${esc(ERRORS[err] || "Stories for this place did not load.")} <button class="btn-quiet nw-retry" type="button" data-act="places">Try again</button></p>`;
     } else if (c) {
@@ -154,7 +154,7 @@ export async function render(host, ctx) {
     if (here && live.articles.length) {
       out = `<h3 class="nw-sub">From the wider news</h3><ol class="nw-list">${live.articles.map((a) => `<li class="nw-story nw-story-small">
         <p class="nw-meta">${esc(hostOutlet(a.host))}${a.seen ? `<span class="nw-time">${esc(ago(Date.parse(a.seen)))}</span>` : ""}</p>
-        <h4 class="nw-title"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h4></li>`).join("")}</ol>`;
+        <h3 class="nw-title"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3></li>`).join("")}</ol>`;
     } else if (here && live.error) {
       out = `<p class="nw-note">${esc(live.error)}</p>`;
     } else if (here && !live.busy) {

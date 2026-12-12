@@ -142,3 +142,9 @@ Missing and now recorded:
 - **An unpushed docs-only handoff commit** (`1263174`, ZP-DESIGN1 hand-off) sits on no branch and holds nothing else; its text is recorded in `docs/HANDOFF.md` terms only when the sharing design lands.
 Checked and already covered or built: the Notes "Saved on this phone" and "Not saved" wording (the save bar exists), breathing and stretches (PR 67), checkup touch and the Tools timer (listed as phone checks), rate limit (ZP-S1, PR 124; live burst test still not run).
 
+
+## ZP-A11Y1 screen pass findings (2026-12-12)
+- `test_a11y.py` does not yet open the card dialogs (News label sheet) or the edit sheet; the news screen opens its detail inline. Add each when one appears on a route.
+- The Tab walk runs on two of eight combinations (375 light ltr, 1440 dark rtl) to keep the test near 90 seconds; widen it if a theme-only focus ring problem shows.
+- Not measured: screen reader speech, Lighthouse, a real iPhone (owner desk). Text zoom is measured as a 320 px layout (WCAG 1.4.10); the CSS uses px, so Dynamic Type is untested.
+- The Tales section (`site/tales/`) and the OAuth page are not in the pass. No findings sit in the crypto files or share routes (not read).
