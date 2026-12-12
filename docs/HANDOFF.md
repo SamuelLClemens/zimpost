@@ -1,4 +1,4 @@
-# Handoff: 2026-12-12 (ZP-P0, ZP-P3 council; ZP-UPD1, ZP-UI1 to UI7)
+# Handoff: 2026-12-12 (ZP-UI4b; ZP-P0, ZP-P3, ZP-UPD1, ZP-UI1 to UI7)
 
 ## ZP-P0 and ZP-P3 (council plan, 2026-12-12)
 - Link inside `.hint` padded to 44 px (`app.css`); Refresh buttons wrap. 375 and 1440 px: 0 overflow, 0 targets under 44 px. Refresh overflow and clipped Home items did not reproduce. Harvest check in IDEAS. PR 117 conflicts with main.
@@ -7,7 +7,7 @@
 - `docs/update-delivery.md` lists every past address, manifest and worker; `scripts/browser/test_past_installs.py` (5 old configurations in `scripts/browser/past/`) proves each reaches the current release, data identical. Pre-PR 97 copies move only after the app is closed. Owner desk: 5-step phone check.
 
 ## ZP-UI7 Settings, Tools, Checkup (2026-12-12)
-- `screens/settings-index.js` (search by label text only, eight grouped rows with values, secret rows "Set" or "Not set"), `settings.css`, Tools icon chips, Checkup chips; Checkup CSP untouched. Tests: `test_settings.py` (new, in CI, 148 checks), `test_update_delivery.py` (search-box scenario, existing user opens Settings). Part A: `test_lists.py` waits for conditions (fails at 4x to 6x CPU slowdown before, passes at 6x and 8x after). Details in the design doc "Shipped, ZP-UI7". Queued in PLAN: ZP-FLAKE1, ZP-UI4b, ZP-UPD1, ZP-A11Y1. Next: ZP-A11Y1 or the owner's iPhone check (desk).
+- Settings overview with search by label text only, secret rows "Set" or "Not set"; Tools and Checkup chips. Details: design doc "Shipped, ZP-UI7". Tests `test_settings.py`, `test_update_delivery.py`. Queued in PLAN: ZP-FLAKE1, ZP-A11Y1.
 
 ## ZP-UI6 First run (2026-12-12)
 - `screens/first-run.js`: four steps, "Add all", "Skip for now"; shown only while the quiz record is `pending`. Tests `test_first_run.py`.
@@ -16,7 +16,10 @@
 - News: 22 px lead, summaries, end line with Refresh, search on loaded stories. Money: stock page (48 px price, arrow and sign, no red, range from this phone's readings) and a Today tile. Tests `test_stocks_page.py`; details in the design doc. Not done: iPhone check, VoiceOver.
 
 ## ZP-UI4 Calendar and Lists (2026-12-11)
-- Week/Day strip with dots and a "Now" line; Lists: round 44 px ticks, "..." menu, "N done" fold, Undo bar (`lib/snack.js`). No in-app bin for list items. Tests `test_lists.py`.
+- Week/Day strip with dots and a "Now" line; Lists: round 44 px ticks, "..." menu, "N done" fold, Undo bar (`lib/snack.js`). Tests `test_lists.py`.
+
+## ZP-UI4b Bin and Undo (2026-12-12)
+- `#/bin` (link on More, `screens/bin.js`): deleted To-do, Shopping and Calendar items, Restore, Delete for good and Empty the bin (confirm first, no auto purge). The bin is the stored log: `cal-log.js` `binned`, `restore` (first position), `purge`; backups carry it. Undo restores in place; the Undo bar survives a tab switch. Tests `test_lists.py`, `test_cal_log.js`, `test_update_delivery.py`. Not checked on the iPhone; desk has 5 steps and the retention question.
 
 ## ZP-UI1 to ZP-UI3 (2026-12-11)
 - Look D tokens (`tokens.css`), shell with five tabs and a side rail (`lib/nav.js`), cards and Today (`screens/today.js`). Details: `docs/design-large-update.md` "Shipped" notes. Tests `test_shell.py`, `test_today.py`.

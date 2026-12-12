@@ -152,17 +152,14 @@ export async function render(host, ctx) {
     paint();
   });
 
-  // Remove and Undo: the removed items stay in the log as tombstones; Undo adds them back by id.
+  // Remove and Undo: the removed items stay in the log (the bin screen lists them); Undo restores them by id.
   async function removeItems(gone, text) {
     if (!gone.length) return;
     const ok = await change((cur) => gone.reduce((acc, t) => log.append(acc, { op: "del", id: t.id }), cur));
     if (!ok) return;
+    // Undo is a restore: the item comes back whole and in its first position (lib/cal-log.js).
     snack.show(text, async () => {
-      await change((cur) => {
-        const live = new Set(log.fold(cur).map((t) => t.id));
-        // The whole item comes back, whatever fields it carries.
-        return gone.filter((t) => !live.has(t.id)).reduce((acc, t) => { const { id, ...item } = t; return log.append(acc, { op: "add", id, item }); }, cur);
-      });
+      await change((cur) => log.restore(cur, gone.map((x) => x.id)));
       paint();
     }, { after: host.closest(".wcard") || host });
   }

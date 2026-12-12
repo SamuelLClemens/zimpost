@@ -96,3 +96,16 @@
 .snack-undo { flex: none; min-width: 64px; min-height: 44px; padding: 0 var(--sp-3); font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; border-radius: var(--r-ctl); cursor: pointer; }
 .snack-undo:focus-visible { outline: 2px solid var(--inv-accent); }
 @media (min-width: 1024px) { .snack { inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); inset-inline-start: calc(var(--rail-w) + var(--sp-3)); } }
+
+/* Bin (ZP-UI4b): one row per deleted item, Restore and Delete for good (44 px targets), an inline confirm that wraps. */
+.bin-list { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.bin-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) 0; border-block-end: 1px solid var(--line, currentColor); }
+.bin-main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 12rem; }
+.bin-name { overflow-wrap: anywhere; font-weight: 600; }
+.bin-sub { margin: 0; }
+.bin-acts { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.bin-acts .btn-quiet, .bin-empty, .bin-ask .btn, .bin-ask .btn-quiet { min-height: 44px; min-width: 44px; }
+.bin-ask { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.bin-ask .hint { flex: 1 1 100%; margin: 0; }
+.bin-del { color: var(--danger, inherit); }
+.bin-ask .bin-danger { color: var(--danger); background: transparent; border: 2px solid var(--danger); }

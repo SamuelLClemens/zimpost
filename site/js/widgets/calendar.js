@@ -545,18 +545,16 @@ export async function render(host, ctx) {
       const it = st.own.find((o) => o.id === el.dataset.id);
       if (it) showForm({ editId: it.id, fields: { date: it.date, allDay: Boolean(it.allDay), time: it.time || "", end: it.end || "", type: it.type || "event", title: it.title || "", place: it.place || "", note: it.note || "", remind: it.remind == null ? -1 : it.remind } });
     } else if (act === "del") {
-      // Delete at once, with an Undo bar for 10 seconds; the event stays in the stored log, so nothing is erased.
+      // Delete at once, with an Undo bar for 10 seconds; the event stays in the stored log and in the bin screen.
       const it = st.own.find((o) => o.id === el.dataset.id);
       if (!it) return;
       const fresh = await ctx.piece.read();
       await ctx.piece.write(log.append(fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog(), { op: "del", id: it.id }));
       await reload();
       paint();
-      const { id, ...item } = it;
       snack.show(`Deleted "${it.title.length > 30 ? it.title.slice(0, 30) + "..." : it.title}"`, async () => {
         const cur = await ctx.piece.read();
-        const base = cur && Array.isArray(cur.ops) ? cur : log.emptyLog();
-        if (!log.fold(base).some((o) => o.id === id)) await ctx.piece.write(log.append(base, { op: "add", id, item }));
+        await ctx.piece.write(log.restore(cur, [it.id]));
         await reload();
         paint();
       }, { after: host.closest(".wcard") || host });

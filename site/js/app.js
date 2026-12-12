@@ -4,6 +4,7 @@ import { initSaveBar } from "./lib/save-bar.js";
 import { isPending, refresh as refreshSaveBar } from "./lib/save-state.js";
 import { render as today } from "./screens/today.js";
 import { render as settings } from "./screens/settings.js";
+import { render as bin } from "./screens/bin.js";
 import { render as quiz } from "./screens/quiz.js";
 import { render as news } from "./screens/news.js";
 import { calendar, lists, more } from "./screens/pages.js";
@@ -14,7 +15,7 @@ import { watchCss, esc } from "./lib/dom.js";
 import * as i18n from "./lib/i18n.js";
 
 export const APP_NAME = "Zimpost";
-const routes = { "/": today, "/settings": settings, "/quiz": quiz, "/news": news, "/calendar": calendar, "/lists": lists, "/more": more };
+const routes = { "/": today, "/settings": settings, "/bin": bin, "/quiz": quiz, "/news": news, "/calendar": calendar, "/lists": lists, "/more": more };
 const KNOWN = Object.keys(routes);
 const root = document.getElementById("screen");
 watchCss(root);
