@@ -137,7 +137,7 @@ export async function render(host, ctx) {
       <button class="btn-quiet" type="button" data-act="today">Today</button></div>${strip()}
       <section class="myc-panel"><h3 class="myc-h">${esc(label(st.sel, { weekday: "long", day: "numeric", month: "long" }))}</h3>
       ${st.note ? `<p class="hint" role="alert">${esc(st.note)}</p>` : ""}
-      <h4 class="myc-sub">Mood</h4>${moods()}<h4 class="myc-sub">Habits</h4>${habits()}<h4 class="myc-sub">Notes</h4>${notes()}</section>
+      <h3 class="myc-sub">Mood</h3>${moods()}<h3 class="myc-sub">Habits</h3>${habits()}<h3 class="myc-sub">Notes</h3>${notes()}</section>
       <div class="myc-tools"><button class="btn-quiet" type="button" data-act="ics">Export to a calendar file</button></div>
       <p class="hint">Kept on this phone. Shown in the Calendar card as My days.</p>`;
     const sel = root.querySelector(".myc-day[aria-pressed='true']");

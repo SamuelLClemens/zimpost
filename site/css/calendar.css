@@ -15,7 +15,9 @@
 .cal-c-slate { background: var(--cal-slate); }
 .cal-c-days { background: var(--src-days); }
 
-.cal { display: grid; gap: var(--sp-3); container-type: inline-size; }
+.cal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); container-type: inline-size; }
+.cal > *, .cal-chips > * { min-width: 0; max-width: 100%; }
+.cal-chips > .hint, .cal-chip { overflow-wrap: anywhere; }
 .cal [hidden] { display: none; }
 .cal-top { display: flex; }
 .cal-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; }
@@ -34,7 +36,7 @@
 .cal-wk { text-align: center; color: var(--muted); font-size: var(--fs-s); font-weight: 700; padding: var(--sp-1) 0; }
 .cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 48px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-ctl); cursor: pointer; }
 /* A phone card is about 307 px wide: seven columns would be 42 px. Let the month grid use the card padding. */
-@container (max-width: 330px) { .cal-grid { margin-inline: calc(var(--sp-2) * -1); } }
+@container (max-width: 330px) { .cal-grid { margin-inline: calc(var(--sp-1) * -1); } }
 .cal-empty { visibility: hidden; }
 .cal-day { font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
 .cal-dots { display: flex; gap: 3px; min-height: 8px; }
@@ -67,7 +69,8 @@
 .cal-check label { margin: 0; }
 .cal-times { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .cal-form-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-2); }
-.cal [data-zone="main"]:not([hidden]) { display: grid; gap: var(--sp-3); }
+.cal [data-zone="main"]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.cal [data-zone] > * { min-width: 0; }
 #calendars > .hint { margin-bottom: var(--sp-4); }
 
 /* Slice A: day cells carry their entries when the card is wide enough; narrow cards keep dots. */
@@ -226,3 +229,5 @@
 .cal-now { display: flex; align-items: center; gap: var(--sp-2); min-height: 24px; color: var(--accent); font-size: var(--fs-small); font-weight: 700; font-variant-numeric: tabular-nums; }
 .cal-now::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .cal-now::after { content: ""; flex: 1; height: 2px; background: var(--accent); }
+/* ZP-A11Y1: at 320 px (or 200 percent text on a phone) the four view buttons must fit inside the card. */
+@media (max-width: 340px) { .cal-chips, .cal-top { max-width: 100%; min-width: 0; } .cal-chip { max-width: 100%; white-space: normal; } .cal-grid { margin-inline: 0; } .cal-seg { max-width: 100%; } .cal-seg button { padding: 0 var(--sp-2); } }

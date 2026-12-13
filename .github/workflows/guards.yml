@@ -78,3 +78,6 @@ jobs:
       - name: Settings, Tools and Checkup (look D, 375 and 1440 px, light, dark, right to left, 44 px targets, 4.5:1, More links, search by label only, secret rows Set or Not set)
         if: always()
         run: python3 -I scripts/browser/test_settings.py
+      - name: Accessibility pass (ZP-A11Y1, every screen, 375 and 1440 px, light, dark, ltr, rtl, names, headings, landmarks, contrast, Tab, live regions, 320 px reflow, reduced motion)
+        if: always()
+        run: python3 -I scripts/browser/test_a11y.py

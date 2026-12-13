@@ -307,12 +307,12 @@ export async function render(host, ctx) {
       ? `<button class="cal-chip" type="button" data-act="pv-hide" aria-pressed="${pv.hidden()}">Hide private</button>`
       : '<span class="hint">Private layers are locked, so they are not shown.</span>';
     return `<details class="cal-layers"${st.layersOpen ? " open" : ""}><summary>Layers</summary>
-      <h4 class="cal-h">Groups</h4>${groups || '<p class="hint">No groups yet.</p>'}
+      <h3 class="cal-h">Groups</h3>${groups || '<p class="hint">No groups yet.</p>'}
       <div class="cal-lform"><label for="cal-gname">New group name</label><input id="cal-gname" data-lin="1" type="text" maxlength="30" autocomplete="off"><div class="cal-lboxes">${boxes}</div>
       <button class="btn-quiet" type="button" data-act="grp-add">Make group</button><p class="notice" data-lmsg role="status">${esc(st.lmsg || "")}</p></div>
-      <h4 class="cal-h">Saved sets</h4>${sets}
+      <h3 class="cal-h">Saved sets</h3>${sets}
       <div class="cal-lform"><label for="cal-sname">Save what is shown now as a set</label><input id="cal-sname" data-lin="1" type="text" maxlength="30" autocomplete="off"><button class="btn-quiet" type="button" data-act="set-save">Save set</button></div>
-      <h4 class="cal-h">Private</h4><div class="cal-chips">${priv}</div></details>`;
+      <h3 class="cal-h">Private</h3><div class="cal-chips">${priv}</div></details>`;
   }
 
   function chips() {

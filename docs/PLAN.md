@@ -463,7 +463,7 @@ Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE
   (c) The Undo bar survives a tab switch for its 10 seconds (moved out of the page that is dropped); the item is in the bin either way. Done: delete, switch to Today, the bar is still shown and Undo restores (before: bar gone with the page, no way back but a backup).
   Numbers for all: 0 px sideways scroll, 0 targets under 44 px at 375 and 1440, contrast 4.5:1, rtl, keyboard, update scenario with existing items loses nothing.
 - ZP-UPD1 (shipped): past installs reach the current release (`docs/update-delivery.md`). Open: owner phone check.
-- ZP-A11Y1 (queued): a screen pass after the new look (VoiceOver, Lighthouse, iPhone).
+- ZP-A11Y1 (built 2026-12-12, `test_a11y.py`, proof in `docs/proof/`): still open are the owner's VoiceOver and Lighthouse runs (owner desk) and a real iPhone pass.
 
 ### Later (unnumbered; each needs its own plan entry first)
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a
