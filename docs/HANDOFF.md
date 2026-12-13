@@ -1,7 +1,7 @@
 # Handoff: 2026-12-12 (ZP-UI4b; ZP-P0, ZP-P3, ZP-UPD1, ZP-UI1 to UI7)
 
 ## ZP-RTL1 (2026-12-13)
-- Home RTL "overlaps" were unpainted text; `test_rtl.py` skips it, home at two instants, limit 0. No CSS change. `docs/proof/zp-rtl1.md`.
+- NOT PUSHED (weekly limit 94%): commit on branch `claude/zp-rtl1-home-overlaps-eab461`, 19 browser tests and check.py green locally; push, PR, merge remain. Home RTL "overlaps" were unpainted text; `test_rtl.py` skips it, home at two instants, limit 0. No CSS change. `docs/proof/zp-rtl1.md`.
 
 ## ZP-A11Y1 screen pass (2026-12-12)
 - `scripts/browser/test_a11y.py` (CI browser job, about 90 s): names, labels, headings, landmarks, lang, contrast, Tab, focus order, focus ring, live regions, 320 px reflow, reduced motion; 9 screens, 375 and 1440, light and dark, ltr and rtl. Before and after tables: `docs/proof/zp-a11y1-*.md`. Fixed: `main` no longer a live region, update chip in a status region, h4 to h3, News title h2, calendar at 320 px. VoiceOver, Lighthouse, iPhone: owner desk.
