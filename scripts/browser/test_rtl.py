@@ -7,7 +7,7 @@ lang="he" dir="rtl" itself, and adds a test-only fixture card whose date and cal
 Intl.DateTimeFormat (Hebrew names, and the Hebrew calendar), so the layout is proved without any translation.
 The words of the three screens stay English under rtl: that is the mixed-direction case a first Hebrew
 release would also meet.
-Per screen (Home with the twelve cards open, News, Phone Checkup) it counts, in LTR first and then in RTL:
+Per screen (Home with the twelve cards open, measured at two instants, News, Phone Checkup) it counts, in LTR first and then in RTL:
   overflow  visible elements that stick out of the 375 px window (outside a scrolling box)
   overlap   pairs of text boxes (the words themselves) that cross; and, apart, tap areas of controls that cross
   clipped   text boxes that cut their own text (overflow hidden and scrollWidth wider than the box)
@@ -31,6 +31,9 @@ import test_targets as tg         # the twelve-card layout set-up
 # clock on CI (LTR 81 at 03:30 UTC, 75 at 10:00 UTC on the same site files). The page clock and time zone are pinned
 # to the instant where Linux CI measured 81, 93, limit 98 (2026-12-12 03:30 UTC). RTL_PIN overrides it for experiments.
 PIN = os.environ.get("RTL_PIN", "2026-12-12T03:30:00Z")
+# Home is measured at a second instant too: Saturday 10:00 UTC, when the Shabbat, Israel schedule and Parshat Hashavua rows
+# show (ZP-RTL1). Only home depends on the day; News and Checkup are measured once, at PIN.
+PIN2 = os.environ.get("RTL_PIN2", "2026-12-12T10:00:00Z")
 CLOCK = """(() => {
   const Real = Date, off = Real.parse(%r) - Real.now();
   class D extends Real {
@@ -108,6 +111,22 @@ MEASURE = r"""(() => {
       if (hit) { overlap += 1; if (pairs.length < 6) pairs.push((ctl[i].className || ctl[i].tagName) + ' x ' + (ctl[j].className || ctl[j].tagName) + ' ' + JSON.stringify([...boxes[i], ...boxes[j]].map((r) => [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]))); }
     }
   }
+  // A text box is painted only where no ancestor hides it: a closed <details> body (content-visibility hidden: the boxes
+  // keep their size but nothing is drawn) and a scrolling or clipping ancestor (the hour labels of the week grid that are
+  // scrolled out of its window keep layout positions over the month grid above, but are cut away). Such boxes are not seen
+  // by anyone, so they are not counted (ZP-RTL1: they were the "overlaps" that moved with the clock and the direction).
+  const painted = (el, r) => {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.contentVisibility === 'hidden') return false;
+      if (n !== el && n.tagName === 'DETAILS' && !n.open && !(el.closest('summary') && el.closest('summary').parentElement === n)) return false;
+      if (n !== el && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible')) {
+        const b = n.getBoundingClientRect();
+        if (r.right <= b.left + 1 || r.left >= b.right - 1 || r.bottom <= b.top + 1 || r.top >= b.bottom - 1) return false;
+      }
+    }
+    return true;
+  };
   // Visible overlap: the boxes of the text itself (not the 44 px tap areas around controls) crossing each other.
   const trect = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -117,6 +136,7 @@ MEASURE = r"""(() => {
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) {
       if (r.width <= 1 || r.height <= 1) continue;
+      if (!painted(n.parentElement, r)) continue;
       // Only words a person can see: what is painted at the middle of the box is this element or kin of it, or is
       // other text (the lower of two overlapping words is still seen, so it must not be dropped). A box covered by
       // anything without text, or clipped away, is not seen.
@@ -180,6 +200,49 @@ def shoot(cdp, shots, name):
         Path(shots, f"{name}.png").write_bytes(base64.b64decode(data))
 
 
+def check_screen(cdp, c, srv, totals, name, path, ready, shots, tag=""):
+    cdp.call("Page.navigate", url=srv.url + path)
+    c.ok(bool(h.wait_for(cdp, ready, timeout=20)), f"{name}{tag}: the screen shows")
+    cdp.sleep(1200)
+    clock = cdp.value("new Date().toISOString()") or ""
+    c.ok(clock[:13] == (PIN2 if tag else PIN)[:13], f"{name}{tag}: the page clock is pinned", clock)
+    set_dir(cdp, False)
+    ltr = measure(cdp)
+    set_dir(cdp, True)
+    fx = cdp.value(FIXTURE)
+    cdp.sleep(300)
+    rtl = measure(cdp)
+    shoot(cdp, shots, f"rtl-{name}{tag}-375")
+    print(f"  {name}: LTR overflow {ltr['overflow']} text overlap {ltr['overlap']} tap-area overlap {ltr['tap']} clipped {ltr['clipped']} | "
+          f"RTL overflow {rtl['overflow']} text overlap {rtl['overlap']} tap-area overlap {rtl['tap']} clipped {rtl['clipped']} | controls {rtl['controls']} | "
+          f"scroll width {rtl['scrollW']} of {rtl['W']}")
+    for k in ("overflowList", "overlapList", "clippedList"):   # tap areas are listed only when they grew
+        if rtl[k]:
+            print(f"    RTL {k}: {rtl[k]}")
+    totals[name + tag] = rtl
+    c.ok(rtl["dir"] == "rtl" and rtl["lang"] == "he", f"{name}{tag}: the document is lang he, dir rtl")
+    c.ok(rtl["scrollW"] <= rtl["W"], f"{name}{tag}: no sideways scroll under rtl", f"{rtl['scrollW']} > {rtl['W']}")
+    c.ok(rtl["overflow"] <= ltr["overflow"], f"{name}{tag}: rtl adds no element outside the window", f"{rtl['overflow']} vs {ltr['overflow']} {rtl['overflowList']}")
+    # RTL must add 0 text overlaps on every screen, home at both instants included. Before ZP-RTL1 home had a limit of
+    # int(ltr * 1.15) + 5 because 100 and more "overlaps" moved with the clock and the direction. Looked at on the screen,
+    # none was visible: they were boxes of text in closed details and of hour labels scrolled out of the week grid
+    # (see painted() in MEASURE). With those not counted, LTR and RTL are both 0 at both instants, also with a monospace font.
+    limit = 0
+    c.ok(rtl["overlap"] <= limit, f"{name}{tag}: rtl adds no text overlapping other text", f"{rtl['overlap']} vs ltr {ltr['overlap']}, limit {limit} {rtl['overlapList']}")
+    c.ok(rtl["tap"] <= ltr["tap"], f"{name}{tag}: rtl adds no overlapping tap areas", f"{rtl['tap']} vs {ltr['tap']} {rtl['tapList']}")
+    c.ok(rtl["clipped"] <= ltr["clipped"], f"{name}{tag}: rtl adds no clipped text", f"{rtl['clipped']} vs {ltr['clipped']} {rtl['clippedList']}")
+    c.ok(rtl["controls"] > 3, f"{name}{tag}: controls were measured", str(rtl["controls"]))
+    if rtl["brandLeft"] is not None and rtl["navLeft"] is not None:
+        c.ok(rtl["brandLeft"] > rtl["navLeft"], f"{name}{tag}: the header is mirrored (brand right of the links)", f"brand {rtl['brandLeft']} nav {rtl['navLeft']}")
+    heb = cdp.value("/[\\u0590-\\u05FF]/.test(document.getElementById('rtl-fixture-line').textContent) && /[\\u0590-\\u05FF]/.test(document.getElementById('rtl-fixture-heb').textContent)")
+    c.ok(heb is True, f"{name}{tag}: the Hebrew date and Hebrew-calendar date come from Intl", json.dumps(fx, ensure_ascii=False) if not heb else "")
+    c.ok(isinstance(fx, dict) and len(fx.get("days", [])) == 7, f"{name}{tag}: seven Hebrew weekday names")
+    grid = cdp.value("(() => { const t = document.getElementById('rtl-fixture-grid').getBoundingClientRect(); return [Math.round(t.left), Math.round(t.right), innerWidth, getComputedStyle(document.getElementById('rtl-fixture-grid')).direction]; })()")
+    c.ok(grid[0] >= 0 and grid[1] <= grid[2] and grid[3] == "rtl", f"{name}{tag}: the Hebrew month grid fits and runs right to left", str(grid))
+    first_col = cdp.value("(() => { const ths = [...document.querySelectorAll('#rtl-fixture-grid th')].map((e) => Math.round(e.getBoundingClientRect().left)); return ths[0] > ths[6]; })()")
+    c.ok(first_col is True, f"{name}{tag}: the first weekday column is on the right")
+
+
 def main():
     shots = os.environ.get("SHOTS")
     if shots:
@@ -191,7 +254,7 @@ def main():
     chrome, profile, cdp = h.start_chrome(375, 812)
     try:
         cdp.call("Emulation.setTimezoneOverride", timezoneId="UTC")
-        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=CLOCK % PIN)
+        pin_id = cdp.call("Page.addScriptToEvaluateOnNewDocument", source=CLOCK % PIN)["identifier"]
         cdp.call("Page.addScriptToEvaluateOnNewDocument", source=news.STUB)
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "document.getElementById('version') && document.getElementById('version').textContent.includes('Version ')")
@@ -200,42 +263,11 @@ def main():
         c.ok(cdp.value(tg.SETUP, wait=True) is True, "setup repeated after start-up")
         totals = {}
         for name, path, ready in SCREENS:
-            cdp.call("Page.navigate", url=srv.url + path)
-            c.ok(bool(h.wait_for(cdp, ready, timeout=20)), f"{name}: the screen shows")
-            cdp.sleep(1200)
-            set_dir(cdp, False)
-            ltr = measure(cdp)
-            set_dir(cdp, True)
-            fx = cdp.value(FIXTURE)
-            cdp.sleep(300)
-            rtl = measure(cdp)
-            shoot(cdp, shots, f"rtl-{name}-375")
-            print(f"  {name}: LTR overflow {ltr['overflow']} text overlap {ltr['overlap']} tap-area overlap {ltr['tap']} clipped {ltr['clipped']} | "
-                  f"RTL overflow {rtl['overflow']} text overlap {rtl['overlap']} tap-area overlap {rtl['tap']} clipped {rtl['clipped']} | controls {rtl['controls']} | "
-                  f"scroll width {rtl['scrollW']} of {rtl['W']}")
-            for k in ("overflowList", "overlapList", "clippedList"):   # tap areas are listed only when they grew
-                if rtl[k]:
-                    print(f"    RTL {k}: {rtl[k]}")
-            totals[name] = rtl
-            c.ok(rtl["dir"] == "rtl" and rtl["lang"] == "he", f"{name}: the document is lang he, dir rtl")
-            c.ok(rtl["scrollW"] <= rtl["W"], f"{name}: no sideways scroll under rtl", f"{rtl['scrollW']} > {rtl['W']}")
-            c.ok(rtl["overflow"] <= ltr["overflow"], f"{name}: rtl adds no element outside the window", f"{rtl['overflow']} vs {ltr['overflow']} {rtl['overflowList']}")
-            # News and Checkup must be 0. Home layers text on purpose (calendar day cells) and the count moves with the fonts
-            # of the machine, so there rtl may differ from ltr by at most 15 percent plus 5 (CI measured 99 against 90).
-            limit = 0 if name != "home" else int(ltr["overlap"] * 1.15) + 5
-            c.ok(rtl["overlap"] <= limit, f"{name}: rtl adds no text overlapping other text", f"{rtl['overlap']} vs ltr {ltr['overlap']}, limit {limit} {rtl['overlapList']}")
-            c.ok(rtl["tap"] <= ltr["tap"], f"{name}: rtl adds no overlapping tap areas", f"{rtl['tap']} vs {ltr['tap']} {rtl['tapList']}")
-            c.ok(rtl["clipped"] <= ltr["clipped"], f"{name}: rtl adds no clipped text", f"{rtl['clipped']} vs {ltr['clipped']} {rtl['clippedList']}")
-            c.ok(rtl["controls"] > 3, f"{name}: controls were measured", str(rtl["controls"]))
-            if rtl["brandLeft"] is not None and rtl["navLeft"] is not None:
-                c.ok(rtl["brandLeft"] > rtl["navLeft"], f"{name}: the header is mirrored (brand right of the links)", f"brand {rtl['brandLeft']} nav {rtl['navLeft']}")
-            heb = cdp.value("/[\\u0590-\\u05FF]/.test(document.getElementById('rtl-fixture-line').textContent) && /[\\u0590-\\u05FF]/.test(document.getElementById('rtl-fixture-heb').textContent)")
-            c.ok(heb is True, f"{name}: the Hebrew date and Hebrew-calendar date come from Intl", json.dumps(fx, ensure_ascii=False) if not heb else "")
-            c.ok(isinstance(fx, dict) and len(fx.get("days", [])) == 7, f"{name}: seven Hebrew weekday names")
-            grid = cdp.value("(() => { const t = document.getElementById('rtl-fixture-grid').getBoundingClientRect(); return [Math.round(t.left), Math.round(t.right), innerWidth, getComputedStyle(document.getElementById('rtl-fixture-grid')).direction]; })()")
-            c.ok(grid[0] >= 0 and grid[1] <= grid[2] and grid[3] == "rtl", f"{name}: the Hebrew month grid fits and runs right to left", str(grid))
-            first_col = cdp.value("(() => { const ths = [...document.querySelectorAll('#rtl-fixture-grid th')].map((e) => Math.round(e.getBoundingClientRect().left)); return ths[0] > ths[6]; })()")
-            c.ok(first_col is True, f"{name}: the first weekday column is on the right")
+            check_screen(cdp, c, srv, totals, name, path, ready, shots)
+        # Second instant, home only: swap the pinned clock for the Saturday one (a new document gets the new script).
+        cdp.call("Page.removeScriptToEvaluateOnNewDocument", identifier=pin_id)
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=CLOCK % PIN2)
+        check_screen(cdp, c, srv, totals, *SCREENS[0], shots, tag=" (Saturday)")
         print("  summary (rtl):", json.dumps({k: {"overflow": v["overflow"], "text_overlap": v["overlap"], "tap_overlap": v["tap"], "clipped": v["clipped"], "scroll": f"{v['scrollW']}/{v['W']}"} for k, v in totals.items()}))
     finally:
         h.stop_chrome(chrome, profile)

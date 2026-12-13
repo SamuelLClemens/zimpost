@@ -208,3 +208,4 @@ Shipped widget specs and settled decisions, moved to keep the plan under its byt
    can lag hours, stated in the card). One failing source shows the others plus a small notice.
    Events cache on the device. Links and tokens are secrets (decision 5). Sharing: shareable as
    an events snapshot published by the owner's device, never a link or token.
+- ZP-RTL1 (2026-12-13): home RTL overlaps were unpainted text; counting fixed, RTL adds 0 at two instants. `docs/proof/zp-rtl1.md`.
