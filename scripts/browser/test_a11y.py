@@ -426,6 +426,13 @@ def measure_screen(cdp, srv, name, target, ready, widths, themes, dirs, tab_comb
                     settle(cdp)
                     r = cdp.value(AUDIT + "(%s)" % json.dumps("rtl" if rtl else "ltr"))["reflow"]
                     found["reflow"] += [f"320 px: {x}" for k in ("scroll", "clipped", "wide") for x in r[k]]
+                    # The same pass with a much wider font: the CI machine (Linux fonts) is wider than the Mac, and a row must
+                    # never depend on the font. Monospace plus letter spacing is wider than any system font.
+                    cdp.value("(() => { const st = document.createElement('style'); st.id = 'a11y-wide'; st.textContent = '* { font-family: monospace !important; letter-spacing: 0.08em !important }'; document.head.appendChild(st); return true; })()")
+                    settle(cdp)
+                    r = cdp.value(AUDIT + "(%s)" % json.dumps("rtl" if rtl else "ltr"))["reflow"]
+                    found["reflow"] += [f"320 px wide font: {x}" for k in ("scroll", "clipped", "wide") for x in r[k]]
+                    cdp.value("(() => { const st = document.getElementById('a11y-wide'); if (st) st.remove(); return true; })()")
                     # 200 percent zoom of a 640 px window is a 320 px layout (WCAG 1.4.10): the 320 px pass above is that case
                     # motion under reduce
                     set_theme_dir(cdp, width, dark, rtl, reduce=True)
