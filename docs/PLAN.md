@@ -313,7 +313,7 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 
 ### Calendar and UX slices from the 2026-12-14 score (`docs/SCORE-2026-12-14.md`; leader Google Calendar; ordered by score gain per effort)
 - ZP-CAL1 (C11, C12): grid first, calendars and options folded into one panel, one round add button. Built on branch `feat/zp-score-calendar`.
-- ZP-CAL2 (C11): tap a day cell then the plus opens the form on that day; Esc or Back closes the form and keeps typed text.
+- ZP-CAL2 (C11), shipped: the add form puts Title first with focus, folds Type, Where, Note and Reminder under "More options", and Escape closes it only when nothing is typed (the plus opens it on the selected day since CAL1).
 - ZP-CAL3 (C12): event colour from its calendar, today ring, at most 3 dots with "+N".
 - ZP-CAL4 (C15): Today shows next event and the "Coming up" count.
 - ZP-M1 to ZP-M4 (C1, C2, C7, C13, C16): measuring slices (Lighthouse, planned-feature share, dead code count, network log against the privacy text).
