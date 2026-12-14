@@ -119,6 +119,18 @@ def main():
         c.ok(all(w == 32 for w in m["chip"] if w) and m["titleSize"] == "15px", "card head: 32 px chip, 15 px title", f"{m['chip']} {m['titleSize']}")
         if os.environ.get("SHOTS"):
             Path(os.environ["SHOTS"], f"today-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+        # ZP-CAL4: an own event with a reminder in the coming week adds "N coming up" to the summary and the tile shows it.
+        cdp.value("""(async () => {
+          const log = await import('/js/lib/cal-log.js'), pieces = await import('/js/lib/pieces.js');
+          const d = log.addDays(log.todayYmd(), 2);
+          const item = {date: d, allDay: false, time: '10:00', end: '11:00', type: 'event', title: 'Own coming up test', place: '', note: '', remind: 60};
+          await pieces.handle('p-c-calendar', 'calendar', 'log').write(log.append(log.emptyLog(), {op: 'add', id: log.newId(), item}));
+          location.hash = '#/news'; return true; })()""", wait=True)
+        cdp.sleep(500)
+        cdp.value("location.hash = '#/'; true")
+        got = h.wait_for(cdp, "(document.querySelector('.page:not([hidden]) .today-sum') || {textContent: ''}).textContent.includes('coming up')", timeout=15)
+        c.ok(bool(got), "the summary counts what is coming up (1 own event with a reminder)", str(cdp.value("document.querySelector('.page:not([hidden]) .today-sum').textContent")))
+        c.ok("1 coming up" in cdp.value("document.querySelector('.page:not([hidden]) .tile .tile-fine').textContent"), "the Next up tile shows the count too")
         # A moved card keeps the person's own order: News goes before Weather, and Today now shows the stored order (glance, news, weather).
         cdp.value("""(async () => { (await import('/js/lib/layout.js')).moveBefore('c-news', 'c-weather'); return true; })()""", wait=True)
         cdp.value("location.hash = '#/news'; true")

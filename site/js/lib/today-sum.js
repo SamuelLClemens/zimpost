@@ -4,6 +4,7 @@ import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
 import * as log from "./cal-log.js";
 import * as calendar from "./calendar-sources.js";
+import * as rem from "./reminders.js";
 import { t } from "./i18n.js";
 import { timeText, prefs } from "./fmt-tap.js";
 
@@ -19,11 +20,13 @@ export function nextToday(events, now) {
   return all ? { title: all.title, time: "" } : null;
 }
 
-// Pure: the sentence from counts. open and due are numbers or null (null: no to-do card); next from nextToday.
-export function sentence({ next, open, due }) {
+// Pure: the sentence from counts. open and due are numbers or null (null: no to-do card); next from nextToday;
+// up is the "Coming up" count (own events with a reminder in the next 7 days, as the Calendar card lists them).
+export function sentence({ next, open, due, up }) {
   const parts = [];
   if (next) parts.push(t(next.time ? "today.next" : "today.nextAllDay", { title: next.title, time: next.time }));
   if (open) parts.push(due ? t("today.tasksDue", { n: open, due }) : t("today.tasksOpen", { n: open }));
+  if (up) parts.push(t("today.comingUp", { n: up }));
   return parts.length ? parts.join(" ") : t("today.clear");
 }
 
@@ -44,17 +47,37 @@ export async function taskCounts(now = new Date()) {
   return { open: any ? open : null, due };
 }
 
+// Own events of every live Calendar card (read only; the card keeps them in its own log piece).
+export async function ownEvents() {
+  const out = [];
+  for (const card of layout.cards()) {
+    if (card.type !== "calendar" || card.removed || card.hidden) continue;
+    try { out.push(...log.fold((await pieces.handle(card.pieceId || `p-${card.cid}`, "calendar", "log").read()) || log.emptyLog())); }
+    catch (err) { /* a damaged piece adds nothing here; the card shows its own message */ }
+  }
+  return out;
+}
+
 // Draws the sentence into `el` and the tile into `tile`, and repaints when a to-do piece or the diary changes.
 // `alive` says whether the page is still on screen.
 export function bind({ el, tile, alive }) {
-  const st = { next: null, open: null, due: 0, loaded: false };
+  const st = { next: null, open: null, due: 0, up: 0, own: [], remote: [], loaded: false };
+  const pick = () => { st.next = nextToday([...st.own, ...st.remote], new Date()); st.up = rem.upcoming(st.own, 7).length; };
   const paint = () => {
     if (!alive()) return;
+    pick();
     el.textContent = sentence(st);
     if (!tile) return;
+    const fine = tile.querySelector(".tile-fine");
+    if (fine) { fine.textContent = st.up ? t("today.comingUp", { n: st.up }) : ""; fine.hidden = !st.up; }
     const n = st.next;
-    tile.hidden = !n;
-    if (!n) return;
+    tile.hidden = !n && !st.up;
+    if (!n) { // nothing more today, but reminders are coming: the tile still shows the count
+      tile.querySelector(".tile-num").textContent = String(st.up);
+      tile.querySelector(".tile-label").textContent = t("today.comingUp", { n: st.up });
+      if (fine) fine.hidden = true;
+      return;
+    }
     const full = t("today.nextFull", { title: n.title, time: n.time || t("today.allDay") });
     tile.setAttribute("title", full);
     tile.setAttribute("aria-label", full);
@@ -65,17 +88,18 @@ export function bind({ el, tile, alive }) {
   const refresh = async () => {
     const c = await taskCounts();
     st.open = c.open; st.due = c.due;
+    st.own = await ownEvents();
     paint();
   };
   const stops = [];
   for (const card of layout.cards()) {
-    if (card.type === "todo" && !card.removed) stops.push(pieces.watch(card.pieceId || `p-${card.cid}`, () => { if (alive()) refresh(); }));
+    if ((card.type === "todo" || card.type === "calendar") && !card.removed) stops.push(pieces.watch(card.pieceId || `p-${card.cid}`, () => { if (alive()) refresh(); }));
   }
   const loadDiary = () => {
     if (!calendar.sources().length) return;
     const today = log.todayYmd();
     calendar.load(today, log.addDays(today, 1), (snap) => {
-      st.next = nextToday(snap && snap.events, new Date());
+      st.remote = Array.isArray(snap && snap.events) ? snap.events : [];
       paint();
     }).catch(() => {});
   };

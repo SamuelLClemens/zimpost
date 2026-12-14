@@ -266,6 +266,7 @@
  "shell.versionLoading": "Version ...",
  "today.allDay": "All day",
  "today.clear": "A clear day.",
+ "today.comingUp": {"one": "{n} coming up this week.", "other": "{n} coming up this week."},
  "today.next": "Next: {title} at {time}.",
  "today.nextAllDay": "Today: {title}.",
  "today.nextFull": "Next up: {title}, {time}",
