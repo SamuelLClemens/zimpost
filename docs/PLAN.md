@@ -316,7 +316,7 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 - ZP-CAL2 (C11), shipped: the add form puts Title first with focus, folds Type, Where, Note and Reminder under "More options", and Escape closes it only when nothing is typed (the plus opens it on the selected day since CAL1).
 - ZP-CAL3 (C12): event colour from its calendar, today ring, at most 3 dots with "+N".
 - ZP-CAL4 (C15): Today shows next event and the "Coming up" count.
-- ZP-M1 to ZP-M4 (C1, C2, C7, C13, C16): measuring slices (Lighthouse, planned-feature share, dead code count, network log against the privacy text).
+- ZP-M1 to ZP-M4, shipped: measuring slices, results in `docs/MEASURE-2026-12-14.md`. Open: Lighthouse itself (needs the owner's yes to install it) and a live network log.
 - Rescued cards E1 sports, E5 habits, E6 people, E7 meals: draft commits are in `reports/week-2026-12-14/rescue/`; they predate look D and need a rework, ranked after CAL1 to CAL3.
 
 ### Slice D1: calendar share by QR, with Stop and Resume (owner request 2026-12-14; design `docs/sharing-design.md` 15; NOT started)
