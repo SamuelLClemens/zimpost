@@ -54,7 +54,8 @@ Rollback, restore and running cost: `docs/ops.md`. Hourly live check: `.github/w
 - Layouts never reset on an update. Migrations are additive and numbered. An unknown widget
   type is kept and shown as "Update needed".
 - Every record carries `pid`, `sid`, `level` from the first widget, fixed to personal values
-  (`sid: "me"`, `level: "private"`) until slice 16.
+  (`sid: "me"`, `level: "private"`) until slice 16, except received records (`sid: "recv"`,
+  `level: "received"`, `docs/sharing-design.md` 5.1); an unknown value is refused, never defaulted.
 - Presets and quiz answers are data in `js/lib/presets.js`, not code.
 
 ## Look (PLAN section 7)
@@ -137,6 +138,8 @@ Rollback, restore and running cost: `docs/ops.md`. Hourly live check: `.github/w
 - Stage named files only (never `git add -A`). Check branch and status before committing.
 - Push finished feature branches without asking. Claude merges its own PR once CI is green and
   mergeable (owner rule, 2026-12-04: `git fetch`, `gh pr merge N --squash --delete-branch`); never bypass a check.
+- Exception (D-S11, `docs/sharing-design.md` section 14; owner yes 2026-12-10): a PR touching share routes, crypto,
+  `site/s/` or the 5.1 render paths merges only after an independent security review and the owner's written yes.
 - Delete branches after merge. `asset-manifest.json` is a shared hot line: branches that change
   shipped files are stacked, not parallel.
 
