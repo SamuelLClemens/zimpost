@@ -90,6 +90,7 @@ MEASURE = r"""(() => {
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
       const cs = getComputedStyle(n);
       if (cs.display === 'none' || cs.visibility === 'hidden' || n.hidden) return false;
+      if (n.tagName === 'DETAILS' && !n.open && !(el.closest('summary') && el.closest('summary').parentElement === n)) return false;   // the folded part of a closed panel is not on screen
     }
     return true;
   };

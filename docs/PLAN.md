@@ -311,6 +311,14 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 - Done: an event added in Zimpost appears in the Google and Outlook apps; no token in any URL,
   log, commit or chat; signing out removes the token from the phone.
 
+### Calendar and UX slices from the 2026-12-14 score (`docs/SCORE-2026-12-14.md`; leader Google Calendar; ordered by score gain per effort)
+- ZP-CAL1 (C11, C12): grid first, calendars and options folded into one panel, one round add button. Built on branch `feat/zp-score-calendar`.
+- ZP-CAL2 (C11): tap a day cell then the plus opens the form on that day; Esc or Back closes the form and keeps typed text.
+- ZP-CAL3 (C12): event colour from its calendar, today ring, at most 3 dots with "+N".
+- ZP-CAL4 (C15): Today shows next event and the "Coming up" count.
+- ZP-M1 to ZP-M4 (C1, C2, C7, C13, C16): measuring slices (Lighthouse, planned-feature share, dead code count, network log against the privacy text).
+- Rescued cards E1 sports, E5 habits, E6 people, E7 meals: draft commits are in `reports/week-2026-12-14/rescue/`; they predate look D and need a rework, ranked after CAL1 to CAL3.
+
 ### Slice D1: calendar share by QR, with Stop and Resume (owner request 2026-12-14; design `docs/sharing-design.md` 15; NOT started)
 - Goal: the owner shows a round QR on one phone, a second person (for example the wife) scans it and sees chosen calendars; the owner can Stop sharing and Resume sharing per person at any time. Live view (not a one-time copy) needs the stop switch to work: Stop makes the share unreadable; Resume re-enables it without a new scan.
 - Gate D-S11 (CLAUDE.md Git): never self-merge; write the review request to the OWNER DESK.

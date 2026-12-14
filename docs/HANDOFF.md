@@ -1,5 +1,8 @@
 # Handoff: 2026-12-12 (ZP-UI4b; ZP-P0, ZP-P3, ZP-UPD1, ZP-UI1 to UI7)
 
+## ZP-CAL1 calendar first (2026-12-14, leader Google Calendar)
+- Grid comes first; calendars, moon, holidays and layers fold into "Calendars and options" under it; one round add button on the Calendar page only (taken from Google Calendar: grid first, one primary create button, options in a drawer). Score and plan: `docs/SCORE-2026-12-14.md`, PLAN "Calendar and UX slices". `test_rtl.py` no longer counts the folded part of a closed panel (home tap overlaps 127 became 13). Not checked on the iPhone. D1 QR sharing stays blocked on the owner desk.
+
 ## ZP-A11Y1 screen pass (2026-12-12)
 - `scripts/browser/test_a11y.py` (CI browser job, about 90 s): names, labels, headings, landmarks, lang, contrast, Tab, focus order, focus ring, live regions, 320 px reflow, reduced motion; 9 screens, 375 and 1440, light and dark, ltr and rtl. Before and after tables: `docs/proof/zp-a11y1-*.md`. Fixed: `main` no longer a live region, update chip in a status region, h4 to h3, News title h2, calendar at 320 px. VoiceOver, Lighthouse, iPhone: owner desk.
 
