@@ -148,3 +148,6 @@ Checked and already covered or built: the Notes "Saved on this phone" and "Not s
 - The Tab walk runs on two of eight combinations (375 light ltr, 1440 dark rtl) to keep the test near 90 seconds; widen it if a theme-only focus ring problem shows.
 - Not measured: screen reader speech, Lighthouse, a real iPhone (owner desk). Text zoom is measured as a 320 px layout (WCAG 1.4.10); the CSS uses px, so Dynamic Type is untested.
 - The Tales section (`site/tales/`) and the OAuth page are not in the pass. No findings sit in the crypto files or share routes (not read).
+
+## Sharing D1 (review 4, 2026-12-10; stays until it ships or the owner drops it)
+- A `scripts/check.py` guard that turns a D-S11 merge red when the diff touches share routes, crypto, `site/s/` or 5.1 render paths and the PR body names no review file (needs the PR body in CI; R4-1).

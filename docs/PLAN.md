@@ -311,6 +311,12 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 - Done: an event added in Zimpost appears in the Google and Outlook apps; no token in any URL,
   log, commit or chat; signing out removes the token from the phone.
 
+### Slice D1: calendar share by QR, with Stop and Resume (owner request 2026-12-14; design `docs/sharing-design.md` 15; NOT started)
+- Goal: the owner shows a round QR on one phone, a second person (for example the wife) scans it and sees chosen calendars; the owner can Stop sharing and Resume sharing per person at any time. Live view (not a one-time copy) needs the stop switch to work: Stop makes the share unreadable; Resume re-enables it without a new scan.
+- Gate D-S11 (CLAUDE.md Git): never self-merge; write the review request to the OWNER DESK.
+- Needs first (design 15): design review PASS, 2FA on GitHub and Cloudflare, Cloudflare injection off, section 12 proofs, `camera=(self)`, the owner signs the plain-words lines.
+- Done: second phone sees the calendar by QR at 375 px; Stop hides it, Resume shows it again; hostile fixtures create no element.
+
 ### Slice 16: sharing design spike (design PART shipped, D0 PR 69; crypto prototype open; Opus)
 - Goal: confirm or change sections 9.2 to 9.6 by prototyping the crypto and protocol, and settle the
   owner decisions in section 12.
