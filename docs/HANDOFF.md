@@ -15,9 +15,6 @@
 ## ZP-UI7 Settings, Tools, Checkup (2026-12-12)
 - Settings overview with search by label text only, secret rows "Set" or "Not set"; Tools and Checkup chips. Details: design doc "Shipped, ZP-UI7". Tests `test_settings.py`, `test_update_delivery.py`. Queued in PLAN: ZP-FLAKE1, ZP-A11Y1.
 
-## ZP-UI6 First run (2026-12-12)
-- `screens/first-run.js`: four steps, "Add all", "Skip for now"; shown only while the quiz record is `pending`. Tests `test_first_run.py`.
-
 ## ZP-UI5 News and Money (2026-12-12)
 - News: 22 px lead, summaries, end line with Refresh, search on loaded stories. Money: stock page (48 px price, arrow and sign, no red, range from this phone's readings) and a Today tile. Tests `test_stocks_page.py`; details in the design doc. Not done: iPhone check, VoiceOver.
 
@@ -29,12 +26,6 @@
 
 ## ZP-UI1 to ZP-UI3 (2026-12-11)
 - Look D tokens (`tokens.css`), shell with five tabs and a side rail (`lib/nav.js`), cards and Today (`screens/today.js`). Details: `docs/design-large-update.md` "Shipped" notes. Tests `test_shell.py`, `test_today.py`.
-
-## ZP-A11Y1 touch targets (2026-12-10)
-- `test_targets.py`: 375 px, insets; fails on a control under 44 px, no name, Tab miss, inset overlap.
-
-## ZP-B2 and ZP-B1 (2026-12-10, merged)
-- B2: "Not saved" shows the reason; `lib/persist-request.js` asks for persistent storage at the first save; `scrubDamaged` cleans `myday.store.damaged`. B1: Settings "Back up everything" (`lib/backup.js`), never the secret store; restore previews counts. Not built: merge restore, encrypted backup. Not checked on the iPhone.
 
 ## ZP-DESIGN1 and ZP-DESIGN2 looks, docs and mocks only
 - `docs/design-large-update.md` (section 9: merged look D), mocks in `docs/design/mock/` (`build_d.py`, `capture_d.py`). Owner chose D (closed); build slices ZP-UI1 to UI7.
