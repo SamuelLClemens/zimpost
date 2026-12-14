@@ -43,7 +43,7 @@ export function render(root) {
   tile.className = "tile";
   tile.href = "#/calendar";
   tile.hidden = true;
-  tile.innerHTML = `<span class="tile-head"><span class="wcard-icon tile-chip" aria-hidden="true"></span><span class="tile-name">${esc(t("today.nextUp"))}</span></span><span class="tile-num"></span><span class="tile-label"></span>`;
+  tile.innerHTML = `<span class="tile-head"><span class="wcard-icon tile-chip" aria-hidden="true"></span><span class="tile-name">${esc(t("today.nextUp"))}</span></span><span class="tile-num"></span><span class="tile-label"></span><span class="tile-fine" hidden></span>`;
   const stack = root.querySelector(".stack");
   const after = stack.querySelector('.wcard[data-type="todo"]') || stack.querySelector('.wcard[data-type="weather"]');
   if (after) after.after(tile); else stack.prepend(tile);

@@ -1,5 +1,5 @@
 {
- "version": "aa9032952f",
+ "version": "015578eee2",
  "files": {
   "index.html": "493be72e1654",
   "sw.js": "51e9245da276",
@@ -93,7 +93,7 @@
   "js/lib/store.js": "34efe9848132",
   "js/lib/sun.js": "a573e3ed2d48",
   "js/lib/today-stocks.js": "cb91c2eef0a2",
-  "js/lib/today-sum.js": "0854adff1a95",
+  "js/lib/today-sum.js": "2b15de0dd3b8",
   "js/lib/todo-source.js": "f8b411f492c3",
   "js/lib/todo-toast.js": "27e00ff441d6",
   "js/lib/tools-calc.js": "cb6d2c5030b0",
@@ -115,7 +115,7 @@
   "js/screens/settings-index.js": "0be859b3872d",
   "js/screens/settings-secrets.js": "cd1fdc4b0ee6",
   "js/screens/settings.js": "da341b62387c",
-  "js/screens/today.js": "fbe982db4bd4",
+  "js/screens/today.js": "4e5ff4cfb475",
   "js/widgets/budget.js": "4f8dbae3fb56",
   "js/widgets/calendar.js": "06149c6303ef",
   "js/widgets/calm.js": "742d58aae858",
@@ -366,7 +366,7 @@
   "data/maps/za.json": "b273d1c25e5a",
   "data/maps/zm.json": "479441548b58",
   "data/maps/zw.json": "1ed1e622bfda",
-  "strings/en.json": "732b41ecda60",
+  "strings/en.json": "82e9d99dc1a4",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",
