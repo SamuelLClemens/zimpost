@@ -1,4 +1,4 @@
-# Handoff: 2026-12-12 (ZP-UI4b; ZP-P0, ZP-P3, ZP-UPD1, ZP-UI1 to UI7)
+# Handoff: 2026-12-14 (ZP-CAL1 to CAL4, ZP-M1 to M4; earlier ZP-UI, ZP-A11Y1)
 
 ## ZP-CAL1 to ZP-CAL4, ZP-M1 to ZP-M4 (2026-12-14, leader Google Calendar)
 - CAL1 grid first, options folded, one round add button; CAL2 Title first, extras under "More options". CAL3 (PR 142): one dot per event in its calendar colour, at most 3 then "+N", ring on today, tinted event blocks. CAL4 (PR 143): Today "Next up" also reads own events; summary and tile add "N coming up" (`lib/today-sum.js`, `test_today.py`).
