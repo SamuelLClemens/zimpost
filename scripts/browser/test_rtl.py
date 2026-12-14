@@ -121,7 +121,18 @@ MEASURE = r"""(() => {
       // Only words a person can see: what is painted at the middle of the box is this element or kin of it, or is
       // other text (the lower of two overlapping words is still seen, so it must not be dropped). A box covered by
       // anything without text, or clipped away, is not seen.
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      // ZP-RTL1: words scrolled out of a scrolling or clipping box (the hour grid) are not painted, so they cannot overlap anything.
+      let clippedOut = false;
+      for (let a = n.parentElement.parentElement; a && a !== document.body && !clippedOut; a = a.parentElement) {
+        const cs = getComputedStyle(a);
+        if (['auto', 'scroll', 'hidden', 'clip'].includes(cs.overflowY) || ['auto', 'scroll', 'hidden', 'clip'].includes(cs.overflowX)) {
+          const ar = a.getBoundingClientRect();
+          if (cx < ar.left || cx > ar.right || cy < ar.top || cy > ar.bottom) clippedOut = true;
+        }
+      }
+      if (clippedOut) continue;
+      const hit = document.elementFromPoint(cx, cy);
       const own = (e) => [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
       const seen = !!hit && (n.parentElement.contains(hit) || hit.contains(n.parentElement) || own(hit));
       if (seen) trect.push([r, n.parentElement]);
@@ -223,7 +234,7 @@ def main():
             c.ok(rtl["overflow"] <= ltr["overflow"], f"{name}: rtl adds no element outside the window", f"{rtl['overflow']} vs {ltr['overflow']} {rtl['overflowList']}")
             # News and Checkup must be 0. Home layers text on purpose (calendar day cells) and the count moves with the fonts
             # of the machine, so there rtl may differ from ltr by at most 15 percent plus 5 (CI measured 99 against 90).
-            limit = 0 if name != "home" else int(ltr["overlap"] * 1.15) + 5
+            limit = 0   # ZP-RTL1: words scrolled out of a clipping box are no longer counted, so home is 0 too
             c.ok(rtl["overlap"] <= limit, f"{name}: rtl adds no text overlapping other text", f"{rtl['overlap']} vs ltr {ltr['overlap']}, limit {limit} {rtl['overlapList']}")
             c.ok(rtl["tap"] <= ltr["tap"], f"{name}: rtl adds no overlapping tap areas", f"{rtl['tap']} vs {ltr['tap']} {rtl['tapList']}")
             c.ok(rtl["clipped"] <= ltr["clipped"], f"{name}: rtl adds no clipped text", f"{rtl['clipped']} vs {ltr['clipped']} {rtl['clippedList']}")
