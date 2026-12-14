@@ -319,6 +319,12 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 - ZP-M1 to ZP-M4, shipped: measuring slices, results in `docs/MEASURE-2026-12-14.md`. Open: Lighthouse itself (needs the owner's yes to install it) and a live network log.
 - Rescued cards E1 sports, E5 habits, E6 people, E7 meals: draft commits are in `reports/week-2026-12-14/rescue/`; they predate look D and need a rework, ranked after CAL1 to CAL3.
 
+### Build order from the Fable plan (2026-12-14; full table in the owner's `reports/week-2026-12-14/plans/Zimpost.md`; nothing above is removed)
+- Shipped: CAL1 to CAL4, M1 to M4 (`docs/MEASURE-2026-12-14.md`), ZP-RTL1 (the 17 home overlaps were words scrolled out of the hour grid, counted by the test but not painted; the test now skips clipped words and the home limit is 0).
+- Next, no owner needed, in order: ZP-M5 (taps, seconds and 10 points for "add an event" next to Google Calendar), ZP-C12b (one spacing scale, loading placeholders, pressed state), ZP-FLAKE1 (replace fixed waits in CI tests), ZP-C13 (remove what M3 counted, ZP-P3 damaged-store clean), ZP-T16 (fix mismatches M4 found, `/api/oauth` in the notes), ZP-UI7 look checks, rescued cards E1 E5 E6 E7, Today one-line summary and app search.
+- Needs the owner: ZP-SCOPE (version 1 list), ZP-KEY, ZP-ARCH1, `www` redirect and `api-flood` rule, ZP-PHONE iPhone session, languages (ZP-OWN-LANG), Lighthouse install yes.
+- D1 calendar QR share: owner answer 2026-12-14, a live view with Stop and Resume (design 15). Still blocked on review items 18 to 20, two-factor sign-in, signed lines 3, 5, 8 and the store choice; never self-merge (D-S11).
+
 ### Slice D1: calendar share by QR, with Stop and Resume (owner request 2026-12-14; design `docs/sharing-design.md` 15; NOT started)
 - Goal: the owner shows a round QR on one phone, a second person (for example the wife) scans it and sees chosen calendars; the owner can Stop sharing and Resume sharing per person at any time. Live view (not a one-time copy) needs the stop switch to work: Stop makes the share unreadable; Resume re-enables it without a new scan.
 - Gate D-S11 (CLAUDE.md Git): never self-merge; write the review request to the OWNER DESK.
