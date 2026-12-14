@@ -29,18 +29,20 @@ export function openForm(zone, start, hooks) {
   zone.innerHTML = `
     <form class="cal-form" novalidate>
       <h3 class="cal-form-title">${editing ? "Edit entry" : "Add to calendar"}</h3>
+      <div class="field"><label for="cf-title">Title</label><input id="cf-title" name="title" type="text" maxlength="120" autocomplete="off" value="${esc(f.title)}" placeholder="For example, Dentist"></div>
       <div class="field"><label for="cf-date">Date</label><input id="cf-date" name="date" type="date" value="${esc(f.date)}"></div>
       <div class="field cal-check"><input id="cf-allday" name="allDay" type="checkbox"${f.allDay ? " checked" : ""}><label for="cf-allday">All day</label></div>
       <div class="cal-times" ${f.allDay ? "hidden" : ""}>
         <div class="field"><label for="cf-time">Time (optional)</label><input id="cf-time" name="time" type="time" value="${esc(f.time)}"></div>
         <div class="field"><label for="cf-end">Ends (optional)</label><input id="cf-end" name="end" type="time" value="${esc(f.end)}"></div>
       </div>
+      <details class="cal-more"${editing || f.place || f.note || f.type !== "event" || start.restored ? " open" : ""}><summary>More options</summary>
       <div class="field"><label for="cf-type">Type</label><select id="cf-type" name="type">${options(TYPES, f.type)}</select></div>
-      <div class="field"><label for="cf-title">Title</label><input id="cf-title" name="title" type="text" maxlength="120" autocomplete="off" value="${esc(f.title)}" placeholder="For example, Dentist"></div>
       <div class="field"><label for="cf-place">Where (optional)</label><input id="cf-place" name="place" type="text" maxlength="120" autocomplete="off" value="${esc(f.place)}"></div>
       <div class="field"><label for="cf-note">Note (optional)</label><textarea id="cf-note" name="note" rows="3" maxlength="1000">${esc(f.note)}</textarea></div>
       <div class="field"><label for="cf-remind">Reminder</label><select id="cf-remind" name="remind">${options(LEADS, f.remind)}</select></div>
       <p class="hint">Shows in Coming up. Device alerts need notifications allowed and the app open; the list is the reliable one.</p>
+      </details>
       <p class="notice" id="cf-status" role="status"></p>
       <div class="cal-form-actions">
         <button class="btn" type="submit">${editing ? "Save changes" : "Save"}</button>
@@ -69,6 +71,11 @@ export function openForm(zone, start, hooks) {
     if (event.target === el.type && !el.title.value.trim() && DEFAULT_TITLE[el.type.value]) el.title.value = DEFAULT_TITLE[el.type.value];
     touched();
   });
+  // Escape closes a form with nothing typed; a form with unsaved text stays open (never lose typed input).
+  form.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !form.dataset.dirty) { event.preventDefault(); hooks.onDraft(null); hooks.onCancel(); }
+  });
+  if (!editing && !start.restored) el.title.focus({ preventScroll: false }); // like Google Calendar: the title comes first and has focus
   zone.querySelector("[data-act='cancel']").addEventListener("click", () => { hooks.onDraft(null); hooks.onCancel(); });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

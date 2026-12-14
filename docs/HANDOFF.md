@@ -1,5 +1,8 @@
 # Handoff: 2026-12-12 (ZP-UI4b; ZP-P0, ZP-P3, ZP-UPD1, ZP-UI1 to UI7)
 
+## ZP-CAL2 add form (2026-12-14)
+- Title first with focus, extras under "More options", Escape closes only a clean form (Google Calendar quick create). Not checked on the iPhone.
+
 ## ZP-CAL1 calendar first (2026-12-14, leader Google Calendar)
 - Grid comes first; calendars, moon, holidays and layers fold into "Calendars and options" under it; one round add button on the Calendar page only (taken from Google Calendar: grid first, one primary create button, options in a drawer). Score and plan: `docs/SCORE-2026-12-14.md`, PLAN "Calendar and UX slices". `test_rtl.py` no longer counts the folded part of a closed panel (home tap overlaps 127 became 13). Not checked on the iPhone. D1 QR sharing stays blocked on the owner desk.
 
