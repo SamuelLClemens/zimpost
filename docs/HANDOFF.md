@@ -1,10 +1,9 @@
 # Handoff: 2026-12-12 (ZP-UI4b; ZP-P0, ZP-P3, ZP-UPD1, ZP-UI1 to UI7)
 
-## ZP-CAL2 add form (2026-12-14)
-- Title first with focus, extras under "More options", Escape closes only a clean form (Google Calendar quick create). Not checked on the iPhone.
-
-## ZP-CAL1 calendar first (2026-12-14, leader Google Calendar)
-- Grid comes first; calendars, moon, holidays and layers fold into "Calendars and options" under it; one round add button on the Calendar page only (taken from Google Calendar: grid first, one primary create button, options in a drawer). Score and plan: `docs/SCORE-2026-12-14.md`, PLAN "Calendar and UX slices". `test_rtl.py` no longer counts the folded part of a closed panel (home tap overlaps 127 became 13). Not checked on the iPhone. D1 QR sharing stays blocked on the owner desk.
+## ZP-CAL1 to ZP-CAL4, ZP-M1 to ZP-M4 (2026-12-14, leader Google Calendar)
+- CAL1 grid first, options folded, one round add button; CAL2 Title first, extras under "More options". CAL3 (PR 142): one dot per event in its calendar colour, at most 3 then "+N", ring on today, tinted event blocks. CAL4 (PR 143): Today "Next up" also reads own events; summary and tile add "N coming up" (`lib/today-sum.js`, `test_today.py`).
+- M1 to M4 (PR 144): `docs/MEASURE-2026-12-14.md`. Lighthouse NOT run (needs a download, owner yes); stand-in LCP median 526 ms. 27 percent of 102 slice ids shipped (ESTIMATED); 62 of 582 exports unused; network log 116 requests, 0 foreign origins; `/api/oauth` is missing from `docs/what-leaves-your-phone.md`. Not checked on the iPhone.
+- Left: rescued cards E1 sports, E5 habits, E6 people, E7 meals (rework after look D, only if ranked). D1 QR sharing stays blocked on the owner desk (D-S11).
 
 ## ZP-A11Y1 screen pass (2026-12-12)
 - `scripts/browser/test_a11y.py` (CI browser job, about 90 s): names, labels, headings, landmarks, lang, contrast, Tab, focus order, focus ring, live regions, 320 px reflow, reduced motion; 9 screens, 375 and 1440, light and dark, ltr and rtl. Before and after tables: `docs/proof/zp-a11y1-*.md`. Fixed: `main` no longer a live region, update chip in a status region, h4 to h3, News title h2, calendar at 320 px. VoiceOver, Lighthouse, iPhone: owner desk.
@@ -13,7 +12,7 @@
 - Link inside `.hint` padded to 44 px (`app.css`); Refresh buttons wrap. 375 and 1440 px: 0 overflow, 0 targets under 44 px. Refresh overflow and clipped Home items did not reproduce. Harvest check in IDEAS. PR 117 conflicts with main.
 
 ## ZP-UPD1 past installs (2026-12-12)
-- `docs/update-delivery.md` lists every past address, manifest and worker; `scripts/browser/test_past_installs.py` (5 old configurations in `scripts/browser/past/`) proves each reaches the current release, data identical. Pre-PR 97 copies move only after the app is closed. Owner desk: 5-step phone check.
+- `docs/update-delivery.md`; `scripts/browser/test_past_installs.py` (5 old configs) proves each reaches the current release, data identical. Pre-PR 97 copies move only after the app is closed. Owner desk: 5-step phone check.
 
 ## ZP-UI7 Settings, Tools, Checkup (2026-12-12)
 - Settings overview with search by label text only, secret rows "Set" or "Not set"; Tools and Checkup chips. Details: design doc "Shipped, ZP-UI7". Tests `test_settings.py`, `test_update_delivery.py`. Queued in PLAN: ZP-FLAKE1, ZP-A11Y1.
