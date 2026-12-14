@@ -464,7 +464,11 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .cal-empty { visibility: hidden; }
 .cal-day { font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
 .cal-dots { display: flex; gap: 3px; min-height: 8px; }
-.cal-today { border-color: var(--border-strong); font-weight: 700; }
+.cal-today { font-weight: 700; }
+/* ZP-CAL3: today is a ring round its number (Google Calendar fills it; here the filled look is the picked day, so today is a ring). */
+.cal-today .cal-day { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; height: 1.9em; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 50%; }
+.cal-dots-n { font-size: var(--fs-small); line-height: 8px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-sel .cal-dots-n { color: inherit; }
 .cal-sel { background: var(--text); color: var(--bg); border-color: var(--text); }
 .cal-sel .cal-dot { box-shadow: 0 0 0 1.5px var(--bg); }
 
@@ -598,17 +602,10 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .cw-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 2; pointer-events: none; }
 .cw-sh { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--stripe-today); z-index: 1; pointer-events: none; }
 .cw-sh-t { position: absolute; top: 1px; right: 2px; font-size: var(--fs-small); color: var(--muted); background: var(--bg); padding: 0 2px; border-radius: 2px; }
-/* Blocks stay legible in both themes: neutral fill, a thick edge in the source colour. */
-.cw-pill, .cw-ev { background: var(--surface-2); color: var(--text); border-left: 4px solid var(--text); }
-.cw-pill.cw-e-sun, .cw-ev.cw-e-sun { border-left-color: var(--cal-sun); }
-.cw-pill.cw-e-navy, .cw-ev.cw-e-navy { border-left-color: var(--cal-navy); }
-.cw-pill.cw-e-sky, .cw-ev.cw-e-sky { border-left-color: var(--cal-sky); }
-.cw-pill.cw-e-purple, .cw-ev.cw-e-purple { border-left-color: var(--cal-purple); }
-.cw-pill.cw-e-green, .cw-ev.cw-e-green { border-left-color: var(--cal-green); }
-.cw-pill.cw-e-teal, .cw-ev.cw-e-teal { border-left-color: var(--cal-teal); }
-.cw-pill.cw-e-pink, .cw-ev.cw-e-pink { border-left-color: var(--cal-pink); }
-.cw-pill.cw-e-slate, .cw-ev.cw-e-slate { border-left-color: var(--cal-slate); }
-.cw-pill.cw-e-days, .cw-ev.cw-e-days { border-left-color: var(--src-days); }
+/* Blocks stay legible in both themes: a light tint of the calendar's colour, a thick edge in full colour, text in the normal colour (ZP-CAL3). */
+.cw-pill, .cw-ev { --ev: var(--text); background: color-mix(in srgb, var(--ev) 18%, var(--surface-2)); color: var(--text); border-left: 4px solid var(--ev); }
+.cw-e-sun { --ev: var(--cal-sun); } .cw-e-navy { --ev: var(--cal-navy); } .cw-e-sky { --ev: var(--cal-sky); } .cw-e-purple { --ev: var(--cal-purple); }
+.cw-e-green { --ev: var(--cal-green); } .cw-e-teal { --ev: var(--cal-teal); } .cw-e-pink { --ev: var(--cal-pink); } .cw-e-slate { --ev: var(--cal-slate); } .cw-e-days { --ev: var(--src-days); }
 @container (min-width: 440px) { .cw-scroll { height: 480px; } .cw-row { grid-template-columns: 48px repeat(var(--cols), minmax(0, 1fr)); } }
 
 /* Slice D: private layers. Small purple marks (the logo purple, never red), no text on a phone. */

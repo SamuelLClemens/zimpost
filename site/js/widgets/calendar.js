@@ -129,9 +129,10 @@ export async function render(host, ctx) {
   // One day cell. `extras` is filled by later slices: { badge (html, top right, e.g. moon),
   // sub (text under the number, e.g. Hebrew date), marks (array of { text, cls } such as holidays) }.
   const pvDots = (ids) => (ids && ids.length ? `<span class="cal-pvs" aria-hidden="true">${ids.map((i) => `<span class="cal-pv"></span>`).join("")}<span class="cal-pv-t">${esc(pv.names(ids).join(", "))}</span></span>` : "");
+  // ZP-CAL3: one dot per event in its calendar's colour, at most 3, then "+N" for the rest (Google Calendar shows a dot per event the same way).
+  const dotsHtml = (day) => `<span class="cal-dots">${day.slice(0, 3).map((it) => `<span class="cal-dot cal-c-${esc(meta(it.source).colour)}"></span>`).join("")}${day.length > 3 ? `<span class="cal-dots-n" aria-hidden="true">+${day.length - 3}</span>` : ""}</span>`;
   function cellHtml(ds, day, extras) {
     const ex = extras || {};
-    const classes = [...new Set(day.map((it) => meta(it.source).colour))].slice(0, 4);
     const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
     const timed = day.filter((it) => !it.allDay).sort(log.compare);
     const lines = [...day.filter((it) => it.allDay), ...timed].slice(0, 3).map((it) =>
@@ -140,7 +141,7 @@ export async function render(host, ctx) {
     const marks = (ex.marks || []).slice(0, 2).map((m) => `<span class="cal-mk ${esc(m.cls || "")}"><span class="cal-mk-t">${esc(m.text)}</span></span>`).join("");
     return `<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}${(ex.priv || []).length ? ", private entries" : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
       <span class="cal-head"><span class="cal-day">${Number(ds.slice(8))}</span>${ex.badge ? `<span class="cal-badge" aria-hidden="true">${ex.badge}</span>` : ""}</span>${ex.sub ? `<span class="cal-sub2">${esc(ex.sub)}</span>` : ""}${marks}
-      ${pvDots(ex.priv)}<span class="cal-dots">${classes.map((c) => `<span class="cal-dot cal-c-${esc(c)}"></span>`).join("")}</span><span class="cal-lines">${lines.join("")}${more}</span></button>`;
+      ${pvDots(ex.priv)}${dotsHtml(day)}<span class="cal-lines">${lines.join("")}${more}</span></button>`;
   }
 
   const place = cfg.place && Number.isFinite(cfg.place.lat) && Number.isFinite(cfg.place.lon) ? cfg.place : null;
@@ -228,11 +229,10 @@ export async function render(host, ctx) {
     const cells = Array.from({ length: 7 }, (_, i) => {
       const ds = log.addDays(start, i);
       const day = byDate[ds] || [];
-      const classes = [...new Set(day.map((it) => meta(it.source).colour))].slice(0, 4);
       const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
       return `<button class="cal-sd${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
         <span class="cal-sd-w">${esc(fmt.format(log.dateOf(ds)))}</span><span class="cal-day">${Number(ds.slice(8))}</span>
-        <span class="cal-dots">${classes.map((c) => `<span class="cal-dot cal-c-${esc(c)}"></span>`).join("")}</span></button>`;
+        ${dotsHtml(day)}</button>`;
     });
     return `<div class="cal-strip cal-strip-${st.view}" role="group" aria-label="This week">${cells.join("")}</div>`;
   }
