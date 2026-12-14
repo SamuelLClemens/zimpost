@@ -326,9 +326,11 @@ export async function render(host, ctx) {
       `<button class="cal-chip" type="button" data-act="set" data-set="${k}" aria-pressed="${st.sets[k]}"><span class="cal-mk-sw set-${k}" aria-hidden="true"></span>${esc(SET_LABEL[k])}</button>`).join("")}
       <button class="cal-chip" type="button" data-act="il" aria-pressed="${st.il}">Israel schedule</button></div>
       <p class="hint">Jewish days and Torah portions by <a href="https://www.hebcal.com/" target="_blank" rel="noopener noreferrer">Hebcal.com</a>. Muslim dates are ESTIMATED (moon sighting). Shabbat times are worked out on this phone for ${place ? esc(place.name) : "your city (set it in Settings)"}; ask your community for its custom.</p></details>`;
-    return `<div class="cal-top"><div class="cal-seg" role="group" aria-label="View">
-      ${[["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]].map(([v, l]) => `<button type="button" data-act="view" data-view="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}</div>
-      ${st.view === "month" ? `<button class="cal-chip" type="button" data-act="wb" aria-pressed="${st.weekBelow}">Week under month</button>` : ""}</div>${src}${show}${sets}${layersHtml()}`;
+    const top = `<div class="cal-top"><div class="cal-seg" role="group" aria-label="View">
+      ${[["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]].map(([v, l]) => `<button type="button" data-act="view" data-view="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}</div></div>`;
+    // Google Calendar keeps calendars and options in a side drawer so the grid comes first. Here they fold into one panel under the grid.
+    const opts = `<details class="cal-opts"${st.optsOpen ? " open" : ""}><summary>Calendars and options</summary>${st.view === "month" ? `<div class="cal-chips"><button class="cal-chip" type="button" data-act="wb" aria-pressed="${st.weekBelow}">Week under month</button></div>` : ""}${src}${show}${sets}${layersHtml()}</details>`;
+    return [top, opts];
   }
 
   function range() {
@@ -387,7 +389,9 @@ export async function render(host, ctx) {
     const old = main.querySelector("[data-scroll='grid']");
     if (old) st.scroll = old.scrollTop;
     const page = window.scrollY;
-    main.innerHTML = `${chips()}${body}${notes}${comingUp()}${exp}${pv.chip()}${setup}`;
+    const [top, opts] = chips();
+    const fab = document.body.dataset.route !== "/calendar" ? "" : '<button class="cal-fab" type="button" data-act="add" data-type="event" aria-label="Add an event"><span aria-hidden="true">+</span></button>';
+    main.innerHTML = `${top}${body}${notes}${comingUp()}${opts}${exp}${pv.chip()}${setup}${fab}`;
     applyCss(main); // the grid height comes from --row, so it is set before the scroll position
     const box = main.querySelector("[data-scroll='grid']");
     if (box) box.scrollTop = st.scroll == null ? Math.max(0, ((nowMin() - 60) / 60) * ROW) : st.scroll;
@@ -470,6 +474,7 @@ export async function render(host, ctx) {
     const d = event.target;
     if (!d.classList) return;
     if (d.classList.contains("cal-layers")) st.layersOpen = d.open;
+    else if (d.classList.contains("cal-opts")) st.optsOpen = d.open;
     else if (d.classList.contains("cal-grp")) {
       const g = st.groups.find((x) => x.id === d.dataset.gid);
       if (g && Boolean(g.closed) === d.open) { g.closed = !d.open; ctx.setConfig({ groups: st.groups }); }

@@ -151,3 +151,15 @@ Checked and already covered or built: the Notes "Saved on this phone" and "Not s
 
 ## Sharing D1 (review 4, 2026-12-10; stays until it ships or the owner drops it)
 - A `scripts/check.py` guard that turns a D-S11 merge red when the diff touches share routes, crypto, `site/s/` or 5.1 render paths and the PR body names no review file (needs the PR body in CI; R4-1).
+
+## Harvest 2026-12-12 and 2026-12-14 (reader labels, not verified; master pass 2026-12-14; source `reports/harvest-2026-12-12/items-Zimpost.md`)
+- Notes card says "Saved on this phone" while the save bar says "Not saved": check wording against the save state.
+- Replace the fixed Tab press count in the keyboard walk test with "press until focus wraps".
+- Harden `test_idb_failure` timing and `test_news_screen` at 1280 px for a loaded machine (ZP-FLAKE1 covers part).
+- Decide the 11 px week-grid labels (seventh font size on Today).
+- Touch-target tool `measure.js` counts checkbox inputs inside 44 px labels as small (79 of 312); `test_targets.py` counts 0. Align the two.
+- Shabbat times: compare against one published table; only an ESTIMATED label exists.
+- Real checks still open: `/api/archive` Wayback lookup on a preview with the app key; the "Ask the Archive to save" sheet on screen; rate-limit burst test on the live site (ZP-S1).
+- Source register follow-ups: Finnhub key checks (owner step), GDELT 429 recheck, retire "placeholder outlets".
+- Owner or legal waits: iPhone Home Screen checks (update path, key and calendars survive, reminders toast, Tools timer, storage persistence), work IT calendar publication, ZP-WXPROXY paid key, Cloudflare WAF rate-limit step, legal packet to Omer Hanegbi or Omri Siri.
+- Launch checklist has five UNKNOWN lines (`docs/launch-checklist.md`).
