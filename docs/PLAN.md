@@ -322,7 +322,7 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 ### Build order from the Fable plan (2026-12-14; full table in the owner's `reports/week-2026-12-14/plans/Zimpost.md`; nothing above is removed)
 - Shipped: CAL1 to CAL4, M1 to M4 (`docs/MEASURE-2026-12-14.md`), ZP-RTL1 (the 17 home overlaps were words scrolled out of the hour grid, counted by the test but not painted; the test now skips clipped words and the home limit is 0).
 - Fable plan to 9 and 10 (2026-12-14), full text: `docs/PLAN-FABLE-2026-12-14.md`. ZP-M5 shipped: `docs/MEASURE-ZP-M5.md`.
-- Next, no owner needed, in order: ZP-M5 (shipped; taps, seconds and 10 points for "add an event" next to Google Calendar), ZP-C12b (shipped: `docs/MEASURE-ZP-C12b.md`; swipe row actions and more skeletons left), ZP-FLAKE1 (shipped: `harness.settle()` and in-page condition waits replace fixed waits; cause of the last red run was a 1.2 s wait before Today's quick add; 6 runs of update delivery and 5 of targets green, no re-run), ZP-C13 (remove what M3 counted, ZP-P3 damaged-store clean), ZP-T16 (fix mismatches M4 found, `/api/oauth` in the notes), ZP-UI7 look checks, rescued cards E1 E5 E6 E7, Today one-line summary and app search.
+- Next, no owner needed, in order: ZP-M5 (shipped; taps, seconds and 10 points for "add an event" next to Google Calendar), ZP-C12b (shipped: `docs/MEASURE-ZP-C12b.md`; swipe row actions and more skeletons left), ZP-FLAKE1 (shipped: `harness.settle()` and in-page condition waits replace fixed waits; cause of the last red run was a 1.2 s wait before Today's quick add; 6 runs of update delivery and 5 of targets green, no re-run), ZP-C13 (shipped: dead exports 62 to 0, guard `dead-code`; the damaged-store clean was already in ZP-B2), ZP-T16 (fix mismatches M4 found, `/api/oauth` in the notes), ZP-UI7 look checks, rescued cards E1 E5 E6 E7, Today one-line summary and app search.
 - Needs the owner: ZP-SCOPE (version 1 list), ZP-KEY, ZP-ARCH1, `www` redirect and `api-flood` rule, ZP-PHONE iPhone session, languages (ZP-OWN-LANG), Lighthouse install yes.
 - D1 calendar QR share: owner answer 2026-12-14, a live view with Stop and Resume (design 15). Still blocked on review items 18 to 20, two-factor sign-in, signed lines 3, 5, 8 and the store choice; never self-merge (D-S11).
 
@@ -379,7 +379,7 @@ Audit 2026-12-04 (done) and the scores slice 2026-12-05 (headers): `docs/PLAN-hi
 
 ### Audit 2026-12-08 (auditor's claims; shipped items moved to `docs/PLAN-DONE.md`, 2026-12-09)
 - Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
-- ZP-P3 (PR 99) open: `myday.store.damaged` may hold old plain values; no IndexedDB means memory only with the bar.
+- ZP-P3 (PR 99): the damaged copy is scrubbed since ZP-B2 (PR 123, `docs/MEASURE-ZP-C13.md`); no IndexedDB means memory only with the bar.
 - ZP-WXPROXY open: "Save a copy" opens web.archive.org (user-initiated); free Open-Meteo is non-commercial and per-IP limited, so a paid key may be needed at scale.
 - ZP-P11 not covered: IndexedDB (`pieces.js`) failure, real iPhone Home Screen.
 - Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).

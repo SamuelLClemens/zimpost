@@ -50,7 +50,7 @@ export function timeText(h, m, clock) {
   if (clock === "24") return pad(h) + ":" + pad(m);
   return (h % 12 || 12) + ":" + pad(m) + " " + (h < 12 ? "AM" : "PM");
 }
-export const dateText = (day, mon, order) => (order === "dm" ? day + " " + mon : mon + " " + day);
+const dateText = (day, mon, order) => (order === "dm" ? day + " " + mon : mon + " " + day);
 
 function toHour24(h, ap) {
   if (!ap) return h;

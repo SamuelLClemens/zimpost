@@ -3,10 +3,10 @@
 // and the link (no article text). Removal is a tombstone for 10 seconds (Undo), then only { id, removed } stays.
 // Nothing here touches storage or the network, and nothing drops a record except the owner's tap.
 export const UNDO_MS = 10 * 1000;
-export const RECHECK_MS = 24 * 3600 * 1000;
+const RECHECK_MS = 24 * 3600 * 1000;
 const EXPORT_VERSION = 1;
 
-export function makeId() {
+function makeId() {
   const a = new Uint8Array(6);
   if (globalThis.crypto && globalThis.crypto.getRandomValues) globalThis.crypto.getRandomValues(a);
   else for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);

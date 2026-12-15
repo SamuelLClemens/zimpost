@@ -13,13 +13,13 @@ function b64url(bytes) {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-export function randomString(byteCount) {
+function randomString(byteCount) {
   const bytes = new Uint8Array(byteCount);
   crypto.getRandomValues(bytes);
   return b64url(bytes);
 }
 
-export async function challengeFor(verifier) {
+async function challengeFor(verifier) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   return b64url(new Uint8Array(digest));
 }

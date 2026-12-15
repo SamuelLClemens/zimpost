@@ -5,7 +5,7 @@
 import { esc } from "./dom.js";
 
 export const MAX_PICKS = 10;
-export const MAX_DAYS = 400;
+const MAX_DAYS = 400;
 const SYMBOL = /^[A-Z0-9][A-Z0-9.-]{0,9}$/;
 
 export function emptyDoc() {

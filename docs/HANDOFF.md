@@ -1,9 +1,8 @@
 # Handoff: 2026-12-14 (ZP-CAL1 to CAL4, ZP-M1 to M4; earlier ZP-UI, ZP-A11Y1)
 
-## ZP-CAL1 to ZP-CAL4, ZP-M1 to ZP-M4 (2026-12-14, leader Google Calendar)
-- CAL1 grid first, options folded, one round add button; CAL2 Title first, extras under "More options". CAL3 (PR 142): one dot per event in its calendar colour, at most 3 then "+N", ring on today, tinted event blocks. CAL4 (PR 143): Today "Next up" also reads own events; summary and tile add "N coming up" (`lib/today-sum.js`, `test_today.py`).
-- M1 to M4 (PR 144): `docs/MEASURE-2026-12-14.md`. Lighthouse NOT run (needs a download, owner yes); stand-in LCP median 526 ms. 27 percent of 102 slice ids shipped (ESTIMATED); 62 of 582 exports unused; network log 116 requests, 0 foreign origins; `/api/oauth` is missing from `docs/what-leaves-your-phone.md`. Not checked on the iPhone.
-- Left: rescued cards E1 sports, E5 habits, E6 people, E7 meals (rework after look D, only if ranked). D1 QR sharing stays blocked on the owner desk (D-S11).
+## Week of 2026-12-14 (Zimpost master 3): PRs 147 to 150
+- ZP-M5 (147): add an event 2 taps plus typing (Google 3, ESTIMATED); error focus, "Saved" and "Draft discarded" bars with Undo; `docs/MEASURE-ZP-M5.md`. ZP-C12b (148): `check_spacing.py`, loading shapes, pressed state; `docs/MEASURE-ZP-C12b.md`. ZP-FLAKE1 (149): `harness.settle()` and in-page waits. ZP-C13 (150): dead exports 62 to 0, guard `dead-code`; damaged store was already scrubbed (ZP-B2); `docs/MEASURE-ZP-C13.md`.
+- Earlier this week: CAL1 to CAL4, M1 to M4 (`docs/MEASURE-2026-12-14.md`), RTL1. Fable plan: `docs/PLAN-FABLE-2026-12-14.md`. Next, in order: ZP-T16 (`/api/oauth` in the privacy notes), ZP-UI7 look checks, rescued cards E1 E5 E6 E7, Today summary and app search. D1 QR sharing stays on the owner desk (D-S11). Open gaps: a link that opens the add form; swipe row actions. Nothing checked on the iPhone.
 
 ## ZP-A11Y1 screen pass (2026-12-12)
 - `scripts/browser/test_a11y.py` (CI browser job, about 90 s): names, labels, headings, landmarks, lang, contrast, Tab, focus order, focus ring, live regions, 320 px reflow, reduced motion; 9 screens, 375 and 1440, light and dark, ltr and rtl. Before and after tables: `docs/proof/zp-a11y1-*.md`. Fixed: `main` no longer a live region, update chip in a status region, h4 to h3, News title h2, calendar at 320 px. VoiceOver, Lighthouse, iPhone: owner desk.

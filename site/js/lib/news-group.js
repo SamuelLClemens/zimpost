@@ -4,7 +4,7 @@
 import { byId } from "./news-sources.js";
 
 // 0.2, tuned on a saved fixture of real feeds in slice 9b (the design started at 0.3; see the PR for the counts).
-export const JACCARD = 0.2;
+const JACCARD = 0.2;
 export const WINDOW_MS = 36 * 3600 * 1000;
 
 const STOP = new Set(("the and for with from that this have has had are was were will would could should about after before over into out off its his her their our your you they them but not new says say said "

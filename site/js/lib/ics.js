@@ -7,7 +7,7 @@
 const enc = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
 const octets = (s) => (enc ? enc.encode(s).length : unescape(encodeURIComponent(s)).length);
 
-export function escapeText(s) {
+function escapeText(s) {
   return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 }
 
@@ -38,7 +38,7 @@ const nextDay = (ymd) => {
   return `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}`;
 };
 const local = (ymd, hm) => `${day(ymd)}T${hm.replace(":", "")}00`;
-export const utcStamp = (ms) => {
+const utcStamp = (ms) => {
   const d = new Date(ms);
   return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
 };

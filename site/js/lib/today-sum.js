@@ -10,7 +10,7 @@ import { timeText, prefs } from "./fmt-tap.js";
 
 // The next thing in the diary: a timed event later today, else an all-day event today. null when none.
 // events are { date, time, allDay, title } (calendar-sources).
-export function nextToday(events, now) {
+function nextToday(events, now) {
   const today = log.ymd(now);
   const hm = log.hhmm(now);
   const list = (Array.isArray(events) ? events : []).filter((e) => e && typeof e.title === "string" && e.title && e.date === today);
@@ -31,7 +31,7 @@ export function sentence({ next, open, due, up }) {
 }
 
 // Counts of open and due tasks over every live to-do card.
-export async function taskCounts(now = new Date()) {
+async function taskCounts(now = new Date()) {
   const today = log.ymd(now);
   let open = 0, due = 0, any = false;
   for (const card of layout.cards()) {
@@ -48,7 +48,7 @@ export async function taskCounts(now = new Date()) {
 }
 
 // Own events of every live Calendar card (read only; the card keeps them in its own log piece).
-export async function ownEvents() {
+async function ownEvents() {
   const out = [];
   for (const card of layout.cards()) {
     if (card.type !== "calendar" || card.removed || card.hidden) continue;

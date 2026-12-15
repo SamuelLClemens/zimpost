@@ -196,7 +196,7 @@ export async function getJson(kind, place) {
 }
 
 // Turns the raw multi-model reply into the record the card stores and paints.
-export function processForecast(d, now = Date.now()) {
+function processForecast(d, now = Date.now()) {
   const C = d.current || {};
   const current = {
     temp: C.temperature_2m, apparent: C.apparent_temperature, code: C.weather_code,
@@ -254,11 +254,11 @@ function minutelyOf(d) {
   return Object.keys(p).length ? { t: M.time, p } : null;
 }
 
-export async function fetchForecast(place) {
+async function fetchForecast(place) {
   return processForecast(await getJson("forecast", place));
 }
 
-export async function fetchAir(place) {
+async function fetchAir(place) {
   const j = await getJson("air", place);
   const c = j.current || {};
   return { fetchedAt: Date.now(), aqi: c.us_aqi, pm25: c.pm2_5 };
