@@ -2,7 +2,7 @@
 
 Owner rule of 2026-12-08: the device talks only to our own server. The user-facing wording of a privacy
 page (audit P7) is a legal matter for Omer Hanegbi or Omri Siri; this file lists the facts only.
-`site/_headers` sets `connect-src 'self'`, and `scripts/check.py` (guard csp) fails on any other host in
+`site/_headers` sets `connect-src 'self'`, and `scripts/check.py` (guards csp and notes) fails on any other host in
 it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `site/js`.
 
 ## Calls from the device (all to our own origin, POST, app key in a header)
@@ -12,12 +12,18 @@ it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `
 | `/api/places`, `/api/news`, `/api/search` | typed place name, feed ids | GDELT and the catalogue outlets |
 | `/api/calendar` | a private calendar link (a secret) | the calendar host |
 | `/api/stocks`, `/api/fx`, `/api/holidays`, `/api/daily`, `/api/archive`, `/api/placepic` | tickers, a year, nothing | the named providers |
+| `/api/oauth` (ZP-T16, found by the ZP-M4 network log) | `op` (`status` or `start`) and `provider` (`google`); nothing personal | no outside company. It returns whether the Google client is set up, and for `start` the public client id, the fixed redirect address and the scopes. The client secret is never returned; nothing is logged. |
 
 ## Other contact with an outside company (not a background call; the user acts)
 - Links the user taps: outlet articles, Open-Meteo, Hebcal and exchange-rate attributions, ZimplyTax.
 - News "Save a copy" opens `https://web.archive.org/save/<article link>` in a new tab (`site/js/widgets/news.js`):
   the Internet Archive sees the user's address and the article link. Listed on the owner desk; not changed here.
-- Google sign-in is a full-page redirect to `accounts.google.com` (OAuth, user starts it).
+- Google sign-in (Settings, Calendars, Connect; the user starts it) is a full-page redirect to `accounts.google.com`
+  (`site/js/lib/oauth-start.js`). The address carries the public client id, the fixed redirect address, the scopes, a
+  random state and the S256 challenge of a one-time verifier; the verifier stays on the phone (`zimpost-secrets`). It
+  carries no app key, no place, no calendar link and no personal value. Google sends the phone back to `/oauth/` with a
+  one-time code, which the page removes from the address bar at once and, in this release, drops unused (the exchange is
+  a later slice, so no Google token is stored yet).
 - Cloudflare Web Analytics is injected on the production host by Cloudflare (blocked by the policy; owner step).
 
 ## Static files read by the phone (ZP-N2)
@@ -26,3 +32,8 @@ it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `
   a country file is read when the user taps Map on a story. The matching of a story to a place runs on the phone.
   The files are Natural Earth shapes, public domain, converted once by `scripts/build-maps.py`. The service worker does
   not install them with a release (about 2.5 MB); they are fetched when needed.
+
+## Kept in step by a guard (ZP-T16)
+`scripts/check_notes.py` (guard `notes` in `scripts/check.py`) fails when a route in `functions/api/` or a `/api/<name>`
+call in `site/js`, `site/oauth` or `site/tales` is not named in this file, or when this file names an `/api/<name>` that
+no longer exists. The wording of a user-facing privacy page stays with Omer Hanegbi or Omri Siri; none exists yet.
