@@ -24,7 +24,7 @@ Status key: `[ ]` open. Owner steps are written in full in the audit (`docs/AUDI
 
 - [ ] Deploy path: Cloudflare Pages builds from the private repository, output directory `site`, no build command. Source: `CLAUDE.md`, "Stack"; `docs/ops.md` section 3 (Restore notes).
 - [ ] Cloudflare Pages project name and account owner: UNKNOWN in the repository. Owner records them in the password manager. Source: `docs/ops.md` section 3 ("Domain" line refers to the owner's accounts).
-- [ ] Hourly live check runs and is not paused (GitHub Actions tab, workflow `uptime`, opened once a month). Source: `docs/ops.md` section 1; `.github/workflows/uptime.yml`.
+- [ ] Daily live check runs and is not paused (GitHub Actions tab, workflow `uptime`, opened once a month). Source: `docs/ops.md` section 1; `.github/workflows/uptime.yml`.
 - [ ] A manual live check after the release: Actions, `uptime`, Run workflow. Source: `docs/ops.md` section 1 ("Run it by hand").
 - [ ] Confirm no open GitHub issue labelled `uptime` after the deploy. Source: `docs/ops.md` section 1 (issue behaviour).
 

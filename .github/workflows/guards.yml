@@ -72,6 +72,12 @@ jobs:
       - name: Loading shapes and pressed state (ZP-C12b, 375 px)
         if: always()
         run: python3 -I scripts/browser/test_c12b.py
+      - name: Sports card (E1, 375 px, right to left, 1280 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_sports_card.py
+          RTL=1 python3 -I scripts/browser/test_sports_card.py
+          WIDTH=1280 python3 -I scripts/browser/test_sports_card.py
       - name: Stock page and tile (look D, 48 px price, arrow and sign, range switch with no request, no red, standing line, News card bar)
         if: always()
         run: python3 -I scripts/browser/test_stocks_page.py

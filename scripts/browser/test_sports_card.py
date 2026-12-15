@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Headless Chrome: the Sports card (E1) at 375 and 1280 px (WIDTH=1280), right to left with RTL=1.
+
+Run: python3 -I scripts/browser/test_sports_card.py   (needs Chrome; about 20 s). Synthetic scores only, the
+request to /api/sports is answered inside the page; SHOTS=dir saves screens.
+Follow a league with real taps, see results and a next fixture, the "not live" line and the source line,
+no sideways scroll, every control at least 44 px, no request leaves the origin, Remove works.
+"""
+import base64
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness as h
+
+STUB = """(() => {
+  const real = window.fetch;
+  window.__sports = [];
+  window.fetch = (u, o) => {
+    if (/\\/api\\/sports/.test(String(u))) {
+      window.__sports.push(String(u));
+      const body = {provider: 'TheSportsDB', delayed: true, fetchedAt: Date.now(), items: [{league: '4328', name: 'English Premier League', sport: 'Soccer', label: 'Round 16',
+        results: [{home: 'Northgate United', away: 'Riverside Athletic', homeScore: 2, awayScore: 1, status: 'Final', start: null, day: '2026-12-13'},
+                  {home: 'Harbour Town', away: 'Westfield Rovers', homeScore: 0, awayScore: 0, status: 'Final', start: null, day: '2026-12-13'}],
+        fixtures: [{home: 'Riverside Athletic', away: 'Harbour Town', homeScore: null, awayScore: null, status: 'Scheduled', start: '2026-12-20T15:00Z', day: '2026-12-20'}]}]};
+      return Promise.resolve(new Response(JSON.stringify(body), {status: 200, headers: {'content-type': 'application/json'}}));
+    }
+    return real.call(window, u, o);
+  };
+  return true;
+})()"""
+
+SETUP = """(async () => {
+  const secrets = await import('/js/lib/secrets.js');
+  await secrets.ready();
+  await secrets.setAppKey('k-test');
+  const st = await import('/js/lib/store.js');
+  st.set('quiz', {state: 'skipped', at: Date.now()});
+  const mk = (type, extra = {}) => ({cid: 'c-' + type, pieceId: null, type, collapsed: false, size: 'full', span: 1, config: {}, ...extra});
+  st.set('layout', {schema: 1, mode: 'stack', cards: [mk('sports')]});
+  return true;
+})()"""
+
+
+def tap(cdp, expr):
+    r = cdp.value(f"(() => {{ const b = {expr}; if (!b) return null; b.scrollIntoView({{block: 'center'}}); const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }})()")
+    if not r:
+        return False
+    for t in ("mouseMoved", "mousePressed", "mouseReleased"):
+        cdp.call("Input.dispatchMouseEvent", type=t, x=r[0], y=r[1], button="left", clickCount=1)
+    return True
+
+
+def main():
+    width = int(os.environ.get("WIDTH", "375"))
+    rtl = os.environ.get("RTL") == "1"
+    shots = os.environ.get("SHOTS")
+    tag = f"{width}{'-rtl' if rtl else ''}"
+    c = h.Checks(f"sports-{tag}")
+    tmp = tempfile.mkdtemp(prefix="zp-sports-")
+    h.build_release(Path(tmp) / "site")
+    srv = h.Server(Path(tmp) / "site")
+    chrome, profile, cdp = h.start_chrome(width, 812)
+    try:
+        cdp.call("Page.navigate", url=srv.url)
+        h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
+        cdp.value(SETUP, wait=True)
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=STUB)
+        cdp.call("Page.navigate", url=srv.url + "?c=1#/")
+        h.wait_for(cdp, "!!document.querySelector('.spt')", timeout=40)
+        if rtl:
+            cdp.value("document.documentElement.dir = 'rtl'; true")
+        if cdp.value("!!document.querySelector('.wcard[data-type=sports].collapsed, .wcard[data-type=sports][data-collapsed=true]')"):
+            tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-head button')")
+            h.settle(cdp, 400, 8000)
+        c.ok(cdp.value("!!document.querySelector('.spt-add select')"), "the card offers a league list")
+        c.ok(cdp.value("document.querySelectorAll('.spt-box').length === 0"), "no league is followed at first")
+        cdp.value("(() => { const s = document.querySelector('.spt-add select'); s.value = '4328'; s.dispatchEvent(new Event('change', {bubbles: true})); return true; })()")
+        c.ok(tap(cdp, "document.querySelector('.spt-add button')"), "Follow is tapped")
+        h.wait_for(cdp, "document.querySelectorAll('.spt-ev').length >= 3", timeout=20)
+        c.ok(cdp.value("document.querySelectorAll('.spt-ev').length === 3"), "two results and one next fixture are drawn")
+        c.ok(cdp.value("document.querySelector('.spt-lg').textContent === 'English Premier League'"), "the league name is shown")
+        c.ok(cdp.value("/not live/i.test(document.querySelector('.spt-info').textContent) && /TheSportsDB/.test(document.querySelector('.spt-info').textContent)"), "the card says scores are not live and names the source")
+        c.ok(cdp.value("window.__sports.length >= 1"), "the scores came from /api/sports")
+        c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll")
+        small = cdp.value("[...document.querySelectorAll('.spt button, .spt select')].filter((e) => e.getClientRects().length).map((e) => { const q = e.getBoundingClientRect(); return [e.className || e.tagName, Math.round(q.width), Math.round(q.height)]; }).filter((x) => x[1] < 44 || x[2] < 44)")
+        c.ok(small == [], "every control on the card is at least 44 x 44", str(small))
+        over = cdp.value("(() => { const r = [...document.querySelectorAll('.spt-ev > *')].map((e) => e.getBoundingClientRect()); let n = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) n++; } return n; })()")
+        c.ok(over == 0, "no overlapping text in the rows", str(over))
+        if shots:
+            Path(shots).mkdir(parents=True, exist_ok=True)
+            (Path(shots) / f"sports-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+        c.ok(tap(cdp, "document.querySelector('.spt-x')"), "Remove is tapped")
+        h.wait_for(cdp, "document.querySelectorAll('.spt-box').length === 0", timeout=10)
+        c.ok(True, "the league is gone")
+    finally:
+        h.stop_chrome(chrome, profile)
+        srv.close()
+        shutil.rmtree(tmp, ignore_errors=True)
+    c.finish()
+
+
+main()

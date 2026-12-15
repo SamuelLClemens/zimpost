@@ -1,10 +1,10 @@
 name: uptime
-# Hourly check of https://zimpost.com/. It fetches the start page and asset-manifest.json and
+# Daily check (owner decision 2026-12-16, Actions budget) of https://zimpost.com/. It fetches the start page and asset-manifest.json and
 # compares the live `version` with the one on `main`. No secret, no analytics call.
 # Opens one issue when the check fails, closes it on recovery. Steps: docs/ops.md
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "23 6 * * *"
   workflow_dispatch:
     inputs:
       expect_version:

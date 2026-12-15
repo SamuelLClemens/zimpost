@@ -8,7 +8,7 @@ Milestones: M1 daily use (slice 13), M2 personal complete (15), M3 household (20
 Plan and slice roadmap: `docs/PLAN.md` (open work); merged history: `docs/PLAN-DONE.md`. Research: `docs/RESEARCH.md`. Last session and next
 prompt: `docs/HANDOFF.md`. Start each session from this file, the handoff and the files the
 slice names. Never read the whole repo.
-Rollback, restore and running cost: `docs/ops.md`. Hourly live check: `.github/workflows/uptime.yml`.
+Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/workflows/uptime.yml`.
 
 ## Owner
 - Not technical, visual learner, ADHD. Short text, pictures, one small step per message.

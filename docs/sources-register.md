@@ -90,7 +90,7 @@ shows "unverified" for any ownership line not backed by this register.
 | Netvibes consumer product closed 2025 | `docs/RESEARCH.md` | ESTIMATED. Heard in a search sweep; no link found |
 | GDELT DOC API for place stories and search | `functions/api/places.js`, `search.js` | Terms were read earlier (`docs/news-design.md`). A keyless call in this slice returned HTTP 429 (rate limit), so the live answer was not spot-checked. Sources: [GDELT about](https://www.gdeltproject.org/about.html); [GDELT blog](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/); [Wikipedia](https://en.wikipedia.org/wiki/GDELT_Project). Not counted in the totals above |
 | Internet Archive availability lookup for saved articles | `functions/api/archive.js` | Sources: [Wayback API](https://archive.org/help/wayback_api.php); [Archive web help](https://archive.org/web/); [Wikipedia](https://en.wikipedia.org/wiki/Wayback_Machine). Not spot-checked live. Not counted in the totals above |
-| Sports scores | `docs/sports-source.md` | Not shipped: there is no `functions/api/sports.js`. Excluded |
+| Sports scores | `docs/sports-source.md` | Shipped in E1 (2026-12-16): `functions/api/sports.js`, text only, delayed, no badges |
 
 ## Placeholder text
 
