@@ -187,6 +187,10 @@ def check_dead_code():
     unused, orphans, _, _ = _load("scripts/measure/dead_exports.py", "dead_exports").scan()
     return [f"{f}: export {n} is used nowhere else (drop the export, or delete it if nothing uses it)" for f, n in unused] + [f"{f}: no file mentions it" for f in orphans]
 
+def check_notes():
+    """ZP-T16: docs/what-leaves-your-phone.md names every /api route (scripts/check_notes.py)."""
+    return _load("scripts/check_notes.py", "check_notes").check_notes()
+
 def check_console():
     """No console output in functions/: a request body or calendar link must never reach a log.
     A line may opt out with the marker `allow-console`."""
@@ -301,7 +305,7 @@ def check_tests():
     return errs
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing), ("dead-code", check_dead_code),
+          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing), ("dead-code", check_dead_code), ("notes", check_notes),
           ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("tests", check_tests)]
 
 def main():
