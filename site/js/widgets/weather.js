@@ -272,7 +272,7 @@ export async function render(host, ctx) {
       host.innerHTML = notice
         ? `<p class="notice">Could not load the forecast. Check your connection and try again.</p>
            <button type="button" class="btn-quiet" data-act="refresh">Try again</button>`
-        : '<p class="skeleton">Loading weather...</p>';
+        : '<div class="skel" role="status" aria-label="Loading weather"><span class="skel-line skel-head"></span><span class="skel-line"></span><span class="skel-line skel-short"></span></div>';
       ctx.summary(notice ? "No weather yet" : "Loading...");
       return;
     }

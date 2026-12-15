@@ -204,6 +204,7 @@ export async function render(host, ctx) {
         <button class="btn-quiet nw-refresh" type="button" data-act="refresh"${busy ? " disabled" : ""}>Refresh</button>
       </div>
       ${calm}
+      ${!list.length && !problem && busy && !searching() ? '<div class="skel" aria-hidden="true"><span class="skel-line skel-head"></span><span class="skel-line"></span><span class="skel-line skel-short"></span><span class="skel-line skel-head"></span><span class="skel-line"></span></div>' : ""}
       ${searching() ? liveHtml() : ""}
       ${searching() ? `<p class="nw-count" role="status">${list.length ? `${list.length} stories found${list.length === 60 ? " (first 60)" : ""}.` : "Nothing found. Try fewer words, another place or a longer age."}</p>` : ""}
       ${list.length ? `<ol class="nw-list">${gl ? gl.map((g) => groupHtml(g, ago, updated, { more: fb[g.lead.link] === "more", less: fb[g.lead.link] === "less", saved: sv.has(saved, g.lead.link) })).join("") : list.map(storyHtml).join("")}</ol>` : ""}

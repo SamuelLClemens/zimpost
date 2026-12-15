@@ -178,6 +178,10 @@ def check_contrast():
     spec.loader.exec_module(mod)
     return mod.measure()
 
+def check_spacing():
+    """Padding, margin and gap use the spacing scale (scripts/check_spacing.py)."""
+    return _load("scripts/check_spacing.py", "check_spacing").check_spacing()
+
 def check_console():
     """No console output in functions/: a request body or calendar link must never reach a log.
     A line may opt out with the marker `allow-console`."""
@@ -292,7 +296,7 @@ def check_tests():
     return errs
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice),
+          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing),
           ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("tests", check_tests)]
 
 def main():

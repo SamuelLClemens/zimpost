@@ -69,6 +69,9 @@ jobs:
       - name: Calendar and Lists (look D, week strip, Now line, round ticks, ... menu, Undo bar, bin, typed text kept)
         if: always()
         run: python3 -I scripts/browser/test_lists.py
+      - name: Loading shapes and pressed state (ZP-C12b, 375 px)
+        if: always()
+        run: python3 -I scripts/browser/test_c12b.py
       - name: Stock page and tile (look D, 48 px price, arrow and sign, range switch with no request, no red, standing line, News card bar)
         if: always()
         run: python3 -I scripts/browser/test_stocks_page.py
