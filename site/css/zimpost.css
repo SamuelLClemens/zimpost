@@ -150,6 +150,21 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 /* Link to the separate ZimplyTax app (PLAN "ZimplyTax link"). */
 .foot-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); color: var(--text); font-weight: 700; }
 .skeleton { color: var(--muted); }
+/* Loading placeholders (ZP-C12b): grey shapes where text will land, one status for a screen reader. Decoration only. */
+.skel { display: grid; gap: var(--sp-2); padding: var(--sp-2) 0; }
+.skel-line { display: block; height: 14px; border-radius: var(--r-chip); background: var(--skel); }
+.skel-short { width: 60%; }
+.skel-head { height: 22px; width: 40%; }
+@media (prefers-reduced-motion: no-preference) {
+  .skel-line { animation: skel-pulse 1.4s ease-in-out infinite; }
+  @keyframes skel-pulse { 50% { opacity: 0.55; } }
+}
+/* Pressed state (ZP-C12b): every button, tile and summary dims a little while a finger is on it. */
+button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-quiet:active, a.tile:active, summary:active, .chip:active { filter: brightness(0.9); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .btn-quiet, .chip, .tile { transition: transform var(--t-fast); }
+  .btn:not([disabled]):active, .btn-quiet:not(:disabled):active, .chip:active, a.tile:active { transform: scale(0.98); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .hero { animation: rise var(--t-slow) ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -548,7 +563,7 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .cal-sets .cal-chips { margin: var(--sp-2) 0; }
 .cal-hols { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; gap: var(--sp-2); }
 .cal-hol { display: flex; gap: var(--sp-3); align-items: flex-start; }
-.cal-hol .cal-mk-sw { margin-top: 5px; }
+.cal-hol .cal-mk-sw { margin-top: var(--sp-1); }
 .cal-he { font-size: var(--fs-s); color: var(--muted); }
 .cal-sets summary::after { content: "\25BE"; margin-left: var(--sp-2); }
 .cal-sets[open] summary::after { content: "\25B4"; }

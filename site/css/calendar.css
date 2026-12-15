@@ -124,7 +124,7 @@
 .cal-sets .cal-chips { margin: var(--sp-2) 0; }
 .cal-hols { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; gap: var(--sp-2); }
 .cal-hol { display: flex; gap: var(--sp-3); align-items: flex-start; }
-.cal-hol .cal-mk-sw { margin-top: 5px; }
+.cal-hol .cal-mk-sw { margin-top: var(--sp-1); }
 .cal-he { font-size: var(--fs-s); color: var(--muted); }
 .cal-sets summary::after { content: "\25BE"; margin-left: var(--sp-2); }
 .cal-sets[open] summary::after { content: "\25B4"; }
