@@ -456,15 +456,28 @@ export async function render(host, ctx) {
     main.hidden = true;
     openForm(formZone, start, {
       onDraft: (d) => ctx.device.set("draft", d),
-      onCancel: closeForm,
+      onCancel: (typed) => {
+        closeForm();
+        if (typed) snack.show("Draft discarded", async () => { showForm({ fields: typed, restored: true }); }, { after: host.closest(".wcard") || host });
+      },
       onSave: async (fields, editId) => {
         const fresh = await ctx.piece.read();
         const base = fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog();
-        const next = editId ? log.append(base, { op: "edit", id: editId, patch: fields }) : log.append(base, { op: "add", id: log.newId(), item: fields });
+        const newId = editId ? null : log.newId();
+        const next = editId ? log.append(base, { op: "edit", id: editId, patch: fields }) : log.append(base, { op: "add", id: newId, item: fields });
         await ctx.piece.write(next);
         await reload();
         st.sel = fields.date;
         closeForm();
+        if (newId) { // like Google Calendar's "Event saved": say so and offer Undo (the event goes to the bin, nothing is erased)
+          const t = fields.title.length > 30 ? fields.title.slice(0, 30) + "..." : fields.title;
+          snack.show(`Saved "${t}"`, async () => {
+            const cur = await ctx.piece.read();
+            await ctx.piece.write(log.append(cur && Array.isArray(cur.ops) ? cur : log.emptyLog(), { op: "del", id: newId }));
+            await reload();
+            paint();
+          }, { after: host.closest(".wcard") || host });
+        }
       },
     });
   }

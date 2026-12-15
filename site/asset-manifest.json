@@ -1,5 +1,5 @@
 {
- "version": "015578eee2",
+ "version": "dd700ef8b0",
  "files": {
   "index.html": "493be72e1654",
   "sw.js": "51e9245da276",
@@ -27,7 +27,7 @@
   "js/lib/backup.js": "0488ef94992c",
   "js/lib/budget-data.js": "755ff1ab5f93",
   "js/lib/cal-drag.js": "f24540de9f7e",
-  "js/lib/cal-form.js": "5a37110ae190",
+  "js/lib/cal-form.js": "f74f7b5c20b0",
   "js/lib/cal-list.js": "b9d38967e9ae",
   "js/lib/cal-log.js": "ae97efb0fb79",
   "js/lib/cal-private.js": "e81b23fb2371",
@@ -117,7 +117,7 @@
   "js/screens/settings.js": "da341b62387c",
   "js/screens/today.js": "4e5ff4cfb475",
   "js/widgets/budget.js": "4f8dbae3fb56",
-  "js/widgets/calendar.js": "06149c6303ef",
+  "js/widgets/calendar.js": "e058f3de0b23",
   "js/widgets/calm.js": "742d58aae858",
   "js/widgets/glance.js": "0f37fb8b7480",
   "js/widgets/mycal.js": "118a11ac36ca",

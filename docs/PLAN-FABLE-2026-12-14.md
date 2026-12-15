@@ -1,0 +1,94 @@
+# Zimpost: plan to 9 and 10 on all 16 criteria
+
+Written by Fable, 2026-12-14. Sources: `docs/SCORE-2026-12-14.md`, a Sonnet digest of `docs/PLAN.md` and `docs/IDEAS.md` on `origin/main`, the master handoff note, `status/Zimpost.md`, `OWNER-PLAN.md`.
+Every "to" value is ESTIMATED until measured on the real screen. Nothing from the current plan is removed: this file reorders and adds.
+Legal, consent and contract points are not answered here: they go to Omer Hanegbi or Omri Siri.
+Already merged this week (not planned again): sharing design docs (PR 139), ZP-CAL1 (PR 140), ZP-CAL2 (PR 141).
+
+## 1. The 16 criteria
+
+| C | Today | Target | The one cause of the gap |
+|---|---|---|---|
+| C1 Speed | 10 | 10 | Not re-measured after the calendar work (ZP-M1) |
+| C2 Accessibility | 9 | 10 | VoiceOver pass on a real iPhone is missing |
+| C3 Headers | 10 | 10 | None |
+| C4 Privacy and secrets | 7 | 9 | Three open decisions: analytics, archive link, shared app key |
+| C5 Updates, no data loss | 8 | 9 | No real-phone proof |
+| C6 Layout 375 px | 7 | 9 | 17 right-to-left overlaps on home (ZP-RTL1); iPhone not checked |
+| C7 Content | 5 | 9 | Share of planned features that are live is not recorded (ZP-M2) |
+| C8 Translations | 4 | 9 | English only; language decision open (ZP-OWN-LANG) |
+| C9 Tests and guards | 8 | 9 | Flaky CI test needs re-runs (ZP-FLAKE1) |
+| C10 Owner and legal | 2 | 9 | Owner desk and counsel items open |
+| C11 Task flow | 6 | 9 | Not re-measured after ZP-CAL1 and ZP-CAL2 |
+| C12 Design vs leader | 6 to 7 | 9 | Spacing rhythm, colour hierarchy, loading states |
+| C13 Code quality | 7 | 9 | Dead code and duplicates not counted (ZP-M3) |
+| C14 Security in depth | 5 | 9 | Sharing review items 18 to 20 and the shared app key are open |
+| C15 Engagement | 6 | 9 | Today does not show the next event or what is coming |
+| C16 Trust and honesty | UNKNOWN | 9 | Never measured: network log against the privacy text (ZP-M4) |
+
+## 2. Slices in build order
+
+Model: Sonnet medium unless the row says otherwise. Every slice is proven at 375 px and 1280 px.
+
+| # | Id | What it does | Moves (ESTIMATED) | Done when | Size | Owner |
+|---|---|---|---|---|---|---|
+| 1 | ZP-CAL3 (being built) | Event colour from its calendar, today ring, at most 3 dots and "+N" | C12 6.5 to 8 | 375 px month view shows all three; contrast 4.5 or more | M | no |
+| 2 | ZP-CAL4 | Today shows the next event and a "Coming up" count | C15 6 to 8 | 375 px: Today names the next event within the first screen | S | no |
+| 3 | ZP-M1 to ZP-M4 (measuring) | Lighthouse again, planned-feature share, dead code count, network log against the privacy text | C16 UNKNOWN to a number, C1, C7, C13 get dated numbers | `docs/MEASURE-<date>.md` with the numbers | S | no |
+| 4 | ZP-M5 (new, measuring) | Taps, seconds, wrong input, Back and deep link for "add an event"; screenshots next to Google Calendar, 10 points | C11 6 to 8, C12 number | Pairs at 375 px in `docs/`; under 4 taps, under 15 s | S | no |
+| 5 | ZP-C12b (new), "loading placeholders" and "swipe row actions" from IDEAS | One spacing scale, one colour order, loading placeholders, pressed state | C12 8 to 9 | 10 of 10 points in the ZP-M5 list | M | no |
+| 6 | ZP-RTL1, "week-grid 11 px labels" | Fix the 17 right-to-left overlaps and the small labels | C6 7 to 9 | RTL test list: 0 overlaps at 375 px | M | no |
+| 7 | ZP-FLAKE1 | Replace fixed waits and the Tab walk in CI tests | C9 8 to 9 | 5 local runs in a row green, no re-run | S | no |
+| 8 | ZP-C13 (new), ZP-P3 | Remove what ZP-M3 counted; clean the "damaged" store of old plain values | C13 7 to 9 | Dead-code count 0; test for ZP-P3 | M | no |
+| 9 | ZP-T16 (new) | Fix every mismatch ZP-M4 finds; ZP-DATA1 source register | C16 to 9, C4 | Privacy text matches the log line by line | S | wording: owner |
+| 10 | ZP-UI7 | Settings, Tools and Checkup in the new look | C12 | 375 px screenshots pass the 10 points | M | no |
+| 11 | Rescued cards E1, E5, E6, E7 | Sports, habits, people, meals cards in look D | C7 | Each card on Today at 375 px | M | no |
+| 12 | "One-line Today summary", "search across the whole app" (IDEAS) | A reason to open the app each morning | C15 8 to 9 | 375 px: summary line present, search finds a note and an event | M | no |
+| 13 | ZP-SCOPE (new) | Owner marks which planned features belong to "version 1" | C7 honest base | List in `docs/PLAN.md` with the date | S | yes |
+| 14 | ZP-KEY (new id), ZP-ARCH1, ZP-WXPROXY | Shared app key, archive link through our own server, weather through our server | C4 7 to 9, C14 5 to 7 | Network log: the device calls only our server | M | yes: three decisions |
+| 15 | `www.zimpost.com`, rate limit rule `api-flood` | Redirect and flood limit | C14 | `curl` shows the redirect; 429 after the limit | S | yes: Cloudflare steps |
+| 16 | ZP-PHONE (ZP-IPHONE1, ZP-P11, 9b, ZP-UI4b, ZP-UPD1, ZP-A11Y1 checks) | One iPhone session: Bin, Calendar, First run, update, VoiceOver | C5 8 to 9, C2 9 to 10, C6 | Owner answers each step | S | yes |
+| 17 | ZP-OPS1, ZP-B1 | Uptime check, rollback page, whole-app backup (never reads `keys`) | C5 | Restore test passes locally | M | no |
+| 18 | ZP-I18N2, language picker, ZP-OWN-LANG | All strings in the string layer; drafts (Haiku low); native reader | C8 4 to 9 | Key parity and a signed brief per language | M | yes: languages, readers |
+| 19 | D1 (design merged in PR 139) | Calendar share by QR, live view, Stop and Resume. Never self-merge | C7, C14 to 9 after review | Review PASS on items 18 to 20; Stop ends access in under 5 s | L (Opus high review) | yes: sign lines 3, 5, 8; two-factor sign-in; store choice; outside review |
+| 20 | ZP-LEGAL (new id) | One grouped message for counsel | C10 2 to 9 | Each item answered with a date | S | counsel |
+| 21 | ZP-N3 to ZP-N11, ZP-N2b | Rich news (owner only): listen, context, pictures, threads, compare, map | C7 | Per slice | L | N8, N9: news legal items |
+| 22 | 13b, 13c | Gmail and Outlook "Connect" | C7 | Per slice (Opus token review) | L | yes: app registrations, work IT answer |
+| 23 | 16, 17, 18, 19, 20 | Crypto prototype (Opus high), sync, household, sharing, child role | C7 | Per slice | L | yes: KV, recovery; counsel for 20 |
+| 24 | ZP-ST1 to ZP-ST9 | Stocks free data with disclaimer (ST3 Haiku) | C7 | Per slice | M each | ST5, ST9: counsel |
+| 25 | ZP-FAM1 to ZP-FAM22 | Family centre, end-to-end encrypted | C7, C15 | Per slice | L | several legal points |
+| 26 | ZP-AL1 to ZP-AL14 | After Life | C7 | Per slice | L | AL-Q1 to Q8, legal points |
+| 27 | NR-4, NR-5, NR-7 to NR-17 | Nightaroo at `/tales/`: paused by the owner on 2026-12-10, kept here | C7 | Per slice | L | owner reopens; gates |
+| 28 | Kept, held or small | ZP-SEO1 (held), ZP-E4 AI tidy (not now), 9c, slice 12 wording review, AI clean-up, news country map, Face ID unlock, Shabbat times check, tools extras, "Learn one thing", push notifications, on-device Whisper, Notes wording check | varies | Per idea | S each | some |
+
+## 3. Design leader
+
+Google Calendar for the calendar and Today. Take: an event carries its calendar's colour, a ring marks today, "+N more" instead of crowding, and a short agenda of what comes next. Bin: Gmail and Apple Notes (Restore, "Delete forever"). News: BBC and NPR.
+
+## 4. Owner list
+
+1. Do one iPhone session: Bin, Calendar, First run, update, VoiceOver (ZP-PHONE).
+2. Turn on two-factor sign-in on GitHub and Cloudflare.
+3. Sign the plain-words lines 3, 5 and 8 of the sharing design; choose the store (KV or Durable Object); agree an independent security review.
+4. Decide: analytics, archive link, shared app key (ZP-KEY).
+5. Add the `www.zimpost.com` redirect and the `api-flood` rule in Cloudflare (walkthrough ready).
+6. Mark the "version 1" feature list (ZP-SCOPE).
+7. Decide the languages and name a native reader for each.
+8. Register the Google and Microsoft apps; ask work IT about the work calendar.
+9. Answer AL-Q1 to AL-Q8 and the child visibility question; reopen Nightaroo when wanted.
+10. For Omer Hanegbi or Omri Siri: 15 news legal items, data provider terms for stocks, child data and consent, family centre legal points.
+
+## 5. What cannot reach 9 without people
+
+- C14: capped at 5 to 7 until items 2, 3, 4 and 5 are done.
+- C4: needs item 4. C5 and C2: need item 1.
+- C7: needs item 6; without a signed scope the share stays unknown.
+- C8: needs item 7. C10: needs items 1 to 10.
+
+## 6. Build first (nothing needed from the owner)
+
+1. ZP-CAL4 (ZP-CAL3 is already being built)
+2. ZP-M1 to ZP-M5 (one measuring session)
+3. ZP-RTL1
+
+Expected average (ESTIMATED): today 6.7 over 15 scored; code only: about 7.7; with every owner and counsel item done: 9.2.
