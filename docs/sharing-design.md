@@ -916,7 +916,7 @@ device or plan, and the measured value.
   load and no CSP violation. This needs the owner to turn off automatic script injection and
   HTML-rewriting features for zimpost.com first (15, D1 needs first); until then the check fails
   by design. Because those features can be turned on in the dashboard without a release, the
-  byte-equality part also runs in the hourly `.github/workflows/uptime.yml` (R4-7).
+  byte-equality part also runs in the daily `.github/workflows/uptime.yml` (R4-7).
 - Pending-receive record (NEW-9): a test asserts the record is deleted on confirm, on a final
   `unavailable`, after 10 minutes, and by the start-up sweep, and that it is never in an export
   or a sync push.

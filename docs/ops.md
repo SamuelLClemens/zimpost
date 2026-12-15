@@ -7,7 +7,7 @@ plain text. A rollback or a repository restore therefore cannot lose or expose i
 user for their data to fix an outage.
 
 ## 1. How we notice a problem
-- The workflow `uptime` (`.github/workflows/uptime.yml`) runs every hour at minute 23. It fetches
+- The workflow `uptime` (`.github/workflows/uptime.yml`) runs once a day at 06:23 UTC (owner decision 2026-12-16, Actions budget; it was hourly). It fetches
   `https://zimpost.com/` and `https://zimpost.com/asset-manifest.json`, checks that the start page
   answers 200 and holds the version line, and compares the live `version` with the `version` in
   `site/asset-manifest.json` on `main`. A fresh merge needs minutes to deploy, so a mismatch is

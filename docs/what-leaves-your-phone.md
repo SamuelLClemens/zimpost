@@ -12,6 +12,7 @@ it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `
 | `/api/places`, `/api/news`, `/api/search` | typed place name, feed ids | GDELT and the catalogue outlets |
 | `/api/calendar` | a private calendar link (a secret) | the calendar host |
 | `/api/stocks`, `/api/fx`, `/api/holidays`, `/api/daily`, `/api/archive`, `/api/placepic` | tickers, a year, nothing | the named providers |
+| `/api/sports` (E1) | league numbers (up to 4), nothing personal | TheSportsDB (`www.thesportsdb.com`). The request holds only the numbers of the leagues the card follows; no badges or pictures are passed on; nothing is logged. |
 | `/api/oauth` (ZP-T16, found by the ZP-M4 network log) | `op` (`status` or `start`) and `provider` (`google`); nothing personal | no outside company. It returns whether the Google client is set up, and for `start` the public client id, the fixed redirect address and the scopes. The client secret is never returned; nothing is logged. |
 
 ## Other contact with an outside company (not a background call; the user acts)
