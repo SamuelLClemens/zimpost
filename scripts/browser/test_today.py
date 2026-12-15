@@ -70,7 +70,7 @@ def main():
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
         c.ok(cdp.value(fx.SETUP, wait=True) is True, "fixture set")
-        cdp.sleep(1000)
+        h.settle(cdp, 600, 8000)
         cdp.value(fx.SETUP, wait=True)
         cdp.call("Page.navigate", url=srv.url + "?again=1#/")
         h.wait_for(cdp, "document.querySelectorAll('.wcard').length >= 6")
@@ -78,10 +78,10 @@ def main():
         for word in ("Call the dentist", "Pay the invoice"):
             cdp.value(f"""(() => {{ const f = document.querySelector('[data-cid=c-todo] form'); const i = f.querySelector('input[type=text]');
               i.value = {word!r}; i.dispatchEvent(new Event('input', {{bubbles: true}})); f.requestSubmit(); return true; }})()""")
-            cdp.sleep(500)
+            h.settle(cdp, 500, 8000)
         cdp.value("document.activeElement.blur(); window.scrollTo(0, 0); true")
         h.wait_for(cdp, "!!document.querySelector('.tile:not([hidden])')", timeout=15)
-        cdp.sleep(800)
+        h.settle(cdp, 600, 8000)
         m = cdp.value(MEASURE)
         if os.environ.get("LIST"):
             print(f"  {tag}: {m}")
@@ -103,13 +103,13 @@ def main():
         dm = cdp.value(DATE)
         c.ok(dm["lines"] == 1 and dm["fits"], "the date heading is on one line and fits its box", str(dm))
         cdp.value("document.querySelector('.today-date').style.letterSpacing = '12px'; window.dispatchEvent(new Event('resize')); true")
-        cdp.sleep(500)
+        h.settle(cdp, 500, 8000)
         dw = cdp.value(DATE)
         c.ok(dw["lines"] == 1 and dw["fits"] and len(dw["text"]) < len(dw["long"]), "wide letters (12 px spacing): still one line, and a shorter form of the date", str(dw))
         mw = cdp.value(MEASURE)
         c.ok(mw["todoRow"] is not None and mw["todoRow"][1] <= limit, "wide letters: the first to-do is still above the fold", f"{mw['todoRow']} of {limit}")
         cdp.value("document.querySelector('.today-date').style.letterSpacing = ''; window.dispatchEvent(new Event('resize')); true")
-        cdp.sleep(300)
+        h.settle(cdp, 300, 8000)
         c.ok(m["tile"] is not None and "Team call" in m["tile"][1] and "Next up" in m["tile"][2], "Next up tile holds the event and its full text", str(m["tile"]))
         c.ok(not m["over2"], "0 labels over 2 lines", str(m["over2"]))
         c.ok(not m["wrapped"], "0 short labels wrapped", str(m["wrapped"]))
@@ -126,7 +126,7 @@ def main():
           const item = {date: d, allDay: false, time: '10:00', end: '11:00', type: 'event', title: 'Own coming up test', place: '', note: '', remind: 60};
           await pieces.handle('p-c-calendar', 'calendar', 'log').write(log.append(log.emptyLog(), {op: 'add', id: log.newId(), item}));
           location.hash = '#/news'; return true; })()""", wait=True)
-        cdp.sleep(500)
+        h.settle(cdp, 500, 8000)
         cdp.value("location.hash = '#/'; true")
         got = h.wait_for(cdp, "(document.querySelector('.page:not([hidden]) .today-sum') || {textContent: ''}).textContent.includes('coming up')", timeout=15)
         c.ok(bool(got), "the summary counts what is coming up (1 own event with a reminder)", str(cdp.value("document.querySelector('.page:not([hidden]) .today-sum').textContent")))
@@ -134,15 +134,15 @@ def main():
         # A moved card keeps the person's own order: News goes before Weather, and Today now shows the stored order (glance, news, weather).
         cdp.value("""(async () => { (await import('/js/lib/layout.js')).moveBefore('c-news', 'c-weather'); return true; })()""", wait=True)
         cdp.value("location.hash = '#/news'; true")
-        cdp.sleep(500)
+        h.settle(cdp, 500, 8000)
         cdp.value("location.hash = '#/'; true")
-        cdp.sleep(1200)
+        h.settle(cdp, 600, 8000)
         first = cdp.value("[...document.querySelectorAll('.page:not([hidden]) .stack > .wcard')].map((e) => e.dataset.type).slice(0, 2).join()")
         c.ok(first == "glance,news", "after a move, Today keeps the person's own order", str(first))
         # Calendar, Lists and More still draw their cards through the same code.
         for route, want in (("/calendar", "c-calendar"), ("/lists", "c-todo"), ("/more", "c-tools")):
             cdp.value(f"location.hash = '#{route}'; true")
-            cdp.sleep(900)
+            h.settle(cdp, 600, 8000)
             c.ok(cdp.value(f"!!document.querySelector('.page:not([hidden]) [data-cid={want}]')"), f"{route} still shows {want}")
     finally:
         h.stop_chrome(chrome, profile)

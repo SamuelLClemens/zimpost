@@ -197,16 +197,16 @@ def run(width, dark, he, full):
             type_in(cdp, "#fr-link", LINK)
             c.ok(cdp.value("!!document.querySelector(\".qz[data-dirty='1']\")") is True, "typed text marks the page unsaved (an update will wait)")
             cdp.value("location.hash = '#/news'; true")
-            cdp.sleep(700)
+            h.settle(cdp, 600, 8000)
             c.ok(cdp.value("!!document.querySelector('.page[data-path=\"/quiz\"]') && document.querySelector('.page[data-path=\"/quiz\"]').hidden") is True, "switching tab keeps the first run, hidden")
             cdp.value("location.hash = '#/quiz'; true")
-            cdp.sleep(700)
+            h.settle(cdp, 600, 8000)
             vals = cdp.value("[...document.querySelectorAll('input[data-f]')].map(i => i.value)")
             c.ok(vals == ["Sampleville", "samplea, SAMPLEB", LINK] and step_of(cdp) == "3", "after a tab switch step 3 and every typed value are still there")
             # Escape never throws typed text away
             cdp.value("document.querySelector('#fr-city').focus(); true")
             key(cdp, "Escape", "Escape", 27)
-            cdp.sleep(300)
+            h.settle(cdp, 300, 8000)
             c.ok(step_of(cdp) == "3" and cdp.value("location.hash") == "#/quiz", "Escape with typed text leaves the step as it is")
         else:
             type_in(cdp, "#fr-city", "Sampleville")
@@ -224,7 +224,7 @@ def run(width, dark, he, full):
         flow_reqs = cdp.value("window.__reqs")   # everything the page asked for up to now, the flow itself
         click(cdp, "[data-main]"); taps += 1
         h.wait_for(cdp, "!document.querySelector('.qz') && document.querySelectorAll('.page:not([hidden]) .wcard').length > 0", timeout=15)
-        cdp.sleep(800)
+        h.settle(cdp, 600, 8000)
         types = cdp.value("[...document.querySelectorAll('.page:not([hidden]) .wcard')].map(e => e.dataset.type)")
         six = ["weather", "calendar", "todo", "shopping", "stocks", "news"]
         c.ok(all(t in types for t in six), "Today shows all six cards", str(types))
@@ -258,7 +258,7 @@ def run(width, dark, he, full):
             for _ in range(s - 1):
                 click(cdp, "[data-main]")
                 h.wait_for(cdp, "true", timeout=1)
-                cdp.sleep(200)
+                h.settle(cdp, 200, 8000)
             got = step_of(cdp)
             c.ok(got == str(s), f"skip run {s}: the flow is on step {s}", str(got))
             click(cdp, "[data-skip]")
@@ -273,9 +273,9 @@ def run(width, dark, he, full):
           const st = await import('/js/lib/store.js'); const lay = st.get('layout'); lay.cards = c; st.set('layout', lay); return true; })()""", wait=True)
         pending_again(cdp, srv.url, tag)
         click(cdp, "[data-main]")
-        cdp.sleep(200)
+        h.settle(cdp, 200, 8000)
         click(cdp, "[data-main]")
-        cdp.sleep(300)
+        h.settle(cdp, 300, 8000)
         after = cdp.value(LAYOUT_COUNTS, wait=True)
         c.ok(after["n"] == before["n"], "a second run adds no card", f"{before['n']} -> {after['n']}")
         c.ok(all(after["t"].get(t) == 1 for t in six), "a second run leaves exactly one of each", str(after["t"]))
@@ -286,15 +286,15 @@ def run(width, dark, he, full):
         # ---- a problem in step 3: shown once, the text kept, nothing stored, nothing sent, the next press moves on
         pending_again(cdp, srv.url, tag)
         click(cdp, "[data-main]")
-        cdp.sleep(200)
+        h.settle(cdp, 200, 8000)
         click(cdp, "[data-main]")
-        cdp.sleep(300)
+        h.settle(cdp, 300, 8000)
         n_cals = cdp.value("(async () => (await import('/js/lib/cal-list.js')).list().length)()", wait=True)
         n_reqs = cdp.value("window.__reqs.length")
         bad_link = f"https://example.com/private-{SECRET}/basic.ics"
         type_in(cdp, "#fr-link", bad_link)
         click(cdp, "[data-main]")
-        cdp.sleep(500)
+        h.settle(cdp, 500, 8000)
         msg = cdp.value("document.querySelector('#fr-status').textContent")
         c.ok(step_of(cdp) == "3" and "not allowed" in msg, "a link on a host that is not allowed: the step stays and says why", msg)
         c.ok(SECRET not in msg and "example.com" not in msg, "the message holds no part of the link", msg)
@@ -306,7 +306,7 @@ def run(width, dark, he, full):
         shoot("3-problem")
         c.ok(not any(SECRET in l for l in cdp.value("window.__logs")) and cdp.value(TOKEN_IN_STORAGE) == [], "no console line and no stored value holds it")
         click(cdp, "[data-main]")
-        cdp.sleep(400)
+        h.settle(cdp, 400, 8000)
         c.ok(step_of(cdp) == "4", "the next press moves on to step 4")
         c.ok(cdp.value(TOKEN_IN_STORAGE) == [] and cdp.value("(async () => (await import('/js/lib/cal-list.js')).list().length)()", wait=True) == n_cals, "the link that did not work was dropped, not stored")
         # ---- the keyboard
@@ -318,7 +318,7 @@ def run(width, dark, he, full):
         c.ok("main" in stops and "skip" in stops, "step 1: Tab reaches the main button and Skip for now", str(stops))
         cdp.value("document.querySelector('[data-main]').focus(); true")
         key(cdp, "Enter", "Enter", 13)
-        cdp.sleep(300)
+        h.settle(cdp, 300, 8000)
         c.ok(step_of(cdp) == "2" and cdp.value("document.activeElement.classList.contains('qz-q')"), "Enter on the main button opens step 2 and the heading takes the focus")
         stops = []
         for _ in range(10):
@@ -327,7 +327,7 @@ def run(width, dark, he, full):
         c.ok(stops.count("checkbox") == 6 and "main" in stops and "skip" in stops, "step 2: Tab reaches the six tiles, the main button and Skip for now", str(stops))
         cdp.value("document.querySelector('.fr-tile input').focus(); true")
         key(cdp, " ", "Space", 32)
-        cdp.sleep(150)
+        h.settle(cdp, 150, 8000)
         c.ok(cdp.value("document.querySelector('.fr-tile input').checked") is False, "Space switches a tile off")
         key(cdp, "Escape", "Escape", 27)
         h.wait_for(cdp, "!document.querySelector('.qz')", timeout=8)

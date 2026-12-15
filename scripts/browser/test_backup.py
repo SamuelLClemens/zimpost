@@ -114,7 +114,7 @@ def main():
         shot = os.environ.get("SHOT")
         if shot:
             cdp.value("document.querySelector('#backup').scrollIntoView(); true")
-            cdp.sleep(300)
+            h.settle(cdp, 300, 8000)
             Path(shot).write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
         c.ok(cdp.value("document.documentElement.scrollWidth <= 376"), "no sideways scroll at 375 px")
         cdp.value("""(() => { window.__opened.length = 0; document.querySelector('[data-bk-go]').click(); return true; })()""")

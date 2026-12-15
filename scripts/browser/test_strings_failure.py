@@ -44,7 +44,7 @@ def main():
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "document.getElementById('version') && /Version [0-9a-f]{10}/.test(document.getElementById('version').textContent)", timeout=25)
         c.ok(cdp.value(tg.SETUP, wait=True) is True, "test layout (twelve cards), key and place are set")
-        cdp.sleep(1500)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value(tg.SETUP, wait=True) is True, "setup repeated after start-up")
         cdp.call("Page.navigate", url=srv.url + "?again=1#/")
         up = h.wait_for(cdp, "document.querySelectorAll('.wcard').length >= 12", timeout=25)

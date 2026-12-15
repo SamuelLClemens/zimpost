@@ -151,7 +151,7 @@ def run(width, shots):
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "document.getElementById('version') && document.getElementById('version').textContent.includes('Version ')")
         c.ok(cdp.value(SETUP, wait=True) is True, "test app key and one place are set")
-        cdp.sleep(2000)   # the first page finishes its own start-up (and any quiz redirect) before the setup is read again
+        h.settle(cdp, 600, 8000)   # the first page finishes its own start-up (and any quiz redirect) before the setup is read again
         c.ok(cdp.value(SETUP, wait=True) is True, "setup repeated after start-up")
         cdp.call("Page.navigate", url=srv.url + "?again=1#/news")
         up = h.wait_for(cdp, "document.querySelectorAll('.nws-story').length > 0")

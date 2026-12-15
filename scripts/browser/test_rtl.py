@@ -174,7 +174,7 @@ def measure(cdp):
     """Measure with the window as tall as the page, so elementFromPoint can see every word; then put it back."""
     tall = min(int(cdp.value("document.documentElement.scrollHeight") or 812), 16000)
     cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=tall, deviceScaleFactor=1, mobile=True)
-    cdp.sleep(250)
+    h.settle(cdp, 250, 8000)
     try:
         return cdp.value(MEASURE)
     finally:
@@ -183,7 +183,7 @@ def measure(cdp):
 
 def set_dir(cdp, rtl):
     cdp.value("(() => { document.documentElement.lang = %s; document.documentElement.dir = %s; return true; })()" % (json.dumps("he" if rtl else "en"), json.dumps("rtl" if rtl else "ltr")))
-    cdp.sleep(250)
+    h.settle(cdp, 250, 8000)
 
 
 def shoot(cdp, shots, name):
@@ -208,18 +208,18 @@ def main():
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "document.getElementById('version') && document.getElementById('version').textContent.includes('Version ')")
         c.ok(cdp.value(tg.SETUP, wait=True) is True, "test layout (twelve cards), key and place are set")
-        cdp.sleep(1500)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value(tg.SETUP, wait=True) is True, "setup repeated after start-up")
         totals = {}
         for name, path, ready in SCREENS:
             cdp.call("Page.navigate", url=srv.url + path)
             c.ok(bool(h.wait_for(cdp, ready, timeout=20)), f"{name}: the screen shows")
-            cdp.sleep(1200)
+            h.settle(cdp, 600, 8000)
             set_dir(cdp, False)
             ltr = measure(cdp)
             set_dir(cdp, True)
             fx = cdp.value(FIXTURE)
-            cdp.sleep(300)
+            h.settle(cdp, 300, 8000)
             rtl = measure(cdp)
             shoot(cdp, shots, f"rtl-{name}-375")
             print(f"  {name}: LTR overflow {ltr['overflow']} text overlap {ltr['overlap']} tap-area overlap {ltr['tap']} clipped {ltr['clipped']} | "

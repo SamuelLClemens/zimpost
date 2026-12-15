@@ -143,10 +143,10 @@ BEFORE_JS = r"""(() => {
 
 
 def tab_walk(cdp, count):
-    """Press Tab up to count + 15 times; return the set of element indexes reached."""
+    """Press Tab until focus wraps to the first control (at most 2 x count + 50 presses); return the set of element indexes reached."""
     cdp.value(BEFORE_JS)
     reached = set()
-    for _ in range(count + 15):   # CI run of PR 133: the last control (an add line far down Home) was missed with a margin of 5 on the slower runner
+    for _ in range(2 * count + 50):   # ends on the wrap, not on a guessed margin (CI run of PR 133 missed the last control with a margin of 5)
         cdp.call("Input.dispatchKeyEvent", **KEY_TAB)
         cdp.call("Input.dispatchKeyEvent", **KEY_UP)
         i = cdp.value(SNAP_JS)
@@ -161,7 +161,7 @@ def tab_walk(cdp, count):
 
 def screen(cdp, c, label, listing):
     """Measure the current page; print the counts; return the failing totals."""
-    cdp.sleep(600)
+    h.settle(cdp, 500)
     cdp.value("document.querySelectorAll('details').forEach((d) => { d.open = true; }); window.scrollTo(0, 0); true")   # open every fold: all controls count
     els = cdp.value(MEASURE)
     if not isinstance(els, list):
@@ -255,17 +255,17 @@ def run(fontcss):
                 })()""")
                 if went == "end":
                     break
-                cdp.sleep(300)
+                h.settle(cdp, 300)
         cdp.value("(async () => (await import('/js/lib/store.js')).set('quiz', {state: 'skipped', at: Date.now()}))()", wait=True)
         # 2. Home with all twelve cards open.
         cdp.call("Page.navigate", url=srv.url + "?seed=1#/")
         h.wait_for(cdp, "document.getElementById('version') && document.getElementById('version').textContent.includes('Version ')")
         c.ok(cdp.value(SETUP, wait=True) is True, "test layout (twelve cards), key and place are set")
-        cdp.sleep(1500)
+        h.settle(cdp, 800)
         c.ok(cdp.value(SETUP, wait=True) is True, "setup repeated after start-up")
         cdp.call("Page.navigate", url=srv.url + "?again=1#/")
         h.wait_for(cdp, "document.querySelectorAll('.wcard').length >= 12")
-        cdp.sleep(2500)
+        h.settle(cdp, 1000)
         c.ok(cdp.value("document.querySelectorAll('.wcard').length") >= 12, "Home shows the twelve cards", str(cdp.value("document.querySelectorAll('.wcard').length")))
         # Give the list cards two rows each (typed through the real forms), so row controls are measured too.
         for cid in ("c-todo", "c-shopping"):
@@ -273,9 +273,9 @@ def run(fontcss):
                 cdp.value(f"""(() => {{ const f = document.querySelector('[data-cid={cid}] form'); if (!f) return false;
                   const i = f.querySelector('input[type=text], input:not([type])'); i.value = '{word} item'; i.dispatchEvent(new Event('input', {{bubbles: true}}));
                   f.requestSubmit(); return true; }})()""")
-                cdp.sleep(400)
+                h.settle(cdp, 300)
         cdp.value("(() => { const t = document.querySelector('[data-cid=c-todo] input[data-act=tick]'); if (t) t.click(); return true; })()")
-        cdp.sleep(500)
+        h.settle(cdp, 300)
         rows = cdp.value("[document.querySelectorAll('[data-cid=c-todo] .td-row').length, document.querySelectorAll('[data-cid=c-shopping] li').length]")
         c.ok(rows and rows[0] == 2 and rows[1] >= 2, "to-do and shopping cards hold two rows each", str(rows))
         screen(cdp, c, "Home (twelve cards)", listing)
@@ -285,7 +285,7 @@ def run(fontcss):
           (await import('/js/lib/todo-toast.js')).show('Reminder: first item is due', () => {});
           (await import('/js/lib/save-state.js')).markFailed('probe', async () => false, 'test');
           return true; })()""", wait=True)
-        cdp.sleep(500)
+        h.settle(cdp, 300)
         bars = cdp.value("""(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(innerHeight - b.bottom)]; };
           return {toast: r('.toast'), save: r('.save-bar')}; })()""")
         c.ok(bars and bars["toast"] and bars["toast"][1] >= 34, "toast sits above the 34 px bottom inset", str(bars))

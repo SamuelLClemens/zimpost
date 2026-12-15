@@ -123,13 +123,13 @@ def main():
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
         c.ok(cdp.value(SETUP, wait=True) is True, "fixture set (an older-shaped stored list, 40 days of readings, invented names)")
-        cdp.sleep(1000)
+        h.settle(cdp, 600, 8000)
         cdp.value(SETUP, wait=True)
         cdp.call("Page.navigate", url=srv.url + "?again=1#/more")
         h.wait_for(cdp, "!!document.querySelector('.stk-page')", timeout=20)
         if he:
             cdp.value("document.documentElement.lang = 'he'; document.documentElement.dir = 'rtl'; true")
-        cdp.sleep(800)
+        h.settle(cdp, 600, 8000)
         c.ok(bool(cdp.value("!!document.querySelector('.stk-page')")), "the stock page shows on More")
         c.ok(cdp.value("getComputedStyle(document.querySelector('.stk-big')).fontSize") == "48px", "the price is 48 px")
         c.ok(cdp.value("document.querySelector('.stk-big').textContent") == "182.40", "the price is the first pick's", str(cdp.value("document.querySelector('.stk-big').textContent")))
@@ -213,7 +213,7 @@ def main():
         c.ok(cdp.value("document.documentElement.scrollWidth <= window.innerWidth") is True, "no sideways scroll on Today")
         # The News card bar (the known Refresh overflow): every control inside the card, no scroll inside the bar.
         h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .nw-bar .nw-refresh')", timeout=15)
-        cdp.sleep(600)
+        h.settle(cdp, 600, 8000)
         bar = cdp.value("""(() => { const b = document.querySelector('.page:not([hidden]) .nw-bar'); const br = b.getBoundingClientRect(); const rows = [];
           const kids = [...b.children].filter((e) => e.getBoundingClientRect().width > 0).map((e) => { const x = e.getBoundingClientRect(); return [Math.round(x.left - br.left), Math.round(x.right - br.left), Math.round(x.height)]; });
           return {w: Math.round(br.width), sw: b.scrollWidth, cw: b.clientWidth, kids}; })()""")
