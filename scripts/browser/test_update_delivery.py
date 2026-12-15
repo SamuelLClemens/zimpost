@@ -19,6 +19,7 @@ without a quiz record is migrated to "none" and is never sent to the first run).
 import json
 import os
 import shutil
+import time
 import sys
 import tempfile
 from pathlib import Path
@@ -27,16 +28,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness as h
 
 MARK = 'window.__zpRelease = "B";'
+# In-page condition wait (ZP-FLAKE1): the page is read when it is ready, never after a guessed time.
+UNTIL = "const until = async (f, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { const v = f(); if (v) return v; await new Promise(r => setTimeout(r, 50)); } return f(); };"
 TYPED = "typed-by-the-test"
 OPEN_FORM = """(async () => {
+  %s
   location.hash = '#/settings';
-  await new Promise(r => setTimeout(r, 500));
-  const add = document.querySelector('[data-cal-add] [data-act=add]');
+  const add = await until(() => document.querySelector('[data-cal-add] [data-act=add]'));
   if (!add) return 'no add button';
   add.click();
-  await new Promise(r => setTimeout(r, 300));
-  return document.querySelector('#calendars input[type=text]') ? 'ok' : 'no input';
-})()"""
+  return await until(() => document.querySelector('#calendars input[type=text]')) ? 'ok' : 'no input';
+})()""" % UNTIL
 TYPE = f"""(() => {{
   const i = document.querySelector('#calendars input[type=text]');
   i.focus();
@@ -60,41 +62,45 @@ NEWS_FIELD = "#nws-q"
 FIRST_FIELD = "#fr-city"
 SEARCH_FIELD = "#set-q"   # ZP-UI7: the Settings search box
 OPEN_SEARCH = """(async () => {
+  %s
   location.hash = '#/settings';
-  await new Promise(r => setTimeout(r, 700));
-  return document.querySelector('#set-q') ? 'ok' : 'no search box';
-})()"""
+  return await until(() => document.querySelector('#set-q')) ? 'ok' : 'no search box';
+})()""" % UNTIL
 # ZP-UI6: a fresh install runs the first run (quiz state pending). Walk to step 3, where the city is typed.
 OPEN_FIRST = """(async () => {
-  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  %s
   location.hash = '#/quiz';
-  await wait(800);
-  for (let i = 0; i < 2; i++) { const b = document.querySelector('.fr [data-main]'); if (!b) return 'no first run'; b.click(); await wait(300); }
-  return document.querySelector(%r) ? 'ok' : 'no city field';
-})()""" % FIRST_FIELD
+  for (let i = 0; i < 2; i++) {
+    const b = await until(() => document.querySelector('.fr [data-main]'));
+    if (!b) return 'no first run';
+    b.click();
+    await until(() => document.querySelector('.fr [data-main]') !== b);   // the next step is drawn
+  }
+  return await until(() => document.querySelector(%r)) ? 'ok' : 'no city field';
+})()""" % (UNTIL, FIRST_FIELD)
 OPEN_NEWS = """(async () => {
   const st = await import('/js/lib/store.js');
   st.set('quiz', {state: 'skipped', at: Date.now()});
+  %s
   location.hash = '#/news';
-  await new Promise(r => setTimeout(r, 1500));
-  return document.querySelector(%r) ? 'ok' : 'no search box';
-})()""" % NEWS_FIELD
+  return await until(() => document.querySelector(%r)) ? 'ok' : 'no search box';
+})()""" % (UNTIL, NEWS_FIELD)
 OPEN_LISTS = """(async () => {
   const st = await import('/js/lib/store.js');
   st.set('quiz', {state: 'skipped', at: Date.now()});
   const mk = (type) => ({cid: 'c-' + type, pieceId: null, type, collapsed: false, size: 'compact', span: 1, config: {}});
   st.set('layout', {schema: 1, mode: 'stack', cards: [mk('todo'), mk('shopping')]});
+  %s
   location.hash = '#/lists';
-  await new Promise(r => setTimeout(r, 1500));
-  return document.querySelector(%r) ? 'ok' : 'no add line';
-})()""" % LISTS_FIELD
+  return await until(() => document.querySelector(%r)) ? 'ok' : 'no add line';
+})()""" % (UNTIL, LISTS_FIELD)
 OPEN_TODAY = """(async () => {
   const st = await import('/js/lib/store.js');
   st.set('quiz', {state: 'skipped', at: Date.now()});
+  %s
   location.hash = '#/';
-  await new Promise(r => setTimeout(r, 1200));
-  return document.querySelector(%r) ? 'ok' : 'no quick add';
-})()""" % QUICK_FIELD
+  return await until(() => document.querySelector(%r)) ? 'ok' : 'no quick add';
+})()""" % (UNTIL, QUICK_FIELD)
 # ZP-UI5: saved news stories and an older-shaped stocks list (no names, no indicator) are stored before the update and
 # must open unchanged after it. Invented values only. The check reads them back through the new release's own modules.
 SEED_PIECES = """(async () => {
@@ -120,19 +126,20 @@ CHECK_PIECES = """(async () => {
   return 'same';
 })()"""
 SHOW_SAVED = """(async () => {
+  %s
   location.hash = '#/news';
-  await new Promise(r => setTimeout(r, 1200));
-  const tab = document.querySelector('[data-tab=saved]'); if (!tab) return 'no Saved tab';
+  const tab = await until(() => document.querySelector('[data-tab=saved]')); if (!tab) return 'no Saved tab';
   tab.click();
-  await new Promise(r => setTimeout(r, 600));
+  await until(() => document.querySelector('.nws-main') && document.querySelector('.nws-main').textContent.includes('Invented saved headline'));
   return document.querySelector('.nws-main').textContent.includes('Invented saved headline') ? 'ok' : document.querySelector('.nws-main').textContent.slice(0, 120);
-})()"""
+})()""" % UNTIL
 SHOW_STOCKS = """(async () => {
+  %s
   location.hash = '#/more';
-  await new Promise(r => setTimeout(r, 2500));
+  await until(() => document.querySelectorAll('.page:not([hidden]) .stk-sym').length >= 2);
   const syms = [...document.querySelectorAll('.page:not([hidden]) .stk-sym')].map(e => e.firstChild.textContent);
   return syms.join();
-})()"""
+})()""" % UNTIL
 # Returning to the app: the page checks for a release on visibilitychange to visible.
 RETURN = "document.dispatchEvent(new Event('visibilitychange')); true"
 # Leaving the app with nothing unsaved: the page moves unseen. The state is faked for this one call.
@@ -151,6 +158,18 @@ STATE = """(async () => ({
   typed: (document.querySelector('#calendars input[type=text]') || {}).value || null,
   app: await (await fetch('js/app.js', {cache: 'no-store'})).text().then(t => t.includes('__zpRelease')),
 }))()"""
+
+
+def return_until(cdp, expression, timeout=30, every=4):
+    """Return to the app (the check runs on every return) and wait for `expression`; return again every `every` seconds until
+    it holds or `timeout` passes. A person who sees no update opens the app again: the test does the same, no fixed wait."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        cdp.value(RETURN)
+        got = h.wait_for(cdp, expression, timeout=min(every, max(1, deadline - time.time())))
+        if got:
+            return got
+    return False
 
 
 def boot(cdp, url, ver):
@@ -195,18 +214,17 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
             # ZP-UI2: leave through the tabs and come back; the text is kept and the page keeps its state.
             away = "lists" if field == NEWS_FIELD else "news"
             cdp.value("location.hash = '#/%s'; true" % away)
-            cdp.sleep(600)
+            h.settle(cdp, 400)
             c.ok(cdp.value("document.querySelector('.tab[aria-current=page]').dataset.nav") == "/" + away, "%s is the open tab" % away)
             cdp.value("location.hash = '#/' + %r; true" % {QUICK_FIELD: "", LISTS_FIELD: "lists", NEWS_FIELD: "news", FIRST_FIELD: "quiz"}.get(field, "settings"))
-            cdp.sleep(600)
+            h.settle(cdp, 400)
             back = cdp.value(swap(STATE), wait=True) or {}
             c.ok(back.get("typed") == TYPED, "text typed before switching tabs is still there after coming back", str(back))
         if not dirty:
             c.ok(cdp.value(SEED_PIECES, wait=True) == "ok", "saved news stories and an older-shaped watch list stored before the update")
         srv.root = str(dir_b)   # publish release B
-        cdp.value(RETURN)
         if not dirty:
-            moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % ver_b, timeout=30)
+            moved = return_until(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % ver_b, timeout=40)
             s = cdp.value(STATE, wait=True) or {}
             c.ok(bool(moved), "clean page moved to the new release by itself", str(s))
             c.ok(s.get("marker") is None, "page was reloaded", str(s))
@@ -217,7 +235,7 @@ def scenario(tmp, name, dirty, field=SETTINGS_FIELD):
             c.ok(shown == "ok", "after the update News, Saved lists the saved story", str(shown))
             c.ok(cdp.value(SHOW_STOCKS, wait=True) == "SAMPLEA,SAMPLEB", "after the update More lists the stored watch list")
         else:
-            h.wait_for(cdp, "document.getElementById('update-chip') && !document.getElementById('update-chip').hidden", timeout=20)
+            return_until(cdp, "document.getElementById('update-chip') && !document.getElementById('update-chip').hidden", timeout=40)
             cdp.sleep(3500)   # longer than the worker's 1.5 s question to other windows
             s = cdp.value(swap(STATE), wait=True) or {}
             c.ok(s.get("marker") == "still-here", "page with typed text was not reloaded", str(s))
@@ -260,7 +278,9 @@ SEED_EXISTING = """(async () => {
   await P.handle('p-c-news', 'news', 'doc').write({saved: [{id: 'sv-seed0001', url: 'https://www.bbc.co.uk/news/invented-1', feed: 'bbc-world', outlet: 'Invented Outlet', published: null, saved: '2026-12-01T10:00:00Z', title: 'Invented saved headline', summary: 'An invented summary.', note: 'my own note', tags: []}]});
   await P.handle('p-c-stocks', 'stocks', 'doc').write({schema: 1, picks: ['SAMPLEA'], days: {SAMPLEA: [['2026-12-01', 100.5]]}, last: null});
   location.hash = '#/';
-  await new Promise(r => setTimeout(r, 2500));
+  await new Promise(r => setTimeout(r, 100));
+  const end = Date.now() + 20000;
+  while (Date.now() < end && document.querySelectorAll('.page:not([hidden]) .wcard').length < 6) await new Promise(r => setTimeout(r, 50));
   return document.querySelectorAll('.page:not([hidden]) .wcard').length;
 })()"""
 SNAPSHOT = """(async () => {
@@ -312,14 +332,14 @@ def existing_user(tmp):
         c.ok(boot(cdp, srv.url, ver_a), "old copy installed and controlled by its worker")
         h.wait_for(cdp, f"document.getElementById('version').textContent.includes('{ver_a}')")
         n = cdp.value(SEED_EXISTING, wait=True)
+        h.settle(cdp, 1500)   # every card has mounted: lazy piece ids are written then, before the snapshot
         c.ok(isinstance(n, int) and n >= 6, "an existing install: cards, a place, lists, events, saved stories and a watch list are stored and Today shows", str(n))
         before = cdp.value(SNAPSHOT, wait=True)
         c.ok(len(before["recs"]) >= 5, "the snapshot holds every stored piece", str(len(before["recs"])))
         srv.root = str(dir_b)
-        cdp.value(RETURN)
-        moved = h.wait_for(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % ver_b, timeout=30)
+        moved = return_until(cdp, "window.__zpRelease === 'B' && document.getElementById('version').textContent.includes(%r)" % ver_b, timeout=40)
         c.ok(bool(moved), "the clean page moved to the new release")
-        cdp.sleep(2500)
+        h.settle(cdp, 1000)
         s = cdp.value(STATE_EXISTING, wait=True)
         c.ok(s["hash"] in ("", "#/") and not s["quiz"] and not s["fr"] and s["cards"] >= 6, "after the update Today opens, not the first run", str(s))
         c.ok(s["record"] == {"state": "done", "preset": "morning", "at": 1700000000000, "sig": "seed"}, "the quiz record is untouched", str(s["record"]))
@@ -329,13 +349,13 @@ def existing_user(tmp):
         # ZP-UI7: the new Settings screen shows the stored values, and opening it writes nothing.
         cdp.value("location.hash = '#/settings'; true")
         h.wait_for(cdp, "document.querySelectorAll('.set-row').length === 8", timeout=15)
-        cdp.sleep(600)
+        h.settle(cdp, 400)
         rows = cdp.value("Object.fromEntries([...document.querySelectorAll('.set-li')].map((l) => [l.querySelector('.set-label').textContent, l.querySelector('.set-value').textContent]))")
         c.ok(rows.get("Weather places") == "1 place" and rows.get("Set up Home again") == "Done", "after the update the Settings rows show the stored place and quiz state", str(rows))
         type_into = cdp.value("(() => { const i = document.querySelector('#set-q'); i.value = 'cal'; i.dispatchEvent(new Event('input', {bubbles: true})); return document.querySelectorAll('.set-li:not([hidden])').length; })()")
         c.ok(type_into == 2, "after the update the Settings search filters the rows", str(type_into))
         cdp.value("(() => { const i = document.querySelector('#set-q'); i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); location.hash = '#/'; return true; })()")
-        cdp.sleep(800)
+        h.settle(cdp, 500)
         after_settings = cdp.value(SNAPSHOT, wait=True)
         d = diff_snapshots(before, after_settings)
         c.ok(not d, "opening and searching Settings wrote nothing (every stored value still byte-identical)", str(d))
@@ -347,7 +367,7 @@ def existing_user(tmp):
         live = cdp.value("(async () => { const L = await import('/js/lib/cal-log.js'); const P = await import('/js/lib/pieces.js'); const f = async (pid, ty) => L.fold(await P.handle(pid, ty, 'log').read()).map((x) => x.text || x.title); return [await f('p-c-todo', 'todo'), await f('p-c-shopping', 'shopping'), await f('p-c-calendar', 'calendar')]; })()", wait=True)
         c.ok(live == [["Invented task one", "Invented task two"], ["Invented item one"], ["Invented meeting"]], "the live items are exactly the ones before the update", str(live))
         cdp.value("location.hash = '#/'; true")
-        cdp.sleep(600)
+        h.settle(cdp, 400)
         after_bin = cdp.value(SNAPSHOT, wait=True)
         d = diff_snapshots(before, after_bin)
         c.ok(not d, "opening the Bin wrote nothing (every stored value still byte-identical)", str(d))
@@ -355,7 +375,7 @@ def existing_user(tmp):
         cdp.value("""(() => { const raw = JSON.parse(localStorage.getItem('myday.store')); delete raw.quiz; raw.schema = 12; localStorage.setItem('myday.store', JSON.stringify(raw)); return true; })()""")
         cdp.call("Page.navigate", url=srv.url + "?old=1#/")
         h.wait_for(cdp, "document.querySelectorAll('.page:not([hidden]) .wcard').length > 0", timeout=20)
-        cdp.sleep(1500)
+        h.settle(cdp, 800)
         s = cdp.value(STATE_EXISTING, wait=True)
         c.ok(s["hash"] in ("", "#/") and not s["fr"] and s["cards"] >= 6, "an older store with no quiz record opens Today, not the first run", str(s))
         c.ok(s["record"] == {"state": "none"}, "its quiz record becomes none", str(s["record"]))

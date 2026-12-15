@@ -76,10 +76,10 @@ def main():
             cdp.value("document.documentElement.lang = 'he'; document.documentElement.dir = 'rtl'; true")
         errors = []
         cdp.value("location.hash = '#/more'; true")
-        cdp.sleep(500)
+        h.settle(cdp, 500, 8000)
         for route in ROUTES:
             cdp.value(f"location.hash = '#{route}'; true")
-            cdp.sleep(900)
+            h.settle(cdp, 600, 8000)
             m = cdp.value(MEASURE)
             n = route or "today"
             label = f"{tag} {route}"
@@ -106,30 +106,30 @@ def main():
         # Old routes and bad hashes. Settings keeps More marked; nothing throws.
         for bad in ["#/nope", "#/%00", "#//", "#/calendar/x", "#/__proto__", "#/" + "a" * 500, "#constructor", "#/Settings"]:
             cdp.value(f"location.hash = {json.dumps(bad)}; true")
-            cdp.sleep(500)
+            h.settle(cdp, 500, 8000)
             cur = cdp.value("[...document.querySelectorAll('.tab[aria-current=page]')].map((t) => t.dataset.nav).join()")
             shown = cdp.value("document.querySelector('.page:not([hidden])').dataset.path")
             c.ok(cur == "/" and shown == "/", f"bad hash {bad[:14]!r} falls back to Today", f"{cur} {shown}")
         cdp.value("location.hash = '#/settings'; true")
-        cdp.sleep(700)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value("document.querySelector('.tab[aria-current=page]').dataset.nav") == "/more" and cdp.value("!!document.querySelector('.page:not([hidden]) form, .page:not([hidden]) .card')"), "#/settings still opens Settings, under More")
         cdp.value("location.hash = '#/quiz'; true")
-        cdp.sleep(700)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value("!!document.querySelector('.page:not([hidden]) .qz')"), "#/quiz still opens the quiz")
         cdp.value("location.hash = '#/'; true")
-        cdp.sleep(700)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value("document.querySelectorAll('.wcard').length") > 3, "Today still shows its cards")
         # Typed text survives a tab switch (Lists: the to-do add field).
         cdp.value("location.hash = '#/lists'; true")
-        cdp.sleep(900)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value("""(() => { const i = document.querySelector('.page:not([hidden]) input[type=text], .page:not([hidden]) input:not([type])'); if (!i) return false; i.focus(); i.value = 'kept-text'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()"""), "a Lists field takes typed text")
         cdp.value("location.hash = '#/news'; true")
-        cdp.sleep(600)
+        h.settle(cdp, 600, 8000)
         cdp.value("location.hash = '#/lists'; true")
-        cdp.sleep(600)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value("[...document.querySelectorAll('.page:not([hidden]) input')].some((i) => i.value === 'kept-text')"), "typed text is still there after another tab and back")
         cdp.value("location.hash = '#/'; true")
-        cdp.sleep(500)
+        h.settle(cdp, 500, 8000)
         c.ok(cdp.value("(async () => { const s = await import('/js/lib/nav.js'); return s.anyUnsaved(); })()", wait=True) is True, "the kept page counts as unsaved for the update check")
         for e in errors:
             c.ok(False, "console error", e)

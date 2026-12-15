@@ -61,7 +61,7 @@ def main():
         c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll")
         if shots:
             cdp.value("(() => { const b = document.querySelector('.wcard[data-type=weather] .wcard-head button'); if (b) b.click(); })()")
-            cdp.sleep(1200)
+            h.settle(cdp, 600, 8000)
             Path(shots).mkdir(parents=True, exist_ok=True)
             (Path(shots) / f"c12b-loading-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
     finally:

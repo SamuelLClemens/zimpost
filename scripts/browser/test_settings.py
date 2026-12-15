@@ -137,7 +137,7 @@ def run(width, dark, he, full):
     def measure(what):
         if he:   # the app sets lang and dir again when its words finish loading; on a slow machine that is after rtl() ran
             rtl()
-            cdp.sleep(200)
+            h.settle(cdp, 200, 8000)
         m = cdp.value(MEASURE)
         if listing:
             print(f"  {tag} {what}: scroll {m['sw']}/{m['W']}, controls {m['nctl']}, lowest text {round(m['worst']['ratio'], 2)} ({m['worst']['who']}), small {m['small']}, overlaps {m['nOverlap']} {m['overlaps']}, more {m['more']}")
@@ -177,7 +177,7 @@ def run(width, dark, he, full):
         shoot("settings")
         # the whole page, scrolled: the sections under the rows
         cdp.value("window.scrollTo(0, document.documentElement.scrollHeight); true")
-        cdp.sleep(200)
+        h.settle(cdp, 200, 8000)
         shoot("settings-end")
         cdp.value("window.scrollTo(0, 0); true")
 
@@ -191,7 +191,7 @@ def run(width, dark, he, full):
             # ---- search
             r0 = len(cdp.value(ROWS))
             type_in(cdp, "#set-q", "back")
-            cdp.sleep(150)
+            h.settle(cdp, 150, 8000)
             f1 = cdp.value(ROWS)
             c.ok([x[0] for x in f1] == ["Back up everything"], "searching 'back' leaves only the Back up row", str(f1))
             cards = cdp.value(CARDS)
@@ -201,29 +201,29 @@ def run(width, dark, he, full):
             m = cdp.value(MEASURE)
             c.ok(not m["small"] and m["sw"] <= m["W"], "a filtered page keeps 44 px controls and no sideways scroll", str(m["small"]))
             type_in(cdp, "#set-q", "ZZZ")
-            cdp.sleep(150)
+            h.settle(cdp, 150, 8000)
             c.ok(cdp.value(ROWS) == [] and cdp.value("!document.querySelector('.set-none').hidden"), "no match: no rows and a plain message")
             c.ok(cdp.value(CARDS) == [], "no match: the sections are hidden too")
             cdp.value("document.querySelector('.set-clear').click(); true")
-            cdp.sleep(150)
+            h.settle(cdp, 150, 8000)
             c.ok(len(cdp.value(ROWS)) == r0 and cdp.value("document.querySelector('#set-q').value") == "", "Clear brings every row back and empties the box")
             c.ok(not cdp.value("!!document.querySelector('.set-find[data-dirty]')"), "an empty box no longer holds back an update")
             type_in(cdp, "#set-q", "calend")
-            cdp.sleep(150)
+            h.settle(cdp, 150, 8000)
             c.ok(len(cdp.value(ROWS)) == 2, "'calend' finds the two calendar rows", str(cdp.value(ROWS)))
             cdp.value("document.querySelector('#set-q').focus(); true")
             key(cdp, "Escape", "Escape", 27)
-            cdp.sleep(150)
+            h.settle(cdp, 150, 8000)
             c.ok(len(cdp.value(ROWS)) == r0, "Escape in the box clears it")
             # label text only: values never match
             for probe, what in (("sampleville", "a stored place name"), ("example.com", "a calendar host"), (KEY.lower(), "the stored app key"), (LINK_SECRET.lower(), "the calendar link token"), ("testland", "a stored region")):
                 type_in(cdp, "#set-q", probe)
-                cdp.sleep(120)
+                h.settle(cdp, 120, 8000)
                 c.ok(cdp.value(ROWS) == [], f"the search does not match {what}", str(cdp.value(ROWS)))
             type_in(cdp, "#set-q", "")
             # a row opens its section and moves the focus there
             cdp.value("document.querySelector('.set-row[data-go=appkey]').click(); true")
-            cdp.sleep(500)
+            h.settle(cdp, 500, 8000)
             c.ok(cdp.value("document.activeElement && document.activeElement.closest('#appkey') !== null"), "a row takes the focus to its section")
             # keyboard: a row is a button reached by Tab
             cdp.value("window.scrollTo(0, 0); document.querySelector('#set-q').focus(); true")
@@ -232,7 +232,7 @@ def run(width, dark, he, full):
             c.ok(cdp.value("document.activeElement.classList.contains('set-row')"), "Tab goes from the search box to the first row")
             # ---- privacy: the typed text goes nowhere
             type_in(cdp, "#set-q", TYPED)
-            cdp.sleep(300)
+            h.settle(cdp, 300, 8000)
             logs = cdp.value("window.__logs")
             events = json.dumps(cdp.events)
             c.ok(not any(TYPED in l for l in logs) and TYPED not in events, "no console line and no page error holds the typed text", str(logs)[:200])
@@ -246,7 +246,7 @@ def run(width, dark, he, full):
         cdp.call("Page.navigate", url=srv.url + "?s=2#/more")
         h.wait_for(cdp, "document.getElementById('version').textContent.includes('Version ') && document.querySelector('.tl-tab')")
         rtl()
-        cdp.sleep(500)
+        h.settle(cdp, 500, 8000)
         c.ok(cdp.value("document.querySelectorAll('.tl-tab .tl-chip').length") == 5, "Tools shows five tabs, each with an icon chip")
         c.ok(cdp.value("document.querySelectorAll('.tl-tab .tl-chip svg').length") == 5, "each chip holds an icon")
         m = measure("more and tools")
@@ -255,7 +255,7 @@ def run(width, dark, he, full):
         shoot("tools")
         for tab in ("units", "timer", "dice", "pick"):
             cdp.value("document.querySelector('.tl-tab[data-tab=%s]').click(); true" % tab)
-            cdp.sleep(150)
+            h.settle(cdp, 150, 8000)
             mm = cdp.value(MEASURE)
             c.ok(mm["sw"] <= mm["W"] and not mm["small"] and mm["worst"]["ratio"] >= 4.5 and mm["nOverlap"] == 0, f"Tools {tab}: no sideways scroll, 44 px controls, 4.5:1, no overlap", f"{mm['sw']}/{mm['W']} {mm['small']} {round(mm['worst']['ratio'], 2)} {mm['overlaps']}")
             if listing:
@@ -266,17 +266,17 @@ def run(width, dark, he, full):
         cdp.call("Page.navigate", url=srv.url + "checkup/")
         h.wait_for(cdp, "!!document.querySelector('#ck-phone')")
         rtl()
-        cdp.sleep(400)
+        h.settle(cdp, 400, 8000)
         type_in(cdp, "#ck-total", "128")
         type_in(cdp, "#ck-used", "121")
-        cdp.sleep(300)
+        h.settle(cdp, 300, 8000)
         c.ok(cdp.value("document.querySelectorAll('.ck-item').length") >= 1, "the Checkup shows a plan for the typed numbers")
         mc = measure("checkup")
         csp = cdp.value("document.querySelector('meta[http-equiv=Content-Security-Policy]').content")
         c.ok(csp == "default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'", "the Checkup policy line is unchanged (connect-src 'self')", csp)
         shoot("checkup")
         cdp.value("window.scrollTo(0, document.documentElement.scrollHeight); true")
-        cdp.sleep(200)
+        h.settle(cdp, 200, 8000)
         shoot("checkup-end")
     finally:
         h.stop_chrome(chrome, profile)

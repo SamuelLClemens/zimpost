@@ -239,3 +239,25 @@ def wait_for(cdp, expression, timeout=15, step=0.25):
             return last
         time.sleep(step)
     return last
+
+
+SETTLE_JS = """new Promise((resolve) => {
+  const quiet = %d, limit = Date.now() + %d;
+  let last = Date.now();
+  const mo = new MutationObserver(() => { last = Date.now(); });
+  mo.observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
+  const tick = () => {
+    const done = Date.now() - last >= quiet;
+    if (done || Date.now() > limit) { mo.disconnect(); resolve(done); } else setTimeout(tick, 50);
+  };
+  tick();
+})"""
+
+
+def settle(cdp, quiet=400, timeout=15000):
+    """Wait until the page DOM has had no change for `quiet` ms (a condition, not a fixed wait: a slow machine takes
+    longer, never gives a different answer). Returns True when it went quiet, False when `timeout` ms passed first."""
+    try:
+        return bool(cdp.value(SETTLE_JS % (quiet, timeout), wait=True))
+    except (RuntimeError, ConnectionError):
+        return False   # the page is reloading

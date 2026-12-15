@@ -54,7 +54,7 @@ def run(width, shots):
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "document.getElementById('version') && document.getElementById('version').textContent.includes('Version ')")
         c.ok(cdp.value(SETUP, wait=True) is True, "test app key is set")
-        cdp.sleep(2000)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value(SETUP, wait=True) is True, "setup repeated after start-up")
         cdp.call("Page.navigate", url=srv.url + "?again=1#/news")
         c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.nws-story').length > 0")), "stories show")
@@ -86,7 +86,7 @@ def run(width, shots):
         c.ok(cdp.value("document.querySelector('.nws-map').hidden") is True, "a second tap closes the map")
         cdp.value("document.querySelector('.nws-map-btn').click(); true")
         if shots:
-            cdp.sleep(300)
+            h.settle(cdp, 300, 8000)
             Path(shots, f"news-map-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
         # nothing left the origin
         foreign = cdp.value("performance.getEntriesByType('resource').map(e => new URL(e.name).origin).filter(o => o !== location.origin).length")
@@ -99,7 +99,7 @@ def run(width, shots):
         # a hostile place file draws nothing and runs nothing
         cdp.value("window.__hostile = true; document.querySelector('[data-tab=world]').click(); document.querySelector('[data-tab=top]').click(); true")
         cdp.value("(() => { const b = [...document.querySelectorAll('.nws-map-btn')].find(x => x.closest('.nws-story').textContent.includes('Kharkiv')); b.click(); })()")
-        cdp.sleep(800)
+        h.settle(cdp, 600, 8000)
         c.ok(cdp.value("window.__pwned") in (None, False), "a hostile map file runs no script")
     finally:
         h.stop_chrome(chrome, profile)
