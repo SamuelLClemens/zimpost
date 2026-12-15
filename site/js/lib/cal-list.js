@@ -12,10 +12,10 @@ export const PALETTE = [
 ];
 const COLOURS = new Set(PALETTE.map((p) => p.key));
 export const MAX_NAME = 40;
-export const ID_RE = /^[a-z0-9-]{1,40}$/;
+const ID_RE = /^[a-z0-9-]{1,40}$/;
 
 const cleanName = (value) => String(value || "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME);
-export const colourOk = (key) => COLOURS.has(key);
+const colourOk = (key) => COLOURS.has(key);
 
 function valid(c) {
   return c && typeof c === "object" && ID_RE.test(c.id || "") && (c.kind === "link" || c.kind === "google");

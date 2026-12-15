@@ -32,7 +32,7 @@ export function order(items) {
   return [...open, ...items.filter((t) => t.done)];
 }
 
-export function dueLabel(due, now) {
+function dueLabel(due, now) {
   if (!due) return "";
   if (due < now) return "Overdue";
   if (due === now) return "Due today";

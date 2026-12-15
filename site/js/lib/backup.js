@@ -155,7 +155,7 @@ export function parse(raw) {
   }
 }
 
-export function countsOf(data) {
+function countsOf(data) {
   return { cards: data.layout.cards.length, pieces: data.pieces.length, places: data.places.length, calendars: data.calendars.length, settings: Object.keys(data.settings).length };
 }
 

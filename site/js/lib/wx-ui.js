@@ -57,7 +57,7 @@ export function compass(deg) {
   return deg == null ? "" : POINTS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 }
 
-export function fmtClock(hr) {
+function fmtClock(hr) {
   const h = ((Math.round(hr) % 24) + 24) % 24;
   if (h === 0) return "12am";
   if (h === 12) return "noon";
@@ -65,7 +65,7 @@ export function fmtClock(hr) {
 }
 
 // Hour of an ISO wall-clock string, read without a time zone.
-export function hourOf(iso) {
+function hourOf(iso) {
   return Number(iso.slice(11, 13));
 }
 
@@ -76,7 +76,7 @@ function hourlyAvg(rec, date, pick) {
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
 }
 
-export const METRICS = {
+const METRICS = {
   temp: { icon: "🌡", label: "Temp", hourly: (x) => x.temp, daily: (d) => d.tmax, fmt: (f, v) => f.temp(v) },
   rain: { icon: "💧", label: "Rain", hourly: (x) => x.pp, daily: (d) => d.rainProb, fmt: (f, v) => f.pct(v) },
   hum: { icon: "💦", label: "Humid", long: "Humidity", hourly: (x) => x.hum, daily: null, fmt: (f, v) => f.pct(v) },
@@ -85,7 +85,7 @@ export const METRICS = {
   wind: { icon: "💨", label: "Wind", hourly: (x) => x.wind, daily: (d) => d.windMax, fmt: (f, v) => f.wind(v) },
 };
 
-export function dailyValue(rec, metric, d) {
+function dailyValue(rec, metric, d) {
   const m = METRICS[metric];
   return m.daily ? m.daily(d) : hourlyAvg(rec, d.date, m.hourly);
 }
@@ -125,7 +125,7 @@ export function metricSeg(selected) {
   return `<div class="wx-metric-seg" role="group" aria-label="Colour the forecast by">${btns}</div>`;
 }
 
-export const SOURCE_SHORT = { average: "Avg", ecmwf_ifs025: "ECMWF", gfs_seamless: "GFS", icon_seamless: "ICON", ukmo_seamless: "UKMO" };
+const SOURCE_SHORT = { average: "Avg", ecmwf_ifs025: "ECMWF", gfs_seamless: "GFS", icon_seamless: "ICON", ukmo_seamless: "UKMO" };
 
 export function sourceSeg(selected) {
   const keys = ["average", ...WX_MODELS];

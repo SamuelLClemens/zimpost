@@ -51,7 +51,7 @@ function valueEnd(text, i) {
   return j;
 }
 
-export function scrubDamaged(raw) {
+function scrubDamaged(raw) {
   let out = "";
   let from = 0;
   SECRET_MEMBER.lastIndex = 0;

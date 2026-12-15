@@ -13,7 +13,7 @@ export const clock = (time) => (time ? d(new Date(time), { hour: "2-digit", minu
 
 const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
 
-export function labelHtml(feed, fetchedAt) {
+function labelHtml(feed, fetchedAt) {
   const host = new URL(feed.url).hostname;
   const source = feed.ownershipSource
     ? `${link(feed.ownershipSource, t("news.label.whereFrom"))}, ${esc(t("news.label.checked", { date: CHECKED }))}`

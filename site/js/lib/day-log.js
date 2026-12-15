@@ -8,7 +8,7 @@ import { fold, append, emptyLog, addDays } from "./cal-log.js";
 export const MOODS = [[5, "Great"], [4, "Good"], [3, "OK"], [2, "Low"], [1, "Bad"]];
 export const MAX_HABITS = 8;
 export const MAX_NOTE = 500;
-export const moodWord = (n) => (MOODS.find((m) => m[0] === Number(n)) || [0, ""])[1];
+const moodWord = (n) => (MOODS.find((m) => m[0] === Number(n)) || [0, ""])[1];
 
 export function newId(prefix = "dy") {
   const rnd = (typeof crypto !== "undefined" && crypto.getRandomValues)
@@ -71,7 +71,7 @@ export function addHabit(log, name) {
 }
 
 // One day as calendar entries: one line for the mood and the habits done, then each note.
-export function dayEntries(data, date) {
+function dayEntries(data, date) {
   const out = data.notes.filter((n) => n.date === date).map((n) => ({ id: n.id, date, title: n.text, kind: "note" }));
   const bits = [];
   if (data.moods[date]) bits.push(`Mood: ${moodWord(data.moods[date].mood)}`);

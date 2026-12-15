@@ -21,7 +21,7 @@ export const manifest = {
   sharing: "shareable",
 };
 
-export const DISCLAIMER = "Information only, may be delayed.";
+const DISCLAIMER = "Information only, may be delayed.";
 const FRESH_MS = 60 * 1000;
 const SEARCH_WAIT_MS = 350;
 const SEARCH_MIN = 2;

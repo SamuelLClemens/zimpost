@@ -182,6 +182,11 @@ def check_spacing():
     """Padding, margin and gap use the spacing scale (scripts/check_spacing.py)."""
     return _load("scripts/check_spacing.py", "check_spacing").check_spacing()
 
+def check_dead_code():
+    """ZP-C13: no exported name in site/js that nothing else mentions, and no file nothing mentions (scripts/measure/dead_exports.py)."""
+    unused, orphans, _, _ = _load("scripts/measure/dead_exports.py", "dead_exports").scan()
+    return [f"{f}: export {n} is used nowhere else (drop the export, or delete it if nothing uses it)" for f, n in unused] + [f"{f}: no file mentions it" for f in orphans]
+
 def check_console():
     """No console output in functions/: a request body or calendar link must never reach a log.
     A line may opt out with the marker `allow-console`."""
@@ -296,7 +301,7 @@ def check_tests():
     return errs
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing),
+          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing), ("dead-code", check_dead_code),
           ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("tests", check_tests)]
 
 def main():

@@ -192,7 +192,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
 }
 
 // Only the host is ever shown or reported, never the rest of a link.
-export function hostOf(value) {
+function hostOf(value) {
   try { return new URL(value).hostname; } catch (err) { return ""; }
 }
 

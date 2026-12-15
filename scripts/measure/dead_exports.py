@@ -20,7 +20,8 @@ def sources():
     return out
 
 
-def main():
+def scan():
+    """Returns (unused, orphans, total, js_count). Used by main() and by scripts/check.py (guard dead-code, ZP-C13)."""
     files = sources()
     text = {p: p.read_text(encoding="utf-8", errors="replace") for p in files}
     js = [p for p in files if p.suffix == ".js" and "js" in p.relative_to(ROOT).parts and p.relative_to(ROOT).parts[0] == "site"]
@@ -38,6 +39,12 @@ def main():
         stem = p.name
         if not any(stem in t for q, t in text.items() if q != p):
             orphans.append(str(p.relative_to(ROOT)))
+    return unused, orphans, total, len(js)
+
+
+def main():
+    unused, orphans, total, njs = scan()
+    js = range(njs)
     print(f"exported names in site/js (without vendor): {total}")
     print(f"never mentioned outside their own file: {len(unused)} ({100 * len(unused) // max(total, 1)} percent)")
     print(f"files whose name no other file mentions: {len(orphans)} of {len(js)}")
@@ -48,4 +55,5 @@ def main():
             print(f"  orphan {f}")
 
 
-main()
+if __name__ == "__main__":
+    main()

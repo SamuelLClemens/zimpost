@@ -112,9 +112,3 @@ export function localHolidays(year) {
   }
   return cache.get(year);
 }
-
-export const SETS = {
-  usa: { label: "USA", source: "Federal holidays by statute, 5 U.S.C. 6103 (OPM); widely kept days marked as such." },
-  christian: { label: "Christian", source: "Western and Orthodox Easter by the standard computus; other days counted from it or fixed." },
-  muslim: { label: "Muslim", source: "Umm al-Qura calendar from the browser. ESTIMATED: moon sighting can move a day by one or two." },
-};

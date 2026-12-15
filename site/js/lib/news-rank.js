@@ -32,7 +32,7 @@ export function placesIn(story, places) {
 }
 
 // Two keywords: names in the title first, then the longest other words.
-export function keywords(story) {
+function keywords(story) {
   const nm = [...names(story.title)];
   const rest = [...wordSet(story.title)].filter((w) => !nm.includes(w)).sort((a, b) => b.length - a.length);
   return [...nm, ...rest].slice(0, 2);

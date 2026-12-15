@@ -8,7 +8,7 @@
 // Pure functions, tested by scripts/test_money.js.
 import * as log from "./cal-log.js";
 
-export const BUILTIN = [
+const BUILTIN = [
   { id: "food", label: "Food" },
   { id: "home", label: "Home and bills" },
   { id: "transport", label: "Transport" },
@@ -84,7 +84,7 @@ export function shiftMonth(ym, n) {
   const d = new Date(y, m - 1 + n, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
-export function daysIn(ym) {
+function daysIn(ym) {
   const [y, m] = ym.split("-").map(Number);
   return new Date(y, m, 0).getDate();
 }

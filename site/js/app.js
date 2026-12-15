@@ -14,7 +14,6 @@ import * as secrets from "./lib/secrets.js";
 import { watchCss, esc } from "./lib/dom.js";
 import * as i18n from "./lib/i18n.js";
 
-export const APP_NAME = "Zimpost";
 const routes = { "/": today, "/settings": settings, "/bin": bin, "/quiz": quiz, "/news": news, "/calendar": calendar, "/lists": lists, "/more": more };
 const KNOWN = Object.keys(routes);
 const root = document.getElementById("screen");

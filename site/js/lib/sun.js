@@ -36,8 +36,8 @@ function solarEvent(ds, lat, lon, zenith, rising) {
   return ms;
 }
 
-export const SUNSET_ZENITH = 90.833; // centre of the sun at the horizon, with refraction
-export const NIGHTFALL_ZENITH = 98.5; // 8.5 degrees below the horizon
+const SUNSET_ZENITH = 90.833; // centre of the sun at the horizon, with refraction
+const NIGHTFALL_ZENITH = 98.5; // 8.5 degrees below the horizon
 
 // Returns { sunrise, sunset, nightfall, candle } as instants in ms, any of them null in polar regions.
 export function sunTimes(ds, lat, lon, candleMinutes = 18) {

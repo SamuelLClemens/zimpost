@@ -67,7 +67,7 @@ const emit = () => listeners.forEach((f) => { try { f(); } catch (err) { /* a li
 export const onChange = (f) => { listeners.add(f); return () => listeners.delete(f); };
 
 export const supported = () => typeof indexedDB !== "undefined" && typeof crypto !== "undefined" && Boolean(crypto.subtle);
-export const isUnlocked = () => aes !== null && data !== null;
+const isUnlocked = () => aes !== null && data !== null;
 export const snapshot = () => (isUnlocked() ? data : null);
 
 // { exists, unlocked, waitMs }

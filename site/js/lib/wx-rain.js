@@ -8,7 +8,7 @@
 import { esc } from "./dom.js";
 import { cityNowIso } from "./weather.js";
 
-export const WET_MM_H = 0.2; // light rain and up; drizzle below this stays "dry"
+const WET_MM_H = 0.2; // light rain and up; drizzle below this stays "dry"
 const SLOT_MS = 15 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const SHOW_SLOTS = 8; // two hours of 15-minute bars

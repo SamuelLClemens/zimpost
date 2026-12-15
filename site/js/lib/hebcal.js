@@ -16,7 +16,7 @@ function shortOf(i) {
 }
 
 // Raw items to { "YYYY-MM-DD": [entry] }. set: jewish, israel (modern national days) or parsha.
-export function toDays(items) {
+function toDays(items) {
   const out = {};
   for (const i of items || []) {
     const set = i.category === "parashat" ? "parsha" : i.subcat === "modern" ? "israel" : "jewish";

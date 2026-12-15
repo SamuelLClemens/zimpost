@@ -2,7 +2,7 @@
 // seconds again while a finger or the keyboard is on it. Undo runs the caller's function once; after
 // that, or when the time is up, the bar goes. The removed data stays in the list's stored log and in the bin screen
 // (ZP-UI4b), so a missed Undo erases nothing. A tab switch moves the bar out of the page that is dropped and keeps its time. One bar at a time: a new one replaces it.
-export const MS = 10 * 1000;
+const MS = 10 * 1000;
 
 let el = null;
 let timer = 0;
@@ -14,8 +14,6 @@ function arm(ms) { stop(); timer = setTimeout(hide, ms); }
 if (typeof window !== "undefined") {
   window.addEventListener("hashchange", () => { if (el && el.parentNode !== document.body) document.body.appendChild(el); });
 }
-
-export function isShown() { return Boolean(el); }
 
 export function hide() {
   stop();

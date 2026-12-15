@@ -48,7 +48,7 @@ const short = (s) => (s.length > MAX_TITLE ? `${s.slice(0, MAX_TITLE - 1).trimEn
 
 // The next thing in the diary: a timed event later today, else an all-day event today, else the first
 // one tomorrow. null when there is none. events are { date, time, allDay, title } (calendar-sources).
-export function nextEvent(events, now) {
+function nextEvent(events, now) {
   const today = cal.ymd(now);
   const tomorrow = cal.addDays(today, 1);
   const hm = cal.hhmm(now);
@@ -67,7 +67,7 @@ export function nextEvent(events, now) {
 }
 
 // The parts that have something to say, in a fixed order. show holds the three switches.
-export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0, place = null, eventsLoaded = true }) {
+function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0, place = null, eventsLoaded = true }) {
   const parts = [];
   if (show.showTemp && rec) {
     const view = asOfNow(rec);
@@ -97,7 +97,7 @@ export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, 
 }
 
 // The day as a few spoken sentences. Pure: the same parts always give the same text.
-export function briefText(parts) {
+function briefText(parts) {
   if (!parts.length) return "There is nothing to report yet.";
   return `Your day at a glance. ${parts.map((p) => p.text.replace(/\s*·\s*/g, ", ").replace(/°C/g, " degrees Celsius").replace(/°F/g, " degrees Fahrenheit")).join(". ")}.`;
 }

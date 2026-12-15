@@ -13,7 +13,7 @@ export const digits = (cur) => (Object.prototype.hasOwnProperty.call(EXPONENT, c
 const TEN = [1, 10, 100, 1000];
 
 // Larger than any household amount, and far inside the exact range of a JavaScript number.
-export const MAX_MINOR = 1e13;
+const MAX_MINOR = 1e13;
 
 export const isCode = (cur) => typeof cur === "string" && /^[A-Z]{3}$/.test(cur);
 
@@ -119,7 +119,7 @@ export function totals(exps, home, rates, catOf = (e) => e.cat) {
 const BOM = String.fromCharCode(0xfeff);
 export const CSV_HEAD = ["Date", "Amount", "Currency", "Category", "Details", "Monthly"];
 
-export function csvCell(value, text = true) {
+function csvCell(value, text = true) {
   let s = String(value == null ? "" : value);
   if (text && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

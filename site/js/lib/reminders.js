@@ -41,14 +41,14 @@ export function fire(title, body, tag) {
 }
 
 // An entry without a time counts as 09:00, as in Mekonging.
-export function eventAt(it) {
+function eventAt(it) {
   if (!it || !it.date) return null;
   const t = typeof it.time === "string" && /^\d{2}:\d{2}$/.test(it.time) ? it.time : "09:00";
   const d = new Date(`${it.date}T${t}:00`);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-export function dueAt(it) {
+function dueAt(it) {
   if (!it || it.remind == null || Number(it.remind) < 0) return null;
   const at = eventAt(it);
   return at ? new Date(at.getTime() - Number(it.remind) * 60000) : null;

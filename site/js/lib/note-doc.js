@@ -103,7 +103,7 @@ export const PRESETS = [
   { id: "fd-comedy", name: "Comedy", preset: true },
   { id: "fd-gone", name: "If I am gone", preset: true, private: true },
 ];
-export const PRIVATE_FOLDER = "fd-gone";
+const PRIVATE_FOLDER = "fd-gone";
 
 export function folders(doc) {
   const own = (norm(doc).folders || []).filter((f) => f && f.id && !f.deleted && !PRESETS.some((p) => p.id === f.id));
@@ -115,7 +115,7 @@ export function folderName(doc, id) {
   return f ? f.name : "";
 }
 
-export function newFolderId() {
+function newFolderId() {
   return `fd-${newId().slice(3)}`;
 }
 

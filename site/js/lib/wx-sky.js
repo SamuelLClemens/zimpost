@@ -49,7 +49,7 @@ function lunarJDE(k, full) {
   return 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T * T * T + corr;
 }
 
-export function moonNow(ms) {
+function moonNow(ms) {
   const jd = ms / 86400000 + 2440587.5;
   let k = Math.floor((jd - 2451550.09766) / 29.530588861);
   if (lunarJDE(k, false) > jd) k -= 1;
@@ -91,7 +91,7 @@ export function sunMoon(today) {
 
 // ---- Air quality and UV --------------------------------------------------------
 
-export function aqiBand(aqi) {
+function aqiBand(aqi) {
   if (aqi <= 50) return ["Good", "good", "Air is clean: enjoy the outdoors."];
   if (aqi <= 100) return ["Moderate", "mod", "Fine for most; unusually sensitive people may take it easier."];
   if (aqi <= 150) return ["Unhealthy for sensitive groups", "usg",
@@ -112,7 +112,7 @@ export function airBlock(air, online) {
     `<p class="wx-muted wx-small">Updated ${esc(wxAgo(air.fetchedAt))}</p>`;
 }
 
-export function uvBand(uv) {
+function uvBand(uv) {
   if (uv < 3) return ["Low", "good", "Minimal sun protection needed for most people."];
   if (uv < 6) return ["Moderate", "mod", "Wear sunscreen, a hat and sunglasses; seek shade near midday."];
   if (uv < 8) return ["High", "usg", "Protection needed: SPF 30+, a hat, and shade between 11am and 3pm."];

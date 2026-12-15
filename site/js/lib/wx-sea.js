@@ -40,7 +40,7 @@ export async function fetchMarine(place) {
 }
 
 // Wave height for swimming: [label, class]. "on" reads as fine, "off" as take care.
-export function waveDesc(m) {
+function waveDesc(m) {
   if (m == null) return null;
   if (m < 0.3) return ["glassy calm", "on"];
   if (m < 0.6) return ["calm", "on"];
@@ -58,7 +58,7 @@ function shiftIso(iso, minutes) {
 
 // High and low water from the hourly sea level. Each turn is refined with a parabola through it and
 // its two neighbours, which recovers the time to within a few minutes of the model's curve.
-export function tideTurns(hourly) {
+function tideTurns(hourly) {
   const pts = (hourly || []).filter((x) => x && x.t && x.sl != null);
   const out = [];
   for (let i = 1; i < pts.length - 1; i++) {

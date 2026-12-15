@@ -13,7 +13,7 @@ const snap = (min) => Math.round(min / SNAP) * SNAP;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // Pure: the new { time, end } for a move by dy pixels (mode "move") or a stretch (mode "size").
-export function applyDelta(mode, startMin, endMin, dy) {
+function applyDelta(mode, startMin, endMin, dy) {
   const d = snap((dy / ROW) * 60);
   if (mode === "size") {
     const end = clamp(snap(endMin + d), startMin + SNAP, 24 * 60);

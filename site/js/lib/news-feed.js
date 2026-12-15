@@ -18,7 +18,7 @@ function kids(parent, names) {
 const firstText = (parent, names) => { const k = kids(parent, names)[0]; return k ? k.textContent : ""; };
 
 // Strips markup from an escaped-HTML description. The document is inert: nothing in it loads or runs.
-export function plainText(raw) {
+function plainText(raw) {
   const text = String(raw || "");
   if (!/[<&]/.test(text)) return clean(text);
   const doc = new DOMParser().parseFromString(text, "text/html");
@@ -34,7 +34,7 @@ export function trim(text, max = SUMMARY_CHARS) {
 }
 
 // A story link: https, on one of the outlet's domains, no credentials. Returns the href or "".
-export function safeLink(raw, domains) {
+function safeLink(raw, domains) {
   let url;
   try { url = new URL(clean(raw)); } catch (err) { return ""; }
   if (url.protocol !== "https:" || url.username || url.password) return "";

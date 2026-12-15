@@ -3,7 +3,6 @@
 // write keeps the value in memory for this visit. Only a language choice is stored in the shell.
 const PREFIX = "tales.";
 const memory = new Map();
-let failed = false;
 
 export function get(key, fallback = null) {
   if (memory.has(key)) return memory.get(key);
@@ -20,12 +19,8 @@ export function set(key, value) {
   memory.set(key, value);
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
-    failed = false;
     return true;
   } catch (err) {
-    failed = true;
     return false;
   }
 }
-
-export function lastWriteFailed() { return failed; }
