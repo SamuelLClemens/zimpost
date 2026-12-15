@@ -76,14 +76,23 @@ export function openForm(zone, start, hooks) {
     if (event.key === "Escape" && !form.dataset.dirty) { event.preventDefault(); hooks.onDraft(null); hooks.onCancel(); }
   });
   if (!editing && !start.restored) el.title.focus({ preventScroll: false }); // like Google Calendar: the title comes first and has focus
-  zone.querySelector("[data-act='cancel']").addEventListener("click", () => { hooks.onDraft(null); hooks.onCancel(); });
+  // Cancel with typed text hands the fields to the caller, which offers Undo (nothing typed is lost).
+  zone.querySelector("[data-act='cancel']").addEventListener("click", () => { const typed = form.dataset.dirty ? read() : null; hooks.onDraft(null); hooks.onCancel(typed); });
+  // A wrong input says what is wrong, marks the field and moves focus to it (ZP-M5).
+  const flag = (field, message) => {
+    status.textContent = message;
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", "cf-status");
+    field.focus();
+  };
+  form.addEventListener("input", (event) => { if (event.target.getAttribute && event.target.getAttribute("aria-invalid")) event.target.removeAttribute("aria-invalid"); });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const out = read();
-    if (!out.date) { status.textContent = "Pick a date."; return; }
+    if (!out.date) { flag(el.date, "Pick a date."); return; }
     out.title = out.title || DEFAULT_TITLE[out.type] || "";
-    if (!out.title) { status.textContent = "Add a title."; return; }
-    if (out.time && out.end && out.end <= out.time) { status.textContent = "The end must be after the start."; return; }
+    if (!out.title) { flag(el.title, "Add a title."); return; }
+    if (out.time && out.end && out.end <= out.time) { flag(el.end, "The end must be after the start."); return; }
     if (out.time && !out.end) out.end = plusHour(out.time);
     status.textContent = "";
     // "Unsaved" and the draft are cleared only after the save succeeded; a failed save keeps both.
