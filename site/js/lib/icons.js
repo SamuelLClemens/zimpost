@@ -14,6 +14,7 @@ const ICONS = {
   calm: '<path class="lst-ic-line" d="M32 50c-10-6-18-14-18-24 8 0 14 4 18 10 4-6 10-10 18-10 0 10-8 18-18 24zM32 36V16"/>',
   stocks: '<path class="stk-ic-line" d="M10 52V12M10 52h46M16 42l12-12 8 8 18-22"/><circle class="stk-ic-mark" cx="54" cy="16" r="4"/>',
   tools: '<path class="lst-ic-line" d="M14 50l22-22M40 12a12 12 0 0 0-12 16L12 44l8 8 16-16a12 12 0 0 0 16-12l-8 6-6-6 6-8z"/>',
+  people: '<circle class="ppl-ic-mark" cx="32" cy="20" r="9"/><path class="ppl-ic-body" d="M12 54c0-12 9-20 20-20s20 8 20 20z"/>',
   habit: '<path class="hb-ic-line" d="M8 18h48M8 32h48M8 46h48"/><circle class="hb-ic-mark" cx="16" cy="18" r="5"/><circle class="hb-ic-mark" cx="28" cy="32" r="5"/><circle class="hb-ic-mark" cx="40" cy="46" r="5"/>',
   sports: '<circle class="spt-ic-ball" cx="32" cy="32" r="22"/><path class="spt-ic-seam" d="M10 32h44M32 10c-10 8-10 36 0 44M32 10c10 8 10 36 0 44"/>',
   tasks: '<path class="lst-ic-paper" d="M14 8h36v48H14z"/><path class="lst-ic-line" d="M22 22l4 4 8-8M22 40l4 4 8-8M40 24h6M40 42h6"/>',

@@ -94,8 +94,7 @@ def main():
             Path(shots).mkdir(parents=True, exist_ok=True)
             (Path(shots) / f"sports-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
         c.ok(tap(cdp, "document.querySelector('.spt-x')"), "Remove is tapped")
-        h.wait_for(cdp, "document.querySelectorAll('.spt-box').length === 0", timeout=10)
-        c.ok(True, "the league is gone")
+        c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.spt-box').length === 0", timeout=10)), "the league is gone")
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()
