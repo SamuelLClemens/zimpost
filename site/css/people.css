@@ -1,0 +1,18 @@
+/* People and birthdays card (E6). Colours from tokens.css only; the stripe colour is the "home" group's. */
+.ppl-ic-body { fill: var(--surface-2); stroke: var(--text); stroke-width: 3; }
+.ppl-ic-mark { fill: var(--stripe-home); }
+.ppl-list { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.ppl-row { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-1) var(--sp-3); align-items: start; padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
+.ppl-main { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.ppl-date, .ppl-note { font-size: var(--fs-s); color: var(--muted); }
+.ppl-when { font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.ppl-row.is-today .ppl-when { color: var(--text); text-decoration: underline; }
+.ppl-acts { grid-column: 1 / -1; display: flex; gap: var(--sp-2); }
+.ppl-acts .btn-quiet { min-height: 44px; }
+.ppl-form { display: flex; flex-direction: column; gap: var(--sp-1); }
+.ppl-h { margin: 0 0 var(--sp-1); font-size: var(--fs-m, 1rem); }
+.ppl-l { display: block; font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-2); }
+.ppl-form input, .ppl-form select { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.ppl-trio { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: var(--sp-2); }
+.ppl-trio > div { min-width: 0; }
+.ppl-btns { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
