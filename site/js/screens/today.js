@@ -9,6 +9,7 @@ import * as tp from "../lib/today-plan.js";
 import * as log from "../lib/cal-log.js";
 import { line } from "../lib/line-icons.js";
 import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js";
+import { mount as mountQuickAdd } from "../lib/quickadd.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { timeText, prefs } from "../lib/fmt-tap.js";
@@ -61,18 +62,9 @@ export function render(root) {
   const now0 = new Date();
   const top = document.createElement("div");
   top.className = "today-top";
-  const lists = todos.length > 1
-    ? `<label class="sel"><span class="sr-only">${esc(t("today.listLabel"))}</span><select class="f" name="list">${todos.map((c, i) => `<option value="${esc(c.pid)}">${esc(t("today.listN", { n: i + 1 }))}</option>`).join("")}</select></label>`
-    : "";
-  const form = todos.length
-    ? `<form class="today-add" autocomplete="off">
-        <div class="add-line"><input class="f" type="text" name="text" maxlength="120" placeholder="${esc(t("today.addPlaceholder"))}" aria-label="${esc(t("today.addTask"))}" enterkeyhint="done"><button class="plus" type="submit" aria-label="${esc(t("today.addButton"))}">${line("plus")}</button></div>
-        <div class="add-opts${lists ? "" : " add-one"}">${lists}<label class="dat"><span class="sr-only">${esc(t("today.dueLabel"))}</span><input class="f" type="date" name="due">${line("calendar")}</label></div>
-        <p class="hint" role="alert" hidden></p></form>`
-    : "";
   top.innerHTML = `<div class="today-hello"><p class="today-date" data-no-units></p></div>
     <section class="now" aria-labelledby="now-t" data-state="loading"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="now-acts"></div></section>
-    <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><ul class="card nx"></ul>${form}</section>
+    <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><ul class="card nx"></ul></section>
     <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section>`;
   const cardsHead = document.createElement("h2");
   cardsHead.className = "cards-h";
@@ -80,6 +72,9 @@ export function render(root) {
   stack.before(top);
   stack.before(cardsHead);
   fitDate(top.querySelector(".today-date"), now0, alive);
+  // ZP-QUICKADD-1: the one add field, under the date (it replaces the add line of the Next section).
+  const quick = mountQuickAdd(top, { alive });
+  if (quick) top.querySelector(".today-hello").after(quick);
 
   const nowEl = top.querySelector(".now");
   const nx = top.querySelector(".nx");
@@ -128,30 +123,6 @@ export function render(root) {
     } catch (err) { btn.disabled = false; }
   });
   later.querySelector("summary").addEventListener("click", (event) => { if (later.dataset.empty === "1") event.preventDefault(); });
-
-  const addForm = top.querySelector(".today-add");
-  if (addForm) {
-    const text = addForm.elements.text;
-    const note = addForm.querySelector(".hint");
-    // Half-typed text counts as unsaved input: an update waits instead of reloading (as the To-do card does).
-    const mark = () => { if (text.value.trim()) addForm.dataset.dirty = "1"; else delete addForm.dataset.dirty; };
-    addForm.addEventListener("input", mark);
-    addForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const value = text.value.trim().slice(0, 120);
-      if (!value) { text.focus(); return; }
-      const pid = addForm.elements.list ? addForm.elements.list.value : todos[0].pid;
-      try {
-        await tp.addTask(pid, value, addForm.elements.due.value);
-        note.hidden = true;
-        if (text.value.trim().slice(0, 120) === value) { text.value = ""; addForm.elements.due.value = ""; mark(); }
-      } catch (err) {
-        note.textContent = t("today.notSaved");
-        note.hidden = false;
-      }
-      text.focus();
-    });
-  }
 
   paint();
   tp.bind({ alive, paint });

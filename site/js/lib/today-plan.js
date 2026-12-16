@@ -59,7 +59,6 @@ export function bind({ alive, paint }) {
 const change = (id, op) => todoPiece(id).update((cur) => log.append(cur || log.emptyLog(), op));
 export const complete = (task) => change(task.pid, { op: "edit", id: task.id, patch: { done: true } });
 export const moveTo = (task, due) => change(task.pid, { op: "edit", id: task.id, patch: { due } });
-export const addTask = (id, text, due) => change(id, { op: "add", id: log.newId(), item: { text, due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : "", done: false } });
 
 // Tonight: the task waits until 18:00 today. Old days are forgotten when a new one is saved.
 export function snoozeMap() {

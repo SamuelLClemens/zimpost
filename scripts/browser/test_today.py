@@ -146,13 +146,13 @@ def main():
         h.wait_for(cdp, "document.querySelector('.now-title') && document.querySelector('.now-title').textContent === 'Call the dentist'", timeout=20)
         h.settle(cdp, 600, 8000)
         # Add a task: typing marks the page unsaved, Enter writes it, the field empties.
-        cdp.value("""(() => { const f = document.querySelector('.today-add'); const i = f.elements.text; i.focus(); i.value = 'Send the card'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()""")
+        cdp.value("""(() => { const f = document.querySelector('.qa'); const i = f.querySelector('.qa-text'); i.focus(); i.value = 'Send the card'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()""")
         c.ok(cdp.value("document.querySelector('[data-dirty=\"1\"]') !== null"), "typed text marks the page unsaved")
-        cdp.value("document.querySelector('.today-add').requestSubmit(); true")
+        cdp.value("document.querySelector('.qa').requestSubmit(); true")
         h.settle(cdp, 600, 8000)
         saved = cdp.value("""(async () => { const log = await import('/js/lib/cal-log.js'), p = await import('/js/lib/pieces.js');
           return log.fold(await p.handle('p-c-todo', 'todo', 'log').read()).some((t) => t.text === 'Send the card'); })()""", wait=True)
-        c.ok(saved and cdp.value("document.querySelector('.today-add').elements.text.value") == "" and cdp.value("document.querySelector('[data-dirty=\"1\"]') === null"), "Add writes the task to the To-do piece and empties the field")
+        c.ok(saved and cdp.value("document.querySelector('.qa-text').value") == "" and cdp.value("document.querySelector('[data-dirty=\"1\"]') === null"), "Add writes the task to the To-do piece and empties the field")
         # Done on Now: the task is done in the piece and Now moves on to the next item.
         cdp.value("document.querySelector('.now [data-act=done]').click(); true")
         h.settle(cdp, 600, 8000)

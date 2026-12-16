@@ -1,0 +1,9 @@
+/* Quick add bar on Today (ZP-QUICKADD-1, mock-up C): one pill line with the round add button, a preview line, then the
+   date field and the list select side by side. Field, button, date and select styles come from today.css (.f, .plus, .dat, .sel). */
+.qa { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-big); }
+.qa-row { display: flex; gap: var(--sp-2); align-items: center; }
+.qa-text { flex: 1; min-width: 0; border-radius: var(--r-pill); padding-inline: var(--sp-4); }
+.qa-preview { margin: 0; padding-inline: var(--sp-2); font-size: var(--fs-s); line-height: var(--lh-snug); color: var(--muted); overflow-wrap: anywhere; }
+.qa-preview.is-read { color: var(--text); }
+.qa-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
+.qa-fields label { margin: 0; }

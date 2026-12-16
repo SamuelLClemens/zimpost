@@ -1502,13 +1502,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .later[data-empty="1"] .later-chev, .later[data-empty="1"] .later-cnt { display: none; }
 .later-list { margin-block-start: var(--sp-2); }
 /* Add a task: a text field with a round button, then the list and date fields (same look as every field). */
-.today-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin-block-start: var(--sp-2); }
-.add-line { display: flex; gap: var(--sp-2); }
-.add-line .f { flex: 1; min-width: 0; }
 .plus { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: var(--r-pill); cursor: pointer; }
-.add-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
-.add-opts.add-one { grid-template-columns: minmax(0, 1fr); }
-.add-opts label { margin: 0; }
 .sel, .dat { position: relative; display: block; }
 .dat input { position: relative; min-width: 0; padding-inline-end: 44px; }
 .dat input::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
@@ -1531,3 +1525,13 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .today-top { max-width: 640px; }
 }
 @media (prefers-reduced-motion: reduce) { .stack[data-tiles] .wcard { animation: none; } .later-chev { transition: none; } }
+/* ---- quickadd.css ---- */
+/* Quick add bar on Today (ZP-QUICKADD-1, mock-up C): one pill line with the round add button, a preview line, then the
+   date field and the list select side by side. Field, button, date and select styles come from today.css (.f, .plus, .dat, .sel). */
+.qa { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-big); }
+.qa-row { display: flex; gap: var(--sp-2); align-items: center; }
+.qa-text { flex: 1; min-width: 0; border-radius: var(--r-pill); padding-inline: var(--sp-4); }
+.qa-preview { margin: 0; padding-inline: var(--sp-2); font-size: var(--fs-s); line-height: var(--lh-snug); color: var(--muted); overflow-wrap: anywhere; }
+.qa-preview.is-read { color: var(--text); }
+.qa-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
+.qa-fields label { margin: 0; }
