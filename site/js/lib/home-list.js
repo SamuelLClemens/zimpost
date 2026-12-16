@@ -12,7 +12,7 @@ import { esc } from "./dom.js";
 
 const TITLES = {
   glance: "At a glance", weather: "Weather", calendar: "Calendar", notes: "Notes",
-  shopping: "Shopping list", todo: "To-do", calm: "Calm", budget: "Budget", mycal: "My days", news: "News", stocks: "Stocks", habits: "Habits", people: "People", sports: "Sports", tools: "Tools",
+  shopping: "Shopping list", todo: "To-do", calm: "Calm", budget: "Budget", mycal: "My days", news: "News", stocks: "Stocks", habits: "Habits", people: "People", meals: "Meals", sports: "Sports", tools: "Tools",
 };
 
 function titleOf(card) {
