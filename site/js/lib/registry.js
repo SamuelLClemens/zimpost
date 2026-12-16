@@ -13,6 +13,7 @@ const registry = {
   calm: () => import("../widgets/calm.js"),
   stocks: () => import("../widgets/stocks.js"),
   tools: () => import("../widgets/tools.js"),
+  habits: () => import("../widgets/habits.js"),
   sports: () => import("../widgets/sports.js"),
 };
 
