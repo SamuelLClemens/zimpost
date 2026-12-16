@@ -130,7 +130,7 @@ Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE
 
 ## ZP-DESIGN2 function ideas (2026-12-11; outside the ZP-UI slices; none leaves this list until it ships or the owner drops it)
 - Search across the whole app (cards, tasks, events, notes, settings) from the search button in the top bar; today only News and Settings get a search field in the ZP-UI slices.
-- A one-line summary under the date on Today ("4 events, 3 tasks, light rain at 14:00"), written by code from the cards, not by AI.
+- A one-line summary under the date on Today: shipped (ZP-UI3, CAL4); the weather reading joined it 2026-12-16 (SUM1). Hourly rain ("light rain at 14:00") is not in it.
 - Swipe on a list row for Done and Delete, always with the same actions in a visible row button (WCAG 2.5.7).
 - Loading placeholders (grey shapes) for a whole screen that takes more than 1 second; nothing for shorter waits.
 

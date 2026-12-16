@@ -106,8 +106,11 @@ function head(el, title, iconKind, group) {
   fold(el, el.dataset.collapsed === "1");
 }
 
-function summary(el, text) {
-  el.querySelector(".wcard-sum").textContent = text || "";
+// `ready` marks a line that is a real reading (not "Loading..." or a hint), so the Today summary may quote it.
+function summary(el, text, ready) {
+  const sum = el.querySelector(".wcard-sum");
+  sum.textContent = text || "";
+  if (ready && text) sum.dataset.ready = "1"; else delete sum.dataset.ready;
 }
 
 // What a widget may use. Nothing else of the app reaches it.
@@ -142,7 +145,7 @@ function context(el, card, manifest, piece) {
       layout.update(card.cid, { config: { ...((now && now.config) || {}), ...patch } });
     },
     t: (text) => text,   // widgets keep their own wording until ZP-I18N2
-    summary: (text) => summary(el, text),
+    summary: (text, ready) => summary(el, text, ready === true),
     // The card's own title, such as a weather place's name. Empty text goes back to the widget's title.
     title: (text) => head(el, text || manifest.title, manifest.icon, manifest.group),
     // Weather units per family. A toggle tells every card at once ("zim:units"), so they all agree;

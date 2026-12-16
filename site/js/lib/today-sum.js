@@ -22,8 +22,9 @@ function nextToday(events, now) {
 
 // Pure: the sentence from counts. open and due are numbers or null (null: no to-do card); next from nextToday;
 // up is the "Coming up" count (own events with a reminder in the next 7 days, as the Calendar card lists them).
-export function sentence({ next, open, due, up }) {
+export function sentence({ next, open, due, up, weather }) {
   const parts = [];
+  if (weather) parts.push(t("today.weather", { text: weather }));
   if (next) parts.push(t(next.time ? "today.next" : "today.nextAllDay", { title: next.title, time: next.time }));
   if (open) parts.push(due ? t("today.tasksDue", { n: open, due }) : t("today.tasksOpen", { n: open }));
   if (up) parts.push(t("today.comingUp", { n: up }));
@@ -60,9 +61,15 @@ async function ownEvents() {
 
 // Draws the sentence into `el` and the tile into `tile`, and repaints when a to-do piece or the diary changes.
 // `alive` says whether the page is still on screen.
-export function bind({ el, tile, alive }) {
-  const st = { next: null, open: null, due: 0, up: 0, own: [], remote: [], loaded: false };
-  const pick = () => { st.next = nextToday([...st.own, ...st.remote], new Date()); st.up = rem.upcoming(st.own, 7).length; };
+// The ready line of a card's folded header (cards.js sets data-ready only on a real reading), or "".
+const readLine = (stack, type) => {
+  const el = stack && stack.querySelector(`.wcard[data-type="${type}"] .wcard-sum[data-ready]`);
+  return el ? el.textContent.trim() : "";
+};
+
+export function bind({ el, tile, alive, stack }) {
+  const st = { weather: "", next: null, open: null, due: 0, up: 0, own: [], remote: [], loaded: false };
+  const pick = () => { st.weather = readLine(stack, "weather"); st.next = nextToday([...st.own, ...st.remote], new Date()); st.up = rem.upcoming(st.own, 7).length; };
   const paint = () => {
     if (!alive()) return;
     pick();
@@ -106,6 +113,11 @@ export function bind({ el, tile, alive }) {
   paint();
   refresh();
   loadDiary();
+  if (stack && typeof MutationObserver === "function") {
+    // A weather reading arrives after the page is drawn: say it in the sentence too.
+    const mo = new MutationObserver(() => { if (!alive()) { mo.disconnect(); return; } if (st.weather !== readLine(stack, "weather")) paint(); });
+    mo.observe(stack, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-ready"] });
+  }
   const onVisible = () => {
     if (!alive()) { document.removeEventListener("visibilitychange", onVisible); stops.forEach((s) => s && s()); return; }
     if (document.visibilityState === "visible") { refresh(); loadDiary(); }
