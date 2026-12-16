@@ -53,6 +53,7 @@ def main():
         cdp.value(SETUP, wait=True)
         cdp.call("Page.navigate", url=srv.url + "?c=1#/")
         h.wait_for(cdp, "!!document.querySelector('.hb-add input')", timeout=40)
+        h.open_tiles(cdp)
         if rtl:
             cdp.value("document.documentElement.dir = 'rtl'; true")
         c.ok(cdp.value("!!document.querySelector('.hb .wcard-note')"), "an empty card explains how to add a habit")
@@ -71,6 +72,7 @@ def main():
         c.ok(bool(h.wait_for(cdp, "/2 days in a row/.test(document.querySelector('.hb-streak').textContent)", timeout=10)), "two days in a row make a streak of 2")
         cdp.call("Page.reload")
         h.wait_for(cdp, "!!document.querySelector('.hb-row')", timeout=40)
+        h.open_tiles(cdp)
         c.ok(cdp.value("/2 days in a row/.test(document.querySelector('.hb-streak').textContent)"), "a reload keeps the habit and both ticks")
         c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll")
         small = cdp.value("[...document.querySelectorAll('.hb button, .hb input')].filter((e) => e.getClientRects().length).map((e) => { const q = e.getBoundingClientRect(); return [e.className || e.tagName, Math.round(q.width), Math.round(q.height)]; }).filter((x) => x[1] < 44 || x[2] < 44)")

@@ -1,4 +1,9 @@
-# Handoff: 2026-12-16 (PRs 147 to 160; earlier CAL1 to CAL4, M1 to M4, ZP-UI, A11Y1)
+# Handoff: 2026-12-16 (PRs 147 to 163, then ZP-TODAY-B; earlier CAL1 to CAL4, M1 to M4, ZP-UI, A11Y1)
+
+## ZP-TODAY-B: Today as mock-up B (2026-12-16, `docs/mockups/zp-today-2026-12-16/`)
+- Today = date, Now (one big card), Next (two rows), add-task form, Later (folded, count), then every card as a tile (2 columns; a tap opens the card at full width; the open state is view only, never written to the layout). Rule in `lib/today-rank.js` (`scripts/test_today_rank.js`), data in `lib/today-plan.js`, screen `screens/today.js`. Drawn line icons and the moon phases: `lib/line-icons.js` (calendar badge, weather moon line, Moon chip). Summary sentence, Next up tile and `today-sum.js` are gone; the Stocks line stays above "Your cards".
+- Footer: `main` reaches the fold, so the footer starts out of sight (CLS 0 at 375 px in 4 loads). Wide screens: main widens when the stack arrives (`body:has(.stack)`, grid.css), CLS about 0.19, not fixed.
+- Decisions for the owner desk: Tonight hides a task until 18:00 (device only, `todaySnooze`); the List field shows only with two or more To-do cards (named To-do 1, 2); drag to reorder is not on the Today tiles.
 
 ## Week of 2026-12-14 (Zimpost master 3): PRs 147 to 160, all merged
 - Measuring and hygiene: ZP-M5 (147, `docs/MEASURE-ZP-M5.md`), C12b (148, `check_spacing.py`, loading shapes, pressed state), FLAKE1 (149, `harness.settle()`), C13 (150, dead exports 62 to 0, guard `dead-code`), T16 (151, `/api/oauth` in the notes, guard `notes`), UI7 re-measured (152, `docs/MEASURE-ZP-UI7.md`, no code change).
@@ -15,12 +20,6 @@
 
 ## ZP-UPD1 past installs (2026-12-12)
 - `docs/update-delivery.md`; `scripts/browser/test_past_installs.py` (5 old configs) proves each reaches the current release, data identical. Pre-PR 97 copies move only after the app is closed. Owner desk: 5-step phone check.
-
-## ZP-UI7 Settings, Tools, Checkup (2026-12-12)
-- Settings overview with search by label text only, secret rows "Set" or "Not set"; Tools and Checkup chips. Details: design doc "Shipped, ZP-UI7". Tests `test_settings.py`, `test_update_delivery.py`. Queued in PLAN: ZP-FLAKE1, ZP-A11Y1.
-
-## ZP-UI5 News and Money (2026-12-12)
-- News: 22 px lead, summaries, end line with Refresh, search on loaded stories. Money: stock page (48 px price, arrow and sign, no red, range from this phone's readings) and a Today tile. Tests `test_stocks_page.py`; details in the design doc. Not done: iPhone check, VoiceOver.
 
 ## Nightaroo (NR-1, NR-3, NR-6)
 - Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.

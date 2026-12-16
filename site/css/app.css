@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh;
   display: flex; flex-direction: column;
@@ -49,7 +49,11 @@ body[data-route="/quiz"] { padding-block-end: env(safe-area-inset-bottom); }
   .tab[aria-current="page"] .tab-ic { background: transparent; }
   body[data-route="/quiz"] { padding-inline-start: 0; }
 }
-main { flex: 1; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
+/* The footer must not move when a screen fills (audit F1: CLS 0.196). It starts at or below the bottom of the first screen,
+   so growing content pushes it from out of sight to out of sight (the header and band are about 80 px, main is 40 px short of the window, so the footer starts below the fold). */
+:root { --foot-h: 108px; }
+main { flex: 1; padding-top: var(--sp-4); padding-bottom: var(--sp-4); min-height: calc(100vh - env(safe-area-inset-top) - 40px); min-height: calc(100dvh - env(safe-area-inset-top) - 40px); }
+body[data-route="/quiz"] main { min-height: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-4); margin: 0 0 var(--sp-3); }
 .hero { position: relative; overflow: hidden; border-radius: var(--r-hero); padding: calc(var(--sp-5) + var(--stripe-h)) var(--sp-4) var(--sp-5); }
 .hero::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--stripe-h); background: var(--stripes); }
@@ -77,9 +81,11 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .hint { color: var(--muted); font-size: var(--fs-s); margin: var(--sp-2) 0 0; }
 /* A link inside a hint is small text: pad the tap area to 44 px high without moving the line (ZP-P3). */
 .hint a { display: inline-block; padding: 14px 4px; margin: -14px -4px; }
-.foot { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding-top: var(--sp-3); padding-bottom: var(--sp-4); color: var(--muted); font-size: var(--fs-s); border-top: 1px solid var(--line); }
+.foot { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--sp-2); min-height: var(--foot-h); padding-top: var(--sp-3); padding-bottom: var(--sp-4); color: var(--muted); font-size: var(--fs-s); border-top: 1px solid var(--line); }
 .chip { font: inherit; font-size: var(--fs-s); font-weight: 700; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 var(--sp-4); min-height: 44px; cursor: pointer; }
 .chip[hidden] { display: none; }
+/* The two footer links sit side by side, so the footer is two lines tall and fixed in height. */
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; }
 /* Link to the separate ZimplyTax app (PLAN "ZimplyTax link"). */
 .foot-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); color: var(--text); font-weight: 700; }
 .skeleton { color: var(--muted); }

@@ -196,13 +196,13 @@ def main():
         h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .tile-money:not([hidden])')", timeout=15)
         t = cdp.value("""(() => { const e = document.querySelector('.page:not([hidden]) .tile-money'); if (!e || e.hidden) return null; const b = e.getBoundingClientRect();
           return {num: e.querySelector('.tile-num').textContent, label: e.querySelector('.tile-label').textContent, fine: e.querySelector('.tile-fine').textContent, title: e.getAttribute('title'), h: Math.round(b.height), w: Math.round(b.width), href: e.getAttribute('href'),
-          order: [...document.querySelectorAll('.page:not([hidden]) .stack > *')].map((x) => x.dataset.type || (x.classList.contains('tile-money') ? 'money' : 'tile')).slice(0, 5).join()}; })()""")
+          next: e.nextElementSibling ? e.nextElementSibling.className : ''}; })()""")
         c.ok(t is not None, "the Stocks tile shows on Today")
         if t:
             c.ok(t["num"] == "182.40" and "SAMPLEA" in t["label"] and ("+" in t["label"]) and ("▲" in t["label"]), "the tile holds the price, the symbol, the sign and the arrow", str(t))
             c.ok("Information only, may be delayed" in t["fine"] and "Information only" in t["title"], "the tile carries the standing line", str(t))
             c.ok(t["h"] >= 44 and t["href"] == "#/more", "the tile is a link of at least 44 px", str(t))
-            c.ok(t["order"].split(",")[:3] == ["todo", "tile", "money"] or t["order"].split(",")[:2] == ["todo", "money"], "the tile sits right after To-do (and the Next up tile)", t["order"])
+            c.ok(t["next"] == "cards-h", "the tile sits right above the Your cards heading (Today, ZP-TODAY-B)", t["next"])
         red = cdp.value("(%s)('.tile-money')" % RED)
         c.ok(not red["bad"], f"no red on the tile ({red['n']} colours read)", str(red["bad"]))
         for sel in (".tile-money .tile-label", ".tile-money .tile-fine", ".tile-money .tile-num", ".tile-money .tile-arrow"):

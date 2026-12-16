@@ -42,30 +42,36 @@ function wireUnitTaps(root) {
 // `only` (optional) is a predicate on a layout card: the Calendar, Lists and More pages show a part of the stack.
 // opts.rank (optional) gives a card a sort number; it is used only while the person has not moved a card.
 // opts.barLast puts Fold all / Open all after the stack instead of before it.
+// opts.tiles (Today, ZP-TODAY-B) draws every card as a tile in two columns; a tap opens the card at full width and
+// another closes it. That open state is only this view: it is never written to the layout, so the other pages
+// keep their own folded or open cards. The Fold all bar is not drawn.
 export function renderStack(root, only, opts = {}) {
   root.innerHTML = '<div class="stack"></div>';
   wireUnitTaps(root);
   const stack = root.firstChild;
+  if (opts.tiles) stack.dataset.tiles = "1";
   const foldAll = (collapsed) => stack.querySelectorAll(".wcard").forEach((el) => {
     layout.update(el.dataset.cid, { collapsed });
     fold(el, collapsed);
   });
-  const bar = makeBar(() => foldAll(true), () => foldAll(false));
-  if (opts.barLast) root.appendChild(bar); else root.prepend(bar);
+  if (!opts.tiles) {
+    const bar = makeBar(() => foldAll(true), () => foldAll(false));
+    if (opts.barLast) root.appendChild(bar); else root.prepend(bar);
+  }
   const all = layout.cards();
   const moved = (store.get("layout") || {}).ordered === true;
   const list = opts.rank && !moved ? all.map((c, i) => [c, i]).sort((a, b) => opts.rank(a[0]) - opts.rank(b[0]) || a[1] - b[1]).map((p) => p[0]) : all;
   for (const card of list) {
     if (card.hidden || card.removed) continue;
     if (only && !only(card)) continue;
-    const el = shell(card);
+    const el = shell(card, opts.tiles === true);
     stack.appendChild(el);
     mount(el, card.cid);
   }
   enableDrag(stack);
 }
 
-function shell(card) {
+function shell(card, tile) {
   const el = document.createElement("section");
   el.className = "wcard";
   el.dataset.type = card.type;
@@ -76,11 +82,12 @@ function shell(card) {
   el.innerHTML = `
     <header class="wcard-head">
       <span class="wcard-icon" aria-hidden="true"></span>
-      <div class="wcard-titles"><h2 class="wcard-title">${esc(card.type)}</h2><p class="wcard-sum"></p></div>
+      <div class="wcard-titles"><${tile ? "h3" : "h2"} class="wcard-title">${esc(card.type)}</${tile ? "h3" : "h2"}><p class="wcard-sum"></p></div>
       <button class="wcard-fold" type="button" aria-controls="${esc(bodyId)}">${CHEVRON}</button>
     </header>
     <div class="wcard-body" id="${esc(bodyId)}"></div>`;
   const toggle = () => {
+    if (tile) { fold(el, el.dataset.collapsed !== "1"); return; }
     const now = layout.cards().find((c) => c.cid === card.cid);
     const collapsed = !(now && now.collapsed);
     layout.update(card.cid, { collapsed });
@@ -93,7 +100,7 @@ function shell(card) {
     if (el.dataset.justDragged === "1") return;
     toggle();
   });
-  fold(el, Boolean(card.collapsed));
+  fold(el, tile ? true : Boolean(card.collapsed));
   return el;
 }
 

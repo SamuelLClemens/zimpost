@@ -67,6 +67,7 @@ def main():
         cdp.value(SETUP, wait=True)
         cdp.call("Page.navigate", url=srv.url + "?c=1#/")
         h.wait_for(cdp, "!!document.querySelector('.ppl-form')", timeout=40)
+        h.open_tiles(cdp)
         if rtl:
             cdp.value("document.documentElement.dir = 'rtl'; true")
         if cdp.value("!document.querySelector('.ppl-form').offsetParent"):
@@ -105,6 +106,7 @@ def main():
         h.settle(cdp, 800, 8000)
         cdp.call("Page.reload")
         c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.ppl-row').length === 2", timeout=40)), "a reload keeps both people")
+        h.open_tiles(cdp)
         c.ok(cdp.value("/Likes cake/.test(document.querySelector('.ppl-list').textContent)"), "a reload keeps the edited note", cdp.value("document.querySelector('.ppl-list').textContent"))
         c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll")
         small = cdp.value("[...document.querySelectorAll('.ppl button, .ppl input, .ppl select')].filter((e) => e.getClientRects().length).map((e) => { const q = e.getBoundingClientRect(); return [e.className || e.tagName, Math.round(q.width), Math.round(q.height)]; }).filter((x) => x[1] < 44 || x[2] < 44)")

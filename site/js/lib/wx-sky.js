@@ -1,6 +1,7 @@
 // Sky and air lines for the weather card, ported from Mekonging: sunrise and sunset, the moon phase
 // (Meeus, "Astronomical Algorithms", chapter 49), air quality and the UV index with plain advice.
 import { esc } from "./dom.js";
+import { moonIcon } from "./line-icons.js";
 
 export function wxTime(iso) {
   if (!iso) return "N/A";
@@ -61,17 +62,17 @@ function moonNow(ms) {
   const nextFullJ = fullJ > jd ? fullJ : lunarJDE(k + 1.5, true);
   const W = 1 / 29.53;
   let ph;
-  if (f < W || f > 1 - W) ph = ["New moon", "🌑"];
-  else if (Math.abs(jd - fullJ) < 1) ph = ["Full moon", "🌕"];
-  else if (Math.abs(f - 0.25) < W) ph = ["First quarter", "🌓"];
-  else if (Math.abs(f - 0.75) < W) ph = ["Last quarter", "🌗"];
-  else if (f < 0.25) ph = ["Waxing crescent", "🌒"];
-  else if (f < 0.5) ph = ["Waxing gibbous", "🌔"];
-  else if (f < 0.75) ph = ["Waning gibbous", "🌖"];
-  else ph = ["Waning crescent", "🌘"];
+  if (f < W || f > 1 - W) ph = ["New moon", 0];
+  else if (Math.abs(jd - fullJ) < 1) ph = ["Full moon", 4];
+  else if (Math.abs(f - 0.25) < W) ph = ["First quarter", 2];
+  else if (Math.abs(f - 0.75) < W) ph = ["Last quarter", 6];
+  else if (f < 0.25) ph = ["Waxing crescent", 1];
+  else if (f < 0.5) ph = ["Waxing gibbous", 3];
+  else if (f < 0.75) ph = ["Waning gibbous", 5];
+  else ph = ["Waning crescent", 7];
   return {
     name: ph[0],
-    emoji: ph[1],
+    icon: moonIcon(ph[1]),
     lit: Math.round(((1 - Math.cos(2 * Math.PI * f)) / 2) * 100),
     nextFull: new Date((nextFullJ - 2440587.5) * 86400000),
   };
@@ -86,7 +87,7 @@ export function sunMoon(today) {
   const m = moonNow(Date.now());
   const next = m.name === "Full moon" ? "" :
     ` · full moon ${esc(m.nextFull.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }))}`;
-  return `<div class="wx-sun">${sun}<p class="wx-muted wx-moon-line">${m.emoji} ${esc(m.name)} · ${m.lit}% lit${next}</p></div>`;
+  return `<div class="wx-sun">${sun}<p class="wx-muted wx-moon-line">${m.icon} ${esc(m.name)} · ${m.lit}% lit${next}</p></div>`;
 }
 
 // ---- Air quality and UV --------------------------------------------------------

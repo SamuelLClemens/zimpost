@@ -57,6 +57,7 @@ def main():
         cdp.value(SETUP, wait=True)
         cdp.call("Page.navigate", url=srv.url + "?c=1#/")
         c.ok(bool(h.wait_for(cdp, "!!document.querySelector('.mls .mls-tabs')", timeout=40)), "the Meals card draws")
+        h.open_tiles(cdp)
         if rtl:
             cdp.value("document.documentElement.dir = 'rtl'; true")
         c.ok(cdp.value("document.querySelectorAll('.mls-day').length === 7"), "the week shows seven days")
@@ -89,6 +90,8 @@ def main():
         # Persistence.
         h.settle(cdp, 600, 8000)
         cdp.call("Page.reload")
+        h.wait_for(cdp, "document.querySelectorAll('.wcard').length > 0", timeout=40)
+        h.open_tiles(cdp)
         c.ok(bool(h.wait_for(cdp, "/Dinner: Onion rice/.test((document.querySelector('.wcard[data-type=meals]') || {textContent: ''}).textContent)", timeout=40)), "a reload keeps the plan")
         c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll")
         small = cdp.value("[...document.querySelectorAll('.mls button, .mls input')].filter((e) => e.getClientRects().length && !e.disabled).map((e) => { const q = e.getBoundingClientRect(); return [e.className || e.tagName, Math.round(q.width), Math.round(q.height)]; }).filter((x) => x[1] < 44 || x[2] < 44)")
