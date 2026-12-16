@@ -4,7 +4,8 @@
 - Measuring and hygiene: ZP-M5 (147, `docs/MEASURE-ZP-M5.md`), C12b (148, `check_spacing.py`, loading shapes, pressed state), FLAKE1 (149, `harness.settle()`), C13 (150, dead exports 62 to 0, guard `dead-code`), T16 (151, `/api/oauth` in the notes, guard `notes`), UI7 re-measured (152, `docs/MEASURE-ZP-UI7.md`, no code change).
 - Rescued cards in look D, each with a browser test at 375, rtl and 1280 px: E1 sports (153, `/api/sports`), E5 habits (154), E6 people (155), E7 meals (159, core `ctx.shopping` and `pieces.notify`). Only E1 sends a request. Harness `wait_for` returns quietly on a timeout: assert its result.
 - SUM1 (160): the Today summary already existed; the weather reading joins it and drops out when it would take a third line. Uptime check is daily (owner, Actions budget). Plan: `docs/PLAN-FABLE-2026-12-14.md`.
-- Next: app search (search across cards, tasks, events, notes, settings; done when a 375 px search finds a note and an event). Follow-up: `test_today.py` with `WIDTH=1440` fails on main (`limit` undefined; CI runs 375 only). D1 QR sharing stays on the owner desk (D-S11), never self-merge. Open gaps: a link that opens the add form; swipe row actions. Nothing checked on the iPhone.
+- Then (2026-12-16, PRs 162 and 163): `test_today.py` at 1440 px fixed and run by CI too (162, Today step 18 s for both passes). App search (163, ZP-SEARCH1): `#/search`, a Search link in the header; `lib/search-match.js` (pure, `scripts/test_search.js`), `lib/search-index.js` (reads layout, pieces, Settings labels), `screens/search.js`; `scripts/browser/test_search.py` at 375, rtl, 1280 px. Local only. Gaps: a result opens the page, not the exact note or event; only on-phone events are searched (not subscribed or Google calendars); a typed query marks the hidden page unsaved (as the Settings search does). Nothing checked on the iPhone.
+- Next: D1 QR sharing stays on the owner desk (D-S11), never self-merge. Open gaps: a link that opens the add form; swipe row actions; open the exact result.
 
 ## ZP-A11Y1 screen pass (2026-12-12)
 - `scripts/browser/test_a11y.py` (CI browser job, about 90 s): names, labels, headings, landmarks, lang, contrast, Tab, focus order, focus ring, live regions, 320 px reflow, reduced motion; 9 screens, 375 and 1440, light and dark, ltr and rtl. Before and after tables: `docs/proof/zp-a11y1-*.md`. Fixed: `main` no longer a live region, update chip in a status region, h4 to h3, News title h2, calendar at 320 px. VoiceOver, Lighthouse, iPhone: owner desk.
@@ -20,12 +21,6 @@
 
 ## ZP-UI5 News and Money (2026-12-12)
 - News: 22 px lead, summaries, end line with Refresh, search on loaded stories. Money: stock page (48 px price, arrow and sign, no red, range from this phone's readings) and a Today tile. Tests `test_stocks_page.py`; details in the design doc. Not done: iPhone check, VoiceOver.
-
-## ZP-UI4 Calendar and Lists (2026-12-11)
-- Week/Day strip with dots and a "Now" line; Lists: round 44 px ticks, "..." menu, "N done" fold, Undo bar (`lib/snack.js`). Tests `test_lists.py`.
-
-## ZP-UI4b Bin and Undo (2026-12-12)
-- `#/bin` (link on More, `screens/bin.js`): deleted To-do, Shopping and Calendar items, Restore, Delete for good and Empty the bin (confirm first, no auto purge). The bin is the stored log: `cal-log.js` `binned`, `restore` (first position), `purge`; backups carry it. Undo restores in place; the Undo bar survives a tab switch. Tests `test_lists.py`, `test_cal_log.js`, `test_update_delivery.py`. Not checked on the iPhone; desk has 5 steps and the retention question.
 
 ## Nightaroo (NR-1, NR-3, NR-6)
 - Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.
@@ -50,5 +45,4 @@
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Take app search (row 12 of `docs/PLAN-FABLE-2026-12-14.md`), one slice, branch, one push, merge on green.
-> Then the `test_today.py` 1440 px fix. D1 waits for the owner desk. Rich news starts with ZP-N1 (`docs/news-design.md` 14.7); the family wall with ZP-FAM1.
+> Read CLAUDE.md and docs/HANDOFF.md. Take one slice from `docs/PLAN-FABLE-2026-12-14.md`: open the exact search result (note or event), or the add-form link, or swipe row actions. D1 waits for the owner desk. Rich news starts with ZP-N1 (`docs/news-design.md` 14.7); the family wall with ZP-FAM1.
