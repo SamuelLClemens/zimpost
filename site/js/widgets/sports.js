@@ -80,7 +80,7 @@ export async function render(host, ctx) {
     root.innerHTML = `${add}${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${problem ? `<p class="hint" role="alert">${esc(problem)}</p>` : ""}${list}
       <div class="spt-foot"><button class="btn-quiet" type="button" data-act="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing..." : "Refresh"}</button>
       <p class="spt-info">${DISCLAIMER}${fetchedAt ? ` Source: TheSportsDB, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p></div>`;
-    ctx.summary(doc.leagues.length ? `${doc.leagues.length} league${doc.leagues.length === 1 ? "" : "s"}${fetchedAt ? `, as of ${sd.asOf(fetchedAt)}` : ""}` : "No leagues yet");
+    ctx.summary(sd.headline(doc.leagues, items, fetchedAt));
   }
 
   async function refresh(force) {
@@ -91,7 +91,8 @@ export async function render(host, ctx) {
     paint();
     try {
       const res = await ctx.api("sports", { leagues: doc.leagues });
-      items = Array.isArray(res.items) ? res.items : [];
+      const old = new Map(items.map((i) => [i.league, i]));
+      items = (Array.isArray(res.items) ? res.items : []).map((i) => (i.error && old.has(i.league) && !old.get(i.league).error ? old.get(i.league) : i));
       fetchedAt = typeof res.fetchedAt === "number" ? res.fetchedAt : Date.now();
       await save({ ...doc, last: { fetchedAt, items } });
     } catch (err) {

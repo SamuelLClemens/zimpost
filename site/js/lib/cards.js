@@ -80,11 +80,18 @@ function shell(card) {
       <button class="wcard-fold" type="button" aria-controls="${esc(bodyId)}">${CHEVRON}</button>
     </header>
     <div class="wcard-body" id="${esc(bodyId)}"></div>`;
-  el.querySelector(".wcard-fold").addEventListener("click", () => {
+  const toggle = () => {
     const now = layout.cards().find((c) => c.cid === card.cid);
     const collapsed = !(now && now.collapsed);
     layout.update(card.cid, { collapsed });
     fold(el, collapsed);
+  };
+  // The whole title line folds and opens the card, not only the chevron. Links, fields and other buttons
+  // inside the line keep their own action, and the tap that ends a long-press drag is ignored.
+  el.querySelector(".wcard-head").addEventListener("click", (event) => {
+    if (event.target.closest("a, input, select, textarea, [role=button], .u-tap, .f-tap, button:not(.wcard-fold)")) return;
+    if (el.dataset.justDragged === "1") return;
+    toggle();
   });
   fold(el, Boolean(card.collapsed));
   return el;

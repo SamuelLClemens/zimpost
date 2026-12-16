@@ -87,6 +87,39 @@ eq("empty league is not an error", (await ask({ leagues: ["4328"] })).body.items
 eq("score needs both sides", cleanEvent({ strHomeTeam: "A", strAwayTeam: "B", intHomeScore: "1", intAwayScore: null }).status, "Scheduled");
 eq("event needs both teams", cleanEvent({ strHomeTeam: "A" }), null);
 
+// Source refuses after a good answer: the last good rows are served, not an error.
+store.clear(); calls = [];
+globalThis.fetch = async (url) => (url.includes("eventspastleague") ? upRes({ events: [mk("A", "B", "1", "0")] }) : url.includes("eventsnextleague") ? upRes({ events: [mk("C", "D", null, null)] }) : upRes({ events: [mk("A", "B", "1", "0")] }));
+await ask({ leagues: ["4328"] });
+for (const [k, v] of store) { const o = JSON.parse(v.body); o.fetchedAt -= 3 * 60 * 60 * 1000; store.set(k, new Res(JSON.stringify(o), { status: 200 })); }
+globalThis.fetch = async () => upRes({}, 429);
+const stale = await ask({ leagues: ["4328"] });
+eq("429 after a good answer serves the old rows", [stale.status, stale.body.items[0].results.length, stale.body.items[0].error || null], [200, 1, null]);
+
+// One league refused, one fine: the answer holds both, the failed one carries its error.
+store.clear(); calls = [];
+globalThis.fetch = async (url) => {
+  calls.push(url);
+  if (url.includes("id=4335") || url.includes("l=4335")) return upRes({}, 429);
+  if (url.includes("eventspastleague")) return upRes({ events: [mk("A", "B", "1", "0")] });
+  if (url.includes("eventsnextleague")) return upRes({ events: [mk("C", "D", null, null)] });
+  return upRes({ events: [mk("A", "B", "1", "0")] });
+};
+const part = await ask({ leagues: ["4328", "4335", "4387"] });
+eq("partial answer is 200 with per-league errors", [part.status, part.body.items.map((i) => i.error || "ok")], [200, ["ok", "rate_limited", "rate_limited"]]);
+eq("no upstream call after the first 429", calls.filter((u) => u.includes("id=4387") || u.includes("l=4387")).length, 0);
+store.clear();
+globalThis.fetch = async () => upRes({}, 429);
+eq("nothing readable and rate limited is still 502", (await ask({ leagues: ["4328", "4335"] })).status, 502);
+
+// The collapsed card shows the newest final score.
+const fin = { status: "Final", homeScore: 2, awayScore: 1, home: "Northgate", away: "Riverside" };
+eq("headline shows a score", sd.headline(["4328"], [{ league: "4328", results: [fin] }], 1), "Northgate 2 - 1 Riverside");
+eq("headline counts the others", sd.headline(["4328", "4387"], [{ league: "4328", results: [fin] }], 1), "Northgate 2 - 1 Riverside +1 more");
+eq("headline skips a failed league", sd.headline(["4328", "4387"], [{ league: "4328", error: "x" }, { league: "4387", results: [fin] }], 1), "Northgate 2 - 1 Riverside +1 more");
+eq("headline with nothing yet", sd.headline(["4328"], [], 0), "1 league, no scores yet");
+eq("headline with no leagues", sd.headline([], [], 0), "No leagues yet");
+
 let d = sd.addLeague(sd.emptyDoc(), "4328").doc;
 eq("add known league", d.leagues, ["4328"]);
 eq("unknown league refused", sd.addLeague(d, "999").error, "bad");
