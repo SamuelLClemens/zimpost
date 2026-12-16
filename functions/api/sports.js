@@ -14,6 +14,9 @@ export const HOST = "www.thesportsdb.com";
 export const MAX_LEAGUES = 4;
 export const RESULT_TTL_S = 10 * 60;
 export const FIXTURE_TTL_S = 60 * 60;
+// How long an answer stays in the edge cache for use AFTER it is stale: when the free source refuses
+// (429) or fails, the last good answer is served instead of nothing. Freshness is checked by fetchedAt.
+export const STALE_TTL_S = 24 * 60 * 60;
 export const TEST_KEY = "123";
 const LEAGUE = /^[0-9]{1,8}$/;
 const SEASON = /^[0-9]{4}(-[0-9]{4})?$/;
@@ -60,18 +63,25 @@ function events(raw, key) {
   return list.map(cleanEvent).filter(Boolean).slice(0, 20);
 }
 
-async function pull(cache, kind, ident, ttlS, path, key, pick) {
+// `gate.limited` turns true after the source answers 429: later pulls in the same request then use the
+// cache only and never call upstream again. A stale cached answer is served when upstream fails.
+async function pull(cache, gate, kind, ident, ttlS, path, key, pick) {
   const id = `https://zimpost-cache.invalid/sports/v1/${kind}/${await digest(ident)}`;
   const hit = await cache.get(id, ttlS * 1000);
   if (hit) return { value: hit.value };
+  const old = async () => {
+    const stale = await cache.get(id, STALE_TTL_S * 1000);
+    return stale ? { value: stale.value, stale: true } : null;
+  };
+  if (gate.limited) return (await old()) || { error: "rate_limited" };
   const res = await fetchText(`https://${HOST}/api/v1/json/${encodeURIComponent(key)}/${path}`, allowed, { accept: "application/json", max: 256 * 1024 });
-  if (res.error) return { error: "fetch_failed" };
-  if (res.status === 429) return { error: "rate_limited" };
-  if (res.status === 401 || res.status === 403) return { error: "source_refused" };
-  if (res.status !== 200) return { error: "fetch_failed" };
+  if (res.error) return (await old()) || { error: "fetch_failed" };
+  if (res.status === 429) { gate.limited = true; return (await old()) || { error: "rate_limited" }; }
+  if (res.status === 401 || res.status === 403) return (await old()) || { error: "source_refused" };
+  if (res.status !== 200) return (await old()) || { error: "fetch_failed" };
   let value;
-  try { value = pick(JSON.parse(res.text)); } catch (err) { return { error: "fetch_failed" }; }
-  await cache.put(id, { value, fetchedAt: Date.now() }, ttlS);
+  try { value = pick(JSON.parse(res.text)); } catch (err) { return (await old()) || { error: "fetch_failed" }; }
+  await cache.put(id, { value, fetchedAt: Date.now() }, STALE_TTL_S);
   return { value };
 }
 
@@ -85,24 +95,24 @@ export function dayBefore(now, n) {
   return new Date(now - n * 86400000).toISOString().slice(0, 10);
 }
 
-async function oneLeague(cache, league, key, now) {
-  const past = await pull(cache, "p", league, RESULT_TTL_S, `eventspastleague.php?id=${league}`, key, rawPast);
+async function oneLeague(cache, gate, league, key, now) {
+  const past = await pull(cache, gate, "p", league, RESULT_TTL_S, `eventspastleague.php?id=${league}`, key, rawPast);
   if (past.error) return { league, error: past.error };
   const info = past.value;
-  const next = await pull(cache, "n", league, FIXTURE_TTL_S, `eventsnextleague.php?id=${league}`, key, (j) => events(j, "events").slice(0, 3));
+  const next = await pull(cache, gate, "n", league, FIXTURE_TTL_S, `eventsnextleague.php?id=${league}`, key, (j) => events(j, "events").slice(0, 3));
   const fixtures = next.value || [];
   if (!info) return { league, name: null, results: [], fixtures };
   let results = [];
   let label = "Latest result";
   if (info.round > 0 && info.season) {
-    const r = await pull(cache, "r", `${league}/${info.season}/${info.round}`, RESULT_TTL_S,
+    const r = await pull(cache, gate, "r", `${league}/${info.season}/${info.round}`, RESULT_TTL_S,
       `eventsround.php?id=${league}&r=${info.round}&s=${encodeURIComponent(info.season)}`, key, (j) => events(j, "events"));
     results = r.value || [];
     label = `Round ${info.round}`;
   } else {
     for (const n of [1, 2]) {
       const day = dayBefore(now, n);
-      const d = await pull(cache, "d", `${league}/${day}`, RESULT_TTL_S, `eventsday.php?d=${day}&l=${league}`, key, (j) => events(j, "events"));
+      const d = await pull(cache, gate, "d", `${league}/${day}`, RESULT_TTL_S, `eventsday.php?d=${day}&l=${league}`, key, (j) => events(j, "events"));
       results = results.concat(d.value || []);
     }
     label = "Last two days";
@@ -120,11 +130,15 @@ export async function onRequest({ request, env }) {
   const key = env.SPORTS_KEY || TEST_KEY;
   const cache = edgeCache();
   const now = Date.now();
+  const quota = { limited: false };
   const items = [];
-  for (const league of leagues) {
-    const item = await oneLeague(cache, league, key, now);
-    if (item.error === "rate_limited" || item.error === "source_refused") return json({ error: item.error }, 502);
-    items.push(item);
+  for (const league of leagues) items.push(await oneLeague(cache, quota, league, key, now));
+  // Nothing at all could be read and the source said why: report it. Otherwise answer with what there is;
+  // a league that failed carries its own error and the card keeps that league's last good rows.
+  if (items.every((i) => i.error)) {
+    const refused = items.find((i) => i.error === "source_refused");
+    const limited = items.find((i) => i.error === "rate_limited");
+    if (refused || limited) return json({ error: (refused || limited).error }, 502);
   }
   return json({ provider: "TheSportsDB", delayed: true, fetchedAt: now, items });
 }

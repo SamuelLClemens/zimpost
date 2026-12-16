@@ -90,6 +90,16 @@ def main():
         c.ok(small == [], "every control on the card is at least 44 x 44", str(small))
         over = cdp.value("(() => { const r = [...document.querySelectorAll('.spt-ev > *')].map((e) => e.getBoundingClientRect()); let n = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) n++; } return n; })()")
         c.ok(over == 0, "no overlapping text in the rows", str(over))
+        # The whole title line folds and opens the card (not only the chevron), and the folded card shows a score.
+        c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-title')"), "the title text is tapped")
+        c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '1' && document.querySelector('.wcard[data-type=sports] .wcard-body').hidden", timeout=5)), "a tap on the title folds the card")
+        c.ok(cdp.value("document.querySelector('.wcard-sum').textContent === 'Northgate United 2 - 1 Riverside Athletic'"), "the folded card shows the newest score")
+        c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-sum')"), "the summary line is tapped")
+        c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '0' && !document.querySelector('.wcard[data-type=sports] .wcard-body').hidden", timeout=5)), "a tap on the summary opens the card")
+        c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-fold')"), "the chevron is tapped")
+        c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '1'", timeout=5)), "the chevron still folds the card, once")
+        c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-icon')"), "the icon area is tapped")
+        c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '0'", timeout=5)), "a tap beside the title opens the card")
         if shots:
             Path(shots).mkdir(parents=True, exist_ok=True)
             (Path(shots) / f"sports-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))

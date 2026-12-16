@@ -36,6 +36,8 @@ export function enableDrag(stack) {
       return mid < r.top || (mid < r.bottom && midX < r.left + r.width / 2);
     }) || null;
     card.classList.remove("is-lifted");
+    card.dataset.justDragged = "1";
+    setTimeout(() => { delete card.dataset.justDragged; }, 400);
     card.style.removeProperty("--drag-y");
     card.style.removeProperty("--drag-x");
     stack.classList.remove("is-sorting");

@@ -61,3 +61,19 @@ export function whenText(e) {
 export function asOf(ms) {
   return new Date(ms).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
 }
+
+// The one line the collapsed card shows under its title: the newest final score of the first followed
+// league that has one, so the score is visible without opening the card.
+export function headline(leagues, items, fetchedAt) {
+  if (!leagues.length) return "No leagues yet";
+  const byId = new Map((items || []).map((i) => [i.league, i]));
+  for (const id of leagues) {
+    const it = byId.get(id);
+    const e = it && !it.error && it.results && it.results[0];
+    if (e && e.status === "Final") {
+      const more = leagues.length > 1 ? ` +${leagues.length - 1} more` : "";
+      return `${e.home} ${scoreText(e)} ${e.away}${more}`;
+    }
+  }
+  return `${leagues.length} league${leagues.length === 1 ? "" : "s"}${fetchedAt ? `, as of ${asOf(fetchedAt)}` : ", no scores yet"}`;
+}
