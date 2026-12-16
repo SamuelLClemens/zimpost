@@ -1,0 +1,26 @@
+// One drawn line-icon set (ZP-TODAY-B): 24 px, 2 px round strokes, the same style as the tab bar. Colour is
+// currentColor, so the caller sets it. No emoji stands in for an icon. Pure strings, no DOM.
+const PATHS = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+};
+
+export function line(name, extra = "") {
+  return `<svg class="li${extra ? " " + extra : ""}" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name] || ""}</svg>`;
+}
+
+// The eight moon phases (0 new, 2 first quarter, 4 full, 6 last quarter): an outline circle and the lit part.
+// Waxing phases are lit on the right; waning ones are the same shape turned over.
+const LIT = ["", "M12 3A9 9 0 0 1 12 21A5 9 0 0 0 12 3z", "M12 3A9 9 0 0 1 12 21z", "M12 3A9 9 0 0 1 12 21A5 9 0 0 1 12 3z", "M12 3A9 9 0 1 1 12 21A9 9 0 1 1 12 3z"];
+export function moonIcon(index) {
+  const i = ((Number(index) % 8) + 8) % 8;
+  const wane = i > 4;
+  const lit = LIT[wane ? 8 - i : i];
+  const part = lit ? `<path class="li-lit" d="${lit}"${wane ? ' transform="translate(24 0) scale(-1 1)"' : ""}/>` : "";
+  return `<svg class="li li-moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>${part}</svg>`;
+}

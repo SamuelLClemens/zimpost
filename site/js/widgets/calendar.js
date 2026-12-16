@@ -7,6 +7,7 @@ import * as log from "../lib/cal-log.js";
 import * as rem from "../lib/reminders.js";
 import { openForm, blank, ICON } from "../lib/cal-form.js";
 import { moonOn } from "../lib/lunar.js";
+import { line } from "../lib/line-icons.js";
 import { hebrewOn, hebrewSpan } from "../lib/hebrew-date.js";
 import { localHolidays } from "../lib/holidays-local.js";
 import * as hebcal from "../lib/hebcal.js";
@@ -320,7 +321,7 @@ export async function render(host, ctx) {
     const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="Show on the calendar">${shown.map((s) =>
       `<button class="cal-chip" type="button" data-act="src" data-id="${esc(s.id)}" aria-pressed="${st.show[s.id] !== false}"><span class="cal-dot cal-c-${esc(s.colour)}" aria-hidden="true"></span>${esc(s.label)}</button>`).join("")}</div>` : "";
     const show = `<div class="cal-chips" role="group" aria-label="Also show">
-      <button class="cal-chip" type="button" data-act="opt" data-opt="moon" aria-pressed="${st.moon}"><span aria-hidden="true">\u{1F319}</span>Moon</button>
+      <button class="cal-chip" type="button" data-act="opt" data-opt="moon" aria-pressed="${st.moon}"><span aria-hidden="true">${line("moon")}</span>Moon</button>
       <button class="cal-chip" type="button" data-act="opt" data-opt="hebrew" aria-pressed="${st.hebrew}"><span aria-hidden="true">\u05D0</span>Hebrew dates</button></div>`;
     const sets = `<details class="cal-sets"><summary>Holidays and more</summary><div class="cal-chips" role="group" aria-label="Holidays and more">${Object.keys(SET_LABEL).map((k) =>
       `<button class="cal-chip" type="button" data-act="set" data-set="${k}" aria-pressed="${st.sets[k]}"><span class="cal-mk-sw set-${k}" aria-hidden="true"></span>${esc(SET_LABEL[k])}</button>`).join("")}

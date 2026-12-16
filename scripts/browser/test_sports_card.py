@@ -71,6 +71,7 @@ def main():
         cdp.call("Page.addScriptToEvaluateOnNewDocument", source=STUB)
         cdp.call("Page.navigate", url=srv.url + "?c=1#/")
         h.wait_for(cdp, "!!document.querySelector('.spt')", timeout=40)
+        h.open_tiles(cdp)
         if rtl:
             cdp.value("document.documentElement.dir = 'rtl'; true")
         if cdp.value("!!document.querySelector('.wcard[data-type=sports].collapsed, .wcard[data-type=sports][data-collapsed=true]')"):

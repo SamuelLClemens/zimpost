@@ -54,7 +54,7 @@ def main():
         c.ok(bool(h.wait_for(cdp, "/^Version [0-9a-f]{10}$/.test(document.getElementById('version').textContent)", timeout=15)), "the version line keeps its release number", str(cdp.value("document.getElementById('version').textContent")))
         c.ok(cdp.value("[...document.querySelectorAll('header.top a')].map((a) => a.textContent).join(',')") == "Search,Settings", "header links keep their English")
         c.ok(cdp.value("[...document.querySelectorAll('.wcard-fold')].every((b) => (b.getAttribute('aria-label') || '').length > 3)") is True, "every fold button has a name")
-        c.ok(cdp.value("document.querySelector('.fold-bar') ? document.querySelector('.fold-bar').textContent.trim().length > 0 : false") is True, "the Fold all bar has words")
+        c.ok(cdp.value("document.querySelector('.cards-h') ? document.querySelector('.cards-h').textContent.trim().length > 0 : false") is True, "the Your cards heading has words")
         bad = cdp.value(KEYS)
         c.ok(bad == [], "Home shows no raw key", str(bad[:5]))
         cdp.call("Page.navigate", url=srv.url + "?n=1#/news")

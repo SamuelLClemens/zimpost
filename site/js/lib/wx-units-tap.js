@@ -12,7 +12,7 @@ const FAMILY = {
   "°C": "temp", "°F": "temp", "km/h": "wind", mph: "wind", hPa: "pres", inHg: "pres",
   mm: "len", cm: "len", in: "len", m: "len", ft: "len", km: "len", mi: "len",
 };
-const SKIP = "svg, button, a, summary, label, .u-tap, .f-tap, input, select, textarea, option, script, style, [data-no-units]";
+const SKIP = "svg, button, a, summary, label, .u-tap, .f-tap, input, select, textarea, option, script, style, [data-no-units], [data-tiles] .wcard-sum";
 
 function target(fam, now) {
   if (fam === "temp") return now.temp === "f" ? "°C" : "°F";

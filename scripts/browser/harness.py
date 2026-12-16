@@ -241,6 +241,11 @@ def wait_for(cdp, expression, timeout=15, step=0.25):
     return last
 
 
+def open_tiles(cdp):
+    """Today draws every card as a closed tile (ZP-TODAY-B). Open them all, as a person taps them, so a test can drive a card."""
+    cdp.value("document.querySelectorAll('.stack[data-tiles] .wcard[data-collapsed=\"1\"] .wcard-fold').forEach((b) => b.click()); true")
+
+
 SETTLE_JS = """new Promise((resolve) => {
   const quiet = %d, limit = Date.now() + %d;
   let last = Date.now();

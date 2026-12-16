@@ -44,6 +44,8 @@ def main():
         cdp.value("window.__fetch = window.fetch; window.fetch = (u, o) => /\\/api\\//.test(String(u)) ? new Promise(() => {}) : window.__fetch(u, o); true")
         cdp.call("Page.addScriptToEvaluateOnNewDocument", source="const f = window.fetch; window.fetch = (u, o) => /\\/api\\//.test(String(u)) ? new Promise(() => {}) : f.call(window, u, o);")
         cdp.call("Page.navigate", url=srv.url + "?c=1#/")
+        h.wait_for(cdp, "document.querySelectorAll('.wcard').length > 0")
+        h.open_tiles(cdp)   # Today draws cards as closed tiles (ZP-TODAY-B)
         shape = h.wait_for(cdp, "(() => { const e = document.querySelector('.skel .skel-line'); return e ? {bg: getComputedStyle(e).backgroundColor, h: e.getBoundingClientRect().height, role: e.parentElement.getAttribute('role'), label: e.parentElement.getAttribute('aria-label'), tok: getComputedStyle(document.documentElement).getPropertyValue('--skel').trim()} : null; })()", timeout=40)
         c.ok(bool(shape), "weather loading draws grey shapes", str(shape))
         if shape:

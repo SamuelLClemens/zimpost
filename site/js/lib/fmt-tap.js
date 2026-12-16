@@ -8,7 +8,7 @@ import * as store from "./store.js";
 const MON = "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?";
 const TIME_RE = /(?<![\d:.])(\d{1,2}):(\d{2})(?:\s?([AaPp])\.?[Mm]\.?)?(?![\d:])/g;
 const DATE_RE = new RegExp("(?<!\\w)(?:(\\d{1,2})[\\xa0 ](" + MON + ")\\.?(?!\\w)|(" + MON + ")\\.?[\\xa0 ](\\d{1,2})(?![\\d\\w]))", "g");
-const SKIP = "svg, button, a, summary, label, .u-tap, .f-tap, input, select, textarea, option, script, style, [data-no-units]";
+const SKIP = "svg, button, a, summary, label, .u-tap, .f-tap, input, select, textarea, option, script, style, [data-no-units], [data-tiles] .wcard-sum";
 
 function autoClock() {
   try {

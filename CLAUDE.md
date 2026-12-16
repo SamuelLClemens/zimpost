@@ -39,6 +39,7 @@ Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/wo
 
 ## Strings (ZP-I18N1)
 - Words a person reads come from `site/strings/en.json` through `js/lib/i18n.js` (`t(key, vars)`; only `en` is allowed in `LANGS`). Home, News and Checkup are moved; guard `strings` in `scripts/check.py`. Widgets still carry their own text until ZP-I18N2.
+- Today (ZP-TODAY-B): Now, Next, Later from `lib/today-rank.js` and `today-plan.js`; cards are tiles (`renderStack` `tiles`, open state is view only). No streak, no loss counter, no red "missed" state.
 
 ## Widget platform rules (PLAN section 6)
 - One ES module per widget: `js/widgets/<id>.js` exporting `manifest` and `render(host, ctx)`.
