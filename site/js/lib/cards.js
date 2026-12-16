@@ -9,6 +9,7 @@ import { t } from "./i18n.js";
 import { icon } from "./icons.js";
 import { api } from "./api.js";
 import * as calendar from "./calendar-sources.js";
+import * as shopping from "./shopping-add.js";
 import * as places from "./places.js";
 import * as units from "./units.js";
 import { tapUnits } from "./wx-units-tap.js";
@@ -119,6 +120,8 @@ function context(el, card, manifest, piece) {
     api,
     // The calendar capability, only for widgets that ask for it (manifest.needs).
     calendar: (manifest.needs || []).includes("calendar-sources") ? calendar.handle : null,
+    // Add items to the Shopping list card, only for widgets that ask for it (manifest.needs).
+    shopping: (manifest.needs || []).includes("shopping") ? { add: shopping.add } : null,
     // The names of the owner's places, only for widgets that ask for it (manifest.needs). Read-only: ids and
     // names, nothing else of a place (no coordinates), as a fresh frozen list each time.
     places: (manifest.needs || []).includes("places")

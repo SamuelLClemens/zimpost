@@ -225,6 +225,12 @@ export function handle(pid, type, kind) {
   };
 }
 
+// For the core only: tells the cards showing this piece that the core changed it in THIS tab on another
+// card's behalf (the Shopping list card after Meals adds ingredients), so they redraw at once.
+export function notify(pid) {
+  for (const l of [...listeners]) if (l.pid === pid && !l.local) l.fn();
+}
+
 // For the core only: calls fn when a piece changes in this tab or another (onChange hears other
 // tabs only). The calendar uses it to follow the My days card. Returns a function that stops it.
 export function watch(pid, fn) {

@@ -1,0 +1,25 @@
+/* Meals card (slice E7). Colours from tokens.css only. Every target is at least 44 px. */
+.mls-ic-line { stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.mls-ic-mark { fill: var(--stripe-home); }
+.mls-tabs, .mls-nav, .mls-tools { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.mls-tabs { margin-bottom: var(--sp-3); }
+.mls-tabs .btn-quiet[aria-pressed="true"] { background: var(--surface-2); border-color: var(--border-strong); font-weight: 700; }
+.mls-nav { justify-content: space-between; margin-bottom: var(--sp-2); }
+.mls-range { font-weight: 700; text-align: center; flex: 1; }
+.mls-days, .mls-list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; }
+.mls-day { padding: var(--sp-2) 0; border-top: 1px solid var(--line); display: grid; gap: var(--sp-2); }
+.mls-day.is-today { background: var(--surface-2); border-radius: var(--r-card); padding: var(--sp-2) var(--sp-3); border-top-color: transparent; }
+.mls-dh { margin: 0; font-size: var(--fs-m); }
+.mls-slot { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: var(--sp-2); }
+.mls-slot label { font-size: var(--fs-s); color: var(--muted); }
+.mls-slot input, .mls-form input, .mls-form textarea { min-width: 0; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.mls-slot input, .mls-form input { min-height: 44px; }
+.mls-form textarea { padding: var(--sp-2) var(--sp-3); line-height: 1.4; resize: vertical; }
+.mls-form { display: grid; gap: var(--sp-2); }
+.mls-form label { font-size: var(--fs-s); color: var(--muted); }
+.mls-tools { margin-top: var(--sp-3); }
+.mls-list li + li { border-top: 1px solid var(--line); }
+.mls-item { display: grid; gap: 2px; width: 100%; min-height: 44px; text-align: start; font: inherit; color: var(--text); background: none; border: 0; padding: var(--sp-3) 0; cursor: pointer; }
+.mls-t { font-size: var(--fs-m); overflow-wrap: anywhere; }
+.mls-p { color: var(--muted); font-size: var(--fs-s); }
+.mls-del { color: var(--danger); border-color: var(--danger); }
