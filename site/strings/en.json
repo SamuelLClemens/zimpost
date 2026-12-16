@@ -274,6 +274,7 @@
  "today.stocksFine": "Information only, may be delayed.",
  "today.stocksFull": "Stocks: {symbol} {price}, {dir} {change}. Information only, may be delayed.",
  "today.stocksName": "Stocks",
+ "today.weather": "{text}.",
  "today.tasksDue": {"one": "{n} task open, {due} due.", "other": "{n} tasks open, {due} due."},
  "today.tasksOpen": {"one": "{n} task open.", "other": "{n} tasks open."}
 }

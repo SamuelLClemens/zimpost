@@ -47,7 +47,7 @@ export function render(root) {
   const stack = root.querySelector(".stack");
   const after = stack.querySelector('.wcard[data-type="todo"]') || stack.querySelector('.wcard[data-type="weather"]');
   if (after) after.after(tile); else stack.prepend(tile);
-  bind({ el: hello.querySelector(".today-sum"), tile, alive: () => root.isConnected });
+  bind({ el: hello.querySelector(".today-sum"), tile, stack, alive: () => root.isConnected });
   // The Stocks tile sits right after the Next up tile; it exists only when the person has a Stocks card, and stays
   // hidden until that card has a reading.
   if (hasStocks()) {
