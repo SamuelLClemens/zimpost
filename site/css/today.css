@@ -47,13 +47,7 @@
 .later[data-empty="1"] .later-chev, .later[data-empty="1"] .later-cnt { display: none; }
 .later-list { margin-block-start: var(--sp-2); }
 /* Add a task: a text field with a round button, then the list and date fields (same look as every field). */
-.today-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin-block-start: var(--sp-2); }
-.add-line { display: flex; gap: var(--sp-2); }
-.add-line .f { flex: 1; min-width: 0; }
 .plus { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: var(--r-pill); cursor: pointer; }
-.add-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
-.add-opts.add-one { grid-template-columns: minmax(0, 1fr); }
-.add-opts label { margin: 0; }
 .sel, .dat { position: relative; display: block; }
 .dat input { position: relative; min-width: 0; padding-inline-end: 44px; }
 .dat input::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
