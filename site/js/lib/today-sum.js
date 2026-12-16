@@ -74,6 +74,13 @@ export function bind({ el, tile, alive, stack }) {
     if (!alive()) return;
     pick();
     el.textContent = sentence(st);
+    delete el.dataset.wx;
+    // The weather clause goes first to stay: when it would make the sentence a third line (a wide font, large
+    // letters), it is left out, so the first to-do keeps its place above the fold.
+    if (st.weather) {
+      const line = parseFloat(getComputedStyle(el).lineHeight) || 0;
+      if (line && el.getBoundingClientRect().height > line * 2.2) { el.textContent = sentence({ ...st, weather: "" }); el.dataset.wx = "dropped"; }
+    }
     if (!tile) return;
     const fine = tile.querySelector(".tile-fine");
     if (fine) { fine.textContent = st.up ? t("today.comingUp", { n: st.up }) : ""; fine.hidden = !st.up; }

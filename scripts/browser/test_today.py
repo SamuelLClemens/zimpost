@@ -86,7 +86,8 @@ def main():
         if os.environ.get("LIST"):
             print(f"  {tag}: {m}")
         got = h.wait_for(cdp, "/(°|\\d).+\\./.test((document.querySelector('.page:not([hidden]) .today-sum') || {textContent: ''}).textContent)", timeout=15)
-        c.ok(bool(got), "the summary quotes the weather reading", str(cdp.value("document.querySelector('.page:not([hidden]) .today-sum').textContent")))
+        dropped = cdp.value("document.querySelector('.page:not([hidden]) .today-sum').dataset.wx === 'dropped'")
+        c.ok(bool(got) or dropped, "the summary quotes the weather reading, or leaves it out when it would take a third line", str(cdp.value("document.querySelector('.page:not([hidden]) .today-sum').textContent")))
         c.ok(m["sw"] <= m["W"], "scroll width equals the viewport", f"{m['sw']} of {m['W']}")
         c.ok(m["types"][:6] == ["weather", "todo", "tile", "calendar", "news", "tools"], "order: weather, To-do, Next up, Calendar, News, Tools", str(m["types"]))
         if width < 1024:
