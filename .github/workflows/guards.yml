@@ -80,6 +80,12 @@ jobs:
           python3 -I scripts/browser/test_sports_card.py
           RTL=1 python3 -I scripts/browser/test_sports_card.py
           WIDTH=1280 python3 -I scripts/browser/test_sports_card.py
+      - name: App search (375 px, right to left, 1280 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_search.py
+          RTL=1 python3 -I scripts/browser/test_search.py
+          WIDTH=1280 python3 -I scripts/browser/test_search.py
       - name: Habits card (E5, 375 px, right to left, 1280 px)
         if: always()
         run: |

@@ -26,3 +26,15 @@
 [dir="rtl"] .set-chev { transform: rotate(45deg); }
 /* A placeholder is text: --muted keeps 4.5:1 in light and dark (the browser default is about 3.7:1 and 3.0:1). */
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+
+/* App search (ZP-SEARCH1): the box is the Settings one; results are grouped rows that open the page holding the thing. */
+.top-links { display: flex; align-items: center; gap: var(--sp-1); }
+.sr-h { margin: 0 0 var(--sp-3); font-size: var(--fs-l); }
+.sr-note, .sr-status { margin: 0 0 var(--sp-3); }
+.sr-gh { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-ui); font-weight: 700; }
+.sr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.sr-row { display: flex; flex-direction: column; gap: 2px; min-height: 44px; box-sizing: border-box; padding: var(--sp-2) var(--sp-3); text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl); }
+.sr-title { font-weight: 600; overflow-wrap: anywhere; }
+.sr-sub, .sr-snip { overflow-wrap: anywhere; }
+.sr-row mark { background: var(--surface-2); color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; border-radius: 3px; }
+.sr-more { min-height: 44px; margin-top: var(--sp-2); }

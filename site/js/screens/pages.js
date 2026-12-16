@@ -3,11 +3,7 @@
 import { renderStack } from "../lib/cards.js";
 import { esc } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
-
-const CALENDAR = ["calendar", "mycal"];
-const LISTS = ["todo", "shopping", "notes"];
-// Weather, glance and news live on Today and in the News tab; every other type, known or not, is under More.
-const ON_TODAY = ["weather", "glance", "news", ...CALENDAR, ...LISTS];
+import { CALENDAR, LISTS, ON_TODAY } from "../lib/card-pages.js";
 
 function page(root, name, only, emptyKey) {
   root.dataset.screen = name;

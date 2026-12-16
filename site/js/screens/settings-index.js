@@ -35,6 +35,11 @@ function rowHtml(r, i) {
     <span class="set-chev" aria-hidden="true"></span></button></li>`;
 }
 
+// The words of every row, for app search (ZP-SEARCH1). Labels only: a value is never returned.
+export function settingsRows() {
+  return ROWS.map((r) => ({ id: r.id, label: t(r.label) }));
+}
+
 export function indexHtml() {
   const groups = GROUPS.map(([g, key]) => {
     const rows = ROWS.map((r, i) => [r, i]).filter(([r]) => r.group === g);
