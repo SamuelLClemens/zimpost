@@ -90,11 +90,11 @@ def main():
         c.ok(bool(got) or dropped, "the summary quotes the weather reading, or leaves it out when it would take a third line", str(cdp.value("document.querySelector('.page:not([hidden]) .today-sum').textContent")))
         c.ok(m["sw"] <= m["W"], "scroll width equals the viewport", f"{m['sw']} of {m['W']}")
         c.ok(m["types"][:6] == ["weather", "todo", "tile", "calendar", "news", "tools"], "order: weather, To-do, Next up, Calendar, News, Tools", str(m["types"]))
+        limit = m["barTop"] if width < 1024 else m["H"]   # the tab bar on a phone; on a wide screen the bar is a side rail, so the window bottom
+        diag = ""
         if width < 1024:
-            limit = m["barTop"]
             c.ok(m["weather"][1] <= limit, "weather above the fold (375 x 812, insets 47 and 34)", f"bottom {m['weather'][1]} of {limit}")
             c.ok(m["sum"] <= limit and "Team call" in m["sumText"], "the next event is in the summary above the fold", f"{m['sum']} {m['sumText']}")
-            diag = ""
         if not (m["todoRow"] is not None and m["todoRow"][1] <= limit):   # evidence for a CI-only miss: what stands above the row
             diag = " " + str(cdp.value("""(() => { const p = document.querySelector('.page:not([hidden])'); const row = p.querySelector('[data-cid=c-todo] .td-row'); const d = p.querySelector('[data-cid=c-todo] input[type=date]');
               return {above: [...p.querySelectorAll('.stack > *, [data-cid=c-todo] .wcard-body > *')].map((e) => [e.tagName + '.' + e.className.toString().slice(0, 24), Math.round(e.getBoundingClientRect().top), Math.round(e.getBoundingClientRect().height)]).slice(0, 14),
@@ -108,7 +108,7 @@ def main():
         cdp.value("document.querySelector('.today-date').style.letterSpacing = '12px'; window.dispatchEvent(new Event('resize')); true")
         h.settle(cdp, 500, 8000)
         dw = cdp.value(DATE)
-        c.ok(dw["lines"] == 1 and dw["fits"] and len(dw["text"]) < len(dw["long"]), "wide letters (12 px spacing): still one line, and a shorter form of the date", str(dw))
+        c.ok(dw["lines"] == 1 and dw["fits"] and (len(dw["text"]) < len(dw["long"]) if width < 1024 else len(dw["text"]) <= len(dw["long"])), "wide letters (12 px spacing): still one line, and a shorter form of the date when the full one no longer fits", str(dw))
         mw = cdp.value(MEASURE)
         c.ok(mw["todoRow"] is not None and mw["todoRow"][1] <= limit, "wide letters: the first to-do is still above the fold", f"{mw['todoRow']} of {limit}")
         cdp.value("document.querySelector('.today-date').style.letterSpacing = ''; window.dispatchEvent(new Event('resize')); true")
