@@ -1,0 +1,23 @@
+{
+ "a": {
+  "height_default": 1296,
+  "height_expanded": 2164,
+  "controls": 24,
+  "small_controls": [],
+  "overflow_x": 0
+ },
+ "b": {
+  "height_default": 1376,
+  "height_expanded": 1890,
+  "controls": 32,
+  "small_controls": [],
+  "overflow_x": 0
+ },
+ "c": {
+  "height_default": 1476,
+  "height_expanded": 1990,
+  "controls": 33,
+  "small_controls": [],
+  "overflow_x": 0
+ }
+}
