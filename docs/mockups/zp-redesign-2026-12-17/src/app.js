@@ -113,7 +113,7 @@ const findAny = (id) => todos().concat(SHOP, CHORES).find((x) => x.id === id);
 const ACT = {
   tick(e) { const id = e.dataset.id; S.done[id] = !S.done[id]; if (!S.done[id]) delete S.who[id]; S.toast = S.done[id] ? { t: `Done: ${findAny(id).t}`, id } : null; S.ask = S.page === "wall" && S.done[id] ? id : null; if (S.ask) S.toast = null; },
   who(e) { if (e.dataset.w) S.who[S.ask] = e.dataset.w; S.toast = { t: `Done: ${findAny(S.ask).t}`, id: S.ask }; S.ask = null; },
-  edit() { S.edit = !S.edit; }, hush() { S.toast = null; }, guest() { S.guest = !S.guest; },
+  edit() { S.edit = !S.edit; }, hush() { S.toast = null; }, guest() { S.guest = !S.guest; S.toast = null; S.ask = null; },
   size(e) { S.cards.find((k) => k.id === e.dataset.id).tile = e.dataset.z; },
   mv(e) { const i = S.cards.findIndex((k) => k.id === e.dataset.id); const [k] = S.cards.splice(i, 1); S.cards.splice(i + Number(e.dataset.d), 0, k); },
   rm(e) { const i = S.cards.findIndex((k) => k.id === e.dataset.id); const [k] = S.cards.splice(i, 1); S.off.push(k); S.toast = { t: `${k.n} is off Home. Add it back below.` }; },

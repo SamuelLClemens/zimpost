@@ -209,6 +209,9 @@ new layout.
 To make them carry over, each is built as its own module that draws into the place it is given, with no
 knowledge of the page around it. The redesign then moves them without rewriting them.
 
+Two things the mock-up taught us about the Postmark: it sits where the date was, never over the words, and
+its entrance made a 375 px page 13 px too wide until the page area was clipped. Both go in the slice's test.
+
 Also fun, and kept from `docs/IDEAS.md`: Today's stamp (top band), Where is this? (a medium card),
 A year ago (one quiet line under Today). Kept rules: no streaks, no guilt, no red "missed" state,
 still under reduced motion.
