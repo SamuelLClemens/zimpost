@@ -28,7 +28,12 @@ All names, places, prices and stories are invented. Nothing is saved. It is not 
 |---|---|
 | `index.html` | The mock-up, one file, no network |
 | `src/`, `build.py` | The parts it is built from (`tokens.css` is a copy of the app's own colours) |
-| `render.py` | Opens every page at six screen sizes, clicks through it and measures it |
-| `shots/` | Pictures and `measurements.json` from that run |
+| `render.py` | Optional: opens every page at six sizes in headless Chrome and writes pictures and measurements to the folder you name. **Not run yet** (the shared browser was busy) |
+
+## How it was checked (2026-12-17)
+In the app's built-in browser at 375, 768, 820, 1024, 1180 and 1440 px: no sideways scroll, every button at least
+44 px, a Home link on every page, all 12 cards open and return, move, remove, add back and Undo work, no errors.
+Looked at by eye by day in all three directions and the family screen, and at night with the dark colours forced on.
+Not checked: a real iPhone or iPad.
 
 The plan behind it: `docs/redesign-2026-12.md`.
