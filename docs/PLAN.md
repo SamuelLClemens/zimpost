@@ -321,7 +321,7 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 ### Build order (2026-12-17, after ZP-NEWS-IMG; audit `docs/AUDIT-2026-12-17.md`, overall 5.4; one slice at a time, this order)
 Every slice also ends with guards green and a check on the live site. Publisher news pictures stay OFF until the owner records sign-off (owner answer 2026-12-13: counsel reviews first).
 - 1. ZP-STEADY: shipped (`docs/PLAN-DONE.md`).
-- **2. ZP-DONE-FEEL** (Sonnet medium; owner, 2026-12-17: start once ZP-STEADY has shipped). The Postmark idea (`docs/IDEAS.md`) as confirmation: finishing a task on Today shows a round postmark with Undo; a failed save says so in words (today `site/js/screens/today.js` only re-enables the button); a still version under reduced motion. Done: browser test at 375 and 1440 px for the stamp, Undo and the failed save.
+- 2. ZP-DONE-FEEL: shipped (`docs/PLAN-DONE.md`).
 - **3. Sky line** (Sonnet medium, `docs/IDEAS.md` 3; owner, 2026-12-17: start once ZP-DONE-FEEL has shipped).
 - **4. ZP-FIRSTRUN** (Sonnet medium). Tell the truth about what works. Done: with no key, the last step lists apart what is ready and what needs a key; Today shows only the picked cards; a failed city says why; the "hold a card to move it" line is true or gone; existing layouts are unchanged (test). How a person gets a key: owner, ZP-KEY.
 - **5. ZP-QUICKADD-2** (Sonnet medium). Quick add never damages a title. Done: "Gym every Monday 7pm" keeps its full text or makes a real repeat; "on the 1st", "in 3 days" and "next week" set a date or stay whole; the form shows what it read before saving; parser tests cover each.

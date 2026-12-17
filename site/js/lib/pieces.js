@@ -225,6 +225,10 @@ export function handle(pid, type, kind) {
   };
 }
 
+// True while the newest change of a piece reached memory only (the write to the device failed). Today uses it to
+// say a tick was not saved. For the core only.
+export const isUnsaved = (pid) => unsaved.has(pid);
+
 // For the core only: tells the cards showing this piece that the core changed it in THIS tab on another
 // card's behalf (the Shopping list card after Meals adds ingredients), so they redraw at once.
 export function notify(pid) {

@@ -84,6 +84,11 @@ jobs:
         run: |
           python3 -I scripts/browser/test_quickadd.py
           WIDTH=1440 python3 -I scripts/browser/test_quickadd.py
+      - name: Postmark on Today (stamp, Undo with data restored after a reload, failed save keeps the task open, 375 and 1440 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_postmark.py
+          WIDTH=1440 python3 -I scripts/browser/test_postmark.py
       - name: Calendar and Lists (look D, week strip, Now line, round ticks, ... menu, Undo bar, bin, typed text kept)
         if: always()
         run: python3 -I scripts/browser/test_lists.py

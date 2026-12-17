@@ -11,6 +11,7 @@ import { line } from "../lib/line-icons.js";
 import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js";
 import { mount as mountQuickAdd } from "../lib/quickadd.js";
 import { mount as mountNotSet } from "../lib/today-empty.js";
+import * as postmark from "../lib/postmark.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { timeText, prefs } from "../lib/fmt-tap.js";
@@ -113,19 +114,41 @@ export function render(root) {
   };
 
   // A tick, Tonight or Tomorrow on Now, Next or Later. The write is the same one the To-do card makes; the piece
-  // watch repaints. A failed write leaves the list as it was and says so in the add line's message.
+  // watch repaints. A tick shows the postmark with Undo (lib/postmark.js). A write that did not reach the device is
+  // taken back, so the task stays open, and the bar says so in words (ZP-DONE-FEEL).
+  const titleOf = (btn) => {
+    const host = btn.closest(".trow, .now");
+    const el = host && host.querySelector(".trow-t b, .now-title");
+    return el ? el.textContent : "";
+  };
+  const tick = async (task, title) => {
+    await tp.complete(task);
+    if (tp.isUnsaved(task)) {
+      try { await tp.reopen(task); } catch (err) { /* still open in the list the person sees below */ }
+      throw new Error("not saved");
+    }
+    postmark.done({
+      title, after: nowEl,
+      undo: () => tp.reopen(task).then(() => { if (tp.isUnsaved(task)) throw new Error("not saved"); }),
+      onUndone: () => { refocus = true; },
+    });
+  };
   top.addEventListener("click", async (event) => {
     const btn = event.target.closest("button[data-act]");
     if (!btn || !top.contains(btn)) return;
     const task = { id: btn.dataset.id, pid: btn.dataset.pid };
     const act = btn.dataset.act;
+    const title = titleOf(btn);
     btn.disabled = true;
     try {
-      if (act === "done") await tp.complete(task);
+      if (act === "done") await tick(task, title);
       else if (act === "tomorrow") await tp.moveTo(task, log.addDays(log.todayYmd(), 1));
       else if (act === "tonight") { tp.snoozeTonight(task); paint(); }
       refocus = btn.closest(".now") !== null;
-    } catch (err) { btn.disabled = false; }
+    } catch (err) {
+      btn.disabled = false;
+      if (act === "done") postmark.fail(t("postmark.saveFailed", { title }), { after: nowEl });
+    }
   });
   later.querySelector("summary").addEventListener("click", (event) => { if (later.dataset.empty === "1") event.preventDefault(); });
 

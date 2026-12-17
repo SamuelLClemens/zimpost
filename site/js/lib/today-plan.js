@@ -58,6 +58,9 @@ export function bind({ alive, paint }) {
 
 const change = (id, op) => todoPiece(id).update((cur) => log.append(cur || log.emptyLog(), op));
 export const complete = (task) => change(task.pid, { op: "edit", id: task.id, patch: { done: true } });
+// Undo of complete: the task is open again, as it was (the same edit, the other way).
+export const reopen = (task) => change(task.pid, { op: "edit", id: task.id, patch: { done: false } });
+export const isUnsaved = (task) => pieces.isUnsaved(task.pid);
 export const moveTo = (task, due) => change(task.pid, { op: "edit", id: task.id, patch: { due } });
 
 // Tonight: the task waits until 18:00 today. Old days are forgotten when a new one is saved.

@@ -1,15 +1,17 @@
-# Handoff: 2026-12-17 (ZP-STEADY; ZP-NEWS-IMG PR 168; ZP-TILES-INFO PR 167; audit ZP-AUDIT-1217; before it PRs 147 to 165)
+# Handoff: 2026-12-17 (ZP-DONE-FEEL; ZP-STEADY PR 170; ZP-NEWS-IMG PR 168; ZP-TILES-INFO PR 167; audit ZP-AUDIT-1217; before it PRs 147 to 165)
+
+## ZP-DONE-FEEL, the Postmark (2026-12-17)
+- `lib/postmark.js` + `css/postmark.css`, self-contained for the redesign: `done({title, undo, onUndone, after})` shows a fixed bar (stamp with the date, "Done: title", Undo, 10 s, held while touched or focused); `fail(text, {retry, after})` an alert with Dismiss. Words in `strings/en.json` (`postmark.*`).
+- Today: a tick whose write stays in memory only (`pieces.isUnsaved`) is taken back, the task stays open, the bar says so. Undo = `tp.reopen`. Still stamp under reduced motion.
+- Test `test_postmark.py` (CI, 375 and 1440): stamp, Tab order, contrast, Undo, reload, failed save.
 
 ## ZP-STEADY (2026-12-17)
 - The wide layout belongs to the page: `html[data-wide]` is set before the first paint by `js/early.js` (now in the head) and per route by `markWide` in `lib/steady.js`; same list in both.
 - Card pages show a card only once the cards above it are drawn (`inOrder`, `data-wait`; a slow card holds the rest at most 1 s, 8 s in all). Today tiles keep their height and skip this.
 - Test `scripts/browser/test_steady.py` (CI): 6 screens, fast and slow files, limit 0.1. `harness.wait_for` no longer takes a thrown error for "ready".
-- Not fixed: the "Home" label on News sits too high in its pill.
 
-## ZP-NEWS-IMG (2026-12-17, takes in ZP-N5)
-- Every story that names a place (matched in headline and summary only) shows a Commons photo (ask "Region, Country", measured as good as the plain name) or our map; none: a quiet note. `lib/news-pics.js` (planner, queue, slot fill), slots from `rowHtml`, wired in `screens/news.js`. One request per place, 10 photos a screen, stop on no_key, unauthorized, offline, `rate_limited` (the 429). The index loads with the feeds. A slot is patched in place; `paint()` never runs for a picture.
-- Server: `sniff()` in `functions/api/daily.js` (bytes must match the declared type), size checked before the body, `placepic` cache v2, only open licences, an author required for CC BY and CC BY-SA, a busy Commons answer is no longer cached as "no photo".
-- Tests: `scripts/test_news_pics.js`, `scripts/browser/test_news_img.py` (CI). Proof: `docs/proof/zp-news-img/`. Publisher pictures OFF (ZA-2).
+## ZP-NEWS-IMG (2026-12-17)
+- Stories with a place get a Commons photo or our map: `lib/news-pics.js`, `sniff()` in `functions/api/daily.js`, tests `test_news_img.py`. Publisher pictures OFF (ZA-2).
 
 ## ZP-TILES-INFO (2026-12-17)
 - A card sends `ctx.summary(text, ready, empty)`; `empty` marks a card with nothing in it. On Today `lib/today-empty.js` hides those tiles into one "Not set up yet" row (a tap on a name opens it). To-do shows its first due task, Calendar the next one, Tools a count, Weather its age past 1 h.
@@ -57,4 +59,4 @@
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Build one slice from "Build order (2026-12-17...)" in docs/PLAN.md, the first one not shipped: ZP-DONE-FEEL (the Postmark). After it is merged and checked live, start Sky line (both ordered by the owner). Redesign (ZP-REDESIGN, `docs/IDEAS.md`): own session. Merge without `--delete-branch`: it also removes the worktree folder.
+> Read CLAUDE.md and docs/HANDOFF.md. Build one slice from "Build order (2026-12-17...)" in docs/PLAN.md, the first one not shipped: Sky line (ordered by the owner). Redesign (ZP-REDESIGN, `docs/IDEAS.md`): own session. Merge without `--delete-branch`: it also removes the worktree folder.

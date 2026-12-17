@@ -1,0 +1,20 @@
+/* The Postmark (ZP-DONE-FEEL, lib/postmark.js): a bar above the tabs with a round postmark and Undo. Fixed, so nothing
+   on the page moves. Opposite ground (ink by day, cream by night); the stamp and the buttons in the logo orange.
+   Failure: the same bar with the words in full and a thicker start edge; never red. */
+.pm { position: fixed; inset-inline: var(--sp-3); inset-block-end: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--sp-3)); z-index: 50; display: flex; align-items: center; gap: var(--sp-3);
+  max-inline-size: 520px; margin-inline: auto; min-block-size: 64px; padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); color: var(--inv-text); background: var(--inv-bg); border-radius: var(--r-ctl); font-size: var(--fs-ui); }
+.pm[data-kind="fail"] { border-inline-start: 6px solid var(--inv-accent); }
+.pm-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pm-stamp { flex: none; inline-size: 52px; block-size: 52px; color: var(--inv-accent); transform: rotate(-8deg); }
+.pm-svg { display: block; inline-size: 100%; block-size: 100%; }
+.pm-r1 { fill: none; stroke: currentColor; stroke-width: 3; }
+.pm-r2 { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.pm-svg text { fill: currentColor; font-family: var(--font); font-weight: 800; }
+.pm-mo { font-size: 9px; letter-spacing: 0.08em; }
+.pm-day { font-size: 19px; }
+.pm-wd { font-size: 7px; letter-spacing: 0.12em; }
+.pm-btn { flex: none; min-inline-size: 64px; min-block-size: 44px; padding: 0 var(--sp-3); font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; border-radius: var(--r-ctl); cursor: pointer; }
+.pm-btn:focus-visible { outline: 2px solid var(--inv-accent); }
+@keyframes pm-stamp { from { transform: rotate(-8deg) scale(1.5); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .pm-stamp { animation: pm-stamp var(--t-slow) ease-out; } }
+@media (min-width: 1024px) { .pm { inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); inset-inline-start: calc(var(--rail-w) + var(--sp-3)); } }
