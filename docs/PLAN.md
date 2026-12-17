@@ -322,7 +322,8 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 Every slice also ends with guards green and a check on the live site. Publisher news pictures stay OFF until the owner records sign-off (owner answer 2026-12-13: counsel reviews first).
 - 1. ZP-STEADY: shipped (`docs/PLAN-DONE.md`).
 - 2. ZP-DONE-FEEL: shipped (`docs/PLAN-DONE.md`).
-- **3. Sky line** (Sonnet medium, `docs/IDEAS.md` 3; owner, 2026-12-17: start once ZP-DONE-FEEL has shipped).
+- 3. ZP-SKYLINE: shipped (`docs/PLAN-DONE.md`).
+- **Open, found while testing ZP-SKYLINE (not fixed there):** at 375 px the older "Due: ..." reminder toast sits over the tab bar and hides the tab names (the Postmark bar sits in the same place). One bar at a time or one shared place: fix before ZP-RD1.
 - **4. ZP-FIRSTRUN** (Sonnet medium). Tell the truth about what works. Done: with no key, the last step lists apart what is ready and what needs a key; Today shows only the picked cards; a failed city says why; the "hold a card to move it" line is true or gone; existing layouts are unchanged (test). How a person gets a key: owner, ZP-KEY.
 - **5. ZP-QUICKADD-2** (Sonnet medium). Quick add never damages a title. Done: "Gym every Monday 7pm" keeps its full text or makes a real repeat; "on the 1st", "in 3 days" and "next week" set a date or stay whole; the form shows what it read before saving; parser tests cover each.
 - **6.** Re-score all 19 angles (`docs/AUDIT-2026-12-17.md`), then one slice each: Today's stamp, Where is this?, A year ago (`docs/IDEAS.md` 2, 4, 5); then ZP-I18N2 (7 languages).

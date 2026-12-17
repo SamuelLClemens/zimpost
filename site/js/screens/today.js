@@ -12,6 +12,7 @@ import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js
 import { mount as mountQuickAdd } from "../lib/quickadd.js";
 import { mount as mountNotSet } from "../lib/today-empty.js";
 import * as postmark from "../lib/postmark.js";
+import { mount as mountSky } from "../lib/skyline.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { timeText, prefs } from "../lib/fmt-tap.js";
@@ -64,7 +65,7 @@ export function render(root) {
   const now0 = new Date();
   const top = document.createElement("div");
   top.className = "today-top";
-  top.innerHTML = `<div class="today-hello"><p class="today-date" data-no-units></p></div>
+  top.innerHTML = `<div class="today-hello"><p class="today-date" data-no-units></p><div class="sky" data-sky hidden></div></div>
     <section class="now" aria-labelledby="now-t" data-state="loading"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="now-acts"></div></section>
     <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><ul class="card nx"></ul></section>
     <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section>`;
@@ -75,6 +76,7 @@ export function render(root) {
   stack.before(top);
   stack.before(cardsHead);
   fitDate(top.querySelector(".today-date"), now0, alive);
+  mountSky(top.querySelector("[data-sky]"));
   // ZP-QUICKADD-1: the one add field, under the date (it replaces the add line of the Next section).
   const quick = mountQuickAdd(top, { alive });
   if (quick) top.querySelector(".today-hello").after(quick);

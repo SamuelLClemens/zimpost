@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "site" / "css"
 ORDER = ["tokens", "app", "cards", "weather", "calendar", "lists", "budget", "mycal", "news", "glance",
-         "calm", "stocks", "sports", "habits", "people", "meals", "tools", "quiz", "grid", "settings", "today", "quickadd", "postmark"]
+         "calm", "stocks", "sports", "habits", "people", "meals", "tools", "quiz", "grid", "settings", "today", "quickadd", "postmark", "skyline"]
 OUT = CSS / "zimpost.css"
 
 def build():

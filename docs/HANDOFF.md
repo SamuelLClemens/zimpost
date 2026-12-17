@@ -1,4 +1,10 @@
-# Handoff: 2026-12-17 (ZP-DONE-FEEL; ZP-STEADY PR 170; ZP-NEWS-IMG PR 168; ZP-TILES-INFO PR 167; audit ZP-AUDIT-1217; before it PRs 147 to 165)
+# Handoff: 2026-12-17 (ZP-SKYLINE; ZP-DONE-FEEL;  ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`; audit `docs/AUDIT-2026-12-17.md`; before it PRs 147 to 165)
+
+## ZP-SKYLINE, the Sky line (2026-12-17)
+- Band under the date on Today: sunrise to sunset with "now" (a ring; a moon at night, sunset to next sunrise). Polar day or night say so in words. No saved place: nothing is drawn, no room taken.
+- Sums and words in `lib/skyline-calc.js` (pure; reuses `sunTimes`, `moonOn`), page part `lib/skyline.js` (`mount(host)`: first saved place, zone from its weather card's reading, else the phone's; refreshes each minute and on return; cleans up when its element leaves). `css/skyline.css`. Words `sky.*` in `strings/en.json`.
+- Tests: `scripts/test_skyline.js` (fixed dates and places), `browser/test_skyline.py` (fixed clock by `?at=`, CI, 375 and 1440). For the redesign: move `.sky` as one piece.
+- Open: the "Due:" toast covers the tab bar at 375 px (`docs/PLAN.md`).
 
 ## ZP-DONE-FEEL, the Postmark (2026-12-17)
 - `lib/postmark.js` + `css/postmark.css`, self-contained for the redesign: `done({title, undo, onUndone, after})` shows a fixed bar (stamp with the date, "Done: title", Undo, 10 s, held while touched or focused); `fail(text, {retry, after})` an alert with Dismiss. Words in `strings/en.json` (`postmark.*`).
@@ -9,16 +15,6 @@
 - The wide layout belongs to the page: `html[data-wide]` is set before the first paint by `js/early.js` (now in the head) and per route by `markWide` in `lib/steady.js`; same list in both.
 - Card pages show a card only once the cards above it are drawn (`inOrder`, `data-wait`; a slow card holds the rest at most 1 s, 8 s in all). Today tiles keep their height and skip this.
 - Test `scripts/browser/test_steady.py` (CI): 6 screens, fast and slow files, limit 0.1. `harness.wait_for` no longer takes a thrown error for "ready".
-
-## ZP-NEWS-IMG (2026-12-17)
-- Stories with a place get a Commons photo or our map: `lib/news-pics.js`, `sniff()` in `functions/api/daily.js`, tests `test_news_img.py`. Publisher pictures OFF (ZA-2).
-
-## ZP-TILES-INFO (2026-12-17)
-- A card sends `ctx.summary(text, ready, empty)`; `empty` marks a card with nothing in it. On Today `lib/today-empty.js` hides those tiles into one "Not set up yet" row (a tap on a name opens it). To-do shows its first due task, Calendar the next one, Tools a count, Weather its age past 1 h.
-- Test `test_today_tiles.py` (CI), proof `docs/proof/zp-tiles-info/`.
-
-## ZP-AUDIT-1217 (2026-12-17, docs only)
-- `docs/AUDIT-2026-12-17.md`: overall 5.4. Not run: axe-core, Lighthouse, iPhone.
 
 ## ZP-TODAY-B: Today as mock-up B (2026-12-16, `docs/mockups/zp-today-2026-12-16/`)
 - Today = date, Now (one big card), Next (two rows), add-task form, Later (folded, count), then every card as a tile (2 columns; a tap opens the card at full width; view only). Rule in `lib/today-rank.js`, data in `lib/today-plan.js`, screen `screens/today.js`. Line icons and moon phases: `lib/line-icons.js`.
@@ -59,4 +55,4 @@
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Build one slice from "Build order (2026-12-17...)" in docs/PLAN.md, the first one not shipped: Sky line (ordered by the owner). Redesign (ZP-REDESIGN, `docs/IDEAS.md`): own session. Merge without `--delete-branch`: it also removes the worktree folder.
+> Read CLAUDE.md and docs/HANDOFF.md. Build ZP-RD1 (brief: `zp-redesign-handover.md` in the shared notes folder; direction A, Dashboard). The Sky line is `.sky` in Today's date block: keep it as one piece. Merge without `--delete-branch`: it also removes the worktree folder.
