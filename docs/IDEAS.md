@@ -180,3 +180,10 @@ Copied from the owner's portfolio queue of the same date.
 4. **Where is this?** One open-licence picture a day through our server; tap the country on the map we already ship; the answer comes with one fact and its source. No score kept. Medium.
 5. **A year ago.** One quiet line when the person's own note or event has today's date in an earlier year. Never from the "If I am gone" folder. Small.
 
+
+## Owner request, 2026-12-17: redesign of ZimPost (stays until it ships or the owner drops it)
+- **ZP-REDESIGN.** One home page that shows everything, in the manner of the Edge browser's home screen; a tap on one thing opens its detailed page; a way back home is always in sight; everything can be edited; easy, fun, keeps the owner organised.
+- **Family control center.** Zimpost connects with the other members of the family, with a shared screen on an iPad that the whole family uses, so everyone is on the same page. Consent and child-data questions go to Omer Hanegbi or Omri Siri first.
+- **News with pictures** the way bbc.com and cnn.com show them. Free-licence pictures only (owner answer ZA-2, 2026-12-17).
+- **Design tools from the YouTube videos the owner watched with Claude.** The videos are not located yet.
+- Plan and clickable mock-ups: a separate session writes `docs/redesign-2026-12.md`; the owner picks a direction before the site changes.

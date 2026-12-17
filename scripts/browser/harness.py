@@ -235,6 +235,8 @@ def wait_for(cdp, expression, timeout=15, step=0.25):
             last = cdp.value(expression, wait=True)
         except (RuntimeError, ConnectionError):
             last = None   # the page is reloading
+        if isinstance(last, dict) and "__exception" in last:
+            last = None   # the condition threw (no body yet, for example): not ready
         if last:
             return last
         time.sleep(step)

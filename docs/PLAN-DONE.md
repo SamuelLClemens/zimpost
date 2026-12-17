@@ -209,4 +209,5 @@ Shipped widget specs and settled decisions, moved to keep the plan under its byt
    Events cache on the device. Links and tokens are secrets (decision 5). Sharing: shareable as
    an events snapshot published by the owner's device, never a link or token.
 - ZP-TILES-INFO (2026-12-17, PR 167, fff2048): Today tiles show a value, count or status; empty ones fold into "Not set up yet". Proof: `docs/proof/zp-tiles-info/`.
-- ZP-NEWS-IMG with ZP-N5 (2026-12-17, this PR): every story with a place shows a credited Commons photo (one per place, 10 a screen) or our map; none: a quiet note. `lib/news-pics.js`, `sniff` and open licences in `functions/api/`. Proof: `docs/proof/zp-news-img/`.
+- ZP-NEWS-IMG with ZP-N5 (2026-12-17, PR 168): every story with a place shows a credited Commons photo or our map. `lib/news-pics.js`, `sniff` and open licences in `functions/api/`.
+- ZP-STEADY (2026-12-17, this PR): no page jumps while it loads, 375 and 1440 px. `lib/steady.js`, `early.js`, `test_steady.py`.

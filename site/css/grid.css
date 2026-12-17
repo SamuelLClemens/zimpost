@@ -1,9 +1,9 @@
 /* Slice 7: wide-screen grid. At 900 px and wider the one ordered card list flows into a responsive
    CSS grid; a card with span 2 (data-span, set from the layout card) takes two columns. Phones keep
-   the single column of cards.css. Only Home has a .stack, so Settings keeps its narrow column. */
+   the single column of cards.css. data-wide is set per page before the first paint (js/early.js,
+   js/lib/steady.js), never by what has arrived on the page, so nothing moves; Settings has no mark. */
 @media (min-width: 900px) {
-  body:has(.stack) .top, body:has(.stack) main, body:has(.stack) .foot { max-width: 1400px; }
-  html[data-wide] .top, html[data-wide] main, html[data-wide] .foot { max-width: 1400px; }
+  html[data-wide="stack"] .top, html[data-wide="stack"] main, html[data-wide="stack"] .foot { max-width: 1400px; }
   .stack { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; gap: var(--sp-4); }
   .stack .wcard { min-width: 0; }
   .stack .wcard[data-span="2"] { grid-column: span 2; }

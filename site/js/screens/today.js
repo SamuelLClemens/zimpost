@@ -58,7 +58,6 @@ export function render(root) {
   root.dataset.screen = "today";
   renderStack(root, null, { rank, tiles: true });
   const stack = root.querySelector(".stack");
-  delete document.documentElement.dataset.wide;   // the stack now holds the wide width (grid.css); see js/early.js
   const alive = () => root.isConnected;
   const todos = tp.todoCards();
   const now0 = new Date();

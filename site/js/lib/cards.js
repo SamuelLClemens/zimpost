@@ -16,6 +16,7 @@ import { tapUnits } from "./wx-units-tap.js";
 import { tapFormats } from "./fmt-tap.js";
 import { makeBar } from "./fold-groups.js";
 import { enableDrag } from "./drag.js";
+import { inOrder } from "./steady.js";
 
 const GROUPS = ["today", "money", "world", "home", "me"];
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
@@ -61,13 +62,17 @@ export function renderStack(root, only, opts = {}) {
   const all = layout.cards();
   const moved = (store.get("layout") || {}).ordered === true;
   const list = opts.rank && !moved ? all.map((c, i) => [c, i]).sort((a, b) => opts.rank(a[0]) - opts.rank(b[0]) || a[1] - b[1]).map((p) => p[0]) : all;
+  const drawing = [];
   for (const card of list) {
     if (card.hidden || card.removed) continue;
     if (only && !only(card)) continue;
     const el = shell(card, opts.tiles === true);
     stack.appendChild(el);
-    mount(el, card.cid);
+    let begun;
+    const started = new Promise((ok) => { begun = ok; });
+    drawing.push({ el, started, drawn: mount(el, card.cid, begun) });
   }
+  if (!opts.tiles) inOrder(drawing);   // a tile keeps its height, so Today needs no order
   enableDrag(stack);
 }
 
@@ -187,7 +192,8 @@ function resolved(card) {
   return { ...card, config: { ...(card.config || {}), place: places.forCard(card) } };
 }
 
-async function mount(el, cid) {
+// `begun` (optional) is called when the widget file is here and the card starts to draw itself.
+async function mount(el, cid, begun) {
   const stored = layout.cards().find((c) => c.cid === cid);
   const card = stored && resolved(stored);
   const body = el.querySelector(".wcard-body");
@@ -209,6 +215,7 @@ async function mount(el, cid) {
     const piece = pieces.handle(pieceId, card.type, m.data || "doc");
     piece.ensure().catch(() => {});
     body.innerHTML = "";
+    if (begun) begun();
     await mod.render(body, context(el, card, m, piece));
   } catch (err) {
     failed(el, cid);
