@@ -1,0 +1,13 @@
+ZP-AUDIT-1217, commit ea984e1, release 41adf3f5a4, 2026-12-17, local machine.
+python3 -I scripts/check.py: all guards and unit tests pass, exit 0 (run twice before the restart).
+python3 -I scripts/browser/test_*.py: 26 of 26 files pass, exit 0. 23 ran before the Mac restarted at about
+04:02, 3 after it (test_targets, test_today, test_update_delivery). test_today and test_quickadd also pass
+with WIDTH=1440. The machine was heavily loaded, so run times mean nothing and are not quoted.
+The raw output of the first 23 was lost in the restart; their pass results were read before it.
+Route control (headless Chrome, 375 px, each address loaded from a blank page):
+  #/calendar, #/lists, #/more, #/settings, #/news      open the right screen
+  #/calendar/2026-12-25, #/lists/todo, #/settings/appkey, #/nope   show Today, address unchanged, no message
+Card control: "Skip for now" on first run gives 12 cards on Today; picking 6 tiles also gives 12.
+CI proof: GitHub run 49921054932 (2026-12-16 22:28 UTC), guards and browser jobs green, on commit dfde01d. Its
+file tree (0530070) is identical to ea984e1. The later run on main itself (49934031017) did not start: "an Actions
+budget is preventing further use". That is a billing stop, not a test failure.
