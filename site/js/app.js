@@ -14,6 +14,7 @@ import * as store from "./lib/store.js";
 import * as secrets from "./lib/secrets.js";
 import { watchCss, esc } from "./lib/dom.js";
 import * as i18n from "./lib/i18n.js";
+import { markWide } from "./lib/steady.js";
 
 const routes = { "/": today, "/settings": settings, "/bin": bin, "/search": search, "/quiz": quiz, "/news": news, "/calendar": calendar, "/lists": lists, "/more": more };
 const KNOWN = Object.keys(routes);
@@ -42,6 +43,7 @@ function route(moveFocus) {
   if (["/", "/calendar", "/lists", "/more"].includes(path) && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
   // A screen that throws must not leave a blank page.
   // Each route draws into its own host; a page holding unsaved typed text is kept and shown as it was.
+  markWide(path);
   const { host, fresh } = nav.enter(root, path);
   nav.mark(path, host, moveFocus === true);
   if (!fresh) return;

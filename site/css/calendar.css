@@ -96,10 +96,6 @@
 }
 .cal-allday { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .cal-pill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; padding: var(--sp-1) var(--sp-3); }
-/* On wide screens the page widens while a calendar is shown, so day cells can name their entries. */
-@media (min-width: 900px) {
-  body:has(.cal) .top, body:has(.cal) main, body:has(.cal) .foot { max-width: 960px; }
-}
 
 /* Slice B: moon and Hebrew dates. */
 .cal-month-he { display: block; font-size: var(--fs-s); font-weight: 400; color: var(--muted); }

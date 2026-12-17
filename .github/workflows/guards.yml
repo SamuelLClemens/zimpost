@@ -71,6 +71,9 @@ jobs:
         run: |
           python3 -I scripts/browser/test_today.py
           WIDTH=1440 python3 -I scripts/browser/test_today.py
+      - name: Pages do not jump while they load (six screens, fast and slow files, 375 and 1440 px)
+        if: always()
+        run: python3 -I scripts/browser/test_steady.py
       - name: Today tiles say something true (title lines, Not set up yet row, layout shift, 375 and 1440 px)
         if: always()
         run: |

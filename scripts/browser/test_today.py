@@ -97,10 +97,7 @@ def main():
         print(f"info today-{tag}: page height {m['height']} px closed, {open_h} px with Later open, {m['controls']} controls ({len(m['small'])} under 44 px), {n_cards} cards")
         if os.environ.get("LIST"):
             print(f"  {tag}: {m} shifts {shifts}")
-        if width < 1024:
-            c.ok(cls < 0.1, "layout shift of four loads, median under 0.1", f"{cls} of {shifts}")
-        else:   # open: the wide layout widens main when the stack arrives (body:has(.stack) in grid.css), about 0.19; see HANDOFF
-            print(f"info today-{tag}: layout shift of four loads {shifts} (not asserted on a wide screen)")
+        c.ok(cls < 0.1, "layout shift of four loads, median under 0.1", f"{cls} of {shifts}")
         c.ok(m["sw"] <= m["W"], "scroll width equals the viewport", f"{m['sw']} of {m['W']}")
         limit = m["barTop"] if width < 1024 else m["H"]
         c.ok(m["nowTitle"] == want and m["now"][1] <= limit, "Now holds the first item by the rule and sits above the fold", f"{m['nowTitle']} {m['now']} of {limit}")

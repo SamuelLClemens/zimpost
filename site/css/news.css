@@ -124,7 +124,7 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
 .nw-open .btn-quiet { display: inline-flex; align-items: center; }
 .nws { padding-left: 0; padding-right: 0; }
 @media (min-width: 900px) {
-  body:has(.nws) .top, body:has(.nws) main, body:has(.nws) .foot { max-width: 1280px; }
+  html[data-wide="news"] .top, html[data-wide="news"] main, html[data-wide="news"] .foot { max-width: 1280px; }
   .nws { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head head head" "tabs main detail"; column-gap: var(--sp-5); align-items: start; }
   .nws-head { grid-area: head; }
   .nws-tabs { grid-area: tabs; flex-direction: column; overflow: visible; }
