@@ -163,3 +163,20 @@ Checked and already covered or built: the Notes "Saved on this phone" and "Not s
 - Source register follow-ups: Finnhub key checks (owner step), GDELT 429 recheck, retire "placeholder outlets".
 - Owner or legal waits: iPhone Home Screen checks (update path, key and calendars survive, reminders toast, Tools timer, storage persistence), work IT calendar publication, ZP-WXPROXY paid key, Cloudflare WAF rate-limit step, legal packet to Omer Hanegbi or Omri Siri.
 - Launch checklist has five UNKNOWN lines (`docs/launch-checklist.md`).
+
+## Owner wishes and decisions, 2026-12-17 (none leaves this list until it ships or the owner drops it)
+Copied from the owner's portfolio queue of the same date.
+- **ZP-FUN-1.** Cool, fun features. The master proposes a ranked list of 5, the owner picks. No paid services. Proposal below.
+- **ZP-NEWS-IMG.** Every news item shows an image: the publisher's image from the feed, a graceful fallback tile, lazy loaded. The phone never calls a third party directly when our server can fetch it. Publisher images wait for the recorded sign-off (owner answer 2026-12-13); open-licence pictures and maps come first.
+- **ZP-TILES-INFO.** Tiles carry real information in the title line: a live value, a count or a status, not only a label.
+- **ZP-DELIGHT.** The whole app is fun to look at and use (motion, colour, small interactions), modelled on the best designed sites. Study the leader for each feature and record what was taken.
+- **ZP-DESIGN-REFS.** Use the design references and tools at hand (design checklist, taste skill, best-designed-sites research) and find more free ones.
+- **Decisions:** every site feels built by a seasoned professional. Seven core languages: English, Spanish, French, German, Russian, Chinese, Arabic (right to left), in lazy files per language. Machine translation carries "reviewed by AI" until a native speaker confirms. Legal, consent and safety wording stays English until signed off.
+
+### ZP-FUN-1 proposal, ranked (owner picks; all free, all on the phone unless said)
+1. **Postmark.** Finishing a task stamps it with a round postmark and the date. Short, still under reduced motion. Small. It fits the name and no other app has this look.
+2. **Today's stamp.** A small drawn postage stamp at the top of Today, built from the day's weather, season and moon in the logo colours. A new one each morning, never a collection to keep up. Medium.
+3. **Sky line.** A thin band on Today from sunrise to sunset with "now" marked, and the moon at night. Worked out on the phone from the saved place. Small.
+4. **Where is this?** One open-licence picture a day through our server; tap the country on the map we already ship; the answer comes with one fact and its source. No score kept. Medium.
+5. **A year ago.** One quiet line when the person's own note or event has today's date in an earlier year. Never from the "If I am gone" folder. Small.
+
