@@ -18,6 +18,7 @@ import { search } from "../lib/news-search.js";
 import { clock, openLabel } from "../lib/news-label.js";
 import { SECTIONS, build } from "../lib/news-sections.js";
 import * as nmap from "../lib/news-map.js";
+import * as npics from "../lib/news-pics.js";
 import { sectionHtml, detailHtml, placePicHtml, savedHtml } from "../lib/news-screen-ui.js";
 
 const CHUNK = 12;
@@ -60,6 +61,29 @@ export function render(root) {
     return hitCache.get(key);
   };
 
+  // Pictures (ZP-NEWS-IMG, news-pics.js): one photo request per place through one queue, shared with My places.
+  const queue = npics.createQueue(async (ask) => { const r = await api("placepic", { place: ask }); return r && r.picture ? r.picture : null; });
+  let indexReady = Promise.resolve();
+  let picCtl = null;
+  const slotInfo = new Map();
+  // Each story's picture slot for this paint: undefined (none: text-only, or no place index), "none" (names no
+  // place), or { key, owner }. The first story of a place in list order owns the photo; later ones get the map.
+  function planSlots(secs) {
+    slotInfo.clear();
+    if (st.textOnly || !st.index) return () => undefined;
+    const all = secs.flatMap((sec) => sec.groups);
+    const found = all.map((g) => { const h = hit(g); return h ? npics.placeFor(h, st.index) : null; });
+    const first = npics.firstOfEach(found.map((p) => (p ? p.key : null)));
+    const plan = new Map();
+    all.forEach((g, i) => {
+      if (!found[i]) { plan.set(g.lead.link, "none"); return; }
+      const info = { ...found[i], owner: first[i] };
+      slotInfo.set(g.lead.link, info);
+      plan.set(g.lead.link, info);
+    });
+    return (g) => plan.get(g.lead.link);
+  }
+
   // Fills the map block of every open story. Files come from Zimpost's own server, are validated, and are drawn with
   // createElementNS and textContent; a failure shows a plain note, never a broken map.
   async function mountMaps(all) {
@@ -94,10 +118,10 @@ export function render(root) {
   }
   async function loadIndex() {
     try { const r = await fetch("/data/maps/index.json", { credentials: "omit" }); st.index = r.ok ? await r.json() : null; } catch (err) { st.index = null; }
-    if (root.isConnected && st.index) paint();
   }
 
   function paint() {
+    if (picCtl) { picCtl.disconnect(); picCtl = null; }
     wrap.classList.toggle("nws-textonly", st.textOnly);
     toggle.setAttribute("aria-pressed", String(st.textOnly));
     tabs.innerHTML = SECTIONS.map(([id, key]) => `<button class="nws-tab" type="button" data-tab="${id}" aria-pressed="${st.tab === id}">${esc(t(key))}</button>`).join("");
@@ -111,11 +135,12 @@ export function render(root) {
     if (st.busy && !st.stories.length) body = `<p class="nws-note" role="status">${esc(t("news.loading"))}</p>`;
     else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(t(st.error))}</p>${NEEDS_SETTINGS.includes(st.error) ? `<a class="btn" href="#/settings">${esc(t("news.openSettings"))}</a>` : ""}${endLine(false)}`;
     else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${st.tab}`))}</p>${endLine(false)}`;
-    else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top") + endLine(!searching);
+    else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top", planSlots(secs)) + endLine(!searching);
     const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id]).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
     main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: clock(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
     const g = st.detail && all.find((x) => x.lead.link === st.detail);
     mountMaps(all);
+    picCtl = npics.mount(main, { root, queue, info: (link) => slotInfo.get(link), loadMap, mapNow: (iso) => st.files[iso] });
     side.innerHTML = g ? detailHtml(g, Date.now()) : `<p class="nws-note">${esc(t("news.detailHint"))}</p>`;
   }
 
@@ -137,18 +162,22 @@ export function render(root) {
     } catch (err) {
       st.error = ERRORS[err && err.code] || GENERIC;
     }
+    await indexReady;   // the first paint of the stories already knows each picture slot, so nothing jumps
     st.busy = false;
     if (root.isConnected) { paint(); loadPics(); }
   }
 
-  // One Commons photo per place through our server, one at a time; never in text-only mode.
+  // One Commons photo per My places place through the same queue (it counts against the same cap); never in text-only mode.
   let picBusy = false;
   async function loadPics() {
     if (picBusy || st.textOnly || st.error) return;
     picBusy = true;
     for (const p of places.list()) {
       if (st.pics[p.id] !== undefined || !root.isConnected || st.textOnly) continue;
-      try { const r = await api("placepic", { place: p.name }); st.pics[p.id] = r && r.picture ? r.picture : null; } catch (err) { st.pics[p.id] = null; if (err && ["no_key", "unauthorized", "offline"].includes(err.code)) break; }
+      const pic = await queue.fetch(p.name.toLowerCase(), p.name);
+      if (st.textOnly) break;   // dropped by text-only; asked again when it is turned off
+      st.pics[p.id] = pic;
+      if (queue.stopped) break;
       if (root.isConnected && st.tab === "places") paint();
     }
     picBusy = false;
@@ -166,7 +195,7 @@ export function render(root) {
   wrap.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b === toggle) { st.textOnly = !st.textOnly; store.set("newsTextOnly", st.textOnly); paint(); if (!st.textOnly) loadPics(); }
+    if (b === toggle) { st.textOnly = !st.textOnly; store.set("newsTextOnly", st.textOnly); if (st.textOnly) queue.cancel(); paint(); if (!st.textOnly) loadPics(); }
     else if (b.dataset.tab) { st.tab = b.dataset.tab; st.detail = ""; st.q = ""; box.value = ""; mark(); paint(); }
     else if (b.dataset.act === "refresh") load();
     else if (b.dataset.map) { if (st.maps.has(b.dataset.map)) st.maps.delete(b.dataset.map); else st.maps.add(b.dataset.map); mountMaps(); }
@@ -181,6 +210,6 @@ export function render(root) {
 
   paint();
   loadSaved();
-  loadIndex();
+  indexReady = loadIndex();
   return load();
 }

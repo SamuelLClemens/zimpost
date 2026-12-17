@@ -10,9 +10,14 @@ import { cleanPlace } from "./places.js";
 import { fetchImage, text } from "./daily.js";
 
 export const TTL_S = 24 * 60 * 60;
-const KEY = "https://zimpost-cache.invalid/placepic/v1/";
+const KEY = "https://zimpost-cache.invalid/placepic/v2/";
 const HOST = "commons.wikimedia.org";
-const OPEN_LICENCE = /^(CC BY|CC BY-SA|CC0|Public domain|PD)/i;
+// Open licences only. "CC BY" and "CC BY-SA" end at a space or the end of the text (a version and a country may
+// follow, as in "CC BY-SA 3.0 de"), so "CC BY-NC", "CC BY-ND" and "CC BY-NC-SA" are refused. "PD" stands alone or
+// as "PD-old" and the like.
+export const OPEN_LICENCE = /^(CC BY(-SA)?(\s|$)|CC0(\s|$)|Public domain|PD(-[\w-]+)?$)/i;
+// These two licences require the author to be named; without one the picture is refused.
+export const NEEDS_AUTHOR = /^CC BY(-SA)?(\s|$)/i;
 
 export function apiUrl(place) {
   const q = new URLSearchParams({
@@ -31,10 +36,12 @@ export function pick(data) {
     const i = p.imageinfo[0];
     const meta = i.extmetadata || {};
     const licence = text(meta.LicenseShortName && meta.LicenseShortName.value, 40);
+    const artist = text(meta.Artist && meta.Artist.value, 80);
     if (i.mime !== "image/jpeg" || !(i.width >= i.height) || !OPEN_LICENCE.test(licence) || typeof i.thumburl !== "string") continue;
+    if (NEEDS_AUTHOR.test(licence) && !artist) continue;
     const title = typeof p.title === "string" ? p.title : "";
     return {
-      src: i.thumburl, licence, artist: text(meta.Artist && meta.Artist.value, 80),
+      src: i.thumburl, licence, artist,
       title: title.replace(/^File:/, "").slice(0, 120),
       page: title ? `https://${HOST}/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}` : "",
     };
@@ -55,6 +62,8 @@ export async function onRequest({ request, env }) {
   if (got.error || got.status !== 200) return json({ error: "fetch_failed" }, 502);
   let data = null;
   try { data = JSON.parse(got.text); } catch (err) { data = null; }
+  // Commons answers 200 with an error body when its search is busy: that is not "no photo", and must not be kept a day.
+  if (!data || data.error) return json({ error: "fetch_failed" }, 502);
   const chosen = pick(data);
   let picture = null;
   if (chosen) {

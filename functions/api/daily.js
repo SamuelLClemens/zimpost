@@ -60,6 +60,18 @@ function b64(bytes) {
   return btoa(s);
 }
 
+// What the first bytes say a picture is: "image/jpeg", "image/png" or "image/webp", and only when that is the type
+// the server declared. SVG, HTML, a mismatch, an empty body and a body over the cap give null.
+export function sniff(bytes, type) {
+  if (!bytes || !bytes.length || bytes.length > MAX_IMAGE) return null;
+  const at = (i, list) => list.every((v, k) => bytes[i + k] === v);
+  let seen = null;
+  if (at(0, [0xff, 0xd8, 0xff])) seen = "image/jpeg";
+  else if (at(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) seen = "image/png";
+  else if (at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50])) seen = "image/webp";
+  return seen && seen === type ? seen : null;
+}
+
 export async function fetchImage(src) {
   const timer = new AbortController();
   const stop = setTimeout(() => timer.abort(), TIMEOUT_MS);
@@ -72,8 +84,11 @@ export async function fetchImage(src) {
     if (res.url) { const end = new URL(res.url); if (end.protocol !== "https:" || !imageHost(end)) return null; }
     const type = String(res.headers.get("content-type") || "").split(";")[0].trim();
     if (!/^image\/(jpeg|png|webp)$/.test(type)) return null;
+    // A declared size over the cap is refused before the body is read.
+    const declared = Number(res.headers.get("content-length"));
+    if (Number.isFinite(declared) && declared > MAX_IMAGE) return null;
     const bytes = new Uint8Array(await res.arrayBuffer());
-    if (!bytes.length || bytes.length > MAX_IMAGE) return null;
+    if (!sniff(bytes, type)) return null;
     return `data:${type};base64,${b64(bytes)}`;
   } catch (err) {
     return null;

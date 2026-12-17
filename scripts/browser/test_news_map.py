@@ -3,6 +3,7 @@
 
 Run: python3 -I scripts/browser/test_news_map.py   (needs Chrome; CHROME=path to override; SHOTS=dir saves screenshots)
 The server side is stood in by a fetch stub for /api/news only; the map files are the real ones in site/data/maps.
+Since ZP-NEWS-IMG a story also shows a small map in its picture slot, so the checks look inside .nws-map (the large map).
 Checks: a story naming Kharkiv gets a Map button, the map opens with the Natural Earth credit, the Kharkiv region
 is shaded, the Crimea disputed area is drawn dashed and labelled in the Ukraine file, a story with no place has no
 button, text-only mode hides the map, nothing is parsed as markup (a hostile place file draws nothing), no sideways
@@ -66,19 +67,19 @@ def run(width, shots):
         small = cdp.value("[...document.querySelectorAll('.nws-map-btn')].filter(e => e.getBoundingClientRect().height < 43.5).length")
         c.ok(small == 0, "the Map buttons are at least 44 px high", str(small))
         cdp.value("document.querySelector('.nws-map-btn').click(); true")
-        c.ok(bool(h.wait_for(cdp, "!!document.querySelector('.nws-map svg')", timeout=8)), "the map opens")
+        c.ok(bool(h.wait_for(cdp, "!!document.querySelector('.nws-map .nwm-svg')", timeout=8)), "the map opens")
         c.ok(cdp.value("document.querySelector('.nws-map-btn').getAttribute('aria-expanded')") == "true", "the button says it is open")
-        cap = cdp.value("document.querySelector('.nwm figcaption').textContent") or ""
+        cap = cdp.value("document.querySelector('.nws-map .nwm figcaption').textContent") or ""
         c.ok("Natural Earth, public domain" in cap, "the caption credits Natural Earth, public domain", cap[:200])
         c.ok("Places named: Kharkiv" in cap, "the caption names the place", cap[:200])
-        c.ok(cdp.value("document.querySelectorAll('.nwm-on').length") == 1, "exactly one region is shaded")
-        c.ok(cdp.value("document.querySelectorAll('.nwm-reg').length") == 25, "all 25 regions are drawn")
-        c.ok(cdp.value("getComputedStyle(document.querySelector('.nwm-on')).fillOpacity") not in ("0", None), "the shaded region has a fill")
-        c.ok(cdp.value("document.querySelectorAll('.nwm-dis').length") >= 3, "disputed areas are drawn (Crimea and the two Donbas areas)")
-        c.ok(cdp.value("getComputedStyle(document.querySelector('.nwm-dis')).strokeDasharray") not in ("none", None), "disputed lines are dashed")
-        c.ok(cdp.value("[...document.querySelectorAll('.nwm-dlabel')].every(t => t.textContent === 'disputed') && document.querySelectorAll('.nwm-dlabel').length >= 1") is True, "a disputed area carries the word disputed")
+        c.ok(cdp.value("document.querySelectorAll('.nws-map .nwm-on').length") == 1, "exactly one region is shaded")
+        c.ok(cdp.value("document.querySelectorAll('.nws-map .nwm-reg').length") == 25, "all 25 regions are drawn")
+        c.ok(cdp.value("getComputedStyle(document.querySelector('.nws-map .nwm-on')).fillOpacity") not in ("0", None), "the shaded region has a fill")
+        c.ok(cdp.value("document.querySelectorAll('.nws-map .nwm-dis').length") >= 3, "disputed areas are drawn (Crimea and the two Donbas areas)")
+        c.ok(cdp.value("getComputedStyle(document.querySelector('.nws-map .nwm-dis')).strokeDasharray") not in ("none", None), "disputed lines are dashed")
+        c.ok(cdp.value("[...document.querySelectorAll('.nws-map .nwm-dlabel')].every(t => t.textContent === 'disputed') && document.querySelectorAll('.nws-map .nwm-dlabel').length >= 1") is True, "a disputed area carries the word disputed")
         c.ok("Zimpost takes no side" in cap, "the caption says Zimpost takes no side on disputed lines", cap[:300])
-        box = cdp.value("(() => { const r = document.querySelector('.nwm-svg').getBoundingClientRect(); return [r.left, r.right, r.height]; })()")
+        box = cdp.value("(() => { const r = document.querySelector('.nws-map .nwm-svg').getBoundingClientRect(); return [r.left, r.right, r.height]; })()")
         c.ok(box[0] >= 0 and box[1] <= width and box[2] > 80, "the map fits the screen", str(box))
         c.ok(cdp.value("document.documentElement.scrollWidth <= window.innerWidth") is True, "no sideways scroll", str(cdp.value("[document.documentElement.scrollWidth, window.innerWidth]")))
         # closes again
