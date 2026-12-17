@@ -297,7 +297,6 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 |---|---|---|---|
 | ZP-N3 | 10b | Sonnet | One Listen button reads the edition with the phone voice in the Home Screen app; nothing leaves the phone |
 | ZP-N4 | rest of 10 | Sonnet | Context tab and place sheet with Wikipedia credit, "Not this", cache; no tiles |
-| ZP-N5 | new | Sonnet | Credited Commons or NASA picture per story through the proxy, or the map; SVG and oversize refused |
 | ZP-N6 | 10c | Sonnet | Threads and timeline as design 6b |
 | ZP-N7 | new | Sonnet | In Zimpost and GDELT counts with method links; "Possibly the same story" with a split tap |
 | ZP-N8 | 9f | Sonnet, Opus wording review | Compare and slant signals with method and confidence; word guard per choice N-1 |
@@ -319,13 +318,16 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 - ZP-M1 to ZP-M4, shipped: measuring slices, results in `docs/MEASURE-2026-12-14.md`. Open: Lighthouse itself (needs the owner's yes to install it) and a live network log.
 - Rescued cards E1 sports, E5 habits, E6 people, E7 meals: draft commits are in `reports/week-2026-12-14/rescue/`; they predate look D and need a rework, ranked after CAL1 to CAL3.
 
-### Build order from the audit (2026-12-17, `docs/AUDIT-2026-12-17.md`, overall 5.4; one slice at a time, this order first)
-Owner's order: the two wishes first, then the audit's slices. Every slice also ends with guards green and a check on the live site.
-- **ZP-NEWS-IMG** (Sonnet medium, owner wish; takes in ZP-N5). A picture or the country map on each story, through our server, lazy loaded, with credit. Open-licence place pictures and maps now. Publisher pictures stay OFF until the owner records sign-off (owner answer 2026-12-13: counsel reviews first). Done: each story in the fixture shows a credited picture or its map at 375 and 1440 px, 0 requests to other origins, an SVG and an oversize file are refused in a test, text-only mode still has no pictures.
-- **1. ZP-FIRSTRUN** (Sonnet medium). Tell the truth about what works. Done: with no key, the last step lists apart what is ready and what needs a key; Today shows only the picked cards; a failed city says why; the "hold a card to move it" line is true or gone; existing layouts are unchanged (test). How a person gets a key: owner, ZP-KEY.
-- **2. ZP-STEADY** (Sonnet medium). Pages stop jumping. Start: `grid.css` widens the page when `.stack` arrives. Done: layout shift 0.1 or less on all 6 screens at 375 and 1440 px, median of 6 runs, and a browser test that fails above 0.1.
-- **3. ZP-QUICKADD-2** (Sonnet medium). Quick add never damages a title. Done: "Gym every Monday 7pm" keeps its full text or makes a real repeat; "on the 1st", "in 3 days" and "next week" set a date or stay whole; the form shows what it read before saving; parser tests cover each.
-- Then, in the audit's order: ZP-CAL-WIDE (calendar is the page, moons quiet and right way round in light mode), ZP-MORE, ZP-ONEVOICE, ZP-MEASURE-2 (axe-core, Lighthouse, live network log, iPhone), ZP-I18N2 (7 languages), the fun list in `docs/IDEAS.md`.
+### Build order (2026-12-17, after ZP-NEWS-IMG; audit `docs/AUDIT-2026-12-17.md`, overall 5.4; one slice at a time, this order)
+Every slice also ends with guards green and a check on the live site. Publisher news pictures stay OFF until the owner records sign-off (owner answer 2026-12-13: counsel reviews first).
+- **1. ZP-STEADY** (Sonnet medium). Pages stop jumping. Start: `grid.css` widens the page when `.stack` arrives. Done: layout shift 0.1 or less on all 6 screens at 375 and 1440 px, median of 6 runs, and a browser test that fails above 0.1. Live check 2026-12-17 on release 802f577bd9: Today at 1440 px had layout shift 0, 0.185, 0, 0 over 4 loads, so the jump is rarer but not gone. `data-wide` also stays on the page when a person leaves Today before it renders (no visible effect on News).
+- **2. ZP-DONE-FEEL** (Sonnet medium). The Postmark idea (`docs/IDEAS.md`) as confirmation: finishing a task on Today shows a round postmark with Undo; a failed save says so in words (today `site/js/screens/today.js` only re-enables the button); a still version under reduced motion. Done: browser test at 375 and 1440 px for the stamp, Undo and the failed save.
+- **3. Sky line** (Sonnet medium, `docs/IDEAS.md` 3).
+- **4. ZP-FIRSTRUN** (Sonnet medium). Tell the truth about what works. Done: with no key, the last step lists apart what is ready and what needs a key; Today shows only the picked cards; a failed city says why; the "hold a card to move it" line is true or gone; existing layouts are unchanged (test). How a person gets a key: owner, ZP-KEY.
+- **5. ZP-QUICKADD-2** (Sonnet medium). Quick add never damages a title. Done: "Gym every Monday 7pm" keeps its full text or makes a real repeat; "on the 1st", "in 3 days" and "next week" set a date or stay whole; the form shows what it read before saving; parser tests cover each.
+- **6.** Re-score all 19 angles (`docs/AUDIT-2026-12-17.md`), then one slice each: Today's stamp, Where is this?, A year ago (`docs/IDEAS.md` 2, 4, 5); then ZP-I18N2 (7 languages).
+- After that, in the audit's order: ZP-CAL-WIDE (calendar is the page, moons quiet and right way round in light mode), ZP-MORE, ZP-ONEVOICE, ZP-MEASURE-2 (axe-core, Lighthouse, live network log, iPhone), the fun list in `docs/IDEAS.md`.
+- **ZP-PRIVACY-LINES (held, do not build now).** Remove the six "stay on this phone" lines; prepared on a branch, not merged and not live until the owner confirms. Wording from Omer Hanegbi or Omri Siri.
 
 ### Build order from the Fable plan (2026-12-14; full table in the owner's `reports/week-2026-12-14/plans/Zimpost.md`; nothing above is removed)
 - Shipped: CAL1 to CAL4, M1 to M4 (`docs/MEASURE-2026-12-14.md`), ZP-RTL1 (the 17 home overlaps were words scrolled out of the hour grid, counted by the test but not painted; the test now skips clipped words and the home limit is 0).
