@@ -107,8 +107,15 @@ function fillPhoto(doc, slot, cap, info, p) {
   slot.appendChild(img);
   slot.dataset.state = "photo";
   cap.textContent = "";
-  const who = [p.artist ? clip(p.artist, AUTHOR_MAX) : "", p.licence].filter(Boolean).join(", ");
-  const l2 = [span(doc, "nws-cap-e", who ? `${who}.` : "")];
+  // Only the author may be shortened on a narrow screen (the full name is in the title and on the Commons page); the
+  // licence always stands in full.
+  const l2 = [];
+  if (p.artist) {
+    const who = span(doc, "nws-cap-e", `${p.artist}${p.licence ? "," : ""}`);
+    who.title = p.artist;
+    l2.push(who);
+  }
+  if (p.licence) l2.push(span(doc, "nws-cap-k", `${p.licence}.`));
   if (p.page) {
     const a = doc.createElement("a");
     a.href = p.page;

@@ -11,7 +11,7 @@ most 10 requests (My places counts); one slot per story of its final size and a 
 is 16:9 and the others are thumbnails with the caption under the row; the second story of a place shows the map;
 focus survives a picture arriving; search and tab changes make no request and keep the pictures; no sideways scroll,
 no request to another origin, no console or CSP error.
-Other page loads: delayed answers with scrolling (layout shift 0.1 or less), a 429 (the queue stops and every story
+Other page loads: delayed answers with scrolling (layout shift 0.001 or less; an unsized slot measures 0.003), a 429 (the queue stops and every story
 still shows its map), text-only (no slot, no placepic, no country map file; turning it off brings pictures back), and
 no place index (the stories still show, with no pictures). Dark mode runs the main load again for the proof picture.
 """
@@ -94,7 +94,7 @@ STUB = """(() => {
       if (mode.includes('429') && window.__pp.length >= 3) return new Response(JSON.stringify({error: 'rate_limited'}), {status: 429});
       if (place === 'Brazil' || place === 'Ukraine') return new Response(JSON.stringify({picture: null}), {status: 200});
       const pic = PICS[window.__pp.length %% PICS.length];
-      return new Response(JSON.stringify({picture: {image: pic, artist: 'Test Author', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Test.png'}}), {status: 200});
+      return new Response(JSON.stringify({picture: {image: pic, artist: mode.includes('long') ? 'A very long photographer name '.repeat(3).slice(0, 80) : 'Test Author', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Test.png'}}), {status: 200});
     }
     if (mode.includes('noindex') && u.endsWith('/data/maps/index.json')) return new Response('', {status: 404});
     return real(url, init);
@@ -270,9 +270,18 @@ def run(width, dark, shots, full):
             c.ok(bool(filled(cdp, 40)), "delayed answers: every slot is filled in the end", str(cdp.value(STATES)))
             cdp.sleep(300)
             shift = cdp.value("window.__clsNow()") - base
-            c.ok(bool(ok) and shift <= 0.1, "layout shift is 0.1 or less while delayed pictures arrive and the page scrolls", f"{shift:.4f}")
+            c.ok(bool(ok) and shift <= 0.001, "layout shift is 0.001 or less while delayed pictures arrive and the page scrolls", f"{shift:.4f}")
             c.ok(cdp.value("document.activeElement === window.__f") is True, "focus stayed on the story button while the slow pictures arrived")
             c.ok(len(cdp.value("window.__pp")) <= 10, "delayed run: at most 10 requests", str(cdp.value("window.__pp")))
+            print(f"measured layout shift ({width} px, delayed pictures): {shift:.4f}")
+            # An 80-character author: only the author is shortened, the licence and the link stay whole, also at 320 px.
+            for w in ([320, width] if width < 600 else [width]):
+                cdp.call("Emulation.setDeviceMetricsOverride", width=w, height=900, deviceScaleFactor=1, mobile=w < 500)
+                go(cdp, srv, "long", tag=f"l{w}")
+                scroll_through(cdp, 200)
+                filled(cdp, 30)
+                cut = cdp.value("""[...document.querySelectorAll('.nws-cap-k')].map((k) => { const cap = k.closest('.nws-cap').getBoundingClientRect(), a = k.parentElement.querySelector('a').getBoundingClientRect(), b = k.getBoundingClientRect(); const who = k.previousElementSibling; return {whole: k.scrollWidth <= k.clientWidth + 1 || getComputedStyle(k).overflow === 'visible', inside: b.right <= a.left + 0.5 && a.right <= cap.right + 0.5, who: Math.round(who.getBoundingClientRect().width), full: who.title.length}; })""")
+                c.ok(len(cut) > 0 and all(x["whole"] and x["inside"] and x["who"] >= 24 and x["full"] >= 79 for x in cut), f"{w} px, 80-character author: the licence and the link stay whole", str(cut[:2]))
             # A 429 stops the queue; every story still shows a picture or a map.
             go(cdp, srv, "429", tag="r")
             scroll_through(cdp, 300)

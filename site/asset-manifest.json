@@ -1,5 +1,5 @@
 {
- "version": "b7a33aeb0a",
+ "version": "e0bdfd4c2a",
  "files": {
   "index.html": "3963c8b6c859",
   "sw.js": "51e9245da276",
@@ -16,7 +16,7 @@
   "css/lists.css": "6ae03d0b1d66",
   "css/meals.css": "0e688090f97d",
   "css/mycal.css": "78420bbcca92",
-  "css/news.css": "b48661ce2320",
+  "css/news.css": "463a4d2d5cd7",
   "css/people.css": "19d9875aa05e",
   "css/quickadd.css": "bd4765baed0e",
   "css/quiz.css": "ccbe1d9234de",
@@ -27,7 +27,7 @@
   "css/tokens.css": "4134863e2bae",
   "css/tools.css": "27238d6f7179",
   "css/weather.css": "93de1d80976b",
-  "css/zimpost.css": "c4736684a074",
+  "css/zimpost.css": "fd256b19824f",
   "js/app.js": "cce9f1767829",
   "js/early.js": "f0c611791882",
   "js/lib/api.js": "26532b099a54",
@@ -73,7 +73,7 @@
   "js/lib/news-label.js": "d19fd399e0f2",
   "js/lib/news-map.js": "0b50eb8ff334",
   "js/lib/news-persist.js": "4a8822d9050e",
-  "js/lib/news-pics.js": "44c444297c01",
+  "js/lib/news-pics.js": "e8bc7ab3bedd",
   "js/lib/news-rank.js": "36169ebe8be3",
   "js/lib/news-saved-ui.js": "6df0ba0cd6d0",
   "js/lib/news-saved.js": "739badab89b8",

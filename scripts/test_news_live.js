@@ -36,12 +36,12 @@ eq("query has words, place and sites", queryFor("floods", "Bangkok").startsWith(
 eq("query without place", queryFor("floods", "").startsWith("floods (domain:"), true);
 eq("apiUrl names the host", apiUrl("Bangkok").startsWith("https://commons.wikimedia.org/w/api.php?action=query"), true);
 
-const page = (index, mime, w, h, licence, title = `File:P${index}.jpg`) => ({ index, title, imageinfo: [{ mime, width: w, height: h, thumburl: `https://thumb.wikimedia.org/x/${index}.jpg`, extmetadata: { LicenseShortName: { value: licence }, Artist: { value: '<a href="//x">Jane Doe</a>' } } }] });
+const page = (index, mime, w, h, licence, title = `File:Bangkok ${index}.jpg`) => ({ index, title, imageinfo: [{ mime, width: w, height: h, thumburl: `https://thumb.wikimedia.org/x/${index}.jpg`, extmetadata: { LicenseShortName: { value: licence }, Artist: { value: '<a href="//x">Jane Doe</a>' } } }] });
 const data = { query: { pages: [page(3, "image/jpeg", 4000, 3000, "CC BY-SA 4.0"), page(1, "image/png", 4000, 3000, "CC BY 4.0"), page(2, "image/jpeg", 3000, 4000, "CC BY 4.0"), page(4, "image/jpeg", 100, 50, "All rights reserved")] } };
-const got = pick(data);
-eq("first landscape jpeg with an open licence, in search order", [got.src, got.licence, got.artist, got.title], ["https://thumb.wikimedia.org/x/3.jpg", "CC BY-SA 4.0", "Jane Doe", "P3.jpg"]);
-eq("commons page link", got.page, "https://commons.wikimedia.org/wiki/File%3AP3.jpg");
-eq("nothing suitable is null", pick({ query: { pages: [page(1, "image/png", 10, 5, "CC BY 4.0")] } }), null);
-eq("no pages is null", pick({}), null);
+const got = pick(data, "Bangkok");
+eq("first landscape jpeg with an open licence, in search order", [got.src, got.licence, got.artist, got.title], ["https://thumb.wikimedia.org/x/3.jpg", "CC BY-SA 4.0", "Jane Doe", "Bangkok 3.jpg"]);
+eq("commons page link", got.page, "https://commons.wikimedia.org/wiki/File%3ABangkok_3.jpg");
+eq("nothing suitable is null", pick({ query: { pages: [page(1, "image/png", 10, 5, "CC BY 4.0")] } }, "Bangkok"), null);
+eq("no pages is null", pick({}, "Bangkok"), null);
 if (failed) throw new Error(`${failed} failed`);
 print("all passed");

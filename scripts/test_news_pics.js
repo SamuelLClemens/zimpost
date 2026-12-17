@@ -5,7 +5,7 @@ import "./jsc_shims.js";
 import "./jsc_strings.js";
 import { placeFor, firstOfEach, createQueue, MAX_PLACE_PHOTOS, MAX_IN_FLIGHT, STOP_CODES } from "../site/js/lib/news-pics.js";
 const { sniff, fetchImage } = await import("../functions/api/daily.js");
-const { pick, OPEN_LICENCE } = await import("../functions/api/placepic.js");
+const { pick, showsPlace, OPEN_LICENCE } = await import("../functions/api/placepic.js");
 
 let failed = 0;
 function eq(label, got, want) { const a = JSON.stringify(got); const b = JSON.stringify(want); if (a !== b) failed++; print(a === b ? "ok  " : "FAIL", label, a === b ? "" : `got ${a} wanted ${b}`); }
@@ -50,8 +50,8 @@ globalThis.fetch = async () => image(JPEG, { "content-type": "image/png" });
 eq("fetchImage refuses a JPEG declared as PNG", await fetchImage("https://upload.wikimedia.org/a.png"), null);
 
 // ---- licences ----
-const page = (n, lic, artist, mime = "image/jpeg") => ({ index: n, title: `File:P${n}.jpg`, imageinfo: [{ mime, width: 640, height: 400, thumburl: `https://upload.wikimedia.org/p${n}.jpg`, extmetadata: { LicenseShortName: { value: lic }, Artist: { value: artist } } }] });
-const one = (lic, artist) => pick({ query: { pages: [page(1, lic, artist)] } });
+const page = (n, lic, artist, mime = "image/jpeg") => ({ index: n, title: `File:View of Texas ${n}.jpg`, imageinfo: [{ mime, width: 640, height: 400, thumburl: `https://upload.wikimedia.org/p${n}.jpg`, extmetadata: { LicenseShortName: { value: lic }, Artist: { value: artist } } }] });
+const one = (lic, artist) => pick({ query: { pages: [page(1, lic, artist)] } }, "Texas, United States");
 for (const ok of ["CC BY 4.0", "CC BY-SA 4.0", "CC BY-SA 3.0 de", "CC BY 2.0", "CC0", "CC0 1.0", "Public domain", "PD-old", "PD"]) eq(`open licence accepted: ${ok}`, !!one(ok, "Ann"), true);
 for (const bad of ["CC BY-NC 4.0", "CC BY-ND 4.0", "CC BY-NC-SA 3.0", "CC BY-NC-ND 2.0", "CC BY-NC", "CC BY-ND", "GFDL", "Fair use", "", "PDF", "All rights reserved"]) eq(`not open, refused: ${JSON.stringify(bad)}`, one(bad, "Ann"), null);
 eq("the pattern itself refuses CC BY-NC", OPEN_LICENCE.test("CC BY-NC 4.0"), false);
@@ -59,8 +59,35 @@ eq("CC BY with no author is refused", one("CC BY 4.0", ""), null);
 eq("CC BY-SA with only tags as author is refused", one("CC BY-SA 4.0", "<span> </span>"), null);
 eq("CC0 with no author is fine", !!one("CC0", ""), true);
 eq("Public domain with no author is fine", !!one("Public domain", ""), true);
-eq("an authorless CC BY picture is skipped for the next candidate", pick({ query: { pages: [page(1, "CC BY-SA 4.0", ""), page(2, "CC BY 2.0", "Bo")] } }).title, "P2.jpg");
+eq("an authorless CC BY picture is skipped for the next candidate", pick({ query: { pages: [page(1, "CC BY-SA 4.0", ""), page(2, "CC BY 2.0", "Bo")] } }, "Texas").title, "View of Texas 2.jpg");
 eq("the author is kept", one("CC BY 4.0", "<a>Ann</a> Lee").artist, "Ann Lee");
+
+// ---- does the photo show the place? Real Commons titles, found on 2026-12-17 ----
+for (const [title, place, want] of [
+  ["File:Lake Tawakoni Iron Bridge Dam in East Texas.jpg", "Texas, United States", true],
+  ["File:Japan-Tokyo-tower-1024.jpg", "Japan", true],
+  ["File:80-391-9007 Kyiv St.Michael's Golden-Domed Monastery RB 18.jpg", "Kyiv, Ukraine", true],
+  ["File:Vieux_Québec_2019.jpg", "Quebec, Canada", true],
+  ["File:Cliffs of Prince Edward Island.jpg", "Prince Edward Island, Canada", true],
+  ["File:Ambigram tattoo Texas Sexy.jpg", "Texas, United States", false],
+  ["File:TOKUDA Shuichi Consul General of Japan in Sydney.jpg", "Japan", false],
+  ["File:Arusha. Kenya. 1964.jpg", "Kenya", false],
+  ["File:Forced_Displacement_of_Gaza_Strip_Residents_During_the_Gaza-Israel_War_23-25.jpg", "Gaza, Palestine", false],
+  ["File:Видубицький монастир-3.JPG", "Kyiv, Ukraine", false],
+  ["File:Bridge in the United States.jpg", "Texas, United States", false],
+  ["File:Damage in Gaza Strip during the October 2023 - 29.jpg", "Gaza, Palestine", false],
+  ["File:Tribu Laarim, Kimotong, Sudán del Sur, 2024-01-24, DD 51.jpg", "Sudan", false],
+  ["File:Juba, Sudán del Sur.jpg", "Sudan", false],
+  ["File:Santa Fe, New Mexico.jpg", "Mexico", false],
+  ["File:Hills in South Sudan.jpg", "Sudan", false],
+  ["File:Hills in South Sudan.jpg", "South Sudan", true],
+  ["File:New Mexico desert.jpg", "New Mexico, United States", true],
+  ["File:Roman theatre.jpg", "Oman", false],
+  ["File:Lagos skyline, Nigeria.jpg", "Niger", false],
+  ["File:Anything.jpg", "", false],
+]) eq(`${want ? "shows" : "refused for"} ${place || "no place"}: ${title.slice(5, 50)}`, showsPlace(title, place), want);
+eq("a title that names a view goes before an earlier one that does not", pick({ query: { pages: [{ ...page(1, "CC0", ""), title: "File:Ontario Place.jpg" }, { ...page(2, "CC0", ""), title: "File:Lake in Ontario.jpg" }] } }, "Ontario, Canada").title, "Lake in Ontario.jpg");
+eq("pick skips a tattoo for the next view", pick({ query: { pages: [{ ...page(1, "CC0", ""), title: "File:Ambigram tattoo Texas Sexy.jpg" }, page(2, "CC0", "")] } }, "Texas").title, "View of Texas 2.jpg");
 
 // ---- which place to ask for ----
 const index = { countries: [{ iso: "ch", name: "Switzerland", alt: [] }, { iso: "jp", name: "Japan", alt: [] }] };
