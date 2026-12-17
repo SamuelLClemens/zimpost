@@ -11,24 +11,34 @@ import { safePicture } from "./daily.js";
 const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
 
 // lead: the first story of the Top list is drawn larger (look D, 22 px); the others keep the body size.
-export function rowHtml(g, now = Date.now(), hasMap = false, lead = false) {
+// slot (ZP-NEWS-IMG): undefined draws no picture area (text-only, or the place index did not load); "none" draws the
+// quiet note of a story that names no place; an object { key, owner } draws a picture slot of its final size with its
+// two-line caption below it, which news-pics.js fills. The lead's picture sits above its text, full width; the
+// others sit right of it, and the caption runs under the whole row.
+export function rowHtml(g, now = Date.now(), hasMap = false, lead = false, slot = undefined) {
   const s = g.lead;
   const f = byId(s.feed);
   const lb = label(g);
   const type = typeOf(s);
   const count = lb.kind === "reported" ? t("news.reportedBy", { n: lb.n }) : t("news.singleSource");
+  const box = slot && slot !== "none" ? `<div class="nws-slot" data-state="wait" data-owner="${slot.owner ? "1" : "0"}"></div>` : "";
+  const cap = box ? `<p class="nws-cap"></p>` : "";
+  const note = slot === "none" ? `<p class="nws-nopic">${esc(t("news.pic.none"))}</p>` : "";
   return `<li class="nws-story${lead ? " nws-lead" : ""}" data-link="${esc(s.link)}">
+    ${lead ? box + cap : ""}<div class="nws-row"><div class="nws-txt">
     <p class="nws-meta"><button class="nws-outlet" type="button" data-feed="${esc(s.feed)}" aria-label="${esc(t("news.about", { outlet: f.outlet }))}">${esc(f.outlet)}</button>${s.time ? `<span>${esc(ago(s.time, now))}</span>` : ""}<span>${esc(count)}</span>${type ? `<span class="nws-type">${esc(type)}</span>` : ""}</p>
     <h3 class="nws-title">${link(s.link, s.title)}</h3>
     ${s.summary ? `<p class="nws-sum" title="${esc(s.summary)}">${esc(s.summary)}</p>` : ""}
     <p class="nws-acts"><button class="btn-quiet nws-detail-btn" type="button" data-detail="${esc(s.link)}">${esc(t("news.details"))}</button>${hasMap ? `<button class="btn-quiet nws-map-btn" type="button" data-map="${esc(s.link)}" aria-expanded="false">${esc(t("news.map"))}</button>` : ""}</p>
+    </div>${lead ? "" : box}</div>${lead ? "" : cap}${note}
     <div class="nws-map" hidden></div>
   </li>`;
 }
 
-export function sectionHtml(sections, now, hasMap = () => false, lead = false) {
+// slotOf(g) gives each story's slot (see rowHtml).
+export function sectionHtml(sections, now, hasMap = () => false, lead = false, slotOf = () => undefined) {
   let first = lead;
-  return sections.map((sec) => `<section class="nws-sec">${sec.heading ? `<h2 class="nws-h">${esc(sec.heading)}</h2>` : ""}<ol class="nws-list">${sec.groups.map((g) => { const on = first; first = false; return rowHtml(g, now, hasMap(g), on); }).join("")}</ol></section>`).join("");
+  return sections.map((sec) => `<section class="nws-sec">${sec.heading ? `<h2 class="nws-h">${esc(sec.heading)}</h2>` : ""}<ol class="nws-list">${sec.groups.map((g) => { const on = first; first = false; return rowHtml(g, now, hasMap(g), on, slotOf(g)); }).join("")}</ol></section>`).join("");
 }
 
 // The right-hand column on a wide screen: what each outlet says about the story, in its own words.

@@ -51,6 +51,9 @@ jobs:
       - name: News country map (Map button, shaded region, dashed disputed areas, own origin only)
         if: always()
         run: python3 -I scripts/browser/test_news_map.py
+      - name: News story pictures (photo or map per story, one request per place, 10 at most, 429 stops, text-only, layout shift, 375 and 1440 px)
+        if: always()
+        run: python3 -I scripts/browser/test_news_img.py
       - name: Back up everything (round trip, no key in the file, secret store not opened)
         if: always()
         run: python3 -I scripts/browser/test_backup.py
