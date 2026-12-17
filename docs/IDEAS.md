@@ -166,6 +166,7 @@ Checked and already covered or built: the Notes "Saved on this phone" and "Not s
 
 ## Owner wishes and decisions, 2026-12-17 (none leaves this list until it ships or the owner drops it)
 Copied from the owner's portfolio queue of the same date.
+- **ZP-REDESIGN.** The owner asks for a redesign: one Home with everything on it (like the Edge home screen), a detail page for each thing with a constant way back, edit everything in one place, news with pictures laid out like BBC or CNN, a family control center on a shared iPad, and design methods from the YouTube videos. Easy, fun, organized. Plan, three directions and slices ZP-RD1 to RD11: `docs/redesign-2026-12.md`. Mock-ups: `docs/mockups/zp-redesign-2026-12-17/`. Postmark and Sky line are built first and carry over.
 - **ZP-FUN-1.** Cool, fun features. The master proposes a ranked list of 5, the owner picks. No paid services. Proposal below.
 - **ZP-NEWS-IMG.** Every news item shows an image: the publisher's image from the feed, a graceful fallback tile, lazy loaded. The phone never calls a third party directly when our server can fetch it. Publisher images wait for the recorded sign-off (owner answer 2026-12-13); open-licence pictures and maps come first.
 - **ZP-TILES-INFO.** Tiles carry real information in the title line: a live value, a count or a status, not only a label.
