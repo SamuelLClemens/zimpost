@@ -40,7 +40,7 @@ export async function render(host, ctx) {
 
   function summarise() {
     const n = nd.inView(st.doc, "all").length;
-    ctx.summary(n ? `${n} note${n === 1 ? "" : "s"}` : "No notes yet");
+    ctx.summary(n ? `${n} note${n === 1 ? "" : "s"}` : "No notes yet", false, !n);
   }
 
   async function saveNow() {

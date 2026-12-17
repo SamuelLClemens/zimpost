@@ -80,7 +80,7 @@ export async function render(host, ctx) {
     root.innerHTML = `${add}${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${problem ? `<p class="hint" role="alert">${esc(problem)}</p>` : ""}${list}
       <div class="spt-foot"><button class="btn-quiet" type="button" data-act="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing..." : "Refresh"}</button>
       <p class="spt-info">${DISCLAIMER}${fetchedAt ? ` Source: TheSportsDB, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p></div>`;
-    ctx.summary(sd.headline(doc.leagues, items, fetchedAt));
+    ctx.summary(sd.headline(doc.leagues, items, fetchedAt), false, !doc.leagues.length);
   }
 
   async function refresh(force) {

@@ -167,7 +167,7 @@ export async function render(host, ctx) {
     t2.value = draft;
     mark();
     if (hadFocus) t2.focus();
-    ctx.summary(doc.picks.length ? `${doc.picks.length} pick${doc.picks.length === 1 ? "" : "s"}${fetchedAt ? `, as of ${sd.asOf(fetchedAt)}` : ""}` : "No picks yet");
+    ctx.summary(doc.picks.length ? `${doc.picks.length} pick${doc.picks.length === 1 ? "" : "s"}${fetchedAt ? `, as of ${sd.asOf(fetchedAt)}` : ""}` : "No picks yet", false, !doc.picks.length);
   }
 
   const mark = () => {

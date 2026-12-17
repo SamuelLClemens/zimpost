@@ -1384,6 +1384,7 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
    the single column of cards.css. Only Home has a .stack, so Settings keeps its narrow column. */
 @media (min-width: 900px) {
   body:has(.stack) .top, body:has(.stack) main, body:has(.stack) .foot { max-width: 1400px; }
+  html[data-wide] .top, html[data-wide] main, html[data-wide] .foot { max-width: 1400px; }
   .stack { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; gap: var(--sp-4); }
   .stack .wcard { min-width: 0; }
   .stack .wcard[data-span="2"] { grid-column: span 2; }
@@ -1525,6 +1526,15 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .today-top { max-width: 640px; }
 }
 @media (prefers-reduced-motion: reduce) { .stack[data-tiles] .wcard { animation: none; } .later-chev { transition: none; } }
+/* "Not set up yet" (ZP-TILES-INFO): cards with nothing in them wait in one folded row under the tiles. */
+.notset { margin-block-start: var(--sp-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.notset[hidden] { display: none; }
+.notset > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 48px; padding: var(--sp-2) var(--sp-4); cursor: pointer; font-weight: 650; list-style: none; }
+.notset > summary::-webkit-details-marker { display: none; }
+.notset-cnt { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.notset-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0 var(--sp-4) var(--sp-3); list-style: none; }
+.notset-why { display: block; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
+.stack[data-tiles] .wcard[hidden] { display: none; }
 /* ---- quickadd.css ---- */
 /* Quick add bar on Today (ZP-QUICKADD-1, mock-up C): one pill line with the round add button, a preview line, then the
    date field and the list select side by side. Field, button, date and select styles come from today.css (.f, .plus, .dat, .sel). */

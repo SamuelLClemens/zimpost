@@ -350,7 +350,9 @@ export async function render(host, ctx) {
     const now = hhmm(Date.now());
     const todays = items().filter((it) => it.date === today && it.source !== "days");
     const next = todays.find((it) => it.allDay || !it.time || it.time >= now);
-    ctx.summary(next ? `${next.time ? `${next.time} ` : ""}${next.title}` : todays.length ? "Done for today" : "Nothing today");
+    const later = items().filter((it) => it.date > today && it.source !== "days").sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")))[0];
+    const upcoming = later ? `${later.date === log.addDays(today, 1) ? "Tomorrow" : log.dateOf(later.date).toLocaleDateString(undefined, { weekday: "short" })}${later.time ? ` ${later.time}` : ""} ${later.title}` : "";
+    ctx.summary(next ? `${next.time ? `${next.time} ` : ""}${next.title}` : todays.length ? "Done for today" : upcoming || "Nothing today");
   }
 
   function paint() {

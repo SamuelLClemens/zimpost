@@ -84,7 +84,7 @@ export async function render(host, ctx) {
     input.value = draft;
     mark(input);
     if (hadFocus) input.focus();
-    ctx.summary(open.length ? `${open.length} to buy` : (done.length ? "All ticked" : "List empty"));
+    ctx.summary(open.length ? `${open.length} to buy` : (done.length ? "All ticked" : "List empty"), false, !open.length && !done.length);
   }
 
   // A half-typed item counts as unsaved input: an update waits instead of reloading.

@@ -58,7 +58,7 @@ export async function render(host, ctx) {
     const dinner = (doc.plan[today] || {}).dinner;
     const planned = Object.values(doc.plan).filter((s) => s && (s.lunch || s.dinner)).length;
     if (dinner) ctx.summary(`Dinner: ${md.slotLabel(doc, dinner)}`);
-    else ctx.summary(planned ? `${planned} day${planned === 1 ? "" : "s"} planned` : (doc.recipes.length ? `${doc.recipes.length} recipe${doc.recipes.length === 1 ? "" : "s"}` : "No meals yet"));
+    else ctx.summary(planned ? `${planned} day${planned === 1 ? "" : "s"} planned` : (doc.recipes.length ? `${doc.recipes.length} recipe${doc.recipes.length === 1 ? "" : "s"}` : "No meals yet"), false, !planned && !doc.recipes.length);
   }
 
   function weekHtml() {

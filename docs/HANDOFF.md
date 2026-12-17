@@ -1,4 +1,8 @@
-# Handoff: 2026-12-17 (audit ZP-AUDIT-1217; before it PRs 147 to 165)
+# Handoff: 2026-12-17 (ZP-TILES-INFO; audit ZP-AUDIT-1217; before it PRs 147 to 165)
+
+## ZP-TILES-INFO (2026-12-17)
+- A card sends `ctx.summary(text, ready, empty)`; `empty` marks a card with nothing in it. On Today `lib/today-empty.js` hides those tiles into one "Not set up yet" row (a tap on a name opens it). To-do shows its first due task, Calendar the next one, Tools a count, Weather its age past 1 h.
+- `js/early.js` marks a wide Today before first paint: CLS at 1440 px went 0.185 to 0. Test `test_today_tiles.py` (CI), proof `docs/proof/zp-tiles-info/`.
 
 ## ZP-AUDIT-1217 (2026-12-17, docs only)
 - `docs/AUDIT-2026-12-17.md`: overall 5.4 (Design 6.0, UX 4.8, Code 6.3). Pictures and numbers in `docs/audit-shots/2026-12-17/`. 26 of 26 browser tests and all guards pass. Not run: axe-core, Lighthouse, iPhone, live network log.
@@ -6,7 +10,7 @@
 
 ## ZP-TODAY-B: Today as mock-up B (2026-12-16, `docs/mockups/zp-today-2026-12-16/`)
 - Today = date, Now (one big card), Next (two rows), add-task form, Later (folded, count), then every card as a tile (2 columns; a tap opens the card at full width; the open state is view only, never written to the layout). Rule in `lib/today-rank.js` (`scripts/test_today_rank.js`), data in `lib/today-plan.js`, screen `screens/today.js`. Drawn line icons and the moon phases: `lib/line-icons.js` (calendar badge, weather moon line, Moon chip). Summary sentence, Next up tile and `today-sum.js` are gone; the Stocks line stays above "Your cards".
-- Footer: `main` reaches the fold, so the footer starts out of sight (CLS 0 at 375 px in 4 loads). Wide screens: main widens when the stack arrives (`body:has(.stack)`, grid.css), CLS about 0.19, not fixed.
+- Footer: `main` reaches the fold, so the footer starts out of sight (CLS 0 at 375 px in 4 loads). Wide screens: main widens when the stack arrives (`body:has(.stack)`, grid.css), CLS was 0.19 (fixed by ZP-TILES-INFO, `early.js`).
 - Decisions for the owner desk: Tonight hides a task until 18:00 (device only, `todaySnooze`); the List field shows only with two or more To-do cards (named To-do 1, 2); drag to reorder is not on the Today tiles.
 
 ## Week of 2026-12-14 (Zimpost master 3): PRs 147 to 160, all merged

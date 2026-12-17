@@ -111,6 +111,7 @@ function fold(el, collapsed) {
   el.querySelector(".wcard-body").hidden = collapsed;
   btn.setAttribute("aria-expanded", String(!collapsed));
   btn.setAttribute("aria-label", t(collapsed ? "home.expand" : "home.minimize", { title }));
+  el.dispatchEvent(new CustomEvent("zp-tile", { bubbles: true }));
 }
 
 function head(el, title, iconKind, group) {
@@ -121,10 +122,13 @@ function head(el, title, iconKind, group) {
 }
 
 // `ready` marks a line that is a real reading (not "Loading..." or a hint), so the Today summary may quote it.
-function summary(el, text, ready) {
+// `empty` marks a card with nothing in it yet (no data, not set up); Today folds those into one "Not set up yet" row.
+function summary(el, text, ready, empty) {
   const sum = el.querySelector(".wcard-sum");
   sum.textContent = text || "";
   if (ready && text) sum.dataset.ready = "1"; else delete sum.dataset.ready;
+  if (empty) el.dataset.empty = "1"; else delete el.dataset.empty;
+  el.dispatchEvent(new CustomEvent("zp-tile", { bubbles: true }));
 }
 
 // What a widget may use. Nothing else of the app reaches it.
@@ -159,7 +163,7 @@ function context(el, card, manifest, piece) {
       layout.update(card.cid, { config: { ...((now && now.config) || {}), ...patch } });
     },
     t: (text) => text,   // widgets keep their own wording until ZP-I18N2
-    summary: (text, ready) => summary(el, text, ready === true),
+    summary: (text, ready, empty) => summary(el, text, ready === true, empty === true),
     // The card's own title, such as a weather place's name. Empty text goes back to the widget's title.
     title: (text) => head(el, text || manifest.title, manifest.icon, manifest.group),
     // Weather units per family. A toggle tells every card at once ("zim:units"), so they all agree;
