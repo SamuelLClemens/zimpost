@@ -10,6 +10,7 @@ import * as log from "../lib/cal-log.js";
 import { line } from "../lib/line-icons.js";
 import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js";
 import { mount as mountQuickAdd } from "../lib/quickadd.js";
+import { mount as mountNotSet } from "../lib/today-empty.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { timeText, prefs } from "../lib/fmt-tap.js";
@@ -57,6 +58,7 @@ export function render(root) {
   root.dataset.screen = "today";
   renderStack(root, null, { rank, tiles: true });
   const stack = root.querySelector(".stack");
+  delete document.documentElement.dataset.wide;   // the stack now holds the wide width (grid.css); see js/early.js
   const alive = () => root.isConnected;
   const todos = tp.todoCards();
   const now0 = new Date();
@@ -69,6 +71,7 @@ export function render(root) {
   const cardsHead = document.createElement("h2");
   cardsHead.className = "cards-h";
   cardsHead.innerHTML = `${esc(t("today.cards"))} <small>${stack.children.length}</small>`;
+  mountNotSet(stack, alive);
   stack.before(top);
   stack.before(cardsHead);
   fitDate(top.querySelector(".today-date"), now0, alive);
@@ -80,12 +83,12 @@ export function render(root) {
   const nx = top.querySelector(".nx");
   const later = top.querySelector(".later");
   const laterList = top.querySelector(".later-list");
-  let last = { tasks: [], events: [] };
+  let last = { tasks: [], events: [], loaded: false };
   let refocus = false;
 
   const paint = (data) => {
     if (!alive()) return;
-    if (data) last = data;
+    if (data) last = { ...data, loaded: true };
     const now = new Date();
     const today = log.ymd(now);
     const p = plan({ tasks: last.tasks, events: last.events, today, hm: log.hhmm(now), snooze: tp.snoozeMap() });
@@ -102,6 +105,9 @@ export function render(root) {
     nx.innerHTML = p.next.length ? p.next.map((it) => row(it, today)).join("") : `<li class="trow trow-empty"><span class="trow-t">${esc(t("today.nothingNext"))}</span></li>`;
     laterList.innerHTML = p.later.map((it) => row(it, today)).join("");
     later.dataset.empty = p.later.length ? "0" : "1";
+    // Once the first reading is in, a section with nothing to say steps aside (no "nothing yet" lines).
+    nx.closest("section").hidden = last.loaded && !p.next.length;
+    later.closest("section").hidden = last.loaded && !p.later.length;
     top.querySelector(".later-cnt").textContent = p.later.length ? t("today.laterCount", { n: p.later.length }) : t("today.laterNone");
     if (!p.later.length) later.open = false;
     if (refocus) { refocus = false; nowEl.querySelector(".now-title").focus({ preventScroll: true }); }

@@ -117,7 +117,7 @@ export async function render(host, ctx) {
     set("note", v("note", editP ? editP.note : ""));
     mark();
     const next = rows[0];
-    ctx.summary(!next ? "No one yet" : next.n === 0 ? `${next.p.name}: today` : `${next.p.name}: ${when(next.n).toLowerCase()}`);
+    ctx.summary(!next ? "No one yet" : next.n === 0 ? `${next.p.name}: today` : `${next.p.name}: ${when(next.n).toLowerCase()}`, false, !next);
   }
 
   // Half-typed text counts as unsaved input: an update waits instead of reloading.

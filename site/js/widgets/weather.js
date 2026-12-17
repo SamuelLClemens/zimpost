@@ -222,7 +222,7 @@ export async function render(host, ctx) {
     if (ctx.title) ctx.title("");
     host.innerHTML = `<p>Add a place in Settings to see its weather here. It stays on this phone and is never saved on a server.</p>
       <a class="btn" href="#/settings">Open Settings</a>`;
-    ctx.summary("No place yet");
+    ctx.summary("No place yet", false, true);
     return;
   }
   // Each weather card carries its place's name, so several cards read apart when folded.
@@ -278,7 +278,8 @@ export async function render(host, ctx) {
     }
     const c = v.view.current || {};
     const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
-    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}`, true);
+    const stale = data.rec.fetchedAt && Date.now() - data.rec.fetchedAt > 3600000 ? `, ${wxAgo(data.rec.fetchedAt)}` : "";
+    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}${stale}`, true);
     if (!state.full) {
       // Look D (ZP-UI3): the temperature, the sky and today's high and low first; the ring opens under "Next 24 hours".
       const [skyLabel, skyEmoji] = wmo(c.code);

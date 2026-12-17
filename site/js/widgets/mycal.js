@@ -147,7 +147,8 @@ export async function render(host, ctx) {
     if (focus && document.getElementById(focus)) document.getElementById(focus).focus();
     keepDraft();
     const t = st.data;
-    ctx.summary(t.moods[today] || t.ticks[today] || t.notes.some((n) => n.date === today) ? "Logged today" : "Nothing logged today");
+    const logged = t.moods[today] || t.ticks[today] || t.notes.some((n) => n.date === today);
+    ctx.summary(logged ? "Logged today" : "Nothing logged today", false, !logged);
   }
 
   root.addEventListener("input", (event) => {

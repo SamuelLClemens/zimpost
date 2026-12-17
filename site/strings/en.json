@@ -296,6 +296,7 @@
  "today.laterNone": "Nothing more this week",
  "today.markDone": "Mark done: {title}",
  "today.nextHead": "Next",
+ "today.notSet": "Not set up yet",
  "today.noDate": "No date",
  "today.nothingNext": "Nothing else is lined up.",
  "today.now": "Now",

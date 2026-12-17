@@ -110,7 +110,7 @@ export async function render(host, ctx) {
     mark(input);
     if (hadFocus) input.focus();
     const done = habits.filter((h) => ticks.has(`${h.id}|${today}`)).length;
-    ctx.summary(habits.length ? `${done} of ${habits.length} today` : "No habits yet");
+    ctx.summary(habits.length ? `${done} of ${habits.length} today` : "No habits yet", false, !habits.length);
   }
 
   // A half-typed habit counts as unsaved input: an update waits instead of reloading.

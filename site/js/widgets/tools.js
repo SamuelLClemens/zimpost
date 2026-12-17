@@ -34,6 +34,7 @@ export async function render(host, ctx) {
     roll: "", pickText: typeof saved.pickText === "string" ? saved.pickText : "", pick: "",
   };
   let timer = null;
+  const sum = () => ctx.summary(st.running ? `Timer running, ${clock(st.left)} left` : "5 tools: tip, units, timer, dice, picker");
   const keep = () => ctx.device.set("state", { tab: st.tab, pickText: st.pickText });
   const sel = (id, map, cur) => `<select id="${id}" data-f="${id.split("-").pop()}">${Object.entries(map).map(([k, v]) => `<option value="${esc(k)}"${k === cur ? " selected" : ""}>${esc(v[0])}</option>`).join("")}</select>`;
   const money = (n) => n.toFixed(2);
@@ -52,6 +53,7 @@ export async function render(host, ctx) {
     }
     const out = root.querySelector(".tl-clock");
     if (out) out.textContent = clock(st.left);
+    sum();
   }
 
   const panel = {
@@ -100,6 +102,7 @@ export async function render(host, ctx) {
   };
 
   function paint() {
+    sum();
     root.innerHTML = `<div class="tl-tabs" role="tablist" aria-label="Tools">${TABS.map(([k, n]) => `<button class="btn-quiet tl-tab${k === st.tab ? " is-on" : ""}" type="button" role="tab" aria-selected="${k === st.tab}" data-tab="${k}"><span class="tl-chip" aria-hidden="true">${icon(k)}</span>${n}</button>`).join("")}</div>
       <div class="tl-panel" role="tabpanel">${panel[st.tab]()}</div>`;
     setDirty();

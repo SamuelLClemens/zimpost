@@ -3,6 +3,7 @@
    the single column of cards.css. Only Home has a .stack, so Settings keeps its narrow column. */
 @media (min-width: 900px) {
   body:has(.stack) .top, body:has(.stack) main, body:has(.stack) .foot { max-width: 1400px; }
+  html[data-wide] .top, html[data-wide] main, html[data-wide] .foot { max-width: 1400px; }
   .stack { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; gap: var(--sp-4); }
   .stack .wcard { min-width: 0; }
   .stack .wcard[data-span="2"] { grid-column: span 2; }

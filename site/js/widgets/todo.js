@@ -95,7 +95,9 @@ export async function render(host, ctx) {
     d2.value = draft.due;
     mark();
     if (hadFocus) t2.focus();
-    ctx.summary(dueNow ? `${dueNow} due` : open.length ? `${open.length} open` : items.length ? "All done" : "No tasks");
+    const lead = open.find((t) => t.due && t.due <= now) || open[0];
+    const first = lead ? lead.text : "";
+    ctx.summary(dueNow ? `${dueNow} due: ${first}` : open.length ? `${open.length} open: ${first}` : items.length ? "All done" : "No tasks", false, !items.length);
     announce();
   }
 

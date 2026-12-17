@@ -39,7 +39,7 @@ export async function render(host, ctx) {
   function paint() {
     if (st.mode === "home") {
       const n = doneToday();
-      ctx.summary(n ? `${n} session${n === 1 ? "" : "s"} today` : "Stretch or breathe");
+      ctx.summary(n ? `${n} session${n === 1 ? "" : "s"} today` : "Stretch or breathe", false, !n);
       root.innerHTML = `<h3 class="cm-h">Stretch</h3><div class="cm-row">${Object.entries(STRETCHES).map(([id, r]) => `<button class="btn-quiet cm-b" type="button" data-stretch="${esc(id)}">${esc(r.label)}<span class="cm-sub">${Math.round(routineSeconds(id) / 60 * 10) / 10} min</span></button>`).join("")}</div>
         <h3 class="cm-h">Breathe</h3>
         <div class="cm-sel"><label for="cm-p">Pattern</label><select id="cm-p">${Object.entries(BREATHS).map(([id, b]) => `<option value="${esc(id)}"${id === st.breath ? " selected" : ""}>${esc(b.label)}</option>`).join("")}</select></div>
