@@ -234,8 +234,7 @@ field before and after.
 
 ## 10. Build plan: small slices
 **First, already ordered:** ZP-STEADY, then ZP-DONE-FEEL, then Sky line.
-On 2026-12-17 ZP-STEADY was not on GitHub yet. It changes files the redesign needs, so no redesign
-slice starts before it has merged.
+ZP-STEADY merged on 2026-12-17 (#170). ZP-DONE-FEEL was being built the same evening.
 
 | Slice | What it delivers | Done when |
 |---|---|---|
@@ -267,12 +266,16 @@ Each slice ships alone, behind the normal update path, and can be rolled back al
 | Pictures make Home slow | Four pictures at most on Home; fixed space; loaded late. Measure before any speed claim. |
 | A drawn scene hurts contrast | Text sits on the flat part of the sky, whose colour is fixed per theme and checked by the contrast guard. |
 | Large change to a page used every day | One slice at a time; the saved-layout test runs on every PR. |
-| The old iPad cannot run it | Open question Q1. FAM1 tests on the real device before more is built. |
+| The old iPad cannot run it | It is an older one (owner, 2026-12-17). FAM1 tests on the real device before more is built. |
 | `docs/PLAN.md` is nearly full (49,176 of 50,000 bytes) | The plan lives here; PLAN.md gets one line when ZP-STEADY has merged. |
 
-## 12. Decisions for the owner
-1. Which direction: A, B or C.
-2. Pictures from publishers: keep off, or ask Omer Hanegbi or Omri Siri first.
-3. Which iPad it is (Q1 in the family design), because an old one limits what can run.
+## 12. Decisions by the owner
+Answered by the owner on 2026-12-17, in the question form, after the mock-ups were shown:
+1. **Direction: A, Dashboard.** The build order in section 10 stands as written.
+2. **Pictures from publishers: stay off.** News gets the big-picture look with free-licence photos and
+   our own maps. Omer Hanegbi or Omri Siri answer the rights question before anything changes.
+3. **The family iPad exists and is an older one** (more than about 5 years). Model and iPadOS version:
+   not known yet. The device check (FAM1) therefore comes before ZP-RD9 is planned in detail, and no
+   redesign slice may assume a new Safari.
 
 Later, when needed: who is in the family and their colours (Q3), calendar detail (Q4), night dim (Q5).
