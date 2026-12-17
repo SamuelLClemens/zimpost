@@ -135,7 +135,7 @@ export async function render(host, ctx) {
       const off = TOGGLES.every((t) => !show[t.key]);
       const msg = off ? "All parts are switched off. Turn them on under Settings, What shows on Home, Edit." : "Nothing to show yet. Add a place or a calendar in Settings.";
       line.innerHTML = `<span class="gl-empty">${esc(msg)}</span>`;
-      ctx.summary(msg, false, true);
+      ctx.summary(msg, false, !off);
     }
   }
 

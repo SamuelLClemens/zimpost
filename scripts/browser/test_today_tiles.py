@@ -40,6 +40,15 @@ FILL = """(async () => {
   return true;
 })()"""
 
+MYCAL = """(async () => {
+  const log = await import('/js/lib/cal-log.js'), pieces = await import('/js/lib/pieces.js'), dl = await import('/js/lib/day-log.js'), st = await import('/js/lib/store.js');
+  const lay = st.get('layout');
+  lay.cards.push({cid: 'c-mycal', pieceId: null, type: 'mycal', collapsed: false, size: 'compact', span: 1, config: {}});
+  st.set('layout', lay);
+  await pieces.handle('p-c-mycal', 'mycal', 'log').write(dl.addNote(log.emptyLog(), log.addDays(log.todayYmd(), -1), 'Walked by the river'));
+  return true;
+})()"""
+
 SUMS = """(() => [...document.querySelectorAll('.stack > .wcard')].map((e) => ({type: e.dataset.type, hidden: e.hidden || getComputedStyle(e).display === 'none', sum: (e.querySelector('.wcard-sum') || {}).textContent || '', empty: e.dataset.empty === '1'})))()"""
 NOTHING = re.compile(r"^(No |Nothing|List empty|Loading)|\byet$", re.I)
 
@@ -115,6 +124,21 @@ def main():
         notes = cdp.value("(() => { const n = document.querySelector('.notset'); return n && !n.hidden ? n.querySelectorAll('li button').length : 0; })()")
         c.ok(notes <= len([r for r in rows if r["hidden"]]), "the row lists only the hidden cards", str(notes))
         c.ok(cls <= 0.1, "layout shift of four loads on Today, median at most 0.1", f"{cls} of {shifts}")
+        # A card that needs no setup, or whose log holds older entries, is never "Not set up yet".
+        cdp.value(MYCAL, wait=True)
+        load(cdp, srv, "mycal")
+        by = {r["type"]: r for r in cdp.value(SUMS)}
+        c.ok("mycal" in by and not by["mycal"]["hidden"], "My days with an entry from yesterday only stays a tile", repr(by.get("mycal")))
+        c.ok("calm" in by and not by["calm"]["hidden"], "Calm needs no setup and stays a tile", repr(by.get("calm")))
+        # The row keeps keyboard focus while tiles report changes (a running timer does it every second).
+        cdp.value("document.querySelector('.notset').open = true; document.querySelector('.notset li button').focus(); window.__cid = document.querySelector('.notset li button').dataset.cid; "
+                  "let n = 0; const iv = setInterval(() => { document.querySelector('.stack').dispatchEvent(new CustomEvent('zp-tile', {bubbles: true})); if (++n > 20) clearInterval(iv); }, 100); true")
+        h.settle(cdp, 2500, 8000)
+        kept = cdp.value("(() => { const a = document.activeElement; return !!(a && a.closest('.notset') && a.dataset.cid === window.__cid); })()")
+        c.ok(kept, "focus on a name in the open row survives tile updates")
+        cdp.value("document.querySelector('.notset li button').click(); true")
+        h.settle(cdp, 500, 6000)
+        c.ok(cdp.value("!!(document.activeElement && document.activeElement.closest('.wcard-head'))"), "after a tap on a name, focus lands on the opened card")
         if os.environ.get("SHOTS"):
             Path(os.environ["SHOTS"], f"tiles-filled-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png", captureBeyondViewport=True)["data"]))
     finally:

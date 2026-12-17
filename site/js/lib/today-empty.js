@@ -11,17 +11,26 @@ export function mount(stack, alive) {
   row.hidden = true;
   stack.after(row);
   const shown = new Set();
+  let last = null;
   const name = (el) => (el.querySelector(".wcard-title") || {}).textContent || el.dataset.type;
   const sync = () => {
     if (!alive() || !stack.isConnected) { stack.removeEventListener("zp-tile", sync); return; }
     const tiles = [...stack.querySelectorAll(".wcard")];
     const idle = tiles.filter((el) => el.dataset.empty === "1" && el.dataset.collapsed === "1" && !shown.has(el.dataset.cid));   // a card the person has open stays
     for (const el of tiles) el.hidden = idle.includes(el);
-    const keep = row.open;
     row.hidden = !idle.length;
+    // Redraw only when the names or their lines changed: a running timer reports every second, and a redraw would
+    // drop keyboard focus or a tap.
+    const sig = idle.map((el) => `${el.dataset.cid}|${(el.querySelector(".wcard-sum") || {}).textContent || ""}`).join("\n");
+    if (sig === last) return;
+    last = sig;
+    const keep = row.open;
+    const focused = document.activeElement && row.contains(document.activeElement) ? document.activeElement.dataset.cid : null;
     row.innerHTML = `<summary><span class="notset-n">${esc(t("today.notSet"))}</span><span class="notset-cnt">${idle.length}</span></summary>
       <ul class="notset-list">${idle.map((el) => `<li><button class="btn-quiet" type="button" data-cid="${esc(el.dataset.cid)}">${esc(name(el))}<span class="notset-why">${esc((el.querySelector(".wcard-sum") || {}).textContent || "")}</span></button></li>`).join("")}</ul>`;
     row.open = keep && idle.length > 0;
+    const again = focused && row.querySelector(`button[data-cid="${CSS.escape(focused)}"]`);
+    if (again) again.focus({ preventScroll: true });
   };
   row.addEventListener("click", (event) => {
     const btn = event.target.closest("button[data-cid]");
@@ -32,6 +41,8 @@ export function mount(stack, alive) {
     sync();
     if (el.dataset.collapsed === "1") el.querySelector(".wcard-head").click();
     el.scrollIntoView({ block: "nearest" });
+    const fold = el.querySelector(".wcard-fold");
+    if (fold) fold.focus({ preventScroll: true });
   });
   stack.addEventListener("zp-tile", sync);
 }
