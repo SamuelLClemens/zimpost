@@ -2,6 +2,7 @@
 // Everything runs on the phone and nothing is sent anywhere. Typed text and a running timer set the
 // card's dirty flag so an app update waits. Touches only host and ctx.
 import { esc } from "../lib/dom.js";
+import { t } from "../lib/i18n.js";
 import { icon } from "../lib/icons.js";
 import { UNITS, convert, tip, randInt, options, clock, fmt } from "../lib/tools-calc.js";
 
@@ -18,7 +19,7 @@ export const manifest = {
   sharing: "none",
 };
 
-const TABS = [["tip", "Tip"], ["units", "Units"], ["timer", "Timer"], ["dice", "Dice"], ["pick", "Picker"]];
+const TABS = [["tip", "tools.tab.tip"], ["units", "tools.tab.units"], ["timer", "tools.tab.timer"], ["dice", "tools.tab.dice"], ["pick", "tools.tab.pick"]];
 let seq = 0;
 
 export async function render(host, ctx) {
@@ -60,11 +61,11 @@ export async function render(host, ctx) {
     tip() {
       const r = tip(parseFloat(st.bill), st.pct, st.people);
       return `<div class="tl-grid">
-        <label for="${uid}-bill">Bill</label><input id="${uid}-bill" data-f="bill" inputmode="decimal" autocomplete="off" value="${esc(st.bill)}" placeholder="0.00">
-        <label for="${uid}-people">People</label><input id="${uid}-people" data-f="people" type="number" min="1" max="99" value="${st.people}">
+        <label for="${uid}-bill">${t("tools.bill")}</label><input id="${uid}-bill" data-f="bill" inputmode="decimal" autocomplete="off" value="${esc(st.bill)}" placeholder="0.00">
+        <label for="${uid}-people">${t("tools.people")}</label><input id="${uid}-people" data-f="people" type="number" min="1" max="99" value="${st.people}">
       </div>
       <div class="tl-row" role="group" aria-label="Tip percentage">${[10, 15, 18, 20].map((p) => `<button class="btn-quiet tl-b${p === st.pct ? " is-on" : ""}" type="button" data-pct="${p}" aria-pressed="${p === st.pct}">${p}%</button>`).join("")}</div>
-      <p class="tl-out" aria-live="polite">${r ? `Tip ${money(r.tip)}<br>Total ${money(r.total)}<br>Each ${money(r.each)}` : "Type the bill to see the tip."}</p>`;
+      <p class="tl-out" aria-live="polite">${r ? `${t("tools.tipOut", { v: money(r.tip) })}<br>${t("tools.totalOut", { v: money(r.total) })}<br>${t("tools.eachOut", { v: money(r.each) })}` : t("tools.typeBill")}</p>`;
     },
     units() {
       const c = UNITS[st.cat];
@@ -103,7 +104,7 @@ export async function render(host, ctx) {
 
   function paint() {
     sum();
-    root.innerHTML = `<div class="tl-tabs" role="tablist" aria-label="Tools">${TABS.map(([k, n]) => `<button class="btn-quiet tl-tab${k === st.tab ? " is-on" : ""}" type="button" role="tab" aria-selected="${k === st.tab}" data-tab="${k}"><span class="tl-chip" aria-hidden="true">${icon(k)}</span>${n}</button>`).join("")}</div>
+    root.innerHTML = `<div class="tl-tabs" role="tablist" aria-label="Tools">${TABS.map(([k, n]) => `<button class="btn-quiet tl-tab${k === st.tab ? " is-on" : ""}" type="button" role="tab" aria-selected="${k === st.tab}" data-tab="${k}"><span class="tl-chip" aria-hidden="true">${icon(k)}</span>${t(n)}</button>`).join("")}</div>
       <div class="tl-panel" role="tabpanel">${panel[st.tab]()}</div>`;
     setDirty();
   }
