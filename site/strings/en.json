@@ -266,6 +266,8 @@
  "settings.vSkipped": "Skipped",
  "settings.vUnknown": "Not known",
  "settings.whatShows": "What shows on Home",
+ "sheet.cancel": "Cancel",
+ "sheet.save": "Save",
  "shell.bin": "Bin",
  "shell.calendar": "Calendar",
  "shell.emptyCalendar": "No calendar cards on this device. Add one from Today.",
@@ -346,5 +348,16 @@
  "quickadd.added": "Added \"{title}\"",
  "quickadd.notSaved": "Not saved. Check the phone's storage and try again.",
  "quickadd.todo": "To-do",
- "quickadd.todoN": "To-do {n}"
+ "quickadd.todoN": "To-do {n}",
+ "tools.bill": "Bill",
+ "tools.eachOut": "Each {v}",
+ "tools.people": "People",
+ "tools.tab.dice": "Dice",
+ "tools.tab.pick": "Picker",
+ "tools.tab.timer": "Timer",
+ "tools.tab.tip": "Tip",
+ "tools.tab.units": "Units",
+ "tools.tipOut": "Tip {v}",
+ "tools.totalOut": "Total {v}",
+ "tools.typeBill": "Type the bill to see the tip."
 }

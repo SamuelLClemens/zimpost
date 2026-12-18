@@ -77,16 +77,17 @@ Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/wo
 - A calendar link is a secret. Sharing a calendar shares events, never the link.
 - AI text is labelled "AI note, may be wrong". Wikipedia text keeps its attribution.
 
-## Sharing and sync rules (PLAN section 9)
-- Device storage is the source of truth. Sync is optional, off by default, and stores one
-  encrypted blob per piece in Cloudflare KV. The server never holds plaintext content.
-- Encryption is in the browser (Web Crypto): per-piece AES-GCM key, per-device ECDH key pair,
+## Sharing and sync rules (PLAN section 9; design only, not built)
+Design only: no sync or sharing code exists (`docs/sharing-design.md`); these rules bind the build.
+- Device storage is the source of truth. Sync must be optional, off by default, and store one
+  encrypted blob per piece in Cloudflare KV. The server must never hold plaintext content.
+- Encryption in the browser (Web Crypto): per-piece AES-GCM key, per-device ECDH key pair,
   keys wrapped per member. No crypto library, no key or token in any file, log or chat.
-- Members join by a one-time invite code; no email, password or personal data. Revoking a
-  member rotates the piece keys. Export and import (optionally passphrase protected) always work.
-- `doc` pieces merge last-write-wins with a visible conflict copy; `log` pieces are append-only
-  with tombstones. Nothing a user typed is silently dropped.
-- No child account before the legal contacts have answered.
+- Members join by a one-time invite code, no personal data. Revoking a member rotates the piece keys.
+- Built today: backup export and import (`settings-backup.js`) is one plain file, no passphrase;
+  it leaves out the app key, secret calendar links and private vault.
+- `doc` pieces merge last-write-wins with a visible conflict copy; `log` pieces are append-only with
+  tombstones. Nothing typed is silently dropped. No child account before the legal contacts answer.
 
 ## Stocks advice rules (PLAN section 8, widget 3)
 - Show only third-party consensus with provider and "as of" date, plus user-configured
