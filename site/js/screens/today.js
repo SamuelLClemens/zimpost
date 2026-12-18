@@ -79,7 +79,7 @@ export function render(root) {
   top.className = "today-top";
   top.innerHTML = `<div class="tl">
     <section class="now" aria-labelledby="now-t" data-state="loading"><div class="now-body"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="now-acts"></div></div></section>
-    <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><ul class="card nx"></ul><p class="nx-hint" hidden>${esc(t("today.tickHint"))}</p></section>
+    <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><p class="nx-hint" hidden>${esc(t("today.tickHint"))}</p><ul class="card nx"></ul></section>
     <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section></div>`;
   const cardsHead = document.createElement("h2");
   cardsHead.className = "cards-h";

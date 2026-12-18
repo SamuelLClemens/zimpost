@@ -124,3 +124,15 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .now-acts .btn { min-height: 44px; }
   .now::before { margin-block-start: 14px; }
 }
+
+/* Round 4 (ZP-DESIGN2): a visible label and a quiet placeholder on the add line; no dotted time cue on Today;
+   "Not set up yet" names what is in it. */
+.qa-lab { display: block; padding-inline: var(--sp-2); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-block-end: var(--sp-1); }
+.qa-text::placeholder { color: var(--muted); opacity: 1; font-style: italic; }
+.today-top .f-tap, .now .f-tap { text-decoration: none; }
+.notset > summary { flex-wrap: wrap; }
+.notset-names { flex-basis: 100%; order: 3; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
+.notset[open] .notset-names { display: none; }
+.today-top .qa-row { flex-wrap: wrap; }
+.today-top .qa-lab { flex: 1 0 100%; margin-block-end: 0; }
+.today-top .qa-text { flex: 1 1 0; }

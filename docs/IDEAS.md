@@ -191,4 +191,4 @@ Copied from the owner's portfolio queue of the same date.
 
 ## ZP-DESIGN2 follow-ups (2026-12-18)
 - Shipped already from the 2026-12-17 queue: ZP-TILES-INFO (PR 167), ZP-NEWS-IMG (PR 168), Postmark and Sky line of ZP-FUN-1 (PRs 171, 172).
-- Today critic round-4 list: lighter placeholder plus a visible label on the add line; move the tick hint above the list; a cue for the 12/24 hour tap; tiles that do not repeat Now and Next; name what is under "Not set up yet"; one fix for the Due toast over the tab bar.
+- Today after round 4 (74.5 of 100): fewer tiles by default (3 or 4, rest behind More), tiles that do not repeat Now and Next, per-tile bars with a meaning, a "e.g." placeholder, three Next rows above the phone fold. Done in round 4: label, hint, Due toast above the tab bar, names in "Not set up yet".
