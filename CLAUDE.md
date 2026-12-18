@@ -15,7 +15,7 @@ Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/wo
 - Every question to the owner goes in one AskUserQuestion form with a "You decide" option.
 - Owner steps (accounts, sign-ins, secrets) are done by the owner. Claude never types or
   sees passwords, API keys, calendar links, the app key or recovery codes.
-- Legal, consent, contract or child-data questions go to Omer Hanegbi or Omri Siri.
+- Legal, consent, contract or child-data questions: the owner decides; Claude gives no legal advice, presents neutral options.
 
 ## Stack (no build step)
 - Everything the phone loads lives in `site/`, the only folder Cloudflare Pages publishes.
