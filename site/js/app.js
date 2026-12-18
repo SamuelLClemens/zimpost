@@ -14,7 +14,7 @@ import { markWide } from "./lib/steady.js";
 // Today and the three card pages are in the first load; every other screen is fetched when its route is first opened
 // (the service worker holds all of them, so this also works offline). A failed fetch shows the same retry card as a failed render.
 const lazy = (file) => (host) => import(file).then((m) => m.render(host));
-const routes = { "/": today, "/settings": lazy("./screens/settings.js"), "/bin": lazy("./screens/bin.js"), "/search": lazy("./screens/search.js"), "/quiz": lazy("./screens/quiz.js"), "/news": lazy("./screens/news.js"), "/calendar": calendar, "/lists": lists, "/more": more };
+const routes = { "/": today, "/settings": lazy("./screens/settings.js"), "/bin": lazy("./screens/bin.js"), "/privacy": lazy("./screens/privacy.js"), "/search": lazy("./screens/search.js"), "/quiz": lazy("./screens/quiz.js"), "/news": lazy("./screens/news.js"), "/calendar": calendar, "/lists": lists, "/more": more };
 const KNOWN = Object.keys(routes);
 const root = document.getElementById("screen");
 watchCss(root);

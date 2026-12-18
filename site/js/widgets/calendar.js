@@ -404,6 +404,7 @@ export async function render(host, ctx) {
     const hebNote = hebOn() && st.hebError && !st.heb[Number(range()[0].slice(0, 4))] ? `<p class="notice">Jewish holidays could not load. ${esc(NOTICE[st.hebError] || NOTICE.server)}</p>` : "";
     const notes = hebNote + st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
     const setup = !active.length ? '<p class="hint">To see Gmail, Outlook or family calendars here, add them in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
+    const seen = `<p class="hint">${esc(tr("cal.serverSees"))} <a href="#/privacy">${esc(tr("cal.privacyLink"))}</a></p>`;
     const exp = '<div class="cal-export"><button class="btn-quiet" type="button" data-act="ics">Export to a calendar file</button></div>';
     // A repaint under a focused day cell puts focus back on the same day (keys, a pick, or a late refresh).
     const act = document.activeElement;
@@ -413,7 +414,7 @@ export async function render(host, ctx) {
     if (old) st.scroll = old.scrollTop;
     const page = window.scrollY;
     const [top, opts] = chips();
-    main.innerHTML = `${top}${body}${notes}${comingUp()}${opts}${exp}${pv.chip()}${setup}`;
+    main.innerHTML = `${top}${body}${notes}${comingUp()}${opts}${exp}${pv.chip()}${setup}${seen}`;
     if (focusDay) { const b = [...main.querySelectorAll(".cal-grid [data-day]")].find((x) => x.dataset.day === focusDay); if (b) b.focus({ preventScroll: true }); }
     applyCss(main); // the grid height comes from --row, so it is set before the scroll position
     const box = main.querySelector("[data-scroll='grid']");
