@@ -67,11 +67,19 @@ def main():
         c.ok(bool(h.wait_for(cdp, "document.querySelector('.now-title') && document.querySelector('.now-title').textContent === 'Call the dentist'", timeout=25)), "Now holds the first task")
         h.settle(cdp, 600, 8000)
         c.ok(cdp.value("document.querySelector('.pm') === null"), "no bar before a tick")
+        # 0. The "Due:" reminder sits clear of the tab bar (or the side menu) and inside the screen (ZP-DUE-TOAST).
+        cdp.value("(async () => { (await import('/js/lib/todo-toast.js')).show('Due: Water the made-up plant', () => {}); return true; })()", wait=True)
+        t = cdp.value("""(() => { const a = document.querySelector('.toast').getBoundingClientRect(), b = document.querySelector('.tabbar').getBoundingClientRect();
+          const apart = a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
+          return {apart, inView: a.left >= 0 && a.right <= innerWidth && a.top >= 0 && a.bottom <= innerHeight, toast: [Math.round(a.left), Math.round(a.top), Math.round(a.right), Math.round(a.bottom)], tabs: [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]}; })()""")
+        c.ok(t["apart"] and t["inView"], "the Due reminder does not cover the tab bar and sits inside the screen", str(t))
 
         # 1. Done with motion allowed: the stamp, the words, Undo.
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "no-preference"}])
         cdp.value("document.querySelector('.now [data-act=done]').click(); true")
         c.ok(bool(h.wait_for(cdp, "!!document.querySelector('.pm .pm-btn')", timeout=10)), "Done shows the postmark bar with Undo")
+        c.ok(cdp.value("getComputedStyle(document.querySelector('.toast')).visibility") == "hidden", "one bar at a time: the Due reminder waits while the postmark shows")
+        cdp.value("(async () => { (await import('/js/lib/todo-toast.js')).hide(); return true; })()", wait=True)
         m = cdp.value(BAR)
         today_day = cdp.value("String(new Date().getDate())")
         c.ok(m["kind"] == "done" and m["role"] == "status" and m["text"] == "Done: Call the dentist", "the bar is a status that says Done and names the task", str(m))

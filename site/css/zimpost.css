@@ -732,8 +732,11 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 .td-due { color: var(--muted); font-size: var(--fs-s); }
 .td-due.is-over { color: var(--danger); font-weight: 700; }
 .td-tools { margin-top: var(--sp-2); }
-.toast { position: fixed; left: var(--sp-3); right: var(--sp-3); bottom: calc(var(--sp-3) + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); max-width: 520px; margin: 0 auto; padding: var(--sp-3) var(--sp-4); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+.toast { position: fixed; inset-inline: var(--sp-3); inset-block-end: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--sp-3)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); max-width: 520px; margin: 0 auto; padding: var(--sp-3) var(--sp-4); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
 .toast .btn-quiet { min-height: 44px; flex: none; }
+/* Above the tab bar, where the Postmark sits; one bar at a time: the reminder waits while a Postmark shows (ZP-DUE-TOAST). */
+body:has(.pm) .toast { visibility: hidden; }
+@media (min-width: 1024px) { .toast { inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); inset-inline-start: calc(var(--rail-w) + var(--sp-3)); } }
 .td-bell { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; cursor: pointer; font-size: var(--fs-s); color: var(--muted); }
 .td-bell input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
 .nts-folders { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }

@@ -1,5 +1,5 @@
 {
- "version": "aa8f2bc897",
+ "version": "3ccd2db0f2",
  "files": {
   "index.html": "d514dd0bd7ba",
   "sw.js": "51e9245da276",
@@ -13,7 +13,7 @@
   "css/glance.css": "94855e7e8058",
   "css/grid.css": "b7a86b6938ae",
   "css/habits.css": "172c427ddcf9",
-  "css/lists.css": "6ae03d0b1d66",
+  "css/lists.css": "84c887d15bee",
   "css/meals.css": "0e688090f97d",
   "css/mycal.css": "78420bbcca92",
   "css/news.css": "1a3b69e30637",
@@ -29,7 +29,7 @@
   "css/tokens.css": "4134863e2bae",
   "css/tools.css": "27238d6f7179",
   "css/weather.css": "93de1d80976b",
-  "css/zimpost.css": "f17f8dd0e16e",
+  "css/zimpost.css": "fdcfc62d2068",
   "js/app.js": "3b4e124b1474",
   "js/early.js": "be5f0bca4aa8",
   "js/lib/api.js": "26532b099a54",
