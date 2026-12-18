@@ -20,7 +20,7 @@ Single consolidated design document for Zimpost (zimpost.com, project folder `My
 | Audit 2026-12-17 (overall 5.4 of 10; Design 6.0, UX 4.8, Code 6.3) | Open; ranked fixes in section 5 | `docs/AUDIT-2026-12-17.md` |
 | Today as mock-up B (ZP-TODAY-B, Now, Next, Later, tiles) | Shipped 2026-12-16 | `docs/HANDOFF.md`, `docs/mockups/zp-today-2026-12-16/README.md` |
 | ZP-TILES-INFO, ZP-NEWS-IMG, ZP-STEADY, ZP-DONE-FEEL, ZP-SKYLINE | Shipped 2026-12-17: PRs 167, 168, 170, 171, 172 | `origin/main:docs/PLAN-DONE.md` |
-| ZP-REDESIGN (Home dashboard, detail pages, Edit mode, picture News, family screen) | Plan and mock-ups merged (PR 169); direction A recommended; owner has not recorded a pick | `docs/redesign-2026-12.md` (on `origin/main`) |
+| ZP-REDESIGN (Home dashboard, detail pages, Edit mode, picture News, family screen) | Plan and mock-ups merged (PR 169); direction A chosen; clickable canvas and picks for Calendar, News and bars 2026-12-18 | `docs/redesign-2026-12.md`, `docs/redesign-canvas-2026-12-18.md` |
 | ZP-DESIGN2 (Today page, design loop) | Branch `claude/zp-design2-today-67fdb4` exists; per the shared plan: direction B timeline, critic score about 74.5 of 100 after four rounds, PR 173 open, owner decided 2026-12-18 to ship it after two small fixes and make the card-grid rework a later slice. Not verified by me: no PR state was fetched | `reports/design-upgrade-plan-2026-12-18.md` section 6, item 4 |
 | ZP-RD1 (pages and the way home) | Branch `feat/zp-rd1-pages` exists; status not verified | `git branch -a`; `origin/main:docs/HANDOFF.md` next-session prompt |
 
@@ -31,6 +31,7 @@ Single consolidated design document for Zimpost (zimpost.com, project folder `My
 - 2026-12-13: publisher news pictures stay OFF until counsel reviews (PLAN build order).
 - 2026-12-16: Today ranked as Now, Next, Later (`docs/mockups/zp-today-2026-12-16/README.md`).
 - 2026-12-17: redesign wishes (one Home, detail pages, one Edit, picture News, family iPad); free-licence pictures only (owner answer ZA-2); seven core languages; per-project `DESIGN.md` (`docs/redesign-2026-12.md` section 1; memory `design-brief-and-choiceful-libraries`).
+- 2026-12-18: redesign canvas picks: Calendar A (Schedule list on the phone, week grid on the computer), News A (big lead, then rows), bars A (floating ink card, one bar place, one bar at a time); fifth tab (More or Family) still open (`docs/redesign-canvas-2026-12-18.md`).
 - 2026-12-18: Council skill not installed; site order Zimpost first; one `DESIGN.md` per project, no design-intelligence folder tree (`reports/design-upgrade-plan-2026-12-18.md` section 6).
 
 ## 2. Brand and visual language
@@ -262,24 +263,24 @@ Status key: SHIPPED with PR number, OPEN, HELD (owner or legal), NOT STARTED. Mo
 | Order | Id | Done when | Status |
 |---|---|---|---|
 | 0 | ZP-DESIGN2 (Today page via design loop) | Timeline direction shipped after two small fixes (one time format, full-height side menu); card-grid rework a later slice; 85 target stays open | OPEN: PR 173 per shared plan, not verified |
-| 1 | Toast fix | The "Due:" toast and the Postmark bar share one place above the tab bar at 375 px | OPEN, before RD1 |
+| 1 | ZP-BAR1 One bar place | Every bar in one place above the tab bar at 375 and 1440; two at once show only the higher (Not saved, Save failed, Postmark, Update, Due); quiz shows none; floating ink card (browser test). Takes in or replaces `fix/zp-due-toast` 97a1840 | OPEN, before RD1 |
 | 2 | ZP-RD1 Pages and the way home | At 375, 820, 1180 and 1440 px every card opens; Home returns to the same place; unknown address says so; `docs/DESIGN.md` written | OPEN (branch `feat/zp-rd1-pages` exists) |
-| 3 | ZP-RD2 New Home frame | Top band, one box, Today, wide grid, new bar; no empty side at 1440; saved layout opens unchanged (test). Takes in ZP-QUICKADD-2 | NOT STARTED, waits for owner pick of A, B or C |
+| 3 | ZP-RD2 New Home frame | Top band, one box, Today, wide grid, new bar; no empty side at 1440; saved layout opens unchanged (test). Takes in ZP-QUICKADD-2 | NOT STARTED; direction A, shipped timeline Today inside it |
 | 4 | ZP-RD3 Card sizes | Every card has S, M, L; no text cut at 375 | NOT STARTED |
 | 5 | ZP-RD4 Edit mode | One Edit button; all by thumb and keyboard; undo works; data unchanged (test) | NOT STARTED |
 | 6 | ZP-FIRSTRUN | With no key the last step lists what is ready and what needs a key; Today shows picked cards only; failed city says why; "hold a card" line true or gone; layouts unchanged (test) | OPEN, goes after RD4 |
 | 7 | ZP-QUICKADD-2 | Title never damaged; "on the 1st", "in 3 days", "next week" set a date or stay whole; form shows what it read | OPEN, goes with RD2 |
-| 8 | ZP-RD5 Picture-led News | Every story has photo, map or tile with credit; nothing jumps while loading | NOT STARTED |
+| 8 | ZP-RD5 Picture-led News | Pick A: big lead, then rows. Every story has photo, map or tile with credit; nothing jumps while loading | NOT STARTED |
 | 9 | ZP-RD6 News on Home | Lead plus three; no extra download for the same picture | NOT STARTED |
 | 10 | ZP-RD7 Settings and More | Settings under two screens at 375; `#/more` works (takes in ZP-MORE) | NOT STARTED |
-| 11 | ZP-RD8 iPad | Home, News, Calendar both ways up at 768, 820, 1024, 1180 (takes in ZP-CAL-WIDE) | NOT STARTED |
+| 11 | ZP-RD8 iPad | Home, News, Calendar both ways up at 768, 820, 1024, 1180 (takes in ZP-CAL-WIDE); Calendar pick A: Schedule first on the phone, week grid with mini month wide | NOT STARTED |
 | 12 | ZP-RD9 Family screen v1 | FAM1 to FAM5; runs a full day on the owner's iPad | NOT STARTED, needs iPad model (Q1) |
 | 13 | ZP-RD10 Family page | Useful for one person; says plainly who sees what | NOT STARTED |
 | 14 | Re-score 19 angles; then Today's stamp, Where is this?, A year ago (IDEAS 2, 4, 5); ZP-I18N2 (7 languages) | | OPEN |
 | 15 | ZP-ONEVOICE, ZP-MEASURE-2 | One date style and clock; axe-core, Lighthouse, network log, iPhone | OPEN, MEASURE-2 needs owner |
 | 16 | ZP-RD11 onward: FAM6 to FAM22 with PLAN slices 16 to 19 | Each part passes independent security review and the owner's written yes (D-S11) | NOT STARTED, gated |
 
-Choosing direction B moves RD5 and RD6 right after RD1; choosing C moves RD9 and RD10 right after RD2 (`redesign-2026-12.md` section 10).
+Direction A is chosen, so the order above stands. Picks and the canvas link: `docs/redesign-canvas-2026-12-18.md`.
 
 ### 7.3 Feature slice families (design docs hold full done-lines)
 - Rich news ZP-N1 to N11: N1, N2 shipped (country map); N5 done via NEWS-IMG; N3 Listen button, N4 place context, N6 threads, N7 counts, N8 compare, N9 foreign sources, N10 reader view, N11 war situation map are not started (`PLAN.md`).
