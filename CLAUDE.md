@@ -1,5 +1,5 @@
 # Zimpost: single source of truth
-
+@docs/PLAYBOOK.md
 A phone-first widget platform (PWA) the owner opens every day. Every widget is a card that can
 be minimized, moved and edited. Personal first; later the household shares pieces "like Lego".
 Formerly "My Day"; the folder and repo history keep that name.
