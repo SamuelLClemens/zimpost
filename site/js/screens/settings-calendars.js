@@ -4,6 +4,7 @@
 // again: the screen shows only its host. The Google test button appears only once the server says
 // Google sign-in is set up, so seeing it is the owner's setup check (design section 5, G4).
 import * as secrets from "../lib/secrets.js";
+import { flag, unlink, clearOnInput } from "../lib/field-error.js";
 import * as cals from "../lib/cal-list.js";
 import { ALLOWED_HOSTS, forget } from "../lib/calendar-sources.js";
 import { api } from "../lib/api.js";
@@ -182,13 +183,14 @@ export function bindCalendars(root) {
     }
   });
 
+  clearOnInput(section);
   section.addEventListener("submit", (event) => {
     event.preventDefault();
     const form = event.target;
     const status = form.querySelector("[data-status]");
     if (form.dataset.form === "rename") {
       const name = form.elements.name.value.trim();
-      if (!name) { status.textContent = "Type a name first."; return; }
+      if (!name) { flag(form.elements.name, status, "Type a name first."); return; }
       const id = form.dataset.id;
       cals.update(id, { name });
       open = null;
@@ -197,9 +199,10 @@ export function bindCalendars(root) {
     } else if (form.dataset.form === "add") {
       const name = form.elements.name.value.trim();
       const link = form.elements.link.value.trim();
-      if (!name) { status.textContent = "Type a name first."; return; }
+      unlink(form.elements.name); unlink(form.elements.link);
+      if (!name) { flag(form.elements.name, status, "Type a name first."); return; }
       const check = checkLink(link);
-      if (check.error) { status.textContent = check.error; return; }
+      if (check.error) { flag(form.elements.link, status, check.error); return; }
       const colour = (form.querySelector("input[name=colour]:checked") || {}).value;
       const entry = cals.add({ name, colour, kind: "link" });
       secrets.setLink(entry.id, link);

@@ -483,6 +483,7 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 .cal-month { flex: 1; margin: 0; font-size: var(--fs-l); text-align: center; }
 .cal-nav .btn-quiet { padding: 0 var(--sp-3); min-width: 44px; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 0; row-gap: 2px; } /* no column gap: a day is at least 44 px wide on a 375 px phone */
+.cal-row, .cal-gc { display: contents; } /* ARIA grid rows and cells that add no box (ZP2-2) */
 .cal-wk { text-align: center; color: var(--muted); font-size: var(--fs-s); font-weight: 700; padding: var(--sp-1) 0; }
 .cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 48px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-ctl); cursor: pointer; }
 /* A phone card is about 307 px wide: seven columns would be 42 px. Let the month grid use the card padding. */
@@ -518,9 +519,9 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 .cal-form { display: grid; gap: 0; }
 .cal-form-title { margin: 0 0 var(--sp-3); font-size: var(--fs-l); }
 .cal-form textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--sp-3); resize: vertical; }
-.cal-check { display: flex; align-items: center; gap: var(--sp-3); }
+.cal-check { display: flex; align-items: center; gap: var(--sp-3); margin-block: calc(var(--sp-2) * -1) var(--sp-2); } /* the label row is the 44 px target; the margin keeps the form as tall as before */
 .cal-check input { width: 24px; height: 24px; min-height: 0; flex: none; }
-.cal-check label { margin: 0; }
+.cal-check label { margin: 0; flex: 1; min-height: 44px; display: flex; align-items: center; }
 .cal-times { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .cal-form-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-2); }
 .cal [data-zone="main"]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }

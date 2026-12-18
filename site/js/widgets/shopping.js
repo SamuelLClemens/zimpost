@@ -3,6 +3,7 @@
 // Every change is one atomic piece update, and the other tab repaints when it hears about it.
 // Touches only host and ctx.
 import { esc } from "../lib/dom.js";
+import { t } from "../lib/i18n.js";
 import * as log from "../lib/cal-log.js";
 import { saveText, stamp } from "../lib/download.js";
 import * as snack from "../lib/snack.js";
@@ -77,9 +78,9 @@ export async function render(host, ctx) {
       <button class="btn-quiet" type="button" data-act="export">Export</button></div>` : "";
     root.innerHTML = `<form class="shp-add" autocomplete="off">
       <label class="lst-sr" for="${uid}">Item to buy</label>
-      <input id="${uid}" type="text" maxlength="${MAX}" placeholder="Milk, bread..." enterkeyhint="done">
+      <input id="${uid}" type="text" maxlength="${MAX}" placeholder="Milk, bread..." enterkeyhint="done"${note ? ` aria-invalid="true" aria-describedby="${uid}-err"` : ""}>
       <button class="btn" type="submit">Add</button></form>
-      ${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${list}${tools}`;
+      ${note ? `<p class="hint shp-note" id="${uid}-err" role="alert">${esc(note)}</p>` : ""}${list}${tools}`;
     const input = root.querySelector("input[type='text']");
     input.value = draft;
     mark(input);
@@ -90,13 +91,17 @@ export async function render(host, ctx) {
   // A half-typed item counts as unsaved input: an update waits instead of reloading.
   const mark = (input) => { if (input.value.trim()) root.dataset.dirty = "1"; else delete root.dataset.dirty; };
 
-  root.addEventListener("input", (event) => { if (event.target.type === "text") mark(event.target); });
+  root.addEventListener("input", (event) => {
+    if (event.target.type !== "text") return;
+    mark(event.target);
+    if (note) { note = ""; const n = root.querySelector(".shp-note"); if (n) n.remove(); event.target.removeAttribute("aria-invalid"); event.target.removeAttribute("aria-describedby"); }
+  });
 
   root.addEventListener("submit", async (event) => {
     event.preventDefault();
     const input = root.querySelector("input[type='text']");
     const text = input.value.trim().slice(0, MAX);
-    if (!text) { input.focus(); return; }
+    if (!text) { note = t("shp.empty"); paint(); root.querySelector("input[type='text']").focus(); return; }
     const ok = await change((cur) => addOp(cur, text));
     // Another tab may have repainted while saving: clear the field only if it still holds this item.
     const live = root.querySelector("input[type='text']");
