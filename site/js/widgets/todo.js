@@ -7,6 +7,8 @@ import { notifySupported, notifyGranted, requestNotify, fire } from "../lib/remi
 import * as tt from "../lib/todo-toast.js";
 import * as snack from "../lib/snack.js";
 import { listHtml, escapeMenu } from "../lib/list-row.js";
+import { whenText } from "../lib/when-text.js";
+import { t } from "../lib/i18n.js";
 
 export const manifest = {
   id: "todo",
@@ -32,11 +34,11 @@ export function order(items) {
   return [...open, ...items.filter((t) => t.done)];
 }
 
-function dueLabel(due, now) {
-  if (!due) return "";
-  if (due < now) return "Overdue";
-  if (due === now) return "Due today";
-  return `Due ${due}`;
+// "Fri 9:00", "Today", "Tomorrow", or a short date; an earlier day says Overdue first (never an ISO string).
+function dueLabel(task, now) {
+  if (!task.due) return "";
+  const when = whenText(task.due, task.time, now);
+  return task.due < now ? t("td.overdue", { when }) : when;
 }
 
 export async function render(host, ctx) {
@@ -45,6 +47,7 @@ export async function render(host, ctx) {
   let note = "";
   let openId = null; // the row whose "..." menu is open
   let foldOpen = false; // the "N done" fold
+  let fresh = false; // a task was just added: the date line stays folded until the next keystroke
   host.innerHTML = '<div class="td"></div>';
   const root = host.firstChild;
 
@@ -72,17 +75,17 @@ export async function render(host, ctx) {
     const list = order(items);
     const open = items.filter((t) => !t.done);
     const dueNow = open.filter((t) => t.due && t.due <= now).length;
-    const extra = (t) => (t.due && !t.done ? `<span class="td-due${t.due < now ? " is-over" : ""}">${esc(dueLabel(t.due, now))}${t.time ? esc(" " + t.time) : ""}</span>` : "");
+    const extra = (x) => (x.due && !x.done ? `<span class="td-due${x.due < now ? " is-over" : ""}">${esc(dueLabel(x, now))}</span>` : "");
     const body = items.length ? listHtml("td", list, extra, openId, foldOpen) : '<p class="wcard-note">No tasks yet. Type one and tap Add.</p>';
     const done = items.filter((t) => t.done).length;
     const bell = notifySupported() ? `<label class="td-bell"><input type="checkbox" data-act="bell"${ctx.device.get("notify") && notifyGranted() ? " checked" : ""}> <span>Notify me when tasks are due</span></label>` : "";
-    root.innerHTML = `<form class="td-add" autocomplete="off">
+    root.innerHTML = `<form class="td-add${fresh ? " is-fresh" : ""}" autocomplete="off">
       <label class="lst-sr" for="${uid}">Task</label>
       <input id="${uid}" type="text" maxlength="${MAX}" placeholder="Call the dentist..." enterkeyhint="done">
       <label class="lst-sr" for="${uid}-d">Due date (optional)</label>
       <input id="${uid}-d" type="date">
       <button class="btn" type="submit">Add</button></form>
-      ${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${body}
+      ${note ? `<p class="hint td-note" role="alert">${esc(note)}</p>` : ""}${body}
       ${done ? `<div class="td-tools"><button class="btn-quiet" type="button" data-act="clear">Clear done (${done})</button></div>` : ""}${bell}`;
     // One phone notification a day at most, only when the person turned it on and allowed it.
     if (dueNow > 0 && ctx.device.get("notify") && notifyGranted() && ctx.device.get("notified") !== now) {
@@ -125,18 +128,22 @@ export async function render(host, ctx) {
     const form = root.querySelector(".td-add");
     if (form && dd) form.classList.toggle("has-due", Boolean(dd.value));
   };
-  root.addEventListener("input", mark);
+  root.addEventListener("input", () => {
+    if (fresh) { fresh = false; const f = root.querySelector(".td-add"); if (f) f.classList.remove("is-fresh"); }
+    if (note) { note = ""; const n = root.querySelector(".td-note"); if (n) n.remove(); }
+    mark();
+  });
 
   root.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const t = root.querySelector("input[type='text']");
-    const d = root.querySelector("input[type='date']");
-    const text = t.value.trim().slice(0, MAX);
-    if (!text) { t.focus(); return; }
-    const due = DATE_OK.test(d.value) ? d.value : "";
+    const field = root.querySelector("input[type='text']");
+    const dateField = root.querySelector("input[type='date']");
+    const text = field.value.trim().slice(0, MAX);
+    if (!text) { note = t("td.empty"); paint(); root.querySelector("input[type='text']").focus(); return; }
+    const due = DATE_OK.test(dateField.value) ? dateField.value : "";
     const ok = await change((cur) => log.append(cur, { op: "add", id: log.newId(), item: { text, due, done: false } }));
     const live = root.querySelector("input[type='text']");
-    if (ok && live && live.value.trim().slice(0, MAX) === text) { live.value = ""; root.querySelector("input[type='date']").value = ""; mark(); }
+    if (ok && live && live.value.trim().slice(0, MAX) === text) { live.value = ""; root.querySelector("input[type='date']").value = ""; fresh = true; mark(); }
     paint();
     root.querySelector("input[type='text']").focus();
   });

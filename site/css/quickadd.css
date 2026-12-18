@@ -7,3 +7,4 @@
 .qa-preview.is-read { color: var(--text); }
 .qa-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
 .qa-fields label { margin: 0; }
+.qa.is-done .qa-fields { display: none; }

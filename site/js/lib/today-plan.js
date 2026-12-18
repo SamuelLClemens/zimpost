@@ -20,7 +20,7 @@ async function readTasks() {
   const out = [];
   for (const c of live("todo")) {
     try {
-      for (const t of log.fold((await todoPiece(pid(c)).read()) || log.emptyLog())) out.push({ id: t.id, pid: pid(c), text: t.text, due: t.due || "", done: Boolean(t.done) });
+      for (const t of log.fold((await todoPiece(pid(c)).read()) || log.emptyLog())) out.push({ id: t.id, pid: pid(c), text: t.text, due: t.due || "", time: t.time || "", done: Boolean(t.done) });
     } catch (err) { /* a damaged piece adds nothing here; the card shows its own message */ }
   }
   return out;

@@ -40,7 +40,7 @@ export function plan({ tasks, events, today, hm, snooze }) {
     if (asleep[t.id] === today && hm < EVENING) continue;
     const due = isDay(t.due) ? t.due : "";
     if (due > last) continue;
-    items.push({ kind: "task", id: t.id, pid: t.pid, title: t.text, date: due, time: "" });
+    items.push({ kind: "task", id: t.id, pid: t.pid, title: t.text, date: due, time: "", at: due && isHm(t.time) ? t.time : "" });
   }
   for (const e of Array.isArray(events) ? events : []) {
     if (!e || typeof e.title !== "string" || !e.title || !isDay(e.date)) continue;

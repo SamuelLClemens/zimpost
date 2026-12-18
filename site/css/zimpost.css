@@ -151,6 +151,9 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .foot { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--sp-2); min-height: var(--foot-h); padding-top: var(--sp-3); padding-bottom: var(--sp-4); color: var(--muted); font-size: var(--fs-s); border-top: 1px solid var(--line); }
 .chip { font: inherit; font-size: var(--fs-s); font-weight: 700; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 var(--sp-4); min-height: 44px; cursor: pointer; }
 .chip[hidden] { display: none; }
+/* The update notice (ZP2-1): a calm bar at the top that stays in view while scrolling, so it is seen without hunting for the footer. */
+.update-bar { position: sticky; top: env(safe-area-inset-top); z-index: 30; display: flex; justify-content: center; padding: 0 var(--sp-4); }
+.update-bar:has(.chip:not([hidden])) { padding-block: var(--sp-2); background: var(--bg); border-bottom: 1px solid var(--line); }
 /* The two footer links sit side by side, so the footer is two lines tall and fixed in height. */
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; }
 /* Link to the separate ZimplyTax app (PLAN "ZimplyTax link"). */
@@ -727,7 +730,7 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 .td-add .btn { grid-column: 2; grid-row: 1; min-height: 44px; }
 .td-add input[type="date"] { grid-column: 1 / -1; grid-row: 2; }
 /* Quick add (ZP-UI3): one line, text and Add. The due date opens under it when the form has focus (so Tab reaches it) or a date is set. */
-.td-add:not(:focus-within):not(.has-due) input[type="date"] { display: none; }
+.td-add:not(:focus-within):not(.has-due) input[type="date"], .td-add.is-fresh input[type="date"] { display: none; }
 .td-add input { min-height: 44px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 var(--sp-3); min-width: 0; }
 .td-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
 .td-t { display: grid; gap: 2px; }
@@ -901,6 +904,7 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 /* Tap the total to switch the shown currency (slice A2b). */
 .bud-cyc { font: inherit; font-weight: 700; color: inherit; background: transparent; border: 0; padding: 0; min-height: 44px; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
 .bud-cyc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bud-addbar { margin-top: var(--sp-3); }
 /* ---- mycal.css ---- */
 /* My days (slice 14). Colours from tokens.css only. Every target is at least 44 px. */
 
@@ -1643,6 +1647,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .qa-preview.is-read { color: var(--text); }
 .qa-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
 .qa-fields label { margin: 0; }
+.qa.is-done .qa-fields { display: none; }
 /* ---- postmark.css ---- */
 /* The Postmark (ZP-DONE-FEEL, lib/postmark.js): a bar above the tabs with a round postmark and Undo. Fixed, so nothing
    on the page moves. Opposite ground (ink by day, cream by night); the stamp and the buttons in the logo orange.
