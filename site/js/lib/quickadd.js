@@ -92,7 +92,10 @@ export function mount(root, { alive = () => true } = {}) {
     if (!alive()) return;
     if (text.value === typed) { text.value = ""; manual = false; date.value = ""; }
     refresh();
-    preview.textContent = t("quickadd.added", { title });
+    // Say where it went: the list and the due date (or that it has none), so the person sees it land.
+    preview.textContent = due
+      ? t("quickadd.addedTo", { title, list: target.name, day: d(log.dateOf(due), { weekday: "long", day: "numeric", month: "short" }) })
+      : t("quickadd.addedNoDate", { title, list: target.name });
     text.focus();
   });
   return form;

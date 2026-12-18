@@ -39,8 +39,9 @@ const current = () => nav.validPath(location.hash, KNOWN);
 
 function route(moveFocus) {
   const path = current();
-  // A fresh install runs the quiz once (store.quiz.state is "pending" until it is finished or skipped).
-  if (["/", "/calendar", "/lists", "/more"].includes(path) && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
+  // A fresh install runs the quiz once (store.quiz.state is "pending" until it is finished or skipped). Only the start
+  // page sends a new install there: a link to another page opens that page, and a recorded skip is never overridden.
+  if (path === "/" && (store.get("quiz") || {}).state === "pending") { location.hash = "#/quiz"; return; }
   // A screen that throws must not leave a blank page.
   // Each route draws into its own host; a page holding unsaved typed text is kept and shown as it was.
   markWide(path);

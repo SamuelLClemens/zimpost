@@ -28,7 +28,8 @@ const FX_MS = 12 * 60 * 60 * 1000;
 const FX_RETRY_MS = 10 * 60 * 1000;
 const SHORT = 8;
 const TREND_DAYS = 14;
-const R = 15.91549; // a circle of this radius is 100 units round, so a dash length is a percentage
+const SZ = 148; // the donut is drawn in real pixels (one unit is one CSS pixel), so its text sizes are what a person sees
+const R = 15.91549 * (SZ / 42); // pathLength="100" on each circle keeps a dash length a percentage
 let seq = 0;
 
 const SAVE_FAIL = "Not saved. Check the phone's storage and try again.";
@@ -227,17 +228,17 @@ export async function render(host, ctx) {
     let acc = 0;
     const segs = rows.map((r) => {
       const pct = Math.round((r.v / tot.total) * 10000) / 100;
-      const seg = `<circle class="bud-seg ${bd.colourClass(r.c)}" cx="21" cy="21" r="${R}" stroke-dasharray="${pct} ${Math.round((100 - pct) * 100) / 100}" stroke-dashoffset="${Math.round((25 - acc) * 100) / 100}"/>`;
+      const seg = `<circle class="bud-seg ${bd.colourClass(r.c)}" cx="${SZ / 2}" cy="${SZ / 2}" r="${R}" pathLength="100" stroke-dasharray="${pct} ${Math.round((100 - pct) * 100) / 100}" stroke-dashoffset="${Math.round((25 - acc) * 100) / 100}"/>`;
       acc += pct;
       return seg;
     }).join("");
     const legend = rows.length ? `<ul class="bud-legend">${rows.map((r) => `<li>${dot(r.c)}<span class="bud-lg-name">${esc(r.c.label)}</span>
       <span class="bud-lg-val">${esc(money.format(r.v, home()))} <span class="bud-lg-pct">${Math.round((r.v / tot.total) * 100)}%</span></span></li>`).join("")}</ul>`
       : '<p class="wcard-note">Add a few expenses to see where the money goes.</p>';
-    return `<div class="bud-donut"><svg viewBox="0 0 42 42" role="img" aria-label="Spending by category in ${esc(monthName(st.ym))}">
-      <circle class="bud-ring" cx="21" cy="21" r="${R}"/>${segs}
-      <text class="bud-d-top" x="21" y="21.5">${esc(rows.length ? money.format(tot.total, home(), true) : "None")}</text>
-      <text class="bud-d-sub" x="21" y="27">${esc(home())}</text></svg>${legend}</div>`;
+    return `<div class="bud-donut"><svg viewBox="0 0 ${SZ} ${SZ}" role="img" aria-label="Spending by category in ${esc(monthName(st.ym))}">
+      <circle class="bud-ring" cx="${SZ / 2}" cy="${SZ / 2}" r="${R}" pathLength="100"/>${segs}
+      <text class="bud-d-top" x="${SZ / 2}" y="${SZ / 2 + 6}">${esc(rows.length ? money.format(tot.total, home(), true) : "None")}</text>
+      <text class="bud-d-sub" x="${SZ / 2}" y="${SZ / 2 + 25}">${esc(home())}</text></svg>${legend}</div>`;
   }
 
   function trendHtml() {

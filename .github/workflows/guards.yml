@@ -65,6 +65,11 @@ jobs:
       - name: Touch targets (44 px, names, Tab path, focus, safe-area insets at 375 px on every screen)
         if: always()
         run: python3 -I scripts/browser/test_targets.py
+      - name: Taps and the add flow (44 px on Calendar, Lists, More, Settings, add button clear of the grid, chart text, task lands, quiz only from the start page, Escape on the event form, 375 and 1440 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_taps.py
+          WIDTH=1440 python3 -I scripts/browser/test_taps.py
       - name: Right to left (Hebrew dates and calendar under dir=rtl at 375 px, no sideways scroll, nothing added over left to right)
         if: always()
         run: python3 -I scripts/browser/test_rtl.py
