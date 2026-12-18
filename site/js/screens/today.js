@@ -52,6 +52,16 @@ function when(it, today) {
   return [day, time].filter(Boolean).join(" ") || (it.kind === "task" ? t("today.noDate") : "");
 }
 
+// The nearest open task or event dated after today, whatever the distance; null when there is none.
+function upcoming(data, today) {
+  const ok = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && s > today;
+  const all = [];
+  for (const x of data.tasks || []) if (x && !x.done && x.text && ok(x.due)) all.push({ title: x.text, date: x.due, time: "" });
+  for (const e of data.events || []) if (e && e.title && ok(e.date)) all.push({ title: e.title, date: e.date, time: e.allDay ? "" : e.time || "" });
+  all.sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : a.date + a.time > b.date + b.time ? 1 : 0));
+  return all[0] || null;
+}
+
 function row(it, today) {
   const task = it.kind === "task";
   const lead = task
@@ -113,9 +123,13 @@ export function render(root) {
     const today = log.ymd(now);
     const p = plan({ tasks: last.tasks, events: last.events, today, hm: log.hhmm(now), snooze: tp.snoozeMap() });
     const n = p.now;
+    // Nothing for now: if something is dated later (even past the week Later holds), say so instead of "A clear day".
+    const ahead = n ? null : upcoming(last, today);
     nowEl.dataset.state = n ? n.kind : "clear";
-    nowEl.querySelector(".now-title").textContent = n ? n.title : t("today.clearNow");
-    nowEl.querySelector(".now-sub").textContent = n ? when(n, today) || t("today.event") : t(todos.length ? "today.clearSub" : "today.clearSubNoTodo");
+    nowEl.querySelector(".now-title").textContent = n ? n.title : t(ahead ? "today.nothingToday" : "today.clearNow");
+    nowEl.querySelector(".now-sub").textContent = n ? when(n, today) || t("today.event")
+      : ahead ? t("today.nextOn", { title: ahead.title, day: d(log.dateOf(ahead.date), { weekday: "long", day: "numeric", month: "short" }) })
+      : t(todos.length ? "today.clearSub" : "today.clearSubNoTodo");
     const acts = nowEl.querySelector(".now-acts");
     if (!n) acts.innerHTML = "";
     else if (n.kind === "task") {

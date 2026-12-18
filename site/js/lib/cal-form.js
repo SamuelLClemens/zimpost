@@ -3,6 +3,7 @@
 // itself data-dirty so the update check waits. Drops Mekonging's travel fields (cost, rating).
 import { esc } from "./dom.js";
 import { LEADS, DEFAULT_LEAD } from "./reminders.js";
+import { t } from "./i18n.js";
 
 export const TYPES = [["event", "Event"], ["appointment", "Appointment"], ["reminder", "Reminder"]];
 export const ICON = { event: "\u{1F5D3}", appointment: "\u{1F4CC}", reminder: "\u{23F0}" };
@@ -71,9 +72,15 @@ export function openForm(zone, start, hooks) {
     if (event.target === el.type && !el.title.value.trim() && DEFAULT_TITLE[el.type.value]) el.title.value = DEFAULT_TITLE[el.type.value];
     touched();
   });
-  // Escape closes a form with nothing typed; a form with unsaved text stays open (never lose typed input).
+  // Escape closes the form. With unsaved text it asks first, and a "no" keeps the form and the text (never lose typed input);
+  // a "yes" is the same as Cancel, so the discarded text is offered back with Undo.
   form.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !form.dataset.dirty) { event.preventDefault(); hooks.onDraft(null); hooks.onCancel(); }
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    if (form.dataset.dirty && !window.confirm(t("eventform.discardAsk"))) return;
+    const typed = form.dataset.dirty ? read() : null;
+    hooks.onDraft(null);
+    hooks.onCancel(typed);
   });
   if (!editing && !start.restored) el.title.focus({ preventScroll: false }); // like Google Calendar: the title comes first and has focus
   // Cancel with typed text hands the fields to the caller, which offers Undo (nothing typed is lost).

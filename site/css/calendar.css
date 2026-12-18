@@ -19,9 +19,9 @@
 .cal > *, .cal-chips > * { min-width: 0; max-width: 100%; }
 .cal-chips > .hint, .cal-chip { overflow-wrap: anywhere; }
 .cal [hidden] { display: none; }
-.cal-top { display: flex; }
+.cal-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); }
 .cal-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; }
-.cal-seg button { font: inherit; font-weight: 700; color: var(--text); background: transparent; border: 0; padding: 0 var(--sp-4); min-height: 44px; cursor: pointer; }
+.cal-seg button { font: inherit; font-weight: 700; color: var(--text); background: transparent; border: 0; padding: 0 var(--sp-3); min-height: 44px; cursor: pointer; }
 .cal-seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .cal-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .cal-chip { display: inline-flex; align-items: center; gap: var(--sp-2); font: inherit; font-size: var(--fs-s); font-weight: 700; color: var(--text); background: transparent; border: 1px solid var(--border-strong); border-radius: 999px; padding: 0 var(--sp-3); min-height: 44px; cursor: pointer; }
@@ -32,7 +32,7 @@
 .cal-nav { display: flex; align-items: center; gap: var(--sp-2); }
 .cal-month { flex: 1; margin: 0; font-size: var(--fs-l); text-align: center; }
 .cal-nav .btn-quiet { padding: 0 var(--sp-3); min-width: 44px; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 0; row-gap: 2px; } /* no column gap: a day is at least 44 px wide on a 375 px phone */
 .cal-wk { text-align: center; color: var(--muted); font-size: var(--fs-s); font-weight: 700; padding: var(--sp-1) 0; }
 .cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 48px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-ctl); cursor: pointer; }
 /* A phone card is about 307 px wide: seven columns would be 42 px. Let the month grid use the card padding. */
@@ -207,7 +207,7 @@
 .cal-grp { border-top: 1px solid var(--line); padding-bottom: var(--sp-2); }
 .cal-lform { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0; }
 .cal-lboxes { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
-.cal-lbox { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 600; margin: 0; cursor: pointer; }
+.cal-lbox { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; min-width: 44px; font-weight: 600; margin: 0; cursor: pointer; }
 .cal-lbox input { width: 24px; height: 24px; accent-color: var(--accent); }
 
 .hint a[href^="https://www.hebcal.com"] { display: inline-block; padding: 14px 4px; margin: -14px -4px; }
@@ -231,10 +231,12 @@
 .cal-opts > summary::-webkit-details-marker { display: none; }
 .cal-opts > summary::after { content: "\25BE"; margin-inline-start: var(--sp-2); }
 .cal-opts[open] > summary::after { content: "\25B4"; }
-.cal-fab { position: fixed; inset-inline-end: var(--sp-4); inset-block-end: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--sp-4)); z-index: 20; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 32px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
-@media (min-width: 1024px) { .cal-fab { inset-block-end: var(--sp-5); } }
-@media (prefers-reduced-motion: no-preference) { .cal-fab { transition: transform .12s; } .cal-fab:active { transform: scale(.94); } }
 
 /* ZP-CAL2: Title first with focus; the rest of the form folds under More options. */
 .cal-more { margin: var(--sp-2) 0; border-top: 1px solid var(--line); padding-top: var(--sp-2); }
 .cal-more > summary { color: var(--text); cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+/* A time or date switch inside the calendar is a full 44 px target; the negative margin keeps the line height of the text. */
+/* The round add button sits in the top row beside the view switch, clear of the month grid and always in reach. */
+.cal-add { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 28px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) { .cal-add { transition: transform .12s; } .cal-add:active { transform: scale(.94); } }
+.cal .f-tap { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: var(--sp-3); margin-block: calc(var(--sp-3) * -1); }
