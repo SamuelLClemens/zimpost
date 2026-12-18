@@ -116,7 +116,7 @@ Design only: no sync or sharing code exists (`docs/sharing-design.md`); these ru
 
 ## Guards (`python3 scripts/check.py`, run before every commit; CI runs it on every PR)
 - parse: every JS file in `site/js/`, `site/oauth/` and `functions/` parses (`jsc -m` locally, `node --check` in CI).
-- size: source files at most 1,500 lines and 100 KB. Split by feature before adding more.
+- size: source files at most 1,500 lines and 100 KB. Split by feature before adding more. budget: boot JS (static imports from `app.js`) and `css/zimpost.css` stay under their byte budgets in `scripts/check_budget.py`; Today and the card pages load with the app, every other screen through `import()`.
 - bytes: `CLAUDE.md` 12 KB and 150 lines, `docs/PLAN.md` 50 KB (open work only), `docs/PLAN-DONE.md` 20 KB, `docs/PLAN-history.md` 10 KB, `docs/HANDOFF.md` 6 KB.
 - manifest: `site/asset-manifest.json` equals a fresh rebuild.
 - secrets: no key, token or private calendar link patterns in tracked text files.

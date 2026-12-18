@@ -1,5 +1,5 @@
 {
- "version": "fae307bf5f",
+ "version": "bc856358f7",
  "files": {
   "index.html": "8f4e405f2b1b",
   "sw.js": "51e9245da276",
@@ -30,7 +30,7 @@
   "css/tools.css": "27238d6f7179",
   "css/weather.css": "93de1d80976b",
   "css/zimpost.css": "2952b7be91ad",
-  "js/app.js": "dbeb9615583c",
+  "js/app.js": "a5c43005d0d8",
   "js/early.js": "be5f0bca4aa8",
   "js/lib/api.js": "26532b099a54",
   "js/lib/backup.js": "45c34cfc3328",
