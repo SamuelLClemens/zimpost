@@ -732,8 +732,9 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 .td-due { color: var(--muted); font-size: var(--fs-s); }
 .td-due.is-over { color: var(--danger); font-weight: 700; }
 .td-tools { margin-top: var(--sp-2); }
-.toast { position: fixed; left: var(--sp-3); right: var(--sp-3); bottom: calc(var(--sp-3) + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); max-width: 520px; margin: 0 auto; padding: var(--sp-3) var(--sp-4); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+.toast { position: fixed; left: var(--sp-3); right: var(--sp-3); bottom: calc(var(--tab-h, 0px) + var(--sp-3) + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); max-width: 520px; margin: 0 auto; padding: var(--sp-3) var(--sp-4); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
 .toast .btn-quiet { min-height: 44px; flex: none; }
+@media (min-width: 1024px) { .toast { bottom: calc(var(--sp-3) + env(safe-area-inset-bottom)); } }
 .td-bell { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; cursor: pointer; font-size: var(--fs-s); color: var(--muted); }
 .td-bell input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
 .nts-folders { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
@@ -1481,48 +1482,72 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .li { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .li-lit { fill: currentColor; }
 .cal-badge .li, .wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
-.today-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); margin-block-end: var(--sp-2); }
-.today-top .today-hello { margin: 0; }
+/* The day as a timeline. The Sky line across the top is the day ruler; under it a dashed spine runs down the page, with a
+   sunflower node for Now and a round or square node for each thing after it. Orange stays on the one action (Done, add). */
+.today-hello { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin: 0 0 var(--sp-5); }
+.today-when { min-width: 0; }
+.today-kick { margin: 0 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.today-hello .today-date { font-size: 30px; letter-spacing: -0.01em; }
+.today-hello .sky { margin-block-start: 0; }
+.today-cols { display: block; }
+.today-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-content: start; min-width: 0; }
 .today-top h2, .cards-h { margin: 0; font-size: var(--fs-title); line-height: var(--lh-tight); }
-.cards-h { margin-block: var(--sp-4) var(--sp-2); display: flex; align-items: baseline; gap: var(--sp-2); }
-.cards-h small { font-size: var(--fs-small); color: var(--muted); font-weight: 600; }
-.sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
-/* Now: one big card. */
-.now { min-height: 216px; display: grid; align-content: start; gap: var(--sp-3); padding: var(--sp-5) var(--sp-4) var(--sp-4); background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--accent-fill); border-radius: var(--r-big); }
-.today-top h2.now-lab { margin: 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.now-title { margin: 0; font-size: var(--fs-display); line-height: var(--lh-tight); overflow-wrap: anywhere; }
+.today-cards { min-width: 0; margin-block-start: var(--sp-6); }
+.cards-h { margin-block: 0 var(--sp-3); display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cards-h::after { content: ""; flex: 1; border-block-start: 1px solid var(--border-strong); opacity: 0.5; order: 3; }
+.cards-h small { font-size: var(--fs-small); font-weight: 700; color: var(--text); }
+.sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+/* The spine: a dashed line (the part still to come, as on the Sky line) through the centre of the node column. */
+.tl { --node: 44px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.tl::before { content: ""; position: absolute; inset-inline-start: calc(var(--node) / 2 - 1px); inset-block: 28px 30px; inline-size: 2px; background: repeating-linear-gradient(to bottom, var(--border-strong) 0 6px, transparent 6px 11px); }
+.tl:not(:has(.sec:not([hidden])))::before { display: none; }
+/* Now: a node on the spine, and the one big card. */
+.now { min-height: 200px; display: grid; grid-template-columns: var(--node) minmax(0, 1fr); column-gap: var(--sp-2); align-items: start; }
+.now::before { content: ""; justify-self: center; margin-block-start: 22px; inline-size: 26px; block-size: 26px; box-sizing: border-box; border-radius: 50%; background: var(--stripe-today); border: 4px solid var(--text); position: relative; }
+.now-body { display: grid; align-content: start; gap: var(--sp-2); padding: var(--sp-4); background: var(--surface); border: 1px solid var(--line); border-inline-start: 6px solid var(--stripe-today); border-radius: var(--r-card); min-height: 200px; min-width: 0; }
+.today-top h2.now-lab { margin: 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.now-title { margin: 0; font-size: 26px; line-height: var(--lh-tight); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .now-title:focus { outline: none; }
 .now-title:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .now-sub { margin: 0; color: var(--muted); min-height: 1.45em; }
-.now-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); min-height: 48px; }
+.now-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); min-height: 48px; margin-block-start: var(--sp-1); }
 .now-acts .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-5); border-color: var(--border-strong); background: var(--surface-2); color: var(--text); }
 .now-acts .btn.go { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .now-acts .btn .li { width: 22px; height: 22px; }
-/* Next and Later rows. */
-.nx, .later-list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+/* Next and Later: rows on the spine. The time or day sits over the title, small and plain. */
+.tl .nx, .tl .later-list { list-style: none; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; overflow: visible; }
 .nx { min-height: 114px; }
-.trow { display: flex; align-items: center; gap: var(--sp-3); min-height: 56px; padding-inline: var(--sp-2) var(--sp-4); border-block-start: 1px solid var(--line); }
-.trow:first-child { border-block-start: 0; }
-.trow-t { flex: 1; min-width: 0; padding-inline-start: var(--sp-2); }
-.trow-t b { display: block; font-weight: 600; font-size: var(--fs-body); overflow-wrap: anywhere; }
-.trow-empty { color: var(--muted); padding-inline-start: var(--sp-2); }
-.trow-m { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
-.row-ic { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); }
+.tl .sec > h2 { margin-inline-start: calc(var(--node) + var(--sp-2)); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.trow { display: flex; align-items: center; gap: var(--sp-2); min-height: 60px; padding-inline: 0 var(--sp-2); }
+.trow-t { flex: 1; min-width: 0; display: grid; gap: 1px; padding-block: var(--sp-1); }
+.trow-t b { font-weight: 650; font-size: var(--fs-body); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.trow-empty { color: var(--muted); padding-inline-start: calc(var(--node) + var(--sp-2)); }
+.trow-m { color: var(--muted); font-size: var(--fs-small); font-weight: 600; }
+.row-ic { flex: none; inline-size: 44px; block-size: 44px; display: grid; place-items: center; }
+.row-ic::before { content: ""; grid-area: 1 / 1; inline-size: 28px; block-size: 28px; border-radius: 8px; background: var(--stripe-today); }
+.row-ic .li { grid-area: 1 / 1; inline-size: 16px; block-size: 16px; color: var(--on-stripe); position: relative; }
 .tick { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: var(--r-pill); color: var(--text); cursor: pointer; }
-.tick::before { content: ""; width: 26px; height: 26px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--surface); }
+.tick::before { content: ""; width: 26px; height: 26px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--bg); }
 .tick .li { position: absolute; width: 16px; height: 16px; opacity: 0; }
 .tick:hover::before { border-color: var(--accent); }
 .tick:hover .li { opacity: 0.5; }
 @media (prefers-reduced-motion: no-preference) { .tick::before { transition: border-color var(--t-fast); } }
-/* Later: one folded line with a count. */
-.later > summary { list-style: none; display: flex; align-items: center; gap: var(--sp-3); min-height: 56px; padding: 0 var(--sp-3) 0 var(--sp-4); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); font-weight: 650; font-size: var(--fs-ui); cursor: pointer; }
+/* Later: one folded line with a count, on the content side of the spine. */
+.later > summary { list-style: none; display: flex; align-items: center; gap: var(--sp-3); min-height: 56px; margin-inline-start: calc(var(--node) + var(--sp-2)); padding: 0 var(--sp-3) 0 var(--sp-4); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); font-weight: 650; font-size: var(--fs-ui); cursor: pointer; }
 .later > summary::-webkit-details-marker { display: none; }
 .later-n { flex: 1; }
 .later-cnt { display: grid; place-items: center; min-height: 28px; padding: 0 var(--sp-2); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-pill); font-size: var(--fs-small); }
 .later[open] .later-chev { transform: rotate(180deg); }
 .later[data-empty="1"] > summary { cursor: default; color: var(--muted); }
 .later[data-empty="1"] .later-chev, .later[data-empty="1"] .later-cnt { display: none; }
-.later-list { margin-block-start: var(--sp-2); }
+.tl .later-list { margin-block-start: var(--sp-2); }
+.today-top .qa { margin: 0; padding: var(--sp-2); }
+/* The date and list fields wait until the add field has focus or text, so the first screen holds the day, not a form. */
+.today-top .qa:not(:focus-within):not(:has(.qa-text:not(:placeholder-shown))) .qa-fields { display: none; }
+.nx-hint { margin: 0; padding-inline-start: calc(var(--node) + var(--sp-2)); font-size: var(--fs-small); color: var(--muted); }
+.nx-hint[hidden] { display: none; }
+/* Tiles: the group colour lives on the icon chip; Weather leads at full width on a phone. */
+@media (max-width: 899px) { .stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { grid-column: 1 / -1; } }
 /* Add a task: a text field with a round button, then the list and date fields (same look as every field). */
 .plus { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: var(--r-pill); cursor: pointer; }
 .sel, .dat { position: relative; display: block; }
@@ -1543,8 +1568,13 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold svg { display: none; }
 .stack[data-tiles] .wcard-sum { min-height: 1.3em; }
 @media (min-width: 900px) {
-  .stack[data-tiles] { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-  .today-top { max-width: 640px; }
+  .stack[data-tiles] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* Wide screens: the date and the Sky line share the top row, the timeline is a fixed column and the cards fill the rest. */
+  .today-hello { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--sp-7); margin-block-end: var(--sp-6); padding-block-end: var(--sp-4); border-block-end: 1px solid var(--line); }
+  .today-hello .today-date { font-size: 44px; }
+  .today-hello .sky { max-inline-size: 720px; justify-self: end; inline-size: 100%; }
+  .today-cols { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
+  .today-cards { margin-block-start: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .stack[data-tiles] .wcard { animation: none; } .later-chev { transition: none; } }
 /* "Not set up yet" (ZP-TILES-INFO): cards with nothing in them wait in one folded row under the tiles. */
@@ -1556,6 +1586,51 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .notset-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0 var(--sp-4) var(--sp-3); list-style: none; }
 .notset-why { display: block; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
 .stack[data-tiles] .wcard[hidden] { display: none; }
+
+/* Phone: a tighter Now card and a quiet add line, so the first screen holds Now and the first task. */
+.today-top .qa:not(:focus-within):not(:has(.qa-text:not(:placeholder-shown))) .qa-preview { display: none; }
+@media (max-width: 599px) {
+  .now, .now-body { min-height: 172px; }
+  .now-body { padding: var(--sp-3) var(--sp-4); gap: var(--sp-1); }
+  .now-title { font-size: 22px; }
+  .now-acts { min-height: 44px; }
+  .now-acts .btn { min-height: 44px; }
+  .now::before { margin-block-start: 14px; }
+}
+
+/* Round 4 (ZP-DESIGN2): a visible label and a quiet placeholder on the add line; no dotted time cue on Today;
+   "Not set up yet" names what is in it. */
+.qa-lab { display: block; padding-inline: var(--sp-2); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-block-end: var(--sp-1); }
+.qa-text::placeholder { color: var(--muted); opacity: 1; font-style: normal; }
+.today-top .f-tap, .now .f-tap { text-decoration: none; }
+.notset > summary { flex-wrap: wrap; }
+.notset-names { flex-basis: 100%; order: 3; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
+.notset[open] .notset-names { display: none; }
+.today-top .qa-row { flex-wrap: wrap; }
+.today-top .qa-lab { flex: 1 0 100%; margin-block-end: 0; }
+.today-top .qa-text { flex: 1 1 0; }
+
+/* "More cards" (lib/today-more.js): tiles past the first few fold away until the button is pressed. */
+.stack[data-tiles]:not([data-all]) .wcard[data-extra="1"] { display: none; }
+.more-cards { display: flex; align-items: center; justify-content: center; inline-size: 100%; min-height: 48px; margin-block-start: var(--sp-2); font: inherit; font-weight: 650; font-size: var(--fs-ui); color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); cursor: pointer; }
+.more-cards[hidden] { display: none; }
+
+/* Round 6 (ZP-DESIGN2): a tighter top so three Next rows fit a phone, the add line without its own box, the hint on the
+   Next heading line, a quiet "Not set up yet", and darker small grey text by day. */
+@media (max-width: 899px) {
+  .today-hello { margin-block-end: var(--sp-3); gap: var(--sp-2); }
+  .today-top { gap: var(--sp-3); }
+  .tl { gap: var(--sp-2); }
+}
+.today-top .qa { padding: 0; background: none; border: 0; border-radius: 0; gap: var(--sp-1); }
+.today-top .qa .qa-lab { padding-inline: var(--sp-1); }
+.today-top .qa .qa-preview { padding-inline: var(--sp-1); }
+.tl .sec:has(.nx-hint:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-3); align-items: baseline; }
+.tl .sec:has(.nx-hint:not([hidden])) > .nx { grid-column: 1 / -1; }
+.tl .sec .nx-hint { padding-inline-start: 0; text-align: end; }
+.notset { background: none; border: 0; border-block-start: 1px solid var(--line); border-radius: 0; }
+.notset > summary { font-weight: 600; color: var(--muted); }
+@media (prefers-color-scheme: light) { .today-top, .today-cards, .notset { --muted: #333B52; } }
 /* ---- quickadd.css ---- */
 /* Quick add bar on Today (ZP-QUICKADD-1, mock-up C): one pill line with the round add button, a preview line, then the
    date field and the list select side by side. Field, button, date and select styles come from today.css (.f, .plus, .dat, .sel). */
@@ -1596,11 +1671,13 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .sky { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); min-block-size: 56px; margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
 .sky[hidden] { display: none; }
 .sky-track { position: relative; block-size: 28px; margin-inline: 14px; }
+.sky-track::after { content: ""; position: absolute; inset-inline-end: -5px; inset-block-start: 50%; inline-size: 10px; block-size: 10px; margin-block-start: -5px; box-sizing: border-box; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--bg); }
 .sky-track::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 50%; border-block-start: 2px dashed var(--border-strong); transform: translateY(-1px); }
-.sky-fill { position: absolute; inset-inline-start: 0; inset-block-start: 50%; inline-size: calc(var(--sky-at, 0) * 100%); block-size: 4px; margin-block-start: -2px; background: var(--text); border-radius: var(--r-pill); }
-.sky-now { position: absolute; inset-block-start: 50%; inset-inline-start: calc(var(--sky-at, 0) * 100%); inline-size: 24px; block-size: 24px; margin-block-start: -12px; margin-inline-start: -12px; box-sizing: border-box; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent-fill); display: flex; align-items: center; justify-content: center; }
-[dir="rtl"] .sky-now { margin-inline-start: -12px; }
-.sky[data-kind="night"] .sky-now, .sky[data-kind="polar-night"] .sky-now { border-color: var(--text); color: var(--text); }
+.sky-fill { position: absolute; inset-inline-start: 0; inset-block-start: 50%; inline-size: calc(var(--sky-at, 0) * 100%); block-size: 6px; margin-block-start: -3px; background: var(--stripe-today); border-radius: var(--r-pill); }
+.sky-now { position: absolute; inset-block-start: 50%; inset-inline-start: calc(var(--sky-at, 0) * 100%); inline-size: 26px; block-size: 26px; margin-block-start: -13px; margin-inline-start: -13px; box-sizing: border-box; border-radius: 50%; background: var(--stripe-today); border: 4px solid var(--text); display: flex; align-items: center; justify-content: center; }
+[dir="rtl"] .sky-now { margin-inline-start: -13px; }
+.sky[data-kind="night"] .sky-fill, .sky[data-kind="polar-night"] .sky-fill { background: var(--stripe-money); }
+.sky[data-kind="night"] .sky-now, .sky[data-kind="polar-night"] .sky-now { border-color: var(--text); color: var(--text); background: var(--bg); }
 .sky-now .li { inline-size: 16px; block-size: 16px; stroke-width: 2; }
 .sky-words { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: var(--sp-2); }
 .sky-l { text-align: start; }

@@ -18,6 +18,7 @@ import { timeGrid, toMin, ROW, nowSlot } from "../lib/cal-week.js";
 import * as snack from "../lib/snack.js";
 import { wireDrag } from "../lib/cal-drag.js";
 import { createPrivate } from "../lib/cal-private.js";
+import { timeText, prefs as fmtPrefs } from "../lib/fmt-tap.js";
 
 const DEFAULT_SETS = { usa: true, israel: true, jewish: true, christian: true, muslim: true, parsha: true, shabbat: true };
 
@@ -352,7 +353,7 @@ export async function render(host, ctx) {
     const next = todays.find((it) => it.allDay || !it.time || it.time >= now);
     const later = items().filter((it) => it.date > today && it.source !== "days").sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")))[0];
     const upcoming = later ? `${later.date === log.addDays(today, 1) ? "Tomorrow" : log.dateOf(later.date).toLocaleDateString(undefined, { weekday: "short" })}${later.time ? ` ${later.time}` : ""} ${later.title}` : "";
-    ctx.summary(next ? `${next.time ? `${next.time} ` : ""}${next.title}` : todays.length ? "Done for today" : upcoming || "Nothing today");
+    ctx.summary(next ? `${next.time ? `${/^\d\d:\d\d$/.test(next.time) ? timeText(+next.time.slice(0, 2), +next.time.slice(3, 5), fmtPrefs().clock) : next.time} ` : ""}${next.title}` : todays.length ? "Done for today" : upcoming || "Nothing today");
   }
 
   function paint() {

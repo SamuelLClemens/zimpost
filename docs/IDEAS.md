@@ -188,3 +188,8 @@ Copied from the owner's portfolio queue of the same date.
 - **News with pictures** the way bbc.com and cnn.com show them. Free-licence pictures only (owner answer ZA-2, 2026-12-17).
 - **Design tools from the YouTube videos the owner watched with Claude.** The videos are not located yet.
 - Plan and clickable mock-ups: a separate session writes `docs/redesign-2026-12.md`; the owner picks a direction before the site changes.
+
+## ZP-DESIGN2 follow-ups (2026-12-18)
+- Shipped already from the 2026-12-17 queue: ZP-TILES-INFO (PR 167), ZP-NEWS-IMG (PR 168), Postmark and Sky line of ZP-FUN-1 (PRs 171, 172).
+- Today after round 5 (78.5 of 100): shorter date and Sky line block so three Next rows fit the phone fold; no box around the add pill; quieter "Not set up yet"; stronger small grey text; check the dimmed-looking Habits tile in dark mode. Done in rounds 4 and 5: label, hint, Due toast above the tab bar, tile fold, "e.g." placeholder.
+- **ZP-TODAY-CARDS (own slice, owner decision 2026-12-18: the timeline shipped first).** Rework the card shelf for 85 or more: 3 or 4 cards by default and the rest behind More (the fold exists), cards that repeat Now and Next (To-do, Calendar) shown as counts or context only, a tile look that is not the stock rounded box, three Next rows above the phone fold.

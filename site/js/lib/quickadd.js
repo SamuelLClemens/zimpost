@@ -38,7 +38,7 @@ export function mount(root, { alive = () => true } = {}) {
   form.className = "qa";
   form.autocomplete = "off";
   form.innerHTML = `<div class="qa-row">
-      <label class="sr-only" for="${uid}">${esc(t("quickadd.label"))}</label>
+      <label class="qa-lab" for="${uid}">${esc(t("quickadd.label"))}</label>
       <input id="${uid}" class="f qa-text" type="text" maxlength="${MAX}" placeholder="${esc(t("quickadd.placeholder"))}" enterkeyhint="done">
       <button class="plus" type="submit" aria-label="${esc(t("quickadd.add"))}">${line("plus")}</button>
     </div>

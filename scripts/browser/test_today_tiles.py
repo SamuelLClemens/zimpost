@@ -49,7 +49,7 @@ MYCAL = """(async () => {
   return true;
 })()"""
 
-SUMS = """(() => [...document.querySelectorAll('.stack > .wcard')].map((e) => ({type: e.dataset.type, hidden: e.hidden || getComputedStyle(e).display === 'none', sum: (e.querySelector('.wcard-sum') || {}).textContent || '', empty: e.dataset.empty === '1'})))()"""
+SUMS = """(() => [...document.querySelectorAll('.stack > .wcard')].map((e) => ({type: e.dataset.type, hidden: e.hidden || (getComputedStyle(e).display === 'none' && e.dataset.extra !== '1'), sum: (e.querySelector('.wcard-sum') || {}).textContent || '', empty: e.dataset.empty === '1'})))()"""
 NOTHING = re.compile(r"^(No |Nothing|List empty|Loading)|\byet$", re.I)
 
 
@@ -121,6 +121,14 @@ def main():
         want = {"todo": r"^\d+ due: ", "habits": r"^0 of 2 today$", "people": r"^Dana: ", "budget": r"this month$", "stocks": r"^1 pick", "tools": r"^5 tools", "weather": r"\d+.*C|\d+.*F", "calendar": r"\w"}
         for k, rx in want.items():
             c.ok(k in by and not by[k]["hidden"] and re.search(rx, by[k]["sum"]), f"filled: {k} tile line holds a real value", repr(by.get(k)))
+        # The fold (ZP-DESIGN2): only the first tiles show; the rest wait behind one button that says how many.
+        fold = cdp.value("(() => { const s = document.querySelector('.stack'); const b = document.querySelector('.more-cards'); const live = [...s.querySelectorAll('.wcard')].filter((e) => !e.hidden); const shown = live.filter((e) => getComputedStyle(e).display !== 'none'); return {live: live.length, shown: shown.length, btn: b && !b.hidden ? b.textContent : null, order: live.slice(0, 3).map((e) => e.dataset.type)}; })()")
+        want_shown = 6 if width >= 900 else 5
+        c.ok(fold["shown"] == min(want_shown, fold["live"]) and fold["btn"] == f"Show {fold['live'] - fold['shown']} more cards", "the tile grid folds after the first tiles, the button counts the rest", str(fold))
+        c.ok(fold["order"][0] == "weather", "Weather leads the tiles", str(fold["order"]))
+        cdp.value("document.querySelector('.more-cards').click(); true")
+        c.ok(cdp.value("[...document.querySelectorAll('.stack .wcard')].filter((e) => !e.hidden).every((e) => getComputedStyle(e).display !== 'none') && document.querySelector('.more-cards').textContent === 'Show fewer cards'"), "the button shows every tile and then offers fewer")
+        cdp.value("document.querySelector('.more-cards').click(); true")
         notes = cdp.value("(() => { const n = document.querySelector('.notset'); return n && !n.hidden ? n.querySelectorAll('li button').length : 0; })()")
         c.ok(notes <= len([r for r in rows if r["hidden"]]), "the row lists only the hidden cards", str(notes))
         c.ok(cls <= 0.1, "layout shift of four loads on Today, median at most 0.1", f"{cls} of {shifts}")

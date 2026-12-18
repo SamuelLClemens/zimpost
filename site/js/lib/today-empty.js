@@ -26,7 +26,7 @@ export function mount(stack, alive) {
     last = sig;
     const keep = row.open;
     const focused = document.activeElement && row.contains(document.activeElement) ? document.activeElement.dataset.cid : null;
-    row.innerHTML = `<summary><span class="notset-n">${esc(t("today.notSet"))}</span><span class="notset-cnt">${idle.length}</span></summary>
+    row.innerHTML = `<summary><span class="notset-n">${esc(t("today.notSet"))}</span><span class="notset-cnt">${idle.length}</span><span class="notset-names">${esc(idle.map(name).join(", "))}</span></summary>
       <ul class="notset-list">${idle.map((el) => `<li><button class="btn-quiet" type="button" data-cid="${esc(el.dataset.cid)}">${esc(name(el))}<span class="notset-why">${esc((el.querySelector(".wcard-sum") || {}).textContent || "")}</span></button></li>`).join("")}</ul>`;
     row.open = keep && idle.length > 0;
     const again = focused && row.querySelector(`button[data-cid="${CSS.escape(focused)}"]`);

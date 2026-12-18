@@ -1,10 +1,13 @@
-# Handoff: 2026-12-17 (ZP-SKYLINE; ZP-DONE-FEEL;  ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`; audit `docs/AUDIT-2026-12-17.md`; before it PRs 147 to 165)
+# Handoff: 2026-12-18 (ZP-DESIGN2; ZP-SKYLINE; ZP-DONE-FEEL;  ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`; audit `docs/AUDIT-2026-12-17.md`; before it PRs 147 to 165)
+
+## ZP-DESIGN2, Today redesign (2026-12-18, PR 173; shipped at critic about 74 on the owner's word, target 85 open)
+- Three isolated directions (A list, B timeline, C editorial); B built: timeline spine, day-part kicker, Sky line as day ruler, add line above Now (fields on focus). `DESIGN.md`, shots in `docs/design/zp-design2/`, desk entry in the newest owner-desk file.
+- Rounds 4 to 6: label, hint, toast above tab bar, tile fold (`lib/today-more.js`), Calendar tile follows 12/24h; critic 74 to 78. Next: slice ZP-TODAY-CARDS (`docs/IDEAS.md`). After a CSS edit run `build-css.py` first.
 
 ## ZP-SKYLINE, the Sky line (2026-12-17)
 - Band under the date on Today: sunrise to sunset with "now" (a ring; a moon at night, sunset to next sunrise). Polar day or night say so in words. No saved place: nothing is drawn, no room taken.
 - Sums and words in `lib/skyline-calc.js` (pure; reuses `sunTimes`, `moonOn`), page part `lib/skyline.js` (`mount(host)`: first saved place, zone from its weather card's reading, else the phone's; refreshes each minute and on return; cleans up when its element leaves). `css/skyline.css`. Words `sky.*` in `strings/en.json`.
 - Tests: `scripts/test_skyline.js` (fixed dates and places), `browser/test_skyline.py` (fixed clock by `?at=`, CI, 375 and 1440). For the redesign: move `.sky` as one piece.
-- Open: the "Due:" toast covers the tab bar at 375 px (`docs/PLAN.md`).
 
 ## ZP-DONE-FEEL, the Postmark (2026-12-17)
 - `lib/postmark.js` + `css/postmark.css`, self-contained for the redesign: `done({title, undo, onUndone, after})` shows a fixed bar (stamp with the date, "Done: title", Undo, 10 s, held while touched or focused); `fail(text, {retry, after})` an alert with Dismiss. Words in `strings/en.json` (`postmark.*`).
@@ -21,16 +24,12 @@
 - Owner desk: Tonight hides a task until 18:00 (device only, `todaySnooze`); the List field shows only with two or more To-do cards (named To-do 1, 2); drag to reorder is not on the Today tiles.
 
 ## Week of 2026-12-14 (Zimpost master 3): PRs 147 to 160, all merged
-- Measuring and hygiene: ZP-M5 (147), C12b (148, `check_spacing.py`), FLAKE1 (149, `harness.settle()`), C13 (150, guard `dead-code`), T16 (151, guard `notes`), UI7 (152).
+- Hygiene: M5, C12b (`check_spacing.py`), FLAKE1 (`harness.settle()`), C13 (`dead-code`), T16 (`notes`), UI7.
 - Cards E1, E5, E6, E7 (153 to 159): only E1 sends a request. `wait_for` returns quietly on a timeout: assert its result.
 - Then (PRs 162, 163): app search (ZP-SEARCH1): `#/search`; `lib/search-match.js`, `lib/search-index.js`, `screens/search.js`; `scripts/browser/test_search.py`. Gaps: a result opens the page, not the exact note or event.
-- Next: D1 QR sharing stays on the owner desk (D-S11), never self-merge. Open gaps: a link that opens the add form; swipe row actions; open the exact result.
+- D1 QR sharing: owner desk (D-S11), never self-merge. Gaps: add-form link; swipe row actions; exact search result.
 
-## ZP-A11Y1 screen pass (2026-12-12)
-- `scripts/browser/test_a11y.py` (CI, about 90 s): names, labels, headings, landmarks, contrast, Tab, focus, live regions, 320 px reflow, reduced motion; 9 screens, 375 and 1440, light and dark, ltr and rtl. VoiceOver, Lighthouse, iPhone: owner desk.
-
-## ZP-UPD1 past installs (2026-12-12)
-- `docs/update-delivery.md`; `test_past_installs.py` proves 5 old configs reach the current release, data identical. Owner desk: 5-step phone check.
+Earlier: ZP-A11Y1 (`browser/test_a11y.py`), ZP-UPD1 (`docs/update-delivery.md`).
 
 ## Nightaroo (NR-1, NR-3, NR-6)
 - Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.

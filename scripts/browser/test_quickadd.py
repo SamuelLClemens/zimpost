@@ -18,10 +18,10 @@ import harness as h
 import test_news_screen as news
 import today_fixture as fx
 
-BAR = """(() => { const q = document.querySelector('.page:not([hidden]) .qa'); if (!q) return null; const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; };
+BAR = """(() => { const q = document.querySelector('.page:not([hidden]) .qa'); if (!q) return null; const hiddenAtRest = q.querySelector('.qa-fields').getBoundingClientRect().height === 0; q.querySelector('.qa-text').focus(); const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; };
   return {go: r(q.querySelector('.plus')), text: r(q.querySelector('.qa-text')), date: r(q.querySelector('.qa-date')), list: r(q.querySelector('.qa-list')),
     goRadius: getComputedStyle(q.querySelector('.plus')).borderRadius, sw: document.documentElement.scrollWidth, W: innerWidth, top: Math.round(q.getBoundingClientRect().top),
-    inlineStyles: q.querySelectorAll('[style]').length}; })()"""
+    hiddenAtRest, inlineStyles: q.querySelectorAll('[style]').length}; })()"""
 TYPE = """((v) => { const i = document.querySelector('.page:not([hidden]) .qa-text'); i.focus(); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })"""
 
 
@@ -46,6 +46,7 @@ def main():
         m = cdp.value(BAR)
         c.ok(m is not None, "the quick add bar is on Today")
         c.ok(m["go"] == [44, 44] and m["goRadius"] == "999px", "the add button is a round 44 px target", str(m["go"]))
+        c.ok(m["hiddenAtRest"], "date and list wait until the line has focus or text (ZP-DESIGN2)")
         c.ok(min(m["text"][1], m["date"][1], m["list"][1]) >= 44, "line, date and list are at least 44 px high", str([m["text"], m["date"], m["list"]]))
         c.ok(m["sw"] <= m["W"], "the page does not scroll sideways", f"{m['sw']} of {m['W']}")
         c.ok(m["inlineStyles"] == 0, "no inline styles in the bar")
