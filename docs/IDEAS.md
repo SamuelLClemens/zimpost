@@ -188,3 +188,7 @@ Copied from the owner's portfolio queue of the same date.
 - **News with pictures** the way bbc.com and cnn.com show them. Free-licence pictures only (owner answer ZA-2, 2026-12-17).
 - **Design tools from the YouTube videos the owner watched with Claude.** The videos are not located yet.
 - Plan and clickable mock-ups: a separate session writes `docs/redesign-2026-12.md`; the owner picks a direction before the site changes.
+
+## ZP-DESIGN2 follow-ups (2026-12-18)
+- Shipped already from the 2026-12-17 queue: ZP-TILES-INFO (PR 167), ZP-NEWS-IMG (PR 168), Postmark and Sky line of ZP-FUN-1 (PRs 171, 172).
+- Today critic round-4 list: lighter placeholder plus a visible label on the add line; move the tick hint above the list; a cue for the 12/24 hour tap; tiles that do not repeat Now and Next; name what is under "Not set up yet"; one fix for the Due toast over the tab bar.

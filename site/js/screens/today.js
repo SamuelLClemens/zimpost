@@ -18,6 +18,8 @@ import { t, d } from "../lib/i18n.js";
 import { timeText, prefs } from "../lib/fmt-tap.js";
 
 const ORDER = ["weather", "todo", "calendar", "mycal", "shopping", "notes", "stocks", "budget", "news", "tools", "calm", "glance"];
+// The part of the day, a quiet word over the date (hours 5-10, 11-16, 17-22, else night).
+const DAY_PARTS = ["today.partMorning", "today.partAfternoon", "today.partEvening", "today.partNight"];
 const rank = (card) => { const i = ORDER.indexOf(card.type); return i < 0 ? ORDER.length : i; };
 
 // The date line stays on one line on every font and for every long date: the long form first, then a short weekday,
@@ -53,7 +55,7 @@ function row(it, today) {
   const lead = task
     ? `<button class="tick" type="button" data-act="done" data-id="${esc(it.id)}" data-pid="${esc(it.pid)}" aria-label="${esc(t("today.markDone", { title: it.title }))}">${line("check")}</button>`
     : `<span class="row-ic">${line("calendar")}</span>`;
-  return `<li class="trow">${lead}<span class="trow-t"><b>${esc(it.title)}</b></span><span class="trow-m">${esc(when(it, today))}</span></li>`;
+  return `<li class="trow">${lead}<span class="trow-t"><span class="trow-m">${esc(when(it, today))}</span><b>${esc(it.title)}</b></span></li>`;
 }
 
 export function render(root) {
@@ -63,23 +65,36 @@ export function render(root) {
   const alive = () => root.isConnected;
   const todos = tp.todoCards();
   const now0 = new Date();
+  const kick = DAY_PARTS[Math.min(3, Math.floor(((now0.getHours() + 19) % 24) / 6))];
+  // The page: the date and the Sky line across the top, then two columns on a wide screen: the day as a timeline
+  // (Now, Next, Later, then the add field) and the cards beside it. On a phone the same pieces run in one column.
+  const hello = document.createElement("div");
+  hello.className = "today-hello";
+  hello.innerHTML = `<div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div><div class="sky" data-sky hidden></div>`;
+  const cols = document.createElement("div");
+  cols.className = "today-cols";
+  const cards = document.createElement("div");
+  cards.className = "today-cards";
   const top = document.createElement("div");
   top.className = "today-top";
-  top.innerHTML = `<div class="today-hello"><p class="today-date" data-no-units></p><div class="sky" data-sky hidden></div></div>
-    <section class="now" aria-labelledby="now-t" data-state="loading"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="now-acts"></div></section>
-    <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><ul class="card nx"></ul></section>
-    <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section>`;
+  top.innerHTML = `<div class="tl">
+    <section class="now" aria-labelledby="now-t" data-state="loading"><div class="now-body"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="now-acts"></div></div></section>
+    <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><ul class="card nx"></ul><p class="nx-hint" hidden>${esc(t("today.tickHint"))}</p></section>
+    <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section></div>`;
   const cardsHead = document.createElement("h2");
   cardsHead.className = "cards-h";
   cardsHead.innerHTML = `${esc(t("today.cards"))} <small>${stack.children.length}</small>`;
+  root.insertBefore(cards, stack);
+  cards.append(cardsHead, stack);
   mountNotSet(stack, alive);
-  stack.before(top);
-  stack.before(cardsHead);
-  fitDate(top.querySelector(".today-date"), now0, alive);
-  mountSky(top.querySelector("[data-sky]"));
-  // ZP-QUICKADD-1: the one add field, under the date (it replaces the add line of the Next section).
+  root.prepend(hello);
+  hello.after(cols);
+  cols.append(top, cards);
+  fitDate(hello.querySelector(".today-date"), now0, alive);
+  mountSky(hello.querySelector("[data-sky]"));
+  // ZP-QUICKADD-1: the one add field, above the timeline, so it is on the first screen (it replaces the add line of the Next section).
   const quick = mountQuickAdd(top, { alive });
-  if (quick) top.querySelector(".today-hello").after(quick);
+  if (quick) top.querySelector(".tl").before(quick);
 
   const nowEl = top.querySelector(".now");
   const nx = top.querySelector(".nx");
@@ -105,6 +120,7 @@ export function render(root) {
       acts.innerHTML = `<button class="btn go" type="button" data-act="done" data-id="${esc(n.id)}" data-pid="${esc(n.pid)}">${line("check")}${esc(t("today.done"))}</button><button class="btn" type="button" data-act="${evening ? "tomorrow" : "tonight"}" data-id="${esc(n.id)}" data-pid="${esc(n.pid)}">${line("clock")}${esc(t(evening ? "today.tomorrow" : "today.tonight"))}</button>`;
     } else acts.innerHTML = `<a class="btn" href="#/calendar">${line("calendar")}${esc(t("today.openCalendar"))}</a>`;
     nx.innerHTML = p.next.length ? p.next.map((it) => row(it, today)).join("") : `<li class="trow trow-empty"><span class="trow-t">${esc(t("today.nothingNext"))}</span></li>`;
+    top.querySelector(".nx-hint").hidden = !p.next.some((it) => it.kind === "task");
     laterList.innerHTML = p.later.map((it) => row(it, today)).join("");
     later.dataset.empty = p.later.length ? "0" : "1";
     // Once the first reading is in, a section with nothing to say steps aside (no "nothing yet" lines).
@@ -163,7 +179,7 @@ export function render(root) {
     money.href = "#/more";
     money.hidden = true;
     money.innerHTML = `<span class="tile-head"><span class="wcard-icon tile-chip" aria-hidden="true"></span><span class="tile-name">${esc(t("today.stocksName"))}</span></span><span class="tile-num"></span><span class="tile-label"></span><span class="tile-fine">${esc(t("today.stocksFine"))}</span>`;
-    cardsHead.before(money);
+    cards.insertBefore(money, cardsHead);
     bindStocks({ tile: money, alive });
   }
 }
