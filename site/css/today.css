@@ -136,3 +136,20 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-tiles]:not([data-all]) .wcard[data-extra="1"] { display: none; }
 .more-cards { display: flex; align-items: center; justify-content: center; inline-size: 100%; min-height: 48px; margin-block-start: var(--sp-2); font: inherit; font-weight: 650; font-size: var(--fs-ui); color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); cursor: pointer; }
 .more-cards[hidden] { display: none; }
+
+/* Round 6 (ZP-DESIGN2): a tighter top so three Next rows fit a phone, the add line without its own box, the hint on the
+   Next heading line, a quiet "Not set up yet", and darker small grey text by day. */
+@media (max-width: 899px) {
+  .today-hello { margin-block-end: var(--sp-3); gap: var(--sp-2); }
+  .today-top { gap: var(--sp-3); }
+  .tl { gap: var(--sp-2); }
+}
+.today-top .qa { padding: 0; background: none; border: 0; border-radius: 0; gap: var(--sp-1); }
+.today-top .qa .qa-lab { padding-inline: var(--sp-1); }
+.today-top .qa .qa-preview { padding-inline: var(--sp-1); }
+.tl .sec:has(.nx-hint:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-3); align-items: baseline; }
+.tl .sec:has(.nx-hint:not([hidden])) > .nx { grid-column: 1 / -1; }
+.tl .sec .nx-hint { padding-inline-start: 0; text-align: end; }
+.notset { background: none; border: 0; border-block-start: 1px solid var(--line); border-radius: 0; }
+.notset > summary { font-weight: 600; color: var(--muted); }
+@media (prefers-color-scheme: light) { .today-top, .today-cards, .notset { --muted: #333B52; } }

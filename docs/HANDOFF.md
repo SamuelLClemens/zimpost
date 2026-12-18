@@ -1,14 +1,13 @@
 # Handoff: 2026-12-18 (ZP-DESIGN2; ZP-SKYLINE; ZP-DONE-FEEL;  ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`; audit `docs/AUDIT-2026-12-17.md`; before it PRs 147 to 165)
 
-## ZP-DESIGN2, Today redesign (2026-12-18, PR open, NOT merged: critic 78.5, pass is 85)
-- Three isolated directions (A list, B timeline, C editorial); B built: timeline spine, day-part kicker, Sky line as day ruler, add line above Now (fields on focus), tile band rules. `DESIGN.md`, shots in `docs/design/zp-design2/`, desk entry in the newest owner-desk file.
-- Rounds 4, 5 (owner asked): label, hint, toast above tab bar, tile fold (`lib/today-more.js`); critic 78.5. Left: phone fold shows two Next rows, stock tile look. After a CSS edit run `build-css.py` first.
+## ZP-DESIGN2, Today redesign (2026-12-18, PR 173; shipped at critic about 74 on the owner's word, target 85 open)
+- Three isolated directions (A list, B timeline, C editorial); B built: timeline spine, day-part kicker, Sky line as day ruler, add line above Now (fields on focus). `DESIGN.md`, shots in `docs/design/zp-design2/`, desk entry in the newest owner-desk file.
+- Rounds 4 to 6: label, hint, toast above tab bar, tile fold (`lib/today-more.js`), Calendar tile follows 12/24h; critic 74 to 78. Next: slice ZP-TODAY-CARDS (`docs/IDEAS.md`). After a CSS edit run `build-css.py` first.
 
 ## ZP-SKYLINE, the Sky line (2026-12-17)
 - Band under the date on Today: sunrise to sunset with "now" (a ring; a moon at night, sunset to next sunrise). Polar day or night say so in words. No saved place: nothing is drawn, no room taken.
 - Sums and words in `lib/skyline-calc.js` (pure; reuses `sunTimes`, `moonOn`), page part `lib/skyline.js` (`mount(host)`: first saved place, zone from its weather card's reading, else the phone's; refreshes each minute and on return; cleans up when its element leaves). `css/skyline.css`. Words `sky.*` in `strings/en.json`.
 - Tests: `scripts/test_skyline.js` (fixed dates and places), `browser/test_skyline.py` (fixed clock by `?at=`, CI, 375 and 1440). For the redesign: move `.sky` as one piece.
-- Open: the "Due:" toast covers the tab bar at 375 px (`docs/PLAN.md`).
 
 ## ZP-DONE-FEEL, the Postmark (2026-12-17)
 - `lib/postmark.js` + `css/postmark.css`, self-contained for the redesign: `done({title, undo, onUndone, after})` shows a fixed bar (stamp with the date, "Done: title", Undo, 10 s, held while touched or focused); `fail(text, {retry, after})` an alert with Dismiss. Words in `strings/en.json` (`postmark.*`).
