@@ -198,6 +198,10 @@ def check_notes():
     """ZP-T16: docs/what-leaves-your-phone.md names every /api route (scripts/check_notes.py)."""
     return _load("scripts/check_notes.py", "check_notes").check_notes()
 
+def check_budget():
+    """ZP2-6: the boot JS graph and the CSS bundle stay under their byte budgets (scripts/check_budget.py)."""
+    return _load("scripts/check_budget.py", "check_budget").check_budget()
+
 def check_console():
     """No console output in functions/: a request body or calendar link must never reach a log.
     A line may opt out with the marker `allow-console`."""
@@ -312,7 +316,7 @@ def check_tests():
     return errs
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing), ("dead-code", check_dead_code), ("notes", check_notes),
+          ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing), ("dead-code", check_dead_code), ("notes", check_notes), ("budget", check_budget),
           ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("tests", check_tests)]
 
 def main():

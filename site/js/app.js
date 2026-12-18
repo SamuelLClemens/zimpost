@@ -3,11 +3,6 @@ import { initUpdates } from "./lib/update.js";
 import { initSaveBar } from "./lib/save-bar.js";
 import { isPending, refresh as refreshSaveBar } from "./lib/save-state.js";
 import { render as today } from "./screens/today.js";
-import { render as settings } from "./screens/settings.js";
-import { render as bin } from "./screens/bin.js";
-import { render as search } from "./screens/search.js";
-import { render as quiz } from "./screens/quiz.js";
-import { render as news } from "./screens/news.js";
 import { calendar, lists, more } from "./screens/pages.js";
 import * as nav from "./lib/nav.js";
 import * as store from "./lib/store.js";
@@ -16,7 +11,10 @@ import { watchCss, esc } from "./lib/dom.js";
 import * as i18n from "./lib/i18n.js";
 import { markWide } from "./lib/steady.js";
 
-const routes = { "/": today, "/settings": settings, "/bin": bin, "/search": search, "/quiz": quiz, "/news": news, "/calendar": calendar, "/lists": lists, "/more": more };
+// Today and the three card pages are in the first load; every other screen is fetched when its route is first opened
+// (the service worker holds all of them, so this also works offline). A failed fetch shows the same retry card as a failed render.
+const lazy = (file) => (host) => import(file).then((m) => m.render(host));
+const routes = { "/": today, "/settings": lazy("./screens/settings.js"), "/bin": lazy("./screens/bin.js"), "/search": lazy("./screens/search.js"), "/quiz": lazy("./screens/quiz.js"), "/news": lazy("./screens/news.js"), "/calendar": calendar, "/lists": lists, "/more": more };
 const KNOWN = Object.keys(routes);
 const root = document.getElementById("screen");
 watchCss(root);
