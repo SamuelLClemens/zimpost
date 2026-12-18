@@ -584,7 +584,7 @@ export async function render(host, ctx) {
         await reload();
         paint();
       }, { after: host.closest(".wcard") || host });
-      const quickAdd = main.querySelector("[data-act=add]"); // focus stays on the card, a few Tabs from Undo
+      const quickAdd = main.querySelector(".cal-quick [data-act=add]") || main.querySelector("[data-act=add]"); // focus stays on the card, a few Tabs from Undo
       if (quickAdd) quickAdd.focus();
     } else if (act === "ics") { await exportIcs(); }
     else if (act === "notify") { await rem.requestNotify(); rem.tick(st.own, ctx.device); paint(); }
