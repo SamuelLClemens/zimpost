@@ -28,9 +28,9 @@
 - Hygiene: M5, C12b (`check_spacing.py`), FLAKE1 (`harness.settle()`), C13 (`dead-code`), T16 (`notes`), UI7.
 - Cards E1, E5, E6, E7 (153 to 159): only E1 sends a request. `wait_for` returns quietly on a timeout: assert its result.
 - Then (PRs 162, 163): app search (ZP-SEARCH1): `#/search`; `lib/search-match.js`, `lib/search-index.js`, `screens/search.js`; `scripts/browser/test_search.py`. Gaps: a result opens the page, not the exact note or event.
-- Next: D1 QR sharing stays on the owner desk (D-S11), never self-merge. Open gaps: a link that opens the add form; swipe row actions; open the exact result.
+- D1 QR sharing: owner desk (D-S11), never self-merge. Gaps: add-form link; swipe row actions; exact search result.
 
-Earlier: ZP-A11Y1 screen pass (`scripts/browser/test_a11y.py`), ZP-UPD1 past installs (`docs/update-delivery.md`).
+Earlier: ZP-A11Y1 (`browser/test_a11y.py`), ZP-UPD1 (`docs/update-delivery.md`).
 
 ## Nightaroo (NR-1, NR-3, NR-6)
 - Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.
