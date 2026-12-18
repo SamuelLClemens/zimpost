@@ -65,7 +65,7 @@ export function mount(root, { alive = () => true } = {}) {
     preview.textContent = text.value.trim() ? previewText(p, choices[Number(pick.value)].name) : t("quickadd.hint");
     preview.classList.toggle("is-read", Boolean(text.value.trim()));
   };
-  text.addEventListener("input", refresh);
+  text.addEventListener("input", () => { form.classList.remove("is-done"); refresh(); });
   date.addEventListener("input", () => { manual = Boolean(date.value); refresh(); });
   pick.addEventListener("change", refresh);
   form.addEventListener("submit", async (event) => {
@@ -74,7 +74,7 @@ export function mount(root, { alive = () => true } = {}) {
     const typed = text.value;
     const p = reading();
     const title = p.title.slice(0, MAX);
-    if (!title) { text.focus(); return; }
+    if (!title) { preview.textContent = t("quickadd.empty"); preview.classList.remove("is-read"); text.focus(); return; }
     const due = /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : (p.time ? log.todayYmd() : "");
     const item = { text: title, due, done: false };
     if (p.time) item.time = p.time;
@@ -90,7 +90,7 @@ export function mount(root, { alive = () => true } = {}) {
     }
     busy = false;
     if (!alive()) return;
-    if (text.value === typed) { text.value = ""; manual = false; date.value = ""; }
+    if (text.value === typed) { text.value = ""; manual = false; date.value = ""; form.classList.add("is-done"); }
     refresh();
     // Say where it went: the list and the due date (or that it has none), so the person sees it land.
     preview.textContent = due

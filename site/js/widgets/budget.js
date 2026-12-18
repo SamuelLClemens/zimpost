@@ -66,7 +66,7 @@ export async function render(host, ctx) {
     items: [], exps: [], cats: bd.allCats([]), ym: bd.monthOf(today()),
     form: draft && (draft.amount || draft.note) ? { ...blankForm(cfg.home), ...draft } : blankForm((draft && draft.cur) || cfg.home),
     err: "", note: "", newCat: false, catName: "", edit: null, editForm: null, editErr: "",
-    confirm: null, undo: null, all: false, open: new Set(), fxErr: "", fxBusy: false,
+    confirm: null, undo: null, all: false, addOpen: Boolean(draft && (draft.amount || draft.note)), open: new Set(), fxErr: "", fxBusy: false,
     conv: { amount: "1", from: cfg.home, to: cfg.home === "USD" ? "EUR" : "USD" }, targetDraft: null, catConfirm: null,
   };
   host.innerHTML = '<div class="bud"></div>';
@@ -326,6 +326,13 @@ export async function render(host, ctx) {
       Removing one files its expenses under Other.</p>${rows ? `<ul class="bud-list">${rows}</ul>` : ""}`);
   }
 
+  // The chart and the total come first; the add form opens behind one button and folds again after a save.
+  function addHtml() {
+    const open = st.addOpen;
+    return `<div class="bud-acts bud-addbar"><button class="btn${open ? " btn-quiet" : ""}" type="button" data-act="addtoggle" aria-expanded="${open ? "true" : "false"}">${open ? "Close" : "Add an expense"}</button></div>`
+      + (open ? `<h3 class="bud-h">Add an expense</h3>${formHtml("add", st.form, st.err)}` : "");
+  }
+
   function paint() {
     // Keep the focused field across a repaint (another tab may change the piece while typing).
     const a = document.activeElement;
@@ -339,8 +346,8 @@ export async function render(host, ctx) {
       <h3 class="bud-mh">${esc(monthName(st.ym))}</h3>
       <button class="btn-quiet" type="button" data-act="next" aria-label="Next month"${st.ym >= nowYm && !hasLater ? " disabled" : ""}>Next</button></div>`;
     root.innerHTML = `${nav}${sum.html}${st.note ? `<p class="hint bud-err" role="alert">${esc(st.note)}</p>` : ""}
-      <h3 class="bud-h">Add an expense</h3>${formHtml("add", st.form, st.err)}
-      ${full ? `${donutHtml(sum.tot)}${trendHtml()}${listHtml(monthExps)}${targetFold()}${currencyFold()}${catsFold()}` : ""}
+      ${full ? `${donutHtml(sum.tot)}${trendHtml()}` : ""}${addHtml()}
+      ${full ? `${listHtml(monthExps)}${targetFold()}${currencyFold()}${catsFold()}` : ""}
       <div class="bud-acts bud-tools"><button class="btn-quiet" type="button" data-act="export"${st.exps.length ? "" : " disabled"}>Export CSV</button></div>
       <p class="hint">A log of what you spent, kept on this phone. Not financial advice.</p>`;
     if (keep) {
@@ -372,10 +379,11 @@ export async function render(host, ctx) {
       st.err = "";
       st.ym = bd.monthOf(r.item.date);
       st.form = { ...blankForm(st.form.cur), date: st.form.date };
+      st.addOpen = false;
       saveDraft();
     }
     paint();
-    if (ok) root.querySelector('[data-form="add"] [name="amount"]').focus();
+    if (ok) root.querySelector('[data-act="addtoggle"]').focus();
   }
 
   async function saveCat() {
@@ -468,7 +476,12 @@ export async function render(host, ctx) {
     const id = btn.dataset.id;
     if (act !== "del") st.confirm = null;
     if (act !== "catdel") st.catConfirm = null;
-    if (act === "prev" || act === "next") { st.ym = bd.shiftMonth(st.ym, act === "prev" ? -1 : 1); st.all = false; paint(); }
+    if (act === "addtoggle") {
+      st.addOpen = !st.addOpen;
+      paint();
+      const first = st.addOpen && root.querySelector('[data-form="add"] [name="amount"]');
+      if (first) first.focus(); else root.querySelector('[data-act="addtoggle"]').focus();
+    } else if (act === "prev" || act === "next") { st.ym = bd.shiftMonth(st.ym, act === "prev" ? -1 : 1); st.all = false; paint(); }
     else if (act === "catsave") await saveCat();
     else if (act === "catcancel") { st.newCat = false; st.catName = ""; paint(); }
     else if (act === "all") { st.all = !st.all; paint(); }

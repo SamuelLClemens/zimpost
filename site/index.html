@@ -19,6 +19,7 @@
 <link rel="preload" href="strings/en.json" as="fetch" crossorigin="anonymous">
 </head>
 <body>
+<div class="update-bar" role="status"><button id="update-chip" class="chip" type="button" hidden data-i18n="shell.updateReady">Update ready. Tap to reload</button></div>
 <header class="top">
   <h1 class="brand">Zimpost</h1>
   <span class="top-links"><a class="top-link" href="#/search" data-nav="/search" data-i18n="shell.search">Search</a>
@@ -27,7 +28,6 @@
 <div class="band" aria-hidden="true"></div>
 <main id="screen"><h2 id="page-title" class="sr-only" tabindex="-1"></h2></main>
 <footer class="foot">
-  <span role="status"><button id="update-chip" class="chip" type="button" hidden data-i18n="shell.updateReady">Update ready. Tap to reload</button></span>
   <span class="foot-links"><a class="foot-link" href="checkup/" data-i18n="shell.phoneCheckup">Phone Checkup</a>
   <a class="foot-link" href="https://zimplytax.zimpost.com/">ZimplyTax</a></span>
   <span id="version" data-i18n="shell.versionLoading">Version ...</span>

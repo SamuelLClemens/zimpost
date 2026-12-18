@@ -16,7 +16,7 @@ import * as postmark from "../lib/postmark.js";
 import { mount as mountSky } from "../lib/skyline.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
-import { timeText, prefs } from "../lib/fmt-tap.js";
+import { whenText } from "../lib/when-text.js";
 
 // Weather, then the cards that say something Now and Next do not; To-do and Calendar repeat them and come after.
 const ORDER = ["weather", "news", "stocks", "budget", "people", "habits", "todo", "calendar", "mycal", "shopping", "notes", "tools", "calm", "glance"];
@@ -46,10 +46,7 @@ function fitDate(el, now, alive) {
 
 // "Today", "Tomorrow", else a short weekday; with the time when there is one.
 function when(it, today) {
-  const tomorrow = log.addDays(today, 1);
-  const day = !it.date ? "" : it.date === today ? t("today.dayToday") : it.date === tomorrow ? t("today.dayTomorrow") : d(log.dateOf(it.date), { weekday: "short" });
-  const time = it.time ? timeText(+it.time.slice(0, 2), +it.time.slice(3, 5), prefs().clock) : "";
-  return [day, time].filter(Boolean).join(" ") || (it.kind === "task" ? t("today.noDate") : "");
+  return whenText(it.date, it.time || it.at, today) || (it.kind === "task" ? t("today.noDate") : "");
 }
 
 // The nearest open task or event dated after today, whatever the distance; null when there is none.
