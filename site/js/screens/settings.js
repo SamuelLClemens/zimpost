@@ -1,5 +1,6 @@
 import * as store from "../lib/store.js";
 import * as places from "../lib/places.js";
+import { flag, unlink, clearOnInput } from "../lib/field-error.js";
 import { esc } from "../lib/dom.js";
 import { findPlace } from "../lib/weather.js";
 import { secretsHtml, bindSecrets } from "./settings-secrets.js";
@@ -79,15 +80,17 @@ export function render(root) {
     (again || city).focus();
   });
 
+  clearOnInput(form);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const name = city.value.trim();
-    if (!name) { status.textContent = "Type a place first."; return; }
+    if (!name) { flag(city, status, "Type a place first."); return; }
+    unlink(city);
     button.disabled = true;
     status.textContent = "Looking up...";
     try {
       const found = await findPlace(name);
-      if (!found) { status.textContent = "Place not found. Try another spelling."; return; }
+      if (!found) { flag(city, status, "Place not found. Try another spelling."); return; }
       if (!places.add(found)) { status.textContent = `${found.name} is already in your list.`; return; }
       store.remove("weather");
       city.value = "";

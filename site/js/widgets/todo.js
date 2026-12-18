@@ -81,11 +81,11 @@ export async function render(host, ctx) {
     const bell = notifySupported() ? `<label class="td-bell"><input type="checkbox" data-act="bell"${ctx.device.get("notify") && notifyGranted() ? " checked" : ""}> <span>Notify me when tasks are due</span></label>` : "";
     root.innerHTML = `<form class="td-add${fresh ? " is-fresh" : ""}" autocomplete="off">
       <label class="lst-sr" for="${uid}">Task</label>
-      <input id="${uid}" type="text" maxlength="${MAX}" placeholder="Call the dentist..." enterkeyhint="done">
+      <input id="${uid}" type="text" maxlength="${MAX}" placeholder="Call the dentist..." enterkeyhint="done"${note ? ` aria-invalid="true" aria-describedby="${uid}-err"` : ""}>
       <label class="lst-sr" for="${uid}-d">Due date (optional)</label>
       <input id="${uid}-d" type="date">
       <button class="btn" type="submit">Add</button></form>
-      ${note ? `<p class="hint td-note" role="alert">${esc(note)}</p>` : ""}${body}
+      ${note ? `<p class="hint td-note" id="${uid}-err" role="alert">${esc(note)}</p>` : ""}${body}
       ${done ? `<div class="td-tools"><button class="btn-quiet" type="button" data-act="clear">Clear done (${done})</button></div>` : ""}${bell}`;
     // One phone notification a day at most, only when the person turned it on and allowed it.
     if (dueNow > 0 && ctx.device.get("notify") && notifyGranted() && ctx.device.get("notified") !== now) {
@@ -130,7 +130,7 @@ export async function render(host, ctx) {
   };
   root.addEventListener("input", () => {
     if (fresh) { fresh = false; const f = root.querySelector(".td-add"); if (f) f.classList.remove("is-fresh"); }
-    if (note) { note = ""; const n = root.querySelector(".td-note"); if (n) n.remove(); }
+    if (note) { note = ""; const n = root.querySelector(".td-note"); if (n) n.remove(); const f = root.querySelector("input[type='text']"); if (f) { f.removeAttribute("aria-invalid"); f.removeAttribute("aria-describedby"); } }
     mark();
   });
 

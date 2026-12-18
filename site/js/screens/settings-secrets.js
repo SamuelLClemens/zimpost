@@ -1,6 +1,7 @@
 // Settings > Calendars (settings-calendars.js) and Settings > App key. The key is kept on this phone
 // only (js/lib/secrets.js). The screen never shows a saved value back: only that one is set.
 import * as secrets from "../lib/secrets.js";
+import { flag, unlink, clearOnInput } from "../lib/field-error.js";
 import { calendarsHtml, bindCalendars } from "./settings-calendars.js";
 
 export function secretsHtml() {
@@ -33,11 +34,13 @@ export function bindSecrets(root) {
     keyForm.querySelector("[data-remove]").hidden = !secrets.appKey();
   };
   watch(keyForm, keyInput);
+  clearOnInput(keyForm);
   paintKey();
   keyForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const value = keyInput.value.trim();
-    if (!value) { keyStatus.textContent = "Paste the key first."; return; }
+    if (!value) { flag(keyInput, keyStatus, "Paste the key first."); return; }
+    unlink(keyInput);
     secrets.setAppKey(value);
     keyInput.value = "";
     delete keyForm.dataset.dirty;

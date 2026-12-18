@@ -19,6 +19,7 @@ import * as snack from "../lib/snack.js";
 import { wireDrag } from "../lib/cal-drag.js";
 import { createPrivate } from "../lib/cal-private.js";
 import { timeText, prefs as fmtPrefs } from "../lib/fmt-tap.js";
+import { t as tr } from "../lib/i18n.js";
 
 const DEFAULT_SETS = { usa: true, israel: true, jewish: true, christian: true, muslim: true, parsha: true, shabbat: true };
 
@@ -45,6 +46,9 @@ const NOTICE = {
 };
 
 const hhmm = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const PREV = { month: "cal.prevMonth", week: "cal.prevWeek", day: "cal.prevDay" };
+const NEXT = { month: "cal.nextMonth", week: "cal.nextWeek", day: "cal.nextDay" };
+const VIEWS = [["day", "cal.viewDay"], ["week", "cal.viewWeek"], ["month", "cal.viewMonth"], ["list", "cal.viewList"]];
 const dayLabel = (s, opts) => log.dateOf(s).toLocaleDateString(undefined, opts);
 
 export async function render(host, ctx) {
@@ -123,7 +127,7 @@ export async function render(host, ctx) {
     return out.join("");
   }
 
-  const quick = () => `<div class="cal-quick" role="group" aria-label="Add to ${esc(dayLabel(st.sel, { day: "numeric", month: "long" }))}">
+  const quick = () => `<div class="cal-quick" role="group" aria-label="${esc(tr("cal.addTo", { day: dayLabel(st.sel, { day: "numeric", month: "long" }) }))}">
     <button class="btn-quiet" type="button" data-act="add" data-type="event">+ Event</button>
     <button class="btn-quiet" type="button" data-act="add" data-type="appointment">Appointment</button>
     <button class="btn-quiet" type="button" data-act="add" data-type="reminder">Reminder</button></div>`;
@@ -141,9 +145,11 @@ export async function render(host, ctx) {
       `<span class="cal-ln"><span class="cal-dot cal-c-${esc(meta(it.source).colour)}" aria-hidden="true"></span>${it.time ? `<span class="cal-lt">${esc(it.time)}</span> ` : ""}${esc(it.title)}</span>`);
     const more = day.length > 3 ? `<span class="cal-more">+${day.length - 3} more</span>` : "";
     const marks = (ex.marks || []).slice(0, 2).map((m) => `<span class="cal-mk ${esc(m.cls || "")}"><span class="cal-mk-t">${esc(m.text)}</span></span>`).join("");
-    return `<button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}${(ex.priv || []).length ? ", private entries" : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
+    const count = day.length ? `, ${tr("cal.entries", { n: day.length })}` : "";
+    const hidden = (ex.priv || []).length ? `, ${tr("cal.privateEntries")}` : "";
+    return `<div role="gridcell" class="cal-gc"><button class="cal-cell${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" tabindex="${ds === rover ? 0 : -1}" aria-label="${esc(label)}${esc(count)}${esc(hidden)}"${ds === today ? ' aria-current="date"' : ""}${ds === st.sel ? ' aria-pressed="true"' : ""}>
       <span class="cal-head"><span class="cal-day">${Number(ds.slice(8))}</span>${ex.badge ? `<span class="cal-badge" aria-hidden="true">${ex.badge}</span>` : ""}</span>${ex.sub ? `<span class="cal-sub2">${esc(ex.sub)}</span>` : ""}${marks}
-      ${pvDots(ex.priv)}${dotsHtml(day)}<span class="cal-lines">${lines.join("")}${more}</span></button>`;
+      ${pvDots(ex.priv)}${dotsHtml(day)}<span class="cal-lines">${lines.join("")}${more}</span></button></div>`;
   }
 
   const place = cfg.place && Number.isFinite(cfg.place.lat) && Number.isFinite(cfg.place.lon) ? cfg.place : null;
@@ -203,18 +209,25 @@ export async function render(host, ctx) {
     return bits.length ? `<p class="cal-astro">${bits.join("")}</p>` : "";
   }
 
+  let rover = "";
   function grid(byDate) {
     const first = new Date(st.y, st.m, 1);
     const lead = (first.getDay() + 6) % 7; // Monday first
     const size = new Date(st.y, st.m + 1, 0).getDate();
+    const inMonth = (ds) => ds && ds.slice(0, 7) === log.ymd(first).slice(0, 7);
+    rover = inMonth(st.sel) ? st.sel : log.ymd(first); // roving tabindex: the month is one tab stop
     const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-    const cells = Array.from({ length: 7 }, (_, i) => `<div class="cal-wk">${esc(fmt.format(new Date(2024, 0, 1 + i)))}</div>`);
-    for (let i = 0; i < lead; i++) cells.push('<div class="cal-cell cal-empty"></div>');
+    const heads = Array.from({ length: 7 }, (_, i) => `<div class="cal-wk" role="columnheader">${esc(fmt.format(new Date(2024, 0, 1 + i)))}</div>`);
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push('<div role="gridcell" class="cal-gc"><span class="cal-cell cal-empty"></span></div>');
     for (let d = 1; d <= size; d++) {
       const ds = log.ymd(new Date(st.y, st.m, d));
       cells.push(cellHtml(ds, byDate[ds] || [], dayExtras(ds)));
     }
-    return `<div class="cal-grid" role="group" aria-label="${esc(new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))}">${cells.join("")}</div>`;
+    // Rows are display: contents, so the look is the same flat seven-column grid; the roles make it one grid for a screen reader.
+    const all = [`<div class="cal-row" role="row">${heads.join("")}</div>`];
+    for (let i = 0; i < cells.length; i += 7) all.push(`<div class="cal-row" role="row">${cells.slice(i, i + 7).join("")}</div>`);
+    return `<div class="cal-grid" role="grid" aria-label="${esc(new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))}">${all.join("")}</div>`;
   }
 
   function dayPanel(byDate) {
@@ -232,11 +245,11 @@ export async function render(host, ctx) {
       const ds = log.addDays(start, i);
       const day = byDate[ds] || [];
       const label = dayLabel(ds, { weekday: "long", day: "numeric", month: "long" });
-      return `<button class="cal-sd${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? `, ${day.length} entries` : ""}"${ds === st.sel ? ' aria-pressed="true"' : ""}>
+      return `<button class="cal-sd${ds === today ? " cal-today" : ""}${ds === st.sel ? " cal-sel" : ""}" type="button" data-act="pick" data-day="${ds}" aria-label="${esc(label)}${day.length ? esc(`, ${tr("cal.entries", { n: day.length })}`) : ""}"${ds === today ? ' aria-current="date"' : ""}${ds === st.sel ? ' aria-pressed="true"' : ""}>
         <span class="cal-sd-w">${esc(fmt.format(log.dateOf(ds)))}</span><span class="cal-day">${Number(ds.slice(8))}</span>
         ${dotsHtml(day)}</button>`;
     });
-    return `<div class="cal-strip cal-strip-${st.view}" role="group" aria-label="This week">${cells.join("")}</div>`;
+    return `<div class="cal-strip cal-strip-${st.view}" role="group" aria-label="${esc(tr("cal.thisWeek"))}">${cells.join("")}</div>`;
   }
 
   // The days the time grid shows: 1 for Day, 7 (Monday first) when the card is wide, else 3 from the selected day.
@@ -274,7 +287,7 @@ export async function render(host, ctx) {
   function allDayStrip(day) {
     const all = day.filter((it) => it.allDay);
     if (!all.length) return "";
-    return `<ul class="cal-allday" aria-label="All day">${all.map((it) => {
+    return `<ul class="cal-allday" aria-label="${esc(tr("cal.allDay"))}">${all.map((it) => {
       const src = meta(it.source);
       const open = it.own || !src.url ? "" : ` <a class="cal-open" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.open)}</a>`;
       const edit = !it.own ? "" : ` <button class="btn-quiet" type="button" data-act="edit" data-id="${esc(it.id)}">Edit</button> <button class="btn-quiet" type="button" data-act="del" data-id="${esc(it.id)}">Delete</button>`;
@@ -304,7 +317,7 @@ export async function render(host, ctx) {
         <div class="cal-chips"><button class="cal-chip" type="button" data-act="grp-on" data-gid="${esc(g.id)}">All on</button><button class="cal-chip" type="button" data-act="grp-off" data-gid="${esc(g.id)}">All off</button><button class="cal-chip" type="button" data-act="grp-del" data-gid="${esc(g.id)}">Delete group</button></div></details>`;
     }).join("");
     const boxes = shown.map((x) => `<label class="cal-lbox"><input type="checkbox" data-lin="1" data-member="${esc(x.id)}"> <span>${esc(x.label)}</span></label>`).join("");
-    const sets = st.saved.length ? `<div class="cal-chips" role="group" aria-label="Saved sets">${st.saved.map((x) => `<button class="cal-chip" type="button" data-act="set-apply" data-sid="${esc(x.id)}">${esc(x.name)}</button><button class="cal-chip" type="button" data-act="set-del" data-sid="${esc(x.id)}" aria-label="Delete set ${esc(x.name)}">x</button>`).join("")}</div>` : '<p class="hint">No saved sets yet.</p>';
+    const sets = st.saved.length ? `<div class="cal-chips" role="group" aria-label="${esc(tr("cal.savedSets"))}">${st.saved.map((x) => `<button class="cal-chip" type="button" data-act="set-apply" data-sid="${esc(x.id)}">${esc(x.name)}</button><button class="cal-chip" type="button" data-act="set-del" data-sid="${esc(x.id)}" aria-label="Delete set ${esc(x.name)}">x</button>`).join("")}</div>` : '<p class="hint">No saved sets yet.</p>';
     const priv = pv.open()
       ? `<button class="cal-chip" type="button" data-act="pv-hide" aria-pressed="${pv.hidden()}">Hide private</button>`
       : '<span class="hint">Private layers are locked, so they are not shown.</span>';
@@ -319,19 +332,19 @@ export async function render(host, ctx) {
 
   function chips() {
     const shown = [MINE, ...active, ...local];
-    const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="Show on the calendar">${shown.map((s) =>
+    const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="${esc(tr("cal.showOn"))}">${shown.map((s) =>
       `<button class="cal-chip" type="button" data-act="src" data-id="${esc(s.id)}" aria-pressed="${st.show[s.id] !== false}"><span class="cal-dot cal-c-${esc(s.colour)}" aria-hidden="true"></span>${esc(s.label)}</button>`).join("")}</div>` : "";
-    const show = `<div class="cal-chips" role="group" aria-label="Also show">
+    const show = `<div class="cal-chips" role="group" aria-label="${esc(tr("cal.alsoShow"))}">
       <button class="cal-chip" type="button" data-act="opt" data-opt="moon" aria-pressed="${st.moon}"><span aria-hidden="true">${line("moon")}</span>Moon</button>
       <button class="cal-chip" type="button" data-act="opt" data-opt="hebrew" aria-pressed="${st.hebrew}"><span aria-hidden="true">\u05D0</span>Hebrew dates</button></div>`;
-    const sets = `<details class="cal-sets"><summary>Holidays and more</summary><div class="cal-chips" role="group" aria-label="Holidays and more">${Object.keys(SET_LABEL).map((k) =>
+    const sets = `<details class="cal-sets"><summary>${esc(tr("cal.holidaysMore"))}</summary><div class="cal-chips" role="group" aria-label="${esc(tr("cal.holidaysMore"))}">${Object.keys(SET_LABEL).map((k) =>
       `<button class="cal-chip" type="button" data-act="set" data-set="${k}" aria-pressed="${st.sets[k]}"><span class="cal-mk-sw set-${k}" aria-hidden="true"></span>${esc(SET_LABEL[k])}</button>`).join("")}
       <button class="cal-chip" type="button" data-act="il" aria-pressed="${st.il}">Israel schedule</button></div>
       <p class="hint">Jewish days and Torah portions by <a href="https://www.hebcal.com/" target="_blank" rel="noopener noreferrer">Hebcal.com</a>. Muslim dates are ESTIMATED (moon sighting). Shabbat times are worked out on this phone for ${place ? esc(place.name) : "your city (set it in Settings)"}; ask your community for its custom.</p></details>`;
     // The add button sits in the top row of the Calendar page, so it never lies over the month grid (it was a floating round button).
-    const addBtn = document.body.dataset.route !== "/calendar" ? "" : '<button class="cal-add" type="button" data-act="add" data-type="event" aria-label="Add an event"><span aria-hidden="true">+</span></button>';
-    const top = `<div class="cal-top"><div class="cal-seg" role="group" aria-label="View">
-      ${[["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]].map(([v, l]) => `<button type="button" data-act="view" data-view="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}</div>${addBtn}</div>`;
+    const addBtn = document.body.dataset.route !== "/calendar" ? "" : '<button class="cal-add" type="button" data-act="add" data-type="event" aria-label="${esc(tr("cal.addEvent"))}"><span aria-hidden="true">+</span></button>';
+    const top = `<div class="cal-top"><div class="cal-seg" role="group" aria-label="${esc(tr("cal.view"))}">
+      ${VIEWS.map(([v, k]) => `<button type="button" data-act="view" data-view="${v}" aria-pressed="${st.view === v}">${esc(tr(k))}</button>`).join("")}</div>${addBtn}</div>`;
     // Google Calendar keeps calendars and options in a side drawer so the grid comes first. Here they fold into one panel under the grid.
     const opts = `<details class="cal-opts"${st.optsOpen ? " open" : ""}><summary>Calendars and options</summary>${st.view === "month" ? `<div class="cal-chips"><button class="cal-chip" type="button" data-act="wb" aria-pressed="${st.weekBelow}">Week under month</button></div>` : ""}${src}${show}${sets}${layersHtml()}</details>`;
     return [top, opts];
@@ -366,16 +379,16 @@ export async function render(host, ctx) {
     if (st.view === "month") {
       const title = new Date(st.y, st.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
       const day = byDate[st.sel] || [];
-      body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous month">&lsaquo;</button>
-        <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(log.ymd(new Date(st.y, st.m, 1)), log.ymd(new Date(st.y, st.m + 1, 0))))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next month">&rsaquo;</button>
-        <button class="btn-quiet" type="button" data-act="today">Today</button></div>${grid(byDate)}
+      body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="${esc(tr(PREV.month))}">&lsaquo;</button>
+        <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(log.ymd(new Date(st.y, st.m, 1)), log.ymd(new Date(st.y, st.m + 1, 0))))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="${esc(tr(NEXT.month))}">&rsaquo;</button>
+        <button class="btn-quiet" type="button" data-act="today">${esc(tr("cal.today"))}</button></div>${grid(byDate)}
         ${st.weekBelow ? weekGrid(byDate) : dayGrid(byDate)}${dayPanel(byDate)}`;
     } else if (st.view === "week" || st.view === "day") {
       const [a, b] = spanDays();
       const title = a === b ? dayLabel(a, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${dayLabel(a, { day: "numeric", month: "short" })} to ${dayLabel(b, { day: "numeric", month: "short", year: "numeric" })}`;
-      body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous ${st.view}">&lsaquo;</button>
-        <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(a, b))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="Next ${st.view}">&rsaquo;</button>
-        <button class="btn-quiet" type="button" data-act="today">Today</button></div>${weekStrip(byDate)}${dayPanel(byDate)}${weekGrid(byDate)}`;
+      body = `<div class="cal-nav"><button class="btn-quiet" type="button" data-act="prev" aria-label="${esc(tr(PREV[st.view]))}">&lsaquo;</button>
+        <h3 class="cal-month">${esc(title)}${st.hebrew ? `<span class="cal-month-he">${esc(hebrewSpan(a, b))}</span>` : ""}</h3><button class="btn-quiet" type="button" data-act="next" aria-label="${esc(tr(NEXT[st.view]))}">&rsaquo;</button>
+        <button class="btn-quiet" type="button" data-act="today">${esc(tr("cal.today"))}</button></div>${weekStrip(byDate)}${dayPanel(byDate)}${weekGrid(byDate)}`;
     } else {
       const parts = [];
       for (let i = 0; i < days; i++) {
@@ -392,11 +405,16 @@ export async function render(host, ctx) {
     const notes = hebNote + st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
     const setup = !active.length ? '<p class="hint">To see Gmail, Outlook or family calendars here, add them in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
     const exp = '<div class="cal-export"><button class="btn-quiet" type="button" data-act="ics">Export to a calendar file</button></div>';
+    // A repaint under a focused day cell puts focus back on the same day (keys, a pick, or a late refresh).
+    const act = document.activeElement;
+    const focusDay = st.focusDay || (act && main.contains(act) && act.closest(".cal-grid") && act.dataset ? act.dataset.day : "");
+    st.focusDay = "";
     const old = main.querySelector("[data-scroll='grid']");
     if (old) st.scroll = old.scrollTop;
     const page = window.scrollY;
     const [top, opts] = chips();
     main.innerHTML = `${top}${body}${notes}${comingUp()}${opts}${exp}${pv.chip()}${setup}`;
+    if (focusDay) { const b = [...main.querySelectorAll(".cal-grid [data-day]")].find((x) => x.dataset.day === focusDay); if (b) b.focus({ preventScroll: true }); }
     applyCss(main); // the grid height comes from --row, so it is set before the scroll position
     const box = main.querySelector("[data-scroll='grid']");
     if (box) box.scrollTop = st.scroll == null ? Math.max(0, ((nowMin() - 60) / 60) * ROW) : st.scroll;
@@ -501,6 +519,40 @@ export async function render(host, ctx) {
       if (g && Boolean(g.closed) === d.open) { g.closed = !d.open; ctx.setConfig({ groups: st.groups }); }
     }
   }, { capture: true });
+
+  // Month grid keys (ARIA grid pattern): arrows move a day or a week, Home and End the week, Page keys the month,
+  // Ctrl+Home and Ctrl+End the month. The month is one tab stop (roving tabindex); Enter and Space pick the day.
+  root.addEventListener("keydown", (event) => {
+    const cell = event.target.closest ? event.target.closest(".cal-grid [data-day]") : null;
+    if (!cell || event.altKey || event.metaKey) return;
+    const cur = cell.dataset.day;
+    const rtl = getComputedStyle(root).direction === "rtl";
+    const wd = (log.dateOf(cur).getDay() + 6) % 7;
+    const d = log.dateOf(cur);
+    const shift = (n) => { const first = new Date(d.getFullYear(), d.getMonth() + n, 1); return log.ymd(new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()))); };
+    let next = "";
+    switch (event.key) {
+      case "ArrowLeft": next = log.addDays(cur, rtl ? 1 : -1); break;
+      case "ArrowRight": next = log.addDays(cur, rtl ? -1 : 1); break;
+      case "ArrowUp": next = log.addDays(cur, -7); break;
+      case "ArrowDown": next = log.addDays(cur, 7); break;
+      case "Home": next = event.ctrlKey ? log.ymd(new Date(d.getFullYear(), d.getMonth(), 1)) : log.addDays(cur, -wd); break;
+      case "End": next = event.ctrlKey ? log.ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)) : log.addDays(cur, 6 - wd); break;
+      case "PageUp": next = shift(-1); break;
+      case "PageDown": next = shift(1); break;
+      default: return;
+    }
+    event.preventDefault();
+    const target = [...root.querySelectorAll(".cal-grid [data-day]")].find((b) => b.dataset.day === next);
+    if (target) {
+      root.querySelectorAll(".cal-grid [data-day][tabindex='0']").forEach((b) => { b.tabIndex = -1; });
+      target.tabIndex = 0;
+      target.focus();
+      return;
+    }
+    st.y = Number(next.slice(0, 4)); st.m = Number(next.slice(5, 7)) - 1; st.sel = next; st.focusDay = next;
+    st.remote = []; paint(); refreshRemote(); refreshHeb();
+  });
 
   root.addEventListener("submit", (event) => {
     if (event.target.dataset && event.target.dataset.pv) { event.preventDefault(); pv.submit(event.target); }

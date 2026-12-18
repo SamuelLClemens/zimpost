@@ -33,6 +33,7 @@ const R = 15.91549 * (SZ / 42); // pathLength="100" on each circle keeps a dash 
 let seq = 0;
 
 const SAVE_FAIL = "Not saved. Check the phone's storage and try again.";
+const DATE_ERR = "Pick a date.";
 const AMOUNT_ERR = {
   empty: () => "Type an amount.",
   bad: () => "Type the amount as a number, for example 12.50.",
@@ -146,17 +147,21 @@ export async function render(host, ctx) {
         <label class="bud-f">New category name<input name="catname" type="text" maxlength="${bd.LABEL_MAX}" autocomplete="off" value="${esc(st.catName)}"></label>
         <button class="btn-quiet" type="button" data-act="catsave">Save category</button>
         <button class="btn-quiet" type="button" data-act="catcancel">Cancel</button></div>` : "";
+    // An error is tied to the field it is about (ZP2-2): aria-invalid and aria-describedby on that field.
+    const bad = err ? (err === DATE_ERR ? "date" : "amount") : "";
+    const errId = `${uid}-err-${kind}`;
+    const mark = (name) => (bad === name ? ` aria-invalid="true" aria-describedby="${errId}"` : "");
     const when = f.monthly ? `<p class="hint">Counts once in ${esc(monthName(bd.monthOf(f.date || today())))}.</p>` : "";
     return `<form class="bud-form" data-form="${kind}" autocomplete="off" novalidate>
       <div class="bud-pair">
-        <label class="bud-f">Amount<input name="amount" type="text" inputmode="decimal" maxlength="20" placeholder="0.00" value="${esc(f.amount)}"></label>
+        <label class="bud-f">Amount<input name="amount" type="text" inputmode="decimal" maxlength="20" placeholder="0.00" value="${esc(f.amount)}"${mark("amount")}></label>
         <label class="bud-f bud-cur">Currency<select name="cur">${curOptions(f.cur)}</select></label></div>
       <label class="bud-f">Category<select name="cat">${catOptions(f.cat, isAdd)}</select></label>${newCat}
       <label class="bud-f">Details (optional)<input name="note" type="text" maxlength="${bd.NOTE_MAX}" placeholder="Lunch, bus, rent"${list ? ` list="${uid}-t"` : ""} value="${esc(f.note)}"></label>${list}
       <div class="bud-pair">
-        <label class="bud-f bud-date">Date<input name="date" type="date" value="${esc(f.date)}"></label>
+        <label class="bud-f bud-date">Date<input name="date" type="date" value="${esc(f.date)}"${mark("date")}></label>
         <label class="bud-check"><input name="monthly" type="checkbox"${f.monthly ? " checked" : ""}> Monthly (rent, a phone plan)</label></div>
-      ${when}${err ? `<p class="hint bud-err" role="alert">${esc(err)}</p>` : ""}
+      ${when}${err ? `<p class="hint bud-err" id="${errId}" role="alert">${esc(err)}</p>` : ""}
       <div class="bud-acts">${isAdd ? '<button class="btn" type="submit">Add expense</button>'
         : '<button class="btn" type="submit">Save</button><button class="btn-quiet" type="button" data-act="editcancel">Cancel</button>'}</div></form>`;
   }
@@ -291,9 +296,9 @@ export async function render(host, ctx) {
     const d = st.targetDraft || { amount: t ? money.toDecimal(t.minor, t.cur) : "", per: t ? t.per : "month" };
     const now = t ? `<p class="hint">Now: ${esc(money.format(t.minor, t.cur))} ${t.per === "day" ? "a day" : "a month"}.</p>` : "";
     return fold("target", "Target", `${now}<form class="bud-form" data-form="target" autocomplete="off" novalidate>
-      <div class="bud-pair"><label class="bud-f">Amount in ${esc(home())}<input name="amount" type="text" inputmode="decimal" maxlength="20" value="${esc(d.amount)}"></label>
+      <div class="bud-pair"><label class="bud-f">Amount in ${esc(home())}<input name="amount" type="text" inputmode="decimal" maxlength="20" value="${esc(d.amount)}"${st.targetErr ? ` aria-invalid="true" aria-describedby="${uid}-err-target"` : ""}></label>
       <label class="bud-f">For<select name="per"><option value="month"${d.per === "month" ? " selected" : ""}>A month</option><option value="day"${d.per === "day" ? " selected" : ""}>A day</option></select></label></div>
-      ${st.targetErr ? `<p class="hint bud-err" role="alert">${esc(st.targetErr)}</p>` : ""}
+      ${st.targetErr ? `<p class="hint bud-err" id="${uid}-err-target" role="alert">${esc(st.targetErr)}</p>` : ""}
       <div class="bud-acts"><button class="btn" type="submit">Save target</button>${t ? '<button class="btn-quiet" type="button" data-act="tclear">Clear target</button>' : ""}</div></form>`);
   }
 
@@ -363,7 +368,7 @@ export async function render(host, ctx) {
   function readForm(f) {
     const p = money.parseAmount(f.amount, f.cur);
     if (!p.minor) return { error: AMOUNT_ERR[p.error](f.cur, p.digits) };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || "")) return { error: "Pick a date." };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || "")) return { error: DATE_ERR };
     const date = f.monthly ? `${bd.monthOf(f.date)}-01` : f.date;
     const cat = st.cats.some((c) => c.id === f.cat) ? f.cat : "other";
     return { item: { kind: "exp", date, minor: p.minor, cur: f.cur, cat, note: String(f.note || "").trim().slice(0, bd.NOTE_MAX), monthly: !!f.monthly } };
@@ -373,7 +378,7 @@ export async function render(host, ctx) {
 
   async function addExpense() {
     const r = readForm(st.form);
-    if (r.error) { st.err = r.error; paint(); root.querySelector('[data-form="add"] [name="amount"]').focus(); return; }
+    if (r.error) { st.err = r.error; paint(); (root.querySelector('[data-form="add"] [aria-invalid="true"]') || root.querySelector('[data-form="add"] [name="amount"]')).focus(); return; }
     const ok = await change((cur) => log.append(cur, { op: "add", id: log.newId().replace(/^ev-/, "ex-"), item: r.item }));
     if (ok) {
       st.err = "";
@@ -452,7 +457,7 @@ export async function render(host, ctx) {
       if (document.activeElement && document.activeElement.name === "catname") await saveCat(); else await addExpense();
     } else if (kind === "edit") {
       const r = readForm(st.editForm);
-      if (r.error) { st.editErr = r.error; paint(); return; }
+      if (r.error) { st.editErr = r.error; paint(); const bf = root.querySelector('[data-form="edit"] [aria-invalid="true"]'); if (bf) bf.focus(); return; }
       const id = st.edit;
       const ok = await change((cur) => log.append(cur, { op: "edit", id, patch: r.item }));
       if (ok) { st.edit = null; st.editForm = null; st.editErr = ""; st.ym = bd.monthOf(r.item.date); }

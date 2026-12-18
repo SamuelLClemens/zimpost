@@ -65,6 +65,11 @@ jobs:
       - name: Touch targets (44 px, names, Tab path, focus, safe-area insets at 375 px on every screen)
         if: always()
         run: python3 -I scripts/browser/test_targets.py
+      - name: Month grid semantics and keys, error links on forms, labels, 44 px label rows (ZP2-2, 375 and 1440 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_a11y_forms.py
+          WIDTH=1440 python3 -I scripts/browser/test_a11y_forms.py
       - name: Taps and the add flow (44 px on Calendar, Lists, More, Settings, add button clear of the grid, chart text, task lands, quiz only from the start page, Escape on the event form, 375 and 1440 px)
         if: always()
         run: |
