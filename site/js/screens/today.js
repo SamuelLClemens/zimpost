@@ -11,13 +11,15 @@ import { line } from "../lib/line-icons.js";
 import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js";
 import { mount as mountQuickAdd } from "../lib/quickadd.js";
 import { mount as mountNotSet } from "../lib/today-empty.js";
+import { mount as mountMore } from "../lib/today-more.js";
 import * as postmark from "../lib/postmark.js";
 import { mount as mountSky } from "../lib/skyline.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { timeText, prefs } from "../lib/fmt-tap.js";
 
-const ORDER = ["weather", "todo", "calendar", "mycal", "shopping", "notes", "stocks", "budget", "news", "tools", "calm", "glance"];
+// Weather, then the cards that say something Now and Next do not; To-do and Calendar repeat them and come after.
+const ORDER = ["weather", "news", "stocks", "budget", "people", "habits", "todo", "calendar", "mycal", "shopping", "notes", "tools", "calm", "glance"];
 // The part of the day, a quiet word over the date (hours 5-10, 11-16, 17-22, else night).
 const DAY_PARTS = ["today.partMorning", "today.partAfternoon", "today.partEvening", "today.partNight"];
 const rank = (card) => { const i = ORDER.indexOf(card.type); return i < 0 ? ORDER.length : i; };
@@ -87,6 +89,7 @@ export function render(root) {
   root.insertBefore(cards, stack);
   cards.append(cardsHead, stack);
   mountNotSet(stack, alive);
+  mountMore(stack, alive);
   root.prepend(hello);
   hello.after(cols);
   cols.append(top, cards);

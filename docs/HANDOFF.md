@@ -1,8 +1,8 @@
 # Handoff: 2026-12-18 (ZP-DESIGN2; ZP-SKYLINE; ZP-DONE-FEEL;  ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`; audit `docs/AUDIT-2026-12-17.md`; before it PRs 147 to 165)
 
-## ZP-DESIGN2, Today redesign (2026-12-18, PR open, NOT merged: critic 74.5 twice, pass is 85)
+## ZP-DESIGN2, Today redesign (2026-12-18, PR open, NOT merged: critic 78.5, pass is 85)
 - Three isolated directions (A list, B timeline, C editorial); B built: timeline spine, day-part kicker, Sky line as day ruler, add line above Now (fields on focus), tile band rules. `DESIGN.md`, shots in `docs/design/zp-design2/`, desk entry in the newest owner-desk file.
-- Round 4 (owner asked): label, hint, toast above tab bar, names in Not set up; still 74.5. Left: tile grid is stock (3 or 4 tiles, rest behind More), repeats Now and Next. After a CSS edit run `build-css.py` first.
+- Rounds 4, 5 (owner asked): label, hint, toast above tab bar, tile fold (`lib/today-more.js`); critic 78.5. Left: phone fold shows two Next rows, stock tile look. After a CSS edit run `build-css.py` first.
 
 ## ZP-SKYLINE, the Sky line (2026-12-17)
 - Band under the date on Today: sunrise to sunset with "now" (a ring; a moon at night, sunset to next sunrise). Polar day or night say so in words. No saved place: nothing is drawn, no room taken.

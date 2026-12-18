@@ -1546,12 +1546,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .today-top .qa:not(:focus-within):not(:has(.qa-text:not(:placeholder-shown))) .qa-fields { display: none; }
 .nx-hint { margin: 0; padding-inline-start: calc(var(--node) + var(--sp-2)); font-size: var(--fs-small); color: var(--muted); }
 .nx-hint[hidden] { display: none; }
-/* Tiles: a rule in the logo band colour of their group; Weather leads at full width on a phone. */
-.stack[data-tiles] .wcard { border-block-start: 4px solid var(--border-strong); }
-.stack[data-tiles] .wcard[data-group="today"] { border-block-start-color: var(--stripe-today); }
-.stack[data-tiles] .wcard[data-group="money"] { border-block-start-color: var(--stripe-money); }
-.stack[data-tiles] .wcard[data-group="world"] { border-block-start-color: var(--stripe-world); }
-.stack[data-tiles] .wcard[data-group="home"] { border-block-start-color: var(--stripe-home); }
+/* Tiles: the group colour lives on the icon chip; Weather leads at full width on a phone. */
 @media (max-width: 899px) { .stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { grid-column: 1 / -1; } }
 /* Add a task: a text field with a round button, then the list and date fields (same look as every field). */
 .plus { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: var(--r-pill); cursor: pointer; }
@@ -1606,7 +1601,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 /* Round 4 (ZP-DESIGN2): a visible label and a quiet placeholder on the add line; no dotted time cue on Today;
    "Not set up yet" names what is in it. */
 .qa-lab { display: block; padding-inline: var(--sp-2); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-block-end: var(--sp-1); }
-.qa-text::placeholder { color: var(--muted); opacity: 1; font-style: italic; }
+.qa-text::placeholder { color: var(--muted); opacity: 1; font-style: normal; }
 .today-top .f-tap, .now .f-tap { text-decoration: none; }
 .notset > summary { flex-wrap: wrap; }
 .notset-names { flex-basis: 100%; order: 3; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
@@ -1614,6 +1609,11 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .today-top .qa-row { flex-wrap: wrap; }
 .today-top .qa-lab { flex: 1 0 100%; margin-block-end: 0; }
 .today-top .qa-text { flex: 1 1 0; }
+
+/* "More cards" (lib/today-more.js): tiles past the first few fold away until the button is pressed. */
+.stack[data-tiles]:not([data-all]) .wcard[data-extra="1"] { display: none; }
+.more-cards { display: flex; align-items: center; justify-content: center; inline-size: 100%; min-height: 48px; margin-block-start: var(--sp-2); font: inherit; font-weight: 650; font-size: var(--fs-ui); color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); cursor: pointer; }
+.more-cards[hidden] { display: none; }
 /* ---- quickadd.css ---- */
 /* Quick add bar on Today (ZP-QUICKADD-1, mock-up C): one pill line with the round add button, a preview line, then the
    date field and the list select side by side. Field, button, date and select styles come from today.css (.f, .plus, .dat, .sel). */

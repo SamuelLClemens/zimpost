@@ -191,4 +191,4 @@ Copied from the owner's portfolio queue of the same date.
 
 ## ZP-DESIGN2 follow-ups (2026-12-18)
 - Shipped already from the 2026-12-17 queue: ZP-TILES-INFO (PR 167), ZP-NEWS-IMG (PR 168), Postmark and Sky line of ZP-FUN-1 (PRs 171, 172).
-- Today after round 4 (74.5 of 100): fewer tiles by default (3 or 4, rest behind More), tiles that do not repeat Now and Next, per-tile bars with a meaning, a "e.g." placeholder, three Next rows above the phone fold. Done in round 4: label, hint, Due toast above the tab bar, names in "Not set up yet".
+- Today after round 5 (78.5 of 100): shorter date and Sky line block so three Next rows fit the phone fold; no box around the add pill; quieter "Not set up yet"; stronger small grey text; check the dimmed-looking Habits tile in dark mode. Done in rounds 4 and 5: label, hint, Due toast above the tab bar, tile fold, "e.g." placeholder.
