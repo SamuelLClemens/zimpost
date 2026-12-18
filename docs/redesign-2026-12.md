@@ -255,6 +255,8 @@ ZP-FIRSTRUN and ZP-QUICKADD-2 keep their place in the build order: FIRSTRUN goes
 first visit teaches the new Home once; QUICKADD-2 goes with the one box in RD2. The re-score, ZP-I18N2,
 ZP-ONEVOICE and ZP-MEASURE-2 stay after the redesign.
 
+**2026-12-18:** direction A is in force; the owner's picks for Calendar, News and the bars, the one bar place (new slice ZP-BAR1) and the canvas link are in `docs/redesign-canvas-2026-12-18.md`. The current order is `docs/DESIGN-MASTER.md` 7.2.
+
 Choosing **B** swaps RD5 and RD6 to come right after RD1. Choosing **C** moves RD9 and RD10 right after
 RD2, and most of its value waits for RD11.
 

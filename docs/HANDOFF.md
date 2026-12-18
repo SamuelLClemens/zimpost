@@ -1,4 +1,7 @@
-# Handoff: 2026-12-18 (ZP-DESIGN2; ZP-SKYLINE; ZP-DONE-FEEL;  ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`; audit `docs/AUDIT-2026-12-17.md`; before it PRs 147 to 165)
+# Handoff: 2026-12-18 (ZP-REDESIGN-CANVAS; ZP-DESIGN2; ZP-SKYLINE; ZP-DONE-FEEL; ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`)
+
+## ZP-REDESIGN-CANVAS (2026-12-18, docs only)
+- Clickable canvas of every screen at 375 and 1440 px plus the family iPad; owner picked Calendar A, News A, bars A. All in `docs/redesign-canvas-2026-12-18.md`; order in `DESIGN-MASTER.md` 7.2. New first slice ZP-BAR1 (one bar place). Fifth tab open on the owner desk.
 
 ## ZP-DESIGN2, Today redesign (2026-12-18, PR 173; shipped at critic about 74 on the owner's word, target 85 open)
 - Three isolated directions (A list, B timeline, C editorial); B built: timeline spine, day-part kicker, Sky line as day ruler, add line above Now (fields on focus). `DESIGN.md`, shots in `docs/design/zp-design2/`, desk entry in the newest owner-desk file.
@@ -23,13 +26,7 @@
 - Today = date, Now (one big card), Next (two rows), add-task form, Later (folded, count), then every card as a tile (2 columns; a tap opens the card at full width; view only). Rule in `lib/today-rank.js`, data in `lib/today-plan.js`, screen `screens/today.js`. Line icons and moon phases: `lib/line-icons.js`.
 - Owner desk: Tonight hides a task until 18:00 (device only, `todaySnooze`); the List field shows only with two or more To-do cards (named To-do 1, 2); drag to reorder is not on the Today tiles.
 
-## Week of 2026-12-14 (Zimpost master 3): PRs 147 to 160, all merged
-- Hygiene: M5, C12b (`check_spacing.py`), FLAKE1 (`harness.settle()`), C13 (`dead-code`), T16 (`notes`), UI7.
-- Cards E1, E5, E6, E7 (153 to 159): only E1 sends a request. `wait_for` returns quietly on a timeout: assert its result.
-- Then (PRs 162, 163): app search (ZP-SEARCH1): `#/search`; `lib/search-match.js`, `lib/search-index.js`, `screens/search.js`; `scripts/browser/test_search.py`. Gaps: a result opens the page, not the exact note or event.
-- D1 QR sharing: owner desk (D-S11), never self-merge. Gaps: add-form link; swipe row actions; exact search result.
-
-Earlier: ZP-A11Y1 (`browser/test_a11y.py`), ZP-UPD1 (`docs/update-delivery.md`).
+## Week of 2026-12-14: PRs 147 to 163 merged (hygiene, cards E1 to E7, app search `#/search`). D1 QR sharing: owner desk (D-S11), never self-merge.
 
 ## Nightaroo (NR-1, NR-3, NR-6)
 - Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.
@@ -54,4 +51,4 @@ Earlier: ZP-A11Y1 (`browser/test_a11y.py`), ZP-UPD1 (`docs/update-delivery.md`).
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md and docs/HANDOFF.md. Build ZP-RD1 (brief: `zp-redesign-handover.md` in the shared notes folder; direction A, Dashboard). The Sky line is `.sky` in Today's date block: keep it as one piece. Merge without `--delete-branch`: it also removes the worktree folder.
+> Read CLAUDE.md and docs/HANDOFF.md. Build ZP-BAR1 (`docs/redesign-canvas-2026-12-18.md` sections 3 and 7; fold in or replace `fix/zp-due-toast` 97a1840, never delete it unasked). Then ZP-RD1 (brief `zp-redesign-handover.md` in the shared notes folder; keep bc02195 on `feat/zp-rd1-pages`). Merge without `--delete-branch` in a worktree.
