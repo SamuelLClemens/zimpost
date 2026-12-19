@@ -51,6 +51,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - `site/_headers` is in the manifest: a header change reaches installed copies only through a new version.
 - Reload to a new version only when no input is unsaved.
 - Tickers, calendar links and personal values never go in a URL, log or commit.
+- 2026-12-19: Household sharing (M3) slices list edge cases: other users' data, offline edits, moved or minimized card state, unsaved input on update. Before M3 run /security-review and the Anthropic security plugin once. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
 
 ## 8. Needs the owner
 - Accounts, sign-ins, secrets, calendar links, the app key: the owner types them, never Claude.
