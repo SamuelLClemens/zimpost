@@ -85,8 +85,8 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .chip { font: inherit; font-size: var(--fs-s); font-weight: 700; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 var(--sp-4); min-height: 44px; cursor: pointer; }
 .chip[hidden] { display: none; }
 /* The update notice (ZP2-1): a calm bar at the top that stays in view while scrolling, so it is seen without hunting for the footer. */
-.update-bar { position: sticky; top: env(safe-area-inset-top); z-index: 30; display: flex; justify-content: center; padding: 0 var(--sp-4); }
-.update-bar:has(.chip:not([hidden])) { padding-block: var(--sp-2); background: var(--bg); border-bottom: 1px solid var(--line); }
+/* The update notice is a bar in the one bar place (bar-slot.js, postmark.css .bar-card). */
+.update-bar .chip { min-block-size: 44px; font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; padding: 0 var(--sp-2); cursor: pointer; }
 /* The two footer links sit side by side, so the footer is two lines tall and fixed in height. */
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; }
 /* Link to the separate ZimplyTax app (PLAN "ZimplyTax link"). */

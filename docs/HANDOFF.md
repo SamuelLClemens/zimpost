@@ -1,5 +1,10 @@
 # Handoff: 2026-12-18 (ZP-REDESIGN-CANVAS; ZP-DESIGN2; ZP-SKYLINE; ZP-DONE-FEEL; ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`)
 
+## ZP-BAR1, one bar place (2026-12-20)
+- `lib/bar-slot.js` decides which bar shows: Not saved, Save failed, Postmark, Update ready, Due (in that order); the rest wait hidden and follow. Shared look `.bar-card` in `css/postmark.css` (ink card, 600 px centred on a computer); the quiz shows none except Not saved. Postmark now keeps a Postmark and a failure bar separately (`hide("done")`, `hide("fail")`) and its clock waits while hidden.
+- Test `test_bar_slot.py` (all pairs, both widths). Next: ZP-RD1 (see the next session prompt).
+- Playbook: after CSS edits run `build-css.py`, then `build-manifest.py`; a seeded Due task raises the real Due bar in browser tests, hide it first.
+
 ## ZP-REDESIGN-CANVAS (2026-12-18, docs only)
 - Clickable canvas of every screen at 375 and 1440 px plus the family iPad; owner picked Calendar A, News A, bars A. All in `docs/redesign-canvas-2026-12-18.md`; order in `DESIGN-MASTER.md` 7.2. New first slice ZP-BAR1 (one bar place). Fifth tab open on the owner desk.
 
@@ -12,21 +17,11 @@
 - Sums and words in `lib/skyline-calc.js` (pure; reuses `sunTimes`, `moonOn`), page part `lib/skyline.js` (`mount(host)`: first saved place, zone from its weather card's reading, else the phone's; refreshes each minute and on return; cleans up when its element leaves). `css/skyline.css`. Words `sky.*` in `strings/en.json`.
 - Tests: `scripts/test_skyline.js` (fixed dates and places), `browser/test_skyline.py` (fixed clock by `?at=`, CI, 375 and 1440). For the redesign: move `.sky` as one piece.
 
-## ZP-DONE-FEEL, the Postmark (2026-12-17)
-- `lib/postmark.js` + `css/postmark.css`, self-contained for the redesign: `done({title, undo, onUndone, after})` shows a fixed bar (stamp with the date, "Done: title", Undo, 10 s, held while touched or focused); `fail(text, {retry, after})` an alert with Dismiss. Words in `strings/en.json` (`postmark.*`).
-- Today: a tick whose write stays in memory only (`pieces.isUnsaved`) is taken back, the task stays open, the bar says so. Undo = `tp.reopen`. Still stamp under reduced motion.
-- Test `test_postmark.py` (CI, 375 and 1440): stamp, Tab order, contrast, Undo, reload, failed save.
-
-## ZP-STEADY (2026-12-17)
-- The wide layout belongs to the page: `html[data-wide]` is set before the first paint by `js/early.js` (now in the head) and per route by `markWide` in `lib/steady.js`; same list in both.
-- Card pages show a card only once the cards above it are drawn (`inOrder`, `data-wait`; a slow card holds the rest at most 1 s, 8 s in all). Today tiles keep their height and skip this.
-- Test `scripts/browser/test_steady.py` (CI): 6 screens, fast and slow files, limit 0.1. `harness.wait_for` no longer takes a thrown error for "ready".
+## ZP-DONE-FEEL and ZP-STEADY (2026-12-17): see `docs/PLAN-DONE.md` and git history.
 
 ## ZP-TODAY-B: Today as mock-up B (2026-12-16, `docs/mockups/zp-today-2026-12-16/`)
 - Today = date, Now (one big card), Next (two rows), add-task form, Later (folded, count), then every card as a tile (2 columns; a tap opens the card at full width; view only). Rule in `lib/today-rank.js`, data in `lib/today-plan.js`, screen `screens/today.js`. Line icons and moon phases: `lib/line-icons.js`.
 - Owner desk: Tonight hides a task until 18:00 (device only, `todaySnooze`); the List field shows only with two or more To-do cards (named To-do 1, 2); drag to reorder is not on the Today tiles.
-
-## Week of 2026-12-14: PRs 147 to 163 merged (hygiene, cards E1 to E7, app search `#/search`). D1 QR sharing: owner desk (D-S11), never self-merge.
 
 ## Nightaroo (NR-1, NR-3, NR-6)
 - Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.

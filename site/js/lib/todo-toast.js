@@ -13,6 +13,8 @@ export function message(tasks) {
   return tasks.length === 1 ? `Due: ${first}` : `${tasks.length} tasks due: ${first} and ${tasks.length - 1} more`;
 }
 
+import { claim, free } from "./bar-slot.js";
+
 let el = null;
 
 export function show(text, onDismiss) {
@@ -29,9 +31,11 @@ export function show(text, onDismiss) {
   b.addEventListener("click", () => { hide(); if (onDismiss) onDismiss(); });
   el.append(p, b);
   document.body.appendChild(el);
+  claim("due", el);
 }
 
 export function hide() {
+  if (el) free("due", el);
   if (el && el.parentNode) el.parentNode.removeChild(el);
   el = null;
 }
