@@ -333,6 +333,7 @@
  "shell.phoneCheckup": "Phone Checkup",
  "shell.privacy": "Privacy",
  "shell.retryNow": "Retry now",
+ "shell.notSavedHint": "Your change is kept on this screen until it saves.",
  "shell.search": "Search",
  "shell.settings": "Settings",
  "shell.storageBlocked": "storage blocked",

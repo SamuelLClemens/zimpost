@@ -104,6 +104,11 @@ jobs:
         run: |
           python3 -I scripts/browser/test_postmark.py
           WIDTH=1440 python3 -I scripts/browser/test_postmark.py
+      - name: One bar place (five bars, one shown, order, waiting bar follows, 375 and 1440 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_bar_slot.py
+          WIDTH=1440 python3 -I scripts/browser/test_bar_slot.py
       - name: Sky line on Today (day, night, polar, other zone, no place, fixed clock, 375 and 1440 px)
         if: always()
         run: |

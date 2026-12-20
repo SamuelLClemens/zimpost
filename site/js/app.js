@@ -1,6 +1,7 @@
 // Zimpost router (at most 300 lines). Screens live in js/screens/, helpers in js/lib/.
 import { initUpdates } from "./lib/update.js";
 import { initSaveBar } from "./lib/save-bar.js";
+import { claim } from "./lib/bar-slot.js";
 import { isPending, refresh as refreshSaveBar } from "./lib/save-state.js";
 import { render as today } from "./screens/today.js";
 import { calendar, lists, more } from "./screens/pages.js";
@@ -81,8 +82,9 @@ stringsReady.then(() => arrive("strings"));
 
 initSaveBar();
 const chip = document.getElementById("update-chip");
+const updateBar = chip.closest(".update-bar");
 initUpdates({
   onVersion: (v) => { if (v) { shownVersion = v; versionLine.textContent = i18n.t("shell.version", { v }); } },
-  onReady: (reload) => { chip.hidden = false; chip.onclick = reload; },
+  onReady: (reload) => { chip.hidden = false; chip.onclick = reload; claim("update", updateBar); },
   isDirty: unsavedNow,
 });

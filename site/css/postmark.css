@@ -1,8 +1,7 @@
 /* The Postmark (ZP-DONE-FEEL, lib/postmark.js): a bar above the tabs with a round postmark and Undo. Fixed, so nothing
    on the page moves. Opposite ground (ink by day, cream by night); the stamp and the buttons in the logo orange.
    Failure: the same bar with the words in full and a thicker start edge; never red. */
-.pm { position: fixed; inset-inline: var(--sp-3); inset-block-end: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--sp-3)); z-index: 50; display: flex; align-items: center; gap: var(--sp-3);
-  max-inline-size: 520px; margin-inline: auto; min-block-size: 64px; padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); color: var(--inv-text); background: var(--inv-bg); border-radius: var(--r-ctl); font-size: var(--fs-ui); }
+.pm { gap: var(--sp-3); }
 .pm[data-kind="fail"] { border-inline-start: 6px solid var(--inv-accent); }
 .pm-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pm-stamp { flex: none; inline-size: 52px; block-size: 52px; color: var(--inv-accent); transform: rotate(-8deg); }
@@ -17,4 +16,14 @@
 .pm-btn:focus-visible { outline: 2px solid var(--inv-accent); }
 @keyframes pm-stamp { from { transform: rotate(-8deg) scale(1.5); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { .pm-stamp { animation: pm-stamp var(--t-slow) ease-out; } }
-@media (min-width: 1024px) { .pm { inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); inset-inline-start: calc(var(--rail-w) + var(--sp-3)); } }
+
+/* One bar place (ZP-BAR1, lib/bar-slot.js): Not saved, Save failed, the Postmark, Update ready and Due share this look
+   and this spot, a floating ink card above the tab bar (600 px wide, centred in the page, on a computer). One shows at a
+   time. Nothing here is red. The welcome quiz shows no bar except Not saved. */
+.bar-card { position: fixed; inset-inline: var(--sp-3); inset-block: auto calc(var(--tab-h, 0px) + env(safe-area-inset-bottom) + var(--sp-3)); z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  max-inline-size: 520px; margin-inline: auto; min-block-size: 64px; padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); color: var(--inv-text); background: var(--inv-bg); border: 0; border-radius: var(--r-ctl); font-size: var(--fs-ui); box-shadow: none; }
+.bar-card[hidden], body:has(.qz) .bar-card:not([data-bar="save"]) { display: none; } /* Not saved is the one bar the quiz keeps: lost input must be told */
+.bar-card .btn-quiet { min-block-size: 44px; min-inline-size: 64px; flex: none; font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; }
+.bar-card[data-bar="save"] { border-inline-start: 6px solid var(--inv-accent); }
+@media (min-width: 1024px) { .bar-card { inset-inline: var(--rail-w) 0; inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); max-inline-size: 600px; } }
+.bar-why { display: block; font-size: var(--fs-s); opacity: 0.85; margin-block-start: 2px; }

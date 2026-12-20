@@ -323,7 +323,7 @@ Every slice also ends with guards green and a check on the live site. Publisher 
 - 1. ZP-STEADY: shipped (`docs/PLAN-DONE.md`).
 - 2. ZP-DONE-FEEL: shipped (`docs/PLAN-DONE.md`).
 - 3. ZP-SKYLINE: shipped (`docs/PLAN-DONE.md`).
-- **Open, found while testing ZP-SKYLINE:** the "Due:" toast sits above the tab bar since ZP-DESIGN2, but both bars can still show at once. Now slice **ZP-BAR1** (one bar place, one bar at a time), before ZP-RD1.
+- **Open, found while testing ZP-SKYLINE:** the "Due:" toast sits above the tab bar since ZP-DESIGN2, but both bars can still show at once. Now slice **ZP-BAR1** (one bar place, one bar at a time), before ZP-RD1. **Shipped 2026-12-20 (ZP-BAR1, branch feat/zp-bar1):** `lib/bar-slot.js`, floating ink card, test `scripts/browser/test_bar_slot.py`. Branch fix/zp-due-toast is now superseded (kept until the owner approves its deletion).
 - **Redesign picks (2026-12-18):** direction A; Calendar A, News A, bars A; canvas, picks and the leader sources in `docs/redesign-canvas-2026-12-18.md`; slice order in `docs/DESIGN-MASTER.md` 7.2. Fifth tab (More or Family) open on the owner desk.
 - **4. ZP-FIRSTRUN** (Sonnet medium). Tell the truth about what works. Done: with no key, the last step lists apart what is ready and what needs a key; Today shows only the picked cards; a failed city says why; the "hold a card to move it" line is true or gone; existing layouts are unchanged (test). How a person gets a key: owner, ZP-KEY.
 - **5. ZP-QUICKADD-2** (Sonnet medium). Quick add never damages a title. Done: "Gym every Monday 7pm" keeps its full text or makes a real repeat; "on the 1st", "in 3 days" and "next week" set a date or stay whole; the form shows what it read before saving; parser tests cover each.

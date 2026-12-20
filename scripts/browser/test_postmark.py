@@ -125,6 +125,10 @@ def main():
         title = cdp.value("document.querySelector('.now-title').textContent")
         cdp.value("document.querySelector('.now [data-act=done]').click(); true")
         c.ok(bool(h.wait_for(cdp, "!!document.querySelector('.pm[data-kind=fail]')", timeout=10)), "a failed save shows a message bar")
+        # One bar place (ZP-BAR1): the real failed write also raises "Not saved" (higher rank), which shows first and
+        # the message bar waits. Clear that state, as a good retry would, so the message bar takes its turn.
+        c.ok(bool(cdp.value("!!document.querySelector('.bar-card[data-bar=save]:not([hidden])')")), "Not saved shows first, above the message bar")
+        cdp.value("""(async () => { const s = await import('/js/lib/save-state.js'); s.reset(); return true; })()""", wait=True)
         h.wait_for(cdp, "!!document.querySelector('.pm[data-kind=fail] .pm-btn')", timeout=5)
         f = cdp.value(BAR)
         c.ok(f["role"] == "alert" and f["text"] == f"Could not save. {title} is still open. Try again.", "the alert says in plain words that it was not saved and the task is still open", f["text"])
@@ -137,8 +141,8 @@ def main():
         # Storage works again: Done now succeeds.
         cdp.value("window.__zpIdbBroken = false; true")
         cdp.value("""(async () => { const s = await import('/js/lib/save-state.js'); await s.retryAll(); return true; })()""", wait=True)
-        cdp.value("document.querySelector('.pm .pm-btn:last-child').click(); true")
-        c.ok(cdp.value("document.querySelector('.pm') === null"), "Dismiss closes the message")
+        cdp.value("document.querySelector('.pm[data-kind=fail] .pm-btn:last-child').click(); true")
+        c.ok(cdp.value("document.querySelector('.pm[data-kind=fail]') === null"), "Dismiss closes the message")
         cdp.value("document.querySelector('.now [data-act=done]').click(); true")
         c.ok(bool(h.wait_for(cdp, "!!document.querySelector('.pm[data-kind=done]')", timeout=10)), "once storage works, Done shows the postmark again")
         h.settle(cdp, 500, 8000)
