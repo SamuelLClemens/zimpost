@@ -1,5 +1,10 @@
 # Handoff: 2026-12-18 (ZP-REDESIGN-CANVAS; ZP-DESIGN2; ZP-SKYLINE; ZP-DONE-FEEL; ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`)
 
+## ZP-RD1, pages and the way home (2026-12-21)
+- `#/c/<card id>` (`screens/card-page.js`, `cards.js` opts.single), `#/missing` for any unknown address (`screens/not-found.js`, `nav.validPath`), Home scroll kept (`app.js`), "Open page" link on an open Today tile. Calm light tokens (one accent, `--font-display` serif, header line 3 px), `docs/DESIGN.md`. Test `browser/test_card_pages.py`; `test_shell.py` now expects "no such page".
+- Critic 72 of 85 (not shipped to bar). Faults: Today has three primaries, Next list cramped at 1440, postmark only on empty pages. Three isolated directions not drawn (usage limit). Shots `docs/design/zp-rd1/`.
+- Trap: a larger serif in `.top` or the date broke the 320 px reflow check; keep `.top` wrapping.
+
 ## ZP-BAR1, one bar place (2026-12-20)
 - `lib/bar-slot.js` decides which bar shows: Not saved, Save failed, Postmark, Update ready, Due (in that order); the rest wait hidden and follow. Shared look `.bar-card` in `css/postmark.css` (ink card, 600 px centred on a computer); the quiz shows none except Not saved. Postmark now keeps a Postmark and a failure bar separately (`hide("done")`, `hide("fail")`) and its clock waits while hidden.
 - Test `test_bar_slot.py` (all pairs, both widths). Next: ZP-RD1 (see the next session prompt).

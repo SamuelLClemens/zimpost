@@ -103,13 +103,13 @@ def main():
                 side_ok = (m["barRight"] >= m["W"] - 2 and m["barLeft"] > 0) if he else (m["barLeft"] == 0 and m["barRight"] < m["W"] // 2)
                 c.ok(side_ok and m["barW"] < 300, f"{label}: the rail is on the {'right' if he else 'left'}", f"{m['barLeft']}..{m['barRight']}")
             shoot(cdp, shots, f"{tag}-{'today' if route == '/' else route[1:]}")
-        # Old routes and bad hashes. Settings keeps More marked; nothing throws.
+        # Old routes and bad hashes say so in words (ZP-RD1); nothing throws.
         for bad in ["#/nope", "#/%00", "#//", "#/calendar/x", "#/__proto__", "#/" + "a" * 500, "#constructor", "#/Settings"]:
             cdp.value(f"location.hash = {json.dumps(bad)}; true")
             h.settle(cdp, 500, 8000)
             cur = cdp.value("[...document.querySelectorAll('.tab[aria-current=page]')].map((t) => t.dataset.nav).join()")
             shown = cdp.value("document.querySelector('.page:not([hidden])').dataset.path")
-            c.ok(cur == "/" and shown == "/", f"bad hash {bad[:14]!r} falls back to Today", f"{cur} {shown}")
+            c.ok(shown == "/missing" and cur == "", f"bad hash {bad[:14]!r} says there is no such page", f"{cur} {shown}")
         cdp.value("location.hash = '#/settings'; true")
         h.settle(cdp, 600, 8000)
         c.ok(cdp.value("document.querySelector('.tab[aria-current=page]').dataset.nav") == "/more" and cdp.value("!!document.querySelector('.page:not([hidden]) form, .page:not([hidden]) .card')"), "#/settings still opens Settings, under More")

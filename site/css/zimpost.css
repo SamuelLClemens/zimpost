@@ -6,8 +6,8 @@
    the only action colour, logo red means danger only. Names from slice 1 are kept.
    scripts/check_contrast.py reads this file: keep the --name: #hex form. */
 :root {
-  --bg: #F7F1E3; --surface: #FFFFFF; --surface-2: #EFE5CC; --text: #0F1420; --muted: #46506B;
-  --line: #E4D8BC; --border-strong: #6B7390;
+  --bg: #F7F6F2; --surface: #FFFFFF; --surface-2: #EFEDE6; --text: #0F1420; --muted: #4A5368;
+  --line: #ECE9E1; --border-strong: #6B7390;
   /* The one primary-action colour (logo orange) and its label ink. Red means danger only. */
   --accent-fill: #D45F00; --on-accent: #0F1420; --accent: #A34800;
   --danger: #B3261C;
@@ -18,7 +18,7 @@
   --on-stripe: #FFFFFF; --inv-bg: #0F1420; --inv-text: #FFF3D6; --inv-accent: #F58220; --skel: #E4D8BC;
   /* Four-stripe band: today, money, world, home. "me" uses a hairline. */
   --stripe-today: #9C6A00; --stripe-money: #1C2F6B; --stripe-world: #2B6CC4; --stripe-home: #6A3FA6;
-  --stripe-h: 6px;
+  --stripe-h: 3px;
   /* Calendar palette (slice 13b): the owner picks one per calendar. The first four are the logo
      bands; never red (danger) or orange (action). Measured at 3:1 on the page, card and card row. */
   --cal-sun: #9C6A00; --cal-navy: #1C2F6B; --cal-sky: #2B6CC4; --cal-purple: #6A3FA6;
@@ -42,9 +42,11 @@
   --shadow: 0 1px 2px rgba(15, 20, 32, 0.08), 0 8px 24px rgba(15, 20, 32, 0.07);
   --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --t-fast: 120ms; --t-slow: 240ms;
-  --stripes: linear-gradient(to right,
-    var(--stripe-today) 0 25%, var(--stripe-money) 25% 50%,
-    var(--stripe-world) 50% 75%, var(--stripe-home) 75% 100%);
+  /* ZP-RD1, calm and light: the header band is one colour (the accent). The four logo bands stay as chart and calendar colours. */
+  --stripes: var(--accent-fill);
+  --font-display: ui-serif, "New York", Georgia, "Times New Roman", serif;
+  --shadow-card: 0 1px 2px rgba(15, 20, 32, 0.05), 0 6px 20px rgba(15, 20, 32, 0.05);
+  --chip-bg: color-mix(in srgb, var(--accent-fill) 14%, var(--surface));
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -62,6 +64,8 @@
     --up: #6CCB73; --down: #BDB5A2;
     --on-stripe: #0F1420; --inv-bg: #FFF3D6; --inv-text: #0F1420; --inv-accent: #A34800; --skel: #2E3852;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --shadow-card: none;
+    --chip-bg: color-mix(in srgb, var(--accent-fill) 22%, var(--surface));
   }
 }
 /* ---- app.css ---- */
@@ -78,8 +82,8 @@ a { color: var(--accent); }
 :root { --tab-h: 64px; --rail-w: 232px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .top, main, .foot { padding-left: var(--sp-4); padding-right: var(--sp-4); width: 100%; max-width: 560px; margin: 0 auto; }
-.top { display: flex; justify-content: space-between; align-items: center; padding-top: var(--sp-4); padding-bottom: var(--sp-3); }
-.brand { margin: 0; font-size: var(--fs-l); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.top { display: flex; flex-wrap: wrap; column-gap: var(--sp-2); justify-content: space-between; align-items: center; padding-top: var(--sp-4); padding-bottom: var(--sp-3); }
+.brand { margin: 0; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; letter-spacing: 0; text-transform: none; min-width: 0; overflow-wrap: anywhere; }
 /* Four-stripe band under the page header: today, money, world, home (PLAN section 7). */
 .band { height: var(--stripe-h); background: var(--stripes); }
 /* Header links of the pages that still use a nav in the top bar (Checkup, 404). */
@@ -121,7 +125,7 @@ body[data-route="/quiz"] { padding-block-end: env(safe-area-inset-bottom); }
 :root { --foot-h: 108px; }
 main { flex: 1; padding-top: var(--sp-4); padding-bottom: var(--sp-4); min-height: calc(100vh - env(safe-area-inset-top) - 40px); min-height: calc(100dvh - env(safe-area-inset-top) - 40px); }
 body[data-route="/quiz"] main { min-height: 0; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-4); margin: 0 0 var(--sp-3); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-4); margin: 0 0 var(--sp-3); }
 .hero { position: relative; overflow: hidden; border-radius: var(--r-hero); padding: calc(var(--sp-5) + var(--stripe-h)) var(--sp-4) var(--sp-5); }
 .hero::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--stripe-h); background: var(--stripes); }
 .hero h1 { margin: 0; font-size: var(--fs-xl); }
@@ -194,22 +198,31 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
   body :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { font-size: 16px; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Card page and the way home (ZP-RD1) */
+.page-back { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 44px; margin: 0 0 var(--sp-2); padding: 0 var(--sp-3) 0 var(--sp-2); border-radius: var(--r-pill); color: var(--accent); font-size: var(--fs-ui); font-weight: 600; text-decoration: none; }
+.page-back span { font-size: var(--fs-title); line-height: 1; }
+.page-back:hover { background: var(--surface-2); }
+.page-empty { text-align: start; }
+.page-empty h2 { margin: 0 0 var(--sp-2); font-family: var(--font-display); font-size: var(--fs-title); font-weight: 700; overflow-wrap: anywhere; }
+.stack[data-single] { display: block; max-width: 720px; }
+.stack[data-single] .wcard-fold { display: none; }
+.stack[data-single] .wcard-head { cursor: default; }
+.wcard-open { display: none; justify-self: start; margin-block-start: var(--sp-1); font-size: var(--fs-small); font-weight: 600; color: var(--accent); }
+.wcard[data-collapsed="0"] .wcard-open { display: inline-flex; align-items: center; min-height: 44px; }
+.page-stamp { display: block; width: 64px; height: 64px; margin: 0 0 var(--sp-3); fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; transform: rotate(-8deg); }
 /* ---- cards.css ---- */
 /* Card shell (PLAN 6.2), look D (ZP-UI3): hairline border, no shadow, 20 px corner, a 32 px chip in the group
    colour holds the icon, a 15 px title. Colours come from tokens.css only, so the contrast guard covers them. */
 .stack { display: grid; gap: var(--sp-3); }
 /* Waiting for the cards above it to be drawn (js/lib/steady.js). */
 .wcard[data-wait] { visibility: hidden; }
-.wcard { min-width: 0; max-width: 100%; position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.wcard { min-width: 0; max-width: 100%; position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
 .wcard-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); min-height: 56px; }
-.wcard-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-chip); background: var(--text); color: var(--on-stripe); }
+.wcard-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-pill); background: var(--chip-bg); color: var(--accent); }
 .wcard-icon svg { width: 20px; height: 20px; }
 .wcard-icon svg * { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
 .wcard-icon:empty { display: none; }
-.wcard[data-group="today"] .wcard-icon { background: var(--stripe-today); }
-.wcard[data-group="money"] .wcard-icon { background: var(--stripe-money); }
-.wcard[data-group="world"] .wcard-icon { background: var(--stripe-world); }
-.wcard[data-group="home"] .wcard-icon { background: var(--stripe-home); }
 .wcard-titles { flex: 1; min-width: 0; }
 .wcard-title { margin: 0; font-size: var(--fs-ui); font-weight: 650; }
 .wcard-sum { margin: 0; color: var(--muted); font-size: var(--fs-small); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
@@ -1417,7 +1430,7 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
    one number and one short label. Labels cut at 2 lines only where the full text is on the tile's title and in the
    Calendar tab. */
 .today-hello { margin: 0 0 var(--sp-3); }
-.today-date { margin: 0; font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.today-date { margin: 0; font-family: var(--font-display); font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 600; overflow-wrap: anywhere; }
 .today-sum { margin: var(--sp-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-snug); color: var(--text); overflow-wrap: anywhere; }
 .tile { display: grid; align-content: start; gap: 2px; padding: var(--sp-3) var(--sp-4); min-height: 44px; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .tile[hidden] { display: none; }

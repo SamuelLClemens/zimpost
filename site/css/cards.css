@@ -3,16 +3,12 @@
 .stack { display: grid; gap: var(--sp-3); }
 /* Waiting for the cards above it to be drawn (js/lib/steady.js). */
 .wcard[data-wait] { visibility: hidden; }
-.wcard { min-width: 0; max-width: 100%; position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.wcard { min-width: 0; max-width: 100%; position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
 .wcard-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); min-height: 56px; }
-.wcard-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-chip); background: var(--text); color: var(--on-stripe); }
+.wcard-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-pill); background: var(--chip-bg); color: var(--accent); }
 .wcard-icon svg { width: 20px; height: 20px; }
 .wcard-icon svg * { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
 .wcard-icon:empty { display: none; }
-.wcard[data-group="today"] .wcard-icon { background: var(--stripe-today); }
-.wcard[data-group="money"] .wcard-icon { background: var(--stripe-money); }
-.wcard[data-group="world"] .wcard-icon { background: var(--stripe-world); }
-.wcard[data-group="home"] .wcard-icon { background: var(--stripe-home); }
 .wcard-titles { flex: 1; min-width: 0; }
 .wcard-title { margin: 0; font-size: var(--fs-ui); font-weight: 650; }
 .wcard-sum { margin: 0; color: var(--muted); font-size: var(--fs-small); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }

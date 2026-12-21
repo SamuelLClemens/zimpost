@@ -51,11 +51,12 @@ export function renderStack(root, only, opts = {}) {
   wireUnitTaps(root);
   const stack = root.firstChild;
   if (opts.tiles) stack.dataset.tiles = "1";
+  if (opts.single) stack.dataset.single = "1";   // a card page (ZP-RD1): one card, always open, no fold bar, no drag
   const foldAll = (collapsed) => stack.querySelectorAll(".wcard").forEach((el) => {
     layout.update(el.dataset.cid, { collapsed });
     fold(el, collapsed);
   });
-  if (!opts.tiles) {
+  if (!opts.tiles && !opts.single) {
     const bar = makeBar(() => foldAll(true), () => foldAll(false));
     if (opts.barLast) root.appendChild(bar); else root.prepend(bar);
   }
@@ -66,17 +67,17 @@ export function renderStack(root, only, opts = {}) {
   for (const card of list) {
     if (card.hidden || card.removed) continue;
     if (only && !only(card)) continue;
-    const el = shell(card, opts.tiles === true);
+    const el = shell(card, opts.tiles === true, opts.single === true);
     stack.appendChild(el);
     let begun;
     const started = new Promise((ok) => { begun = ok; });
     drawing.push({ el, started, drawn: mount(el, card.cid, begun) });
   }
   if (!opts.tiles) inOrder(drawing);   // a tile keeps its height, so Today needs no order
-  enableDrag(stack);
+  if (!opts.single) enableDrag(stack);
 }
 
-function shell(card, tile) {
+function shell(card, tile, single) {
   const el = document.createElement("section");
   el.className = "wcard";
   el.dataset.type = card.type;
@@ -92,6 +93,7 @@ function shell(card, tile) {
     </header>
     <div class="wcard-body" id="${esc(bodyId)}"></div>`;
   const toggle = () => {
+    if (single) return;
     if (tile) { fold(el, el.dataset.collapsed !== "1"); return; }
     const now = layout.cards().find((c) => c.cid === card.cid);
     const collapsed = !(now && now.collapsed);
@@ -105,7 +107,8 @@ function shell(card, tile) {
     if (el.dataset.justDragged === "1") return;
     toggle();
   });
-  fold(el, tile ? true : Boolean(card.collapsed));
+  fold(el, tile ? true : single ? false : Boolean(card.collapsed));
+  if (tile) el.querySelector(".wcard-titles").insertAdjacentHTML("beforeend", `<a class="wcard-open" href="#/c/${esc(card.cid)}" >${esc(t("shell.openPageShort"))}</a>`);
   return el;
 }
 
@@ -121,6 +124,8 @@ function fold(el, collapsed) {
 
 function head(el, title, iconKind, group) {
   el.querySelector(".wcard-title").textContent = title;
+  const open = el.querySelector(".wcard-open");
+  if (open) open.setAttribute("aria-label", t("shell.openPage", { title }));
   el.querySelector(".wcard-icon").innerHTML = iconKind ? icon(iconKind) : "";
   el.dataset.group = GROUPS.includes(group) ? group : "me";
   fold(el, el.dataset.collapsed === "1");

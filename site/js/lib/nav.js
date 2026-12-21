@@ -7,13 +7,19 @@ export const TABS = ["/", "/news", "/calendar", "/lists", "/more"];
 // Settings is reached from More, so More stays marked there.
 const TAB_OF = { "/settings": "/more", "/bin": "/more" };
 const TITLES = { "/": "shell.today", "/news": "shell.news", "/calendar": "shell.calendar", "/lists": "shell.lists",
-  "/more": "shell.more", "/settings": "shell.settings", "/bin": "shell.bin", "/search": "shell.search", "/quiz": "shell.today" };
+  "/more": "shell.more", "/settings": "shell.settings", "/bin": "shell.bin", "/search": "shell.search", "/quiz": "shell.today",
+  "/missing": "shell.notFoundTitle" };
 
-// The hash is outside input: only a short "/word" that is a known route is used, anything else is Today.
+// A card page is "#/c/<card id>"; ids are made by the layout (c-weather, c-todo-2) and nothing else is accepted.
+export const cardId = (path) => { const m = /^\/c\/([A-Za-z0-9_-]{1,40})$/.exec(String(path)); return m ? m[1] : null; };
+
+// The hash is outside input: an empty hash or "/" is Today, a short "/word" that is a known route or a card page
+// "/c/<id>" is used, and anything else is "/missing", which says so in words (ZP-RD1).
 export function validPath(hash, known) {
   const raw = String(hash || "").replace(/^#/, "");
-  if (!raw) return "/";
-  return raw.length <= 24 && /^\/[a-z]*$/.test(raw) && known.includes(raw) ? raw : "/";
+  if (!raw || raw === "/") return "/";
+  if (raw.length <= 48 && cardId(raw)) return raw;
+  return raw.length <= 24 && /^\/[a-z]*$/.test(raw) && known.includes(raw) ? raw : "/missing";
 }
 
 const FIELDS = "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=button]):not([type=submit]), textarea";
@@ -45,14 +51,14 @@ export function enter(root, path) {
 
 // Marks the open tab (aria-current) and the page title for screen readers; `move` sends focus to the heading.
 export function mark(path, host, move) {
-  const open = TAB_OF[path] || path;
+  const open = TAB_OF[path] || (cardId(path) ? "/" : path);
   document.querySelectorAll("[data-nav]").forEach((a) => {
     if (a.dataset.nav === open || a.dataset.nav === path) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
   document.body.dataset.route = path;
   const title = document.getElementById("page-title");
-  if (title) title.textContent = t(TITLES[path] || "shell.today");
+  if (title) title.textContent = t(TITLES[path] || (cardId(path) ? "shell.cardPage" : "shell.today"));
   if (!move) return;
   const target = (host && host.querySelector("h1, h2")) || title;
   if (target) { if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: false }); }

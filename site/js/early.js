@@ -4,7 +4,8 @@
 (function () {
   try {
     var h = location.hash.replace(/^#/, "");
-    if (["/settings", "/bin", "/search", "/quiz"].indexOf(h) >= 0) return;
+    // Only the four stack pages (and News, below) are wide; settings, a card page, an unknown address and the rest are narrow.
+    if (["", "/", "/calendar", "/lists", "/more", "/news"].indexOf(h) < 0) return;
     if (h === "/news") { document.documentElement.dataset.wide = "news"; return; }
     // A new install opens the quiz instead of these pages, and the quiz is narrow.
     var s = localStorage.getItem("myday.store");

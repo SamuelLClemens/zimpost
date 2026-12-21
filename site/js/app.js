@@ -15,8 +15,22 @@ import { markWide } from "./lib/steady.js";
 // Today and the three card pages are in the first load; every other screen is fetched when its route is first opened
 // (the service worker holds all of them, so this also works offline). A failed fetch shows the same retry card as a failed render.
 const lazy = (file) => (host) => import(file).then((m) => m.render(host));
-const routes = { "/": today, "/settings": lazy("./screens/settings.js"), "/bin": lazy("./screens/bin.js"), "/privacy": lazy("./screens/privacy.js"), "/search": lazy("./screens/search.js"), "/quiz": lazy("./screens/quiz.js"), "/news": lazy("./screens/news.js"), "/calendar": calendar, "/lists": lists, "/more": more };
+const routes = { "/": today, "/settings": lazy("./screens/settings.js"), "/bin": lazy("./screens/bin.js"), "/privacy": lazy("./screens/privacy.js"), "/search": lazy("./screens/search.js"), "/quiz": lazy("./screens/quiz.js"), "/news": lazy("./screens/news.js"), "/calendar": calendar, "/lists": lists, "/more": more, "/missing": lazy("./screens/not-found.js") };
 const KNOWN = Object.keys(routes);
+// "#/c/<card id>" is one card on its own page (ZP-RD1); the id is checked in nav.cardId and by the screen.
+const screenFor = (path) => (nav.cardId(path) ? (host) => import("./screens/card-page.js").then((m) => m.render(host, path)) : routes[path]);
+// Home returns to where it was left: its scroll position is kept while another page is open (ZP-RD1).
+let homeY = 0;
+let lastPath = "";
+function restoreHome(y) {
+  const t0 = Date.now();
+  const step = () => {
+    const room = document.documentElement.scrollHeight - innerHeight;
+    if (room >= y || Date.now() - t0 > 1500) { scrollTo(0, Math.min(y, Math.max(0, room))); return; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 const root = document.getElementById("screen");
 watchCss(root);
 // One validated language for the document (lang and dir); the strings start loading at once, in parallel with the secret store.
@@ -44,15 +58,19 @@ function route(moveFocus) {
   // A screen that throws must not leave a blank page.
   // Each route draws into its own host; a page holding unsaved typed text is kept and shown as it was.
   markWide(path);
+  if (lastPath === "/" && path !== "/") homeY = Math.round(scrollY);
+  const comingHome = path === "/" && lastPath !== "/" && lastPath !== "" && homeY > 0;
+  lastPath = path;
   const { host, fresh } = nav.enter(root, path);
   nav.mark(path, host, moveFocus === true);
+  if (comingHome) restoreHome(homeY);
   if (!fresh) return;
   const failed = () => {
     host.innerHTML = `<section class="card"><p class="wcard-note" role="alert">${esc(i18n.t("shell.pageCouldNotLoad"))}</p><button class="btn" type="button">${esc(i18n.t("shell.tryAgain"))}</button></section>`;
     host.querySelector("button").addEventListener("click", () => location.reload());
   };
   try {
-    const done = routes[path](host);
+    const done = screenFor(path)(host);
     if (done && typeof done.catch === "function") done.catch(failed);
   } catch (err) {
     failed();

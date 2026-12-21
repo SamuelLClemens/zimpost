@@ -4,8 +4,8 @@
    the only action colour, logo red means danger only. Names from slice 1 are kept.
    scripts/check_contrast.py reads this file: keep the --name: #hex form. */
 :root {
-  --bg: #F7F1E3; --surface: #FFFFFF; --surface-2: #EFE5CC; --text: #0F1420; --muted: #46506B;
-  --line: #E4D8BC; --border-strong: #6B7390;
+  --bg: #F7F6F2; --surface: #FFFFFF; --surface-2: #EFEDE6; --text: #0F1420; --muted: #4A5368;
+  --line: #ECE9E1; --border-strong: #6B7390;
   /* The one primary-action colour (logo orange) and its label ink. Red means danger only. */
   --accent-fill: #D45F00; --on-accent: #0F1420; --accent: #A34800;
   --danger: #B3261C;
@@ -16,7 +16,7 @@
   --on-stripe: #FFFFFF; --inv-bg: #0F1420; --inv-text: #FFF3D6; --inv-accent: #F58220; --skel: #E4D8BC;
   /* Four-stripe band: today, money, world, home. "me" uses a hairline. */
   --stripe-today: #9C6A00; --stripe-money: #1C2F6B; --stripe-world: #2B6CC4; --stripe-home: #6A3FA6;
-  --stripe-h: 6px;
+  --stripe-h: 3px;
   /* Calendar palette (slice 13b): the owner picks one per calendar. The first four are the logo
      bands; never red (danger) or orange (action). Measured at 3:1 on the page, card and card row. */
   --cal-sun: #9C6A00; --cal-navy: #1C2F6B; --cal-sky: #2B6CC4; --cal-purple: #6A3FA6;
@@ -40,9 +40,11 @@
   --shadow: 0 1px 2px rgba(15, 20, 32, 0.08), 0 8px 24px rgba(15, 20, 32, 0.07);
   --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --t-fast: 120ms; --t-slow: 240ms;
-  --stripes: linear-gradient(to right,
-    var(--stripe-today) 0 25%, var(--stripe-money) 25% 50%,
-    var(--stripe-world) 50% 75%, var(--stripe-home) 75% 100%);
+  /* ZP-RD1, calm and light: the header band is one colour (the accent). The four logo bands stay as chart and calendar colours. */
+  --stripes: var(--accent-fill);
+  --font-display: ui-serif, "New York", Georgia, "Times New Roman", serif;
+  --shadow-card: 0 1px 2px rgba(15, 20, 32, 0.05), 0 6px 20px rgba(15, 20, 32, 0.05);
+  --chip-bg: color-mix(in srgb, var(--accent-fill) 14%, var(--surface));
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -60,5 +62,7 @@
     --up: #6CCB73; --down: #BDB5A2;
     --on-stripe: #0F1420; --inv-bg: #FFF3D6; --inv-text: #0F1420; --inv-accent: #A34800; --skel: #2E3852;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --shadow-card: none;
+    --chip-bg: color-mix(in srgb, var(--accent-fill) 22%, var(--surface));
   }
 }
