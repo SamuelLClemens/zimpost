@@ -1,5 +1,10 @@
 # Handoff: 2026-12-18 (ZP-REDESIGN-CANVAS; ZP-DESIGN2; ZP-SKYLINE; ZP-DONE-FEEL; ZP-STEADY PR 170; earlier in `docs/PLAN-DONE.md`)
 
+## ZP-RD1, pages and the way home (2026-12-21)
+- `#/c/<card id>` (`screens/card-page.js`, `cards.js` opts.single), `#/missing` for any unknown address (`screens/not-found.js`, `nav.validPath`), Home scroll kept (`app.js`), "Open page" link on an open Today tile. Calm light tokens (one accent, `--font-display` serif, header line 3 px), `docs/DESIGN.md`. Test `browser/test_card_pages.py`.
+- Design round (2026-12-21, owner decision): three isolated directions for Today (A quiet list, B hero Now, C tiles first) rendered from the same page, fresh critic: A 80, B 78, C 79. A built, then three more critic rounds: 83, 82, 84 (noise about 4; pass 85). NOT merged at 84. Done: one main action (the orange add button), Now as a white card with link actions, no spine, Next as one card, postmark on Now and card pages, neutral header hairline.
+- Next faults (critic, round 4): postmark reads as an icon (add date and city text, cancel lines); accent still on the Open calendar link, chips and Piano dot (make chips and markers neutral); desktop Today busy and lopsided (cap the shell width, fold the 12-tile grid), card page floats off-centre at 1440; weather card empty "Next 24 hours" and underlined link style.
+
 ## ZP-BAR1, one bar place (2026-12-20)
 - `lib/bar-slot.js` decides which bar shows: Not saved, Save failed, Postmark, Update ready, Due (in that order); the rest wait hidden and follow. Shared look `.bar-card` in `css/postmark.css` (ink card, 600 px centred on a computer); the quiz shows none except Not saved. Postmark now keeps a Postmark and a failure bar separately (`hide("done")`, `hide("fail")`) and its clock waits while hidden.
 - Test `test_bar_slot.py` (all pairs, both widths). Next: ZP-RD1 (see the next session prompt).
@@ -23,11 +28,7 @@
 - Today = date, Now (one big card), Next (two rows), add-task form, Later (folded, count), then every card as a tile (2 columns; a tap opens the card at full width; view only). Rule in `lib/today-rank.js`, data in `lib/today-plan.js`, screen `screens/today.js`. Line icons and moon phases: `lib/line-icons.js`.
 - Owner desk: Tonight hides a task until 18:00 (device only, `todaySnooze`); the List field shows only with two or more To-do cards (named To-do 1, 2); drag to reorder is not on the Today tiles.
 
-## Nightaroo (NR-1, NR-3, NR-6)
-- Design `docs/nightaroo-in-zimpost.md`, legal packet `docs/tales-legal-packet.md` (nothing sent); reader in `site/tales/` only. Owner desk: NR-Q1 to NR-Q7.
-
-## ZP-N1 and ZP-N2 (news screen, country map)
-- `#/news` with sections and text-only mode; Natural Earth maps in `site/data/maps/`, `js/lib/news-map.js`. Not built: city names (ZP-N4), followed threads (N6). Map wording for disputed lines is with the legal contacts.
+## Nightaroo and news screen: see `docs/nightaroo-in-zimpost.md`, `docs/news-design.md` and `docs/PLAN-DONE.md`.
 
 ## Still open from ZP-P3 (secret store, PR 99)
 - A rollback to an older build would not see the moved key; it would need to be typed again. Not yet checked on the owner's iPhone Home Screen.
