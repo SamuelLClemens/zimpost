@@ -54,4 +54,5 @@ Empty (no cards, removed card id), offline (the card code and pages are in the w
 - After a CSS edit: `python3 scripts/build-css.py`, then `python3 scripts/build-manifest.py`.
 
 ## Score log (fresh critic, pass 85)
-See the PR for the round of 2026-12-21 and the open faults. Three isolated directions were not drawn in this slice (weekly usage limit); the direction came from the owner's words and the leaders above.
+- 2026-12-21: first calm pass 72. Three isolated directions for Today (A quiet list, B hero Now, C tiles first): 80, 78, 79; A chosen. Then 83, 82, 84 (critic noise about 4). Not yet at 85; open faults are in `docs/HANDOFF.md`.
+- Lesson: the critic rewards ONE orange action, a white card for Now, neutral chrome. B's tinted hero gave the best personality but two orange blocks and pushed Next below the fold at 375 px.

@@ -18,7 +18,7 @@
   --on-stripe: #FFFFFF; --inv-bg: #0F1420; --inv-text: #FFF3D6; --inv-accent: #F58220; --skel: #E4D8BC;
   /* Four-stripe band: today, money, world, home. "me" uses a hairline. */
   --stripe-today: #9C6A00; --stripe-money: #1C2F6B; --stripe-world: #2B6CC4; --stripe-home: #6A3FA6;
-  --stripe-h: 3px;
+  --stripe-h: 2px;
   /* Calendar palette (slice 13b): the owner picks one per calendar. The first four are the logo
      bands; never red (danger) or orange (action). Measured at 3:1 on the page, card and card row. */
   --cal-sun: #9C6A00; --cal-navy: #1C2F6B; --cal-sky: #2B6CC4; --cal-purple: #6A3FA6;
@@ -43,7 +43,7 @@
   --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --t-fast: 120ms; --t-slow: 240ms;
   /* ZP-RD1, calm and light: the header band is one colour (the accent). The four logo bands stay as chart and calendar colours. */
-  --stripes: var(--accent-fill);
+  --stripes: var(--line);
   --font-display: ui-serif, "New York", Georgia, "Times New Roman", serif;
   --shadow-card: 0 1px 2px rgba(15, 20, 32, 0.05), 0 6px 20px rgba(15, 20, 32, 0.05);
   --chip-bg: color-mix(in srgb, var(--accent-fill) 14%, var(--surface));
@@ -1430,7 +1430,7 @@ a.nw-act { display: inline-flex; align-items: center; justify-content: center; t
    one number and one short label. Labels cut at 2 lines only where the full text is on the tile's title and in the
    Calendar tab. */
 .today-hello { margin: 0 0 var(--sp-3); }
-.today-date { margin: 0; font-family: var(--font-display); font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 600; overflow-wrap: anywhere; }
+.today-date { margin: 0; font-family: var(--font-display); font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .today-sum { margin: var(--sp-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-snug); color: var(--text); overflow-wrap: anywhere; }
 .tile { display: grid; align-content: start; gap: 2px; padding: var(--sp-3) var(--sp-4); min-height: 44px; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .tile[hidden] { display: none; }
@@ -1645,6 +1645,42 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .notset { background: none; border: 0; border-block-start: 1px solid var(--line); border-radius: 0; }
 .notset > summary { font-weight: 600; color: var(--muted); }
 @media (prefers-color-scheme: light) { .today-top, .today-cards, .notset { --muted: #333B52; } }
+
+/* Round 7 (ZP-RD1, direction A "quiet list", chosen by a fresh critic over B and C, 2026-12-21): one main action (the add
+   button, orange); Now is a white card with text links; no spine; Next is one card with hairline rows; the postmark stamp
+   sits on the Now card. */
+.tl::before, .now::before { display: none; }
+.now { grid-template-columns: minmax(0, 1fr); }
+.tl .sec > h2, .nx-hint, .later > summary { margin-inline-start: 0; }
+.tl .nx { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-2) var(--sp-4); min-height: 0; }
+.tl .nx .trow + .trow { border-block-start: 1px solid var(--line); }
+.trow-empty { padding-inline-start: 0; }
+.now, .now-body { min-height: 0; }
+.now-body { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-inline-start: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-5) var(--sp-4); gap: var(--sp-2); }
+.now-title { font-family: var(--font-display); font-weight: 600; font-size: 26px; padding-inline-end: 76px; }
+.now-acts { min-height: 0; }
+.now-acts .btn, .now-acts .btn.go { background: transparent; border: 0; color: var(--accent); padding: 0 var(--sp-4) 0 0; min-height: 44px; font-weight: 600; justify-content: flex-start; }
+.now-body::after { content: ""; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 64px; height: 64px; background: var(--accent); opacity: 0.5; transform: rotate(-12deg); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
+.today-hello { margin-block-end: var(--sp-5); }
+.stack[data-tiles] .wcard[data-collapsed="1"], .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-head { min-height: 96px; }
+@media (max-width: 599px) {
+  .now-body { padding: var(--sp-4); }
+  .now-title { font-size: 24px; }
+}
+
+/* Round 8: surfaces agree (Later is white like Next), one marker size and radius in Next, a thinner header line. */
+.later > summary { background: var(--surface); box-shadow: var(--shadow-card); }
+.row-ic::before { border-radius: 50%; inline-size: 26px; block-size: 26px; }
+.tick::before { inline-size: 26px; block-size: 26px; }
+
+/* Round 9: the header line is a neutral hairline, so orange belongs to the add button and links; the sun track is ink. */
+.page-empty .btn { margin-block-start: var(--sp-3); }
+.stack[data-single] .wcard { box-shadow: var(--shadow-card); }
+.stack[data-single] .wcard::after { content: ""; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 56px; height: 56px; background: var(--accent); opacity: 0.4; transform: rotate(-12deg); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
 /* ---- quickadd.css ---- */
 /* Quick add bar on Today (ZP-QUICKADD-1, mock-up C): one pill line with the round add button, a preview line, then the
    date field and the list select side by side. Field, button, date and select styles come from today.css (.f, .plus, .dat, .sel). */

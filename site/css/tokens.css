@@ -16,7 +16,7 @@
   --on-stripe: #FFFFFF; --inv-bg: #0F1420; --inv-text: #FFF3D6; --inv-accent: #F58220; --skel: #E4D8BC;
   /* Four-stripe band: today, money, world, home. "me" uses a hairline. */
   --stripe-today: #9C6A00; --stripe-money: #1C2F6B; --stripe-world: #2B6CC4; --stripe-home: #6A3FA6;
-  --stripe-h: 3px;
+  --stripe-h: 2px;
   /* Calendar palette (slice 13b): the owner picks one per calendar. The first four are the logo
      bands; never red (danger) or orange (action). Measured at 3:1 on the page, card and card row. */
   --cal-sun: #9C6A00; --cal-navy: #1C2F6B; --cal-sky: #2B6CC4; --cal-purple: #6A3FA6;
@@ -41,7 +41,7 @@
   --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --t-fast: 120ms; --t-slow: 240ms;
   /* ZP-RD1, calm and light: the header band is one colour (the accent). The four logo bands stay as chart and calendar colours. */
-  --stripes: var(--accent-fill);
+  --stripes: var(--line);
   --font-display: ui-serif, "New York", Georgia, "Times New Roman", serif;
   --shadow-card: 0 1px 2px rgba(15, 20, 32, 0.05), 0 6px 20px rgba(15, 20, 32, 0.05);
   --chip-bg: color-mix(in srgb, var(--accent-fill) 14%, var(--surface));
