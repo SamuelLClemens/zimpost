@@ -44,5 +44,64 @@ eq("empty", r(""), ["", "", ""]);
 eq("spaces only", r("   "), ["", "", ""]);
 eq("not a string", parse(null, WED).title, "");
 eq("found list", parse("Dentist Friday 9am", WED).found, ["date", "time"]);
+// ZP-QUICKADD-2: the 16 wordings of the 2026-12-22 study. Clock: Tuesday 22 December 2026, 10:00. The dinner is on
+// Thursday 24 December at 19:00. Pass mark: at least 14 right, 0 wrong. A wording that is not fully read must say so.
+const TUE = new Date(2026, 11, 22, 10, 0);
+const SIXTEEN = [
+  "Dinner with Sam Thursday 7pm", "Dinner with Sam Thursday at 7pm", "Dinner with Sam on Thursday at 7:00 pm",
+  "Dinner with Sam Thursday 19:00", "Dinner with Sam Thursday at 7", "Dinner with Sam in two days at 7pm",
+  "Dinner with Sam in 2 days 7pm", "Dinner with Sam the day after tomorrow at 7pm", "Dinner with Sam Dec 24 7pm",
+  "Dinner with Sam December 24 at 7pm", "Dinner with Sam 24 December 19:00", "Dinner with Sam 24/12 19:00",
+  "Dinner with Sam 12/24 7pm", "Dinner with Sam Thursday at seven in the evening",
+  "Dinner with Sam Thursday 7 in the evening", "Thursday 7pm dinner with Sam",
+];
+let right = 0;
+let wrong = 0;
+let asked = 0;
+for (const s of SIXTEEN) {
+  const p = parse(s, TUE);
+  const dayOk = p.date === "2026-12-24";
+  const timeOk = p.time === "19:00";
+  const kind = dayOk && timeOk ? "right" : (p.date && !dayOk) || (p.time && !timeOk) ? "WRONG" : p.unsure.length ? "asks" : "SILENT";
+  if (kind === "right") right++; else if (kind === "asks") asked++; else wrong++;
+  if (kind === "right") eq(`16: title of "${s}"`, p.title.toLowerCase(), "dinner with sam");
+  print(kind === "right" || kind === "asks" ? "ok  " : "FAIL", `16: ${s}`, `-> ${kind} ${p.date} ${p.time} ${JSON.stringify(p.unsure)}`);
+}
+eq("16 wordings: right, asks, wrong or silent", [right, asked, wrong], [15, 1, 0]);
+eq("the one that asks keeps its words and its day", (() => { const p = parse(SIXTEEN[4], TUE); return [p.title, p.date, p.time, p.unsure]; })(), ["Dinner with Sam at 7", "2026-12-24", "", ["at 7"]]);
+
+const q = (s) => { const p = parse(s, TUE); return [p.title, p.date, p.time, p.unsure]; };
+eq("7 p.m. with dots", q("Call 7 p.m."), ["Call", "", "19:00", []]);
+eq("in 3 days", q("Report in 3 days"), ["Report", "2026-12-25", "", []]);
+eq("in a week", q("Report in a week"), ["Report", "2026-12-29", "", []]);
+eq("in 2 weeks", q("Report in 2 weeks"), ["Report", "2027-01-05", "", []]);
+eq("next week is its Monday", q("Report next week"), ["Report", "2026-12-28", "", []]);
+eq("next week on a Sunday is tomorrow", parse("Report next week", new Date(2026, 11, 27)).date, "2026-12-28");
+eq("next week on a Monday is in 7 days", parse("Report next week", new Date(2026, 11, 21)).date, "2026-12-28");
+eq("next month is not guessed", q("Report next month"), ["Report next month", "", "", ["next month"]]);
+eq("on the 1st", q("Rent on the 1st"), ["Rent", "2027-01-01", "", []]);
+eq("the 22nd on the 22nd is today", q("Rent the 22nd"), ["Rent", "2026-12-22", "", []]);
+eq("the 31st skips a short month", parse("Rent on the 31st", new Date(2027, 1, 3)).date, "2027-03-31");
+eq("a bare ordinal stays", q("Finish 1st draft"), ["Finish 1st draft", "", "", []]);
+eq("a past month day goes to next year", q("Trip Mar 3"), ["Trip", "2027-03-03", "", []]);
+eq("a year is read", q("Trip 3 March 2028 9am"), ["Trip", "2028-03-03", "09:00", []]);
+eq("the 24th of December", q("Dinner on the 24th of December"), ["Dinner", "2026-12-24", "", []]);
+eq("Dec 24th, with a comma", q("Dinner Dec 24th, 7pm"), ["Dinner", "2026-12-24", "19:00", []]);
+eq("a month name alone stays", q("Plan March trip"), ["Plan March trip", "", "", []]);
+eq("may as a verb stays", q("I may call Sam"), ["I may call Sam", "", "", []]);
+eq("Feb 30 is not a day and says so", q("Trip Feb 30"), ["Trip Feb 30", "", "", ["Feb 30"]]);
+eq("3/4 is not guessed", q("Trip 3/4"), ["Trip 3/4", "", "", ["3/4"]]);
+eq("24/12/2027", q("Trip 24/12/2027"), ["Trip", "2027-12-24", "", []]);
+eq("40/50 is no date", q("Score 40/50"), ["Score 40/50", "", "", []]);
+eq("tonight at 7 is the evening", q("Film tonight at 7"), ["Film", "2026-12-22", "19:00", []]);
+eq("8 at night", q("Film Friday 8 at night"), ["Film", "2026-12-25", "20:00", []]);
+eq("7:30 in the evening", q("Film Friday 7:30 in the evening"), ["Film", "2026-12-25", "19:30", []]);
+eq("seven o'clock in the morning", q("Run at seven o'clock in the morning"), ["Run", "", "07:00", []]);
+eq("a number word alone is no time", q("Buy seven eggs"), ["Buy seven eggs", "", "", []]);
+eq("at 7 then a real time: no doubt left", q("Meet at 7 Eleven 9pm"), ["Meet at 7 Eleven", "", "21:00", []]);
+eq("a repeat keeps every word and says so", q("Gym every Monday 7pm"), ["Gym every Monday 7pm", "", "", ["every Monday"]]);
+eq("daily says so", q("Vitamins daily 8am"), ["Vitamins daily 8am", "", "", ["daily"]]);
+eq("this friday", q("Lunch this Friday"), ["Lunch", "2026-12-25", "", []]);
+eq("unsure is always a list", parse("Milk", TUE).unsure, []);
 if (failed) { print(`${failed} failed`); throw new Error("quickadd parse tests failed"); }
 print("all passed");

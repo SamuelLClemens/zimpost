@@ -1683,7 +1683,8 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
 /* ---- quickadd.css ---- */
 /* Quick add bar on Today (ZP-QUICKADD-1, mock-up C): one pill line with the round add button, a preview line, then the
-   date field and the list select side by side. Field, button, date and select styles come from today.css (.f, .plus, .dat, .sel). */
+   date and time fields side by side and the list select under them. ZP-QUICKADD-2: the preview is the title plus a chip each
+   for the day, the time and the list; a part that was not read gets a marked line (ink on the accent tint, never red). Field, button, date and select styles come from today.css (.f, .plus, .dat, .sel). */
 .qa { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-big); }
 .qa-row { display: flex; gap: var(--sp-2); align-items: center; }
 .qa-text { flex: 1; min-width: 0; border-radius: var(--r-pill); padding-inline: var(--sp-4); }
@@ -1691,7 +1692,17 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .qa-preview.is-read { color: var(--text); }
 .qa-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
 .qa-fields label { margin: 0; }
+.qa-fields .sel { grid-column: 1 / -1; }
 .qa.is-done .qa-fields { display: none; }
+.qa-preview.is-read { display: grid; gap: var(--sp-2); }
+.qa-title { font-weight: 700; }
+.qa-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); }
+.qa-chip { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 28px; padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--muted); font-variant-numeric: tabular-nums; }
+.qa-chip.is-set { border-color: var(--border-strong); color: var(--text); font-weight: 700; }
+.qa-chip .li, .qa-warn .li { flex: none; width: 16px; height: 16px; }
+.qa-warn { display: flex; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--chip-bg); border-inline-start: 3px solid var(--accent-fill); border-radius: var(--r-chip); color: var(--text); }
+.qa-warn .li { margin-block-start: 2px; }
+.qa.is-asking .qa-warn { font-weight: 700; }
 /* ---- postmark.css ---- */
 /* The Postmark (ZP-DONE-FEEL, lib/postmark.js): a bar above the tabs with a round postmark and Undo. Fixed, so nothing
    on the page moves. Opposite ground (ink by day, cream by night); the stamp and the buttons in the logo orange.

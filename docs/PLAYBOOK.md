@@ -70,7 +70,10 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - Open threads: none recorded yet.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
     direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab stays More for now.
-    Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). RD2 onward waits for the tester study to finish.
+    Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). The wait for the tester study is over (next line).
+  - 2026-12-23 (owner): the tester-study freeze is lifted; ZP-RD2 onward may start.
+  - 2026-12-23 (owner): the ambitious redesign (`docs/IDEAS.md`, 2026-12-23 list) starts with three mock-ups on one phone page, a fresh
+    critic, then the owner picks. Sky photos: a hand-picked free-licence set in the app plus the person's own photos (device only).
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in

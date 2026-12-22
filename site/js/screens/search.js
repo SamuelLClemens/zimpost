@@ -9,6 +9,7 @@ import { rank, words, snippet } from "../lib/search-match.js";
 import { dateOf } from "../lib/cal-log.js";
 import { esc } from "../lib/dom.js";
 import { t, d, n } from "../lib/i18n.js";
+import { timeText, prefs } from "../lib/fmt-tap.js";
 
 const KINDS = ["note", "event", "task", "shopping", "card", "setting"];
 const SHOWN = 6;
@@ -20,7 +21,13 @@ function subOf(it) {
     const day = it.date ? d(dateOf(it.date), { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
     return [day, it.allDay || !it.time ? "" : it.time].filter(Boolean).join(" ");
   }
-  if (it.kind === "task") return it.done ? t("search.done") : it.due ? t("search.due", { date: d(dateOf(it.due), { day: "numeric", month: "short" }) }) : "";
+  if (it.kind === "task") {
+    if (it.done) return t("search.done");
+    if (!it.due) return "";
+    const date = d(dateOf(it.due), { day: "numeric", month: "short" });
+    const time = /^\d{2}:\d{2}$/.test(it.time || "") ? timeText(+it.time.slice(0, 2), +it.time.slice(3, 5), prefs().clock) : "";
+    return time ? t("search.dueAt", { date, time }) : t("search.due", { date });
+  }
   if (it.kind === "note") return it.when ? t("search.edited", { date: d(new Date(it.when), { day: "numeric", month: "short", year: "numeric" }) }) : "";
   return "";
 }
