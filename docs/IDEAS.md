@@ -194,3 +194,19 @@ Copied from the owner's portfolio queue of the same date.
 - Today after round 5 (78.5 of 100): shorter date and Sky line block so three Next rows fit the phone fold; no box around the add pill; quieter "Not set up yet"; stronger small grey text; check the dimmed-looking Habits tile in dark mode. Done in rounds 4 and 5: label, hint, Due toast above the tab bar, tile fold, "e.g." placeholder.
 - **ZP-TODAY-CARDS (own slice, owner decision 2026-12-18: the timeline shipped first).** Rework the card shelf for 85 or more: 3 or 4 cards by default and the rest behind More (the fold exists), cards that repeat Now and Next (To-do, Calendar) shown as counts or context only, a tile look that is not the stock rounded box, three Next rows above the phone fold.
 - Owner request, 2026-12-19: Household sharing (M3) slices list edge cases: other users' data, offline edits, moved or minimized card state, unsaved input on update. Before M3 run /security-review and the Anthropic security plugin once. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
+
+## Suggestions saved 2026-12-22 (not decisions)
+
+From a tool and idea review. None is planned. What other apps do, and what each tool sends over the network, is
+ESTIMATED. Nothing was installed. Check licence and fit again before using a tool.
+
+- This month against last month, up or down for each category.
+- Left per day: target left divided by days left.
+- Habit month grid with coloured squares.
+- Printable week for the fridge, private items left out.
+- Sunday "your week" postcard, no streaks.
+- A "This Evening" section (as Things does).
+- Tools: uPlot (MIT, fast lines), Chart.js (MIT, month bars, local copy). Study only: Actual Budget (MIT).
+- A plain "What leaves your device" table.
+- A "Report a wrong fact" button (to a dedicated address, never a personal one).
+- A "New since your last visit" line, stored only on the device.
