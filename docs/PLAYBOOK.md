@@ -68,6 +68,9 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - Decision 29: the logo sets the palette (cream day, ink night, orange primary).
   - PLAN decision 14: the BetterVolunteer test site is not hosted here.
 - Open threads: none recorded yet.
+  - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
+    direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab stays More for now.
+    Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). RD2 onward waits for the tester study to finish.
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in
