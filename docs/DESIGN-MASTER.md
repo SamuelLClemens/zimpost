@@ -22,7 +22,7 @@ Single consolidated design document for Zimpost (zimpost.com, project folder `My
 | ZP-TILES-INFO, ZP-NEWS-IMG, ZP-STEADY, ZP-DONE-FEEL, ZP-SKYLINE | Shipped 2026-12-17: PRs 167, 168, 170, 171, 172 | `origin/main:docs/PLAN-DONE.md` |
 | ZP-REDESIGN (Home dashboard, detail pages, Edit mode, picture News, family screen) | Plan and mock-ups merged (PR 169); direction A chosen; clickable canvas and picks for Calendar, News and bars 2026-12-18 | `docs/redesign-2026-12.md`, `docs/redesign-canvas-2026-12-18.md` |
 | ZP-DESIGN2 (Today page, design loop) | Branch `claude/zp-design2-today-67fdb4` exists; per the shared plan: direction B timeline, critic score about 74.5 of 100 after four rounds, PR 173 open, owner decided 2026-12-18 to ship it after two small fixes and make the card-grid rework a later slice. Not verified by me: no PR state was fetched | `reports/design-upgrade-plan-2026-12-18.md` section 6, item 4 |
-| ZP-RD1 (pages and the way home) | Branch `feat/zp-rd1-pages` exists; status not verified | `git branch -a`; `origin/main:docs/HANDOFF.md` next-session prompt |
+| ZP-RD1 (pages and the way home) | Merged to `main` (commit 6aa71d4) | `git log origin/main`, checked 2026-12-23 |
 
 **Owner decisions on design (dated).**
 - 2026-12-03: the logo is the design guide and sets the palette (PLAN decision 29).
@@ -263,9 +263,9 @@ Status key: SHIPPED with PR number, OPEN, HELD (owner or legal), NOT STARTED. Mo
 | Order | Id | Done when | Status |
 |---|---|---|---|
 | 0 | ZP-DESIGN2 (Today page via design loop) | Timeline direction shipped after two small fixes (one time format, full-height side menu); card-grid rework a later slice; 85 target stays open | OPEN: PR 173 per shared plan, not verified |
-| 1 | ZP-BAR1 One bar place | Every bar in one place above the tab bar at 375 and 1440; two at once show only the higher (Not saved, Save failed, Postmark, Update, Due); quiz shows none; floating ink card (browser test). Takes in or replaces `fix/zp-due-toast` 97a1840 | OPEN, before RD1 |
-| 2 | ZP-RD1 Pages and the way home | At 375, 820, 1180 and 1440 px every card opens; Home returns to the same place; unknown address says so; `docs/DESIGN.md` written | OPEN (branch `feat/zp-rd1-pages` exists) |
-| 3 | ZP-RD2 New Home frame | Top band, one box, Today, wide grid, new bar; no empty side at 1440; saved layout opens unchanged (test). Takes in ZP-QUICKADD-2 | NOT STARTED; direction A, shipped timeline Today inside it |
+| 1 | ZP-BAR1 One bar place | Every bar in one place above the tab bar at 375 and 1440; two at once show only the higher (Not saved, Save failed, Postmark, Update, Due); quiz shows none; floating ink card (browser test). Takes in or replaces `fix/zp-due-toast` 97a1840 | MERGED (main 11f302d) |
+| 2 | ZP-RD1 Pages and the way home | At 375, 820, 1180 and 1440 px every card opens; Home returns to the same place; unknown address says so; `docs/DESIGN.md` written | MERGED (main 6aa71d4) |
+| 3 | ZP-RD2 New Home frame | Top band, one box, Today, wide grid, new bar; no empty side at 1440; saved layout opens unchanged (test). ZP-QUICKADD-2 shipped on its own (2026-12-23) | NOT STARTED; direction A, shipped timeline Today inside it |
 | 4 | ZP-RD3 Card sizes | Every card has S, M, L; no text cut at 375 | NOT STARTED |
 | 5 | ZP-RD4 Edit mode | One Edit button; all by thumb and keyboard; undo works; data unchanged (test) | NOT STARTED |
 | 6 | ZP-FIRSTRUN | With no key the last step lists what is ready and what needs a key; Today shows picked cards only; failed city says why; "hold a card" line true or gone; layouts unchanged (test) | OPEN, goes after RD4 |

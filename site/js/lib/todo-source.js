@@ -1,5 +1,5 @@
 // The To-do card as a calendar source (slice C1). Read only: tasks with a due date appear on their
-// day in the calendar as all-day items, and the glance line counts the ones due today. Changes
+// day in the calendar (at their time when they have one, ZP-QUICKADD-2; else as all-day items), and the glance line counts the ones due today. Changes
 // happen in the To-do card. The calendar reads tasks through ctx.calendar.tasks, never the piece.
 import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
@@ -22,7 +22,10 @@ export async function load(from, to) {
   const data = await piece(c).read();
   return log.fold(data && Array.isArray(data.ops) ? data : log.emptyLog())
     .filter((t) => !t.done && t.due && t.due >= from && t.due <= to)
-    .map((t) => ({ id: `task-${t.id}`, date: t.due, allDay: true, time: "", end: "", place: "", note: "", title: `Task: ${t.text}`, source: SOURCE.id }));
+    .map((t) => {
+      const time = typeof t.time === "string" && /^\d{2}:\d{2}$/.test(t.time) ? t.time : "";
+      return { id: `task-${t.id}`, date: t.due, allDay: !time, time, end: "", place: "", note: "", title: `Task: ${t.text}`, source: SOURCE.id };
+    });
 }
 
 export async function ics() {
