@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zimpost Today: three new directions</title>
+<meta name="claude:search" content="Three phone mock-ups of a new Today screen for the Zimpost daily app: Window, Dayline and Post. Each shows a sky picture behind the day of the week in four states (sunrise, day, sunset, night), tiles that fold and open, a quick add bar with chips, one customising control and one new feature. Buttons switch the sky and light or dark look. A design comparison page with critic scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--surface-2:#EFEDE6;--text:#0F1420;--muted:#4A5368;--line:#E2DED3;--strong:#6B7390;
+  --accent-fill:#D45F00;--on-accent:#0F1420;--accent:#A34800;--chip:#FBE9DB;--ink:#0B0F18;--page:#E9E6DD;
+  --b1:#1F6FB5;--b2:#2E7D4F;--b3:#8A4FBF;
+  --font:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;
+  --shadow:0 0 0 1px rgba(15,20,32,.06),0 6px 20px rgba(15,20,32,.07);
+}
+[data-theme=dark]{
+  --bg:#0B0F18;--surface:#1A2133;--surface-2:#232C42;--text:#FFF3D6;--muted:#BDB5A2;--line:#2E3852;--strong:#7E89A8;
+  --accent-fill:#F58220;--accent:#FF9A4A;--chip:#3A2A1F;--page:#05070C;
+  --b1:#7DB8F0;--b2:#7FD09B;--b3:#C9A2F2;--shadow:0 0 0 1px #2E3852;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--text);font:15px/1.4 var(--font)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent-fill);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{color:var(--text);max-width:1240px;margin:0 auto;padding:0 0 48px}
+.intro{padding:20px 16px 12px;max-width:640px;margin:0 auto}
+.intro h1{font:700 28px/1.1 var(--serif)}
+.intro p{margin-top:8px;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:30;background:var(--page);padding:8px 8px;display:flex;gap:6px;justify-content:center;border-bottom:1px solid var(--line)}
+.bar button{min-height:44px;flex:1;max-width:96px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.bar button svg{width:18px;height:18px}
+.bar button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.jump{display:flex;gap:8px;justify-content:center;padding:10px 8px 0;flex-wrap:wrap}
+.jump a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);color:var(--text);text-decoration:none;font-weight:600}
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,400px));gap:40px 24px;justify-content:center;margin-top:20px}
+.dir{min-width:0}
+.dir>header{padding:0 16px 12px}
+.dir>header .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.dir>header h2{font:700 26px/1.1 var(--serif);margin-top:2px}
+.dir>header p{color:var(--muted);margin-top:6px}
+.phone{background:var(--bg);overflow:clip;position:relative;border-radius:28px;box-shadow:0 0 0 1px var(--line),0 20px 50px rgba(0,0,0,.18);max-width:400px;margin:0 auto}
+.notes{padding:14px 16px 0}
+.notes h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin:3px 0}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line);background:var(--bg)}
+.mini .z{zoom:.44;width:375px;pointer-events:none}
+.mini figcaption{font-size:12px;font-weight:600;padding:5px 8px;color:var(--muted)}
+figure{margin:0}
+
+/* sky, shared */
+.sky{position:absolute;inset:0;overflow:hidden;background:#0B0F18}
+.sky svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}
+[data-sky=sunrise] .sky svg.s-sunrise,[data-sky=day] .sky svg.s-day,[data-sky=sunset] .sky svg.s-sunset,[data-sky=night] .sky svg.s-night{opacity:1}
+@media (prefers-reduced-motion:reduce){.sky svg,.orb,*,*::before,*::after{transition:none!important;animation:none!important}}
+.ph{position:absolute;z-index:3;font-size:11px;font-weight:600;color:#fff;background:rgba(11,15,24,.82);padding:3px 8px;border-radius:999px}
+[data-st],[data-stg]{display:none}
+[data-sky=sunrise] [data-st=sunrise],[data-sky=day] [data-st=day],[data-sky=sunset] [data-st=sunset],[data-sky=night] [data-st=night]{display:revert}
+[data-sky=sunrise] [data-stg=am],[data-sky=day] [data-stg=am],[data-sky=sunset] [data-stg=pm],[data-sky=night] [data-stg=pm]{display:revert}
+
+/* shared parts */
+.k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow)}
+.tile{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.tile>button{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left}
+.tile .tn{font-weight:700}
+.tile .tl{color:var(--muted);font-size:13px;display:block}
+.tile .gl{width:36px;height:36px;border-radius:12px;background:var(--chip);color:var(--accent);display:grid;place-items:center;flex:none}
+.tile .chev{margin-left:auto;transition:transform .25s}
+.tile[data-open=true] .chev{transform:rotate(180deg)}
+.tile[data-open=true] .tl{display:none}
+.tile .body{padding:0 14px 14px}
+.tile[data-open=false] .body{display:none}
+.big{font:700 44px/1 var(--serif)}
+.hours{display:grid;grid-template-columns:repeat(6,1fr);margin-top:10px;text-align:center;font-size:12px;color:var(--muted)}
+.hours b{display:block;color:var(--text);font-size:15px;margin-top:2px}
+.rows{display:grid}
+.rows>div{display:flex;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line)}
+.rows>div:first-child{border-top:0}
+.rows time{width:68px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;flex:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.rows label{display:flex;gap:10px;align-items:center;min-height:44px;flex:1}
+.rows input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent-fill)}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small .tile>button{min-height:64px}
+.qa{display:flex;gap:8px;align-items:center}
+.qa .line{flex:1;min-height:48px;border-radius:999px;background:var(--surface-2);border:1.5px solid var(--strong);padding:0 16px;display:flex;align-items:center;font-size:16px;min-width:0;white-space:nowrap;overflow:hidden}
+.qa .line i{width:2px;height:20px;background:var(--accent-fill);margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.plus{width:48px;height:48px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--text);font-weight:600;font-size:13px}
+.chip svg{width:15px;height:15px}
+.chip.q{border-style:dashed;border-color:var(--strong);color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 4px 10px}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);min-height:44px;justify-content:center}
+.tabs span.on{color:var(--text)}
+.tabs span.on svg{color:var(--accent)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:999px;padding:3px}
+.seg button{min-height:44px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+
+/* A: Window */
+.a-top{position:relative;height:380px;color:#fff}
+html{scroll-padding-bottom:200px}
+.a-top .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,15,24,.22) 0,rgba(11,15,24,0) 16%,rgba(11,15,24,0) 38%,rgba(11,15,24,.64) 53%,rgba(11,15,24,.8) 100%)}
+.a-top .sky{inset:0;overflow:hidden}
+.a-top .sky svg{transform:translateY(-12%) scale(1.25)}
+.a-top .ph{top:66px;left:12px}
+.a-bar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.a-bar .wm{font:700 17px var(--serif);background:rgba(11,15,24,.7);padding:9px 14px;border-radius:999px}
+.rb{width:44px;height:44px;border-radius:50%;background:rgba(11,15,24,.7);color:#fff;display:grid;place-items:center}
+.a-bar div{display:flex;gap:8px}
+.a-txt{position:absolute;left:20px;right:20px;bottom:52px;z-index:2}
+.a-txt .when{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.a-txt .dow{font:700 min(56px,14.5vw)/.95 var(--serif);letter-spacing:-.03em;margin-top:6px}
+.a-txt .date{font:500 21px var(--serif);margin-top:4px}
+.light{margin-top:14px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.light .track{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.3);position:relative}
+.light .track b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#FFC46B}
+.sheet{position:relative;margin-top:-28px;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 14px 16px;display:grid;gap:14px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--strong);margin:0 auto;opacity:.6}
+.a-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.sw .t{width:48px;height:28px;border-radius:14px;background:var(--strong);position:relative;transition:background .2s}
+.sw .t::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-pressed=true] .t{background:var(--accent-fill)}
+.sw[aria-pressed=true] .t::after{transform:translateX(20px)}
+.now{padding:16px}
+.now h3{font:700 26px/1.1 var(--serif);margin:4px 0 6px}
+.now p{color:var(--muted)}
+.now .acts{display:flex;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn.p{background:var(--accent-fill);color:var(--on-accent)}
+.btn.s{border:1.5px solid var(--strong)}
+.skies{display:flex;gap:8px;overflow-x:auto;padding:2px}
+.skies button{flex:none;width:76px;text-align:center;font-size:12px;font-weight:600;min-height:44px}
+.skies .th{display:block;height:52px;border-radius:12px;position:relative;overflow:hidden;margin-bottom:3px;box-shadow:0 0 0 1px var(--line)}
+.skies .th svg{position:absolute;inset:0;width:100%;height:100%}
+.skies button[aria-pressed=true] .th{box-shadow:0 0 0 3px var(--accent-fill)}
+.a-rest{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.sheet{grid-template-columns:minmax(0,1fr)}
+.sheet>*,.a-rest>*{min-width:0}
+.one-on .a-rest{display:none}
+.a-foot{position:sticky;bottom:0;z-index:5}
+.dock{background:var(--bg);padding:10px 14px 12px;border-top:1px solid var(--line)}
+
+/* B: Dayline */
+.b-top{position:relative;height:270px;color:#fff}
+.b-top .ph{top:12px;right:12px}
+.orb{position:absolute;width:34px;height:34px;border-radius:50%;margin:-17px 0 0 -17px;z-index:1;transition:left .5s,top .5s;background:#FFF3C4;box-shadow:0 0 0 8px rgba(255,236,170,.25),0 0 40px 12px rgba(255,220,130,.55)}
+.orb.moon{background:#F1EEDF;box-shadow:inset -9px -3px 0 0 #9aa3bd,0 0 24px 4px rgba(220,225,255,.35)}
+.arc{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.plate{position:absolute;left:12px;bottom:14px;z-index:2;background:rgba(11,15,24,.74);border-radius:20px;padding:12px 16px 14px;max-width:calc(100% - 24px)}
+.plate .when{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.plate .dow{font:700 44px/1 var(--serif);letter-spacing:-.02em;margin-top:3px}
+.plate .date{font:500 17px var(--serif);margin-top:2px}
+.b-wm{position:absolute;top:12px;left:12px;z-index:2;font:700 17px var(--serif);background:rgba(11,15,24,.7);padding:9px 14px;border-radius:999px}
+.ruler{padding:14px 16px 4px;background:var(--bg)}
+.ruler .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ruler .t{font:700 24px var(--serif);font-variant-numeric:tabular-nums}
+.rail{position:relative;height:56px;margin-top:2px}
+.rail .ln{position:absolute;left:0;right:0;top:27px;height:4px;border-radius:2px;background:linear-gradient(to right,#1B2550 0,#1B2550 10%,#F29A6B 14%,#6FB4EE 20%,#6FB4EE 59%,#F08A45 63%,#1B2550 68%,#1B2550 100%)}
+.rail .ev{position:absolute;top:21px;height:16px;min-width:16px;border-radius:8px;background:var(--text);border:3px solid var(--bg);margin-left:-8px}
+.rail input{position:absolute;inset:0;width:100%;height:56px;margin:0;-webkit-appearance:none;appearance:none;background:none}
+.rail input::-webkit-slider-runnable-track{height:56px;background:none}
+.rail input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--surface);border:4px solid var(--accent-fill);margin-top:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.rail input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--surface);border:4px solid var(--accent-fill)}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:600}
+.b-body{padding:8px 14px 16px;display:grid;gap:14px}
+.at{padding:16px}
+.at h3{font:700 23px/1.15 var(--serif);margin:4px 0 4px}
+.at p{color:var(--muted)}
+.free{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:30px;padding:0 12px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:700;font-size:13px}
+.free svg{width:15px;height:15px}
+.stack{display:grid;gap:10px}
+
+/* C: Post */
+.c{--paper:#F6EFE0;--paper-ink:#1A1A1A;--rule:#D9CDB4;background:var(--paper);color:var(--paper-ink);font-family:var(--font)}
+.c[data-paper="2"]{--paper:#FFFFFF;--rule:#DCDCDC}
+.c[data-paper="3"]{--paper:#E6EDF2;--rule:#C3D0DA}
+[data-theme=dark] .c{--paper:#141A28;--paper-ink:#F6EFE0;--rule:#34405C}
+[data-theme=dark] .c[data-paper="2"]{--paper:#2A241C;--rule:#4A4234}
+[data-theme=dark] .c[data-paper="3"]{--paper:#0F2E2E;--rule:#2A5050}
+.c .k,.c .tl,.c .muted{color:color-mix(in srgb,var(--paper-ink) 72%,var(--paper))}
+.mast{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 8px;border-bottom:3px double var(--paper-ink);margin:0 0 12px}
+.mast b{font:800 26px/1 "Fraunces",var(--serif);letter-spacing:-.02em}
+.mast span{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.pc{position:relative;margin:0 16px;padding:8px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.22);transform:rotate(-1.2deg);border-radius:4px}
+.pc .pic{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:2px}
+.pc .ph{left:8px;top:8px}
+.label{position:absolute;left:0;bottom:14px;z-index:2;background:var(--paper);color:var(--paper-ink);padding:8px 16px 10px 14px;border-radius:0 6px 6px 0;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.label .dow{font:italic 700 40px/1 "Fraunces",var(--serif);letter-spacing:-.02em}
+.label .date{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.pm{position:absolute;right:-6px;top:-14px;width:104px;height:104px;z-index:3;transform:rotate(11deg);color:var(--paper-ink)}
+.pm circle.bg{fill:var(--paper)}
+.front{padding:22px 16px 4px}
+.front h3{font:700 31px/1.05 "Fraunces",var(--serif);letter-spacing:-.02em;margin:4px 0 8px}
+.front p{font-size:16px}
+.front .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.c .btn.s{border-color:var(--paper-ink)}
+.write{margin:16px 16px 0;padding-top:12px;border-top:1px solid var(--rule)}
+.write .qa .line{background:none;border:0;border-bottom:2px solid var(--paper-ink);border-radius:0;padding:0 2px;font:500 19px "Fraunces",var(--serif)}
+.c .chip{border-radius:4px;text-transform:uppercase;letter-spacing:.06em;font-size:12px;border-color:var(--paper-ink)}
+.sheetc{margin:18px 16px 0;padding-top:12px;border-top:1px solid var(--rule)}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stamp{--r:5px;padding:10px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.stamp>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:86px;padding:9px;background:color-mix(in srgb,var(--paper-ink) 10%,var(--paper));color:var(--paper-ink);text-align:left;
+  -webkit-mask:radial-gradient(circle,#000 66%,#0000 68%) 0 0/10px 10px round,linear-gradient(#000 0 0) 50%/calc(100% - 10px) calc(100% - 10px) no-repeat;
+  mask:radial-gradient(circle,#000 66%,#0000 68%) 0 0/10px 10px round,linear-gradient(#000 0 0) 50%/calc(100% - 10px) calc(100% - 10px) no-repeat;margin:-10px;padding:16px 14px}
+.stamp b{font-size:13px}
+.stamp em{font:700 19px/1.05 "Fraunces",var(--serif);font-style:normal}
+.stamp small{font-size:11px;font-weight:600}
+.stamp[aria-pressed=true]>span{background:var(--accent-fill);color:#10141F}
+.opened{display:grid;gap:10px;margin:14px 16px 0}
+.c .tile{background:color-mix(in srgb,var(--paper) 86%,var(--paper-ink) 0%);box-shadow:0 0 0 1.5px var(--paper-ink);border-radius:6px;color:var(--paper-ink)}
+.c .tile .gl{background:var(--paper-ink);color:var(--paper);border-radius:4px}
+.c .rows>div{border-color:var(--rule)}
+.c .hours,.c .rows time{color:color-mix(in srgb,var(--paper-ink) 72%,var(--paper))}
+.c .hours b{color:var(--paper-ink)}
+.paper{display:flex;align-items:center;gap:10px;margin:18px 16px 0;padding-top:12px;border-top:1px solid var(--rule);flex-wrap:wrap}
+.paper button{width:44px;height:44px;border-radius:50%;border:2px solid var(--paper-ink);display:grid;place-items:center}
+.paper button i{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.5)}
+.paper button[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent-fill)}
+.c .tabs{background:var(--paper);border-top:3px double var(--paper-ink);margin-top:20px}
+.c .tabs span{color:color-mix(in srgb,var(--paper-ink) 72%,var(--paper))}
+.c .tabs span.on{color:var(--paper-ink)}
+
+.facts{max-width:760px;margin:36px auto 0;padding:0 16px}
+.facts h2{font:700 24px var(--serif);margin:28px 0 8px}
+.facts p,.facts li{color:var(--text)}
+.facts .muted{color:var(--muted)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+#scoreBox th,#scoreBox td{padding-left:4px;padding-right:4px;overflow-wrap:anywhere}
+#scoreBox th{letter-spacing:0;font-size:11px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td.n{font-variant-numeric:tabular-nums;font-weight:700}
+.facts a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap" id="root" data-theme="light">
+  <div class="intro">
+    <h1>Zimpost Today: three new directions</h1>
+    <p>Three different ideas for the first screen. Use the buttons to change the sky and the look. Tiles fold and open when you tap them. The skies are drawn stand-ins: real photos come once you choose the photo set.</p>
+  </div>
+  <div class="bar" id="bar" role="group" aria-label="Sky and look"></div>
+  <nav class="jump" aria-label="Directions"><a href="#window">A Window</a><a href="#dayline">B Dayline</a><a href="#post">C Post</a><a href="#scores">Scores</a></nav>
+
+  <div class="dirs">
+    <section class="dir" id="window">
+      <header><div class="k">Direction A</div><h2>Window</h2><p>The sky fills the top of the phone like a window. Your day slides up over it as one sheet.</p></header>
+      <div class="phone" id="A"></div>
+      <div class="notes" id="An"></div>
+    </section>
+    <section class="dir" id="dayline">
+      <header><div class="k">Direction B</div><h2>Dayline</h2><p>The day is a line you can travel. Drag the dot: the sun moves, the sky changes, and you see what is on then.</p></header>
+      <div class="phone" id="B"></div>
+      <div class="notes" id="Bn"></div>
+    </section>
+    <section class="dir" id="post">
+      <header><div class="k">Direction C</div><h2>Post</h2><p>Today arrives as a postcard with a postmark. Your cards are stamps on a sheet: tap one to open it.</p></header>
+      <div class="phone c" id="C" data-paper="1"></div>
+      <div class="notes" id="Cn"></div>
+    </section>
+  </div>
+
+  <div class="facts" id="scores">
+    <h2>Critic scores</h2>
+    <div id="scoreBox"><p>Two critics who did not build the page scored it on your five words, 0 to 10 each. Round 1 found 15 faults. All were fixed, then a second critic scored again.</p>
+<table><thead><tr><th>Your word</th><th>A Window</th><th>B Dayline</th><th>C Post</th></tr></thead><tbody><tr><td>Stunning</td><td class="n">7</td><td class="n">6</td><td class="n">7</td></tr><tr><td>Unique</td><td class="n">6</td><td class="n">8</td><td class="n">9</td></tr><tr><td>Phone-first</td><td class="n">6</td><td class="n">7</td><td class="n">8</td></tr><tr><td>Useful</td><td class="n">6</td><td class="n">8</td><td class="n">7</td></tr><tr><td>Customisable</td><td class="n">6</td><td class="n">4</td><td class="n">5</td></tr><tr><td><b>Total of 50</b></td><td class="n"><b>31</b></td><td class="n"><b>33</b></td><td class="n"><b>36</b></td></tr><tr><td>Round 1, before fixes</td><td class="n">24</td><td class="n">28</td><td class="n">32</td></tr></tbody></table>
+<p>Both critics would build <b>C Post</b>: it has the clearest look of its own. Both would add B's day line and free time, and A's big sky and sky picker.</p>
+<p class="muted">Honest notes: no direction is above 36 of 50 yet. The skies are drawings, so "stunning" can only be judged for real with photos. Customising scores low everywhere and needs more in the build. Not tested yet: very large text, a real iPhone.</p></div>
+    <h2>How the words stay readable on any photo</h2>
+    <div class="tbl"><table>
+      <tr><th>Direction</th><th>Method</th><th>Worst case (white text on a pure white photo)</th></tr>
+      <tr><td>A Window</td><td>Dark fade over the lower part of the photo, at least 64 percent ink where the words start</td><td class="n" id="cA">7.0 : 1 (measured)</td></tr>
+      <tr><td>B Dayline</td><td>Dark plate behind the words (74 percent ink, no blur)</td><td class="n" id="cB">6.7 : 1 or more (measured)</td></tr>
+      <tr><td>C Post</td><td>The words sit on a solid paper label, the photo never touches them</td><td class="n" id="cC">15 : 1 or more</td></tr>
+    </table></div>
+    <p class="muted">The rule is 4.5 : 1. Try "My photo" in direction A: it is a nearly white stand-in, the hardest case.</p>
+    <h2>Leaders studied, and what was taken</h2>
+    <div id="leaders">
+<p><b>Verdict: build it.</b> No leader studied shows a real photo that changes at the sunrise and sunset of your own place. The closest was Yahoo Weather in 2013. So this is not a copy of anyone. Two changes to the idea: the picture stays still (no moving sky), and the words never depend on the photo to be readable.</p>
+<div class="tbl"><table>
+<tr><th>Leader</th><th>Taken from it</th><th>Left out</th></tr>
+<tr><td>Apple Weather, macOS Dynamic Desktop</td><td>The sky follows the real sun of your place, and changes gently (<a href="https://support.apple.com/guide/mac-help/change-your-wallpaper-settings-mchlp3013/mac">1</a>, <a href="https://nshipster.com/macos-dynamic-desktop/">2</a>, <a href="https://www.macrumors.com/how-to/use-dynamic-desktop-macos-mojave/">3</a>)</td><td>Words straight on the picture: people complain they are hard to read</td></tr>
+<tr><td>Yahoo Weather, Pixel Weather</td><td>A small hand-picked photo set, scenery toned down behind the facts (<a href="https://techcrunch.com/2013/04/18/yahoos-surprisingly-gorgeous-new-ios-weather-app-centers-around-crowdsourced-photos">1</a>, <a href="https://9to5google.com/2024/10/31/pixel-weather-froggy-design/">2</a>, <a href="https://www.androidauthority.com/google-pixel-9-weather-app-3467819">3</a>)</td><td>A picture so big that less shows at a glance</td></tr>
+<tr><td>Structured, Fantastical, Amie</td><td>The day as one line in time, gaps visible (direction B) (<a href="https://apps.apple.com/app/structured-daily-planner/id1499198946">1</a>, <a href="https://makerstack.co/reviews/structured-review/">2</a>, <a href="https://techcrunch.com/2022/03/17/amie-is-a-new-calendar-app-with-a-social-twist">3</a>)</td><td>A single-day view with no way back to now</td></tr>
+<tr><td>Things 3, one-hand design guides</td><td>The add button low, under the thumb; a quiet evening part (<a href="https://www.macstories.net/reviews/things-3-beauty-and-delight-in-a-task-manager/">1</a>, <a href="https://smashingmagazine.com/2020/02/design-mobile-apps-one-hand-usage/">2</a>, <a href="https://www.uxpin.com/studio/blog/mobile-navigation-examples/">3</a>)</td><td></td></tr>
+<tr><td>Apple widgets, Android widgets, Google At a Glance</td><td>Each tile size has its own layout; nothing reorders itself without you (<a href="https://developer.apple.com/design/human-interface-guidelines/widgets">1</a>, <a href="https://developer.android.com/design/ui/widget">2</a>, <a href="https://www.howtogeek.com/692398/how-to-stop-iphone-widget-stacks-from-automatically-changing/">3</a>)</td><td>Stacks that rotate on their own</td></tr>
+<tr><td>Text over pictures: Nielsen Norman, Material, Smashing, WCAG</td><td>A dark fade only where the words sit; test the worst part of each photo (<a href="https://www.nngroup.com/articles/text-over-images/">1</a>, <a href="https://m1.material.io/style/imagery.html">2</a>, <a href="https://smashingmagazine.com/2023/08/designing-accessible-text-over-images-part1">3</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">4</a>)</td><td>See-through glass effects (<a href="https://www.macrumors.com/2025/09/17/ios-26-liquid-glass-critiques/">criticised</a>)</td></tr>
+<tr><td>Nothing OS</td><td>One strong identity carried through every part (direction C) (<a href="https://beebom.com/nothing-os-2-5-review">1</a>). One source: ESTIMATED.</td><td>Style that hurts reading</td></tr>
+</table></div>
+<p class="muted">What makes a screen look machine-made, by the articles read (opinion, ESTIMATED): purple gradients and glows, the same round card everywhere, a coloured stripe on one card edge, emoji as icons, no point of view. None of the three uses these.</p>
+</div>
+    <h2>Sky photos: where they can come from</h2>
+    <div id="photos">
+<p>Nothing was downloaded. These are the places free photos can come from, with what each one states. This is not legal advice: the choice is yours.</p>
+<div class="tbl"><table>
+<tr><th>Source</th><th>Credit needed</th><th>Stated limits</th></tr>
+<tr><td><a href="https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia">Wikimedia Commons, CC0 or public domain</a></td><td>No for CC0</td><td>Checked file by file</td></tr>
+<tr><td><a href="https://unsplash.com/license">Unsplash</a></td><td>Optional</td><td>No selling unchanged; no building a rival photo service</td></tr>
+<tr><td><a href="https://www.pexels.com/license/">Pexels</a></td><td>Optional</td><td>No selling unchanged, no wallpaper-style redistribution</td></tr>
+<tr><td><a href="https://pixabay.com/service/license-summary/">Pixabay</a></td><td>No</td><td>No standalone redistribution</td></tr>
+<tr><td><a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA</a></td><td>Name NASA</td><td>No logo, no implied backing</td></tr>
+<tr><td><a href="https://creativecommons.org/licenses/by/4.0/">Any CC BY 4.0 photo</a></td><td>Yes: name, licence link, changes</td><td>No implied backing</td></tr>
+</table></div>
+<p style="margin-top:12px">First candidates found on Wikimedia Commons (pages opened, licence read on the page):</p>
+<div class="tbl"><table>
+<tr><th>Sky</th><th>Photo</th><th>Licence</th><th>Note</th></tr>
+<tr><td>Sunrise</td><td><a href="https://commons.wikimedia.org/wiki/File:Sky_Fire_Morning_-_January_Canadian_sunrise.jpg">Sky Fire Morning</a>, Alan Levine</td><td>CC0</td><td>Tree outlines</td></tr>
+<tr><td>Sunrise</td><td><a href="https://commons.wikimedia.org/wiki/File:Grand_Turk_Sunrise_(46733448141).jpg">Grand Turk Sunrise</a>, Mustang Joe</td><td>CC0</td><td>Sea horizon</td></tr>
+<tr><td>Day</td><td><a href="https://commons.wikimedia.org/wiki/File:Clouds_in_blue_sky.jpg">Clouds in blue sky</a>, Rosendahl</td><td>Public domain</td><td>Small file</td></tr>
+<tr><td>Sunset</td><td><a href="https://commons.wikimedia.org/wiki/File:Evening_sunset_skies.jpg">Evening sunset skies</a></td><td>CC0</td><td>Taken above the clouds</td></tr>
+<tr><td>Night</td><td><a href="https://commons.wikimedia.org/wiki/File:Star_Night_Sky_Ravine_(Unsplash).jpg">Star Night Sky Ravine</a>, Mark Basarab</td><td>CC0</td><td>Commons marks it "review needed"</td></tr>
+</table></div>
+<p class="muted">Honest gap: the day and night candidates are weak. A proper set (4 skies in 3 places) needs its own search before the build.</p>
+</div>
+  </div>
+</div>
+
+<script>
+const I={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ rise:'<path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v5M9 6l3-3 3 3"/>',
+ set:'<path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 8V3M9 5l3 3 3-3"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+ half:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 7l5 0M12 12h8M12 17h5"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ list:'<path d="M9 6h12M9 12h12M9 18h12M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
+ news:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+ more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+ pic:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ food:'<path d="M6 3v8M4 3v4a2 2 0 0 0 4 0V3M6 11v10M16 3c-2 2-2 7 0 9v9"/>',
+ ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4.5 3.3-1.7 5.2H9.2L7.5 10.3z"/>',
+ note:'<path d="M5 4h14v11l-5 5H5zM14 20v-5h5"/>',
+ back:'<path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2"/>'
+};
+const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const STATES=['sunrise','day','sunset','night'];
+const NAME={sunrise:'Sunrise',day:'Day',sunset:'Sunset',night:'Night'};
+
+/* drawn stand-in skies */
+let uid=0;
+const PAL={
+ sunrise:{g:['#4F74B8','#E9AFA6','#FBD3A0','#FFF0CC'],orb:[250,225,26,'#FFFBE6'],hill:['#8478A0','#5A5484','#36345A'],cloud:'#FFEBDD',sea:['#F6C9A4','#5B6BA0']},
+ day:{g:['#1A66C2','#58A3E8','#A6D4F6','#E2F2FC'],orb:[200,150,24,'#FFFDF0'],hill:['#6C9BBD','#44779A','#2A546F'],cloud:'#FFFFFF',sea:['#7EC0EA','#1E5F96']},
+ sunset:{g:['#211C4C','#8A336C','#E5623F','#FBB45A'],orb:[290,232,34,'#FFE0A0'],hill:['#54284C','#33193C','#1B0F27'],cloud:'#F7A38B',sea:['#F08A52','#3A1F4A']},
+ night:{g:['#03050F','#0A1330','#14204A','#243463'],orb:[190,150,19,'#F4F1E4'],hill:['#111B3A','#0B122A','#070B1A']  ,cloud:'#3A4A7A',sea:['#1A2852','#070B1A']}
+};
+function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
+function skySvg(state,set,bare){
+  const p=PAL[state],id='g'+(++uid),r=rnd(7+STATES.indexOf(state));
+  let o=`<svg class="s-${state}" viewBox="0 0 375 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+  <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.g[0]}"/><stop offset=".45" stop-color="${p.g[1]}"/><stop offset=".78" stop-color="${p.g[2]}"/><stop offset="1" stop-color="${p.g[3]}"/></linearGradient>
+  <radialGradient id="${id}o"><stop offset="0" stop-color="${p.orb[3]}" stop-opacity=".9"/><stop offset="1" stop-color="${p.orb[3]}" stop-opacity="0"/></radialGradient>
+  <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
+  if(set==='mine'){
+    o+=`<rect width="375" height="400" fill="#FDFDFB"/><g stroke="#E3E6EA" stroke-width="10">`;
+    for(let x=-400;x<400;x+=44)o+=`<path d="M${x} 400L${x+400} 0"/>`;
+    o+=`</g><text x="187" y="150" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="17" fill="#33404F">Your own photo goes here</text><text x="187" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#33404F">It stays on this phone</text></svg>`;
+    return o;
+  }
+  o+=`<rect width="375" height="400" fill="url(#${id})"/>`;
+  if(state==='night'||state==='sunset'){const n=state==='night'?90:22;for(let i=0;i<n;i++){o+=`<circle cx="${(r()*375).toFixed(0)}" cy="${(r()*(state==='night'?250:120)).toFixed(0)}" r="${(r()*1.2+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.7+.25).toFixed(2)}"/>`}}
+  const [ox,oy,or,oc]=p.orb;
+  if(!bare)o+=`<circle cx="${ox}" cy="${oy}" r="${or*3.4}" fill="url(#${id}o)"/><circle cx="${ox}" cy="${oy}" r="${or}" fill="${oc}"/>`;
+  const cl=state==='night'?[[90,150,70,9],[250,210,90,10]]:[[70,110,60,14],[150,140,90,16],[250,190,80,13],[330,130,50,11],[40,220,70,12]];
+  o+=`<g filter="url(#${id}b)" fill="${p.cloud}" opacity="${state==='day'?.9:state==='night'?.5:.75}">`+cl.map(c=>`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]}" ry="${c[3]}"/>`).join('')+`</g>`;
+  if(set==='sea'){
+    o+=`<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sea[0]}"/><stop offset="1" stop-color="${p.sea[1]}"/></linearGradient><rect y="300" width="375" height="100" fill="url(#${id}s)"/>`;
+    if(!bare)for(let i=0;i<9;i++){const w=60-i*5;o+=`<rect x="${ox-w/2+(r()*14-7)}" y="${306+i*10}" width="${w}" height="2.5" rx="1.2" fill="${oc}" opacity="${(.75-i*.06).toFixed(2)}"/>`}
+  }else if(set==='city'){
+    const lit=state==='night'||state==='sunset';let x=0;
+    o+=`<g fill="${p.hill[1]}">`;const bs=[];
+    while(x<375){const w=18+r()*26,h=40+r()*110;bs.push([x,h,w]);o+=`<rect x="${x.toFixed(0)}" y="${(400-h).toFixed(0)}" width="${(w+1).toFixed(0)}" height="${h.toFixed(0)}"/>`;x+=w}
+    o+=`</g><g fill="${lit?'#FFD98A':p.hill[0]}" opacity="${lit?.9:.5}">`;
+    bs.forEach(b=>{for(let wy=400-b[1]+8;wy<392;wy+=11)for(let wx=b[0]+4;wx<b[0]+b[2]-5;wx+=8)if(r()>.55)o+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="3.5" height="5"/>`});
+    o+=`</g>`;
+  }else{
+    o+=`<path d="M0 318L50 286 92 306 150 262 205 300 258 270 312 302 375 276V400H0z" fill="${p.hill[0]}"/><path d="M0 346L60 318 120 340 190 306 250 336 310 316 375 338V400H0z" fill="${p.hill[1]}"/><path d="M0 372L80 352 160 370 240 350 320 368 375 356V400H0z" fill="${p.hill[2]}"/>`;
+  }
+  return o+'</svg>';
+}
+const skyAll=(set,bare)=>STATES.map(s=>skySvg(s,set,bare)).join('');
+
+/* tiles */
+const T={
+ weather:{n:'Weather',ic:'sun',line:'7°, clear. High 12°',st:'#BFE0F7',v:'7°',s:'Clear',body:`<div class="big">7°</div><p>Clear, light wind. High 12°, low 3°.</p><div class="hours"><span>10 AM<b>8°</b></span><span>12 PM<b>11°</b></span><span>2 PM<b>12°</b></span><span>4 PM<b>10°</b></span><span>6 PM<b>8°</b></span><span>8 PM<b>6°</b></span></div>`},
+ calendar:{n:'Calendar',ic:'cal',line:'3 today. Next 9:30 AM',st:'#F9D2B4',v:'3',s:'today',body:`<div class="rows"><div><time>9:30 AM</time><i class="dot" style="background:var(--b1)"></i>Team call</div><div><time>1:00 PM</time><i class="dot" style="background:var(--b2)"></i>Pick up parcel</div><div><time>5:00 PM</time><i class="dot" style="background:var(--b3)"></i>Piano</div></div>`},
+ todo:{n:'To-do',ic:'list',line:'3 open',st:'#CDE7C4',v:'3',s:'open',body:`<div class="rows"><div><label><input type="checkbox">Book the dentist</label></div><div><label><input type="checkbox">Bins out by 8 PM</label></div><div><label><input type="checkbox">Reply to the school form</label></div></div>`},
+ news:{n:'News',ic:'news',line:'5 new stories',st:'#E4D5F5',v:'5',s:'new',body:`<p>Five new stories since this morning. The lead and three more show here.</p>`},
+ meals:{n:'Meals',ic:'food',line:'Soup tonight',st:'#F7E3A6',v:'Soup',s:'tonight',body:`<p>Tonight: soup and bread. Tomorrow: pasta.</p>`},
+ sports:{n:'Sports',ic:'ball',line:'Match 8:00 PM',st:'#F5C6CF',v:'8 PM',s:'match',body:`<p>Match at 8:00 PM. No score yet.</p>`}
+};
+function tile(id,open){const t=T[id];return `<div class="tile" data-tile="${id}" data-open="${open}"><button aria-expanded="${open}"><span class="gl">${ic(t.ic)}</span><span><span class="tn">${t.n}</span><span class="tl">${t.line}</span></span>${ic('chev','i chev')}</button><div class="body">${t.body}</div></div>`}
+const tabs=()=>`<div class="tabs" aria-hidden="true"><span class="on">${ic('sun')}Today</span><span>${ic('news')}News</span><span>${ic('cal')}Calendar</span><span>${ic('list')}Lists</span><span>${ic('more')}More</span></div>`;
+const chips=(a)=>`<div class="chips">${a.map(c=>`<span class="chip${c[2]?' q':''}">${ic(c[0])}${c[1]}</span>`).join('')}</div>`;
+const qa=(txt)=>`<div class="qa"><div class="line" aria-label="Add a task">${txt}<i></i></div><button class="plus" aria-label="Add">${ic('plus')}</button></div>`;
+
+/* A */
+const A_SETS=[['hills','Hills'],['sea','Sea'],['city','City'],['mine','My photo']];
+function aTop(set){return `<div class="a-top"><div class="sky">${skyAll(set)}</div><div class="scrim"></div><span class="ph">Stand-in sky</span>
+ <div class="a-bar"><span class="wm">Zimpost</span><div><button class="rb" aria-label="Search">${ic('search')}</button><button class="rb" aria-label="Change the sky picture" data-act="skyjump">${ic('pic')}</button></div></div>
+ <div class="a-txt">
+  <div class="when"><span data-st="sunrise">Sunrise now, 7:52 AM</span><span data-st="day">Morning, 9:20 AM</span><span data-st="sunset">Sunset now, 5:19 PM</span><span data-st="night">Night, 9:30 PM</span></div>
+  <div class="dow">Wednesday</div><div class="date">December 23</div>
+  <div class="light"><span data-st="sunrise">9 h 27 min of light ahead</span><span data-st="day">7 h 59 min of light left</span><span data-st="sunset">Last light, about 30 min</span><span data-st="night">Sunrise 7:53 AM tomorrow</span>
+   <span class="track" aria-hidden="true"><b data-st="sunrise" style="width:2%"></b><b data-st="day" style="width:16%"></b><b data-st="sunset" style="width:97%"></b><b data-st="night" style="width:100%;background:#9FB2E8"></b></span></div>
+ </div></div>`}
+function renderA(){
+  $('#A').innerHTML=aTop('hills')+`<div class="sheet"><div class="grab"></div>
+   <div class="a-row"><span class="k">Now</span><button class="sw" aria-pressed="false" data-act="one">Just one thing<span class="t"></span></button></div>
+   <div class="card now"><span class="k"><span data-st="sunrise">In 1 h 38 min</span><span data-st="day">In 10 minutes</span><span data-st="sunset">On now</span><span data-st="night">Done for today</span></span>
+    <h3><span data-st="sunrise">Team call</span><span data-st="day">Team call</span><span data-st="sunset">Piano</span><span data-st="night">Nothing more today</span></h3>
+    <p><span data-st="sunrise">9:30 to 10:00 AM. A free morning until then.</span><span data-st="day">9:30 to 10:00 AM. Then free until 1:00 PM.</span><span data-st="sunset">Until 5:45 PM. Then bins out by 8:00 PM.</span><span data-st="night">Tomorrow starts with the market at 10:00 AM.</span></p>
+    <div class="acts"><button class="btn p"><span data-st="sunrise">Open</span><span data-st="day">Open</span><span data-st="sunset">Open</span><span data-st="night">Plan tomorrow</span></button><button class="btn s"><span data-st="sunrise">Later today</span><span data-st="day">Later today</span><span data-st="sunset">Later today</span><span data-st="night">See today</span></button></div></div>
+   <div class="a-rest">
+    <div><span class="k">Your big tiles</span><div class="stack" style="margin-top:8px">${tile('weather',true)}${tile('calendar',false)}${tile('todo',false)}</div></div>
+    <div class="small">${['news','meals','sports'].map(i=>tile(i,false)).join('')}</div>
+    <div id="skyset"><span class="k">Your sky</span><div class="skies" style="margin-top:8px">${A_SETS.map((s,i)=>`<button aria-pressed="${i===0}" data-set="${s[0]}"><span class="th">${skySvg('day',s[0]).replace('class="s-day"','')}</span>${s[1]}</button>`).join('')}</div></div>
+   </div></div>
+   <div class="a-foot"><div class="dock">${qa('Dentist Friday 9am')}${chips([['cal','Fri, Dec 25'],['clock','9:00 AM'],['list','To-do']])}</div>${tabs()}</div>`;
+  $('#An').innerHTML=notes('A',aTop('hills'),[
+   'New: <b>Light left.</b> How much daylight is left, as a line that fills through the day.',
+   'New: <b>Just one thing.</b> One switch hides everything but the next thing to do.',
+   'Customise: <b>Your sky.</b> Pick a photo set or your own photo (it stays on the phone).',
+   'Quick add stays at the bottom of the screen, under the thumb, while the page scrolls.']);
+}
+/* B */
+const SR=472,SS=1039,EV=[[570,600,'Team call'],[780,795,'Pick up parcel'],[1020,1065,'Piano'],[1200,1215,'Bins out']];
+const fmt=m=>{m=Math.round(m)%1440;const h=Math.floor(m/60),mm=m%60;return `${((h+11)%12)+1}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+' h ':'')+(r?r+' min':'')||'0 min'};
+const stateAt=t=>Math.abs(t-SR)<=45?'sunrise':Math.abs(t-SS)<=45?'sunset':(t>SR&&t<SS)?'day':'night';
+function orbAt(t){let f,night=false;if(stateAt(t)!=='night')f=Math.min(1,Math.max(0,(t-SR)/(SS-SR)));else{night=true;const tt=t<SR?t+1440:t;f=(tt-SS)/(SR+1440-SS)}
+  return {x:8+84*f,y:night?50-30*Math.sin(Math.PI*f):50-40*Math.sin(Math.PI*f),night}}
+const temp=t=>{const k=[[360,3],[540,7],[780,12],[1020,10],[1260,6],[1440,4]];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i];return Math.round(a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]))}return 4};
+function bTop(t){const o=orbAt(t),s=stateAt(t);return `<div class="b-top" data-sky="${s}"><div class="sky">${skyAll('sea',true)}</div>
+  <svg class="arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 50 Q50 -30 92 50" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".5" stroke-dasharray="1.2 1.6" vector-effect="non-scaling-stroke"/></svg>
+  <div class="orb${o.night?' moon':''}" style="left:${o.x}%;top:${o.y}%"></div>
+  <span class="b-wm">Zimpost</span><span class="ph">Stand-in sky</span>
+  <div class="plate"><div class="when">${NAME[s]}${s==='sunrise'?' 7:52 AM':s==='sunset'?' 5:19 PM':''}</div><div class="dow">Wednesday</div><div class="date">December 23</div></div></div>`}
+const NOW=560;
+function bInfo(t){const on=EV.find(e=>e[0]<=t&&t<e[1]),nx=EV.find(e=>e[0]>t);let h,p,f='';
+  if(on){h=on[2];p=`On until ${fmt(on[1])}.`;if(nx)f=`Then free for ${dur(nx[0]-on[1])}`;else f='Then a free evening'}
+  else if(nx){h=`Free for ${dur(nx[0]-t)}`;p=`Then ${nx[2]} at ${fmt(nx[0])}.`;f='Free time'}
+  else{h='Nothing more today';p='The rest of the day is yours.';f='Free evening'}
+  return `<span class="k">${t===NOW?'Now, '+fmt(t):'At '+fmt(t)}</span><h3>${h}</h3><p>${p} ${t===NOW?temp(t)+'° and clear now.':'At that hour: '+temp(t)+'° and clear.'}</p><span class="free">${ic('clock')}${f}</span>`}
+function renderB(){
+  const pc=m=>((m-360)/1080*100).toFixed(2);
+  $('#B').innerHTML=`<div id="btop">${bTop(NOW)}</div>
+  <div class="ruler"><div class="head"><span class="t" id="bt">${fmt(NOW)}</span><button class="btn s" data-act="now">${ic('back')}Back to now</button></div>
+   <div class="rail"><div class="ln"></div>${EV.map(e=>`<i class="ev" style="left:${pc(e[0])}%;width:${Math.max(16,(e[1]-e[0])/1080*343)}px"></i>`).join('')}
+   <input type="range" id="scrub" min="360" max="1440" step="5" value="${NOW}" aria-label="Move through the day"></div>
+   <div class="ticks"><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>
+  <div class="b-body">
+   <div class="card at" id="bat">${bInfo(NOW)}</div>
+   <div><span class="k">Add at this time</span><div style="margin-top:8px">${qa('Call the plumber')}<div id="bchips">${chips([['cal','Today'],['clock',fmt(NOW)],['list','To-do']])}</div></div></div>
+   <div><div class="a-row"><span class="k">Your tiles</span><div class="seg" role="group" aria-label="How much shows"><button aria-pressed="true" data-dens="calm">Calm</button><button aria-pressed="false" data-dens="full">Full</button></div></div>
+   <div class="stack" style="margin-top:8px" id="btiles">${tile('weather',true)}${tile('calendar',false)}${tile('todo',false)}${tile('news',false)}${tile('meals',false)}</div></div>
+  </div>`+tabs();
+  $('#Bn').innerHTML=notesB();
+}
+function setB(t){t=+t;const top=$('#btop .b-top'),o=orbAt(t),s=stateAt(t);top.dataset.sky=s;
+  const orb=$('.orb',top);orb.style.left=o.x+'%';orb.style.top=o.y+'%';orb.classList.toggle('moon',o.night);
+  $('.when',top).textContent=NAME[s]+(s==='sunrise'?' 7:52 AM':s==='sunset'?' 5:19 PM':'');
+  $('#bt').textContent=fmt(t);$('#bat').innerHTML=bInfo(t);$('#bchips').innerHTML=chips([['cal','Today'],['clock',fmt(t)],['list','To-do']]);
+  const sc=$('#scrub');if(+sc.value!==t)sc.value=t}
+const B_AT={sunrise:475,day:NOW,sunset:1030,night:1290};
+function notesB(){return `<h3>The four skies</h3><div class="minis">${STATES.map(s=>`<figure class="mini"><div class="z">${bTop(B_AT[s])}</div><figcaption>${NAME[s]}</figcaption></figure>`).join('')}</div>
+ <h3>What is new here</h3><ul><li>New: <b>Travel the day.</b> Drag the dot to any hour: see what is on, the weather then, and your free time.</li><li>New: <b>Free time.</b> The gaps between things are named, so you see room, not only duties.</li><li>Quick add takes the hour you dragged to.</li><li>Customise: <b>Calm or Full.</b> One switch folds or opens all tiles.</li></ul>`}
+/* C */
+const POSTMARK=`<svg class="pm" viewBox="0 0 104 104" role="img" aria-label="Postmark: Zimpost, 23 December 2026"><circle class="bg" cx="52" cy="52" r="50"/><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="52" cy="52" r="46"/><circle cx="52" cy="52" r="30"/></g><defs><path id="pmc" d="M52 52m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><text font-family="system-ui,sans-serif" font-size="9" font-weight="700" letter-spacing="1" fill="currentColor"><textPath href="#pmc" startOffset="2%">ZIMPOST · TODAY · ZIMPOST · TODAY ·</textPath></text><text x="52" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="17" fill="currentColor">23</text><text x="52" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="8.5" letter-spacing="1" fill="currentColor">DEC 2026</text></svg>`;
+function cTop(){return `<div class="mast"><b>Zimpost</b><span><span data-stg="am">Morning post</span><span data-stg="pm">Evening post</span></span></div>
+ <div class="pc"><div class="pic"><div class="sky">${skyAll('hills')}</div><span class="ph">Stand-in sky</span>
+  <div class="label"><div class="dow">Wednesday</div><div class="date">23 December <span data-st="sunrise">· sunrise 7:52</span><span data-st="day">· 9:20 AM</span><span data-st="sunset">· sunset 5:19</span><span data-st="night">· night</span></div></div></div>${POSTMARK}</div>`}
+const C_ORDER=['weather','calendar','todo','news','meals','sports'];
+function renderC(){
+  $('#C').innerHTML=cTop()+`
+  <div class="front" data-stg="am"><span class="k">First today</span><h3>Team call at 9:30</h3><p>Then the parcel at 1:00 PM and piano at 5:00 PM. Free from 10 until 1.</p><div class="acts"><button class="btn p">Open</button><button class="btn s">Later today</button></div></div>
+  <div class="front" data-stg="pm"><span class="k">Evening post</span><h3><span data-st="sunset">Two things got their stamp</span><span data-st="night">Four things got their stamp</span></h3><p><span data-st="sunset">Team call and the parcel are done. Piano is on until 5:45 PM. Still open: bins out by 8:00 PM.</span><span data-st="night">Team call, the parcel, piano and the bins are all done.</span></p><p style="margin-top:8px"><b>Tomorrow starts with:</b> the market, 10:00 AM.</p><div class="acts"><button class="btn p">Plan tomorrow</button><button class="btn s">See the day</button></div></div>
+  <div class="write"><span class="k">Write a line</span><div style="margin-top:4px">${qa('Dentist Friday 9am')}${chips([['cal','Fri, Dec 25'],['clock','9:00 AM'],['list','To-do']])}</div></div>
+  <div class="sheetc"><span class="k">Your stamps. Tap one to open it</span><div class="stamps">${C_ORDER.map(i=>`<button class="stamp" data-stamp="${i}" aria-pressed="${i==='calendar'}"><span><b>${T[i].n}</b><em>${T[i].v}</em><small>${T[i].s}</small></span></button>`).join('')}</div></div>
+  <div class="opened" id="copen">${tile('calendar',true)}</div>
+  <div class="paper"><span class="k">Your paper</span>${[1,2,3].map(n=>`<button aria-pressed="${n===1}" data-paper="${n}" aria-label="Paper ${n}"><i class="pp${n}"></i></button>`).join('')}</div>`+tabs();
+  $('#Cn').innerHTML=notes('C',`<div class="c" data-paper="1" style="padding-bottom:14px">${cTop()}</div>`,[
+   'New: <b>Evening post.</b> At sunset the front page turns into a short look back and the first thing for tomorrow. Tap Sunset or Night to see it.',
+   'Tiles are <b>stamps</b>: small when folded, a full card when open.',
+   'Customise: <b>Your paper.</b> Pick the paper colour. Later: drag the stamps into your own order.',
+   'Uses one extra typeface (Fraunces, open licence) stored in the app. That needs your yes.']);
+}
+function notes(k,topHtml,li){return `<h3>The four skies</h3><div class="minis">${STATES.map(s=>`<figure class="mini" data-sky="${s}"><div class="z">${topHtml}</div><figcaption>${NAME[s]}</figcaption></figure>`).join('')}</div><h3>What is new here</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`}
+
+/* state */
+const root=$('#root');
+function setSky(s){root.dataset.cur=s;$('#A').dataset.sky=s;$('#C').dataset.sky=s;setB(B_AT[s]);$$('#bar [data-sky]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sky===s))}
+function setTheme(t){root.dataset.theme=t;document.documentElement.dataset.theme=t;const b=$('#bar [data-th]');b.setAttribute('aria-pressed',t==='dark');b.lastChild.textContent=t==='dark'?'Dark on':'Dark'}
+function paperDots(){const c={1:['#F6EFE0','#141A28'],2:['#FFFFFF','#2A241C'],3:['#E6EDF2','#0F2E2E']},d=root.dataset.theme==='dark'?1:0;[1,2,3].forEach(n=>$$('.pp'+n).forEach(e=>e.style.background=c[n][d]))}
+$('#bar').innerHTML=[['sunrise','rise'],['day','sun'],['sunset','set'],['night','moon']].map(s=>`<button data-sky="${s[0]}" aria-pressed="false">${ic(s[1])}${NAME[s[0]]}</button>`).join('')+`<button data-th aria-pressed="false">${ic('half')}<span>Dark</span></button>`;
+renderA();renderB();renderC();
+let theme='light';try{if(matchMedia('(prefers-color-scheme: dark)').matches)theme='dark'}catch(e){}
+const hp=location.hash.slice(1).split('-');
+setTheme(hp.includes('dark')?'dark':hp.includes('light')?'light':theme);paperDots();
+setSky(STATES.find(s=>hp.includes(s))||'day');
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sky&&b.closest('#bar'))return setSky(b.dataset.sky);
+  if('th' in b.dataset){setTheme(root.dataset.theme==='dark'?'light':'dark');return paperDots()}
+  const t=b.closest('.tile');
+  if(t&&b.parentNode===t){const o=t.dataset.open!=='true';t.dataset.open=o;b.setAttribute('aria-expanded',o);
+    if(t.closest('#copen')&&!o){t.remove();$(`[data-stamp=${t.dataset.tile}]`).setAttribute('aria-pressed','false')}return}
+  if(b.dataset.set){$$('#A .skies button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#A .a-top .sky').innerHTML=skyAll(b.dataset.set);return}
+  if(b.dataset.act==='one'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$('#A').classList.toggle('one-on',on);return}
+  if(b.dataset.act==='skyjump'){$('#A').classList.remove('one-on');$('#A [data-act=one]').setAttribute('aria-pressed','false');$('#skyset').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+  if(b.dataset.act==='now')return setB(NOW);
+  if(b.dataset.dens){const full=b.dataset.dens==='full';$$('[data-dens]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#btiles .tile').forEach((x,i)=>{const o=full||i===0;x.dataset.open=o;x.firstElementChild.setAttribute('aria-expanded',o)});return}
+  if(b.dataset.stamp){const id=b.dataset.stamp,ex=$(`#copen [data-tile=${id}]`);if(ex){ex.remove();b.setAttribute('aria-pressed','false')}else{$('#copen').insertAdjacentHTML('afterbegin',tile(id,true));b.setAttribute('aria-pressed','true');$('#copen').firstElementChild.scrollIntoView({block:'nearest'})}return}
+  if(b.dataset.paper){$('#C').dataset.paper=b.dataset.paper;$$('#C .paper button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+});
+$('#scrub').addEventListener('input',e=>setB(e.target.value));
+</script>
+</body>
+</html>
