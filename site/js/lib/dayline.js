@@ -4,6 +4,8 @@
 // band; the sun and moon sums stay in lib/skyline-calc.js and the day sums in lib/dayline-calc.js. Everything is worked
 // out on the phone: no network call, no location request, nothing stored. The rail and its times follow this phone's
 // clock; sunrise and sunset are written in the saved place's zone. Calm rules: no streak, no alarm colour, still.
+// Under it (ZP-MP-1b) the day's weather as a picture and a sentence, from the reading the place's weather card already
+// holds (lib/daywx.js): no network call of its own.
 import { moonIcon, line } from "./line-icons.js";
 import * as places from "./places.js";
 import * as layout from "./layout.js";
@@ -13,6 +15,12 @@ import { t } from "./i18n.js";
 import { ymd } from "./cal-log.js";
 import { timeText, prefs } from "./fmt-tap.js";
 import { model, words } from "./skyline-calc.js";
+import { sunTimes } from "./sun.js";
+import { weatherKey, sourceHour } from "./weather.js";
+import { makeFmt } from "./wx-ui.js";
+import * as units from "./units.js";
+import { dayWeather } from "./daywx-calc.js";
+import { picture, sentence, readout, share, xPct } from "./daywx.js";
 import { dayItems, firstMinute, at, toHm, STEP, LAST } from "./dayline-calc.js";
 
 const MIN = 60 * 1000;
@@ -25,12 +33,8 @@ function weatherPid(place) {
   const card = layout.cards().find((c) => c && c.type === "weather" && !c.removed && c.config && c.config.placeId === place.id);
   return card ? card.pieceId || `p-${card.cid}` : null;
 }
-async function offsetOf(pid) {
-  try {
-    const stored = await pieces.handle(pid, "weather", "doc").read();
-    const off = stored && stored.rec && stored.rec.utcOffset;
-    return finite(off) ? off : null;
-  } catch (err) { return null; }
+async function readingOf(pid) {
+  try { return await pieces.handle(pid, "weather", "doc").read(); } catch (err) { return null; }
 }
 
 let live = 0; // lines drawn and not yet gone; the browser test reads it to prove no timer is left behind
@@ -71,7 +75,8 @@ function markup() {
     <div class="day-rail" dir="ltr"><svg class="day-marks" focusable="false" aria-hidden="true"></svg><input class="day-range" type="range" step="${STEP}" max="${LAST}" aria-label="${esc(t("day.slider"))}"><svg class="day-ticks" focusable="false" aria-hidden="true"></svg></div>
     <p class="day-read"><span class="day-when"></span> <b class="day-title"></b> <span class="day-sub"></span></p>
     <p class="day-all" hidden></p><p class="day-fail" hidden>${esc(t("day.failed"))}</p>
-    <div class="day-acts" hidden><button class="btn-quiet day-back" type="button">${esc(t("day.back"))}</button><button class="btn day-add" type="button" hidden>${line("plus")}<span></span></button></div>`;
+    <div class="day-acts" hidden><button class="btn-quiet day-back" type="button">${esc(t("day.back"))}</button><button class="btn day-add" type="button" hidden>${line("plus")}<span></span></button></div>
+    <div class="day-wx" role="group" aria-label="${esc(t("daywx.label"))}"><div class="day-wx-pic" dir="ltr" hidden></div><p class="day-wx-say"></p><p class="day-wx-note" hidden></p></div>`;
 }
 
 // Draws the line into `host` (an empty element) and returns { placed, update(data) }. `placed` is false without a saved
@@ -94,6 +99,9 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
   let held = null;       // the dragged minute, or null while the line follows the clock
   let heldDay = "";
   let off = null;
+  let stored = null;     // the weather card's last reading for this place
+  let wxHtml = "";       // the picture is redrawn only when it changes
+  let wx = null;         // the model behind the picture, or null
   let ready = !place || !weatherPid(place);
   let gone = false;
   let unwatch = null;
@@ -125,6 +133,55 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     orb.innerHTML = m.kind === "night" || m.kind === "polar-night" ? moonIcon(m.moon.index) : "";
   };
 
+  // The picture and its sentence, or the plain words why there is none.
+  const drawWx = (today, nowMs, lo, min) => {
+    const pic = q(".day-wx-pic");
+    const line_ = q(".day-wx-say");
+    const note = q(".day-wx-note");
+    const online = navigator.onLine !== false;
+    const reading = stored && place && stored.key === weatherKey(place) && stored.rec ? stored.rec : null;
+    wx = null;
+    let text = "";
+    let link = false;
+    const notes = [];
+    if (!place) { text = t("daywx.noPlace"); link = true; }
+    else if (!weatherPid(place)) text = t("daywx.noCard");
+    else if (!ready) text = "";
+    else if (!reading) text = t(online ? "daywx.noReading" : "daywx.noReadingOffline");
+    else {
+      const times = sunTimes(today, place.lat, place.lon);
+      const kind = model({ lat: place.lat, lon: place.lon, utcOffset: off, now: nowMs }).kind;
+      const m = dayWeather({
+        hourly: (reading.hourly || []).map((h) => sourceHour(h, stored.source)),
+        utcOffset: reading.utcOffset, today, lo, now: nowMs,
+        sun: kind.startsWith("polar") ? { polar: kind.slice(6) } : { rise: times.sunrise, set: times.sunset },
+      });
+      const age = Math.floor((nowMs - reading.fetchedAt) / MIN);
+      if (finite(age) && (!online || age >= 60)) notes.push(t(online ? "daywx.old" : "daywx.offline", { ago: duration(Math.max(0, age)) }));
+      if (!m.known) text = t("daywx.noToday");
+      else {
+        wx = m;
+        const fmt = { temp: makeFmt(units.get()).temp, clock: clockWords };
+        text = sentence(m, fmt);
+        const html = picture(m, fmt);
+        if (html !== wxHtml) { wxHtml = html; pic.innerHTML = html; }
+        const gap = finite(reading.utcOffset) ? Math.round((reading.utcOffset + new Date(nowMs).getTimezoneOffset() * 60) / 60) : 0;
+        if (gap) notes.push(t(gap > 0 ? "daywx.ahead" : "daywx.behind", { time: duration(Math.abs(gap)) }));
+        const mark = pic.querySelector(".wx-mark");
+        mark.setAttribute("x1", xPct(m, min));
+        mark.setAttribute("x2", xPct(m, min));
+      }
+    }
+    pic.hidden = !wx;
+    if (line_.dataset.text !== text) {
+      line_.dataset.text = text;
+      line_.innerHTML = `${esc(text)}${link ? ` <a href="#/settings">${esc(t("daywx.choosePlace"))}</a>` : ""}`;
+    }
+    note.hidden = !notes.length;
+    note.textContent = notes.join(" ");
+    return wx && share(wx, min) >= 0 ? readout(wx, min, { temp: makeFmt(units.get()).temp }) : "";
+  };
+
   const draw = () => {
     if (gone) return;
     const date = new Date(now());
@@ -143,10 +200,12 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     // While a calendar is still loading, "nothing more" or "free" without a next thing would be a guess.
     const s = at(timed, min);
     if (data.loading && !s.next) words_ = s.on.length ? { title: words_.title, sub: "" } : { title: t("day.loading"), sub: "" };
-    q(".day-when").textContent = held === null ? t("day.now", { time: clockWords(min) }) : t("day.at", { time: clockWords(min) });
+    const atWx = drawWx(today, date.getTime(), lo, min);
+    const when = held === null ? t("day.now", { time: clockWords(min) }) : t("day.at", { time: clockWords(min) });
+    q(".day-when").textContent = held !== null && atWx ? `${when}: ${atWx}.` : when;
     q(".day-title").textContent = words_.title;
     q(".day-sub").textContent = words_.sub;
-    range.setAttribute("aria-valuetext", [q(".day-when").textContent, words_.title, words_.sub].filter(Boolean).join(". "));
+    range.setAttribute("aria-valuetext", [when, atWx, words_.title, words_.sub].filter(Boolean).join(". "));
     const all = q(".day-all");
     all.hidden = !allDay.length;
     all.textContent = allDay.length ? t("day.allDay", { titles: allDay.map(own).join(", ") }) : "";
@@ -171,6 +230,15 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     if (onHold) onHold(toHm(held));
     draw();
   });
+  // A tap on the picture moves the same dot: one control, two places to touch it.
+  q(".day-wx-pic").addEventListener("click", (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    if (!box.width) return;
+    const lo = Number(range.min);
+    const part = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width));
+    range.value = String(Math.round((lo + part * (LAST - lo)) / STEP) * STEP);
+    range.dispatchEvent(new Event("input"));
+  });
   q(".day-back").addEventListener("click", () => { release(); draw(); range.focus({ preventScroll: true }); });
   q(".day-add").addEventListener("click", () => { if (onAdd) { if (onHold && held !== null) onHold(toHm(held)); onAdd(); } });
 
@@ -180,17 +248,28 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     clearInterval(timer);
     if (unwatch) unwatch();
     document.removeEventListener("visibilitychange", onShow);
+    for (const name of WINDOW_EVENTS) window.removeEventListener(name, onWindow);
   };
   const onShow = () => {
     if (!host.isConnected) { end(); return; }
     if (document.visibilityState === "visible") draw();
   };
   document.addEventListener("visibilitychange", onShow);
+  const WINDOW_EVENTS = ["online", "offline", "zim:units"];
+  const onWindow = () => { if (!host.isConnected) end(); else draw(); };
+  for (const name of WINDOW_EVENTS) window.addEventListener(name, onWindow);
   const timer = setInterval(() => { if (!host.isConnected) end(); else draw(); }, MIN);
   const pid = place ? weatherPid(place) : null;
   if (pid) {
-    const reread = () => offsetOf(pid).then((o) => { if (!gone) { off = o; ready = true; draw(); } });
-    unwatch = pieces.watch(pid, reread);   // the weather card has read the zone: redraw
+    const reread = () => readingOf(pid).then((s) => {
+      if (gone) return;
+      stored = s;
+      const o = s && s.rec && s.rec.utcOffset;
+      off = finite(o) ? o : null;
+      ready = true;
+      draw();
+    });
+    unwatch = pieces.watch(pid, reread);   // the weather card has a new reading: redraw
     reread();
   }
   if (kept && kept.day === ymd(new Date(now()))) {

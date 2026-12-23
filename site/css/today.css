@@ -23,6 +23,8 @@
 .skyhead .today-kick { color: var(--sky-on); }
 .skyhead .today-date { font-size: 28px; }
 @media (prefers-reduced-motion: reduce) { .skyhead-pic img { transition: none; } }
+/* ZP-MP-1b: a shorter photo on a phone, so the weather picture and the next thing both fit the first screen. */
+@media (max-width: 599px) { .skyhead { min-block-size: 112px; } .skyhead .today-when { padding-block-start: 28px; background: linear-gradient(to bottom, var(--sky-veil-0), var(--sky-veil-1) 24px, var(--sky-veil-2)); } }
 .today-cols { display: block; }
 .today-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-content: start; min-width: 0; }
 .today-top h2, .cards-h { margin: 0; font-size: var(--fs-title); line-height: var(--lh-tight); }
