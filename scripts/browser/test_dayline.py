@@ -42,6 +42,9 @@ NOPLACE = """(async () => { const st = await import('/js/lib/store.js'); st.set(
 # ?fail=1: the calendar does not answer.
 FAIL = """(() => { if (!new URLSearchParams(location.search).get('fail')) return; const real = window.fetch;
   window.fetch = (url, init) => String(url).startsWith('/api/calendar') ? Promise.resolve(new Response('{}', { status: 500 })) : real(url, init); })()"""
+# ?slow=1: the calendar answers after 6 seconds.
+SLOW = """(() => { if (!new URLSearchParams(location.search).get('slow')) return; const real = window.fetch;
+  window.fetch = (url, init) => String(url).startsWith('/api/calendar') ? new Promise((r) => setTimeout(r, 6000)).then(() => real(url, init)) : real(url, init); })()"""
 DAY = """(() => { const s = document.querySelector('.day'); if (!s) return null; const q = (x) => s.querySelector(x); const R = (e) => e.getBoundingClientRect();
   const arc = q('.day-arc'), sky = q('.day-sky'), orb = q('.day-orb'), range = q('.day-range'), add = q('.day-add');
   const out = [...s.querySelectorAll('*')].filter((e) => !e.closest('svg') && R(e).width > 0 && (R(e).left < R(s).left - 1 || R(e).right > R(s).right + 1)).map((e) => e.className);
@@ -104,7 +107,7 @@ def main():
     chrome, profile, cdp = h.start_chrome(width, 812)
     try:
         cdp.call("Emulation.setFocusEmulationEnabled", enabled=True)
-        for src in (news.STUB, fx.STUB, ZONE, CLOCK, NOPIC, FAIL):
+        for src in (news.STUB, fx.STUB, ZONE, CLOCK, NOPIC, FAIL, SLOW):
             cdp.call("Page.addScriptToEvaluateOnNewDocument", source=src)
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
@@ -204,7 +207,7 @@ def main():
         h.wait_for(cdp, "document.querySelectorAll('.day-marks .day-point').length >= 2", timeout=10)
         cdp.value(DRAG + "(1200)")
         g = cdp.value(DAY)
-        c.ok(g["title"] == "Test plain", "the added thing is on the line at its hour", f"{g['title']} | {g['sub']}")
+        c.ok(g["title"] == "\u2068Test plain\u2069", "the added thing is on the line at its hour, its own direction kept", f"{g['title']} | {g['sub']}")
         cdp.value("document.querySelector('.day-back').click(); true")
         g = cdp.value(DAY)
         c.ok(g["when"].startswith("Now, 12:0") and not g["acts"] and g["value"] == "720", "Back to now returns the dot to the clock", str(g))
@@ -213,6 +216,51 @@ def main():
         h.wait_for(cdp, "document.querySelector('.qa-text').value === ''", timeout=10)
         saved = {t[0]: (t[1], t[2]) for t in cdp.value(TASKS, wait=True)}
         c.ok(saved.get("Test after", ("x", "x"))[1] == "", "after Back to now the hour is forgotten", str(saved))
+
+        def add(words, before=""):
+            cdp.value(TYPE + f"('{words}')")
+            if before:
+                cdp.value(before)
+            cdp.value("document.querySelector('.qa').requestSubmit(); true")
+            h.wait_for(cdp, "document.querySelector('.qa-text').value === ''", timeout=10)
+            return {t[0]: (t[1], t[2]) for t in cdp.value(TASKS, wait=True)}.get(words, ("x", "x"))
+
+        def later(ms):
+            cdp.value(f"window.__skyShift({ms}); document.dispatchEvent(new Event('visibilitychange')); true")
+            h.settle(cdp, 300, 4000)
+            return cdp.value(DAY)
+
+        # 3b. What the line offers and what is saved agree.
+        cdp.value(DRAG + "(1200)")
+        rest = cdp.value("""(async () => { const n = await import('/js/lib/nav.js'); return [document.querySelector('.qa-date').value, document.querySelector('.qa-time').value, n.anyUnsaved()]; })()""", wait=True)
+        c.ok(rest == ["", "", False], "a drag alone fills no field and holds nothing back", str(rest))
+        v = cdp.value(TYPE + "('Test shown')")
+        prev = cdp.value("document.querySelector('.qa-preview').textContent")
+        c.ok(v[0] == "20:00" and "20:00" in prev, "after a drag the hour is shown before anything is saved", f"{v} {prev}")
+        got = add("Test shown")
+        c.ok(got == ("2026-12-17", "20:00") and cdp.value(DAY)["add"] == "Add at 20:00", "the dot stays after an add", str(got))
+        got = add("Test second")
+        c.ok(got == ("2026-12-17", "20:00"), "the next add takes the hour the line still shows", str(got))
+        got = add("Test cleared", "(() => { const e = document.querySelector('.qa-time'); e.value = ''; e.dispatchEvent(new Event('input', {bubbles: true})); return true; })()")
+        c.ok(got[1] == "", "an emptied time field stays empty", str(got))
+        cdp.value(DRAG + "(735)")
+        got = add("Test slow", "window.__skyShift(20 * 60 * 1000); true")
+        c.ok(got == ("2026-12-17", "12:15"), "an hour that passes while typing is still saved as shown", str(got))
+        cdp.value("document.querySelector('.day-back').click(); true")
+        later(-20 * 60 * 1000)
+
+        # 3c. The clock moves on: a free dot follows it, a held dot is dropped on a new day.
+        g = later(7 * 3600 * 1000)
+        c.ok(g["when"].startswith("Now, 19:0") and g["kind"] == "night" and not g["acts"], "a free dot follows the clock into the night", f"{g['when']} {g['kind']}")
+        head(cdp, c, "night", "seven hours on")
+        later(-7 * 3600 * 1000)
+        cdp.value(DRAG + "(1200)")
+        g = later(24 * 3600 * 1000)
+        c.ok(g["when"].startswith("Now, 12:0") and not g["acts"], "a new day drops the held dot", f"{g['when']} {g['acts']}")
+        v = cdp.value(TYPE + "('Test tomorrow')")
+        c.ok(v[0] == "", "and quick add forgets the hour with it", str(v))
+        cdp.value(TYPE + "('')")
+        later(-24 * 3600 * 1000)
 
         # 4. Both ends of the line.
         for minute, name in ((360, "start"), (1435, "end")):
@@ -245,6 +293,12 @@ def main():
         p2 = show(TRO, "2026-06-21T10:00:00Z", 7200)
         c.ok(p2["kind"] == "polar-day" and p2["l"].startswith("Polar day") and "does not set" in p2["aria"] and not p2["moon"], "Tromso in June: polar day, in words", p2["aria"])
         head(cdp, c, "day", "polar day")
+
+        late = show(GVA, "2026-12-17T22:58:00Z", 3600)
+        c.ok(late["when"] == "Now, 23:58" and late["value"] == "1435", "just before midnight the words say the real time", f"{late['when']} {late['value']}")
+        w = show(GVA, "2027-05-02T10:00:00Z", 7200, "&slow=1")
+        c.ok(w["title"] == "Your calendar is loading" and w["sub"] == "", "while a calendar loads the line does not claim the day is free", f"{w['title']} | {w['sub']}")
+        h.wait_for(cdp, "document.querySelector('.day-title').textContent !== 'Your calendar is loading'", timeout=20)
 
         # 7. A calendar that does not answer is said so.
         f = show(GVA, "2027-03-02T11:00:00Z", 3600, "&fail=1")

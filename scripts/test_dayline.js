@@ -18,7 +18,9 @@ eq("a task with a time today is a point; done, later and untimed ones are left o
   items([], [{ text: "Bins", due: T, time: "20:00" }, { text: "Done", due: T, time: "08:00", done: true }, { text: "Later", due: "2026-12-24", time: "08:00" }, { text: "No time", due: T, time: "" }]), [["Bins", 1200, null]]);
 eq("no end is a point, not an invented length", items([ev("Call", "09:30")]), [["Call", 570, null]]);
 eq("an end equal to the start is a point", items([ev("Call", "09:30", "09:30")]), [["Call", 570, null]]);
-eq("an end before the start runs to the end of the day", items([ev("Party", "22:00", "01:00")]), [["Party", 1320, 1440]]);
+eq("an end before the start runs to the end of the day", items([ev("Party", "22:00", "01:00")]), [["Party", 1320, 1500]]);
+eq("an event of several days runs past tomorrow", items([{ ...ev("Fair", "09:00", "17:00"), endDate: "2026-12-25" }]), [["Fair", 540, 3900]]);
+eq("on its second day it is on from midnight", items([{ ...ev("Fair", "09:00", "17:00", Y), endDate: "2026-12-24" }]), [["Fair", 0, 2460]]);
 eq("yesterday's overnight event carries into this morning", items([ev("Night shift", "22:00", "06:00", Y)]), [["Night shift", 0, 360]]);
 eq("yesterday's ordinary events are not listed", items([ev("Old", "10:00", "11:00", Y), ev("Old allday", "", "", Y, true)]), []);
 eq("the line starts at 6 AM", firstMinute([], 9 * 60), 360);
@@ -33,9 +35,14 @@ eq("free before the call", [s.on.length, s.next.title, s.free], [0, "Call", 30])
 s = at(day, 9 * 60 + 40);
 eq("on the call, then free until lunch", [s.on[0].title, s.until, s.next.title, s.free], ["Call", 600, "Lunch", 180]);
 s = at(day, 13 * 60 + 10);
-eq("overlapping events make one busy run to the latest end", [s.on.length, s.until, s.next, s.free], [1, 900, null, null]);
+eq("a thing that starts before this one ends is named as next", [s.on.length, s.until, s.next.title, s.free], [1, 840, "Overlap", 0]);
 s = at(day, 13 * 60 + 40);
 eq("both are on inside the overlap", [s.on.length, s.until], [2, 900]);
+const row = dayItems({ tasks: [{ text: "Pills", due: T, time: "10:30" }], today: T, events: [ev("Standup", "10:00", "11:00"), ev("Dentist", "11:00", "12:00")] }).timed;
+s = at(row, 10 * 60 + 15);
+eq("back to back: until its own end, and a task inside it comes next", [s.until, s.next.title, s.free], [660, "Pills", 0]);
+s = at(row, 10 * 60 + 45);
+eq("then the event that starts when it ends", [s.until, s.next.title, s.free], [660, "Dentist", 0]);
 s = at(day, 10 * 60);
 eq("an event is over at its end", [s.on.length, s.next.title], [0, "Lunch"]);
 const point = dayItems({ tasks: [], today: T, events: [ev("Parcel", "13:00"), ev("Piano", "17:00", "17:45")] }).timed;

@@ -12,7 +12,8 @@ export const toMin = (hm) => (HM.test(hm || "") ? Number(hm.slice(0, 2)) * 60 + 
 export const toHm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
 // { timed: [{ start, end (null for a point), title }], allDay: [title] } for `today`.
-// An end earlier than the start runs past midnight: to the end of today, or from midnight when it began yesterday.
+// An end past midnight counts on from 24:00 (1500 is 01:00 tomorrow), so the line can say when it is really over.
+// `endDate` (diary events) covers an event of more than one day; without it an end before the start means overnight.
 export function dayItems({ tasks, events, today }) {
   const yesterday = addDays(today, -1);
   const timed = [];
@@ -27,10 +28,17 @@ export function dayItems({ tasks, events, today }) {
     if (e.date !== today && e.date !== yesterday) continue;
     const start = e.allDay ? null : toMin(e.time);
     if (start === null) { if (e.date === today) allDay.push(e.title); continue; }
-    const end = toMin(e.end);
-    const overnight = end !== null && end < start;
-    if (e.date === yesterday) { if (overnight && end > 0) timed.push({ start: 0, end, title: e.title }); continue; }
-    timed.push({ start, end: overnight ? 24 * 60 : end !== null && end > start ? end : null, title: e.title });
+    const endMin = toMin(e.end);
+    let end = null;
+    if (endMin !== null) {
+      const last = e.endDate || (endMin < start ? addDays(e.date, 1) : e.date);
+      let days = 0; // whole days it spans, counted only as far as the line needs
+      for (let d = e.date; d < last && days < 4; d = addDays(d, 1)) days++;
+      const total = days * 1440 + endMin;
+      if (total > start) end = total;
+    }
+    if (e.date === today) { timed.push({ start, end, title: e.title }); continue; }
+    if (end !== null && end > 1440) timed.push({ start: 0, end: end - 1440, title: e.title }); // began yesterday
   }
   timed.sort((a, b) => a.start - b.start || (b.end || b.start) - (a.end || a.start) || (a.title < b.title ? -1 : 1));
   return { timed, allDay };
@@ -42,14 +50,13 @@ export function firstMinute(timed, nowMin) {
   return Math.floor(first / 60) * 60;
 }
 
-// What is going on at `min`: { on: [things], until (end of the busy run, or null), next (thing or null), free (minutes
-// between the end of what is on, or `min`, and the next thing; null when nothing follows) }.
+// What is going on at `min`: { on: [things], until (when the last of them ends, or null), next (the first thing that
+// starts later, also one that starts before the current one is over), free (minutes before it; 0 when it starts at or
+// before that end; null when nothing follows) }.
 export function at(timed, min) {
   const on = timed.filter((x) => (x.end === null ? min >= x.start && min < x.start + STEP : min >= x.start && min < x.end));
-  let until = null;
-  for (const x of on) if (x.end !== null) until = Math.max(until === null ? 0 : until, x.end);
-  if (until !== null) for (const x of timed) if (x.end !== null && x.start <= until && x.end > until) until = x.end; // sorted by start
-  const from = until === null ? min : until;
-  const next = timed.find((x) => (until === null ? x.start > min : x.start >= until)) || null;
-  return { on, until, next, free: next ? next.start - from : null };
+  const ends = on.filter((x) => x.end !== null).map((x) => x.end);
+  const until = ends.length ? Math.max(...ends) : null;
+  const next = timed.find((x) => x.start > min) || null;
+  return { on, until, next, free: next ? Math.max(0, next.start - (until === null ? min : until)) : null };
 }

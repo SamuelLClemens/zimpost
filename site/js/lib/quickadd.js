@@ -85,13 +85,15 @@ export function mount(root, { alive = () => true } = {}) {
   let asked = "";         // the text whose unread part was already pointed out at Add: a second Add saves it as typed
   let busy = false;
   let held = "";          // the hour dragged to on the Dayline (ZP-RD2-2)
+  let heldDay = "";       // and the day it was dragged to on
+  let since = "";         // the clock when the typing began: an hour already past then is not used
   const reading = () => {
     const p = parse(text.value, new Date());
     // A field set by hand answers the doubt: the person has said which day or time they mean.
     const out = { ...p, date: manual ? date.value : p.date, time: manualTime ? clock.value : p.time, unsure: manual || manualTime ? [] : p.unsure };
     // The dragged hour fills in only a time nobody gave, for today, when it has not passed and nothing was left unread.
     const today = log.todayYmd();
-    if (held && !manualTime && !out.time && !out.unsure.length && (!out.date || out.date === today) && held >= log.hhmm(new Date())) out.time = held;
+    if (held && heldDay === today && !manualTime && !out.time && !out.unsure.length && (!out.date || out.date === today) && held >= (since || log.hhmm(new Date()))) out.time = held;
     return out;
   };
   const say = (msg) => { preview.textContent = msg; preview.classList.remove("is-read"); };
@@ -99,19 +101,21 @@ export function mount(root, { alive = () => true } = {}) {
     const p = reading();
     const typed = Boolean(text.value.trim());
     if (typed) form.dataset.dirty = "1"; else delete form.dataset.dirty;
-    if (!manual) date.value = p.date;
-    if (!manualTime) clock.value = p.time;
+    // Nothing typed, nothing filled in: a filled field would count as unsaved and hold back an update.
+    if (!manual) date.value = typed ? p.date : "";
+    if (!manualTime) clock.value = typed ? p.time : "";
     if (typed) preview.innerHTML = previewHtml(p, choices[Number(pick.value)].name, log.todayYmd());
     else preview.textContent = t("quickadd.hint");
     preview.classList.toggle("is-read", typed);
     preview.classList.toggle("is-unsure", typed && p.unsure.length > 0);
   };
-  text.addEventListener("input", () => { form.classList.remove("is-done", "is-asking"); refresh(); });
+  text.addEventListener("input", () => { since = text.value.trim() ? since || log.hhmm(new Date()) : ""; form.classList.remove("is-done", "is-asking"); refresh(); });
   date.addEventListener("input", () => { manual = Boolean(date.value); refresh(); });
-  clock.addEventListener("input", () => { manualTime = Boolean(clock.value); refresh(); });
+  // Emptying the time field also lets go of the dragged hour.
+  clock.addEventListener("input", () => { manualTime = Boolean(clock.value); if (!clock.value) held = ""; refresh(); });
   pick.addEventListener("change", refresh);
   const ready = loadParser().then(() => { if (alive() && text.value.trim()) refresh(); });
-  form.holdHour = (hm) => { held = HM.test(hm || "") ? hm : ""; refresh(); };
+  form.holdHour = (hm) => { held = HM.test(hm || "") && hm >= log.hhmm(new Date()) ? hm : ""; heldDay = log.todayYmd(); refresh(); };
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (busy) return;
@@ -147,7 +151,7 @@ export function mount(root, { alive = () => true } = {}) {
     }
     busy = false;
     if (!alive()) return;
-    if (text.value === typed) { text.value = ""; manual = false; manualTime = false; held = ""; date.value = ""; clock.value = ""; asked = ""; form.classList.add("is-done"); }
+    if (text.value === typed) { text.value = ""; manual = false; manualTime = false; since = ""; date.value = ""; clock.value = ""; asked = ""; form.classList.add("is-done"); }
     refresh();
     // Say where it went: the list, the day and the time (or that it has none), so the person sees it land.
     const when = due ? [dayWords(due, today, true), clockWords(item.time)].filter(Boolean).join(", ") : "";

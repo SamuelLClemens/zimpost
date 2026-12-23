@@ -57,6 +57,7 @@ def main():
         c.ok(m["inlineStyles"] == 0, "no inline styles in the bar")
         c.ok(cdp.value("document.querySelector('.qa').dataset.dirty === undefined"), "an empty bar is not unsaved input")
         cdp.value(TYPE + "('Dentist Friday 9am')")
+        h.wait_for(cdp, "document.querySelectorAll('.qa-chip.is-set').length === 2")  # the word reader loads with the bar
         prev = cdp.value("document.querySelector('.qa-preview').textContent")
         c.ok(prev.startswith("Will add: Dentist") is False and "Dentist" in prev and ("09:00" in prev or "9:00" in prev) and "To-do" in prev, "the preview shows title, date, time and list", prev)
         c.ok(bool(cdp.value("/^\\d{4}-\\d{2}-\\d{2}$/.test(document.querySelector('.qa-date').value)")), "the date field follows the words")

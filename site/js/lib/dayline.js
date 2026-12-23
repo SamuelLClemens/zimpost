@@ -49,16 +49,19 @@ export function duration(min) {
   return m ? t("day.hoursMinutes", { h, m }) : t("day.hours", { h });
 }
 
+// A title typed in a right-to-left language keeps its own direction inside the English words around it.
+const own = (text) => String.fromCharCode(0x2068) + text + String.fromCharCode(0x2069);
+
 // What the line says at one minute: { title, sub }.
 export function say(timed, min) {
   const s = at(timed, min);
   if (s.on.length) {
-    const name = s.on.length > 1 ? t("day.andMore", { title: s.on[0].title, n: s.on.length - 1 }) : s.on[0].title;
-    const title = s.until === null ? name : t("day.until", { title: name, time: clockWords(s.until) });
-    const sub = !s.next ? t("day.thenNothing") : s.free > 0 ? t("day.thenFree", { time: duration(s.free) }) : t("day.then", { title: s.next.title, time: clockWords(s.next.start) });
+    const name = s.on.length > 1 ? t("day.andMore", { title: own(s.on[0].title), n: s.on.length - 1 }) : own(s.on[0].title);
+    const title = s.until === null || s.until >= 2880 ? name : t("day.until", { title: name, time: clockWords(s.until) });
+    const sub = !s.next ? t("day.thenNothing") : s.free > 0 ? t("day.thenFree", { time: duration(s.free) }) : t("day.then", { title: own(s.next.title), time: clockWords(s.next.start) });
     return { title, sub };
   }
-  if (s.next) return { title: t("day.free", { time: duration(s.free) }), sub: t("day.then", { title: s.next.title, time: clockWords(s.next.start) }) };
+  if (s.next) return { title: t("day.free", { time: duration(s.free) }), sub: t("day.then", { title: own(s.next.title), time: clockWords(s.next.start) }) };
   return { title: t("day.nothing"), sub: "" };
 }
 
@@ -86,7 +89,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
   const range = q(".day-range");
   const arc = q(".day-arc");
   if (place) { arc.hidden = false; arc.dataset.kind = "wait"; }
-  let data = { tasks: [], events: [], loaded: false, failed: false };
+  let data = { tasks: [], events: [], loaded: false, loading: false, failed: false };
   let held = null;       // the dragged minute, or null while the line follows the clock
   let heldDay = "";
   let off = null;
@@ -132,17 +135,20 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     const key = JSON.stringify([lo, timed, prefs().clock]);
     if (key !== drawn) { drawn = key; svgMarks(timed, lo); }
     range.min = String(lo);
-    const min = held === null ? Math.min(LAST, nowMin) : held;
+    const min = held === null ? nowMin : held;
     // The dot follows the clock only while the person has not moved it.
-    if (held === null) range.value = String(Math.floor(min / STEP) * STEP);
-    const words_ = data.loaded ? say(timed, min) : { title: "", sub: "" };
+    if (held === null) range.value = String(Math.min(LAST, Math.floor(min / STEP) * STEP));
+    let words_ = data.loaded ? say(timed, min) : { title: "", sub: "" };
+    // While a calendar is still loading, "nothing more" or "free" without a next thing would be a guess.
+    const s = at(timed, min);
+    if (data.loading && !s.on.length && !s.next) words_ = { title: t("day.loading"), sub: "" };
     q(".day-when").textContent = held === null ? t("day.now", { time: clockWords(min) }) : t("day.at", { time: clockWords(min) });
     q(".day-title").textContent = words_.title;
     q(".day-sub").textContent = words_.sub;
     range.setAttribute("aria-valuetext", [q(".day-when").textContent, words_.title, words_.sub].filter(Boolean).join(". "));
     const all = q(".day-all");
     all.hidden = !allDay.length;
-    all.textContent = allDay.length ? t("day.allDay", { titles: allDay.join(", ") }) : "";
+    all.textContent = allDay.length ? t("day.allDay", { titles: allDay.map(own).join(", ") }) : "";
     q(".day-fail").hidden = !data.failed;
     q(".day-acts").hidden = held === null;
     const add = q(".day-add");
@@ -154,11 +160,13 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
   function release() {
     held = null;
     heldDay = "";
+    delete host.dataset.held;
     if (onHold) onHold("");
   }
   range.addEventListener("input", () => {
     held = Math.min(LAST, Number(range.value));
     heldDay = ymd(new Date(now()));
+    host.dataset.held = new Date(now()).toDateString(); // app.js leaves Today drawn while this is today
     if (onHold) onHold(toHm(held));
     draw();
   });

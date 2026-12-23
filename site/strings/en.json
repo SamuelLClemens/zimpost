@@ -369,6 +369,7 @@
  "day.hours": "{h} h",
  "day.hoursMinutes": "{h} h {m} min",
  "day.allDay": "All day: {titles}",
+ "day.loading": "Your calendar is loading",
  "day.failed": "A calendar did not load, so this may be incomplete.",
  "day.back": "Back to now",
  "day.addAt": "Add at {time}",

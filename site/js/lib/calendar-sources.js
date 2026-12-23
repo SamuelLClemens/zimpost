@@ -58,7 +58,7 @@ function perDay(ev, source) {
   const s = new Date(ev.start);
   const e = new Date(ev.end);
   if (Number.isNaN(s.getTime())) return [];
-  return [{ ...base, date: ymd(s), time: hhmm(s), end: Number.isNaN(e.getTime()) ? "" : hhmm(e) }];
+  return [{ ...base, date: ymd(s), time: hhmm(s), end: Number.isNaN(e.getTime()) ? "" : hhmm(e), endDate: Number.isNaN(e.getTime()) ? "" : ymd(e) }];
 }
 
 function snapshot(from, to, active) {
