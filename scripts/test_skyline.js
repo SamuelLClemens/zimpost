@@ -1,7 +1,7 @@
 // Runs with: jsc -m scripts/test_skyline.js. The Sky line sums and words (ZP-SKYLINE) with fixed dates and places; no network.
 // Made-up instants only. Places: Geneva (46.2, 6.14), Tromso (69.65, 18.96, polar), Sydney (-33.87, 151.21, a far zone).
 import * as i18n from "../site/js/lib/i18n.js";
-import { model, words } from "../site/js/lib/skyline-calc.js";
+import { model, words, skyState, clockSky } from "../site/js/lib/skyline-calc.js";
 import { sunTimes } from "../site/js/lib/sun.js";
 
 i18n.setStrings(JSON.parse(read("site/strings/en.json")));
@@ -67,4 +67,17 @@ for (const place of [GVA, TRO, SYD]) for (let k = 0; k < 96; k++) {
   if (!(m.frac >= 0 && m.frac <= 1)) bad++;
 }
 ok("every quarter hour of an equinox day gives a position in 0..1", bad === 0, bad);
+
+// The sky picture of the header (ZP-RD2-1): one of four, from the same model.
+const at = (ms) => skyState(model({ ...GVA, utcOffset: 3600, now: ms }));
+ok("noon is the day picture, 20:00 and 04:00 the night picture", skyState(noon) === "day" && skyState(dusk) === "night" && skyState(aft) === "night", [skyState(noon), skyState(dusk), skyState(aft)].join());
+ok("sunrise picture: from 30 minutes before the sun to 45 after", at(gday.sunrise - 29 * 60000) === "sunrise" && at(gday.sunrise + 44 * 60000) === "sunrise", at(gday.sunrise - 29 * 60000) + " " + at(gday.sunrise + 44 * 60000));
+ok("outside that window it is night before and day after", at(gday.sunrise - 31 * 60000) === "night" && at(gday.sunrise + 46 * 60000) === "day", at(gday.sunrise - 31 * 60000) + " " + at(gday.sunrise + 46 * 60000));
+ok("sunset picture: from 45 minutes before the sun goes to 30 after", at(gday.sunset - 44 * 60000) === "sunset" && at(gday.sunset + 29 * 60000) === "sunset", at(gday.sunset - 44 * 60000) + " " + at(gday.sunset + 29 * 60000));
+ok("outside that window it is day before and night after", at(gday.sunset - 46 * 60000) === "day" && at(gday.sunset + 31 * 60000) === "night", at(gday.sunset - 46 * 60000) + " " + at(gday.sunset + 31 * 60000));
+ok("polar day shows the day picture, polar night the night picture", skyState(pd) === "day" && skyState(model({ ...TRO, utcOffset: 3600, now: utc(2026, 12, 17, 11, 0) })) === "night");
+let odd = 0;
+for (const place of [GVA, TRO, SYD]) for (let k = 0; k < 96; k++) if (!["sunrise", "day", "sunset", "night"].includes(skyState(model({ ...place, utcOffset: 0, now: utc(2026, 3, 20, 0, 0) + k * 15 * 60000 })))) odd++;
+ok("every quarter hour gives one of the four pictures", odd === 0, odd);
+ok("no saved place: the clock says day from 6 to 18, else night", clockSky(6) === "day" && clockSky(17) === "day" && clockSky(18) === "night" && clockSky(5) === "night" && clockSky(0) === "night");
 if (failed) throw new Error(`${failed} failed`);

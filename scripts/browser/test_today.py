@@ -113,7 +113,7 @@ def main():
             Path(os.environ["SHOTS"], f"today-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png", captureBeyondViewport=True)["data"]))
         # The date heading stays on one line, also with wide letters.
         DATE = """(() => { const e = document.querySelector('.today-date'); const cs = getComputedStyle(e); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
-          return {text: e.textContent, lines: Math.round(e.getBoundingClientRect().height / lh), fits: e.scrollWidth <= e.clientWidth}; })()"""
+          return {text: e.textContent, lines: Math.round(e.getBoundingClientRect().height / lh), fits: e.scrollWidth <= e.clientWidth, need: e.scrollWidth, room: e.clientWidth}; })()"""
         dm = cdp.value(DATE)
         c.ok(dm["lines"] == 1 and dm["fits"], "the date heading is on one line and fits its box", str(dm))
         cdp.value("document.querySelector('.today-date').style.letterSpacing = '12px'; window.dispatchEvent(new Event('resize')); true")

@@ -14,6 +14,7 @@ import { mount as mountNotSet } from "../lib/today-empty.js";
 import { mount as mountMore } from "../lib/today-more.js";
 import * as postmark from "../lib/postmark.js";
 import { mount as mountSky } from "../lib/skyline.js";
+import { mount as mountSkyHead } from "../lib/sky-head.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { whenText } from "../lib/when-text.js";
@@ -79,7 +80,7 @@ export function render(root) {
   // (Now, Next, Later, then the add field) and the cards beside it. On a phone the same pieces run in one column.
   const hello = document.createElement("div");
   hello.className = "today-hello";
-  hello.innerHTML = `<div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div><div class="sky" data-sky hidden></div>`;
+  hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="sky" data-sky hidden></div>`;
   const cols = document.createElement("div");
   cols.className = "today-cols";
   const cards = document.createElement("div");
@@ -101,7 +102,9 @@ export function render(root) {
   hello.after(cols);
   cols.append(top, cards);
   fitDate(hello.querySelector(".today-date"), now0, alive);
-  mountSky(hello.querySelector("[data-sky]"));
+  // The photo follows the Sky line's own sums; with no saved place there is no Sky line and the phone's clock decides.
+  const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
+  if (!mountSky(hello.querySelector("[data-sky]"), { onModel: skyHead.onModel })) skyHead.byClock();
   // ZP-QUICKADD-1: the one add field, above the timeline, so it is on the first screen (it replaces the add line of the Next section).
   const quick = mountQuickAdd(top, { alive });
   if (quick) top.querySelector(".tl").before(quick);
