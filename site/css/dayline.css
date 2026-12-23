@@ -1,0 +1,35 @@
+/* The Dayline (ZP-RD2-2, lib/dayline.js): the arc of the sun or moon, the rail of the day with its dot, and the words.
+   One orange (the dot); things on the rail are told by shape, not colour alone. Nothing moves by itself. The graphics
+   are inset by half the dot (15px), so a thing and the dot at the same time line up. */
+.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
+.day:empty { min-block-size: 130px; } /* its room while the code loads */
+.day[hidden], .day [hidden], .day-arc[hidden] { display: none; }
+.day-arc { display: grid; grid-template-columns: minmax(0, auto) minmax(40px, 1fr) minmax(0, auto); gap: var(--sp-2); align-items: end; }
+.day-arc[data-kind="wait"] { visibility: hidden; }
+.day-rise { max-inline-size: 9em; }
+.day-set { max-inline-size: 9em; text-align: end; }
+.day-sky { position: relative; block-size: 32px; margin-inline: 10px; }
+.day-sky svg { display: block; inline-size: 100%; block-size: 100%; }
+.day-sky path { fill: none; stroke: var(--border-strong); stroke-width: 2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.day-sky > .day-orb { position: absolute; inset-inline-start: calc(var(--x, 0) * 100%); inset-block-start: calc(var(--y, 0.8) * 100%); inline-size: 20px; block-size: 20px; margin-block-start: -10px; margin-inline-start: -10px; box-sizing: border-box; border: 3px solid var(--text); border-radius: 50%; background: var(--stripe-today); display: flex; align-items: center; justify-content: center; color: var(--text); }
+.day-arc[data-kind="night"] .day-orb, .day-arc[data-kind="polar-night"] .day-orb { background: var(--bg); border-width: 2px; }
+.day-orb .li { inline-size: 14px; block-size: 14px; stroke-width: 2; }
+.day-rail { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.day-marks { position: absolute; inset-block-start: 0; inset-inline-start: 15px; inline-size: calc(100% - 30px); block-size: 44px; overflow: visible; pointer-events: none; }
+.day-base { stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round; }
+.day-span { fill: var(--text); }
+.day-point { fill: var(--surface); stroke: var(--text); stroke-width: 3; }
+.day-range { position: relative; inline-size: 100%; block-size: 44px; min-block-size: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; appearance: none; -webkit-appearance: none; touch-action: pan-y; cursor: pointer; }
+.day-range::-webkit-slider-runnable-track { block-size: 44px; background: transparent; }
+.day-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; inline-size: 30px; block-size: 30px; margin-block-start: 7px; border: 4px solid var(--accent-fill); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-card); }
+.day-range::-moz-range-track { background: transparent; }
+.day-range::-moz-range-thumb { box-sizing: border-box; inline-size: 30px; block-size: 30px; border: 4px solid var(--accent-fill); border-radius: 50%; background: var(--surface); }
+.day-ticks { display: block; inline-size: calc(100% - 30px); margin-inline: 15px; block-size: 1.3em; overflow: visible; }
+.day-ticks text { fill: var(--muted); font-size: inherit; }
+.day-read { margin: 0; overflow-wrap: anywhere; }
+.day-title { display: block; color: var(--text); font-size: var(--fs-body); }
+.day-sub { display: block; }
+.day-all, .day-fail { margin: 0; overflow-wrap: anywhere; }
+.day-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-block-start: var(--sp-1); }
+.day-add { display: inline-flex; align-items: center; gap: var(--sp-2); }
+@media (max-width: 400px) { .day-arc { font-size: 12px; } }

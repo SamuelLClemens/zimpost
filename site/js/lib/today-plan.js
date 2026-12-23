@@ -35,17 +35,18 @@ async function readOwnEvents() {
   return out;
 }
 
-// Calls paint({ tasks, events }) now and after every change of a to-do or calendar piece, a diary load and a return
+// Calls paint({ tasks, events, failed, loading }) now and after every change of a to-do or calendar piece, a diary load and a return
 // to the app. `alive` says whether Today is still on screen; the bind ends itself when it is not.
 export function bind({ alive, paint }) {
-  const st = { tasks: [], own: [], remote: [] };
-  const out = () => { if (alive()) paint({ tasks: st.tasks, events: [...st.own, ...st.remote] }); };
+  const st = { tasks: [], own: [], remote: [], failed: false, loading: calendar.sources().length > 0 };
+  const out = () => { if (alive()) paint({ tasks: st.tasks, events: [...st.own, ...st.remote], failed: st.failed, loading: st.loading }); };
   const refresh = async () => { st.tasks = await readTasks(); st.own = await readOwnEvents(); out(); };
   const stops = [...live("todo"), ...live("calendar")].map((c) => pieces.watch(pid(c), () => { if (alive()) refresh(); }));
   const loadDiary = () => {
     if (!calendar.sources().length) return;
     const today = log.todayYmd();
-    calendar.load(today, log.addDays(today, HORIZON_DAYS), (snap) => { st.remote = Array.isArray(snap && snap.events) ? snap.events : []; out(); }).catch(() => {});
+    // From yesterday, so an event that runs past midnight still shows on the Dayline. A diary that did not load is said so.
+    calendar.load(log.addDays(today, -1), log.addDays(today, HORIZON_DAYS), (snap) => { st.remote = Array.isArray(snap && snap.events) ? snap.events : []; st.failed = Boolean(snap && snap.notices && snap.notices.length); out(); }).catch(() => { st.failed = true; }).then(() => { st.loading = false; out(); });
   };
   const onVisible = () => {
     if (!alive()) { document.removeEventListener("visibilitychange", onVisible); stops.forEach((s) => s && s()); return; }

@@ -1504,7 +1504,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .today-when { min-width: 0; }
 .today-kick { margin: 0 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .today-hello .today-date { font-size: 30px; letter-spacing: -0.01em; }
-.today-hello .sky { margin-block-start: 0; }
+.today-hello .day { margin-block-start: 0; }
 /* The sky header (ZP-RD2-1, lib/sky-head.js): the weekday on a real sky photo for sunrise, day, sunset or night. The
    panel is dark ink before the photo arrives and when it cannot load, so the white words always read. The veil belongs
    to the words, not to the photo: it grows with the text (200 percent text, a long date) and keeps 4.5:1 on any picture. */
@@ -1601,7 +1601,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .today-hello { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--sp-7); margin-block-end: var(--sp-6); padding-block-end: var(--sp-4); border-block-end: 1px solid var(--line); }
   .today-hello .today-date { font-size: 44px; }
   .skyhead { min-inline-size: 440px; min-block-size: 220px; }
-  .today-hello .sky { max-inline-size: 720px; justify-self: end; inline-size: 100%; }
+  .today-hello .day { max-inline-size: 720px; justify-self: end; inline-size: 100%; }
   .today-cols { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
   .today-cards { margin-block-start: 0; }
 }
@@ -1748,27 +1748,39 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .bar-card[data-bar="save"] { border-inline-start: 6px solid var(--inv-accent); }
 @media (min-width: 1024px) { .bar-card { inset-inline: var(--rail-w) 0; inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); max-inline-size: 600px; } }
 .bar-why { display: block; font-size: var(--fs-s); opacity: 0.85; margin-block-start: 2px; }
-/* ---- skyline.css ---- */
-/* The Sky line (ZP-SKYLINE, lib/skyline.js): a thin band from sunrise to sunset, or at night from sunset to sunrise,
-   with "now" marked. Its height is reserved from the first paint, so nothing moves when the reading arrives.
-   Position and words carry the meaning, not colour: the part already passed is a solid line, the rest is dashed,
-   "now" is a ring (a moon at night) and the time is written under it. Still under reduced motion (no transitions).
-   Self-contained: it takes its width from whatever holds it, so the redesigned top band can move it as one piece. */
-.sky { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); min-block-size: 56px; margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
-.sky[hidden] { display: none; }
-.sky-track { position: relative; block-size: 28px; margin-inline: 14px; }
-.sky-track::after { content: ""; position: absolute; inset-inline-end: -5px; inset-block-start: 50%; inline-size: 10px; block-size: 10px; margin-block-start: -5px; box-sizing: border-box; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--bg); }
-.sky-track::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 50%; border-block-start: 2px dashed var(--border-strong); transform: translateY(-1px); }
-.sky-fill { position: absolute; inset-inline-start: 0; inset-block-start: 50%; inline-size: calc(var(--sky-at, 0) * 100%); block-size: 6px; margin-block-start: -3px; background: var(--stripe-today); border-radius: var(--r-pill); }
-.sky-now { position: absolute; inset-block-start: 50%; inset-inline-start: calc(var(--sky-at, 0) * 100%); inline-size: 26px; block-size: 26px; margin-block-start: -13px; margin-inline-start: -13px; box-sizing: border-box; border-radius: 50%; background: var(--stripe-today); border: 4px solid var(--text); display: flex; align-items: center; justify-content: center; }
-[dir="rtl"] .sky-now { margin-inline-start: -13px; }
-.sky[data-kind="night"] .sky-fill, .sky[data-kind="polar-night"] .sky-fill { background: var(--stripe-money); }
-.sky[data-kind="night"] .sky-now, .sky[data-kind="polar-night"] .sky-now { border-color: var(--text); color: var(--text); background: var(--bg); }
-.sky-now .li { inline-size: 16px; block-size: 16px; stroke-width: 2; }
-.sky-words { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: var(--sp-2); }
-.sky-l { text-align: start; }
-.sky-c { text-align: center; color: var(--text); font-weight: 700; }
-.sky-r { text-align: end; }
-.sky[data-kind="polar-day"] .sky-fill { inline-size: 100%; }
-.sky[data-kind="wait"] .sky-track, .sky[data-kind="wait"] .sky-words { visibility: hidden; }
-@media (max-width: 400px) { .sky-words { font-size: 12px; } }
+/* ---- dayline.css ---- */
+/* The Dayline (ZP-RD2-2, lib/dayline.js): the arc of the sun or moon, the rail of the day with its dot, and the words.
+   One orange (the dot); things on the rail are told by shape, not colour alone. Nothing moves by itself. The graphics
+   are inset by half the dot (15px), so a thing and the dot at the same time line up. */
+.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
+.day:empty { min-block-size: 130px; } /* its room while the code loads */
+.day[hidden], .day [hidden], .day-arc[hidden] { display: none; }
+.day-arc { display: grid; grid-template-columns: minmax(0, auto) minmax(40px, 1fr) minmax(0, auto); gap: var(--sp-2); align-items: end; }
+.day-arc[data-kind="wait"] { visibility: hidden; }
+.day-rise { max-inline-size: 9em; }
+.day-set { max-inline-size: 9em; text-align: end; }
+.day-sky { position: relative; block-size: 32px; margin-inline: 10px; }
+.day-sky svg { display: block; inline-size: 100%; block-size: 100%; }
+.day-sky path { fill: none; stroke: var(--border-strong); stroke-width: 2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.day-sky > .day-orb { position: absolute; inset-inline-start: calc(var(--x, 0) * 100%); inset-block-start: calc(var(--y, 0.8) * 100%); inline-size: 20px; block-size: 20px; margin-block-start: -10px; margin-inline-start: -10px; box-sizing: border-box; border: 3px solid var(--text); border-radius: 50%; background: var(--stripe-today); display: flex; align-items: center; justify-content: center; color: var(--text); }
+.day-arc[data-kind="night"] .day-orb, .day-arc[data-kind="polar-night"] .day-orb { background: var(--bg); border-width: 2px; }
+.day-orb .li { inline-size: 14px; block-size: 14px; stroke-width: 2; }
+.day-rail { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.day-marks { position: absolute; inset-block-start: 0; inset-inline-start: 15px; inline-size: calc(100% - 30px); block-size: 44px; overflow: visible; pointer-events: none; }
+.day-base { stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round; }
+.day-span { fill: var(--text); }
+.day-point { fill: var(--surface); stroke: var(--text); stroke-width: 3; }
+.day-range { position: relative; inline-size: 100%; block-size: 44px; min-block-size: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; appearance: none; -webkit-appearance: none; touch-action: pan-y; cursor: pointer; }
+.day-range::-webkit-slider-runnable-track { block-size: 44px; background: transparent; }
+.day-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; inline-size: 30px; block-size: 30px; margin-block-start: 7px; border: 4px solid var(--accent-fill); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-card); }
+.day-range::-moz-range-track { background: transparent; }
+.day-range::-moz-range-thumb { box-sizing: border-box; inline-size: 30px; block-size: 30px; border: 4px solid var(--accent-fill); border-radius: 50%; background: var(--surface); }
+.day-ticks { display: block; inline-size: calc(100% - 30px); margin-inline: 15px; block-size: 1.3em; overflow: visible; }
+.day-ticks text { fill: var(--muted); font-size: inherit; }
+.day-read { margin: 0; overflow-wrap: anywhere; }
+.day-title { display: block; color: var(--text); font-size: var(--fs-body); }
+.day-sub { display: block; }
+.day-all, .day-fail { margin: 0; overflow-wrap: anywhere; }
+.day-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-block-start: var(--sp-1); }
+.day-add { display: inline-flex; align-items: center; gap: var(--sp-2); }
+@media (max-width: 400px) { .day-arc { font-size: 12px; } }

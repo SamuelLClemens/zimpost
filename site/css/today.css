@@ -10,7 +10,7 @@
 .today-when { min-width: 0; }
 .today-kick { margin: 0 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .today-hello .today-date { font-size: 30px; letter-spacing: -0.01em; }
-.today-hello .sky { margin-block-start: 0; }
+.today-hello .day { margin-block-start: 0; }
 /* The sky header (ZP-RD2-1, lib/sky-head.js): the weekday on a real sky photo for sunrise, day, sunset or night. The
    panel is dark ink before the photo arrives and when it cannot load, so the white words always read. The veil belongs
    to the words, not to the photo: it grows with the text (200 percent text, a long date) and keeps 4.5:1 on any picture. */
@@ -107,7 +107,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .today-hello { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--sp-7); margin-block-end: var(--sp-6); padding-block-end: var(--sp-4); border-block-end: 1px solid var(--line); }
   .today-hello .today-date { font-size: 44px; }
   .skyhead { min-inline-size: 440px; min-block-size: 220px; }
-  .today-hello .sky { max-inline-size: 720px; justify-self: end; inline-size: 100%; }
+  .today-hello .day { max-inline-size: 720px; justify-self: end; inline-size: 100%; }
   .today-cols { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
   .today-cards { margin-block-start: 0; }
 }

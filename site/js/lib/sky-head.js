@@ -1,5 +1,5 @@
 // The sky header (ZP-RD2-1): a real sky photo behind the weekday on Today, one of four (sunrise, day, sunset, night).
-// Which one comes from the Sky line's sums for the saved place (skyline-calc.js); with no saved place the phone's clock
+// Which one comes from the sky sums for the saved place (skyline-calc.js); with no saved place the phone's clock
 // says day or night. The photos are files of the app (site/img/sky/, sources and licences in docs/sky-photos.md): no
 // network call to anyone else, no location request, nothing stored. A photo that cannot load is left out and the
 // panel stays dark ink with white words. The change is a fade; with reduced motion it is a plain swap (today.css).

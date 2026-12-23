@@ -1,19 +1,25 @@
-# Handoff: 2026-12-23 (ZP-RD2-COMPARE done; earlier in `docs/PLAN-DONE.md`)
+# Handoff: 2026-12-23 (ZP-RD2-2 built; earlier in `docs/PLAN-DONE.md`)
 
-## The new plan, ZP-RD2-COMPARE done (2026-12-23, docs only)
-- `docs/MASTER-PLAN.md`: 60 ideas from the Gemini, GPT and Zimpost plans, judged with the names hidden
-  by five members. The owner said yes to the plan and the order (MP-1 to MP-19).
-- Owner decisions: playbook section 9. Calendars and Gmail and Outlook sign-in stay (MP-8b, MP-8c).
-- Every feature the owner named has a place: section 4b (new slices 6b, 7b, 8d, 14b, 14c, 16b).
-- The repository is public: audit scores and personal details stay out of it.
-- True today: calendars work by secret link, read only. Gmail sign-in is a test button that saves
-  no sign-in; Outlook sign-in is not built.
-- Not done: no app code; nothing tried on the owner's iPhone.
-- Playbook changes: section 1 (read the slice row in the new plan), section 9 (four decisions).
+## ZP-RD2-2, the Dayline (2026-12-23)
+- Today shows the day as one line: the dot (drag it), things with a time, the sun or moon arc, named free
+  time, "Back to now", and "Add at HH:MM", which quick add uses. It replaces the Sky line band.
+- Files: `lib/dayline.js` (lazy, boot budget), `lib/dayline-calc.js` (pure), `css/dayline.css`.
+- Proof: `test_dayline.js`, `browser/test_dayline.py` at 320, 375 and 1440 px, light and dark.
+- Changed guard: at 375 px the fold rule in `test_today.py` now asks for the Now title, not the whole card.
+- Not done: nothing tried on the owner's iPhone (dragging by finger).
+- Playbook changes: two traps added in section 7 (Today redraw on return; quick add test race).
+
+## ZP-RD2-1, the sky header (2026-12-23, PR 192, 3d5b764)
+- Weekday over a real public-domain photo in four states (`docs/sky-photos.md`); live as 151a1144e5.
+
+## The plan in force (2026-12-23, docs only)
+- `docs/MASTER-PLAN.md` (MP-1 to MP-19); owner decisions in playbook section 9. Calendars and Gmail and
+  Outlook sign-in stay (MP-8b, MP-8c). The repository is public: audit scores and personal details stay out.
+- Calendars work by secret link, read only. Gmail sign-in is a test button; Outlook sign-in is not built.
 
 ## ZP-RD2-MOCK (2026-12-23, docs only)
 - Mock-ups in `docs/mockups/zp-rd2-2026-12-23/`; the owner picked Dayline
-  mixed with the best of the others. Details: `docs/zp-rd2-build.md`. The sky header (ZP-RD2-1) is merged (PR 192).
+  mixed with the best of the others. Details: `docs/zp-rd2-build.md`. 
 
 ## ZP-QUICKADD-2, quick add never saves a wrong day or time (2026-12-23, PR 189, d04a9f8)
 - Never a guessed day or time; a part that was not understood is named before saving; the time
@@ -29,7 +35,7 @@
 ## Earlier (see `docs/PLAN-DONE.md` and git history)
 - ZP-BAR1: `lib/bar-slot.js` decides which bar shows; test `test_bar_slot.py`. After CSS edits run
   `build-css.py`, then `build-manifest.py`.
-- ZP-SKYLINE: `lib/skyline-calc.js` (sun times, pure), `lib/skyline.js`; move `.sky` as one piece.
+- ZP-SKYLINE: `lib/skyline-calc.js` (sun times, pure); its band is now the Dayline (`.day`, one piece).
 - ZP-TODAY-B: `lib/today-rank.js`, `lib/today-plan.js`, `screens/today.js`, `lib/today-more.js`.
 - Canvas and picks: `docs/redesign-canvas-2026-12-18.md`. Nightaroo: `docs/nightaroo-in-zimpost.md`.
 
@@ -47,7 +53,7 @@
 
 ## Next session prompt
 > Open in: /Users/zim/Claude Code/MyDay. Read CLAUDE.md, docs/HANDOFF.md, `docs/MASTER-PLAN.md` sections
-> 4 and 6, and docs/zp-rd2-build.md. PR 192 (sky header) is merged.
+> 4 and 6, and docs/zp-rd2-build.md. The sky header and the Dayline are merged.
 > Slice MP-1, the rest: every card on Today gets the form its content needs (idea 29, RD2-3), loading
 > shapes, Fraunces (ZP-RD2-1b: ask before the download).
 >

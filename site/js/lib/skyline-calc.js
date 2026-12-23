@@ -1,5 +1,5 @@
 // The Sky line, the sums and the words (ZP-SKYLINE). Pure: no page, no storage, no clock of its own, so a test can fix
-// the date and the place. The page part is lib/skyline.js.
+// the date and the place. The page part is lib/dayline.js.
 import { sunTimes } from "./sun.js";
 import { moonOn } from "./lunar.js";
 import { t } from "./i18n.js";

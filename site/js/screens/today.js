@@ -13,7 +13,6 @@ import { mount as mountQuickAdd } from "../lib/quickadd.js";
 import { mount as mountNotSet } from "../lib/today-empty.js";
 import { mount as mountMore } from "../lib/today-more.js";
 import * as postmark from "../lib/postmark.js";
-import { mount as mountSky } from "../lib/skyline.js";
 import { mount as mountSkyHead } from "../lib/sky-head.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
@@ -80,7 +79,7 @@ export function render(root) {
   // (Now, Next, Later, then the add field) and the cards beside it. On a phone the same pieces run in one column.
   const hello = document.createElement("div");
   hello.className = "today-hello";
-  hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="sky" data-sky hidden></div>`;
+  hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="day" data-day></div>`;
   const cols = document.createElement("div");
   cols.className = "today-cols";
   const cards = document.createElement("div");
@@ -102,12 +101,24 @@ export function render(root) {
   hello.after(cols);
   cols.append(top, cards);
   fitDate(hello.querySelector(".today-date"), now0, alive);
-  // The photo follows the Sky line's own sums; with no saved place there is no Sky line and the phone's clock decides.
-  const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
-  if (!mountSky(hello.querySelector("[data-sky]"), { onModel: skyHead.onModel })) skyHead.byClock();
   // ZP-QUICKADD-1: the one add field, above the timeline, so it is on the first screen (it replaces the add line of the Next section).
   const quick = mountQuickAdd(top, { alive });
   if (quick) top.querySelector(".tl").before(quick);
+  // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.
+  // ZP-RD2-2: the Dayline loads after the first paint (boot budget); its room is reserved in dayline.css.
+  const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
+  const slot = hello.querySelector("[data-day]");
+  let day = null;
+  import("../lib/dayline.js").then((m) => {
+    if (!alive()) return;
+    day = m.mount(slot, {
+      onModel: skyHead.onModel,
+      onHold: quick ? (hm) => quick.holdHour(hm) : null,
+      onAdd: quick ? () => quick.querySelector(".qa-text").focus() : null,
+    });
+    if (!day.placed) skyHead.byClock();
+    day.update(last);
+  }, () => { slot.hidden = true; skyHead.byClock(); });
 
   const nowEl = top.querySelector(".now");
   const nx = top.querySelector(".nx");
@@ -119,6 +130,7 @@ export function render(root) {
   const paint = (data) => {
     if (!alive()) return;
     if (data) last = { ...data, loaded: true };
+    if (day) day.update(last);
     const now = new Date();
     const today = log.ymd(now);
     const p = plan({ tasks: last.tasks, events: last.events, today, hm: log.hhmm(now), snooze: tp.snoozeMap() });
