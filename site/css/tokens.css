@@ -1,8 +1,7 @@
-/* Zimpost tokens: the logo palette (PLAN section 7, decision 29, option A chosen 2026-12-03).
-   Logo cream ground by day, logo ink ground by night. Stripes are the logo bands (sunflower, navy,
-   sky blue, purple); light mode uses darker shades where a band fails 3:1 on cream. Logo orange is
-   the only action colour, logo red means danger only. Names from slice 1 are kept.
-   scripts/check_contrast.py reads this file: keep the --name: #hex form. */
+/* Zimpost tokens: the logo palette (PLAN section 7, decision 29). Logo orange is the only action colour,
+   red means danger only. scripts/check_contrast.py reads this file: keep the --name: #hex form. */
+/* Fraunces (OFL, fonts/OFL.txt), self-hosted for the display type; the serif stack stands in if it fails. */
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
 :root {
   --bg: #F7F6F2; --surface: #FFFFFF; --surface-2: #EFEDE6; --text: #0F1420; --muted: #4A5368;
   --line: #ECE9E1; --border-strong: #6B7390;
@@ -44,7 +43,7 @@
   --t-fast: 120ms; --t-slow: 240ms;
   /* ZP-RD1, calm and light: the header band is one colour (the accent). The four logo bands stay as chart and calendar colours. */
   --stripes: var(--line);
-  --font-display: ui-serif, "New York", Georgia, "Times New Roman", serif;
+  --font-display: "Fraunces", ui-serif, "New York", Georgia, "Times New Roman", serif;
   --shadow-card: 0 1px 2px rgba(15, 20, 32, 0.05), 0 6px 20px rgba(15, 20, 32, 0.05);
   --chip-bg: color-mix(in srgb, var(--accent-fill) 14%, var(--surface));
 }

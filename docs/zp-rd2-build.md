@@ -45,8 +45,8 @@ light and dark, fresh critic, live check after deploy. No streaks, no loss count
 
 1. **ZP-RD2-1, the sky header.** Weekday over a sky in four states (sunrise, day, sunset, night) from
    the real times of the saved place (`lib/skyline-calc.js`). BUILT 2026-12-23 with four real
-   public-domain photos (`docs/sky-photos.md`, `lib/sky-head.js`); still open as ZP-RD2-1b: Fraunces
-   self-hosted with a byte budget in `check_budget.py`. Quick add fields as plain words (section 3).
+   public-domain photos (`docs/sky-photos.md`, `lib/sky-head.js`); ZP-RD2-1b typeface BUILT 2026-12-23: Fraunces
+   self-hosted (`docs/fonts.md`), byte budget in `check_budget.py`. Still open: quick add fields as plain words (section 3).
    Edge cases: no saved place (day or night by the phone clock, said in words), polar day and night,
    a clock change during the day, a nearly white picture (contrast test), 320 px, 200 percent text.
 2. **ZP-RD2-2, the Dayline.** The rail with the day's things, the dot to drag, the sun or moon on

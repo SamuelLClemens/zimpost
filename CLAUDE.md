@@ -23,7 +23,7 @@ Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/wo
 - Plain ES modules. `index.html` loads `js/app.js` (router, at most 300 lines), which loads
   screens from `js/screens/`, widgets from `js/widgets/` and helpers from `js/lib/`.
 - Styling: `css/tokens.css` (colour, type, spacing, radius, light and dark) plus per-area CSS.
-  No inline styles. System font stack; no web-font CDN.
+  No inline styles. System font stack; Fraunces for display, self-hosted (`docs/fonts.md`). No CDN.
 - Third-party code is vendored in `js/vendor/` (exempt from size checks). No CDN for anything
   the UI needs. External images and map tiles degrade gracefully.
 - Hosting: Cloudflare Pages from the PUBLIC GitHub repo; output directory `site`, no build

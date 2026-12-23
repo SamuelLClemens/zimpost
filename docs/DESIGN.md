@@ -29,7 +29,7 @@ Sources and status: `docs/redesign-canvas-2026-12-18.md` section 6. Facts about 
 
 ## Type: one pair
 - UI and body: the system sans (`--font`), sizes `--fs-small` 13, `--fs-ui` 15, `--fs-body` 17.
-- Display: the system serif `--font-display` (New York on Apple devices, Georgia elsewhere): the Zimpost name, the date on Today, page titles of the not-found and card-missing pages. Weight 600 to 700. No web font, no CDN.
+- Display: Fraunces `--font-display`, self-hosted (`docs/fonts.md`), with the system serif standing in if it cannot load: the Zimpost name, the date on Today, page titles of the not-found and card-missing pages. Weight 600 to 700. Body text stays on the system font. No CDN, no other web font.
 - Numbers keep `font-variant-numeric: tabular-nums`.
 
 ## Shape and space
@@ -50,7 +50,7 @@ Empty (no cards, removed card id), offline (the card code and pages are in the w
 
 ## Do and do not
 - Do: one action colour, big tiles, short lines, words from `strings/en.json`.
-- Do not: gradients, four-colour decoration, shadows heavier than `--shadow-card`, a second serif or a web font, red for anything but danger, inline styles.
+- Do not: gradients, four-colour decoration, shadows heavier than `--shadow-card`, a second serif or web font, red for anything but danger, inline styles.
 - After a CSS edit: `python3 scripts/build-css.py`, then `python3 scripts/build-manifest.py`.
 
 ## Score log (fresh critic, pass 85)
