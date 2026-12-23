@@ -1,5 +1,5 @@
 {
- "version": "b88f421487",
+ "version": "5b1f6e23e4",
  "files": {
   "index.html": "8c53e6fd553f",
   "sw.js": "51e9245da276",
@@ -407,7 +407,7 @@
   "data/maps/za.json": "b273d1c25e5a",
   "data/maps/zm.json": "479441548b58",
   "data/maps/zw.json": "1ed1e622bfda",
-  "strings/en.json": "236c30913e95",
+  "strings/en.json": "ec9d238bdf87",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",

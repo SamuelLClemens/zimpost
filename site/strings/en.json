@@ -429,7 +429,7 @@
  "today.clearNow": "A clear day",
  "today.nothingToday": "Nothing today",
  "today.nextOn": "Next: {title} on {day}",
- "today.clearSub": "Nothing is lined up. Add a task below.",
+ "today.clearSub": "Nothing is lined up. Add a task.",
  "today.clearSubNoTodo": "Nothing is lined up.",
  "today.dayToday": "Today",
  "today.dayTomorrow": "Tomorrow",
