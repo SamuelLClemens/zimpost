@@ -82,3 +82,21 @@ export function words(m, fmt) {
   return { l, c: t("sky.now", { time: nowT }), r, aria };
 }
 
+
+// The sky picture of the header (ZP-RD2-1) for one model: "sunrise" from 30 minutes before the sun comes up to 45
+// minutes after, "sunset" from 45 minutes before it goes down to 30 minutes after, else "day" or "night". In the night
+// kind `rise` is the next sunrise and `set` the last sunset. Polar day is "day", polar night is "night".
+export function skyState(m) {
+  if (m.kind === "polar-day") return "day";
+  if (m.kind === "polar-night") return "night";
+  if (m.kind === "day") {
+    if (m.now - m.rise <= 45 * MIN) return "sunrise";
+    if (m.set - m.now <= 45 * MIN) return "sunset";
+    return "day";
+  }
+  if (m.rise - m.now <= 30 * MIN) return "sunrise";
+  if (m.now - m.set <= 30 * MIN) return "sunset";
+  return "night";
+}
+// Without a saved place only the phone's clock is known: day from 6 to 18, else night (no sunrise or sunset is claimed).
+export const clockSky = (hour) => (hour >= 6 && hour < 18 ? "day" : "night");

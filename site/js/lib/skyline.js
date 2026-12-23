@@ -59,7 +59,7 @@ function paint(el, m) {
 // Draws the band into `host` (an empty element). With no saved place nothing is drawn and the host takes no room.
 // The band reserves its height before the first reading, so nothing moves when the zone arrives. It refreshes every
 // minute and when the app comes back to the front, and removes its timer and listener when `host` leaves the page.
-export function mount(host, { now = () => Date.now() } = {}) {
+export function mount(host, { now = () => Date.now(), onModel = null } = {}) {
   const place = savedPlace();
   host.textContent = "";
   host.hidden = true;
@@ -75,7 +75,13 @@ export function mount(host, { now = () => Date.now() } = {}) {
   let timer = 0;
   let gone = false;
   let unwatch = null;
-  const draw = () => { if (!gone) paint(host, model({ lat: place.lat, lon: place.lon, utcOffset: off, now: now() })); };
+  // onModel(model): the sky header reads the same sums to pick its photo (lib/sky-head.js), so there is one calculation.
+  const draw = () => {
+    if (gone) return;
+    const m = model({ lat: place.lat, lon: place.lon, utcOffset: off, now: now() });
+    paint(host, m);
+    if (onModel) onModel(m);
+  };
   const end = () => {
     if (gone) return;
     gone = true; live -= 1;
