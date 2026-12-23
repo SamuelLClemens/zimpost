@@ -238,3 +238,7 @@ Places are in `docs/MASTER-PLAN.md` section 4b. Ideas marked NEW were not in the
 - News with maps, large pictures and calm sections, that learns the person: MP-14 and MP-14c. Stocks section: MP-14b.
 - Budget and spending: MP-13. Work and personal calendars, modelled on Google Calendar: MP-8 to MP-8c.
 - Design: organised, intuitive, inspired by Apple's own apps, never slop; look through GitHub for free design help.
+
+## Owner request, 2026-12-23: more of the picture style
+- The owner likes the sky with the bar for the day, the time and the weather, and wants much more of it: as much information as
+  fits, in the nicest layout, with graphics that explain. Every page gets one main picture: `docs/MASTER-PLAN.md` section 4c. First: weather as a picture, MP-1b.

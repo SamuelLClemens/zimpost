@@ -80,6 +80,7 @@ One slice at a time. "Ideas" are the numbers in section 5. After slice 4 the own
 | No. | Slice | What the owner notices | Done when | Ideas and old items |
 |---|---|---|---|---|
 | 1 | MP-1 The sky and the shapes | The page opens on the real sky; no two neighbouring cards look alike | Real screen at 375 px and wide, day, night, no city; text readable on every sky | 25, 29, 60; RD2-1 (unfinished work exists), RD2-3, ZP-TODAY-CARDS, loading shapes |
+| 1b | MP-1b Weather as a picture (new; built after the day line) | The day's weather as one curve that moves with the day line | Rain, heat and sunset times read in 5 seconds; the words match the picture; no city, old data and offline each say so | section 4c |
 | 2 | MP-2 The day line | Slide through the day, tap a gap to fill it, plain list below | "What is next, when am I free" answered in 5 seconds, with and without dragging | 43, 55; RD2-2 |
 | 3 | MP-3 A short Today | One large thing, two small ones, then an end | No cut line at 375 px; what is folded shows a count; critic 40 of 50 | 3, 5, 9, 12, 42, 56; This Evening |
 | 4 | MP-4 A true first day | A useful page in two minutes | A test person without a key has a working day; the privacy table matches the real network calls | 33, 36, 47, no-key start; ZP-FIRSTRUN, ZP-KEY |
@@ -190,6 +191,37 @@ Source to port from, read only: the Mekonging personal calendar and the Movin (G
 Organised, intuitive, calm, inspired by the best of Apple's own apps, inside the logo palette and the rules of section 6: one clear title, large type, few actions, details one tap deeper.
 Before MP-6b: look through GitHub for free design resources, checked for licence, upkeep and weight with the tool check. Take ideas first, code only when it solves a present problem.
 
+## 4c. The picture style (owner request, 2026-12-23)
+
+The owner likes the top of the picture page best: the real sky, the bar for the day, the time and the weather changing as the bar moves. The owner wants more of it: as much information as fits, laid out beautifully, with pictures that explain. This is now the standard for every page.
+
+### The rules
+1. Each page has one main picture that answers its main question, and one plain sentence that says the same thing in words.
+2. A picture shows the person's own real facts. No facts yet: a sentence says what is missing. Never sample figures, never a decorative chart.
+3. Much information, calm layout: the picture carries the detail, the text stays short, a tap opens the rest. One main picture and at most two small ones on the first phone screen.
+4. Moving a finger over a time picture changes the words with it. Everything also works by tap, by keyboard and with a screen reader; nothing is hidden behind dragging.
+5. Meaning never depends on colour alone. Motion follows section 6 and stops when the phone asks for less motion.
+6. Pictures are drawn on the phone from data it already has. No chart library and no new outside service without a separate decision.
+
+### The main picture of each page
+| Page or card | The picture | It answers | Slice |
+|---|---|---|---|
+| Today, top | The sky with the day line: events, free gaps, now | What is next, when am I free? | 1, 2 |
+| Weather | One curve for the day: temperature, rain as bars below, sunrise and sunset marked | Do I need a coat, and when? | 1b (new) |
+| Leave-by | A short line from now: get ready, leave, arrive | When do I leave? | 8 |
+| Calendar | The month with full and free days visible at a glance | Which day has room? | 8 |
+| Money | One bar: spent, still to pay, left | What can I spend today? | 13 |
+| Shopping and meals | The week as seven plates, filled or empty | What is not planned yet? | 13, 6b |
+| Sleep | Seven nights as bars on one clock | When did I sleep? | 8d |
+| Sports | The two teams, the score, the next game on a line | Who won, when is the next one? | 6b |
+| Stocks | A history line with its source and date | How did it move? | 14b |
+| News | A large lead photo and a map of the place | What happened, and where? | 14, 14c |
+| Family | The fridge week: who is where, on one line per person | Where is everyone today? | 6b, 16 |
+| Your days | A wall of the skies of past days | What was that day like? | 15 |
+
+### Done when
+For each picture: a person who has not seen it answers its question in 5 seconds; it is shown on the real screen at 375 px and wide, by day and night, with much data, little data, none, and offline; and the plain sentence matches the picture.
+
 ## 5. All 60 ideas, by the council's mark
 
 Votes are keep / change / wait / stop. Place is the slice number.
@@ -263,7 +295,7 @@ Also taken from the two plans: 48 px targets for main actions (GPT), the five-se
 ## 6. What keeps it from being slop
 
 1. Every card gets its form from its content: a list is a list, a number is big, weather is a curve.
-2. The sky is the only decoration. No gradients for effect, no icon in a coloured circle, no confetti.
+2. The sky is the only decoration. A picture that shows the person's own facts is content, not decoration (section 4c). No gradients for effect, no icon in a coloured circle, no confetti.
 3. No pills or chips. Choices are plain words with an underline.
 4. Every line says something true and useful. No cut-off sentence.
 5. Logo orange means "do this" and nothing else (decision 29).

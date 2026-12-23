@@ -75,6 +75,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner): tabs become Today, Calendar, Me, Family, News from MP-6b; until then the present tabs stay.
   - 2026-12-23 (owner): After Life and the vault come straight after the locked backup (MP-7b). The vault says where passwords
     and wallet recovery words are kept; it never stores them. Devices and cameras start as tiles that open the maker's app (MP-16b).
+  - 2026-12-23 (owner): the picture style is the standard: one main picture of real facts per page (`docs/MASTER-PLAN.md` 4c).
 - Public repository: audit scores and personal details stay in the workspace `reports/`, never here.
 - Open threads: none recorded yet.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
