@@ -3,14 +3,15 @@
 Compared: the Gemini plan, the GPT plan, what is on `main` at 2a4ff02, and every open item in `docs/PLAN.md`.
 Method: 60 ideas, shuffled, with no names on them, were judged by a council of five. The names were matched after the vote.
 Status: APPROVED by the owner on 2026-12-23 (form). It completes and widens slice ZP-RD2-COMPARE and replaces the build order of RD2: own photo moves to MP-6, the low quick add to MP-5, the evening close to MP-9.
-The first part of MP-1, the sky header (ZP-RD2-1), is PR 192, built in its own session.
+The first part of MP-1, the sky header (ZP-RD2-1), is merged (PR 192).
 
 ### The owner's decisions (form, 2026-12-23)
 1. This plan and this order: yes.
-2. Calendars stay, with sign-in. The owner's words: "i still want the calendars to work and the ones I am logged into I want to keep the log in if we can, if we need to I can log in again but I for sure want to have a calendr the way it was discribed". This overrules the council, which voted to stop Gmail and Outlook sign-in. It is now MP-8b and MP-8c.
+2. Calendars stay, with sign-in, and people stay signed in where possible. This overrules the council, which voted to stop Gmail and Outlook sign-in. It is now MP-8b and MP-8c.
 3. Weather without a key: yes, town only, through our server, never the exact location; the page says so plainly.
 4. Reminders with the app closed: yes, with limits. The server keeps the phone's notification address and the times, never the reminder text, and deletes them when the person switches reminders off. Tested on the owner's iPhone first.
-5. Bigger stocks section, habits month grid, stamp and Sunday postcard, paper and sage look, outside chart library: the council proposed to stop them, the owner did not drop them. They are PARKED: kept in the backlog, not scheduled.
+5. Habits month grid, stamp and Sunday postcard, paper and sage look, outside chart library: the council proposed to stop them, the owner did not drop them. They are PARKED: kept in the backlog, not scheduled.
+6. Every feature from before and every feature named on 2026-12-23 has a place: section 4b. The bigger stocks section left the parked list.
 
 ## 1. The promise
 
@@ -22,15 +23,15 @@ What it will not be: a wall of equal boxes, a chat robot, an endless feed, a gam
 
 | Area | Today | Verdict |
 |---|---|---|
-| Privacy, safe updates, tests | Strong (audit 2026-12-17: Security 8, Tests 8) | KEEP |
-| Look of Today | Tidy but generic, cut-off facts (Visual design 4) | CHANGE first |
-| First day for a new person | Weather and news fail without a key, without a reason (Task flow 5) | CHANGE early |
+| Privacy, safe updates, tests | Strong | KEEP |
+| Look of Today | Tidy, not yet special | CHANGE first |
+| First day for a new person | Needs a key before weather and news work | CHANGE early |
 | Adding things | Quick add makes tasks only | CHANGE early |
 | Lists, Calendar, More, News | Work, but do not look like one product | CHANGE |
 | Calendars | Secret links work, read only; Gmail sign-in is only a test button, Outlook sign-in does not exist | KEEP the links, BUILD the sign-in |
 | Reminders | Only while the app is open | BUILD, approved with limits |
 | Family sharing | Designed, not built | BUILD last, after a security review |
-| More specialist cards | Many planned, few improve the daily page | STOP or LATER |
+| More specialist cards | Many planned, few improve the daily page | They live on Me and Family, so Today stays short |
 
 "100 times better" is the direction. Section 8 holds targets that can be measured.
 
@@ -85,25 +86,31 @@ One slice at a time. "Ideas" are the numbers in section 5. After slice 4 the own
 | | **Stop: one week of real use** | | The owner confirms or changes the rest | |
 | 5 | MP-5 Capture anything | One box for a task, shopping, a note, spending, an event | Five kinds saved, nothing guessed silently, "every Monday" works, everything can be undone for 30 days | 4, 17, 27, 31, 48, bin |
 | 6 | MP-6 Make it yours | Sky or own photo, sizes, order, colour, text, in one place | Ten changes without help; all survive an update | 6, 23, 49; RD2-4, RD2-5 |
-| 7 | MP-7 Nothing gets lost | "Undo to yesterday", and a backup only you can open | Restore on a clean phone works, wrong passphrase refused; independent review and written yes | 20, safety copies; PLAN 9.4, D-S11 |
+| 6b | MP-6b Me and Family pages (new) | Everything has one clear home | A test person finds sports, sleep, shopping and the family page in 5 seconds each; no card lost its data or place without being told | section 4b; design check first |
+| 7 | MP-7 Nothing gets lost | "Undo to yesterday", and a backup only you can open | Restore on a clean phone works, the private vault too if the person chooses it; wrong passphrase refused; independent review and written yes | 20, safety copies; PLAN 9.4, D-S11 |
+| 7b | MP-7b After Life and the vault (new) | One locked place for what the family will need | See section 4b | AL1 to AL8, AL12, AL13; secure unlock |
 | 8 | MP-8 Calendar and leave-by | Events loudest, moons quiet; "leave at 07:50"; "Ring me" | Month readable at 375 px; leave = start minus travel, get ready = leave minus preparation; the alarm rings on the owner's iPhone | 50, leave-by, ring me; ZP-CAL-WIDE, CAL1, CAL3, CAL4 leftovers |
 | 8b | MP-8b Gmail sign-in | Sign in once; see, add and change events; the links keep working | An event added here appears in Google Calendar; still signed in after 8 days and after an update; signing out removes the token | 14; slice 13b |
 | 8c | MP-8c Outlook sign-in | The same for Outlook; a refused work account falls back to the link | An event added here appears in Outlook; still signed in after an update; signing out removes the token | 14; slice 13c |
+| 8d | MP-8d Private calendar and sleep (new) | Your own private layers, richer and still locked | See section 4b | private layers, sleep |
 | 9 | MP-9 Put the day away | A calm end, routines without score, a kind return | Close, move, let go, undo; a week away shows no pile; streak removed | 7, 45, welcome back; RD2-6 |
 | 10 | MP-10 The day thinks ahead | "Take a coat", "This fits before lunch" | Six rules, each with a reason, a test and an off switch; at most two at once | 13, 38 |
 | 11 | MP-11 Paste anything | A school message becomes dates to tick | 20 sample messages, no date saved without a tick, pasted text discarded | 16, 46 |
 | 12 | MP-12 Closed-phone reminders | Reminders arrive with the app closed | 10 of 10 arrive on the owner's iPhone; switching off deletes the stored address and times | 53; approved with limits |
 | 13 | MP-13 Lists and money | Usual shop in two taps; three money numbers | Usual shop in 20 seconds; the age of the numbers is shown | 19, 35, 37, 51, 52; left per day, swipe actions |
 | 14 | MP-14 News and paper | News that ends, can be read aloud; a sheet for the fridge | "Caught up" shown; private cards never print unless chosen | 8, 40, 44; ZP-MORE, ZP-ONEVOICE, ZP-N2b, ZP-N3, printable week |
+| 14b | MP-14b Stocks section (new) | Your picks with history, facts and news | Every figure shows source and time; no advice wording | 30; ST1 to ST8 |
+| 14c | MP-14c News that knows you (new) | Threads, places, compared sources, situation map | Every map layer has a source and a date; "why this" on every story | 24; N4, N6 to N11 |
 | 15 | MP-15 Your days as skies | A gallery of your own days | 60 test days survive backup; no gap, count or day number on the tiles | 15; a year ago, month look-back |
 | 16 | MP-16 Wide screen and home wall | A real desktop page; the family tablet | Private cards are never loaded in wall mode; readable from 2 metres | 1, 2, 10; FAM1, FAM3, FAM4, FAM5 |
+| 16b | MP-16b Home devices and cameras (new) | Your devices from one page | The verdict is written and approved before any code | section 4b |
 | 17 | MP-17 Languages | Seven languages, right-to-left | Every screen in all seven, Arabic and Hebrew checked by eye | 11; ZP-I18N2, ZP-RTL1 leftovers |
 | 18 | MP-18 Your second device | Phone and computer agree | Two offline edits both survive; a lost device can be removed | 22, 59; slices 16 to 18 |
 | 19 | MP-19 The household | Shared lists, lanes, picture chores, guest view | A removed member sees nothing new | 18, 26, 34, 41, 54; slices 19 and 20, D1 |
 
 **Calendars, in every slice:** no update may remove a calendar, its link, its colour or a sign-in. If a sign-in ends for a reason we cannot prevent, the card says so and offers "Sign in again"; events already on the phone stay visible. Design: `docs/calendar-design.md`. Opus reviews how sign-in tokens are handled. The owner makes the Google and Microsoft registrations, one step at a time.
 
-Slices 7, 18 and 19, and any other that touches crypto or sharing, merge only after an independent security review and the owner's written yes.
+Slices 7, 7b, 8d, 18 and 19, and any other that touches crypto or sharing, merge only after an independent security review and the owner's written yes.
 ZP-MEASURE-2 runs after slices 4, 10 and 17.
 
 ### Edge cases to settle in each slice's spec
@@ -113,11 +120,75 @@ ZP-MEASURE-2 runs after slices 4, 10 and 17.
 - 7: lost passphrase, full storage, old backup file, faulty update.
 - 8: travel over midnight, changed event, alarm already exported.
 - 8b and 8c: refused or cancelled sign-in, sign-in ended by the provider, work account blocked, offline, the same calendar by link and by sign-in (shown once), several accounts, wrong clock.
+- 6b: a card on two pages, old layouts, an empty Family page, one person using the app alone.
+- 7b: lost kit, forgotten passphrase, a changed password that was not updated, someone forcing the phone open, old plain copies in backups.
+- 8d: irregular or missing entries, end of a pregnancy (kind words, no more counting), sleep over midnight, clock change, forgotten PIN.
+- 14b and 14c: provider down, old figures, markets closed, disputed borders, wrong story match.
+- 16b: hub offline, a command sent twice, a guest holding the phone.
 - 9 and 15: closing after midnight, twice, or not at all; changed city; deleted line.
 - 10: old forecast, missing times, wrong hint, deleted event.
 - 12: refused permission, new phone, deleted task, server down, two devices, time zone.
 - 16: someone taps out of wall mode; tablet left open overnight.
 - 18 and 19: two edits at once, removed person, clock wrong on one device.
+
+## 4b. Every feature the owner asked for, and where it lives (owner request, 2026-12-23)
+
+Nothing from before is lost. The order in section 4 stays; the lettered slices below are added to it. Places marked "new" were not in the plan the owner first approved.
+"Built" means the code exists. It does not mean the owner has tried it on the phone.
+
+### The places in the app
+PROPOSED, the owner chooses: Today, Calendar, Me, Family, News. Lists live on Me and Family. Settings and the rest sit behind one button at the top.
+
+### The table
+| Feature | Built today | What is added | Slice |
+|---|---|---|---|
+| Sports scores | Card with teams and scores | A place on Me, the next game on the day line | 6b (new), 2 |
+| Stocks | Card, search by name, consensus with source | Source and "as of" on every figure, history line, currencies, company facts, company news | 14b (new; was parked) |
+| News that knows the person | Sections, learned ranking with "Why am I seeing this?", country maps, credited place photos, saved stories, search | A large lead picture and calm sections in the manner of the BBC, read aloud, place sheet, threads, compared sources, foreign news, situation map | 14, then 14c (new; was Later) |
+| Notes | Folders, text and voice | Capture box, old notes fold away | 5, 13 |
+| Voice memos | Recorder inside a note | One tap to record from anywhere | 5 |
+| Comedy writing | A ready folder | One tap for a joke, tags such as new, working, done; a set list with a running time | 13 |
+| Shopping list | Card, quick add | Usual shop, shared list | 13, 19 |
+| Schedule | Calendar and Today | The day line, leave-by | 2, 8 |
+| Calendar for work and personal, modelled on Google Calendar | Month, week and list views; secret links, read only | Sign-in to add and change events, work and personal as separate layers with colours, drag | 8, 8b, 8c |
+| Private tracking: mood, habits, cycle and symptoms, intimacy and pregnancy | Four layers in an encrypted vault with a PIN, off the network, simple entries only | See "Private calendar" below | 8d (new) |
+| Sleep | A "Sleep" tick in the private habits layer | Bedtime, wake time, how it felt, a week and month view, no score | 8d (new) |
+| Budget and spending | Card with entries and totals | Three money numbers, left per day, spending from the capture box | 13, 5 |
+| Family fridge as a dashboard | Meals, shopping, to-do, people and countdown pieces, each for one person | One Family page: calendar, meals, shopping, chores, message board, birthdays, bin day, school dates, photo frame, house information, print for the fridge | 6b (new) on one device, 16 on a tablet, 19 shared |
+| Personal page with all check-ins | None as one page | Sports, stocks, money, sleep, habits, private calendar, devices, notes | 6b (new) |
+| Home devices controlled from the phone | None | See "Home devices and cameras" | 16b (new) |
+| Security cameras | None | See "Home devices and cameras" | 16b (new) |
+| What to do in case of death: will, wishes, who to call | A private notes folder, not yet encrypted | After Life: sections, what is missing, a printed recovery kit, a reading view for the chosen person | 7b (new; was Later) |
+| Passwords and digital wallets, for the family | None | See "The vault" | 7b (new) |
+| The tools a phone has | Calculator-type tools, timer, converter, weather, people, reminders | Everything above, found from one search | 13 |
+| More ideas to come | `docs/IDEAS.md` | Each new idea is written there the same day and gets a place here | always |
+
+### Private calendar (8d, after 8c)
+Source to port from, read only: the Mekonging personal calendar and the Movin (Garden Moves) one.
+- Kept: the encrypted vault, the PIN, the lock after 30 seconds away, neutral words, every layer with its own switch.
+- Added: cycle length and next date as a labelled estimate; pregnancy week from a due date or a last period; mood, energy and symptoms on a scale; fuller intimacy entries (details and how it felt); private look-backs; sleep.
+- Each person keeps their own on their own phone. Nothing is shared unless that person chooses it, item by item, after MP-19.
+- Never: a score, a streak, a target, a fertility or medical claim, a trace on the wall, in search, in hints, in print or in an AI note.
+- Done when: old entries survive, a locked vault shows nothing, an estimate says it is one, and a clean phone restores the vault from the locked backup.
+
+### The vault and After Life (7b, straight after 7)
+- Order inside: encrypted store first (AL2), then sections (AL1, 3, 4, 5), the printed recovery kit and locked export (AL6), passwords and wallets (AL7), Face ID (AL8), yearly review (AL12), guards (AL13). AL9, 10, 11 and 14 need sharing or a server copy and follow MP-19.
+- PROPOSED, the owner chooses: passwords stay in a proper password manager with emergency access, and the vault says which one and how to get in. Recovery words of a wallet are never typed into the app; the vault says where they are kept.
+- How the family gets in: the printed kit, kept where the owner chooses, opens the locked copy on another phone. No server is needed.
+- **What the security can truly promise.** With a long passphrase, today's encryption cannot in practice be broken by guessing, by people or by AI. A short PIN can. An unlocked phone, a found kit, or harmful code served from the site can still give access. So nobody can honestly promise "impossible". The design makes each of these harder and says what is left.
+- The will: the app keeps wishes and says where the signed paper is. It gives no legal advice and does not replace the paper. The owner decides the wording.
+- Gate: Opus design, independent security review, the owner's written yes.
+- Done when: a clean phone opens the vault with the kit only; a wrong passphrase shows nothing; no plain copy is left on the phone.
+
+### Home devices and cameras (16b, after 16)
+- First step is a verdict, build, change or stop, for the makers the owner uses. The makers are never named in this public repository.
+- Limits, ESTIMATED until checked: a web app has no access to Apple Home or Apple Health. Control needs the maker's own connection or a home hub. Our rule that the phone talks only to our server means that live video would pass through our server; that is costly and sensitive.
+- PROPOSED, the owner chooses: start with tiles that open each maker's own app; live control or video only after the verdict.
+- Not on the wall unless chosen. No recording and no video kept by us.
+
+### Design direction (owner, 2026-12-23)
+Organised, intuitive, calm, inspired by the best of Apple's own apps, inside the logo palette and the rules of section 6: one clear title, large type, few actions, details one tap deeper.
+Before MP-6b: look through GitHub for free design resources, checked for licence, upkeep and weight with the tool check. Take ideas first, code only when it solves a present problem.
 
 ## 5. All 60 ideas, by the council's mark
 
@@ -172,21 +243,21 @@ Votes are keep / change / wait / stop. Place is the slice number.
 | 4.2 | 4 Quick action icons | GPT | BUILD, changed | 1/4/0/0 | 4 to 5 | 5, as four words under the box |
 | 4.2 | 11 Seven languages | Gemini, Zimpost before | LATER | 0/1/4/0 | 4 to 5 | 17; layout is ready for right-to-left from slice 1 |
 | 4.2 | 59 Compare two versions | GPT | LATER | 0/0/5/0 | 3 to 5 | 18 |
-| 4.0 | 57 Face ID for private cards | Zimpost before | LATER | 0/0/5/0 | 3 to 6 | later; only with real encryption |
+| 4.0 | 57 Face ID for private cards | Zimpost before | LATER | 0/0/5/0 | 3 to 6 | 7b, only with real encryption |
 | 3.8 | 26 Guest view for a sitter | Gemini, GPT | LATER | 0/0/5/0 | 3 to 4 | 19 |
-| 3.8 | 32 After Life | Zimpost before | LATER | 0/0/5/0 | 2 to 5 | later, may be its own product |
+| 3.8 | 32 After Life | Zimpost before | LATER | 0/0/5/0 | 2 to 5 | 7b, owner's request |
 | 3.8 | 34 Me / Shared / Kid switch | Gemini | LATER | 0/0/5/0 | 3 to 4 | 19 |
 | 3.8 | 40 Listen to the news | Zimpost before | BUILD | 3/0/2/0 | 3 to 5 | 14 |
 | 3.6 | 35 Old notes fold away | Gemini | BUILD, changed | 1/4/0/0 | 3 to 5 | 13, only offered |
-| 3.2 | 24 More news depth | Zimpost before | LATER | 0/1/4/0 | 3 to 4 | later |
+| 3.2 | 24 More news depth | Zimpost before | LATER | 0/1/4/0 | 3 to 4 | 14c |
 | 3.0 | 28 Paper and sage look | Gemini, GPT | STOP | 0/0/0/5 | 3 to 3 | parked |
 | 2.6 | 21 Children's tales | Zimpost before | LATER | 0/0/5/0 | 2 to 3 | paused by the owner |
 | 2.4 | 14 Gmail and Outlook sign-in | Zimpost before | STOP | 0/0/0/5 | 2 to 3 | 8b and 8c, kept by the owner |
 | 2.4 | 58 Habits month grid | Zimpost before | STOP | 0/1/0/4 | 2 to 3 | parked |
-| 1.8 | 30 Stocks extension | Zimpost before | STOP | 0/0/0/5 | 1 to 2 | parked |
+| 1.8 | 30 Stocks extension | Zimpost before | STOP | 0/0/0/5 | 1 to 2 | 14b, owner's request |
 | 1.0 | 39 Stamp and postcard | Zimpost before | STOP | 0/0/0/5 | 1 to 1 | parked |
 
-LATER ideas that have a slice number wait for that slice. STOP is the council's vote, not a deletion: idea 14 is built by the owner's decision, the other four are parked.
+LATER ideas that have a slice number wait for that slice. Ideas 24, 30, 32 and 57 were LATER or STOP and are placed by the owner's request of 2026-12-23. STOP is the council's vote, not a deletion: idea 14 is built by the owner's decision, so is idea 30; the others are parked.
 Also taken from the two plans: 48 px targets for main actions (GPT), the five-second test (GPT), the seven ownership questions before MP-18 (GPT), and right-to-left tests from the start (Gemini). Already built: offline use, reorder, weather, chosen news.
 
 ## 6. What keeps it from being slop
@@ -222,14 +293,15 @@ Replaced when the slices ship: the postmark on Today, pill-shaped fields and tab
 | A year ago, this month against last | MP-15 |
 | Slices 16 to 20, D1 calendar QR | MP-18, MP-19 |
 | ZP-FAM1, FAM3, FAM4, FAM5 | MP-16 |
-| ZP-FAM2, FAM6 to FAM22 | Wait for MP-19 |
-| Secure unlock | Later; reconsider with MP-7 |
-| ZP-N4, N6 to N11 | Later |
-| ZP-AL1 to AL14 After Life | Later |
+| ZP-FAM2, FAM6 to FAM22 | With and after MP-19; the Family page itself starts in MP-6b |
+| Secure unlock | MP-7b |
+| ZP-N4, N6 to N11 | MP-14c |
+| ZP-AL1 to AL8, AL12, AL13 After Life | MP-7b |
+| ZP-AL9, AL10, AL11, AL14 | After MP-19 |
 | Nightaroo NR-4 to NR-17 | Paused by the owner; correct the line in PLAN that says to start NR-5 |
 | Where is this?, New since your last visit, wrong-fact button | Later |
 | 13b and 13c Gmail and Outlook | MP-8b and MP-8c, kept by the owner |
-| ZP-ST1 to ST9 stocks | Parked; the present card stays |
+| ZP-ST1 to ST8 stocks | MP-14b; ST9 stays held |
 | Habit month grid | Parked; routines come first |
 | Today's stamp, Sunday postcard | Parked; not in the owner's redesign pick |
 | uPlot or Chart.js | Parked; our own small drawings are enough for now |
@@ -243,12 +315,12 @@ Replaced when the slices ship: the postmark on Today, pill-shaped fields and tab
 
 | Measure | Now | Target |
 |---|---|---|
-| Fresh critic on real screens, of 50 | 31, 33 and 36 for the three mock-ups | 40 or more |
+| Fresh critic on real screens, of 50 | kept outside this repository | 40 or more |
 | Find the next thing and the next free gap | not measured | 5 seconds |
-| New person to a useful page | 7 taps, then weather and news fail | 2 minutes, nothing fails unexplained |
+| New person to a useful page | 7 taps, and a key is needed | 2 minutes, nothing fails unexplained |
 | Add a thing of any kind | tasks only | under 5 seconds, five kinds |
-| Facts cut off on Today at 375 px | several | 0 |
-| Overall audit score | 5.4 of 10 (2026-12-17) | 8 after slice 10, 9 at the end |
+| Facts cut off on Today at 375 px | to be counted in MP-1 | 0 |
+| Overall audit score | kept outside this repository | 8 after slice 10, 9 at the end |
 | Owner opens it by choice | not measured | 6 mornings of 7, told by the owner, no tracking |
 
 If slices 1 to 3 do not reach 40 of 50, the design changes before more is built on it.
@@ -268,6 +340,8 @@ The present approach (plain code, no build step) stays.
 - Closed-phone reminders store a phone address and times on our server. That is new data; the owner said yes on 2026-12-23, with the limits above.
 - A no-key start sends a town to a weather service through our server. The owner said yes on 2026-12-23: town only.
 - A sign-in can end from the provider's side (access removed, or six months without use, `docs/calendar-design.md` 2.3). Limit: a clear "Sign in again", and the link as a second way.
+- One place for everything can become a crowded place. Limit: Today stays short; the rest lives one tap away on Me and Family.
+- A vault raises the cost of any mistake. Limit: it ships only after an independent review, and never on the wall.
 - The plan is long. Limit: four slices, one week of use, then confirm.
 - "Unique" and all sizes are ESTIMATED. No new market search was made; the competitor notes in the repository were used.
 - "Ring me" is ESTIMATED until it is tried on the owner's iPhone. So is reading stored words when a push wakes the phone.

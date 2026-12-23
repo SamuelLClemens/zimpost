@@ -4,14 +4,16 @@
 - `docs/MASTER-PLAN.md`: 60 ideas from the Gemini, GPT and Zimpost plans, judged with the names hidden
   by five members. The owner said yes to the plan and the order (MP-1 to MP-19).
 - Owner decisions: playbook section 9. Calendars and Gmail and Outlook sign-in stay (MP-8b, MP-8c).
+- Every feature the owner named has a place: section 4b (new slices 6b, 7b, 8d, 14b, 14c, 16b).
+- The repository is public: audit scores and personal details stay out of it.
 - True today: calendars work by secret link, read only. Gmail sign-in is a test button that saves
   no sign-in; Outlook sign-in is not built.
 - Not done: no app code; nothing tried on the owner's iPhone.
 - Playbook changes: section 1 (read the slice row in the new plan), section 9 (four decisions).
 
 ## ZP-RD2-MOCK (2026-12-23, docs only)
-- Mock-ups in `docs/mockups/zp-rd2-2026-12-23/`, scores A 31, B 33, C 36 of 50; the owner picked Dayline
-  mixed with the best of the others. Details: `docs/zp-rd2-build.md`. The sky header (ZP-RD2-1) is PR 192.
+- Mock-ups in `docs/mockups/zp-rd2-2026-12-23/`; the owner picked Dayline
+  mixed with the best of the others. Details: `docs/zp-rd2-build.md`. The sky header (ZP-RD2-1) is merged (PR 192).
 
 ## ZP-QUICKADD-2, quick add never saves a wrong day or time (2026-12-23, PR 189, d04a9f8)
 - Never a guessed day or time; a part that was not understood is named before saving; the time
@@ -45,7 +47,7 @@
 
 ## Next session prompt
 > Open in: /Users/zim/Claude Code/MyDay. Read CLAUDE.md, docs/HANDOFF.md, `docs/MASTER-PLAN.md` sections
-> 4 and 6, and docs/zp-rd2-build.md. First check that PR 192 (sky header) is merged; if it is open, stop.
+> 4 and 6, and docs/zp-rd2-build.md. PR 192 (sky header) is merged.
 > Slice MP-1, the rest: every card on Today gets the form its content needs (idea 29, RD2-3), loading
 > shapes, Fraunces (ZP-RD2-1b: ask before the download).
 >

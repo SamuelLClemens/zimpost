@@ -62,12 +62,11 @@ Card sizes: `compact` is today plus the next 3 days as a list (the phone's first
 - The `fired` map is device state, not piece data: it goes in the card's device store (like
   layout), never in the shared piece, so sharing never fires someone else's reminders.
 
-### 1.4 Not ported
-- `personal.js` (cycle, mood, symptoms, intimacy, pregnancy) is **not** ported. It is private
-  health data with its own PIN and medical framing; nothing in the owner's calendar request
-  asks for it, and slice 14's "logging" (note, mood or habit tick) is a smaller, separate idea.
-  Any health layer needs its own owner decision, and consent questions go to Omer Hanegbi or
-  Omri Siri.
+### 1.4 The private layers (corrected 2026-12-23)
+- A first version is built: `js/lib/private-layers.js` and `private-vault.js` hold mood, habits, cycle and
+  symptoms, intimacy and pregnancy as simple entries, encrypted on the device behind a PIN.
+- Not ported from `personal.js`: cycle estimate, pregnancy week, scales, fuller entries, look-backs. The owner
+  asked for them on 2026-12-23: slice MP-8d, `docs/MASTER-PLAN.md` section 4b.
 - Holiday and festival layers, journal layers and "Other countries" are Mekonging travel data.
   A public-holidays source could come later as its own PLAN entry.
 

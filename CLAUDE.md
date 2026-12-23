@@ -26,7 +26,7 @@ Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/wo
   No inline styles. System font stack; no web-font CDN.
 - Third-party code is vendored in `js/vendor/` (exempt from size checks). No CDN for anything
   the UI needs. External images and map tiles degrade gracefully.
-- Hosting: Cloudflare Pages from the private GitHub repo; output directory `site`, no build
+- Hosting: Cloudflare Pages from the PUBLIC GitHub repo; output directory `site`, no build
   command. Server code lives in `functions/api/*.js` and `functions/_lib/` at the repo root
   (Pages Functions, same origin, no CORS).
 - Production address: `https://zimpost.com/`. Production deploys only from `main`. Install the

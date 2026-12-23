@@ -223,5 +223,18 @@ ESTIMATED. Nothing was installed. Check licence and fit again before using a too
 - Leave-by block on the day line and "Ring me" (one item to the phone's own calendar, with an alarm): MP-8.
 - Welcome back after days away, only what still matters: MP-9. Undo everywhere with a 30-day bin: MP-5.
 - Undo to yesterday, dated safety copies on the phone: MP-7. Works in the first minute without a key: MP-4.
-- Parked, not dropped by the owner: bigger stocks section, habits month grid, stamp and Sunday postcard,
+- Parked, not dropped by the owner: habits month grid, stamp and Sunday postcard,
   paper and sage look, outside chart library.
+
+## Owner request, 2026-12-23: one home for everything (none leaves this list until it ships or the owner drops it)
+Places are in `docs/MASTER-PLAN.md` section 4b. Ideas marked NEW were not in the backlog before.
+- NEW Me page: every personal check-in on one page. NEW Family page: the family fridge as a dashboard. MP-6b.
+- NEW home devices controlled from the phone, NEW security cameras: verdict first, MP-16b.
+- NEW sleep log (bedtime, wake time, how it felt), no score: MP-8d.
+- Private calendar layers grow to the level of the Mekonging and Movin calendars (cycle estimate, pregnancy week,
+  symptoms, fuller intimacy entries, private look-backs), each person on their own phone: MP-8d.
+- After Life moves up: wishes, will, family access. NEW passwords and digital wallets for the family: MP-7b.
+- Voice memo in one tap: MP-5. Comedy writing with tags and a timed set list: MP-13.
+- News with maps, large pictures and calm sections, that learns the person: MP-14 and MP-14c. Stocks section: MP-14b.
+- Budget and spending: MP-13. Work and personal calendars, modelled on Google Calendar: MP-8 to MP-8c.
+- Design: organised, intuitive, inspired by Apple's own apps, never slop; look through GitHub for free design help.
