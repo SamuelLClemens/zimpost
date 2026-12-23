@@ -133,11 +133,11 @@ ZP-MEASURE-2 runs after slices 4, 10 and 17.
 
 ## 4b. Every feature the owner asked for, and where it lives (owner request, 2026-12-23)
 
-Nothing from before is lost. The order in section 4 stays; the lettered slices below are added to it. Places marked "new" were not in the plan the owner first approved.
+Nothing from before is lost. The order in section 4 stays; the lettered slices below are added to it. Slices marked "new" were added on 2026-12-23 after the first approval; the owner chose the tabs, the vault rule, the place of After Life and the start of the devices page the same day.
 "Built" means the code exists. It does not mean the owner has tried it on the phone.
 
 ### The places in the app
-PROPOSED, the owner chooses: Today, Calendar, Me, Family, News. Lists live on Me and Family. Settings and the rest sit behind one button at the top.
+Owner decision, 2026-12-23: Today, Calendar, Me, Family, News. Lists live on Me and Family. Settings and the rest sit behind one button at the top.
 
 ### The table
 | Feature | Built today | What is added | Slice |
@@ -173,7 +173,7 @@ Source to port from, read only: the Mekonging personal calendar and the Movin (G
 
 ### The vault and After Life (7b, straight after 7)
 - Order inside: encrypted store first (AL2), then sections (AL1, 3, 4, 5), the printed recovery kit and locked export (AL6), passwords and wallets (AL7), Face ID (AL8), yearly review (AL12), guards (AL13). AL9, 10, 11 and 14 need sharing or a server copy and follow MP-19.
-- PROPOSED, the owner chooses: passwords stay in a proper password manager with emergency access, and the vault says which one and how to get in. Recovery words of a wallet are never typed into the app; the vault says where they are kept.
+- Owner decision, 2026-12-23: passwords stay in a proper password manager with emergency access, and the vault says which one and how to get in. Recovery words of a wallet are never typed into the app; the vault says where they are kept.
 - How the family gets in: the printed kit, kept where the owner chooses, opens the locked copy on another phone. No server is needed.
 - **What the security can truly promise.** With a long passphrase, today's encryption cannot in practice be broken by guessing, by people or by AI. A short PIN can. An unlocked phone, a found kit, or harmful code served from the site can still give access. So nobody can honestly promise "impossible". The design makes each of these harder and says what is left.
 - The will: the app keeps wishes and says where the signed paper is. It gives no legal advice and does not replace the paper. The owner decides the wording.
@@ -183,7 +183,7 @@ Source to port from, read only: the Mekonging personal calendar and the Movin (G
 ### Home devices and cameras (16b, after 16)
 - First step is a verdict, build, change or stop, for the makers the owner uses. The makers are never named in this public repository.
 - Limits, ESTIMATED until checked: a web app has no access to Apple Home or Apple Health. Control needs the maker's own connection or a home hub. Our rule that the phone talks only to our server means that live video would pass through our server; that is costly and sensitive.
-- PROPOSED, the owner chooses: start with tiles that open each maker's own app; live control or video only after the verdict.
+- Owner decision, 2026-12-23: start with tiles that open each maker's own app; live control or video only after the verdict.
 - Not on the wall unless chosen. No recording and no video kept by us.
 
 ### Design direction (owner, 2026-12-23)

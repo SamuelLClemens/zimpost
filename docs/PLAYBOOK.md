@@ -72,9 +72,13 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-10: D-S11, a PR touching share routes or crypto merges only after an independent security review and the owner's written yes.
   - Decision 29: the logo sets the palette (cream day, ink night, orange primary).
   - PLAN decision 14: the BetterVolunteer test site is not hosted here.
+  - 2026-12-23 (owner): tabs become Today, Calendar, Me, Family, News from MP-6b; until then the present tabs stay.
+  - 2026-12-23 (owner): After Life and the vault come straight after the locked backup (MP-7b). The vault says where passwords
+    and wallet recovery words are kept; it never stores them. Devices and cameras start as tiles that open the maker's app (MP-16b).
+- Public repository: audit scores and personal details stay in the workspace `reports/`, never here.
 - Open threads: none recorded yet.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
-    direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab stays More for now.
+    direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab: replaced by the tabs decision below.
     Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). The wait for the tester study is over (next line).
   - 2026-12-23 (owner): the tester-study freeze is lifted; ZP-RD2 onward may start.
   - 2026-12-23 (owner): the ambitious redesign (`docs/IDEAS.md`, 2026-12-23 list) starts with three mock-ups on one phone page, a fresh
