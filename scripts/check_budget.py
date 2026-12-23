@@ -1,9 +1,10 @@
 """ZP2-6: size budget for what the first load must fetch.
 
-Two numbers, both in bytes of the files as shipped (before any transfer compression):
+Two numbers, plus the fonts, all in bytes of the files as shipped (before any transfer compression):
   - boot JS: every file reached from site/js/app.js through static `import` and `export ... from` lines.
     A dynamic `import()` is not followed: those files load when their route or card is first opened.
   - CSS bundle: site/css/zimpost.css, the one render-blocking stylesheet.
+  - fonts: every file in site/fonts/ that the page can ask for (.woff2), added up.
 The budgets sit about 5 percent above the measured size on 2026-12-18. To raise one, say why in the PR.
 Run: python3 -I scripts/check_budget.py
 """
@@ -15,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "site" / "js"
 BOOT_JS_BUDGET = 198_000     # measured 188,739 (app.js plus Today and the card pages; other screens are lazy)
 CSS_BUNDLE_BUDGET = 158_000  # measured 155,472 on 2026-12-23 (ZP-RD2-1 raised it from 155,000: main stood at 153,982 and the sky header adds 1,490)
+FONT_BUDGET = 130_000        # measured 126,492: Fraunces Latin and Latin-ext, weights 600 to 700 (ZP-RD2-1b)
 STATIC = re.compile(r"""(?:^|\n)\s*(?:import|export)\b[^'"`;]*?\bfrom\s*["']([^"']+)["']|(?:^|\n)\s*import\s*["']([^"']+)["']""")
 
 
@@ -44,6 +46,9 @@ def check_budget():
     css = (ROOT / "site" / "css" / "zimpost.css").stat().st_size
     if css > CSS_BUNDLE_BUDGET:
         errs.append(f"site/css/zimpost.css is {css} bytes, budget {CSS_BUNDLE_BUDGET}")
+    fonts = sum(f.stat().st_size for f in (ROOT / "site" / "fonts").glob("*.woff2"))
+    if fonts > FONT_BUDGET:
+        errs.append(f"site/fonts/*.woff2 is {fonts} bytes, budget {FONT_BUDGET}")
     return errs
 
 

@@ -135,8 +135,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .now::before { margin-block-start: 14px; }
 }
 
-/* Round 4 (ZP-DESIGN2): a visible label and a quiet placeholder on the add line; no dotted time cue on Today;
-   "Not set up yet" names what is in it. */
+/* Add line: a visible label, a quiet placeholder. */
 .qa-lab { display: block; padding-inline: var(--sp-2); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-block-end: var(--sp-1); }
 .qa-text::placeholder { color: var(--muted); opacity: 1; font-style: normal; }
 .today-top .f-tap, .now .f-tap { text-decoration: none; }
@@ -152,8 +151,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .more-cards { display: flex; align-items: center; justify-content: center; inline-size: 100%; min-height: 48px; margin-block-start: var(--sp-2); font: inherit; font-weight: 650; font-size: var(--fs-ui); color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); cursor: pointer; }
 .more-cards[hidden] { display: none; }
 
-/* Round 6 (ZP-DESIGN2): a tighter top so three Next rows fit a phone, the add line without its own box, the hint on the
-   Next heading line, a quiet "Not set up yet", and darker small grey text by day. */
+/* Tighter top, so three Next rows fit a phone. */
 @media (max-width: 899px) {
   .today-hello { margin-block-end: var(--sp-3); gap: var(--sp-2); }
   .today-top { gap: var(--sp-3); }
@@ -169,9 +167,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .notset > summary { font-weight: 600; color: var(--muted); }
 @media (prefers-color-scheme: light) { .today-top, .today-cards, .notset { --muted: #333B52; } }
 
-/* Round 7 (ZP-RD1, direction A "quiet list", chosen by a fresh critic over B and C, 2026-12-21): one main action (the add
-   button, orange); Now is a white card with text links; no spine; Next is one card with hairline rows; the postmark stamp
-   sits on the Now card. */
+/* One main action (add); Now is a white card, Next one card of rows. */
 .tl::before, .now::before { display: none; }
 .now { grid-template-columns: minmax(0, 1fr); }
 .tl .sec > h2, .nx-hint, .later > summary { margin-inline-start: 0; }
@@ -198,7 +194,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .row-ic::before { border-radius: 50%; inline-size: 26px; block-size: 26px; }
 .tick::before { inline-size: 26px; block-size: 26px; }
 
-/* Round 9: the header line is a neutral hairline, so orange belongs to the add button and links; the sun track is ink. */
+/* A neutral header line; orange stays for add and links. */
 .page-empty .btn { margin-block-start: var(--sp-3); }
 .stack[data-single] .wcard { box-shadow: var(--shadow-card); }
 .stack[data-single] .wcard::after { content: ""; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 56px; height: 56px; background: var(--accent); opacity: 0.4; transform: rotate(-12deg); pointer-events: none;
