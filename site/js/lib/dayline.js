@@ -35,6 +35,7 @@ async function offsetOf(pid) {
 
 let live = 0; // lines drawn and not yet gone; the browser test reads it to prove no timer is left behind
 export const active = () => live;
+let kept = null; // { min, day }: a dragged dot outlives a redraw of Today, for that day only (memory only)
 
 // The arc: half a sine wave across a 100 by 32 box. The sun or moon sits on the same curve.
 const ARC_TOP = 6, ARC_BASE = 26;
@@ -57,7 +58,7 @@ export function say(timed, min) {
   const s = at(timed, min);
   if (s.on.length) {
     const name = s.on.length > 1 ? t("day.andMore", { title: own(s.on[0].title), n: s.on.length - 1 }) : own(s.on[0].title);
-    const title = s.until === null || s.until >= 2880 ? name : t("day.until", { title: name, time: clockWords(s.until) });
+    const title = s.until === null || s.until - min >= 1440 ? name : t("day.until", { title: name, time: clockWords(s.until) });
     const sub = !s.next ? t("day.thenNothing") : s.free > 0 ? t("day.thenFree", { time: duration(s.free) }) : t("day.then", { title: own(s.next.title), time: clockWords(s.next.start) });
     return { title, sub };
   }
@@ -68,7 +69,7 @@ export function say(timed, min) {
 function markup() {
   return `<div class="day-arc" dir="ltr" hidden><span class="day-rise" aria-hidden="true"></span><div class="day-sky" role="img"><svg viewBox="0 0 100 32" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="${ARC}"/></svg><span class="day-orb" aria-hidden="true"></span></div><span class="day-set" aria-hidden="true"></span></div>
     <div class="day-rail" dir="ltr"><svg class="day-marks" focusable="false" aria-hidden="true"></svg><input class="day-range" type="range" step="${STEP}" max="${LAST}" aria-label="${esc(t("day.slider"))}"><svg class="day-ticks" focusable="false" aria-hidden="true"></svg></div>
-    <p class="day-read"><span class="day-when"></span> <b class="day-title" dir="auto"></b> <span class="day-sub" dir="auto"></span></p>
+    <p class="day-read"><span class="day-when"></span> <b class="day-title"></b> <span class="day-sub"></span></p>
     <p class="day-all" hidden></p><p class="day-fail" hidden>${esc(t("day.failed"))}</p>
     <div class="day-acts" hidden><button class="btn-quiet day-back" type="button">${esc(t("day.back"))}</button><button class="btn day-add" type="button" hidden>${line("plus")}<span></span></button></div>`;
 }
@@ -141,7 +142,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     let words_ = data.loaded ? say(timed, min) : { title: "", sub: "" };
     // While a calendar is still loading, "nothing more" or "free" without a next thing would be a guess.
     const s = at(timed, min);
-    if (data.loading && !s.on.length && !s.next) words_ = { title: t("day.loading"), sub: "" };
+    if (data.loading && !s.next) words_ = s.on.length ? { title: words_.title, sub: "" } : { title: t("day.loading"), sub: "" };
     q(".day-when").textContent = held === null ? t("day.now", { time: clockWords(min) }) : t("day.at", { time: clockWords(min) });
     q(".day-title").textContent = words_.title;
     q(".day-sub").textContent = words_.sub;
@@ -160,13 +161,13 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
   function release() {
     held = null;
     heldDay = "";
-    delete host.dataset.held;
+    kept = null;
     if (onHold) onHold("");
   }
   range.addEventListener("input", () => {
     held = Math.min(LAST, Number(range.value));
     heldDay = ymd(new Date(now()));
-    host.dataset.held = new Date(now()).toDateString(); // app.js leaves Today drawn while this is today
+    kept = { min: held, day: heldDay };
     if (onHold) onHold(toHm(held));
     draw();
   });
@@ -192,6 +193,12 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     unwatch = pieces.watch(pid, reread);   // the weather card has read the zone: redraw
     reread();
   }
+  if (kept && kept.day === ymd(new Date(now()))) {
+    held = kept.min;
+    heldDay = kept.day;
+    if (onHold) onHold(toHm(held));
+  }
   draw();
+  if (held !== null) range.value = String(held);
   return { placed: Boolean(place), update(next) { data = next; draw(); } };
 }

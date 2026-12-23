@@ -7,6 +7,7 @@
 - Proof: `test_dayline.js`, `browser/test_dayline.py` at 320, 375 and 1440 px, light and dark.
 - Changed guard: at 375 px the fold rule in `test_today.py` now asks for the Now title, not the whole card.
 - Not done: nothing tried on the owner's iPhone (dragging by finger).
+- Playbook changes: two traps added in section 7 (Today redraw on return; quick add test race).
 
 ## ZP-RD2-1, the sky header (2026-12-23, PR 192, 3d5b764)
 - Weekday over a real public-domain photo in four states (`docs/sky-photos.md`); live as 151a1144e5.

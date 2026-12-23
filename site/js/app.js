@@ -82,8 +82,7 @@ const clean = () => !unsavedNow();
 window.addEventListener("hashchange", () => route(true));
 document.addEventListener("visibilitychange", () => {
   // Never re-render under unsaved input (an open note, a half-typed item).
-  // A Dayline dot held today stays where it is; the line and the lists refresh themselves.
-  if (document.visibilityState === "visible" && current() === "/" && clean() && !document.querySelector(`[data-held="${new Date().toDateString()}"]`)) route();
+  if (document.visibilityState === "visible" && current() === "/" && clean()) route();
 });
 // The first screen waits for the secret store (app key, calendar links) at most 1.5 s, and for the strings at
 // most 4 s (a failed load answers at once, with readable words). A later answer from either draws the screen

@@ -255,6 +255,12 @@ def main():
         head(cdp, c, "night", "seven hours on")
         later(-7 * 3600 * 1000)
         cdp.value(DRAG + "(1200)")
+        kick = "document.querySelector('.skyhead .today-kick').textContent"
+        before = cdp.value(kick)
+        g = later(7 * 3600 * 1000)
+        h.wait_for(cdp, "document.querySelector('.day-when') && document.querySelector('.day-when').textContent === 'At 20:00'", timeout=10)
+        c.ok(cdp.value(kick) != before and cdp.value("document.querySelector('.day-range').value") == "1200", "a held dot survives a return to the app, and the header greeting still moves on", f"{before} {cdp.value(kick)}")
+        later(-7 * 3600 * 1000)
         g = later(24 * 3600 * 1000)
         c.ok(g["when"].startswith("Now, 12:0") and not g["acts"], "a new day drops the held dot", f"{g['when']} {g['acts']}")
         v = cdp.value(TYPE + "('Test tomorrow')")
@@ -299,6 +305,19 @@ def main():
         w = show(GVA, "2027-05-02T10:00:00Z", 7200, "&slow=1")
         c.ok(w["title"] == "Your calendar is loading" and w["sub"] == "", "while a calendar loads the line does not claim the day is free", f"{w['title']} | {w['sub']}")
         h.wait_for(cdp, "document.querySelector('.day-title').textContent !== 'Your calendar is loading'", timeout=20)
+
+        # 6b. Words on the line: a right-to-left title, past midnight, more than a day, and still loading.
+        he = "\u05d9\u05e9\u05d9\u05d1\u05d4 \u05e6\u05d5\u05d5\u05ea"
+        cdp.value("""(async (title) => { const p = await import('/js/lib/pieces.js'); const log = await import('/js/lib/cal-log.js'); const l = await import('/js/lib/layout.js');
+          const card = l.cards().find((x) => x.type === 'calendar' && !x.removed && !x.hidden);
+          await p.handle(card.pieceId || 'p-' + card.cid, 'calendar', 'log').update((cur) => log.append(cur || log.emptyLog(), {op: 'add', id: log.newId(), item: {title, date: '2027-07-10', time: '22:00', end: '02:00'}})); return true; })""" + f"('{he}')", wait=True)
+        r = show(GVA, "2027-07-10T21:00:00Z", 7200)
+        rtl = cdp.value("(() => { const b = document.querySelector('.day-title'); return [getComputedStyle(b).direction, b.textContent]; })()")
+        c.ok(rtl[0] == "ltr" and rtl[1] == f"\u2068{he}\u2069 until 02:00", "a Hebrew title stays in place in the sentence, and the end past midnight is said", str(rtl))
+        shot("hebrew")
+        words = cdp.value("""(async () => { const m = await import('/js/lib/dayline.js'); const x = [{start: 540, end: 2460, title: 'Fair'}];
+          return [m.say(x, 600).title, m.say(x, 1500).title]; })()""", wait=True)
+        c.ok(words == ["\u2068Fair\u2069", "\u2068Fair\u2069 until 17:00"], "a bare time is said only when the end is within a day", str(words))
 
         # 7. A calendar that does not answer is said so.
         f = show(GVA, "2027-03-02T11:00:00Z", 3600, "&fail=1")
