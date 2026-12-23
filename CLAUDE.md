@@ -5,7 +5,7 @@ be minimized, moved and edited. Personal first; later the household shares piece
 Formerly "My Day"; the folder and repo history keep that name.
 
 Milestones: M1 daily use (slice 13), M2 personal complete (15), M3 household (20).
-Plan and slice roadmap: `docs/PLAN.md` (open work); merged history: `docs/PLAN-DONE.md`. Research: `docs/RESEARCH.md`. Last session and next
+Build order in force: `docs/MASTER-PLAN.md` (MP-1 to MP-19). Details: `docs/PLAN.md` (open work); merged history: `docs/PLAN-DONE.md`. Research: `docs/RESEARCH.md`. Last session and next
 prompt: `docs/HANDOFF.md`. Start each session from this file, the handoff and the files the
 slice names. Never read the whole repo.
 Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/workflows/uptime.yml`.
@@ -26,7 +26,7 @@ Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/wo
   No inline styles. System font stack; no web-font CDN.
 - Third-party code is vendored in `js/vendor/` (exempt from size checks). No CDN for anything
   the UI needs. External images and map tiles degrade gracefully.
-- Hosting: Cloudflare Pages from the private GitHub repo; output directory `site`, no build
+- Hosting: Cloudflare Pages from the PUBLIC GitHub repo; output directory `site`, no build
   command. Server code lives in `functions/api/*.js` and `functions/_lib/` at the repo root
   (Pages Functions, same origin, no CORS).
 - Production address: `https://zimpost.com/`. Production deploys only from `main`. Install the

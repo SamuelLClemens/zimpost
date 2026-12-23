@@ -1,7 +1,7 @@
 # Operations: notice, roll back, restore, cost (ZP-OPS1)
 
 Plain words, exact steps. Written 2026-12-09. The app is static files in `site/`, published by
-Cloudflare Pages from the private GitHub repository, plus Pages Functions in `functions/`.
+Cloudflare Pages from the public GitHub repository (public since 2026-12-17), plus Pages Functions in `functions/`.
 A user's own data (layout, pieces, notes) lives on each user's device, never on our server in
 plain text. A rollback or a repository restore therefore cannot lose or expose it. Never ask a
 user for their data to fix an outage.

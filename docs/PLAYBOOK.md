@@ -12,7 +12,7 @@ tool: follow it, and add to it. Max 100 lines; move detail into a `docs/` file a
 ## 1. Start of session
 1. Model and effort question first (global rule 2). Sonnet builds; Opus for design (slice 16, crypto reviews).
 2. Read plan limits. Weekly use above 70 percent: say so in one line.
-3. Read `docs/HANDOFF.md` and only the slice entry in `docs/PLAN.md`. Never read the whole repo.
+3. Read `docs/HANDOFF.md` and only the slice row in `docs/MASTER-PLAN.md` (order in force) with the `docs/PLAN.md` entry it names. Never read the whole repo.
 4. `git fetch`, `git branch --show-current`, `git status`. Branch `feat/<n>-<name>`, never `main`.
 
 ## 2. Read map (read only this, skip the rest)
@@ -64,13 +64,21 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - Backlog file: `docs/PLAN.md`. Every idea or feature the owner mentions is written there in the same
   turn. An entry leaves only when it ships (note the PR) or the owner drops it in words.
 - Decisions (date, decision):
+  - 2026-12-23 (owner, form): `docs/MASTER-PLAN.md` is the plan and the order (MP-1 to MP-19); one week of real use after MP-4.
+  - 2026-12-23 (owner): calendars stay, with Gmail and Outlook sign-in, and people stay signed in across updates where possible (MP-8b, MP-8c). This overrules the council.
+  - 2026-12-23 (owner): weather without a key may send the town, never the exact location, through our server (MP-4).
+  - 2026-12-23 (owner): closed-phone reminders may store the phone's notification address and times, never the text; deleted when switched off (MP-12).
   - 2026-12-18: every project has this playbook; the owner has the final say on every decision (global rules).
   - 2026-12-10: D-S11, a PR touching share routes or crypto merges only after an independent security review and the owner's written yes.
   - Decision 29: the logo sets the palette (cream day, ink night, orange primary).
   - PLAN decision 14: the BetterVolunteer test site is not hosted here.
+  - 2026-12-23 (owner): tabs become Today, Calendar, Me, Family, News from MP-6b; until then the present tabs stay.
+  - 2026-12-23 (owner): After Life and the vault come straight after the locked backup (MP-7b). The vault says where passwords
+    and wallet recovery words are kept; it never stores them. Devices and cameras start as tiles that open the maker's app (MP-16b).
+- Public repository: audit scores and personal details stay in the workspace `reports/`, never here.
 - Open threads: none recorded yet.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
-    direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab stays More for now.
+    direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab: replaced by the tabs decision below.
     Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). The wait for the tester study is over (next line).
   - 2026-12-23 (owner): the tester-study freeze is lifted; ZP-RD2 onward may start.
   - 2026-12-23 (owner): the ambitious redesign (`docs/IDEAS.md`, 2026-12-23 list) starts with three mock-ups on one phone page, a fresh
