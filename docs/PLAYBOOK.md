@@ -78,7 +78,8 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner pick, ZP-RD2-MOCK): build the Dayline as the base, mixed with the best of the other two, the most
     customisable; no postcard look, no chip style. Fraunces typeface yes (self-hosted). Sky photos: public domain only.
   - 2026-12-23 (owner idea): before building, get blind plans from Gemini and GPT (`docs/zp-rd2-outside-prompt.md`),
-    compare with `docs/zp-rd2-build.md` and mix the best (slice ZP-RD2-COMPARE).
+    compare with `docs/zp-rd2-build.md` and mix the best (slice ZP-RD2-COMPARE). The prompt also asks which tools they would use.
+  - 2026-12-23 (owner): own sky photos come from the phone's photo library, only with the person's permission (system picker, device only).
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in

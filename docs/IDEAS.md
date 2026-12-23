@@ -213,6 +213,7 @@ ESTIMATED. Nothing was installed. Check licence and fit again before using a too
 
 ## Owner requests, 2026-12-23 (the ambitious redesign; none leaves this list until it ships or the owner drops it)
 - **Dramatically better design.** Impressive and stunning, never generic; really ambitious. Phone first. Bring in the tools, models and experts needed (build in Fable; mock-ups first, fresh critics).
+- **Own photos from the phone (owner, 2026-12-23).** The sky can use photos from the phone's photo library, only with the person's permission; they stay on the phone. Planned in `docs/zp-rd2-build.md`, slice ZP-RD2-4.
 - **Sky photo behind the day.** A background image behind the day of the week on Today that changes between daytime and night photos, with sunrise and sunset photos at the real sunrise and sunset times of the person's place.
 - **Collapsible large tiles.** The larger tiles on Today can be collapsed and opened again.
 - **More customising.** The person can shape more of the look and layout themselves.
