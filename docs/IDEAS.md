@@ -117,6 +117,8 @@ Provisional name. Design: `docs/nightaroo-in-zimpost.md`. Gates G-CHILD, G-VOICE
 - NR-I9 (new, NR-1 design) A Zimpost card "new story recorded" for the owner's own family, opening `/tales/`.
   Gate: after NR-11.
 
+Audit files named here left this repository on 2026-12-23; the copy is in the owner's private folder.
+
 ## ZP-PRF1 findings (2026-12-10)
 - Desktop CLS is 0.070 (3 of 3 runs, before and after the CSS merge) on a fresh profile with the quiz skipped and no network stubs; find which card shifts (PerformanceObserver layout-shift sources) and reserve its height. Target 0.01.
 - A real speed measure needs a throttle that shapes the whole connection (server-side shaping, as `CLAUDE.md` of the Almanac notes), not CDP per-request shaping, and Lighthouse once Node is available.

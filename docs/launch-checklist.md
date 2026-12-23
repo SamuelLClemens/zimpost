@@ -7,6 +7,8 @@ appears in this file: secret names are listed, never values.
 Status key: `[ ]` open. Owner steps are written in full in the audit (`docs/AUDIT-2026-12-09.md`,
 "Owner and counsel steps"); the desk entries are in `reports/owner-desk-2026-12-08.md`.
 
+Audit files named here left this repository on 2026-12-23; the copy is in the owner's private folder.
+
 ## 1. Before the release
 
 - [ ] Confirm `main` is the commit you intend to release. Source: `docs/ops.md` section 2, step 1 (`git log --oneline -n 10 origin/main`).

@@ -382,3 +382,5 @@ The present approach (plain code, no build step) stays.
 - iPhone push for Home Screen apps (iOS 16.4 and later): https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/ , https://documentation.onesignal.com/docs/en/web-push-for-ios , https://www.macrumors.com/2023/02/16/ios-16-4-web-push-notifications/
 - Repository: `docs/AUDIT-2026-12-17.md`, `docs/COMPETITORS.md`, `docs/COMPETITORS-2.md`, `docs/zp-rd2-build.md`, `docs/PLAN.md`, `docs/IDEAS.md`
 - Both outside plans: pasted by the owner on 2026-12-23. Council votes: 2026-12-23, five members, Sonnet.
+
+Audit files named here left this repository on 2026-12-23; the copy is in the owner's private folder.
