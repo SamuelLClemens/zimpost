@@ -1603,7 +1603,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .today-hello { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--sp-7); margin-block-end: var(--sp-6); padding-block-end: var(--sp-4); border-block-end: 1px solid var(--line); }
   .today-hello .today-date { font-size: 44px; }
   .skyhead { min-inline-size: 440px; min-block-size: 220px; }
-  .today-hello .day { max-inline-size: 720px; justify-self: end; inline-size: 100%; }
+  .today-hello div.day { max-inline-size: 720px; justify-self: end; inline-size: 100%; min-block-size: 229px; align-content: end; }
   .today-cols { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
   .today-cards { margin-block-start: 0; }
 }
@@ -1755,7 +1755,8 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
    One orange (the dot); things on the rail are told by shape, not colour alone. Nothing moves by itself. The graphics
    are inset by half the dot (15px), so a thing and the dot at the same time line up. */
 .day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
-.day:empty { min-block-size: 250px; } /* its room while the code loads */
+.day:empty, .day[data-wait] { min-block-size: 250px; align-content: start; }
+.day:empty[data-notown] { min-block-size: 140px; }
 .day[hidden], .day [hidden], .day-arc[hidden] { display: none; }
 .day-arc { display: grid; grid-template-columns: minmax(0, auto) minmax(40px, 1fr) minmax(0, auto); gap: var(--sp-2); align-items: end; }
 .day-arc[data-kind="wait"] { visibility: hidden; }

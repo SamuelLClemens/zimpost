@@ -135,6 +135,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
 
   // The picture and its sentence, or the plain words why there is none.
   const drawWx = (today, nowMs, lo, min) => {
+    host.toggleAttribute("data-wait", !ready); // keeps the room until the stored reading is here: the page does not jump
     const pic = q(".day-wx-pic");
     const line_ = q(".day-wx-say");
     const note = q(".day-wx-note");

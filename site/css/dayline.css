@@ -2,7 +2,8 @@
    One orange (the dot); things on the rail are told by shape, not colour alone. Nothing moves by itself. The graphics
    are inset by half the dot (15px), so a thing and the dot at the same time line up. */
 .day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
-.day:empty { min-block-size: 250px; } /* its room while the code loads */
+.day:empty, .day[data-wait] { min-block-size: 250px; align-content: start; }
+.day:empty[data-notown] { min-block-size: 140px; }
 .day[hidden], .day [hidden], .day-arc[hidden] { display: none; }
 .day-arc { display: grid; grid-template-columns: minmax(0, auto) minmax(40px, 1fr) minmax(0, auto); gap: var(--sp-2); align-items: end; }
 .day-arc[data-kind="wait"] { visibility: hidden; }

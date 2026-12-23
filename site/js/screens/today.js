@@ -4,6 +4,7 @@
 // order of the tiles follows the person's own order once they have moved a card (layout.ordered).
 // Calm rules: no streak, no loss counter, no red "missed" state; nothing fades or slides with reduced motion.
 import { renderStack } from "../lib/cards.js";
+import * as places from "../lib/places.js";
 import { plan } from "../lib/today-rank.js";
 import * as tp from "../lib/today-plan.js";
 import * as log from "../lib/cal-log.js";
@@ -79,7 +80,7 @@ export function render(root) {
   // (Now, Next, Later, then the add field) and the cards beside it. On a phone the same pieces run in one column.
   const hello = document.createElement("div");
   hello.className = "today-hello";
-  hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="day" data-day></div>`;
+  hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>`;
   const cols = document.createElement("div");
   cols.className = "today-cols";
   const cards = document.createElement("div");

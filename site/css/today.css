@@ -109,7 +109,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .today-hello { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--sp-7); margin-block-end: var(--sp-6); padding-block-end: var(--sp-4); border-block-end: 1px solid var(--line); }
   .today-hello .today-date { font-size: 44px; }
   .skyhead { min-inline-size: 440px; min-block-size: 220px; }
-  .today-hello .day { max-inline-size: 720px; justify-self: end; inline-size: 100%; }
+  .today-hello div.day { max-inline-size: 720px; justify-self: end; inline-size: 100%; min-block-size: 229px; align-content: end; }
   .today-cols { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
   .today-cards { margin-block-start: 0; }
 }
