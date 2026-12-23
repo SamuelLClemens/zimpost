@@ -84,10 +84,15 @@ export function mount(root, { alive = () => true } = {}) {
   let manualTime = false; // the same for the time field
   let asked = "";         // the text whose unread part was already pointed out at Add: a second Add saves it as typed
   let busy = false;
+  let held = "";          // the hour dragged to on the Dayline (ZP-RD2-2)
   const reading = () => {
     const p = parse(text.value, new Date());
     // A field set by hand answers the doubt: the person has said which day or time they mean.
-    return { ...p, date: manual ? date.value : p.date, time: manualTime ? clock.value : p.time, unsure: manual || manualTime ? [] : p.unsure };
+    const out = { ...p, date: manual ? date.value : p.date, time: manualTime ? clock.value : p.time, unsure: manual || manualTime ? [] : p.unsure };
+    // The dragged hour fills in only a time nobody gave, for today, when it has not passed and nothing was left unread.
+    const today = log.todayYmd();
+    if (held && !manualTime && !out.time && !out.unsure.length && (!out.date || out.date === today) && held >= log.hhmm(new Date())) out.time = held;
+    return out;
   };
   const say = (msg) => { preview.textContent = msg; preview.classList.remove("is-read"); };
   const refresh = () => {
@@ -106,6 +111,7 @@ export function mount(root, { alive = () => true } = {}) {
   clock.addEventListener("input", () => { manualTime = Boolean(clock.value); refresh(); });
   pick.addEventListener("change", refresh);
   const ready = loadParser().then(() => { if (alive() && text.value.trim()) refresh(); });
+  form.holdHour = (hm) => { held = HM.test(hm || "") ? hm : ""; refresh(); };
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (busy) return;
@@ -141,7 +147,7 @@ export function mount(root, { alive = () => true } = {}) {
     }
     busy = false;
     if (!alive()) return;
-    if (text.value === typed) { text.value = ""; manual = false; manualTime = false; date.value = ""; clock.value = ""; asked = ""; form.classList.add("is-done"); }
+    if (text.value === typed) { text.value = ""; manual = false; manualTime = false; held = ""; date.value = ""; clock.value = ""; asked = ""; form.classList.add("is-done"); }
     refresh();
     // Say where it went: the list, the day and the time (or that it has none), so the person sees it land.
     const when = due ? [dayWords(due, today, true), clockWords(item.time)].filter(Boolean).join(", ") : "";

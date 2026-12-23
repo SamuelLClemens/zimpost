@@ -37,7 +37,7 @@ MEASURE = """(() => {
   return {
     H: innerHeight, W: innerWidth, sw: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight,
     barTop: bar && getComputedStyle(bar).display !== 'none' ? r(bar)[0] : innerHeight,
-    now: r(page.querySelector('.now')), nowTitle: page.querySelector('.now-title').textContent, nowState: page.querySelector('.now').dataset.state,
+    now: r(page.querySelector('.now')), nowText: r(page.querySelector('.now-title')), nowTitle: page.querySelector('.now-title').textContent, nowState: page.querySelector('.now').dataset.state,
     nextRows: rows('.nx .trow:not(.trow-empty)'), laterRows: rows('.later-list .trow'), laterOpen: page.querySelector('.later').open,
     laterCount: page.querySelector('.later-cnt').textContent,
     tiles: tiles.length, tileTops: tiles.slice(1, 3).map((e) => Math.round(e.getBoundingClientRect().top)), tileOpen: tiles.filter((e) => e.dataset.collapsed === '0').length,
@@ -100,7 +100,8 @@ def main():
         c.ok(cls < 0.1, "layout shift of four loads, median under 0.1", f"{cls} of {shifts}")
         c.ok(m["sw"] <= m["W"], "scroll width equals the viewport", f"{m['sw']} of {m['W']}")
         limit = m["barTop"] if width < 1024 else m["H"]
-        c.ok(m["nowTitle"] == want and m["now"][1] <= limit, "Now holds the first item by the rule and sits above the fold", f"{m['nowTitle']} {m['now']} of {limit}")
+        # ZP-RD2-2: the Dayline sits above, so the card may end below the fold; its title (what is next) must not.
+        c.ok(m["nowTitle"] == want and m["nowText"][1] <= limit, "Now holds the first item by the rule and its title sits above the fold", f"{m['nowTitle']} {m['nowText']} of {limit}")
         c.ok(m["nextRows"] == 2, "Next holds two rows", str(m["nextRows"]))
         c.ok(not m["laterOpen"] and m["laterRows"] >= 1 and m["laterCount"] == f"{m['laterRows']} more", "Later is closed and shows its count", f"{m['laterCount']} of {m['laterRows']}")
         c.ok(m["tiles"] == n_cards and m["cardsHead"] == str(n_cards), "one tile per live card and the count in the heading", f"{m['tiles']} {m['cardsHead']} of {n_cards}")

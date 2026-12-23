@@ -54,6 +54,7 @@ light and dark, fresh critic, live check after deploy. No streaks, no loss count
    line band (move `.sky` as one piece). Edge cases: no events, all-day events, events that overlap,
    an event over midnight, a time zone change, a calendar that fails to load, keyboard and screen
    reader use of the slider, reduced motion.
+   BUILT 2026-12-23 (`lib/dayline.js`, `lib/dayline-calc.js`); finger drag not yet tried on the iPhone.
 3. **ZP-RD2-3, tiles and focus.** Large tiles fold and reopen, the state kept in `layout.v1` by an
    additive migration (layouts never reset). Calm or Full, "Just one thing", "Light left".
    Edge cases: an unknown widget ("Update needed"), a card that fails to load, unsaved input in an
