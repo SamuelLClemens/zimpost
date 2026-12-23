@@ -52,6 +52,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - Reload to a new version only when no input is unsaved.
 - Tickers, calendar links and personal values never go in a URL, log or commit.
 - 2026-12-21: a bigger display font in the header or date breaks the a11y 320 px reflow check; `.top` must wrap. Design shots need `prefers-color-scheme` light (headless Chrome is dark by default).
+- 2026-12-23: mock-up pages: `scrollWidth` at 320 px catches wide tables; a sticky dock can hide the first action, check the first 375x812 screen.
 - 2026-12-19: Household sharing (M3) slices list edge cases: other users' data, offline edits, moved or minimized card state, unsaved input on update. Before M3 run /security-review and the Anthropic security plugin once. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
 
 ## 8. Needs the owner
@@ -74,6 +75,10 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner): the tester-study freeze is lifted; ZP-RD2 onward may start.
   - 2026-12-23 (owner): the ambitious redesign (`docs/IDEAS.md`, 2026-12-23 list) starts with three mock-ups on one phone page, a fresh
     critic, then the owner picks. Sky photos: a hand-picked free-licence set in the app plus the person's own photos (device only).
+  - 2026-12-23 (owner pick, ZP-RD2-MOCK): build the Dayline as the base, mixed with the best of the other two, the most
+    customisable; no postcard look, no chip style. Fraunces typeface yes (self-hosted). Sky photos: public domain only.
+  - 2026-12-23 (owner idea): before building, get blind plans from Gemini and GPT (`docs/zp-rd2-outside-prompt.md`),
+    compare with `docs/zp-rd2-build.md` and mix the best (slice ZP-RD2-COMPARE).
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in
