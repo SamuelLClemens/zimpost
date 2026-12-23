@@ -56,6 +56,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - 2026-12-19: Household sharing (M3) slices list edge cases: other users' data, offline edits, moved or minimized card state, unsaved input on update. Before M3 run /security-review and the Anthropic security plugin once. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
 - 2026-12-23: a clean Today is redrawn on every return to the app (`app.js`); view state to keep lives in module memory (the Dayline's `kept`), not in a filled field.
 - 2026-12-23: the quick add word reader loads with the bar; a browser test waits for its chips before it reads them.
+- 2026-12-23: a block that loads late needs its room reserved on phone and desktop, or `test_steady.py` fails (run it for any Today change).
 
 ## 8. Needs the owner
 - Accounts, sign-ins, secrets, calendar links, the app key: the owner types them, never Claude.
