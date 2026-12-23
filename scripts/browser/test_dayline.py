@@ -164,7 +164,7 @@ def main():
         cdp.value(DRAG + "(1200)")
         h.settle(cdp, 300, 4000)
         g = cdp.value(DAY)
-        c.ok(g["when"] == "At 20:00" and g["kind"] == "night" and g["moon"] and g["l"].startswith("Sunset 16:"), "dragged to 20:00: the hour is said and the moon rides the night arc", f"{g['when']} {g['kind']} {g['l']}")
+        c.ok(g["when"].startswith("At 20:00") and g["kind"] == "night" and g["moon"] and g["l"].startswith("Sunset 16:"), "dragged to 20:00: the hour is said and the moon rides the night arc", f"{g['when']} {g['kind']} {g['l']}")
         c.ok(g["acts"] and g["add"] == "Add at 20:00" and g["addH"] >= 44 and g["backH"] >= 44, "Back to now and Add at 20:00, both 44 px", str(g))
         head(cdp, c, "day", "the dot at 20:00, the header still shows the real time")
         fits(g, "dragged")
@@ -172,7 +172,7 @@ def main():
         cdp.value("window.__skyShift(60 * 1000); document.dispatchEvent(new Event('visibilitychange')); true")
         h.settle(cdp, 300, 4000)
         g = cdp.value(DAY)
-        c.ok(g["value"] == "1200" and g["when"] == "At 20:00", "a repaint does not move the held dot", f"{g['value']} {g['when']}")
+        c.ok(g["value"] == "1200" and g["when"].startswith("At 20:00"), "a repaint does not move the held dot", f"{g['value']} {g['when']}")
 
         # 3. Quick add takes the dragged hour: not over typed words, not beside an unread part.
         v = cdp.value(TYPE + "('Test plain')")

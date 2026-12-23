@@ -321,6 +321,9 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 ### BUILD ORDER IN FORCE: `docs/MASTER-PLAN.md` (owner yes, 2026-12-23)
 Slices MP-1 to MP-19, one at a time; one week of real use after MP-4. It completes ZP-RD2-COMPARE and replaces the order of every list below; the lists stay for their details. Calendars and Gmail and Outlook sign-in are kept by the owner: MP-8b (13b) and MP-8c (13c). Parked, not dropped: the bigger stocks section, habits month grid, stamp and Sunday postcard, paper and sage look, chart library.
 
+- **Limit (day line):** `dayItems` takes only events that start today or yesterday, so an event of three days or more leaves the line from its third day.
+- Audit files named below: copy in the owner's private folder (removed 2026-12-23).
+
 ### Build order (2026-12-17, after ZP-NEWS-IMG; audit `docs/AUDIT-2026-12-17.md`, overall 5.4; one slice at a time, this order)
 Every slice also ends with guards green and a check on the live site. Publisher news pictures stay OFF until the owner records sign-off (owner answer 2026-12-13: counsel reviews first).
 - 1. ZP-STEADY: shipped (`docs/PLAN-DONE.md`).

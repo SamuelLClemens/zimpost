@@ -35,6 +35,8 @@ Rule 9 (global) and the owner's rule of 2026-12-11: no phone is left behind, not
 | 17 | Routes | `_routes.json` only `/api/*`; `/oauth/`, `/checkup/` are folders | 33d8492 | No start address ever moved. |
 | 18 | Section | `/tales/` manifest (`./` in `/tales/`), prefix `tales-rel-` | ad4da28 | Own worker, new in 2026; test_tales_update.py. |
 
+Audit files named here left this repository on 2026-12-23; the copy is in the owner's private folder.
+
 Cache prefix: `myday-` in every worker W1 to W6 (so each takeover removes every older release cache).
 Worker scope: the default (`/`) for all, registered as `sw.js?v=<version>`.
 

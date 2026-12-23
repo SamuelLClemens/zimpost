@@ -35,6 +35,8 @@ All rows fixed or closed with a measured reason in 86; see `docs/audit-2026-12-0
 - Idea: one policy for `/checkup/` and `/oauth/` (today each sends the main policy plus its own).
 - Owner: Cloudflare Web Analytics is injected on `zimpost.com` and blocked by the policy (report S4); `www` has no DNS record.
 
+Audit files named here left this repository on 2026-12-23; the copy is in the owner's private folder.
+
 ## Scores slice 2026-12-05 (headers)
 - Shipped: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-site` on `/*`.
   No popup sign-in exists (design 2.2 is a full-page redirect), so `same-origin-allow-popups` is not needed;

@@ -2,6 +2,7 @@
 
 Single consolidated design document for Zimpost (zimpost.com, project folder `MyDay`). It merges every design document of the project. Nothing is deleted: the source files stay where they are and section 9 lists them.
 
+- Audit files named here left this repository on 2026-12-23; the copy is in the owner's private folder.
 - Written: 2026-12-18. Read from the local checkout (`main`, 6 commits behind `origin/main`) plus `git show origin/main:` for the newer files (`docs/redesign-2026-12.md`, PLAN, HANDOFF, IDEAS, PLAN-DONE as of PR 172).
 - Rule for facts: a fact has a source path, or it is labelled ESTIMATED. Nothing here was measured again for this master. Figures are quoted from the source named next to them.
 - Not read in full (headings, summaries and decision sections only): `news-design.md` (1,634 lines), `sharing-design.md` (1,214), `family-command-centre-design.md` (598), `calendar-design.md` (688), `PLAN.md` (575). Read them at their own path before building from them.
