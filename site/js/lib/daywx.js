@@ -5,14 +5,13 @@
 import { t } from "./i18n.js";
 import { LAST } from "./dayline-calc.js";
 import { esc } from "./dom.js";
-import { wet, aheadTemps, outlook, atMinute } from "./daywx-calc.js";
+import { wet, aheadTemps, outlook, atMinute, HEAVY_MM } from "./daywx-calc.js";
 
 export const H = 60;            // the picture's height in CSS pixels
-export const CURVE = [24, 37];  // y of the highest and lowest temperature
+export const CURVE = [29, 40];  // y of the highest and lowest temperature: the high label sits above, the low one below
 export const BASE = 58;         // where the rain bars stand
 export const BAR = 16;          // height of the tallest bar
 const SPAN_C = 8;        // the scale never spans less: a flat day stays flat
-const RAIN_MM = 2;       // nor does the rain scale: a drizzle stays small
 const GRID = 1000;              // the curve's own width; it is stretched to the picture
 
 export const share = (m, min) => Math.max(0, Math.min(1, (min - m.lo) / (LAST - m.lo)));
@@ -39,27 +38,42 @@ function curve(m, sc, cls, points) {
   return d ? `<path class="${cls}" d="${d}"/>` : "";
 }
 
+// The times above the picture. A time outside the line sits at its edge with its real time; two times that would
+// run into each other are set side by side.
+function sunTexts(m, f) {
+  const list = [["wx-rise", "↑", m.sun.rise], ["wx-set", "↓", m.sun.set]].filter(([, , e]) => e)
+    .sort((a, b) => a[2].min - b[2].min)
+    .map(([cls, arrow, e]) => {
+      const at = share(m, e.min);
+      return { cls, at, x: xPct(m, e.min), words: `${arrow} ${f.clock(e.min % 1440)}`, anchor: at < 0.1 ? "start" : at > 0.9 ? "end" : "middle", dx: 0 };
+    });
+  const [a, b] = list;
+  if (b && b.at - a.at < 0.17) {
+    if (a.at < 0.2) { a.anchor = b.anchor = "start"; b.x = a.x; b.dx = (a.words.length + 2) * 6; }
+    else if (b.at > 0.8) { a.anchor = b.anchor = "end"; a.x = b.x; a.dx = -(b.words.length + 2) * 6; }
+    else { a.anchor = "end"; b.anchor = "start"; }
+  }
+  return list.map((p) => `<text class="wx-sun ${p.cls}" x="${p.x}"${p.dx ? ` dx="${p.dx}"` : ""} y="11" text-anchor="${p.anchor}">${esc(p.words)}</text>`);
+}
+
 export function picture(m, f) {
   const out = [];
   const rect = (cls, from, to, y, h, extra = "") => `<rect class="${cls}" x="${xPct(m, from)}" width="${((share(m, to) - share(m, from)) * 100).toFixed(3)}%" y="${y}" height="${h}"${extra}/>`;
-  const { rise, set, polar } = m.sun;
-  // night: before sunrise and after sunset
-  if (polar === "night") out.push(rect("wx-night", m.lo, LAST, 16, BASE - 16));
-  if (rise && rise.min !== null && rise.min > m.lo) out.push(rect("wx-night", m.lo, rise.min, 16, BASE - 16));
-  if (set && set.min !== null && set.min < LAST) out.push(rect("wx-night", set.min, LAST, 16, BASE - 16));
+  const { rise, set, night } = m.sun;
+  for (const [from, to] of night) out.push(rect("wx-night", from, to, 16, BASE - 16));
   // rain and snow
-  const most = Math.max(RAIN_MM, ...m.slots.map((s) => s.mm || 0));
   for (const s of m.slots) {
     const past = s.to <= m.now ? " wx-past" : "";
     if (s.mm === null) out.push(`<line class="wx-unknown${past}" x1="${xPct(m, s.from)}" x2="${xPct(m, s.to)}" y1="${BASE - 4}" y2="${BASE - 4}"/>`);
     else if (wet(s)) {
-      const h = Math.max(3, (s.mm / most) * BAR);
+      const h = Math.max(3, Math.min(1, s.mm / HEAVY_MM) * BAR); // one scale for every day
       out.push(rect(`${s.snow ? "wx-snow" : "wx-rain"}${past}`, s.from, s.to, (BASE - h).toFixed(2), h.toFixed(2), ' rx="1"'));
     }
   }
   out.push(`<line class="wx-base" x1="0" x2="100%" y1="${BASE}" y2="${BASE}"/>`);
   // the dot's marker, under the numbers so they stay readable
   out.push(`<line class="wx-mark" x1="0" x2="0" y1="16" y2="${BASE}"/>`);
+  for (const e of [rise, set]) if (e) out.push(`<line class="wx-sunline" x1="${xPct(m, e.min)}" x2="${xPct(m, e.min)}" y1="14" y2="${BASE}"/>`);
   // temperature
   const sc = scale(m);
   if (sc) {
@@ -73,18 +87,12 @@ export function picture(m, f) {
       for (const [cls, p] of f.temp(hi.c) === f.temp(lo.c) ? [["wx-hi", hi]] : [["wx-hi", hi], ["wx-lo", lo]]) {
         const at = share(m, p.min);
         const anchor = at < 0.1 ? "start" : at > 0.9 ? "end" : "middle";
-        const y = CURVE[1] - ((p.c - sc.min) / sc.span) * (CURVE[1] - CURVE[0]) - 5;
+        const y = CURVE[1] - ((p.c - sc.min) / sc.span) * (CURVE[1] - CURVE[0]) + (cls === "wx-hi" ? -5 : 12);
         out.push(`<text class="wx-num ${cls}" x="${xPct(m, p.min)}" y="${y.toFixed(2)}" text-anchor="${anchor}">${esc(f.temp(p.c))}</text>`);
       }
     }
   }
-  // sunrise and sunset; a time before the line starts sits at its edge with its real time
-  for (const [cls, arrow, e] of [["wx-rise", "↑", rise], ["wx-set", "↓", set]]) {
-    if (!e || e.min === null) continue;
-    const at = share(m, e.min);
-    const anchor = at < 0.1 ? "start" : at > 0.9 ? "end" : "middle";
-    out.push(`<line class="wx-sunline" x1="${xPct(m, e.min)}" x2="${xPct(m, e.min)}" y1="14" y2="${BASE}"/><text class="wx-sun ${cls}" x="${xPct(m, e.min)}" y="11" text-anchor="${anchor}">${arrow} ${esc(f.clock(e.min))}</text>`);
-  }
+  out.push(...sunTexts(m, f));
   return `<svg class="wx-svg" width="100%" height="${H}" focusable="false" aria-hidden="true">${out.join("")}</svg>`;
 }
 
@@ -96,9 +104,9 @@ function rainWords(m, o, f) {
   const more = o.unknown ? ` ${t("daywx.rainSomeUnknown")}` : "";
   if (!o.runs.length) {
     if (o.unknown) return t("daywx.rainSomeUnknown");
-    return m.slots.some((s) => s.to <= m.now && wet(s)) ? t("daywx.dryRest") : t("daywx.dry");
+    return t(m.dryBefore ? "daywx.dry" : "daywx.dryRest");
   }
-  const what = t(KIND[o.kind]);
+  const what = t(o.heavy ? "daywx.heavy" : KIND[o.kind]);
   const from = o.runs[0].from;
   const to = o.runs[o.runs.length - 1].to;
   if (o.runs.length > 1) return t("daywx.onAndOff", { what, from: f.clock(from), to: end(to, f) }) + more;
@@ -109,10 +117,12 @@ function rainWords(m, o, f) {
 function sunWords(m, f) {
   const { rise, set, polar } = m.sun;
   if (polar) return t(polar === "day" ? "daywx.polarDay" : "daywx.polarNight");
-  if (!set || set.min === null) return "";
-  if (set.min <= m.now) return t("daywx.sunWasSet", { time: f.clock(set.min) });
-  if (rise && rise.min !== null && rise.min > m.now) return t("daywx.sunBoth", { rise: f.clock(rise.min), set: f.clock(set.min) });
-  return t("daywx.sunset", { time: f.clock(set.min) });
+  const at = (e) => (e.min >= 1440 ? t("daywx.tomorrow", { time: f.clock(e.min % 1440) }) : f.clock(e.min));
+  const riseAhead = rise && rise.min > m.now;
+  if (!set) return riseAhead ? t("daywx.sunrise", { rise: at(rise) }) : "";
+  if (set.min <= m.now) return [t("daywx.sunWasSet", { time: at(set) }), riseAhead ? t("daywx.sunrise", { rise: at(rise) }) : ""].filter(Boolean).join(" ");
+  if (!riseAhead) return t("daywx.sunset", { time: at(set) });
+  return t(rise.min < set.min ? "daywx.sunBoth" : "daywx.sunSetRise", { rise: at(rise), set: at(set) });
 }
 
 // The same things as the picture, from the same model: heat, rain, sun.

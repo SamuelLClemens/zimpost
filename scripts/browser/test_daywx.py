@@ -133,7 +133,7 @@ def main():
 
         # Night, after sunset and after the rain.
         d = open_at("2026-12-17T19:30:00Z")
-        c.ok("No more rain today." in d["say"] and "The sun set at 16:" in d["say"], "in the evening it speaks from now on", d["say"])
+        c.ok("No rain for the rest of today." in d["say"] and "The sun set at 16:" in d["say"], "in the evening it speaks from now on", d["say"])
         shot("night")
         scheme("dark")
         shot("night-dark")

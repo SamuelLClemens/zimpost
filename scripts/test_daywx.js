@@ -29,7 +29,9 @@ function rows(spec, day = 23, month = 11) {
   return out;
 }
 const flat = () => ({ temp: 5, precip: 0, snow: 0 });
-const SUN = { rise: at(8, 12), set: at(16, 45) };
+// Yesterday's, today's and tomorrow's events, as the page passes them.
+const days = (rise, set) => ({ rises: [-1, 0, 1].map((k) => rise + k * 86400000), sets: [-1, 0, 1].map((k) => set + k * 86400000) });
+const SUN = days(at(8, 12), at(16, 45));
 const build = (spec, o = {}) => dayWeather({ hourly: rows(spec), utcOffset: off, today: "2026-12-23", lo: 360, now: at(9, 30), sun: SUN, ...o });
 
 // --- reading the picture back ---------------------------------------------------------------------------------------
@@ -53,7 +55,8 @@ function drawn(svg, m) {
     }
   }
   const text = (cls) => { const x = svg.match(new RegExp(`<text class="[^"]*${cls}"[^>]*>([^<]*)</text>`)); return x ? x[1] : null; };
-  return { bars, gaps, points, hi: text("wx-hi"), lo: text("wx-lo"), rise: text("wx-rise"), set: text("wx-set") };
+  const full = tags(svg, /<rect class="wx-rain(?! wx-past)[^>]*>/g).some((r) => Number(attr(r, "height")) >= 16);
+  return { full, bars, gaps, points, hi: text("wx-hi"), lo: text("wx-lo"), rise: text("wx-rise"), set: text("wx-set") };
 }
 
 // Returns what does not match between the two, or "".
@@ -68,7 +71,7 @@ function mismatch(svg, words, m) {
     if (last && Math.abs(last.to - b.from) <= 1) last.to = b.to; else runs.push({ from: b.from, to: b.to });
   }
   const end = (min) => (min >= 1440 ? "midnight" : f.clock(min));
-  const said = words.match(/(Rain and snow|Rain|Snow) (on and off )?(?:from (\S+) to |until )(\d\d:\d\d|midnight)\./);
+  const said = words.match(/(Rain and snow|Heavy rain|Rain|Snow) (on and off )?(?:from (\S+) to |until )(\d\d:\d\d|midnight)\./);
   if (!runs.length && said) bad.push("rain said, none drawn");
   if (runs.length && !said) bad.push("rain drawn, none said");
   if (runs.length && said) {
@@ -77,7 +80,7 @@ function mismatch(svg, words, m) {
     if (!said[3] && runs[0].from > m.now) bad.push("says until, but it starts later");
     if (Boolean(said[2]) !== runs.length > 1) bad.push("on and off");
     const snow = d.bars.filter((x) => x.to > m.now);
-    const want = snow.every((x) => x.snow) ? "Snow" : snow.some((x) => x.snow) ? "Rain and snow" : "Rain";
+    const want = snow.every((x) => x.snow) ? "Snow" : snow.some((x) => x.snow) ? "Rain and snow" : d.full ? "Heavy rain" : "Rain";
     if (said[1] !== want) bad.push(`kind ${said[1]} != ${want}`);
   }
   if (/No (more )?rain today/.test(words) && (runs.length || d.gaps.some((g) => g.to > m.now))) bad.push("dry said, but bars or gaps drawn");
@@ -107,6 +110,8 @@ function mismatch(svg, words, m) {
   const sun = words.match(/(?:[Ss]unset |sun set at )(\d\d:\d\d)/);
   if (sun && d.set !== `↓ ${sun[1]}`) bad.push(`sunset ${d.set} != ${sun[1]}`);
   if (!sun && d.set) bad.push("sunset drawn, not said");
+  const up = words.match(/[Ss]unrise (\d\d:\d\d)/);
+  if (up && d.rise !== `↑ ${up[1]}`) bad.push(`sunrise ${d.rise} != ${up[1]}`);
   return bad.join("; ");
 }
 const both = (m) => { const svg = picture(m, f); const words = sentence(m, f); return { svg, words, bad: mismatch(svg, words, m) }; };
@@ -119,7 +124,7 @@ eq("and the picture says it too", r.bad, "");
 r = both(build(rain(10, 11)));
 eq("rain that is on now says until", r.words.includes("Rain until 11:00."), true);
 r = both(build(rain(5, 8)));
-eq("rain that is over", [r.words.includes("No more rain today."), r.bad], [true, ""]);
+eq("rain that is over", [r.words.includes("No rain for the rest of today."), r.bad], [true, ""]);
 r = both(build(flat));
 eq("a flat dry day", r.words, "Stays at 5°C. No rain today. Sunset 16:45.");
 eq("a flat day draws one number", [(r.svg.match(/class="wx-num/g) || []).length, r.bad], [1, ""]);
@@ -135,9 +140,9 @@ r = both(build((i) => ({ temp: i % 24 === 13 ? null : 5, precip: i % 24 === 14 ?
 eq("some hours unknown are said and drawn", [r.words.includes("Some temperatures are unknown."), r.words.includes("Rain is unknown for some hours."), r.bad], [true, true, ""]);
 r = both(build((i) => ({ temp: null, precip: null, snow: null })));
 eq("nothing known", [r.words.startsWith("Temperature is unknown. Rain is unknown."), build(() => ({})).known, r.svg.includes("<path"), r.bad], [true, false, false, ""]);
-r = both(build(flat, { sun: { rise: at(4, 50), set: at(21, 0) }, now: at(3, 0), lo: 180 }));
+r = both(build(flat, { sun: days(at(4, 50), at(21, 0)), now: at(3, 0), lo: 180 }));
 eq("before sunrise both sun times are said", r.words.includes("Sunrise 04:50, sunset 21:00."), true);
-r = both(build(flat, { sun: { rise: at(4, 50), set: at(21, 0) } }));
+r = both(build(flat, { sun: days(at(4, 50), at(21, 0)) }));
 eq("a sunrise before the line starts sits at its edge with its real time", /<text class="wx-sun wx-rise" x="0.000%"[^>]*>↑ 04:50</.test(r.svg), true);
 r = both(build(flat, { now: at(20, 0) }));
 eq("after sunset", [r.words.includes("The sun set at 16:45."), r.bad], [true, ""]);
@@ -145,6 +150,28 @@ r = both(build(flat, { sun: { polar: "night" } }));
 eq("polar night", [r.words.includes("The sun does not rise today."), r.svg.includes("wx-sun "), r.svg.includes("wx-night")], [true, false, true]);
 r = both(build(flat, { sun: { polar: "day" } }));
 eq("polar day", [r.words.includes("The sun does not set today."), r.svg.includes("wx-night")], [true, false]);
+// A town far west: it rises here in the afternoon and sets after midnight (yesterday's set was at 01:49).
+const west = build(flat, { sun: days(at(15, 55), at(1, 49, 24)), now: at(8, 30) });
+r = both(west);
+eq("a town far west says both, in order", [r.words.includes("The sun set at 01:49. Sunrise 15:55."), r.bad], [true, ""]);
+eq("and is shaded until its sunrise only", (r.svg.match(/class="wx-night"/g) || []).length, 1);
+// A town far east: it sets here in the morning and rises in the evening.
+r = both(build(flat, { sun: days(at(19, 41, 22), at(10, 6)), now: at(8, 30) }));
+eq("a town far east: sunset first, then sunrise", [r.words.includes("Sunset 10:06, sunrise 19:41."), r.bad], [true, ""]);
+r = both(build(flat, { sun: days(at(2, 55), at(0, 4, 24)) }));
+eq("a sunset after midnight is kept", [r.words.includes("Sunset 00:04 tomorrow."), r.svg.includes("↓ 00:04"), r.bad], [true, true, ""]);
+r = both(build(rain(2, 4), { now: at(8, 30) }));
+eq("rain before the line starts is not forgotten", [r.words.includes("No rain for the rest of today."), r.words.includes("No rain today."), r.bad], [true, false, ""]);
+r = both(build((i) => ({ temp: 5, precip: i === 3 ? null : 0, snow: 0 })));
+eq("an unknown past hour is not called dry", r.words.includes("No rain today."), false);
+r = both(build((i) => ({ temp: 5, precip: i >= 15 && i <= 17 ? 5 : 0, snow: i >= 15 && i <= 17 ? 0.01 : 0 })));
+eq("a little snow in a lot of rain is rain", [r.words.includes("Rain from 14:00"), r.svg.includes("wx-snow")], [true, false]);
+const soft = both(build(rain(15, 17, 3))), hard = both(build(rain(15, 17, 30)));
+eq("light and heavy rain differ in words and bars", [soft.words.includes("Heavy"), hard.words.includes("Heavy rain from"), soft.svg === hard.svg, soft.bad, hard.bad], [false, true, false, "", ""]);
+// Numbers never share a line: the high is above the curve, the low below it, both under the sun times.
+const ys = (svg, cls) => Number(svg.match(new RegExp(`${cls}" x="[^"]*"(?: dx="[^"]*")? y="([\\d.]+)"`))[1]);
+r = both(build((i) => ({ temp: 30 - i, precip: 0, snow: 0 }), { now: at(8, 5) }));
+eq("high and low labels are apart", [ys(r.svg, "wx-lo") - ys(r.svg, "wx-hi") >= 16, ys(r.svg, "wx-hi") >= 24, ys(r.svg, "wx-lo") <= 56], [true, true, true]);
 eq("the readout at a minute", readout(build(rain(15, 17)), 14 * 60 + 30, f), "7°C, rain");
 eq("an unknown hour in the readout", readout(build(() => ({ temp: null, precip: null })), 600, f), "temperature unknown, rain unknown");
 
@@ -175,7 +202,7 @@ for (let k = 0; k < 1500; k += 1) {
     snow: base < -2 && rnd(2) ? 1 : 0,
   });
   const nowH = rnd(24);
-  const m = build(spec, { now: at(nowH, rnd(60)), lo: Math.min(360, nowH * 60), sun: { rise: at(5 + rnd(4), rnd(60)), set: at(15 + rnd(7), rnd(60)) } });
+  const m = build(spec, { now: at(nowH, rnd(60)), lo: Math.min(360, nowH * 60), sun: days(at(5 + rnd(4), rnd(60)), at(15 + rnd(7), rnd(60))) });
   const res = both(m);
   count += 1;
   if (res.bad && !worst) worst = `case ${k}: ${res.bad} | ${res.words}`;

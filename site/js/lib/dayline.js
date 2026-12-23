@@ -149,12 +149,13 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     else if (!ready) text = "";
     else if (!reading) text = t(online ? "daywx.noReading" : "daywx.noReadingOffline");
     else {
-      const times = sunTimes(today, place.lat, place.lon);
+      const [y, mo, d] = today.split("-").map(Number);
+      const days = [-1, 0, 1].map((k) => sunTimes(ymd(new Date(y, mo - 1, d + k)), place.lat, place.lon));
       const kind = model({ lat: place.lat, lon: place.lon, utcOffset: off, now: nowMs }).kind;
       const m = dayWeather({
-        hourly: (reading.hourly || []).map((h) => sourceHour(h, stored.source)),
+        hourly: (Array.isArray(reading.hourly) ? reading.hourly : []).map((h) => sourceHour(h, stored.source)),
         utcOffset: reading.utcOffset, today, lo, now: nowMs,
-        sun: kind.startsWith("polar") ? { polar: kind.slice(6) } : { rise: times.sunrise, set: times.sunset },
+        sun: kind.startsWith("polar") ? { polar: kind.slice(6) } : { rises: days.map((x) => x.sunrise), sets: days.map((x) => x.sunset) },
       });
       const age = Math.floor((nowMs - reading.fetchedAt) / MIN);
       if (finite(age) && (!online || age >= 60)) notes.push(t(online ? "daywx.old" : "daywx.offline", { ago: duration(Math.max(0, age)) }));

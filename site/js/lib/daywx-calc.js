@@ -5,6 +5,7 @@
 import { LAST } from "./dayline-calc.js";
 
 const WET_MM = 0.2; // as the Weather card's rain strip: less than this in an hour stays dry
+export const HEAVY_MM = 7.6; // rain in one hour that is called heavy, and that fills a bar to the top (a common line, ESTIMATED)
 const DAY = 24 * 60;
 
 const finite = (x) => typeof x === "number" && Number.isFinite(x);
@@ -27,6 +28,43 @@ function minuteOn(ms, today) {
   return dayOf(before) === today && d.getHours() === 0 && d.getMinutes() === 0 ? DAY : null;
 }
 
+// A sun event as minutes from this phone's midnight: below 0 the day before, above 1440 the day after.
+function eventMin(ms, today, start, end) {
+  const on = minuteOn(ms, today);
+  if (on !== null) return on;
+  return ms < start ? Math.round((ms - start) / 60000) : DAY + Math.round((ms - end) / 60000);
+}
+
+// Snowfall is in cm of snow, precipitation in mm of water (7 cm is about 10 mm): snow when it is at least half.
+const snowy = (e) => finite(e.snow) && e.snow > 0 && !(finite(e.precip) && (e.snow * 10) / 7 < e.precip / 2);
+
+// The sun on this phone's day. A town far away can set before it rises here, or set after midnight.
+// `rise` and `set` are the ones to show and say; `night` is what to shade, in minutes.
+function sunOn(sun, today, lo, now) {
+  const polar = (sun && sun.polar) || "";
+  const [y, mo, d] = today.split("-").map(Number);
+  const start = new Date(y, mo - 1, d).getTime();
+  const end = new Date(y, mo - 1, d + 1).getTime();
+  const list = (xs, kind) => (Array.isArray(xs) ? xs : []).filter(finite).map((ms) => ({ kind, min: eventMin(ms, today, start, end) }));
+  const events = [...list(sun && sun.rises, "rise"), ...list(sun && sun.sets, "set")].sort((a, b) => a.min - b.min);
+  if (polar || !events.length) return { rise: null, set: null, polar, night: polar === "night" ? [[lo, LAST]] : [] };
+  const before = events.filter((e) => e.min <= now);
+  const up = before.length ? before[before.length - 1].kind === "rise" : events[0].kind === "set";
+  const next = (kind) => events.find((e) => e.kind === kind && e.min > now) || null;
+  const last = (kind) => [...before].reverse().find((e) => e.kind === kind && e.min >= 0) || null;
+  const nextRise = next("rise");
+  const rise = nextRise && nextRise.min < DAY ? nextRise : last("rise");
+  const set = up ? next("set") : last("set") || next("set");
+  const night = [];
+  let from = events[0].kind === "rise" ? -DAY : null;
+  for (const e of events) {
+    if (e.kind === "set") from = e.min;
+    else if (from !== null) { night.push([from, e.min]); from = null; }
+  }
+  if (from !== null) night.push([from, 2 * DAY]);
+  return { rise, set, polar: "", night: night.map(([a, b]) => [Math.max(lo, a), Math.min(LAST, b)]).filter(([a, b]) => b > a) };
+}
+
 // Rows by minute of the phone's day. A repeated hour (clock change) keeps the wetter value.
 function byMinute(hourly, utcOffset, samePhone, today) {
   const rows = new Map();
@@ -40,9 +78,10 @@ function byMinute(hourly, utcOffset, samePhone, today) {
   return rows;
 }
 
-// { lo, now, temps: [{min, c}], slots: [{from, to, mm, snow}], sun: {rise, set, polar}, known }
+// { lo, now, temps: [{min, c}], slots: [{from, to, mm, snow}], sun: {rise, set, polar, night}, dryBefore, known }
+// dryBefore: every hour of this day up to now is known and dry.
 // c and mm are null when unknown (never zero). `hourly` rows already hold the chosen model's values.
-// `sun` is { rise, set } instants (ms) or { polar: "day" | "night" }.
+// `sun` is { rises, sets }, instants (ms) of yesterday, today and tomorrow, or { polar: "day" | "night" }.
 export function dayWeather({ hourly, utcOffset, today, lo, now, sun }) {
   const off = finite(utcOffset) ? utcOffset : phoneOffset(now);
   const rows = byMinute(hourly, off, off === phoneOffset(now), today);
@@ -58,12 +97,18 @@ export function dayWeather({ hourly, utcOffset, today, lo, now, sun }) {
     let end = min + 60;
     while (end < DAY && !real(end)) end += 60;
     const e = rows.get(end);
-    slots.push({ from: min, to: end, mm: e && finite(e.precip) ? e.precip : null, snow: Boolean(e && finite(e.snow) && e.snow > 0) });
+    slots.push({ from: min, to: end, mm: e && finite(e.precip) ? e.precip : null, snow: Boolean(e && snowy(e)) });
   }
-  const at = (ms) => (finite(ms) ? { ms, min: minuteOn(ms, today) } : null);
+  const nowMin = minuteOn(now, today);
+  let dryBefore = true;
+  for (let end = 60; end <= nowMin; end += 60) {
+    if (!real(end - 60)) continue;
+    const e = rows.get(end);
+    if (!e || !finite(e.precip) || e.precip >= WET_MM) dryBefore = false;
+  }
   return {
-    lo, now: minuteOn(now, today), temps, slots,
-    sun: { rise: at(sun && sun.rise), set: at(sun && sun.set), polar: (sun && sun.polar) || "" },
+    lo, now: nowMin, temps, slots, dryBefore,
+    sun: sunOn(sun, today, lo, nowMin),
     known: temps.some((p) => p.c !== null) || slots.some((s) => s.mm !== null),
   };
 }
@@ -93,6 +138,7 @@ export function outlook(m) {
     someTempUnknown: temps.length < aheadTemps(m).length,
     runs, unknown, allUnknown: unknown === slots.length,
     kind: snow && rain ? "mix" : snow ? "snow" : "rain",
+    heavy: !snow && slots.some((s) => s.mm !== null && s.mm >= HEAVY_MM),
   };
 }
 

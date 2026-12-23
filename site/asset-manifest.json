@@ -1,5 +1,5 @@
 {
- "version": "5b1f6e23e4",
+ "version": "04709a4f4b",
  "files": {
   "index.html": "8c53e6fd553f",
   "sw.js": "51e9245da276",
@@ -51,9 +51,9 @@
   "js/lib/daily.js": "9c0672dd0fac",
   "js/lib/day-log.js": "0913a9c4bb83",
   "js/lib/dayline-calc.js": "1ecbdc97d273",
-  "js/lib/dayline.js": "fe3263a4b8b3",
-  "js/lib/daywx-calc.js": "f5316b984c24",
-  "js/lib/daywx.js": "1fadee398548",
+  "js/lib/dayline.js": "8873bd5fa633",
+  "js/lib/daywx-calc.js": "13e5590310cb",
+  "js/lib/daywx.js": "b81b88e13b6b",
   "js/lib/dom.js": "25d83840430e",
   "js/lib/download.js": "442dc1901a98",
   "js/lib/drag.js": "740ee3c47798",
@@ -407,7 +407,7 @@
   "data/maps/za.json": "b273d1c25e5a",
   "data/maps/zm.json": "479441548b58",
   "data/maps/zw.json": "1ed1e622bfda",
-  "strings/en.json": "ec9d238bdf87",
+  "strings/en.json": "56e27dfffe8b",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",
