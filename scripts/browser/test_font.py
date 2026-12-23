@@ -81,6 +81,12 @@ def run(c, width, scheme, missing):
         shot(cdp, f"{width}-{scheme}{'-missing' if missing else ''}")
         if missing:
             return
+        # Letters outside the file (a typed title) must come whole from the fallback, never as letter plus loose accent.
+        cdp.value("document.querySelector('.now-title').textContent = '\\u017a\\u0107\\u0144\\u015b'; true")
+        other = families(cdp, ".now-title")
+        c.ok(other and "Fraunces" not in "".join(other), f"{label}: accented letters outside the file come from one system font", str(other))
+        cdp.value("document.querySelector('.now-title').textContent = 'Z\\u00fcrich, \\u0141\\u00f3d\\u017a'; true")
+        shot(cdp, f"{width}-{scheme}-accents")
         asked = [e["params"]["request"]["url"] for e in cdp.events if e.get("method") == "Network.requestWillBeSent"]
         outside = [u for u in asked if urlsplit(u).scheme in ("http", "https") and urlsplit(u).port != srv.port]
         c.ok(any(u.endswith(FONT) for u in asked) and not outside, f"{label}: the font comes from the app's own address and nothing is asked elsewhere", str(outside[:3]))

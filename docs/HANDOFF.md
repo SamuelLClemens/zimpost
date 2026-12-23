@@ -1,26 +1,23 @@
-# Handoff: 2026-12-23 (MP-1b merged; earlier in `docs/PLAN-DONE.md`)
+# Handoff: 2026-12-23 (ZP-RD2-1b; earlier in `docs/PLAN-DONE.md`)
 
 ## Shipped
-- MP-1b, the day's weather on Today as a picture: PR 196, squash b2803c3, live as aa1c405cc2.
-- Same PR: empty-day line no longer says "below"; four old audit files and `docs/audit-shots/` removed
-  (private copies matched by checksum; git history still holds them).
-- Files: `lib/daywx-calc.js` (pure), `lib/daywx.js` (picture and sentence), `drawWx` in `lib/dayline.js`.
+- ZP-RD2-1b, the Fraunces typeface, self-hosted: `site/fonts/` (one woff2, weights 600 to 700, 67,148
+  bytes, plus `OFL.txt`; owner approved the download). Used for the name, the date on Today, the Now
+  title and empty-page titles. Source and checksums: `docs/fonts.md`. New `FONT_BUDGET` 70,000.
+- Verified: `check.py`, every browser test, `test_font.py` at 320, 375 and 1440 px, light and dark,
+  offline, and with the font file missing.
+- Not tried: the owner's iPhone Home Screen, VoiceOver.
+- Known: at 320 px a date at twice its size is cut off (309 px in 264 px; the old serif needed 352 px).
+- `css/zimpost.css` has 4 bytes of budget left: MP-1c must free room first.
+- Playbook changes: none.
 
-## Verified
-- CI green (guards, browser, Cloudflare). `test_daywx.py` 17/17 at 375 and 1440, `test_dayline.py` 76/76,
-  `test_today.py` 23/23, `test_steady.py` 30/30. One checker found seven faults; all fixed.
-- Layout shift on Today, limit 0.1: phone median 0.010; desktop highest 0.088 (main before: 0.056).
-- Live at 375 px, no town: new wording and "No town chosen" line shown, shift 0.
-
-## Not done / known issues
+## MP-1b, the day's weather as a picture (PR 196, b2803c3)
+- Files: `lib/daywx-calc.js` (pure), `lib/daywx.js`, `drawWx` in `lib/dayline.js`. One checker, seven faults, fixed.
+- Layout shift on Today, limit 0.1: phone median 0.010; desktop highest 0.088.
 - Not tried: VoiceOver, reduced motion on a device, the owner's iPhone, the live curve with a real town.
 - MP-1c (CEO design remarks, not started): sun times show twice, tight spacing, low rain bars.
 - Heavy-rain line (7.6 mm/h) is ESTIMATED. A clock change in another time zone may shift times by 1 h.
 - The Weather card may label rain one hour late (hourly sums cover the hour before). Check, then fix.
-- `css/zimpost.css` has 17 bytes of budget left: the next CSS change must free room first.
-
-## Playbook changes
-- One trap in section 7 (reserve room for a block that loads late).
 
 ## ZP-RD2-2, the Dayline (2026-12-23)
 - Today shows the day as one line: the dot (drag it), things with a time, the sun or moon arc, named free
@@ -42,7 +39,7 @@
 - A rollback to an older build would not see the moved key. Not yet checked on the owner's iPhone.
 
 ## Open decisions (need the owner)
-1. Own sky photo in the backup file or not (MP-6); the photo and typeface list before any download.
+1. Own sky photo in the backup file or not (MP-6); the photo list before any download.
 2. On the phone: Stocks (app key, Finnhub secret), calendars, notes folders, quiz walk-through; the
    P4 update path; saved key and calendars after the P3 update.
 3. `www.zimpost.com` DNS and redirect (desk E9); Cloudflare Web Analytics off; Google OAuth client.

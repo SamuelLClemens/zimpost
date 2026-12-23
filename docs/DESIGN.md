@@ -29,7 +29,7 @@ Sources and status: `docs/redesign-canvas-2026-12-18.md` section 6. Facts about 
 
 ## Type: one pair
 - UI and body: the system sans (`--font`), sizes `--fs-small` 13, `--fs-ui` 15, `--fs-body` 17.
-- Display: Fraunces `--font-display`, self-hosted (`docs/fonts.md`), with the system serif standing in if it cannot load: the Zimpost name, the date on Today, page titles of the not-found and card-missing pages. Weight 600 to 700. Body text stays on the system font. No CDN, no other web font.
+- Display: Fraunces `--font-display`, self-hosted (`docs/fonts.md`), with the system serif standing in if it cannot load: the Zimpost name, the date on Today, the Now title, page titles of the not-found and card-missing pages. Weight 600 to 700. Body text stays on the system font. No CDN, no other web font.
 - Numbers keep `font-variant-numeric: tabular-nums`.
 
 ## Shape and space

@@ -1,7 +1,7 @@
-/* Zimpost tokens: the logo palette (PLAN section 7, decision 29). Logo orange is the only action colour,
-   red means danger only. scripts/check_contrast.py reads this file: keep the --name: #hex form. */
-/* Fraunces (OFL, fonts/OFL.txt), self-hosted for the display type; the serif stack stands in if it fails. */
-@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+/* Logo palette (decision 29). Orange is the only action colour, red means danger.
+   check_contrast.py reads this file: keep the --name: #hex form. */
+/* Fraunces: docs/fonts.md. No combining marks in the range, or accents detach. */
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin.woff2") format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212; }
 :root {
   --bg: #F7F6F2; --surface: #FFFFFF; --surface-2: #EFEDE6; --text: #0F1420; --muted: #4A5368;
   --line: #ECE9E1; --border-strong: #6B7390;
@@ -41,7 +41,7 @@
   --shadow: 0 1px 2px rgba(15, 20, 32, 0.08), 0 8px 24px rgba(15, 20, 32, 0.07);
   --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --t-fast: 120ms; --t-slow: 240ms;
-  /* ZP-RD1, calm and light: the header band is one colour (the accent). The four logo bands stay as chart and calendar colours. */
+  /* ZP-RD1: one accent band in the header; the logo bands stay chart and calendar colours. */
   --stripes: var(--line);
   --font-display: "Fraunces", ui-serif, "New York", Georgia, "Times New Roman", serif;
   --shadow-card: 0 1px 2px rgba(15, 20, 32, 0.05), 0 6px 20px rgba(15, 20, 32, 0.05);
