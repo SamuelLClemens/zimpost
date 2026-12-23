@@ -10,6 +10,9 @@ polar night (Tromso, December) and polar day (June) say so; a place in another z
 no saved place draws nothing and takes no room; the band's box has the same height in every state; words fit without
 overlap; contrast of words 4.5:1 and ring 3:1 in light and dark; nothing animates under reduced motion; no sideways scroll;
 leaving Today leaves no band, timer or listener behind.
+The sky header (ZP-RD2-1): the photo behind the weekday is the day, sunset, night or sunrise one for the same clock and
+place; white words keep 4.5:1 on the brightest pixel behind them (measured on a screenshot with the words hidden);
+with no saved place the phone's clock picks day or night; a photo that cannot load leaves dark ink and white words.
 """
 import base64
 import os
@@ -19,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness as h
+import pixels
 import test_news_screen as news
 import today_data as data
 import today_fixture as fx
@@ -53,6 +57,36 @@ TRO = (69.65, 18.96)
 SYD = (-33.87, 151.21)
 
 
+# The sky header: which photo, whether it arrived, the colour of the words, and the box behind the words.
+HEAD = """(() => { const e = document.querySelector('.skyhead'); if (!e) return null; const i = e.querySelector('.skyhead-pic img[data-on]'); const w = e.querySelector('.today-when'); const r = w.getBoundingClientRect(); const cs = getComputedStyle(w);
+  const d = e.querySelector('.today-date'); const hr = e.getBoundingClientRect();
+  return {state: e.dataset.skystate, src: i ? i.getAttribute('src') : '', loaded: !!i && i.complete && i.naturalWidth > 0, imgs: e.querySelectorAll('.skyhead-pic img').length, ink: getComputedStyle(e).backgroundColor,
+    date: getComputedStyle(d).color, kick: getComputedStyle(e.querySelector('.today-kick')).color, oneLine: d.scrollWidth <= d.clientWidth + 1, inside: hr.left >= 0 && hr.right <= document.documentElement.clientWidth + 0.5,
+    sw: document.documentElement.scrollWidth, W: document.documentElement.clientWidth, hour: new Date().getHours(),
+    box: [r.left + parseFloat(cs.paddingLeft), r.top + scrollY + parseFloat(cs.paddingTop), r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)]}; })()"""
+HIDE = """(() => { for (const e of document.querySelectorAll('.skyhead .today-kick, .skyhead .today-date')) e.style.setProperty('color', 'transparent', 'important'); return true; })()"""
+SHOWN = """(() => { for (const e of document.querySelectorAll('.skyhead .today-kick, .skyhead .today-date')) e.style.removeProperty('color'); return true; })()"""
+# ?nopic=1: the sky photos cannot load (the address is changed to a file that does not exist).
+NOPIC = """(() => { if (!new URLSearchParams(location.search).get('nopic')) return; const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', { get() { return d.get.call(this); }, set(v) { d.set.call(this, /img\\/sky\\//.test(String(v)) ? '/img/sky/none.jpg' : v); } }); })()"""
+WHITE = "rgb(255, 255, 255)"
+
+
+def head(cdp, c, state, label):
+    """The sky header shows `state`, its photo arrived, and white words keep 4.5:1 on the brightest pixel behind them."""
+    h.wait_for(cdp, f"(() => {{ const e = document.querySelector('.skyhead'); return !!e && e.dataset.skystate === '{state}' && !!e.querySelector('.skyhead-pic img[data-on]'); }})()", timeout=10)
+    cdp.sleep(900)
+    v = cdp.value(HEAD)
+    c.ok(v["state"] == state and v["loaded"] and v["src"] == f"img/sky/sky-{state}.jpg" and v["imgs"] == 1, f"{label}: the {state} photo is behind the weekday, and only that one", str(v))
+    c.ok(v["date"] == WHITE and v["kick"] == WHITE and v["oneLine"] and v["inside"] and v["sw"] <= v["W"], f"{label}: white words, the date on one line, no sideways scroll", str(v))
+    cdp.value(HIDE)
+    cdp.sleep(150)
+    ratio = pixels.ratio_white(pixels.brightest(cdp, v["box"]))
+    cdp.value(SHOWN)
+    c.ok(ratio >= 4.5, f"{label}: white words keep 4.5:1 on the brightest pixel of the photo behind them", f"{ratio:.2f}")
+    return ratio
+
+
 def main():
     width = int(os.environ.get("WIDTH", "375"))
     c = h.Checks(f"skyline-{width}")
@@ -62,7 +96,7 @@ def main():
     chrome, profile, cdp = h.start_chrome(width, 812)
     try:
         cdp.call("Emulation.setFocusEmulationEnabled", enabled=True)
-        for src in (news.STUB, fx.STUB, ZONE, CLOCK):
+        for src in (news.STUB, fx.STUB, ZONE, CLOCK, NOPIC):
             cdp.call("Page.addScriptToEvaluateOnNewDocument", source=src)
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
@@ -88,6 +122,7 @@ def main():
         c.ok(d["sw"] <= d["W"] and d["inline"] == 0 and d["fit"] and not d["overlap"], "no sideways scroll, no inline style, words fit and do not overlap", str(d))
         c.ok(d["h"] >= 56, "the band has its reserved height", str(d["h"]))
         height = d["h"]
+        head(cdp, c, "day", "noon, light")
         k = cdp.value(CONTRAST)
         c.ok(k["words"] >= 4.5 and k["ring"] >= 3 and k["line"] >= 3, "light theme contrast: words 4.5:1, ring and line 3:1", str(k))
         if os.environ.get("SHOTS"):
@@ -96,6 +131,7 @@ def main():
         h.settle(cdp, 300, 4000)
         k = cdp.value(CONTRAST)
         c.ok(k["words"] >= 4.5 and k["ring"] >= 3 and k["line"] >= 3, "dark theme contrast: words 4.5:1, ring and line 3:1", str(k))
+        head(cdp, c, "day", "noon, dark")
         if os.environ.get("SHOTS"):
             Path(os.environ["SHOTS"], f"skyline-day-dark-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "light"}])
@@ -110,6 +146,7 @@ def main():
         h.wait_for(cdp, "document.querySelector('.sky').dataset.kind === 'night'", timeout=8)
         m = cdp.value(BAND)
         c.ok(m["kind"] == "night" and m["moon"] and m["h"] == height, "past sunset the open page turns to the night band with a moon, same height", str(m))
+        head(cdp, c, "sunset", "ten minutes past sunset, the page left open")
 
         # 2b. Still under reduced motion: nothing transitions or animates.
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
@@ -122,10 +159,14 @@ def main():
         c.ok(n1["h"] == height and n1["fit"] and not n1["overlap"], "the night band has the same height and its words fit", str(n1["h"]))
         k = cdp.value(CONTRAST)
         c.ok(k["words"] >= 4.5 and k["ring"] >= 3, "night contrast holds", str(k))
+        head(cdp, c, "night", "20:00")
         if os.environ.get("SHOTS"):
             Path(os.environ["SHOTS"], f"skyline-night-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
         n2 = show(GVA, "2026-12-17T23:30:00Z", 3600)
         c.ok(n2["kind"] == "night" and n2["at"] > n1["at"] and n2["l"] == n1["l"] and n2["r"] == n1["r"], "00:30 is the same night, further along, with the same two times (the change over midnight)", f"{n1['at']} -> {n2['at']} {n2['l']} {n2['r']}")
+
+        show(GVA, "2026-12-17T07:30:00Z", 3600)
+        head(cdp, c, "sunrise", "08:30, just after sunrise")
 
         # 4. Another zone: Sydney is UTC+11; the phone is elsewhere. 01:00 UTC is noon there.
         s = show(SYD, "2026-12-17T01:00:00Z", 39600)
@@ -134,8 +175,11 @@ def main():
         # 5. Polar night and polar day.
         p1 = show(TRO, "2026-12-17T11:00:00Z", 3600)
         c.ok(p1["kind"] == "polar-night" and p1["l"].startswith("Polar night") and p1["moon"] and "does not rise" in p1["aria"] and p1["h"] == height, "Tromso in December: polar night, in words, a moon, same height", str(p1["aria"]))
+        head(cdp, c, "night", "polar night")
         p2 = show(TRO, "2026-06-21T10:00:00Z", 7200)
         c.ok(p2["kind"] == "polar-day" and p2["l"].startswith("Polar day") and "does not set" in p2["aria"] and p2["h"] == height and not p2["moon"], "Tromso in June: polar day, in words, same height", str(p2["aria"]))
+
+        head(cdp, c, "day", "polar day")
 
         # 6. Leaving Today leaves nothing behind.
         cdp.call("Page.navigate", url=srv.url + "?at=2026-12-17T11:00:00Z&off=3600&r=leave#/")
@@ -153,6 +197,18 @@ def main():
         h.settle(cdp, 600, 8000)
         z = cdp.value("""(() => { const s = document.querySelector('.sky'); return s ? {hidden: s.hidden, h: s.getBoundingClientRect().height, kids: s.children.length, text: s.textContent} : 'absent'; })()""")
         c.ok(z == "absent" or (z["hidden"] and z["h"] == 0 and z["kids"] == 0), "no saved place: no band, no height, no words", str(z))
+        hour = cdp.value("new Date().getHours()")
+        head(cdp, c, "day" if 6 <= hour < 18 else "night", f"no saved place, the phone's clock says {hour}")
+
+        # 8. A photo that cannot load: dark ink and white words, nothing broken.
+        cdp.call("Page.navigate", url=srv.url + "?at=2026-12-17T11:00:00Z&nopic=1&r=nopic#/")
+        h.wait_for(cdp, "document.querySelector('.skyhead') && document.querySelector('.skyhead').dataset.skystate !== 'wait'", timeout=25)
+        h.settle(cdp, 600, 8000)
+        v = cdp.value(HEAD)
+        cdp.value(HIDE)
+        cdp.sleep(150)
+        ratio = pixels.ratio_white(pixels.brightest(cdp, v["box"]))
+        c.ok(v["imgs"] == 0 and v["date"] == WHITE and ratio >= 4.5 and v["sw"] <= v["W"], "the photo cannot load: no broken picture, white words on dark ink", f"{v} {ratio:.2f}")
     finally:
         h.stop_chrome(chrome, profile)
         srv.close() if hasattr(srv, "close") else None

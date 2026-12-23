@@ -33,17 +33,19 @@ unread part is still named before saving (ZP-QUICKADD-2 stays as it is). The fir
 on the real screen; the owner can refuse it there.
 
 ## 4. Slices (stacked, in this order: `asset-manifest.json` is a hot line)
-**First, ZP-RD2-COMPARE (owner idea, 2026-12-23; Fable, high; docs only).** The owner asks Gemini and
-GPT for a blind plan with `docs/zp-rd2-outside-prompt.md`, then brings the answers back. Compare,
-mix the best into this file, ask the owner by form. The slices below are our side of that
-comparison and may change; no build slice starts before it.
+**Owner, 2026-12-23: "just use the real in the real site and make it all happen"; form answer "Build
+now".** The build runs now, slice by slice, with real photos in the real site.
+**ZP-RD2-COMPARE (owner idea, 2026-12-23; Fable, high; docs only) no longer blocks.** When the owner
+brings the Gemini and GPT answers (`docs/zp-rd2-outside-prompt.md`): compare, mix the best into the
+slices not yet built, check every suggested tool (tool radar), ask the owner by form.
 
 Every slice: Sonnet, medium. Guards and browser tests green, real screen at 375 px and desktop,
 light and dark, fresh critic, live check after deploy. No streaks, no loss counters, no red
 "missed" state, one orange accent, reduced motion honoured, 44 px targets, text 4.5:1.
 
 1. **ZP-RD2-1, the sky header.** Weekday over a sky in four states (sunrise, day, sunset, night) from
-   the real times of the saved place (`lib/skyline-calc.js`). Drawn skies first. Fraunces
+   the real times of the saved place (`lib/skyline-calc.js`). BUILT 2026-12-23 with four real
+   public-domain photos (`docs/sky-photos.md`, `lib/sky-head.js`); still open as ZP-RD2-1b: Fraunces
    self-hosted with a byte budget in `check_budget.py`. Quick add fields as plain words (section 3).
    Edge cases: no saved place (day or night by the phone clock, said in words), polar day and night,
    a clock change during the day, a nearly white picture (contrast test), 320 px, 200 percent text.
@@ -66,7 +68,8 @@ light and dark, fresh critic, live check after deploy. No streaks, no loss count
    their permission. In a web app that is the system photo picker: the person picks, and the app
    gets only the picked photos (no access to the whole library). Wording on the button says so.
    Mock-up: "My photo" in direction A opens the picker and shows the picked photo, on the device only.
-5. **ZP-RD2-5, real sky photos.** Public domain only. Each file: licence read on its own page, link,
+5. **ZP-RD2-5, more sky photos.** The first four shipped in slice 1 with the licence as stated on each
+   source page (one source each; the three-source check below is still owed for them). Public domain only. Each file: licence read on its own page, link,
    author and date recorded in a new `docs/sky-photos.md`; three sources agree on the licence terms or
    the file is left out. The owner says yes to each download batch (file name, source, size) first.
    Self-hosted in `site/`, sized for the phone, inside the byte budget, shown offline.
