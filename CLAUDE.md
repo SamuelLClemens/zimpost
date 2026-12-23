@@ -5,7 +5,7 @@ be minimized, moved and edited. Personal first; later the household shares piece
 Formerly "My Day"; the folder and repo history keep that name.
 
 Milestones: M1 daily use (slice 13), M2 personal complete (15), M3 household (20).
-Plan and slice roadmap: `docs/PLAN.md` (open work); merged history: `docs/PLAN-DONE.md`. Research: `docs/RESEARCH.md`. Last session and next
+Build order in force: `docs/MASTER-PLAN.md` (MP-1 to MP-19). Details: `docs/PLAN.md` (open work); merged history: `docs/PLAN-DONE.md`. Research: `docs/RESEARCH.md`. Last session and next
 prompt: `docs/HANDOFF.md`. Start each session from this file, the handoff and the files the
 slice names. Never read the whole repo.
 Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/workflows/uptime.yml`.

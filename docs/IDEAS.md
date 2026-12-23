@@ -218,3 +218,10 @@ ESTIMATED. Nothing was installed. Check licence and fit again before using a too
 - **Collapsible large tiles.** The larger tiles on Today can be collapsed and opened again.
 - **More customising.** The person can shape more of the look and layout themselves.
 - **More useful.** New features that improve how useful the app is, how it works and how it feels to use.
+
+## From the council, 2026-12-23 (places are slices in `docs/MASTER-PLAN.md`)
+- Leave-by block on the day line and "Ring me" (one item to the phone's own calendar, with an alarm): MP-8.
+- Welcome back after days away, only what still matters: MP-9. Undo everywhere with a 30-day bin: MP-5.
+- Undo to yesterday, dated safety copies on the phone: MP-7. Works in the first minute without a key: MP-4.
+- Parked, not dropped by the owner: bigger stocks section, habits month grid, stamp and Sunday postcard,
+  paper and sage look, outside chart library.

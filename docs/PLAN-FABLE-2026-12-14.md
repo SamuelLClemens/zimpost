@@ -92,3 +92,12 @@ Google Calendar for the calendar and Today. Take: an event carries its calendar'
 3. ZP-RTL1
 
 Expected average (ESTIMATED): today 6.7 over 15 scored; code only: about 7.7; with every owner and counsel item done: 9.2.
+
+## Moved from `docs/PLAN.md` on 2026-12-23, word for word
+
+#### Build order from the Fable plan (2026-12-14; full table in the owner's `reports/week-2026-12-14/plans/Zimpost.md`; nothing above is removed)
+- Shipped: CAL1 to CAL4, M1 to M4 (`docs/MEASURE-2026-12-14.md`), ZP-RTL1 (the 17 home overlaps were words scrolled out of the hour grid, counted by the test but not painted; the test now skips clipped words and the home limit is 0).
+- Fable plan to 9 and 10 (2026-12-14), full text: `docs/PLAN-FABLE-2026-12-14.md`. ZP-M5 shipped: `docs/MEASURE-ZP-M5.md`.
+- Shipped from this list (proof in `docs/proof/`, details in git): ZP-M5, ZP-C12b, ZP-FLAKE1, ZP-C13, ZP-T16, ZP-UI7, cards E1 sports, E5 habits, E6 people, E7 meals, the Today summary and app search (ZP-SEARCH1). Left over: swipe row actions, more loading shapes, open the exact search result, a user-facing privacy page (wording for counsel).
+- Needs the owner: ZP-SCOPE (version 1 list), ZP-KEY, ZP-ARCH1, `www` redirect and `api-flood` rule, ZP-PHONE iPhone session, Lighthouse install yes.
+- D1 calendar QR share: owner answer 2026-12-14, a live view with Stop and Resume (design 15). Still blocked on review items 18 to 20, two-factor sign-in, signed lines 3, 5, 8 and the store choice; never self-merge (D-S11).

@@ -318,6 +318,9 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 - ZP-M1 to ZP-M4, shipped: measuring slices, results in `docs/MEASURE-2026-12-14.md`. Open: Lighthouse itself (needs the owner's yes to install it) and a live network log.
 - Rescued cards E1 sports, E5 habits, E6 people, E7 meals: draft commits are in `reports/week-2026-12-14/rescue/`; they predate look D and need a rework, ranked after CAL1 to CAL3.
 
+### BUILD ORDER IN FORCE: `docs/MASTER-PLAN.md` (owner yes, 2026-12-23)
+Slices MP-1 to MP-19, one at a time; one week of real use after MP-4. It completes ZP-RD2-COMPARE and replaces the order of every list below; the lists stay for their details. Calendars and Gmail and Outlook sign-in are kept by the owner: MP-8b (13b) and MP-8c (13c). Parked, not dropped: the bigger stocks section, habits month grid, stamp and Sunday postcard, paper and sage look, chart library.
+
 ### Build order (2026-12-17, after ZP-NEWS-IMG; audit `docs/AUDIT-2026-12-17.md`, overall 5.4; one slice at a time, this order)
 Every slice also ends with guards green and a check on the live site. Publisher news pictures stay OFF until the owner records sign-off (owner answer 2026-12-13: counsel reviews first).
 - 1. ZP-STEADY: shipped (`docs/PLAN-DONE.md`).
@@ -333,12 +336,8 @@ Every slice also ends with guards green and a check on the live site. Publisher 
 - After that, in the audit's order: ZP-CAL-WIDE (calendar is the page, moons quiet and right way round in light mode), ZP-MORE, ZP-ONEVOICE, ZP-MEASURE-2 (axe-core, Lighthouse, live network log, iPhone), the fun list in `docs/IDEAS.md`.
 - **ZP-PRIVACY-LINES (held, do not build now).** Remove the six "stay on this phone" lines; prepared on a branch, not merged and not live until the owner confirms. Wording from Omer Hanegbi or Omri Siri.
 
-### Build order from the Fable plan (2026-12-14; full table in the owner's `reports/week-2026-12-14/plans/Zimpost.md`; nothing above is removed)
-- Shipped: CAL1 to CAL4, M1 to M4 (`docs/MEASURE-2026-12-14.md`), ZP-RTL1 (the 17 home overlaps were words scrolled out of the hour grid, counted by the test but not painted; the test now skips clipped words and the home limit is 0).
-- Fable plan to 9 and 10 (2026-12-14), full text: `docs/PLAN-FABLE-2026-12-14.md`. ZP-M5 shipped: `docs/MEASURE-ZP-M5.md`.
-- Shipped from this list (proof in `docs/proof/`, details in git): ZP-M5, ZP-C12b, ZP-FLAKE1, ZP-C13, ZP-T16, ZP-UI7, cards E1 sports, E5 habits, E6 people, E7 meals, the Today summary and app search (ZP-SEARCH1). Left over: swipe row actions, more loading shapes, open the exact search result, a user-facing privacy page (wording for counsel).
-- Needs the owner: ZP-SCOPE (version 1 list), ZP-KEY, ZP-ARCH1, `www` redirect and `api-flood` rule, ZP-PHONE iPhone session, Lighthouse install yes.
-- D1 calendar QR share: owner answer 2026-12-14, a live view with Stop and Resume (design 15). Still blocked on review items 18 to 20, two-factor sign-in, signed lines 3, 5, 8 and the store choice; never self-merge (D-S11).
+### Build order from the Fable plan (2026-12-14)
+Moved word for word to the end of `docs/PLAN-FABLE-2026-12-14.md` (2026-12-23). Its open items have a place in `docs/MASTER-PLAN.md` section 7.
 
 ### Slice D1: calendar share by QR, with Stop and Resume (owner request 2026-12-14; design `docs/sharing-design.md` 15; NOT started)
 - Goal: the owner shows a round QR on one phone, a second person (for example the wife) scans it and sees chosen calendars; the owner can Stop sharing and Resume sharing per person at any time. Live view (not a one-time copy) needs the stop switch to work: Stop makes the share unreadable; Resume re-enables it without a new scan.
@@ -486,7 +485,7 @@ Full goals, files, done lines, needs and parallel rules: design section 8. Ideas
 | NR-16 | Sonnet | all four | Family test kit, first 5 families |
 | NR-17 | Opus check, then Sonnet | domain (N2) | Move to own domain, no recording lost |
 
-Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE.md`. Start now, in parallel: NR-5. The rest stack on the section's version line.
+Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE.md`. Paused by the owner (2026-12-10): NR-5 and the rest start only when the owner reopens them. The rest stack on the section's version line.
 
 ### Look update ZP-UI1 to ZP-UI7 (design `docs/design-large-update.md`)
 - Shipped, owner chose look D (2026-12-11): UI1 to UI6 are PRs 128 to 133; UI7 (Settings, Tools, Checkup) is the next PR. Leaders: `reports/design-leaders-2026-12-10.md`.
