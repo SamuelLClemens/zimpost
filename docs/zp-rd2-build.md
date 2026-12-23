@@ -62,10 +62,16 @@ light and dark, fresh critic, live check after deploy. No streaks, no loss count
    (IndexedDB), made smaller before storing, never sent anywhere; whether it travels in the backup
    file is an owner question for that slice. Edge cases: storage full, a huge or unreadable picture,
    a very bright picture, removing the photo, two devices with different looks.
+   Owner rule, 2026-12-23: the person's own photos come from the phone's photo library, only with
+   their permission. In a web app that is the system photo picker: the person picks, and the app
+   gets only the picked photos (no access to the whole library). Wording on the button says so.
+   Mock-up: "My photo" in direction A opens the picker and shows the picked photo, on the device only.
 5. **ZP-RD2-5, real sky photos.** Public domain only. Each file: licence read on its own page, link,
    author and date recorded in a new `docs/sky-photos.md`; three sources agree on the licence terms or
    the file is left out. The owner says yes to each download batch (file name, source, size) first.
    Self-hosted in `site/`, sized for the phone, inside the byte budget, shown offline.
+   First four (mock-up, 2026-12-23, owner yes by form): listed with links and licences on the mock-up
+   page, files `docs/mockups/zp-rd2-2026-12-23/sky-*.jpg`. Gaps: the night photo is black and white.
 6. **ZP-RD2-6, the evening look-back.** After sunset Now turns into a short look back and the first
    thing for tomorrow. Words through `strings/en.json`. Never a count of what was missed.
 

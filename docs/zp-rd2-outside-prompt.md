@@ -19,7 +19,8 @@ The product
 What the owner asked for, in their words
 - "Stunning", "really ambitious", unique, never generic and never looking machine-made.
 - A sky photo behind the day of the week that changes with the real sunrise, day, sunset and
-  night of the person's place.
+  night of the person's place. The person can also use their own photos from the phone's photo
+  library, only with their permission, and those photos stay on the phone.
 - Large tiles that fold and reopen. The most customisable look and layout you can design.
 - New features that are truly useful every day.
 - The best style and the best UX. No gimmick, and no pill "chips" everywhere.
@@ -48,6 +49,9 @@ Give me, in this order
 8. Empty, loading, offline and error states.
 9. The three biggest risks of your own design, and what you would cut first.
 10. A build order in six small steps, each one usable on its own.
+11. Tools: which tools you would use to design, build, test and check this (design tools, code
+    helpers, test and accessibility tools, image tools). For each: what it is for, free or paid,
+    and whether anything leaves the device or needs an account. Mark the three that matter most.
 
 Rules for your answer
 - Be specific: sizes, hex values, exact words on the screen. No filler and no praise.
@@ -59,4 +63,5 @@ Rules for your answer
 ## After the answers come back
 Slice ZP-RD2-COMPARE (Fable, high): score each outside plan and ours on the owner's five words
 with a fresh critic, list what each does better, write one mixed design into
-`docs/zp-rd2-build.md`, and ask the owner by form before any build slice starts.
+`docs/zp-rd2-build.md`, check every suggested tool with the tool radar rules (one tool at a time, only
+for a current problem, owner yes for paid plans, accounts or data leaving the machine), and ask the owner by form before any build slice starts.

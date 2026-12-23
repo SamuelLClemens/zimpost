@@ -56,9 +56,10 @@ figure{margin:0}
 
 /* sky, shared */
 .sky{position:absolute;inset:0;overflow:hidden;background:#0B0F18}
-.sky svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}
-[data-sky=sunrise] .sky svg.s-sunrise,[data-sky=day] .sky svg.s-day,[data-sky=sunset] .sky svg.s-sunset,[data-sky=night] .sky svg.s-night{opacity:1}
-@media (prefers-reduced-motion:reduce){.sky svg,.orb,*,*::before,*::after{transition:none!important;animation:none!important}}
+.sky>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}
+.sky img,.skies .th img{object-fit:cover;display:block}
+[data-sky=sunrise] .sky .s-sunrise,[data-sky=day] .sky .s-day,[data-sky=sunset] .sky .s-sunset,[data-sky=night] .sky .s-night{opacity:1}
+@media (prefers-reduced-motion:reduce){.sky>*,.orb,*,*::before,*::after{transition:none!important;animation:none!important}}
 .ph{position:absolute;z-index:3;font-size:11px;font-weight:600;color:#fff;background:rgba(11,15,24,.82);padding:3px 8px;border-radius:999px}
 [data-st],[data-stg]{display:none}
 [data-sky=sunrise] [data-st=sunrise],[data-sky=day] [data-st=day],[data-sky=sunset] [data-st=sunset],[data-sky=night] [data-st=night]{display:revert}
@@ -109,9 +110,11 @@ figure{margin:0}
 /* A: Window */
 .a-top{position:relative;height:380px;color:#fff}
 html{scroll-padding-bottom:200px}
-.a-top .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,15,24,.22) 0,rgba(11,15,24,0) 16%,rgba(11,15,24,0) 38%,rgba(11,15,24,.64) 53%,rgba(11,15,24,.8) 100%)}
+.a-top .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,15,24,.22) 0,rgba(11,15,24,0) 16%,rgba(11,15,24,0) 28%,rgba(11,15,24,.7) 45%,rgba(11,15,24,.82) 100%)}
 .a-top .sky{inset:0;overflow:hidden}
 .a-top .sky svg{transform:translateY(-12%) scale(1.25)}
+.a-top .sky img{object-position:50% 22%}
+.b-top .sky img{object-position:50% 30%}
 .a-top .ph{top:66px;left:12px}
 .a-bar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
 .a-bar .wm{font:700 17px var(--serif);background:rgba(11,15,24,.7);padding:9px 14px;border-radius:999px}
@@ -142,7 +145,8 @@ html{scroll-padding-bottom:200px}
 .skies{display:flex;gap:8px;overflow-x:auto;padding:2px}
 .skies button{flex:none;width:76px;text-align:center;font-size:12px;font-weight:600;min-height:44px}
 .skies .th{display:block;height:52px;border-radius:12px;position:relative;overflow:hidden;margin-bottom:3px;box-shadow:0 0 0 1px var(--line)}
-.skies .th svg{position:absolute;inset:0;width:100%;height:100%}
+.skies .th>*{position:absolute;inset:0;width:100%;height:100%}
+.pick{position:relative;margin-top:10px;cursor:pointer}.vh{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .skies button[aria-pressed=true] .th{box-shadow:0 0 0 3px var(--accent-fill)}
 .a-rest{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .sheet{grid-template-columns:minmax(0,1fr)}
@@ -154,9 +158,9 @@ html{scroll-padding-bottom:200px}
 /* B: Dayline */
 .b-top{position:relative;height:270px;color:#fff}
 .b-top .ph{top:12px;right:12px}
-.orb{position:absolute;width:34px;height:34px;border-radius:50%;margin:-17px 0 0 -17px;z-index:1;transition:left .5s,top .5s;background:#FFF3C4;box-shadow:0 0 0 8px rgba(255,236,170,.25),0 0 40px 12px rgba(255,220,130,.55)}
-.orb.moon{background:#F1EEDF;box-shadow:inset -9px -3px 0 0 #9aa3bd,0 0 24px 4px rgba(220,225,255,.35)}
-.arc{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.orb{position:absolute;width:16px;height:16px;border-radius:50%;margin:-8px 0 0 -8px;z-index:1;transition:left .5s,top .5s;background:#fff;box-shadow:0 0 0 3px rgba(11,15,24,.6),0 0 0 5px rgba(255,255,255,.9)}
+.orb.moon{background:#C9D4F7}
+.arc{position:absolute;inset:0;width:100%;height:100%;z-index:1;filter:drop-shadow(0 0 1px rgba(11,15,24,.7))}
 .plate{position:absolute;left:12px;bottom:14px;z-index:2;background:rgba(11,15,24,.74);border-radius:20px;padding:12px 16px 14px;max-width:calc(100% - 24px)}
 .plate .when{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
 .plate .dow{font:700 44px/1 var(--serif);letter-spacing:-.02em;margin-top:3px}
@@ -250,7 +254,7 @@ td.n{font-variant-numeric:tabular-nums;font-weight:700}
 <div class="wrap" id="root" data-theme="light">
   <div class="intro">
     <h1>Zimpost Today: three new directions</h1>
-    <p>Three different ideas for the first screen. Use the buttons to change the sky and the look. Tiles fold and open when you tap them. The skies are drawn stand-ins: real photos come once you choose the photo set.</p>
+    <p>Three different ideas for the first screen. Use the buttons to change the sky and the look. Tiles fold and open when you tap them. The skies are real photos, free to use, stored with this page. The list with every source is at the bottom.</p>
   </div>
   <div class="bar" id="bar" role="group" aria-label="Sky and look"></div>
   <nav class="jump" aria-label="Directions"><a href="#window">A Window</a><a href="#dayline">B Dayline</a><a href="#post">C Post</a><a href="#scores">Scores</a></nav>
@@ -278,15 +282,15 @@ td.n{font-variant-numeric:tabular-nums;font-weight:700}
     <div id="scoreBox"><p>Two critics who did not build the page scored it on your five words, 0 to 10 each. Round 1 found 15 faults. All were fixed, then a second critic scored again.</p>
 <table><thead><tr><th>Your word</th><th>A Window</th><th>B Dayline</th><th>C Post</th></tr></thead><tbody><tr><td>Stunning</td><td class="n">7</td><td class="n">6</td><td class="n">7</td></tr><tr><td>Unique</td><td class="n">6</td><td class="n">8</td><td class="n">9</td></tr><tr><td>Phone-first</td><td class="n">6</td><td class="n">7</td><td class="n">8</td></tr><tr><td>Useful</td><td class="n">6</td><td class="n">8</td><td class="n">7</td></tr><tr><td>Customisable</td><td class="n">6</td><td class="n">4</td><td class="n">5</td></tr><tr><td><b>Total of 50</b></td><td class="n"><b>31</b></td><td class="n"><b>33</b></td><td class="n"><b>36</b></td></tr><tr><td>Round 1, before fixes</td><td class="n">24</td><td class="n">28</td><td class="n">32</td></tr></tbody></table>
 <p>Both critics would build <b>C Post</b>: it has the clearest look of its own. Both would add B's day line and free time, and A's big sky and sky picker.</p>
-<p class="muted">Honest notes: no direction is above 36 of 50 yet. The skies are drawings, so "stunning" can only be judged for real with photos. Customising scores low everywhere and needs more in the build. Not tested yet: very large text, a real iPhone.</p></div>
+<p class="muted">Honest notes: no direction is above 36 of 50 yet. The scores were given when the skies were still drawings; the real photos came after and have not been scored. Customising scores low everywhere and needs more in the build. Not tested yet: very large text, a real iPhone.</p></div>
     <h2>How the words stay readable on any photo</h2>
     <div class="tbl"><table>
-      <tr><th>Direction</th><th>Method</th><th>Worst case (white text on a pure white photo)</th></tr>
-      <tr><td>A Window</td><td>Dark fade over the lower part of the photo, at least 64 percent ink where the words start</td><td class="n" id="cA">7.0 : 1 (measured)</td></tr>
-      <tr><td>B Dayline</td><td>Dark plate behind the words (74 percent ink, no blur)</td><td class="n" id="cB">6.7 : 1 or more (measured)</td></tr>
-      <tr><td>C Post</td><td>The words sit on a solid paper label, the photo never touches them</td><td class="n" id="cC">15 : 1 or more</td></tr>
+      <tr><th>Direction</th><th>Method</th><th>Worst case on a pure white photo</th><th>Worst on the four real photos</th></tr>
+      <tr><td>A Window</td><td>Dark fade over the lower part of the photo, at least 70 percent ink where the words start</td><td class="n" id="cA">7.0 : 1 or more (by the numbers)</td><td class="n">7.9 : 1 (measured)</td></tr>
+      <tr><td>B Dayline</td><td>Dark plate behind the words (74 percent ink, no blur)</td><td class="n" id="cB">6.7 : 1 or more (measured)</td><td class="n">8.7 : 1 (measured)</td></tr>
+      <tr><td>C Post</td><td>The words sit on a solid paper label, the photo never touches them</td><td class="n" id="cC">15 : 1 or more</td><td class="n">Same: no photo behind the words</td></tr>
     </table></div>
-    <p class="muted">The rule is 4.5 : 1. Try "My photo" in direction A: it is a nearly white stand-in, the hardest case.</p>
+    <p class="muted">The rule is 4.5 : 1. Try "My photo" in direction A: the stand-in is nearly white, the hardest case. You can also pick a real photo from your phone there; it stays on the phone.</p>
     <h2>Leaders studied, and what was taken</h2>
     <div id="leaders">
 <p><b>Verdict: build it.</b> No leader studied shows a real photo that changes at the sunrise and sunset of your own place. The closest was Yahoo Weather in 2013. So this is not a copy of anyone. Two changes to the idea: the picture stays still (no moving sky), and the words never depend on the photo to be readable.</p>
@@ -302,9 +306,19 @@ td.n{font-variant-numeric:tabular-nums;font-weight:700}
 </table></div>
 <p class="muted">What makes a screen look machine-made, by the articles read (opinion, ESTIMATED): purple gradients and glows, the same round card everywhere, a coloured stripe on one card edge, emoji as icons, no point of view. None of the three uses these.</p>
 </div>
-    <h2>Sky photos: where they can come from</h2>
+    <h2>Sky photos: the four used here</h2>
     <div id="photos">
-<p>Nothing was downloaded. These are the places free photos can come from, with what each one states. This is not legal advice: the choice is yours.</p>
+<p>The four skies on this page are real photos from Wikimedia Commons. The licence in the table is what each file page states (read on 2026-12-23). Each photo was made smaller (1,000 pixels wide) and is stored with this page: nothing loads from another site. The night photo is a cut from a wide black-and-white panorama. This is not legal advice: the choice is yours.</p>
+<div class="tbl"><table>
+<tr><th>Sky</th><th>Photo and author</th><th>Licence stated</th><th>Size here</th></tr>
+<tr><td>Sunrise</td><td><a href="https://commons.wikimedia.org/wiki/File:Sunrise_on_Vereda_del_Lago.jpg">Sunrise on Vereda del Lago</a>, Wilfredo Rodríguez (Wilfredor)</td><td>CC0 1.0</td><td>155 KB</td></tr>
+<tr><td>Day</td><td><a href="https://commons.wikimedia.org/wiki/File:Quill-shaped_cirrus_cloud.jpg">Quill-shaped cirrus cloud</a>, W.carter</td><td>CC0 1.0</td><td>53 KB</td></tr>
+<tr><td>Sunset</td><td><a href="https://commons.wikimedia.org/wiki/File:Sunset_over_Trommekilen_from_Norrkila_6.jpg">Sunset over Trommekilen from Norrkila 6</a>, W.carter</td><td>CC0 1.0</td><td>88 KB</td></tr>
+<tr><td>Night</td><td><a href="https://commons.wikimedia.org/wiki/File:Deathvalleysky_nps_big.jpg">Death Valley night sky</a>, Dan Duriscoe, U.S. National Park Service</td><td>Public domain</td><td>165 KB</td></tr>
+</table></div>
+<p class="muted">Downloaded from upload.wikimedia.org, the file host of Wikimedia Commons. Two more files were downloaded as spares and are not used or stored here: <a href="https://commons.wikimedia.org/wiki/File:Small_sun_dog_in_cumulus.jpg">Small sun dog in cumulus</a> and <a href="https://commons.wikimedia.org/wiki/File:Juan_Griego_Sunset.jpg">Juan Griego Sunset</a> (both CC0). All four photos together weigh about 460 KB.</p>
+<p class="muted">Honest gaps: the night photo is black and white, and the sunset shows an industrial shore. Both can be swapped. The app itself needs a wider set (several photos per sky), which is its own slice (ZP-RD2-5).</p>
+<p style="margin-top:12px">Other places free photos can come from, with what each one states:</p>
 <div class="tbl"><table>
 <tr><th>Source</th><th>Credit needed</th><th>Stated limits</th></tr>
 <tr><td><a href="https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia">Wikimedia Commons, CC0 or public domain</a></td><td>No for CC0</td><td>Checked file by file</td></tr>
@@ -314,16 +328,6 @@ td.n{font-variant-numeric:tabular-nums;font-weight:700}
 <tr><td><a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA</a></td><td>Name NASA</td><td>No logo, no implied backing</td></tr>
 <tr><td><a href="https://creativecommons.org/licenses/by/4.0/">Any CC BY 4.0 photo</a></td><td>Yes: name, licence link, changes</td><td>No implied backing</td></tr>
 </table></div>
-<p style="margin-top:12px">First candidates found on Wikimedia Commons (pages opened, licence read on the page):</p>
-<div class="tbl"><table>
-<tr><th>Sky</th><th>Photo</th><th>Licence</th><th>Note</th></tr>
-<tr><td>Sunrise</td><td><a href="https://commons.wikimedia.org/wiki/File:Sky_Fire_Morning_-_January_Canadian_sunrise.jpg">Sky Fire Morning</a>, Alan Levine</td><td>CC0</td><td>Tree outlines</td></tr>
-<tr><td>Sunrise</td><td><a href="https://commons.wikimedia.org/wiki/File:Grand_Turk_Sunrise_(46733448141).jpg">Grand Turk Sunrise</a>, Mustang Joe</td><td>CC0</td><td>Sea horizon</td></tr>
-<tr><td>Day</td><td><a href="https://commons.wikimedia.org/wiki/File:Clouds_in_blue_sky.jpg">Clouds in blue sky</a>, Rosendahl</td><td>Public domain</td><td>Small file</td></tr>
-<tr><td>Sunset</td><td><a href="https://commons.wikimedia.org/wiki/File:Evening_sunset_skies.jpg">Evening sunset skies</a></td><td>CC0</td><td>Taken above the clouds</td></tr>
-<tr><td>Night</td><td><a href="https://commons.wikimedia.org/wiki/File:Star_Night_Sky_Ravine_(Unsplash).jpg">Star Night Sky Ravine</a>, Mark Basarab</td><td>CC0</td><td>Commons marks it "review needed"</td></tr>
-</table></div>
-<p class="muted">Honest gap: the day and night candidates are weak. A proper set (4 skies in 3 places) needs its own search before the build.</p>
 </div>
   </div>
 </div>
@@ -354,47 +358,12 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const STATES=['sunrise','day','sunset','night'];
 const NAME={sunrise:'Sunrise',day:'Day',sunset:'Sunset',night:'Night'};
 
-/* drawn stand-in skies */
-let uid=0;
-const PAL={
- sunrise:{g:['#4F74B8','#E9AFA6','#FBD3A0','#FFF0CC'],orb:[250,225,26,'#FFFBE6'],hill:['#8478A0','#5A5484','#36345A'],cloud:'#FFEBDD',sea:['#F6C9A4','#5B6BA0']},
- day:{g:['#1A66C2','#58A3E8','#A6D4F6','#E2F2FC'],orb:[200,150,24,'#FFFDF0'],hill:['#6C9BBD','#44779A','#2A546F'],cloud:'#FFFFFF',sea:['#7EC0EA','#1E5F96']},
- sunset:{g:['#211C4C','#8A336C','#E5623F','#FBB45A'],orb:[290,232,34,'#FFE0A0'],hill:['#54284C','#33193C','#1B0F27'],cloud:'#F7A38B',sea:['#F08A52','#3A1F4A']},
- night:{g:['#03050F','#0A1330','#14204A','#243463'],orb:[190,150,19,'#F4F1E4'],hill:['#111B3A','#0B122A','#070B1A']  ,cloud:'#3A4A7A',sea:['#1A2852','#070B1A']}
-};
-function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
-function skySvg(state,set,bare){
-  const p=PAL[state],id='g'+(++uid),r=rnd(7+STATES.indexOf(state));
-  let o=`<svg class="s-${state}" viewBox="0 0 375 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
-  <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.g[0]}"/><stop offset=".45" stop-color="${p.g[1]}"/><stop offset=".78" stop-color="${p.g[2]}"/><stop offset="1" stop-color="${p.g[3]}"/></linearGradient>
-  <radialGradient id="${id}o"><stop offset="0" stop-color="${p.orb[3]}" stop-opacity=".9"/><stop offset="1" stop-color="${p.orb[3]}" stop-opacity="0"/></radialGradient>
-  <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
-  if(set==='mine'){
-    o+=`<rect width="375" height="400" fill="#FDFDFB"/><g stroke="#E3E6EA" stroke-width="10">`;
-    for(let x=-400;x<400;x+=44)o+=`<path d="M${x} 400L${x+400} 0"/>`;
-    o+=`</g><text x="187" y="150" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="17" fill="#33404F">Your own photo goes here</text><text x="187" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#33404F">It stays on this phone</text></svg>`;
-    return o;
-  }
-  o+=`<rect width="375" height="400" fill="url(#${id})"/>`;
-  if(state==='night'||state==='sunset'){const n=state==='night'?90:22;for(let i=0;i<n;i++){o+=`<circle cx="${(r()*375).toFixed(0)}" cy="${(r()*(state==='night'?250:120)).toFixed(0)}" r="${(r()*1.2+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.7+.25).toFixed(2)}"/>`}}
-  const [ox,oy,or,oc]=p.orb;
-  if(!bare)o+=`<circle cx="${ox}" cy="${oy}" r="${or*3.4}" fill="url(#${id}o)"/><circle cx="${ox}" cy="${oy}" r="${or}" fill="${oc}"/>`;
-  const cl=state==='night'?[[90,150,70,9],[250,210,90,10]]:[[70,110,60,14],[150,140,90,16],[250,190,80,13],[330,130,50,11],[40,220,70,12]];
-  o+=`<g filter="url(#${id}b)" fill="${p.cloud}" opacity="${state==='day'?.9:state==='night'?.5:.75}">`+cl.map(c=>`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]}" ry="${c[3]}"/>`).join('')+`</g>`;
-  if(set==='sea'){
-    o+=`<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sea[0]}"/><stop offset="1" stop-color="${p.sea[1]}"/></linearGradient><rect y="300" width="375" height="100" fill="url(#${id}s)"/>`;
-    if(!bare)for(let i=0;i<9;i++){const w=60-i*5;o+=`<rect x="${ox-w/2+(r()*14-7)}" y="${306+i*10}" width="${w}" height="2.5" rx="1.2" fill="${oc}" opacity="${(.75-i*.06).toFixed(2)}"/>`}
-  }else if(set==='city'){
-    const lit=state==='night'||state==='sunset';let x=0;
-    o+=`<g fill="${p.hill[1]}">`;const bs=[];
-    while(x<375){const w=18+r()*26,h=40+r()*110;bs.push([x,h,w]);o+=`<rect x="${x.toFixed(0)}" y="${(400-h).toFixed(0)}" width="${(w+1).toFixed(0)}" height="${h.toFixed(0)}"/>`;x+=w}
-    o+=`</g><g fill="${lit?'#FFD98A':p.hill[0]}" opacity="${lit?.9:.5}">`;
-    bs.forEach(b=>{for(let wy=400-b[1]+8;wy<392;wy+=11)for(let wx=b[0]+4;wx<b[0]+b[2]-5;wx+=8)if(r()>.55)o+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="3.5" height="5"/>`});
-    o+=`</g>`;
-  }else{
-    o+=`<path d="M0 318L50 286 92 306 150 262 205 300 258 270 312 302 375 276V400H0z" fill="${p.hill[0]}"/><path d="M0 346L60 318 120 340 190 306 250 336 310 316 375 338V400H0z" fill="${p.hill[1]}"/><path d="M0 372L80 352 160 370 240 350 320 368 375 356V400H0z" fill="${p.hill[2]}"/>`;
-  }
-  return o+'</svg>';
+/* skies: real photos, stored next to this page (sources in the photo section) */
+function skySvg(state,set){
+  if(set!=='mine')return `<img class="s-${state}" src="sky-${state}.jpg" alt="" decoding="async">`;
+  let o=`<svg class="s-${state}" viewBox="0 0 375 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="375" height="400" fill="#FDFDFB"/><g stroke="#E3E6EA" stroke-width="10">`;
+  for(let x=-400;x<400;x+=44)o+=`<path d="M${x} 400L${x+400} 0"/>`;
+  return o+`</g><text x="187" y="150" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="17" fill="#33404F">Your own photo goes here</text><text x="187" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#33404F">It stays on this phone</text></svg>`;
 }
 const skyAll=(set,bare)=>STATES.map(s=>skySvg(s,set,bare)).join('');
 
@@ -413,8 +382,8 @@ const chips=(a)=>`<div class="chips">${a.map(c=>`<span class="chip${c[2]?' q':''
 const qa=(txt)=>`<div class="qa"><div class="line" aria-label="Add a task">${txt}<i></i></div><button class="plus" aria-label="Add">${ic('plus')}</button></div>`;
 
 /* A */
-const A_SETS=[['hills','Hills'],['sea','Sea'],['city','City'],['mine','My photo']];
-function aTop(set){return `<div class="a-top"><div class="sky">${skyAll(set)}</div><div class="scrim"></div><span class="ph">Stand-in sky</span>
+const A_SETS=[['photo','Sky photos'],['mine','My photo']];
+function aTop(set){return `<div class="a-top"><div class="sky">${skyAll(set)}</div><div class="scrim"></div>
  <div class="a-bar"><span class="wm">Zimpost</span><div><button class="rb" aria-label="Search">${ic('search')}</button><button class="rb" aria-label="Change the sky picture" data-act="skyjump">${ic('pic')}</button></div></div>
  <div class="a-txt">
   <div class="when"><span data-st="sunrise">Sunrise now, 7:52 AM</span><span data-st="day">Morning, 9:20 AM</span><span data-st="sunset">Sunset now, 5:19 PM</span><span data-st="night">Night, 9:30 PM</span></div>
@@ -423,7 +392,7 @@ function aTop(set){return `<div class="a-top"><div class="sky">${skyAll(set)}</d
    <span class="track" aria-hidden="true"><b data-st="sunrise" style="width:2%"></b><b data-st="day" style="width:16%"></b><b data-st="sunset" style="width:97%"></b><b data-st="night" style="width:100%;background:#9FB2E8"></b></span></div>
  </div></div>`}
 function renderA(){
-  $('#A').innerHTML=aTop('hills')+`<div class="sheet"><div class="grab"></div>
+  $('#A').innerHTML=aTop('photo')+`<div class="sheet"><div class="grab"></div>
    <div class="a-row"><span class="k">Now</span><button class="sw" aria-pressed="false" data-act="one">Just one thing<span class="t"></span></button></div>
    <div class="card now"><span class="k"><span data-st="sunrise">In 1 h 38 min</span><span data-st="day">In 10 minutes</span><span data-st="sunset">On now</span><span data-st="night">Done for today</span></span>
     <h3><span data-st="sunrise">Team call</span><span data-st="day">Team call</span><span data-st="sunset">Piano</span><span data-st="night">Nothing more today</span></h3>
@@ -432,13 +401,14 @@ function renderA(){
    <div class="a-rest">
     <div><span class="k">Your big tiles</span><div class="stack" style="margin-top:8px">${tile('weather',true)}${tile('calendar',false)}${tile('todo',false)}</div></div>
     <div class="small">${['news','meals','sports'].map(i=>tile(i,false)).join('')}</div>
-    <div id="skyset"><span class="k">Your sky</span><div class="skies" style="margin-top:8px">${A_SETS.map((s,i)=>`<button aria-pressed="${i===0}" data-set="${s[0]}"><span class="th">${skySvg('day',s[0]).replace('class="s-day"','')}</span>${s[1]}</button>`).join('')}</div></div>
+    <div id="skyset"><span class="k">Your sky</span><div class="skies" style="margin-top:8px">${A_SETS.map((s,i)=>`<button aria-pressed="${i===0}" data-set="${s[0]}"><span class="th">${skySvg('day',s[0]).replace('class="s-day"','')}</span>${s[1]}</button>`).join('')}</div>
+     <div id="mine" hidden><label class="btn s pick">${ic('pic')}Choose from your photos<input type="file" id="minefile" accept="image/*" class="vh"></label><p class="muted">Zimpost asks first. It gets only the photo you pick, and the photo stays on this phone.</p></div></div>
    </div></div>
    <div class="a-foot"><div class="dock">${qa('Dentist Friday 9am')}${chips([['cal','Fri, Dec 25'],['clock','9:00 AM'],['list','To-do']])}</div>${tabs()}</div>`;
-  $('#An').innerHTML=notes('A',aTop('hills'),[
+  $('#An').innerHTML=notes('A',aTop('photo'),[
    'New: <b>Light left.</b> How much daylight is left, as a line that fills through the day.',
    'New: <b>Just one thing.</b> One switch hides everything but the next thing to do.',
-   'Customise: <b>Your sky.</b> Pick a photo set or your own photo (it stays on the phone).',
+   'Customise: <b>Your sky.</b> Use the sky photos or your own photo (it stays on the phone). More photo sets can follow.',
    'Quick add stays at the bottom of the screen, under the thumb, while the page scrolls.']);
 }
 /* B */
@@ -450,9 +420,9 @@ function orbAt(t){let f,night=false;if(stateAt(t)!=='night')f=Math.min(1,Math.ma
   return {x:8+84*f,y:night?50-30*Math.sin(Math.PI*f):50-40*Math.sin(Math.PI*f),night}}
 const temp=t=>{const k=[[360,3],[540,7],[780,12],[1020,10],[1260,6],[1440,4]];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i];return Math.round(a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]))}return 4};
 function bTop(t){const o=orbAt(t),s=stateAt(t);return `<div class="b-top" data-sky="${s}"><div class="sky">${skyAll('sea',true)}</div>
-  <svg class="arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 50 Q50 -30 92 50" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".5" stroke-dasharray="1.2 1.6" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 50 Q50 -30 92 50" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".5" stroke-dasharray="1.2 1.6" vector-effect="non-scaling-stroke"/></svg>
   <div class="orb${o.night?' moon':''}" style="left:${o.x}%;top:${o.y}%"></div>
-  <span class="b-wm">Zimpost</span><span class="ph">Stand-in sky</span>
+  <span class="b-wm">Zimpost</span>
   <div class="plate"><div class="when">${NAME[s]}${s==='sunrise'?' 7:52 AM':s==='sunset'?' 5:19 PM':''}</div><div class="dow">Wednesday</div><div class="date">December 23</div></div></div>`}
 const NOW=560;
 function bInfo(t){const on=EV.find(e=>e[0]<=t&&t<e[1]),nx=EV.find(e=>e[0]>t);let h,p,f='';
@@ -486,7 +456,7 @@ function notesB(){return `<h3>The four skies</h3><div class="minis">${STATES.map
 /* C */
 const POSTMARK=`<svg class="pm" viewBox="0 0 104 104" role="img" aria-label="Postmark: Zimpost, 23 December 2026"><circle class="bg" cx="52" cy="52" r="50"/><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="52" cy="52" r="46"/><circle cx="52" cy="52" r="30"/></g><defs><path id="pmc" d="M52 52m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><text font-family="system-ui,sans-serif" font-size="9" font-weight="700" letter-spacing="1" fill="currentColor"><textPath href="#pmc" startOffset="2%">ZIMPOST · TODAY · ZIMPOST · TODAY ·</textPath></text><text x="52" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="17" fill="currentColor">23</text><text x="52" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="8.5" letter-spacing="1" fill="currentColor">DEC 2026</text></svg>`;
 function cTop(){return `<div class="mast"><b>Zimpost</b><span><span data-stg="am">Morning post</span><span data-stg="pm">Evening post</span></span></div>
- <div class="pc"><div class="pic"><div class="sky">${skyAll('hills')}</div><span class="ph">Stand-in sky</span>
+ <div class="pc"><div class="pic"><div class="sky">${skyAll('hills')}</div>
   <div class="label"><div class="dow">Wednesday</div><div class="date">23 December <span data-st="sunrise">· sunrise 7:52</span><span data-st="day">· 9:20 AM</span><span data-st="sunset">· sunset 5:19</span><span data-st="night">· night</span></div></div></div>${POSTMARK}</div>`}
 const C_ORDER=['weather','calendar','todo','news','meals','sports'];
 function renderC(){
@@ -505,6 +475,10 @@ function renderC(){
 }
 function notes(k,topHtml,li){return `<h3>The four skies</h3><div class="minis">${STATES.map(s=>`<figure class="mini" data-sky="${s}"><div class="z">${topHtml}</div><figcaption>${NAME[s]}</figcaption></figure>`).join('')}</div><h3>What is new here</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 
+/* own photo: picked with the phone's own picker, read on the device, never sent */
+let MINE=null;const SKY_MAIN='#A .a-top .sky,#btop .sky,#C .pc .sky';
+function showSky(url,set){$$(SKY_MAIN).forEach(k=>{k.innerHTML=url?STATES.map(s=>`<img class="s-${s}" alt="">`).join(''):skyAll(k.closest('#A')?set:'photo');if(url)k.querySelectorAll('img').forEach(i=>i.src=url)})}
+document.addEventListener('change',e=>{if(e.target.id!=='minefile')return;const f=e.target.files[0];if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{MINE=r.result;showSky(MINE,'mine')};r.readAsDataURL(f)});
 /* state */
 const root=$('#root');
 function setSky(s){root.dataset.cur=s;$('#A').dataset.sky=s;$('#C').dataset.sky=s;setB(B_AT[s]);$$('#bar [data-sky]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sky===s))}
@@ -524,7 +498,7 @@ document.addEventListener('click',e=>{
   const t=b.closest('.tile');
   if(t&&b.parentNode===t){const o=t.dataset.open!=='true';t.dataset.open=o;b.setAttribute('aria-expanded',o);
     if(t.closest('#copen')&&!o){t.remove();$(`[data-stamp=${t.dataset.tile}]`).setAttribute('aria-pressed','false')}return}
-  if(b.dataset.set){$$('#A .skies button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#A .a-top .sky').innerHTML=skyAll(b.dataset.set);return}
+  if(b.dataset.set){$$('#A .skies button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#mine').hidden=b.dataset.set!=='mine';showSky(b.dataset.set==='mine'&&MINE?MINE:null,b.dataset.set);return}
   if(b.dataset.act==='one'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$('#A').classList.toggle('one-on',on);return}
   if(b.dataset.act==='skyjump'){$('#A').classList.remove('one-on');$('#A [data-act=one]').setAttribute('aria-pressed','false');$('#skyset').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
   if(b.dataset.act==='now')return setB(NOW);
