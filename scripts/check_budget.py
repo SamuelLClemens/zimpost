@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "site" / "js"
 BOOT_JS_BUDGET = 198_000     # measured 188,739 (app.js plus Today and the card pages; other screens are lazy)
 CSS_BUNDLE_BUDGET = 158_000  # measured 155,472 on 2026-12-23 (ZP-RD2-1 raised it from 155,000: main stood at 153,982 and the sky header adds 1,490)
-FONT_BUDGET = 70_000         # measured 67,148: one Fraunces file, Latin, weights 600 to 700 (ZP-RD2-1b)
+FONT_BUDGET = 130_000        # measured 126,492: Fraunces Latin and Latin-ext, weights 600 to 700 (ZP-RD2-1b)
 STATIC = re.compile(r"""(?:^|\n)\s*(?:import|export)\b[^'"`;]*?\bfrom\s*["']([^"']+)["']|(?:^|\n)\s*import\s*["']([^"']+)["']""")
 
 

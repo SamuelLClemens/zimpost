@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness as h
 
 FONT = "fonts/fraunces-latin.woff2"
+EXT = "fonts/fraunces-latin-ext.woff2"
 # Wednesday 30 September 2026, 10:00 UTC, fixed before any page script runs.
 CLOCK = """(() => { const D = Date; const delta = D.parse('2026-09-30T10:00:00Z') - D.now();
   class F extends D { constructor(...a) { if (a.length === 0) super(D.now() + delta); else super(...a); } static now() { return D.now() + delta; } }
@@ -82,10 +83,14 @@ def run(c, width, scheme, missing):
         if missing:
             return
         # Letters outside the file (a typed title) must come whole from the fallback, never as letter plus loose accent.
-        cdp.value("document.querySelector('.now-title').textContent = '\\u017a\\u0107\\u0144\\u015b'; true")
+        cdp.value("document.querySelector('.now-title').textContent = '\\u1ec7\\u1ee3'; true")
         other = families(cdp, ".now-title")
-        c.ok(other and "Fraunces" not in "".join(other), f"{label}: accented letters outside the file come from one system font", str(other))
+        c.ok(other and "Fraunces" not in "".join(other), f"{label}: accented letters outside the files come from one system font", str(other))
         cdp.value("document.querySelector('.now-title').textContent = 'Z\\u00fcrich, \\u0141\\u00f3d\\u017a'; true")
+        cdp.value("document.fonts.load('600 26px Fraunces', document.querySelector('.now-title').textContent).then(() => true)", wait=True)
+        h.settle(cdp, 300, 4000)
+        ext = families(cdp, ".now-title")
+        c.ok(ext and all("Fraunces" in f for f in ext), f"{label}: Polish letters are drawn by the Latin-ext file", str(ext))
         shot(cdp, f"{width}-{scheme}-accents")
         asked = [e["params"]["request"]["url"] for e in cdp.events if e.get("method") == "Network.requestWillBeSent"]
         outside = [u for u in asked if urlsplit(u).scheme in ("http", "https") and urlsplit(u).port != srv.port]
@@ -97,8 +102,8 @@ def run(c, width, scheme, missing):
             c.ok(big["fits"], f"{label}: the date still fits at twice the size", str(big))
         # Offline: the worker holds the file, and the page reloads with the server gone.
         h.wait_for(cdp, "navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)", timeout=30)
-        held = h.wait_for(cdp, f"caches.match(new URL('{FONT}', location.href).href).then((r) => !!r)", timeout=30)
-        c.ok(held, f"{label}: the font is in the offline cache")
+        held = h.wait_for(cdp, f"Promise.all(['{FONT}', '{EXT}'].map((u) => caches.match(new URL(u, location.href).href))).then((r) => r.every(Boolean))", timeout=30)
+        c.ok(held, f"{label}: the fonts are in the offline cache")
         srv.close()
         srv.httpd.server_close()
         cdp.call("Network.setCacheDisabled", cacheDisabled=True)

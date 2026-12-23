@@ -1,9 +1,9 @@
 # Handoff: 2026-12-23 (ZP-RD2-1b; earlier in `docs/PLAN-DONE.md`)
 
 ## Shipped
-- ZP-RD2-1b, the Fraunces typeface, self-hosted: `site/fonts/` (one woff2, weights 600 to 700, 67,148
-  bytes, plus `OFL.txt`; owner approved the download). Used for the name, the date on Today, the Now
-  title and empty-page titles. Source and checksums: `docs/fonts.md`. New `FONT_BUDGET` 70,000.
+- ZP-RD2-1b, the Fraunces typeface, self-hosted: `site/fonts/` (Latin 67,148 and Latin-ext 59,344 bytes, weights
+  600 to 700, plus `OFL.txt`; owner approved both downloads). Used for the name, the date on Today, the Now
+  title and empty-page titles. Source and checksums: `docs/fonts.md`. New `FONT_BUDGET` 130,000.
 - Verified: `check.py`, every browser test, `test_font.py` at 320, 375 and 1440 px, light and dark,
   offline, and with the font file missing.
 - Not tried: the owner's iPhone Home Screen, VoiceOver.
