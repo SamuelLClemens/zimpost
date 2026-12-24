@@ -1,5 +1,5 @@
 {
- "version": "3c1dd46804",
+ "version": "335c24c078",
  "files": {
   "index.html": "b0d932054715",
   "sw.js": "51e9245da276",
@@ -50,7 +50,7 @@
   "js/lib/checkup-rules.js": "b689551d73a7",
   "js/lib/daily.js": "9c0672dd0fac",
   "js/lib/day-log.js": "0913a9c4bb83",
-  "js/lib/dayline-calc.js": "1ecbdc97d273",
+  "js/lib/dayline-calc.js": "29cb8e48bd8d",
   "js/lib/dayline.js": "13b5c02a2c7a",
   "js/lib/daywx-calc.js": "13e5590310cb",
   "js/lib/daywx.js": "00eff6b3d4e2",
@@ -134,7 +134,7 @@
   "js/lib/update.js": "5cfa33768212",
   "js/lib/weather.js": "9b1b996752f6",
   "js/lib/when-text.js": "179eac8bcbbb",
-  "js/lib/wx-rain.js": "f85cee5e53e5",
+  "js/lib/wx-rain.js": "c2737b194907",
   "js/lib/wx-sea.js": "7a267d51b247",
   "js/lib/wx-sky.js": "2bb013820749",
   "js/lib/wx-ui.js": "d1d05849b8c9",
@@ -169,7 +169,7 @@
   "js/widgets/stocks.js": "fcefeb331232",
   "js/widgets/todo.js": "81a51203afe3",
   "js/widgets/tools.js": "e4a23b2d1771",
-  "js/widgets/weather.js": "645ab665db44",
+  "js/widgets/weather.js": "fdd40a8e1985",
   "data/maps/ad.json": "d752f8a6bc83",
   "data/maps/ae.json": "5ea11ce74f33",
   "data/maps/af.json": "1979ac3a010a",

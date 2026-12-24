@@ -21,6 +21,8 @@ eq("an end equal to the start is a point", items([ev("Call", "09:30", "09:30")])
 eq("an end before the start runs to the end of the day", items([ev("Party", "22:00", "01:00")]), [["Party", 1320, 1500]]);
 eq("an event of several days runs past tomorrow", items([{ ...ev("Fair", "09:00", "17:00"), endDate: "2026-12-25" }]), [["Fair", 540, 3900]]);
 eq("on its second day it is on from midnight", items([{ ...ev("Fair", "09:00", "17:00", Y), endDate: "2026-12-24" }]), [["Fair", 0, 2460]]);
+eq("on its third day and later it is still on", items([{ ...ev("Fair", "09:00", "17:00", "2026-12-20"), endDate: "2026-12-24" }]), [["Fair", 0, 2460]]);
+eq("one that ended before today is gone", items([{ ...ev("Fair", "09:00", "17:00", "2026-12-20"), endDate: "2026-12-22" }]), []);
 eq("yesterday's overnight event carries into this morning", items([ev("Night shift", "22:00", "06:00", Y)]), [["Night shift", 0, 360]]);
 eq("yesterday's ordinary events are not listed", items([ev("Old", "10:00", "11:00", Y), ev("Old allday", "", "", Y, true)]), []);
 eq("the line starts at 6 AM", firstMinute([], 9 * 60), 360);

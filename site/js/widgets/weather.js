@@ -8,7 +8,7 @@ import {
   loadWeather, weatherKey, asOfNow, sourceDay, sourceHour, wmo, describe,
   WX_MODELS, WX_MODEL_LABELS,
 } from "../lib/weather.js";
-import { rainSection } from "../lib/wx-rain.js";
+import { rainSection, hourAhead } from "../lib/wx-rain.js";
 import { makeFmt, compass, metricSeg, sourceSeg, next24h, ringSvg, hourDetail, calendar } from "../lib/wx-ui.js";
 import { wxAgo, wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
 import { fetchMarine, seaSection, SEA_FRESH_MS } from "../lib/wx-sea.js";
@@ -256,7 +256,7 @@ export async function render(host, ctx) {
     const view = asOfNow(data.rec);
     if (!view) return null;
     const daily = view.daily.map((d) => sourceDay(d, state.source));
-    const hourly = view.hourly.map((x) => sourceHour(x, state.source));
+    const hourly = hourAhead(view.hourly.map((x) => sourceHour(x, state.source)));
     return { view, daily, hourly, src: { ...view, daily, hourly } };
   }
 

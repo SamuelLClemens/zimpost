@@ -40,7 +40,7 @@ MEASURE = """(() => {
     now: r(page.querySelector('.now')), nowText: r(page.querySelector('.now-title')), nowTitle: page.querySelector('.now-title').textContent, nowState: page.querySelector('.now').dataset.state,
     nextRows: rows('.nx .trow:not(.trow-empty)'), laterRows: rows('.later-list .trow'), laterOpen: page.querySelector('.later').open,
     laterCount: page.querySelector('.later-cnt').textContent,
-    tiles: tiles.length, tileTops: tiles.slice(1, 3).map((e) => Math.round(e.getBoundingClientRect().top)), tileOpen: tiles.filter((e) => e.dataset.collapsed === '0').length,
+    tiles: tiles.length, tileTops: tiles.slice(2, 4).map((e) => Math.round(e.getBoundingClientRect().top)), tileOpen: tiles.filter((e) => e.dataset.collapsed === '0').length,
     cardsHead: page.querySelector('.cards-h small').textContent,
     controls: controls.length, small: small.map((e) => e.tagName + '.' + (e.className.baseVal === undefined ? e.className : '') + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 8),
     foot: r(document.querySelector('.foot')), cls: window.__cls,
@@ -107,7 +107,7 @@ def main():
         c.ok(m["tiles"] == n_cards and m["cardsHead"] == str(n_cards), "one tile per live card and the count in the heading", f"{m['tiles']} {m['cardsHead']} of {n_cards}")
         c.ok(m["tileOpen"] == 0, "every tile starts closed")
         if width < 1024:
-            c.ok(m["tileTops"][0] == m["tileTops"][1], "two tiles side by side on a phone (Weather leads at full width, so the second and third)", str(m["tileTops"]))
+            c.ok(m["tileTops"][0] == m["tileTops"][1], "two tiles side by side on a phone (Weather and News lead at full width, so the third and fourth)", str(m["tileTops"]))
         c.ok(not m["small"], f"0 controls under 44 px (of {m['controls']})", str(m["small"]))
         c.ok(m["h2"].startswith("H2H3H2H2H3"), "headings: Now with its title, Next, Your cards, then card titles as h3", m["h2"])
         if os.environ.get("SHOTS"):

@@ -99,7 +99,7 @@ def main():
         c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '0' && !document.querySelector('.wcard[data-type=sports] .wcard-body').hidden", timeout=5)), "a tap on the summary opens the card")
         c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-fold')"), "the chevron is tapped")
         c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '1'", timeout=5)), "the chevron still folds the card, once")
-        c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-icon')"), "the icon area is tapped")
+        c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-head')"), "the head beside the title is tapped")
         c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '0'", timeout=5)), "a tap beside the title opens the card")
         if shots:
             Path(shots).mkdir(parents=True, exist_ok=True)

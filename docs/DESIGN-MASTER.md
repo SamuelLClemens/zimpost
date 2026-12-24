@@ -347,7 +347,7 @@ Every file merged here stays in place. Paths are relative to `/Users/zim/Claude 
 - `docs/PLAN.md` (design parts, by grep and ranges) and `docs/HANDOFF.md` (read in full), both also at `origin/main`
 - `origin/main:docs/redesign-2026-12.md` (read in full), `origin/main:docs/mockups/zp-redesign-2026-12-17/README.md`, `docs/mockups/zp-today-2026-12-16/README.md`
 - `origin/main:docs/IDEAS.md` and `origin/main:docs/PLAN-DONE.md` (diff against local read)
-- Referenced, not read: `docs/nightaroo-in-zimpost.md`, `docs/stocks-free-data.md`, `docs/sports-source.md`, `docs/what-leaves-your-phone.md`, `docs/SCORE-2026-12-14.md`, `docs/MEASURE-2026-12-14.md`, `docs/PLAN-FABLE-2026-12-14.md`, `docs/PLAN-DONE.md` (local), `docs/audit-shots/`, `docs/proof/`
+- Referenced, not read: `docs/nightaroo-in-zimpost.md`, `docs/stocks-free-data.md`, `docs/sports-source.md`, `docs/what-leaves-your-phone.md`, `docs/MEASURE-2026-12-14.md`, `docs/PLAN-FABLE-2026-12-14.md`, `docs/PLAN-DONE.md` (local), `docs/audit-shots/`, `docs/proof/`
 - `site/css/tokens.css` (first 80 lines read, local `main`)
 
 **Shared files in `/Users/zim/Claude Code/`**

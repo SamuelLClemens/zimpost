@@ -25,20 +25,22 @@ export function dayItems({ tasks, events, today }) {
   }
   for (const e of Array.isArray(events) ? events : []) {
     if (!e || typeof e.title !== "string" || !e.title) continue;
-    if (e.date !== today && e.date !== yesterday) continue;
+    // An earlier day counts when the event ran overnight from yesterday or its end date has not passed.
+    const earlier = e.date < today;
+    if (e.date !== today && e.date !== yesterday && !(earlier && e.endDate >= today)) continue;
     const start = e.allDay ? null : toMin(e.time);
     if (start === null) { if (e.date === today) allDay.push(e.title); continue; }
     const endMin = toMin(e.end);
     let end = null;
     if (endMin !== null) {
       const last = e.endDate || (endMin < start ? addDays(e.date, 1) : e.date);
-      let days = 0; // whole days it spans, counted only as far as the line needs
-      for (let d = e.date; d < last && days < 4; d = addDays(d, 1)) days++;
+      let days = 0; // whole days still ahead (from today for an event that began earlier), only as far as the line needs
+      for (let d = earlier ? today : e.date; d < last && days < 4; d = addDays(d, 1)) days++;
       const total = days * 1440 + endMin;
-      if (total > start) end = total;
+      if (earlier ? last >= today && total > 0 : total > start) end = total;
     }
     if (e.date === today) { timed.push({ start, end, title: e.title }); continue; }
-    if (end !== null && end > 1440) timed.push({ start: 0, end: end - 1440, title: e.title }); // began yesterday
+    if (end !== null) timed.push({ start: 0, end, title: e.title }); // began earlier
   }
   timed.sort((a, b) => a.start - b.start || (b.end || b.start) - (a.end || a.start) || (a.title < b.title ? -1 : 1));
   return { timed, allDay };
