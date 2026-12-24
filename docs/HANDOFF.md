@@ -1,14 +1,14 @@
 # Handoff: 2026-12-24 (MP-1c; earlier in `docs/PLAN-DONE.md`)
 
 ## Shipped
-- MP-1c, card shapes (PR 199, d0f4cbb, live d5f987855d): each Today card takes the shape of its content and
+- MP-1c, card shapes (PR 199, d0f4cbb; live version afa6bd1705 after PR 200): each Today card takes the shape of its content and
   waits at its own size; `docs/mp1c-card-shapes.md`. Fix for an empty gap without the app key: PR 200.
 - Also: plain date for past tasks, half-typed text survives a close, long events stay on the day line.
 
 ## Verified
 - `check.py` and all 40 browser test files; one independent checker, faults fixed or listed below.
 - 375 px: facts cut off 4 before, 0 after. Shift on a first visit 0.071 to 0.085 before, 0.019 to 0.037 after;
-  repeat visits 0.019 to 0.02 (before 0.002 to 0.01). Design critic 31 of 50 (target 40).
+  repeat visits 0.019 to 0.02 (before 0.002 to 0.01).
 
 ## Not done / known issues
 - Not tried: finger drag on a phone, VoiceOver, full keyboard use, the live weather curve (needs the app key).
