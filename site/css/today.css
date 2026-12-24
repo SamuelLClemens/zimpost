@@ -28,7 +28,7 @@
 .sky-over[data-fall]::after { content: ""; position: absolute; inset: 0; }
 .sky-over[data-fall="rain"]::after { background: repeating-linear-gradient(105deg, transparent 0 13px, var(--sky-drop) 13px 14px, transparent 14px 27px); -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 38px); mask-image: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 38px); }
 .sky-over[data-fall="snow"]::after { background: radial-gradient(circle 2px, var(--sky-on) 90%, transparent) 0 0 / 46px 58px, radial-gradient(circle 1.5px, var(--sky-on) 90%, transparent) 23px 27px / 46px 58px; opacity: 0.7; }
-.skyhead .today-when { padding: var(--sp-1) var(--sp-3) var(--sp-2); margin: var(--sp-2) var(--sp-2) 0; justify-self: start; align-self: flex-start; max-inline-size: calc(100% - 2 * var(--sp-2)); box-sizing: border-box; border-radius: var(--r-card); background: var(--sky-veil-t); }
+.skyhead .today-when { padding: var(--sp-1) var(--sp-3) var(--sp-2); margin: var(--sp-2) var(--sp-2) 0; box-sizing: border-box; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--sky-veil-t); }
 .skyhead .today-date, .day-title, .sky-read b { text-shadow: 0 1px 6px var(--sky-veil-1); }
 .skyhead .today-kick { color: var(--sky-on); }
 .skyhead .today-date { font-size: 22px; }

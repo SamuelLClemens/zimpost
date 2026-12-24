@@ -160,7 +160,8 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     // Both show the same minute, so at a like height they would cover each other: the moon steps aside.
     const s = map.sunAt(min);
     const mn = map.moonAt(min);
-    q(".day-moon").toggleAttribute("data-beside", !!s && !!mn && Math.abs(s.y - mn.y) < 0.3);
+    if (s && mn && Math.abs(s.y - mn.y) < 0.34) q(".day-moon").dataset.beside = s.y < 0.55 ? "below" : "above";
+    else delete q(".day-moon").dataset.beside;
     arc.dataset.kind = m.kind;
     const time = (ms) => { const [h, mi] = placeClock(ms, off === null ? undefined : off).split(":").map(Number); return timeText(h, mi, prefs().clock); };
     const list = (b) => turns(b).map((x) => t(x.kind === "rise" ? "sky.rises" : "sky.sets", { time: time(x.ms) })).join(", ");

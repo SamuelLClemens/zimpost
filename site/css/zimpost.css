@@ -1528,7 +1528,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .sky-over[data-fall]::after { content: ""; position: absolute; inset: 0; }
 .sky-over[data-fall="rain"]::after { background: repeating-linear-gradient(105deg, transparent 0 13px, var(--sky-drop) 13px 14px, transparent 14px 27px); -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 38px); mask-image: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 38px); }
 .sky-over[data-fall="snow"]::after { background: radial-gradient(circle 2px, var(--sky-on) 90%, transparent) 0 0 / 46px 58px, radial-gradient(circle 1.5px, var(--sky-on) 90%, transparent) 23px 27px / 46px 58px; opacity: 0.7; }
-.skyhead .today-when { padding: var(--sp-1) var(--sp-3) var(--sp-2); margin: var(--sp-2) var(--sp-2) 0; justify-self: start; align-self: flex-start; max-inline-size: calc(100% - 2 * var(--sp-2)); box-sizing: border-box; border-radius: var(--r-card); background: var(--sky-veil-t); }
+.skyhead .today-when { padding: var(--sp-1) var(--sp-3) var(--sp-2); margin: var(--sp-2) var(--sp-2) 0; box-sizing: border-box; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--sky-veil-t); }
 .skyhead .today-date, .day-title, .sky-read b { text-shadow: 0 1px 6px var(--sky-veil-1); }
 .skyhead .today-kick { color: var(--sky-on); }
 .skyhead .today-date { font-size: 22px; }
@@ -1762,9 +1762,9 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .day-top { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: space-between; color: var(--sky-on); }
 .day-read, .day[data-notown] .day-top .day-rail { margin-block-end: var(--sp-2); }
 .day-legend { margin: 0; overflow-wrap: anywhere; }
-.day-read { justify-self: start; max-inline-size: calc(100% - 2 * var(--sp-2)); box-sizing: border-box; margin: var(--sp-1) var(--sp-2) 0; padding: var(--sp-1) var(--sp-3) var(--sp-2); border-radius: var(--r-card); background: var(--sky-veil-t); }
+.day-read { box-sizing: border-box; margin-block-start: 0; margin-inline: var(--sp-2); padding: var(--sp-1) var(--sp-3) var(--sp-2); border-radius: 0 0 var(--r-card) var(--r-card); background: var(--sky-veil-t); }
 .day-title, .day-sub { display: block; margin-block-start: var(--sp-1); }
-.day-title { font-family: var(--font-display); font-size: 32px; line-height: 1.1; }
+.day-title { font-family: var(--font-display); font-size: 32px; line-height: 1.1; text-wrap: balance; }
 .day-title:empty, .day-sub:empty { display: none; }
 /* The sky map: the sun and the moon above the horizon, on the rail's own line of time. The dark casing keeps the two
    ways readable on a white cloud; no veil, so the photo stays bright here. */
@@ -1783,10 +1783,12 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .day-sky > .day-sun { inline-size: 34px; block-size: 34px; margin-block-start: -17px; margin-inline-start: -17px; border: 1px solid var(--sky-ink); background: var(--sky-sun); color: var(--sky-ink); box-shadow: 0 0 0 3px var(--sky-glow), 0 0 18px 6px var(--sky-sun); }
 .day-sun .li { inline-size: 26px; block-size: 26px; }
 .day-sky > .day-moon { background: var(--sky-ink); color: var(--sky-moon); }
-.day-sky > .day-moon[data-beside] { margin-block-start: -48px; }
+.day-sky > .day-moon[data-beside="above"] { margin-block-start: -50px; }
+.day-sky > .day-moon[data-beside="below"] { margin-block-start: 22px; }
 .day-moon .li { inline-size: 20px; block-size: 20px; stroke-width: 2; }
-.day-top .day-rail { margin-inline: var(--sp-2); padding-block: var(--sp-1); border-radius: var(--r-card); background: var(--sky-veil-t); }
-.day-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); margin: var(--sp-1) var(--sp-2) var(--sp-2); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-card); background: var(--sky-veil-t); }
+.day-top .day-rail { margin-inline: var(--sp-2); padding-block: var(--sp-1); border-radius: var(--r-card) var(--r-card) 0 0; background: var(--sky-veil-t); }
+.day[data-notown] .day-top .day-rail { border-radius: var(--r-card); }
+.day-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); margin: 0 var(--sp-2) var(--sp-2); padding: var(--sp-1) var(--sp-3); border-radius: 0 0 var(--r-card) var(--r-card); background: var(--sky-veil-t); }
 .day-rail { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
 .day-marks { position: absolute; inset-block-start: var(--sp-1); inset-inline-start: 15px; inline-size: calc(100% - 30px); block-size: 44px; overflow: visible; pointer-events: none; }
 .day-base { stroke: var(--sky-on); stroke-width: 3; stroke-linecap: round; }
@@ -1817,6 +1819,6 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .wx-sunline { stroke: var(--border-strong); stroke-dasharray: 3 3; }
 .wx-mark { stroke: var(--accent-fill); stroke-width: 2; }
 .wx-num { font-size: 12px; fill: var(--text); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
-@media (max-width: 400px) { .day-legend { font-size: 12px; } }
+@media (max-width: 400px) { .day-legend { font-size: 12px; } .day-title { font-size: 28px; } }
 @media (min-width: 900px) { .day-sky { block-size: 150px; } }
 .day[data-wait] .day-wx { min-block-size: 110px; }
