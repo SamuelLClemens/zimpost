@@ -150,7 +150,12 @@ function summary(el, text, ready, empty, face) {
     if (f.marks) {
       const row = document.createElement("i");
       row.setAttribute("aria-hidden", "true");
-      for (const n of f.marks) row.appendChild(document.createElement("i")).className = n ? `on n${Math.min(Number(n), 3)}` : "";
+      for (const mark of f.marks) {
+        const [n, day] = [].concat(mark);
+        const bar = row.appendChild(document.createElement("i"));
+        bar.className = n ? `on n${Math.min(n, 3)}` : "";
+        if (day) bar.dataset.d = day;
+      }
       sum.append(row);
     }
   } else delete el.dataset.face;

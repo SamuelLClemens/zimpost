@@ -371,7 +371,7 @@ export async function render(host, ctx) {
     const later = items().filter((it) => it.date > today && it.source !== "days").sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")))[0];
     const upcoming = later ? `${later.date === log.addDays(today, 1) ? "Tomorrow" : log.dateOf(later.date).toLocaleDateString(undefined, { weekday: "short" })}${later.time ? ` ${later.time}` : ""} ${later.title}` : "";
     ctx.summary(next ? `${next.time ? `${/^\d\d:\d\d$/.test(next.time) ? timeText(+next.time.slice(0, 2), +next.time.slice(3, 5), fmtPrefs().clock) : next.time} ` : ""}${next.title}` : todays.length ? "Done for today" : upcoming || "Nothing today", false, false,
-      { as: "week", parts: [["span", inWeek ? `${inWeek} in the next 7 days` : "Quiet week"]], marks: week });
+      { as: "week", parts: [["span", inWeek ? `${inWeek} in the next 7 days` : "Next 7 days"]], marks: week.map((n, i) => [n, log.dateOf(log.addDays(today, i)).toLocaleDateString(undefined, { weekday: "narrow" })]) });
   }
 
   function paint() {

@@ -127,7 +127,12 @@ export async function render(host, ctx) {
     });
     if (parts.length) {
       line.innerHTML = parts.map((p) => `<span class="gl-part gl-${p.id}">${esc(p.text)}</span>`).join("");
-      ctx.summary(parts.map((p) => p.text).join(" · "));
+      // A Today tile leaves out what Next and the day line already say (MP-1c): a count, not the event again.
+      const today = cal.ymd(new Date());
+      const n = st.events.filter((e) => e.date === today).length;
+      const rest = parts.filter((p) => p.id !== "next" && p.id !== "sun").map((p) => p.text);
+      if (show.showNext && n) rest.push(`${n} event${n === 1 ? "" : "s"} today`);
+      ctx.summary(parts.map((p) => p.text).join(" · "), false, false, { as: "line", parts: [["span", rest.join(" · ") || "Your day, read aloud"]] });
     } else {
       const off = TOGGLES.every((t) => !show[t.key]);
       const msg = off ? "All parts are switched off. Turn them on under Settings, What shows on Home, Edit." : "Nothing to show yet. Add a place or a calendar in Settings.";

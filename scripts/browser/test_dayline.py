@@ -42,6 +42,9 @@ NOPLACE = """(async () => { const st = await import('/js/lib/store.js'); st.set(
 # ?fail=1: the calendar does not answer.
 FAIL = """(() => { if (!new URLSearchParams(location.search).get('fail')) return; const real = window.fetch;
   window.fetch = (url, init) => String(url).startsWith('/api/calendar') ? Promise.resolve(new Response('{}', { status: 500 })) : real(url, init); })()"""
+# ?long=1: a timed event that began two days before the day shown.
+LONGEV = """(() => { if (!new URLSearchParams(location.search).get('long')) return; const real = window.fetch;
+  window.fetch = (url, init) => String(url).startsWith('/api/calendar') ? Promise.resolve(new Response(JSON.stringify({events: [{id: 't1', title: 'Retreat', start: '2027-03-07T09:00:00Z', end: '2027-03-09T16:00:00Z', allDay: false}]}), {status: 200})) : real(url, init); })()"""
 # ?slow=1: the calendar answers after 6 seconds.
 SLOW = """(() => { if (!new URLSearchParams(location.search).get('slow')) return; const real = window.fetch;
   window.fetch = (url, init) => String(url).startsWith('/api/calendar') ? new Promise((r) => setTimeout(r, 6000)).then(() => real(url, init)) : real(url, init); })()"""
@@ -107,7 +110,7 @@ def main():
     chrome, profile, cdp = h.start_chrome(width, 812)
     try:
         cdp.call("Emulation.setFocusEmulationEnabled", enabled=True)
-        for src in (news.STUB, fx.STUB, ZONE, CLOCK, NOPIC, FAIL, SLOW):
+        for src in (news.STUB, fx.STUB, ZONE, CLOCK, NOPIC, FAIL, SLOW, LONGEV):
             cdp.call("Page.addScriptToEvaluateOnNewDocument", source=src)
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
@@ -325,6 +328,10 @@ def main():
         f = cdp.value(DAY)
         c.ok(f["failed"], "a calendar that does not load: the line says it may be incomplete", str(f))
         fits(f, "failed calendar")
+
+        show(GVA, "2027-03-09T11:00:00Z", 3600, "&long=1")
+        h.wait_for(cdp, "document.querySelector('.day').textContent.includes('Retreat')", timeout=15)
+        c.ok("Retreat" in cdp.value(DAY)["title"] + cdp.value(DAY)["sub"], "a timed event in its third day is still on the line", str(cdp.value(DAY)))
 
         # 8. Leaving Today leaves nothing behind.
         cdp.value("location.hash = '#/calendar'; true")

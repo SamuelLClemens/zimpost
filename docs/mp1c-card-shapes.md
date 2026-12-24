@@ -14,7 +14,7 @@
 | say | one sentence in the display face | calm |
 | line | plain text | stocks, notes, sports, meals, glance, any card with nothing to count |
 
-To-do and Calendar repeat Now and Next, so their tiles show a count and context, never a title.
+To-do and Calendar repeat Now and Next, so their tiles show a count and context, never a title. At a glance also leaves the next event and the sun times off its Today tile; the opened card keeps them.
 
 Tiles carry no icon circle, so the logo group colour is no longer on Today tiles; card pages keep it.
 
@@ -25,7 +25,7 @@ Tiles carry no icon circle, so the logo group colour is no longer on Today tiles
 
 ## Edge cases
 - No city: the weather tile says so in plain text.
-- No events: Calendar shows seven empty bars and "Quiet week".
+- No events: Calendar shows seven empty bars, each with its day letter, and "Next 7 days" (no second "nothing" message).
 - No key: each card shows its own sentence as a line.
 - Every card empty: they fold into the "Not set up yet" row.
 - One card only: the tile keeps its form and its column.
