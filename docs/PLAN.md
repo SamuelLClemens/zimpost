@@ -321,7 +321,7 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 ### BUILD ORDER IN FORCE: `docs/MASTER-PLAN.md` (owner yes, 2026-12-23)
 Slices MP-1 to MP-19, one at a time; one week of real use after MP-4. It completes ZP-RD2-COMPARE and replaces the order of every list below; the lists stay for their details. Calendars and Gmail and Outlook sign-in are kept by the owner: MP-8b (13b) and MP-8c (13c). Parked, not dropped: the bigger stocks section, habits month grid, stamp and Sunday postcard, paper and sage look, chart library.
 
-MP-1c (card shapes, `docs/mp1c-card-shapes.md`), open: day line drag not proven on a phone; group colour left Today tiles (owner to confirm).
+MP-1c (card shapes, `docs/mp1c-card-shapes.md`), open: day line drag not proven on a phone; group colour left Today tiles (owner to confirm); weather picture hour labels sit far from the line, rain is unlabelled; critic 'ragged card heights' on wide screens.
 
 - **Limit (day line):** `dayItems` takes only events that start today or yesterday, so an event of three days or more leaves the line from its third day.
 - Audit files named below: copy in the owner's private folder (removed 2026-12-23).
