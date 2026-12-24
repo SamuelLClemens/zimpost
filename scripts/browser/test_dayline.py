@@ -56,13 +56,13 @@ DAY = """(() => { const s = document.querySelector('.day'); if (!s) return null;
     at: sun && !sun.hidden ? (R(sun).left + R(sun).width / 2 - R(sky).left) / R(sky).width : -1, sun: !!sun && R(sun).width > 0, moon: !!moon && R(moon).width > 0 && !!moon.querySelector('svg.li-moon'), when: q('.day-when').textContent, title: q('.day-title').textContent, sub: q('.day-sub').textContent,
     value: range.value, min: range.min, max: range.max, label: range.getAttribute('aria-label'), vtext: range.getAttribute('aria-valuetext') || '', rh: Math.round(R(range).height), acts: !q('.day-acts').hidden, add: add.hidden ? '' : add.textContent, addH: Math.round(R(add).height), backH: Math.round(R(q('.day-back')).height),
     failed: !q('.day-fail').hidden, points: s.querySelectorAll('.day-marks .day-point, .day-marks .day-span').length, out, hero: Math.round(R(document.querySelector('.skyhead')).height), wx: document.querySelector('.sky-read').textContent, over: document.querySelector('.sky-over').dataset.cloud || '', sw: document.documentElement.scrollWidth, W: document.documentElement.clientWidth}; })()"""
-CONTRAST = """(() => { const s = document.querySelector('.day'); const rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
+CONTRAST = """(() => { const rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
   const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, g) => { const x = lum(a), y = lum(g); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
-  const bg = getComputedStyle(document.body).backgroundColor; const c = (q, p) => ratio(getComputedStyle(s.querySelector(q))[p || 'color'], bg);
-  const casing = getComputedStyle(s.querySelector('.sky-case')).stroke;
-  return {words: c('.day-wx-say'), dot: ratio(getComputedStyle(s.querySelector('.day-range')).accentColor === 'auto' ? 'rgb(214, 95, 0)' : 'rgb(214, 95, 0)', 'rgb(255, 255, 255)'),
-    marks: Math.min(ratio(getComputedStyle(s.querySelector('.sky-sunway')).stroke, casing), ratio(getComputedStyle(s.querySelector('.sky-moonway')).stroke, casing))}; })()"""
+  const bg = getComputedStyle(document.body).backgroundColor; const c = (q, p) => ratio(getComputedStyle(document.querySelector(q))[p || 'color'], bg);
+  const casing = getComputedStyle(document.querySelector('.sky-case')).stroke;
+  return {words: c('.day-wx-say'), dot: ratio(getComputedStyle(document.querySelector('.day-range')).accentColor === 'auto' ? 'rgb(214, 95, 0)' : 'rgb(214, 95, 0)', 'rgb(255, 255, 255)'),
+    marks: Math.min(ratio(getComputedStyle(document.querySelector('.sky-sunway')).stroke, casing), ratio(getComputedStyle(document.querySelector('.sky-moonway')).stroke, casing))}; })()"""
 # The words on the photo: hidden for the picture, so the brightest pixel behind each can be measured.
 SKYWORDS = """(() => [...document.querySelectorAll('.skyhead .day-when, .skyhead .day-title, .skyhead .day-sub, .skyhead .sky-read, .skyhead .day-ticks, .skyhead .day-rise, .skyhead .day-set')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top + scrollY, r.width, r.height]; }).filter((b) => b[2] > 0 && b[3] > 0))()"""
 SKYHIDE = """((on) => { for (const e of document.querySelectorAll('.skyhead .day-read, .skyhead .sky-read, .skyhead .day-ticks, .skyhead .day-legend')) { if (on) e.querySelectorAll('*').forEach((c) => c.style.setProperty('color', 'transparent', 'important')), e.querySelectorAll('text').forEach((c) => c.style.setProperty('fill', 'transparent', 'important')), e.querySelectorAll('*').forEach((c) => c.style.setProperty('text-shadow', 'none', 'important')); else e.querySelectorAll('*').forEach((c) => { c.style.removeProperty('color'); c.style.removeProperty('fill'); c.style.removeProperty('text-shadow'); }); } return true; })"""
@@ -95,6 +95,9 @@ def head(cdp, c, state, label):
     """The sky header shows `state`, its photo arrived, and white words keep 4.5:1 on the brightest pixel behind them."""
     h.wait_for(cdp, f"(() => {{ const e = document.querySelector('.skyhead'); return !!e && e.dataset.skystate === '{state}' && !!e.querySelector('.skyhead-pic img[data-on]'); }})()", timeout=10)
     cdp.sleep(900)
+    # Quick add sits below the Now card, so using it scrolls the page; the pixels are read at the top.
+    print(f"info {label}: scrolled to {cdp.value('scrollY')} before reading")
+    cdp.value("window.scrollTo(0, 0); true")
     v = cdp.value(HEAD)
     c.ok(v["state"] == state and v["loaded"] and v["src"] == f"img/sky/sky-{state}.jpg" and v["imgs"] == 1, f"{label}: the {state} photo is behind the weekday, and only that one", str(v))
     c.ok(v["date"] == WHITE and v["kick"] == WHITE and v["oneLine"] and v["inside"] and v["sw"] <= v["W"], f"{label}: white words, the date on one line, no sideways scroll", str(v))
@@ -349,7 +352,7 @@ def main():
         # A phone without the app key never gets a reading, so the line must not hold room for one.
         cdp.value("(async () => { await (await import('/js/lib/secrets.js')).setAppKey(''); return true; })()", wait=True)
         show((35.68, 139.69), "2026-12-17T11:00:00Z", 32400, "&nowx=1")
-        c.ok(cdp.value("!document.querySelector('.day').hasAttribute('data-wait')"), "no key: the line holds no empty room")
+        c.ok(cdp.value("!document.querySelector('.day-wx').hasAttribute('data-wait')"), "no key: the line holds no empty room")
         cdp.value("(async () => { await (await import('/js/lib/secrets.js')).setAppKey('k-test'); return true; })()", wait=True)
 
         # 8. Leaving Today leaves nothing behind.

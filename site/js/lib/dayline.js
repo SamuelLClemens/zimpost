@@ -86,8 +86,8 @@ function belowMarkup() {
 // Draws the line into `host` (an empty element) and returns { placed, update(data) }. `placed` is false without a saved
 // place: then there is no arc and the caller's sky header goes by the clock. onModel(model) gets the sky sums for the
 // real time only, so dragging never changes the header's photo. onHold("HH:MM" or "") tells quick add the dragged hour;
-// onAdd() is the "Add at" button (null when there is no quick add).
-export function mount(host, { now = () => Date.now(), onModel = null, onClock = null, onHold = null, onAdd = null } = {}) {
+// onAdd() is the "Add at" button (null when there is no quick add). wxHost, when given, takes the weather strip.
+export function mount(host, { now = () => Date.now(), onModel = null, onClock = null, onHold = null, onAdd = null, wxHost = null } = {}) {
   const place = savedPlace();
   host.className = "day";
   host.hidden = false;
@@ -99,7 +99,9 @@ export function mount(host, { now = () => Date.now(), onModel = null, onClock = 
   const top = panel || host.appendChild(document.createElement("div"));
   top.innerHTML = skyMarkup();
   host.insertAdjacentHTML("beforeend", belowMarkup());
-  const q = (s) => host.querySelector(s);
+  const wxBox = host.querySelector(".day-wx");
+  if (wxHost) wxHost.append(wxBox);
+  const q = (s) => host.querySelector(s) || wxBox.querySelector(s);
   const over = host.querySelector(".sky-over");
   const nowWx = host.querySelector(".sky-read");
   const range = q(".day-range");
@@ -209,7 +211,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onClock = 
     const online = navigator.onLine !== false;
     const reading = stored && place && stored.key === weatherKey(place) && stored.rec ? stored.rec : null;
     // Keeps the room until the reading is here (stored, or on its way for a new town): the page does not jump.
-    host.toggleAttribute("data-wait", !ready || (online && !reading && !!appKey() && !!place && !!weatherPid(place)));
+    wxBox.toggleAttribute("data-wait", !ready || (online && !reading && !!appKey() && !!place && !!weatherPid(place)));
     wx = null;
     let text = "";
     let link = false;

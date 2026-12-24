@@ -1827,4 +1827,6 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .wx-num { font-size: 12px; fill: var(--text); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
 @media (max-width: 400px) { .day-legend { font-size: 12px; } .day-title { font-size: 28px; } }
 @media (min-width: 900px) { .day-sky { block-size: 150px; } }
-.day[data-wait] .day-wx { min-block-size: 110px; }
+.day-wx[data-wait] { min-block-size: 110px; }
+.day-wxslot { color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
+.day-wxslot [hidden] { display: none; }

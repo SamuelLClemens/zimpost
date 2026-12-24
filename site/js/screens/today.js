@@ -105,9 +105,14 @@ export function render(root) {
   hello.after(cols);
   cols.append(top, cards);
   fitDate(hello.querySelector(".today-date"), now0, alive);
-  // ZP-QUICKADD-1: the one add field, above the timeline, so it is on the first screen (it replaces the add line of the Next section).
+  // ZP-QUICKADD-1: the one add field (it replaces the add line of the Next section). ZP-START-1: Now comes first under the
+  // sky so that the next item is on the first screen; the weather strip and this field follow it.
   const quick = mountQuickAdd(top, { alive });
-  if (quick) top.querySelector(".tl").before(quick);
+  const wxSlot = document.createElement("div");
+  wxSlot.className = "day-wxslot";
+  wxSlot.setAttribute("data-no-units", "");
+  top.querySelector(".now").after(wxSlot);
+  if (quick) wxSlot.after(quick);
   // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.
   // ZP-RD2-2: the Dayline loads after the first paint (boot budget); its room is reserved in dayline.css.
   const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
@@ -116,6 +121,7 @@ export function render(root) {
   import("../lib/dayline.js").then((m) => {
     if (!alive()) return;
     day = m.mount(slot, {
+      wxHost: wxSlot,
       onModel: skyHead.onModel,
       onClock: skyHead.byClock,
       onHold: quick ? (hm) => quick.holdHour(hm) : null,
