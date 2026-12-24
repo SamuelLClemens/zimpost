@@ -19,6 +19,7 @@ Each check exists because the failure it catches actually shipped in an earlier 
 Add a new check only when a real failure ships; document it here.
 """
 import importlib.util, json, os, re, shutil, subprocess, sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -256,23 +257,40 @@ def check_tales():
 
 TEST_FAIL = re.compile(r"^FAIL|\d+ FAILED|\d+ failed|Exception", re.M)
 
+class PageTags(HTMLParser):
+    """The policy and referrer tags a browser would really read (comments do not count): every policy tag
+    that comes before the first link or script, and every referrer setting on the page (the last one wins)."""
+    def __init__(self):
+        super().__init__()
+        self.loaded, self.policies, self.referrers = False, [], []
+
+    def handle_starttag(self, tag, attrs):
+        got = dict(attrs)
+        if tag in ("link", "script"):
+            self.loaded = True
+        elif tag == "meta" and (got.get("http-equiv") or "").lower() == "content-security-policy" and not self.loaded:
+            self.policies.append(got.get("content"))
+        elif tag == "meta" and (got.get("name") or "").lower() == "referrer":
+            self.referrers.append((got.get("content"), self.loaded))
+
 def page_tags(site, head):
     """A folder rule's policy and referrer setting are also written in that folder's index.html (frame-ancestors
     has no effect in a tag), so the page carries them itself, ahead of anything it loads."""
     errs = []
     for folder, block in re.findall(r"^/(\w+)/\*\n((?:  .*\n)+)", head, re.M):
         page = site / folder / "index.html"
-        text = page.read_text(encoding="utf-8")
-        first = min((m.start() for m in re.finditer(r"<(link|script)\b", text)), default=len(text))
-        own = text[:first]
+        tags = PageTags()
+        tags.feed(page.read_text(encoding="utf-8"))
         policy = re.search(r"Content-Security-Policy: (.*)", block)
         if policy:
             want = "; ".join(d for d in policy.group(1).strip().split("; ") if not d.startswith("frame-ancestors"))
-            if f'<meta http-equiv="Content-Security-Policy" content="{want}">' not in own:
+            if want not in tags.policies:
                 errs.append(f"{rel(page)}: the /{folder}/* policy is not in a tag before the first link or script")
         referrer = re.search(r"Referrer-Policy: (.*)", block)
-        if referrer and f'<meta name="referrer" content="{referrer.group(1).strip()}">' not in own:
-            errs.append(f"{rel(page)}: the /{folder}/* referrer setting is not in a tag before the first link or script")
+        if referrer:
+            want = referrer.group(1).strip()
+            if not tags.referrers or tags.referrers[0][1] or any(v != want for v, _ in tags.referrers):
+                errs.append(f"{rel(page)}: the /{folder}/* referrer setting is not the one tag setting, ahead of loads")
     return errs
 
 def check_csp():
