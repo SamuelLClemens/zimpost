@@ -33,6 +33,8 @@ export function bind({ tile, alive }) {
     if (!alive()) return;
     const f = figures(raw);
     tile.hidden = !f;
+    // ZP-START-1: the line above says it, so the card's own tile rests on Today until the person asks (the line opens it).
+    for (const el of tile.parentElement.querySelectorAll('.wcard[data-type="stocks"][data-collapsed="1"]')) el.classList.toggle("is-quiet", !!f);
     if (!f) return;
     const full = t("today.stocksFull", { symbol: f.symbol, price: f.price, dir: f.word, change: f.change });
     tile.setAttribute("title", full);

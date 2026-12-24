@@ -25,9 +25,15 @@
 .tile-num { font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .tile-label { font-weight: 600; font-size: var(--fs-ui); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 /* The Stocks tile (ZP-UI5): same tile, money colour; the arrow and the sign carry the direction, the line below is always there. */
-.tile-money .tile-chip { background: var(--stripe-money); }
+.tile-money { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "name label num" "fine fine fine"; align-items: baseline; gap: 2px var(--sp-3); padding-block: var(--sp-2); }
+.tile-money .tile-head { grid-area: name; margin: 0; }
+.tile-money .tile-chip { display: none; }
+.tile-money .tile-label { grid-area: label; }
+.tile-money .tile-num { grid-area: num; font-size: var(--fs-body); }
+.tile-money .tile-fine { grid-area: fine; }
 .tile-arrow { font-size: var(--fs-small); }
 .tile-money[data-dir="up"] .tile-arrow { color: var(--up); }
 .tile-money[data-dir="down"] .tile-arrow { color: var(--down); }
 .tile-fine { color: var(--muted); font-size: var(--fs-small); }
+.wcard.is-quiet { display: none; }
 .fold-bar { margin-block-start: var(--sp-3); }

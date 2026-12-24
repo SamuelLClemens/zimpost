@@ -15,6 +15,9 @@ import { t } from "./i18n.js";
 import { ymd } from "./cal-log.js";
 import { timeText, prefs } from "./fmt-tap.js";
 import { model, words } from "./skyline-calc.js";
+import { skymap, turns, W as MAP_W, H as MAP_H } from "./skymap.js";
+import { skyAt } from "./sky-weather.js";
+import { clock as placeClock } from "./sun.js";
 import { sunTimes } from "./sun.js";
 import { weatherKey, sourceHour } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
@@ -42,11 +45,6 @@ let live = 0; // lines drawn and not yet gone; the browser test reads it to prov
 export const active = () => live;
 let kept = null; // { min, day }: a dragged dot outlives a redraw of Today, for that day only (memory only)
 
-// The arc: half a sine wave across a 100 by 32 box. The sun or moon sits on the same curve.
-const ARC_TOP = 6, ARC_BASE = 26;
-const arcY = (f) => ARC_BASE - (ARC_BASE - ARC_TOP) * Math.sin(Math.PI * f);
-const ARC = Array.from({ length: 41 }, (_, i) => `${i ? "L" : "M"}${i * 2.5} ${arcY(i / 40).toFixed(2)}`).join("");
-
 const clockWords = (min) => timeText(Math.floor(min / 60) % 24, min % 60, prefs().clock);
 export function duration(min) {
   const h = Math.floor(min / 60);
@@ -71,11 +69,16 @@ export function say(timed, min) {
   return { title: t("day.nothing"), sub: "" };
 }
 
-function markup() {
-  return `<div class="day-arc" dir="ltr" hidden><span class="day-rise" aria-hidden="true"></span><div class="day-sky" role="img"><svg viewBox="0 0 100 32" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="${ARC}"/></svg><span class="day-orb" aria-hidden="true"></span></div><span class="day-set" aria-hidden="true"></span></div>
+// On the photo: the sun and moon on the day's own line of time, the rail, and the words.
+function skyMarkup() {
+  return `<p class="day-read"><span class="day-when"></span> <b class="day-title"></b> <span class="day-sub"></span></p>
+    <div class="day-arc" dir="ltr" hidden><div class="day-sky" role="img"><svg viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="none" focusable="false" aria-hidden="true"></svg><span class="day-orb day-sun" aria-hidden="true" hidden></span><span class="day-orb day-moon" aria-hidden="true" hidden></span></div></div>
     <div class="day-rail" dir="ltr"><svg class="day-marks" focusable="false" aria-hidden="true"></svg><input class="day-range" type="range" step="${STEP}" max="${LAST}" aria-label="${esc(t("day.slider"))}"><svg class="day-ticks" focusable="false" aria-hidden="true"></svg></div>
-    <p class="day-read"><span class="day-when"></span> <b class="day-title"></b> <span class="day-sub"></span></p>
-    <p class="day-all" hidden></p><p class="day-fail" hidden>${esc(t("day.failed"))}</p>
+    <p class="day-legend" hidden><span class="day-rise"></span> <span class="day-set"></span></p>`;
+}
+// Under the photo: everything else.
+function belowMarkup() {
+  return `<p class="day-all" hidden></p><p class="day-fail" hidden>${esc(t("day.failed"))}</p>
     <div class="day-acts" hidden><button class="btn-quiet day-back" type="button">${esc(t("day.back"))}</button><button class="btn day-add" type="button" hidden>${line("plus")}<span></span></button></div>
     <div class="day-wx" role="group" aria-label="${esc(t("daywx.label"))}"><div class="day-wx-pic" dir="ltr" hidden></div><p class="day-wx-say"></p><p class="day-wx-note" hidden></p></div>`;
 }
@@ -91,11 +94,17 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
   host.setAttribute("role", "group");
   host.setAttribute("aria-label", t("day.group"));
   host.setAttribute("data-no-units", ""); // the times are already written the way the person chose
-  host.innerHTML = markup();
+  // The Today screen gives a sky panel inside the host (today.js); the words and the line go on it.
+  const panel = host.querySelector("[data-day-top]");
+  const top = panel || host.appendChild(document.createElement("div"));
+  top.innerHTML = skyMarkup();
+  host.insertAdjacentHTML("beforeend", belowMarkup());
   const q = (s) => host.querySelector(s);
+  const over = host.querySelector(".sky-over");
+  const nowWx = host.querySelector(".sky-read");
   const range = q(".day-range");
   const arc = q(".day-arc");
-  if (place) { arc.hidden = false; arc.dataset.kind = "wait"; }
+  if (place) { arc.hidden = false; q(".day-legend").hidden = false; arc.dataset.kind = "wait"; }
   let data = { tasks: [], events: [], loaded: false, loading: false, failed: false };
   let held = null;       // the dragged minute, or null while the line follows the clock
   let heldDay = "";
@@ -107,6 +116,8 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
   let gone = false;
   let unwatch = null;
   let drawn = "";        // the marks are redrawn only when they change
+  let map = null;        // the sky map of the day, redrawn when the day or the first minute changes
+  let mapKey = "";
   live += 1;
 
   const minuteNow = (d) => d.getHours() * 60 + d.getMinutes();
@@ -118,20 +129,71 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     q(".day-ticks").innerHTML = [6, 12, 18].filter((h) => h * 60 >= lo).map((h) => `<text x="${x(h * 60)}" y="75%" text-anchor="${h * 60 === lo ? "start" : "middle"}">${esc(timeText(h, 0, prefs().clock).replace(":00", ""))}</text>`).join("");
   };
 
-  const drawSky = (date) => {
+  // The sun, the moon and the header photo follow the same minute as the dot.
+  const drawSky = (date, lo, min) => {
     if (!place || !ready) return;
-    const real = model({ lat: place.lat, lon: place.lon, utcOffset: off, now: now() });
-    if (onModel) onModel(real);
-    const m = held === null ? real : model({ lat: place.lat, lon: place.lon, utcOffset: off, now: new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, held).getTime() });
-    const w = words(m, (h, mi) => timeText(h, mi, prefs().clock));
+    const day0 = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    const at = held === null ? now() : new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, held).getTime();
+    const m = model({ lat: place.lat, lon: place.lon, utcOffset: off, now: at });
+    if (onModel) onModel(m);
+    const svg = q(".day-sky svg");
+    const key = `${day0}|${lo}`;
+    if (key !== mapKey) {
+      mapKey = key;
+      map = skymap(place.lat, place.lon, day0, lo);
+      svg.innerHTML = `<path class="sky-case" d="${map.sunPath}${map.moonPath}"/><path class="sky-moonway" d="${map.moonPath}"/><path class="sky-sunway" d="${map.sunPath}"/><line class="sky-ground" x1="0" x2="${MAP_W}" y1="${MAP_H}" y2="${MAP_H}"/><line class="sky-now" y1="0" y2="${MAP_H}"/>`;
+    }
+    const mark = svg.querySelector(".sky-now");
+    mark.setAttribute("x1", (map.xAt(min) * MAP_W).toFixed(1));
+    mark.setAttribute("x2", (map.xAt(min) * MAP_W).toFixed(1));
+    const orb = (sel, spot, icon) => {
+      const el = q(sel);
+      el.hidden = !spot;
+      if (!spot) return;
+      el.style.setProperty("--x", spot.x.toFixed(4));
+      el.style.setProperty("--y", spot.y.toFixed(4));
+      if (el.dataset.icon !== icon) { el.dataset.icon = icon; el.innerHTML = icon ? moonIcon(Number(icon)) : ""; }
+    };
+    orb(".day-sun", map.sunAt(min), "");
+    if (!q(".day-sun").firstChild) q(".day-sun").innerHTML = line("sun");
+    orb(".day-moon", map.moonAt(min), String(m.moon.index));
+    // Both show the same minute, so at a like height they would cover each other: the moon steps aside.
+    const s = map.sunAt(min);
+    const mn = map.moonAt(min);
+    q(".day-moon").toggleAttribute("data-beside", !!s && !!mn && Math.abs(s.y - mn.y) < 0.3);
     arc.dataset.kind = m.kind;
-    q(".day-sky").setAttribute("aria-label", w.aria);
-    q(".day-rise").textContent = w.l;
-    q(".day-set").textContent = w.r;
-    const orb = q(".day-orb");
-    orb.style.setProperty("--x", String(m.frac));
-    orb.style.setProperty("--y", String(arcY(m.frac) / 32));
-    orb.innerHTML = m.kind === "night" || m.kind === "polar-night" ? moonIcon(m.moon.index) : "";
+    const time = (ms) => { const [h, mi] = placeClock(ms, off === null ? undefined : off).split(":").map(Number); return timeText(h, mi, prefs().clock); };
+    const list = (b) => turns(b).map((x) => t(x.kind === "rise" ? "sky.rises" : "sky.sets", { time: time(x.ms) })).join(", ");
+    const sunWords = map.sun.allUp ? t("sky.sunAllDay") : map.sun.neverUp ? t("sky.sunNever") : t("sky.sunLine", { list: list(map.sun) });
+    const moonWords = map.moon.allUp ? t("sky.moonAllDay") : map.moon.neverUp ? t("sky.moonNever") : t("sky.moonLine", { list: list(map.moon) });
+    q(".day-rise").textContent = sunWords;
+    q(".day-set").textContent = moonWords;
+    const w = words(m, (h, mi) => timeText(h, mi, prefs().clock));
+    q(".day-sky").setAttribute("aria-label", `${w.aria} ${sunWords}. ${moonWords}.`);
+  };
+
+  // The weather outside at the dot's minute: a still layer over the photo and a short reading by the date.
+  const drawOver = (date) => {
+    const reading = stored && place && stored.key === weatherKey(place) && stored.rec ? stored.rec : null;
+    const at = held === null ? now() : new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, held).getTime();
+    const s = reading && Array.isArray(reading.hourly) ? skyAt(reading.hourly.map((h) => sourceHour(h, stored.source)), reading.utcOffset, at) : null;
+    if (over) {
+      for (const k of ["cloud", "fall", "fog"]) delete over.dataset[k];
+      if (s) {
+        over.dataset.cloud = s.kind;
+        if (s.fall) over.dataset.fall = s.fall;
+        if (s.fog) over.dataset.fog = "1";
+      }
+    }
+    if (nowWx) {
+      nowWx.hidden = !s;
+      if (s) {
+        const what = s.storm ? "storm" : s.fall || (s.fog ? "fog" : s.kind);
+        nowWx.querySelector("b").textContent = s.temp === null ? "" : makeFmt(units.get()).temp(s.temp);
+        nowWx.querySelector("span").textContent = t(`sky.is.${what}`);
+        nowWx.querySelector("small").textContent = t("sky.cloudPct", { n: Math.round(s.cloud * 100) });
+      }
+    }
   };
 
   // The picture and its sentence, or the plain words why there is none.
@@ -219,7 +281,8 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     const add = q(".day-add");
     add.hidden = !(onAdd && held !== null && held >= nowMin);
     if (!add.hidden) add.querySelector("span").textContent = t("day.addAt", { time: clockWords(held) });
-    drawSky(date);
+    drawSky(date, lo, min);
+    drawOver(date);
   };
 
   function release() {

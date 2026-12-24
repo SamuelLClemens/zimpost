@@ -321,6 +321,10 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 ### BUILD ORDER IN FORCE: `docs/MASTER-PLAN.md` (owner yes, 2026-12-23)
 Slices MP-1 to MP-19, one at a time; one week of real use after MP-4. It completes ZP-RD2-COMPARE and replaces the order of every list below; the lists stay for their details. Calendars and Gmail and Outlook sign-in are kept by the owner: MP-8b (13b) and MP-8c (13c). Parked, not dropped: the bigger stocks section, habits month grid, stamp and Sunday postcard, paper and sage look, chart library.
 
+**Start screen (owner, 2026-12-24; before MP-3; `docs/IDEAS.md` six points, spec `docs/start-screen.md`):**
+- ZP-START-1: sky hero with photo by light, weather and cloud overlay, sun and moon with real rise and set, small Stocks line.
+- ZP-START-2: the person's own photos (device only, sorted by light there), more provided photos (owner's yes first), more integrations.
+
 MP-1c (card shapes, `docs/mp1c-card-shapes.md`), open: day line drag not proven on a phone; group colour left Today tiles (owner to confirm); picture hour labels far off, rain unlabelled; uneven wide-screen card heights; empty cards keep waiting height (MP-3).
 
 - **Limit (day line):** `dayItems` takes only events that start today or yesterday, so an event of three days or more leaves the line from its third day.
@@ -392,17 +396,10 @@ Moved word for word to the end of `docs/PLAN-FABLE-2026-12-14.md` (2026-12-23). 
   UI states what the revoked member already saw.
 - Verify: guards, revoke test, a decrypt attempt with the old key fails.
 
-### Done audit and header notes
-Audit 2026-12-04 (done) and the scores slice 2026-12-05 (headers): `docs/PLAN-history.md`.
-
-### Audit 2026-12-08 (auditor's claims; shipped items moved to `docs/PLAN-DONE.md`, 2026-12-09)
-- Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
-- ZP-P3 (PR 99): the damaged copy is scrubbed since ZP-B2 (PR 123, `docs/MEASURE-ZP-C13.md`); no IndexedDB means memory only with the bar.
-- ZP-WXPROXY open: "Save a copy" opens web.archive.org (user-initiated); free Open-Meteo is non-commercial and per-IP limited, so a paid key may be needed at scale.
-- ZP-P11 not covered: IndexedDB (`pieces.js`) failure, real iPhone Home Screen.
-- Owner answer: add `www.zimpost.com` and redirect it (desk E9 / AU6; owner DNS step).
-- Owner direction (large update, fresher look, leaders as models): see "Look update" below.
-- `feat/e4-tools` ideas rebuilt (ZP-E4, PR 95, `docs/IDEAS.md`); the old branch waits for the owner, then is deleted.
+### Audit 2026-12-08 (history: `docs/PLAN-history.md`; shipped: `docs/PLAN-DONE.md`)
+- Open: ZP-WXPROXY ("Save a copy" opens web.archive.org; free Open-Meteo is non-commercial and per-IP limited, a paid key may be needed at scale).
+- Open: ZP-P11 (IndexedDB failure, real iPhone Home Screen); `www.zimpost.com` redirect (desk E9 / AU6, owner DNS step).
+- `feat/e4-tools` ideas are rebuilt (PR 95); the old branch waits for the owner, then is deleted.
 
 ### Stocks: free data (ZP-STOCKS research, 2026-12-08; owner decision, not reviewed by a lawyer)
 Owner: add all the free data we can, with a disclaimer, personal use. Research and the full slice table: `docs/stocks-free-data.md`.

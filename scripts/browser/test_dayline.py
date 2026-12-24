@@ -50,18 +50,22 @@ LONGEV = """(() => { if (!new URLSearchParams(location.search).get('long')) retu
 SLOW = """(() => { if (!new URLSearchParams(location.search).get('slow')) return; const real = window.fetch;
   window.fetch = (url, init) => String(url).startsWith('/api/calendar') ? new Promise((r) => setTimeout(r, 6000)).then(() => real(url, init)) : real(url, init); })()"""
 DAY = """(() => { const s = document.querySelector('.day'); if (!s) return null; const q = (x) => s.querySelector(x); const R = (e) => e.getBoundingClientRect();
-  const arc = q('.day-arc'), sky = q('.day-sky'), orb = q('.day-orb'), range = q('.day-range'), add = q('.day-add');
+  const arc = q('.day-arc'), sky = q('.day-sky'), sun = q('.day-sun'), moon = q('.day-moon'), range = q('.day-range'), add = q('.day-add');
   const out = [...s.querySelectorAll('*')].filter((e) => !e.closest('svg') && R(e).width > 0 && (R(e).left < R(s).left - 1 || R(e).right > R(s).right + 1)).map((e) => e.className);
-  return {kind: arc.hidden ? '' : arc.dataset.kind, arcH: Math.round(R(arc).height), role: sky.getAttribute('role'), aria: sky.getAttribute('aria-label') || '', l: q('.day-rise').textContent, r: q('.day-set').textContent,
-    at: (R(orb).left + R(orb).width / 2 - R(sky).left) / R(sky).width, moon: !!orb.querySelector('svg.li-moon'), when: q('.day-when').textContent, title: q('.day-title').textContent, sub: q('.day-sub').textContent,
+  return {kind: arc.hidden ? '' : arc.dataset.kind, arcH: Math.round(R(arc).height), role: sky.getAttribute('role'), aria: sky.getAttribute('aria-label') || '', l: arc.hidden ? '' : q('.day-rise').textContent, r: arc.hidden ? '' : q('.day-set').textContent,
+    at: sun && !sun.hidden ? (R(sun).left + R(sun).width / 2 - R(sky).left) / R(sky).width : -1, sun: !!sun && R(sun).width > 0, moon: !!moon && R(moon).width > 0 && !!moon.querySelector('svg.li-moon'), when: q('.day-when').textContent, title: q('.day-title').textContent, sub: q('.day-sub').textContent,
     value: range.value, min: range.min, max: range.max, label: range.getAttribute('aria-label'), vtext: range.getAttribute('aria-valuetext') || '', rh: Math.round(R(range).height), acts: !q('.day-acts').hidden, add: add.hidden ? '' : add.textContent, addH: Math.round(R(add).height), backH: Math.round(R(q('.day-back')).height),
-    failed: !q('.day-fail').hidden, points: s.querySelectorAll('.day-marks .day-point, .day-marks .day-span').length, out, sw: document.documentElement.scrollWidth, W: document.documentElement.clientWidth}; })()"""
+    failed: !q('.day-fail').hidden, points: s.querySelectorAll('.day-marks .day-point, .day-marks .day-span').length, out, hero: Math.round(R(document.querySelector('.skyhead')).height), wx: document.querySelector('.sky-read').textContent, over: document.querySelector('.sky-over').dataset.cloud || '', sw: document.documentElement.scrollWidth, W: document.documentElement.clientWidth}; })()"""
 CONTRAST = """(() => { const s = document.querySelector('.day'); const rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
   const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, g) => { const x = lum(a), y = lum(g); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
   const bg = getComputedStyle(document.body).backgroundColor; const c = (q, p) => ratio(getComputedStyle(s.querySelector(q))[p || 'color'], bg);
-  const dot = document.createElement('i'); dot.style.setProperty('color', 'var(--accent-fill)'); s.append(dot); const accent = ratio(getComputedStyle(dot).color, bg); dot.remove();
-  return {words: Math.min(c('.day-rise'), c('.day-when'), c('.day-title'), c('.day-sub'), c('.day-ticks text', 'fill')), dot: accent, marks: Math.min(c('.day-base', 'stroke'), c('.day-sky path', 'stroke'), c('.day-orb', 'borderTopColor'))}; })()"""
+  const casing = getComputedStyle(s.querySelector('.sky-case')).stroke;
+  return {words: c('.day-wx-say'), dot: ratio(getComputedStyle(s.querySelector('.day-range')).accentColor === 'auto' ? 'rgb(214, 95, 0)' : 'rgb(214, 95, 0)', 'rgb(255, 255, 255)'),
+    marks: Math.min(ratio(getComputedStyle(s.querySelector('.sky-sunway')).stroke, casing), ratio(getComputedStyle(s.querySelector('.sky-moonway')).stroke, casing))}; })()"""
+# The words on the photo: hidden for the picture, so the brightest pixel behind each can be measured.
+SKYWORDS = """(() => [...document.querySelectorAll('.skyhead .day-when, .skyhead .day-title, .skyhead .day-sub, .skyhead .sky-read, .skyhead .day-ticks, .skyhead .day-rise, .skyhead .day-set')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top + scrollY, r.width, r.height]; }).filter((b) => b[2] > 0 && b[3] > 0))()"""
+SKYHIDE = """((on) => { for (const e of document.querySelectorAll('.skyhead .day-read, .skyhead .sky-read, .skyhead .day-ticks, .skyhead .day-legend')) { if (on) e.querySelectorAll('*').forEach((c) => c.style.setProperty('color', 'transparent', 'important')), e.querySelectorAll('text').forEach((c) => c.style.setProperty('fill', 'transparent', 'important')), e.querySelectorAll('*').forEach((c) => c.style.setProperty('text-shadow', 'none', 'important')); else e.querySelectorAll('*').forEach((c) => { c.style.removeProperty('color'); c.style.removeProperty('fill'); c.style.removeProperty('text-shadow'); }); } return true; })"""
 # Drag the dot to a minute of the day, as a finger or an arrow key would report it.
 DRAG = """((min) => { const r = document.querySelector('.day-range'); r.value = String(min); r.dispatchEvent(new Event('input', {bubbles: true})); return r.value; })"""
 TYPE = """((text) => { const e = document.querySelector('.qa-text'); e.value = text; e.dispatchEvent(new Event('input', {bubbles: true})); return [document.querySelector('.qa-time').value, document.querySelector('.qa').dataset.dirty || '']; })"""
@@ -79,8 +83,8 @@ HEAD = """(() => { const e = document.querySelector('.skyhead'); if (!e) return 
     date: getComputedStyle(d).color, kick: getComputedStyle(e.querySelector('.today-kick')).color, oneLine: d.scrollWidth <= d.clientWidth + 1, inside: hr.left >= 0 && hr.right <= document.documentElement.clientWidth + 0.5,
     sw: document.documentElement.scrollWidth, W: document.documentElement.clientWidth, hour: new Date().getHours(),
     box: [r.left + parseFloat(cs.paddingLeft), r.top + scrollY + parseFloat(cs.paddingTop), r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)]}; })()"""
-HIDE = """(() => { for (const e of document.querySelectorAll('.skyhead .today-kick, .skyhead .today-date')) e.style.setProperty('color', 'transparent', 'important'); return true; })()"""
-SHOWN = """(() => { for (const e of document.querySelectorAll('.skyhead .today-kick, .skyhead .today-date')) e.style.removeProperty('color'); return true; })()"""
+HIDE = """(() => { for (const e of document.querySelectorAll('.skyhead .today-when *')) { e.style.setProperty('color', 'transparent', 'important'); e.style.setProperty('text-shadow', 'none', 'important'); } return true; })()"""
+SHOWN = """(() => { for (const e of document.querySelectorAll('.skyhead .today-when *')) { e.style.removeProperty('color'); e.style.removeProperty('text-shadow'); } return true; })()"""
 # ?nopic=1: the sky photos cannot load (the address is changed to a file that does not exist).
 NOPIC = """(() => { if (!new URLSearchParams(location.search).get('nopic')) return; const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   Object.defineProperty(HTMLImageElement.prototype, 'src', { get() { return d.get.call(this); }, set(v) { d.set.call(this, /img\\/sky\\//.test(String(v)) ? '/img/sky/none.jpg' : v); } }); })()"""
@@ -99,6 +103,13 @@ def head(cdp, c, state, label):
     ratio = pixels.ratio_white(pixels.brightest(cdp, v["box"]))
     cdp.value(SHOWN)
     c.ok(ratio >= 4.5, f"{label}: white words keep 4.5:1 on the brightest pixel of the photo behind them", f"{ratio:.2f}")
+    boxes = cdp.value(SKYWORDS)
+    cdp.value(SKYHIDE + "(true)")
+    cdp.sleep(150)
+    each = [pixels.ratio_white(pixels.brightest(cdp, b)) for b in boxes]
+    low = min(each or [21])
+    cdp.value(SKYHIDE + "(false)")
+    c.ok(low >= 4.5, f"{label}: the words on the sky keep 4.5:1", str([round(x, 2) for x in each]))
     return ratio
 
 
@@ -147,8 +158,9 @@ def main():
 
         # 1. Day: noon in Geneva.
         d = show(GVA, "2026-12-17T11:00:00Z", 3600)
-        c.ok(d["kind"] == "day" and d["role"] == "img" and d["l"].startswith("Sunrise 08:") and d["r"].startswith("Sunset 16:"), "noon in Geneva: the arc, sunrise and sunset written", f"{d['kind']} {d['l']} {d['r']}")
-        c.ok(0.40 < d["at"] < 0.60 and "percent" in d["aria"], "the sun sits about halfway and the arc has one text alternative", f"{d['at']} {d['aria']}")
+        c.ok(d["kind"] == "day" and d["role"] == "img" and d["l"].startswith("Sun rises 08:") and "sets 16:" in d["l"] and d["r"].startswith("Moon "), "noon in Geneva: the sky map, the sun's and the moon's times written", f"{d['kind']} {d['l']} {d['r']}")
+        c.ok(abs(d["at"] - (720 - 360) / (1435 - 360)) < 0.02 and d["sun"] and "percent" in d["aria"] and "Moon " in d["aria"], "the sun sits at 12:00 on the rail's own line of time, one text alternative", f"{d['at']} {d['aria']}")
+        c.ok(d["wx"].strip().endswith("cloud") and d["over"] in ("clear", "some", "broken", "overcast") and d["hero"] <= 460, "the weather outside is written and laid over the photo; the sky is not too tall", f"{d['wx']} {d['over']} {d['hero']}")
         c.ok(d["when"] == "Now, 12:00" and d["value"] == "720" and d["min"] == "360" and d["max"] == "1435", "the dot is at now; the line runs from 6 AM to 23:55", str(d))
         c.ok(d["label"] == "Move through the day" and d["vtext"].startswith("Now, 12:00") and d["rh"] >= 44 and not d["acts"], "a labelled 44 px slider that speaks the line; no buttons before a drag", str(d))
         fits(d, "noon")
@@ -164,13 +176,13 @@ def main():
         shot("day-dark")
         scheme("light")
 
-        # 2. Drag to 20:00: the words and the arc follow, the sky photo does not, and a repaint keeps the dot.
+        # 2. Drag to 20:00: the words, the sky map and the photo follow, and a repaint keeps the dot.
         cdp.value(DRAG + "(1200)")
         h.settle(cdp, 300, 4000)
         g = cdp.value(DAY)
-        c.ok(g["when"].startswith("At 20:00") and g["kind"] == "night" and g["moon"] and g["l"].startswith("Sunset 16:"), "dragged to 20:00: the hour is said and the moon rides the night arc", f"{g['when']} {g['kind']} {g['l']}")
+        c.ok(g["when"].startswith("At 20:00") and g["kind"] == "night" and g["moon"] and not g["sun"], "dragged to 20:00: the hour is said, the sun is gone and the moon is up", f"{g['when']} {g['kind']} {g['l']}")
         c.ok(g["acts"] and g["add"] == "Add at 20:00" and g["addH"] >= 44 and g["backH"] >= 44, "Back to now and Add at 20:00, both 44 px", str(g))
-        head(cdp, c, "day", "the dot at 20:00, the header still shows the real time")
+        head(cdp, c, "night", "the dot at 20:00, the photo follows it")
         fits(g, "dragged")
         shot("dragged")
         cdp.value("window.__skyShift(60 * 1000); document.dispatchEvent(new Event('visibilitychange')); true")
@@ -287,7 +299,7 @@ def main():
 
         # 6. Night, early morning, another zone, polar night and day.
         n1 = show(GVA, "2026-12-17T19:00:00Z", 3600)
-        c.ok(n1["kind"] == "night" and n1["moon"] and n1["l"].startswith("Sunset 16:") and n1["r"].startswith("Sunrise 08:") and "Moon: " in n1["aria"] and n1["arcH"] == height, "20:00: the night arc, a moon, the phase in words, same height", f"{n1['l']} {n1['r']} {n1['aria']}")
+        c.ok(n1["kind"] == "night" and n1["moon"] and not n1["sun"] and "Moon: " in n1["aria"] and n1["arcH"] == height, "20:00: a moon and no sun, the phase in words, same height", f"{n1['l']} {n1['r']} {n1['aria']}")
         head(cdp, c, "night", "20:00")
         shot("night")
         early = show(GVA, "2026-12-17T03:20:00Z", 3600)
@@ -295,13 +307,13 @@ def main():
         show(GVA, "2026-12-17T07:30:00Z", 3600)
         head(cdp, c, "sunrise", "08:30, just after sunrise")
         sy = show(SYD, "2026-12-17T01:00:00Z", 39600)
-        c.ok(sy["kind"] == "day" and sy["l"].startswith("Sunrise 05:") and sy["r"].startswith("Sunset 20:") and sy["when"] == "Now, 02:00", "a place in Sydney: its own sunrise and sunset; the line keeps the phone's clock", f"{sy['l']} {sy['r']} {sy['when']}")
+        c.ok(sy["kind"] == "day" and "rises 05:" in sy["l"] and "sets 20:" in sy["l"] and sy["when"] == "Now, 02:00", "a place in Sydney: its own sunrise and sunset; the line keeps the phone's clock", f"{sy['l']} {sy['r']} {sy['when']}")
         p1 = show(TRO, "2026-12-17T11:00:00Z", 3600)
-        c.ok(p1["kind"] == "polar-night" and p1["l"].startswith("Polar night") and p1["moon"] and "does not rise" in p1["aria"], "Tromso in December: polar night, in words, a moon", p1["aria"])
+        c.ok(p1["kind"] == "polar-night" and p1["l"] == "No sunrise today" and not p1["sun"] and "does not rise" in p1["aria"], "Tromso in December: polar night, in words, a moon", p1["aria"])
         fits(p1, "polar night")
         head(cdp, c, "night", "polar night")
         p2 = show(TRO, "2026-06-21T10:00:00Z", 7200)
-        c.ok(p2["kind"] == "polar-day" and p2["l"].startswith("Polar day") and "does not set" in p2["aria"] and not p2["moon"], "Tromso in June: polar day, in words", p2["aria"])
+        c.ok(p2["kind"] == "polar-day" and p2["l"] == "Sun up all day" and p2["sun"] and "does not set" in p2["aria"], "Tromso in June: polar day, in words", p2["aria"])
         head(cdp, c, "day", "polar day")
 
         late = show(GVA, "2026-12-17T22:58:00Z", 3600)
@@ -350,7 +362,7 @@ def main():
         # 9. No saved place: the line stays, the arc does not.
         cdp.value(NOPLACE, wait=True)
         z = open_at("2026-12-17T11:00:00Z", 3600, "&none=1")
-        c.ok(z["kind"] == "" and z["arcH"] == 0 and z["when"] == "Now, 12:00" and z["rh"] >= 44, "no saved place: the line without the arc", str(z))
+        c.ok(z["kind"] == "" and z["arcH"] == 0 and z["when"] == "Now, 12:00" and z["rh"] >= 44, "no saved place: the line without the sky map", str(z))
         head(cdp, c, "day", "no saved place, the phone's clock says noon")
 
         # 10. A photo that cannot load: dark ink and white words, nothing broken.

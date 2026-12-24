@@ -9,7 +9,6 @@ import { plan } from "../lib/today-rank.js";
 import * as tp from "../lib/today-plan.js";
 import * as log from "../lib/cal-log.js";
 import { line } from "../lib/line-icons.js";
-import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js";
 import { mount as mountQuickAdd } from "../lib/quickadd.js";
 import { mount as mountNotSet } from "../lib/today-empty.js";
 import { mount as mountMore } from "../lib/today-more.js";
@@ -22,7 +21,7 @@ import { whenText } from "../lib/when-text.js";
 
 // Weather, then the cards that say something Now and Next do not; To-do and Calendar repeat them and come after.
 const ORDER = ["weather", "news", "stocks", "budget", "people", "habits", "todo", "calendar", "mycal", "shopping", "notes", "tools", "calm", "glance"];
-// The part of the day, a quiet word over the date (hours 5-10, 11-16, 17-22, else night).
+// The part of the day, a quiet word over the date (hours 5-11, 12-16, 17-22, else night).
 const DAY_PARTS = ["today.partMorning", "today.partAfternoon", "today.partEvening", "today.partNight"];
 const rank = (card) => { const i = ORDER.indexOf(card.type); return i < 0 ? ORDER.length : i; };
 
@@ -76,12 +75,13 @@ export function render(root) {
   const alive = () => root.isConnected;
   const todos = tp.todoCards();
   const now0 = new Date();
-  const kick = DAY_PARTS[Math.min(3, Math.floor(((now0.getHours() + 19) % 24) / 6))];
+  const h = now0.getHours();
+  const kick = DAY_PARTS[h < 5 || h >= 23 ? 3 : h < 12 ? 0 : h < 17 ? 1 : 2];
   // The page: the date and the Sky line across the top, then two columns on a wide screen: the day as a timeline
   // (Now, Next, Later, then the add field) and the cards beside it. On a phone the same pieces run in one column.
   const hello = document.createElement("div");
   hello.className = "today-hello";
-  hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>`;
+  hello.innerHTML = `<div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}><div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="sky-over" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p><p class="sky-read" data-no-units hidden><b></b> <span></span> <small></small></p></div><div class="day-top" data-day-top></div></div></div>`;
   const cols = document.createElement("div");
   cols.className = "today-cols";
   const cards = document.createElement("div");
@@ -122,7 +122,7 @@ export function render(root) {
     });
     if (!day.placed) skyHead.byClock();
     day.update(last);
-  }, () => { slot.hidden = true; skyHead.byClock(); });
+  }, () => { skyHead.byClock(); });
 
   const nowEl = top.querySelector(".now");
   const nx = top.querySelector(".nx");
@@ -209,13 +209,15 @@ export function render(root) {
   paint();
   tp.bind({ alive, paint });
   // The Stocks line keeps its own wording ("Information only, may be delayed"); it shows only with a reading.
-  if (hasStocks()) {
+  // It loads after the first paint (boot budget).
+  import("../lib/today-stocks.js").then(({ bind, hasCard }) => {
+    if (!alive() || !hasCard()) return;
     const money = document.createElement("a");
     money.className = "tile tile-money";
     money.href = "#/more";
     money.hidden = true;
     money.innerHTML = `<span class="tile-head"><span class="wcard-icon tile-chip" aria-hidden="true"></span><span class="tile-name">${esc(t("today.stocksName"))}</span></span><span class="tile-num"></span><span class="tile-label"></span><span class="tile-fine">${esc(t("today.stocksFine"))}</span>`;
     cards.insertBefore(money, cardsHead);
-    bindStocks({ tile: money, alive });
-  }
+    bind({ tile: money, alive });
+  }, () => {});
 }

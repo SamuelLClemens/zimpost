@@ -244,3 +244,13 @@ Places are in `docs/MASTER-PLAN.md` section 4b. Ideas marked NEW were not in the
 ## Owner request, 2026-12-23: more of the picture style
 - The owner likes the sky with the bar for the day, the time and the weather, and wants much more of it: as much information as
   fits, in the nicest layout, with graphics that explain. Every page gets one main picture: `docs/MASTER-PLAN.md` section 4c. First: weather as a picture, MP-1b.
+
+## Owner request, 2026-12-24: the start screen (none leaves this list until it ships or the owner drops it)
+Owner's words: "the calendar weather integration of the start itgreat and I want more things like that and more professional modern and inspiritational. no need for the stocks to be big on the start it can expand to that but only if asked to and it should be a photo from the library that fits the lighting of that time of day or one we provide that does that and it should have an over lay of the current weather and clouds outside and the sun and moon icons are great and being about to use it all to map ouf thte dat is great and then use the real moon rise and set not just nighttime so we will have a book instead of sun." ("a book" is read as "both".)
+1. A more professional, modern, inspiring start screen; more integrations like calendar plus weather. KEEP the calendar plus weather day line.
+2. Stocks small on the start; they grow only when the person asks.
+3. A background photo that fits the light of the time of day: the person's own photo, or one we provide.
+4. An overlay with the current weather and the clouds outside.
+5. Keep the sun and moon icons and using them to map out the day.
+6. Real moonrise and moonset, in daytime too, so sun and moon can show together.
+Slices: `docs/PLAN.md` ZP-START-1 and ZP-START-2; spec `docs/start-screen.md`.

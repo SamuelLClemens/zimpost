@@ -13,17 +13,30 @@
 /* The sky header (ZP-RD2-1, lib/sky-head.js): the weekday on a real sky photo for sunrise, day, sunset or night. The
    panel is dark ink before the photo arrives and when it cannot load, so the white words always read. The veil belongs
    to the words, not to the photo: it grows with the text (200 percent text, a long date) and keeps 4.5:1 on any picture. */
-.skyhead { position: relative; isolation: isolate; display: grid; align-items: end; min-block-size: 190px; min-inline-size: 0; overflow: hidden; border-radius: var(--r-hero); background: var(--sky-ink); color: var(--sky-on); }
-.skyhead-pic, .skyhead-pic img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
-.skyhead-pic { z-index: -1; }
+.skyhead { position: relative; isolation: isolate; display: flex; flex-direction: column; min-block-size: 352px; min-inline-size: 0; overflow: hidden; border-radius: var(--r-hero); background: var(--sky-ink); color: var(--sky-on); }
+.day[data-notown] .skyhead { min-block-size: 260px; }
+.skyhead-pic, .skyhead-pic img, .sky-over { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.skyhead-pic { z-index: -2; }
+.sky-over { z-index: -1; pointer-events: none; }
 .skyhead-pic img { object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 0.6s ease; }
 .skyhead-pic img[data-on] { opacity: 1; }
-.skyhead .today-when { padding: 64px var(--sp-3) var(--sp-3); background: linear-gradient(to bottom, var(--sky-veil-0), var(--sky-veil-s) 24px, var(--sky-veil-m) 44px, var(--sky-veil-1) 64px, var(--sky-veil-2)); }
+/* The weather outside, still: cloud by how much of the sky is covered, then rain, snow or fog. */
+.sky-over[data-cloud="some"] { background: radial-gradient(60% 18% at 22% 34%, var(--sky-cloud), transparent), radial-gradient(44% 12% at 84% 52%, var(--sky-cloud), transparent); }
+.sky-over[data-cloud="broken"] { background: radial-gradient(70% 22% at 18% 30%, var(--sky-cloud), transparent), radial-gradient(70% 20% at 82% 42%, var(--sky-cloud), transparent), radial-gradient(90% 24% at 46% 62%, var(--sky-cloud), transparent), var(--sky-grey-s); }
+.sky-over[data-cloud="overcast"] { background: radial-gradient(90% 28% at 30% 28%, var(--sky-cloud), transparent), radial-gradient(90% 30% at 76% 56%, var(--sky-cloud), transparent), var(--sky-grey); }
+.sky-over[data-fog] { background: linear-gradient(to bottom, var(--sky-grey-s), var(--sky-cloud) 60%, var(--sky-grey)); }
+.sky-over[data-fall]::after { content: ""; position: absolute; inset: 0; }
+.sky-over[data-fall="rain"]::after { background: repeating-linear-gradient(105deg, transparent 0 13px, var(--sky-drop) 13px 14px, transparent 14px 27px); -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 38px); mask-image: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 38px); }
+.sky-over[data-fall="snow"]::after { background: radial-gradient(circle 2px, var(--sky-on) 90%, transparent) 0 0 / 46px 58px, radial-gradient(circle 1.5px, var(--sky-on) 90%, transparent) 23px 27px / 46px 58px; opacity: 0.7; }
+.skyhead .today-when { padding: var(--sp-1) var(--sp-3) var(--sp-2); margin: var(--sp-2) var(--sp-2) 0; justify-self: start; align-self: flex-start; max-inline-size: calc(100% - 2 * var(--sp-2)); box-sizing: border-box; border-radius: var(--r-card); background: var(--sky-veil-t); }
+.skyhead .today-date, .day-title, .sky-read b { text-shadow: 0 1px 6px var(--sky-veil-1); }
 .skyhead .today-kick { color: var(--sky-on); }
-.skyhead .today-date { font-size: 28px; }
+.skyhead .today-date { font-size: 22px; }
+.sky-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); margin: var(--sp-1) 0 0; font-size: var(--fs-small); }
+.sky-read[hidden] { display: none; }
+.sky-read b { font-family: var(--font-display); font-size: 20px; line-height: 1.1; }
+.sky-read small { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .skyhead-pic img { transition: none; } }
-/* ZP-MP-1b: a shorter photo on a phone, so the weather picture and the next thing both fit the first screen. */
-@media (max-width: 599px) { .skyhead { min-block-size: 112px; } .skyhead .today-when { padding-block-start: 44px; background: linear-gradient(to bottom, var(--sky-veil-0), var(--sky-veil-s) 16px, var(--sky-veil-m) 30px, var(--sky-veil-1) 44px, var(--sky-veil-2)); } }
 .today-cols { display: block; }
 .today-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-content: start; min-width: 0; }
 .today-top h2, .cards-h { margin: 0; font-size: var(--fs-title); line-height: var(--lh-tight); }
@@ -120,11 +133,9 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-tiles] .wcard-sum:empty::before, .stack[data-tiles] [data-face="wait"] .wcard-sum::before { content: ""; display: block; block-size: 0.9em; margin-block-start: var(--sp-2); inline-size: 70%; background: var(--line); border-radius: var(--sp-1); }
 @media (min-width: 900px) {
   .stack[data-tiles] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  /* Wide screens: the date and the Sky line share the top row, the timeline is a fixed column and the cards fill the rest. */
-  .today-hello { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--sp-7); margin-block-end: var(--sp-6); padding-block-end: var(--sp-4); border-block-end: 1px solid var(--line); }
-  .today-hello .today-date { font-size: 44px; }
-  .skyhead { min-inline-size: 440px; min-block-size: 220px; }
-  .today-hello div.day { max-inline-size: 720px; justify-self: end; inline-size: 100%; min-block-size: 259px; align-content: end; }
+  /* Wide screens: the sky runs across the top, the timeline is a fixed column and the cards fill the rest. */
+  .today-hello { margin-block-end: var(--sp-6); }
+  .skyhead .today-date { font-size: 30px; }
   .today-cols { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
   .today-cards { margin-block-start: 0; }
 }

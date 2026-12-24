@@ -1,36 +1,48 @@
 /* The Dayline (ZP-RD2-2, lib/dayline.js): the arc of the sun or moon, the rail of the day with its dot, and the words.
    One orange (the dot); things on the rail are told by shape, not colour alone. Nothing moves by itself. The graphics
    are inset by half the dot (15px), so a thing and the dot at the same time line up. */
-.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
-.day:empty, .day[data-wait] { min-block-size: 250px; align-content: start; }
-.day:empty[data-notown] { min-block-size: 140px; }
-.day[hidden], .day [hidden], .day-arc[hidden] { display: none; }
-.day-arc { display: grid; grid-template-columns: minmax(0, auto) minmax(40px, 1fr) minmax(0, auto); gap: var(--sp-2); align-items: end; }
+.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
+.day[hidden], .day [hidden] { display: none; }
+.day-top { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: space-between; color: var(--sky-on); }
+.day-read, .day[data-notown] .day-top .day-rail { margin-block-end: var(--sp-2); }
+.day-legend { margin: 0; overflow-wrap: anywhere; }
+.day-read { justify-self: start; max-inline-size: calc(100% - 2 * var(--sp-2)); box-sizing: border-box; margin: var(--sp-1) var(--sp-2) 0; padding: var(--sp-1) var(--sp-3) var(--sp-2); border-radius: var(--r-card); background: var(--sky-veil-t); }
+.day-title, .day-sub { display: block; margin-block-start: var(--sp-1); }
+.day-title { font-family: var(--font-display); font-size: 32px; line-height: 1.1; }
+.day-title:empty, .day-sub:empty { display: none; }
+/* The sky map: the sun and the moon above the horizon, on the rail's own line of time. The dark casing keeps the two
+   ways readable on a white cloud; no veil, so the photo stays bright here. */
+.day-arc { padding: var(--sp-2) calc(15px + var(--sp-2)) 0; }
 .day-arc[data-kind="wait"] { visibility: hidden; }
-.day-rise { max-inline-size: 9em; }
-.day-set { max-inline-size: 9em; text-align: end; }
-.day-sky { position: relative; block-size: 28px; margin-inline: 10px; }
-.day-sky svg { display: block; inline-size: 100%; block-size: 100%; }
-.day-sky path { fill: none; stroke: var(--border-strong); stroke-width: 2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
-.day-sky > .day-orb { position: absolute; inset-inline-start: calc(var(--x, 0) * 100%); inset-block-start: calc(var(--y, 0.8) * 100%); inline-size: 20px; block-size: 20px; margin-block-start: -10px; margin-inline-start: -10px; box-sizing: border-box; border: 3px solid var(--text); border-radius: 50%; background: var(--stripe-today); display: flex; align-items: center; justify-content: center; color: var(--text); }
-.day-arc[data-kind="night"] .day-orb, .day-arc[data-kind="polar-night"] .day-orb { background: var(--bg); border-width: 2px; }
-.day-orb .li { inline-size: 14px; block-size: 14px; stroke-width: 2; }
+.day-sky { position: relative; block-size: 92px; }
+.day-sky svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.day-sky > svg path, .day-sky line { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.day-sky .sky-case { stroke: var(--sky-ink); stroke-width: 6; opacity: 0.7; }
+.day-sky .sky-sunway { stroke: var(--sky-sun); }
+.day-sky .sky-moonway { stroke: var(--sky-moon); stroke-dasharray: 5 4; }
+.day-sky .sky-ground { stroke: var(--sky-on); stroke-width: 1.5; }
+.day-sky .sky-now { stroke: var(--sky-on); stroke-width: 1; stroke-dasharray: 3 4; }
+.day-sky > .day-orb { position: absolute; inset-inline-start: calc(var(--x, 0) * 100%); inset-block-start: calc(var(--y, 0.8) * 100%); inline-size: 28px; block-size: 28px; margin-block-start: -14px; margin-inline-start: -14px; box-sizing: border-box; border: 1px solid var(--sky-ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.day-sky > .day-orb[hidden] { display: none; }
+.day-sky > .day-sun { inline-size: 34px; block-size: 34px; margin-block-start: -17px; margin-inline-start: -17px; border: 1px solid var(--sky-ink); background: var(--sky-sun); color: var(--sky-ink); box-shadow: 0 0 0 3px var(--sky-glow), 0 0 18px 6px var(--sky-sun); }
+.day-sun .li { inline-size: 26px; block-size: 26px; }
+.day-sky > .day-moon { background: var(--sky-ink); color: var(--sky-moon); }
+.day-sky > .day-moon[data-beside] { margin-block-start: -48px; }
+.day-moon .li { inline-size: 20px; block-size: 20px; stroke-width: 2; }
+.day-top .day-rail { margin-inline: var(--sp-2); padding-block: var(--sp-1); border-radius: var(--r-card); background: var(--sky-veil-t); }
+.day-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); margin: var(--sp-1) var(--sp-2) var(--sp-2); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-card); background: var(--sky-veil-t); }
 .day-rail { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
-.day-marks { position: absolute; inset-block-start: 0; inset-inline-start: 15px; inline-size: calc(100% - 30px); block-size: 44px; overflow: visible; pointer-events: none; }
-.day-base { stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round; }
-.day-span { fill: var(--text); }
-.day-point { fill: var(--surface); stroke: var(--text); stroke-width: 3; }
+.day-marks { position: absolute; inset-block-start: var(--sp-1); inset-inline-start: 15px; inline-size: calc(100% - 30px); block-size: 44px; overflow: visible; pointer-events: none; }
+.day-base { stroke: var(--sky-on); stroke-width: 3; stroke-linecap: round; }
+.day-span { fill: var(--sky-on); }
+.day-point { fill: var(--sky-ink); stroke: var(--sky-on); stroke-width: 3; }
 .day-range { position: relative; inline-size: 100%; block-size: 44px; min-block-size: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; appearance: none; -webkit-appearance: none; touch-action: pan-y; cursor: pointer; }
 .day-range::-webkit-slider-runnable-track { block-size: 44px; background: transparent; }
 .day-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; inline-size: 30px; block-size: 30px; margin-block-start: 7px; border: 4px solid var(--accent-fill); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-card); }
 .day-range::-moz-range-track { background: transparent; }
 .day-range::-moz-range-thumb { box-sizing: border-box; inline-size: 30px; block-size: 30px; border: 4px solid var(--accent-fill); border-radius: 50%; background: var(--surface); }
 .day-ticks { display: block; inline-size: calc(100% - 30px); margin-inline: 15px; block-size: 1.3em; overflow: visible; }
-.day-ticks text { fill: var(--muted); font-size: inherit; }
-.day-read { margin: 0; overflow-wrap: anywhere; }
-.day-title, .day-sub { display: block; margin-block-start: var(--sp-1); }
-.day-title { color: var(--text); font-size: var(--fs-body); }
-.day-title:empty, .day-sub:empty { display: none; }
+.day-ticks text { fill: var(--sky-on); font-size: inherit; }
 .day-all, .day-fail { margin: 0; overflow-wrap: anywhere; }
 .day-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-block-start: var(--sp-1); }
 .day-add { display: inline-flex; align-items: center; gap: var(--sp-2); }
@@ -49,4 +61,6 @@
 .wx-sunline { stroke: var(--border-strong); stroke-dasharray: 3 3; }
 .wx-mark { stroke: var(--accent-fill); stroke-width: 2; }
 .wx-num { font-size: 12px; fill: var(--text); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
-@media (max-width: 400px) { .day-arc { font-size: 12px; } }
+@media (max-width: 400px) { .day-legend { font-size: 12px; } }
+@media (min-width: 900px) { .day-sky { block-size: 150px; } }
+.day[data-wait] .day-wx { min-block-size: 110px; }

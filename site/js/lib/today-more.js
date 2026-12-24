@@ -15,7 +15,7 @@ export function mount(stack, alive) {
     if (!alive() || !stack.isConnected) { stack.removeEventListener("zp-tile", sync); return; }
     const limit = wide.matches ? 6 : 5;
     const all = stack.dataset.all === "1";
-    const tiles = [...stack.querySelectorAll(".wcard")].filter((el) => !el.hidden);
+    const tiles = [...stack.querySelectorAll(".wcard")].filter((el) => !el.hidden && !el.classList.contains("is-quiet"));
     let extra = 0;
     tiles.forEach((el, i) => {
       const fold = i >= limit && el.dataset.collapsed === "1";
