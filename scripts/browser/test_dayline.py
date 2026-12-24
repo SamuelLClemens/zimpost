@@ -38,6 +38,7 @@ PLACE = """(async (lat, lon) => { const st = await import('/js/lib/store.js');
   st.set('places', [{id: 'pl-sky-' + Math.round(lat), name: 'Test place', lat, lon}]); st.set('fmt', {clock: '24', date: 'dm', units: 'metric'});
   const l = st.get('layout'); l.cards = l.cards.filter((c) => c.type !== 'weather'); l.cards.splice(1, 0, {cid: 'c-wx-' + Math.round(lat), pieceId: null, type: 'weather', collapsed: false, size: 'compact', span: 1, config: {placeId: 'pl-sky-' + Math.round(lat)}});
   st.set('layout', l); return true; })"""
+NOWX = """(() => { if (!new URLSearchParams(location.search).get('nowx')) return; const real = window.fetch; window.fetch = async (u, i) => String(u).startsWith('/api/weather') ? new Response('{}', {status: 401}) : real(u, i); })()"""
 NOPLACE = """(async () => { const st = await import('/js/lib/store.js'); st.set('places', []); st.remove('place'); const l = st.get('layout'); l.cards = l.cards.filter((c) => c.type !== 'weather'); st.set('layout', l); return true; })()"""
 # ?fail=1: the calendar does not answer.
 FAIL = """(() => { if (!new URLSearchParams(location.search).get('fail')) return; const real = window.fetch;
@@ -110,7 +111,7 @@ def main():
     chrome, profile, cdp = h.start_chrome(width, 812)
     try:
         cdp.call("Emulation.setFocusEmulationEnabled", enabled=True)
-        for src in (news.STUB, fx.STUB, ZONE, CLOCK, NOPIC, FAIL, SLOW, LONGEV):
+        for src in (news.STUB, fx.STUB, ZONE, CLOCK, NOPIC, FAIL, SLOW, LONGEV, NOWX):
             cdp.call("Page.addScriptToEvaluateOnNewDocument", source=src)
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
@@ -332,6 +333,12 @@ def main():
         show(GVA, "2027-03-09T11:00:00Z", 3600, "&long=1")
         h.wait_for(cdp, "document.querySelector('.day').textContent.includes('Retreat')", timeout=15)
         c.ok("Retreat" in cdp.value(DAY)["title"] + cdp.value(DAY)["sub"], "a timed event in its third day is still on the line", str(cdp.value(DAY)))
+
+        # A phone without the app key never gets a reading, so the line must not hold room for one.
+        cdp.value("(async () => { await (await import('/js/lib/secrets.js')).setAppKey(''); return true; })()", wait=True)
+        show((35.68, 139.69), "2026-12-17T11:00:00Z", 32400, "&nowx=1")
+        c.ok(cdp.value("!document.querySelector('.day').hasAttribute('data-wait')"), "no key: the line holds no empty room")
+        cdp.value("(async () => { await (await import('/js/lib/secrets.js')).setAppKey('k-test'); return true; })()", wait=True)
 
         # 8. Leaving Today leaves nothing behind.
         cdp.value("location.hash = '#/calendar'; true")
