@@ -68,8 +68,8 @@
 .today-top .qa:not(:focus-within):not(:has(.qa-text:not(:placeholder-shown))) .qa-fields { display: none; }
 .nx-hint { margin: 0; font-size: var(--fs-small); color: var(--muted); }
 .nx-hint[hidden] { display: none; }
-/* Tiles: the group colour lives on the icon chip; Weather leads at full width on a phone. */
-@media (max-width: 899px) { .stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { grid-column: 1 / -1; } }
+/* Tiles: Weather and News take the full width on a phone; no tile has an icon circle. */
+@media (max-width: 899px) { .stack[data-tiles] :is([data-type="weather"], [data-type="news"])[data-collapsed="1"] { grid-column: 1 / -1; } }
 /* Add a task: a text field with a round button, then the list and date fields (same look as every field). */
 .plus { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: var(--r-pill); cursor: pointer; }
 .sel, .dat { position: relative; display: block; }
@@ -82,20 +82,41 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 /* Tile view of the cards (cards.js opts.tiles): two columns, a tap opens a card at full width. */
 .stack[data-tiles] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); align-items: start; }
 .stack[data-tiles] .wcard[data-collapsed="0"] { grid-column: 1 / -1; }
-.stack[data-tiles] .wcard[data-collapsed="1"] { min-height: 76px; }
-.stack[data-tiles] .wcard[data-collapsed="1"] .wcard-head { min-height: 76px; padding: var(--sp-2) var(--sp-3); }
+.stack[data-tiles] .wcard[data-collapsed="1"] .wcard-head { align-items: flex-start; padding: var(--sp-3); }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-card); color: transparent; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold:hover { background: transparent; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold:focus-visible { outline-offset: -3px; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold svg { display: none; }
-.stack[data-tiles] .wcard-sum { min-height: 1.3em; }
+.stack[data-tiles] .wcard-icon { display: none; }
+/* The shape of the content (MP-1c, docs/mp1c-card-shapes.md). Nothing on a tile is cut. */
+.stack[data-tiles] .wcard[data-collapsed="1"] .wcard-sum { display: block; min-height: 1.3em; overflow: visible; }
+.stack[data-tiles] .wcard-sum :is(b, span, em) { font-style: normal; }
+[data-face="big"] .wcard-sum b { display: block; color: var(--text); font: 600 30px/var(--lh-tight) var(--font-display); }
+[data-face="pair"] .wcard-sum b { display: block; color: var(--text); font-size: var(--fs-title); line-height: var(--lh-tight); }
+[data-face="list"] .wcard-sum > :is(span, em) { display: block; color: var(--text); padding-block: var(--sp-1); }
+[data-face="list"] .wcard-sum > * + :is(span, em) { border-block-start: 1px solid var(--line); }
+[data-face="list"] .wcard-sum > em { color: var(--muted); }
+.stack[data-tiles] .wcard[data-face="keys"][data-collapsed="1"] .wcard-sum { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: var(--sp-1) var(--sp-4); color: var(--text); }
+[data-face="say"] .wcard-sum { color: var(--text); font: 400 18px/var(--lh-tight) var(--font-display); }
+.wcard-sum > i { display: flex; gap: var(--sp-1); margin-block-start: var(--sp-2); }
+.wcard-sum > i > i { inline-size: 14px; block-size: 14px; border: 1px solid var(--muted); border-radius: 3px; }
+[data-face="week"] .wcard-sum > i { align-items: flex-end; block-size: 20px; }
+[data-face="week"] .wcard-sum > i > i { flex: 1; block-size: 4px; border: 0; background: var(--line); }
+[data-face="week"] .wcard-sum > i > i.n1 { block-size: 8px; }
+[data-face="week"] .wcard-sum > i > i.n2 { block-size: 14px; }
+[data-face="week"] .wcard-sum > i > i.n3 { block-size: 20px; }
+[data-face="checks"] .wcard-sum > i > i { border-radius: 50%; }
+.wcard-sum > i > i.on, [data-face="week"] .wcard-sum > i > i.on { background: var(--text); }
+/* Waiting: grey bars where the words will be. */
+.stack[data-tiles] .wcard[data-boot] .wcard-title { color: transparent; background: var(--line); border-radius: var(--sp-1); max-inline-size: 7em; }
+.stack[data-tiles] .wcard-sum:empty::before, .stack[data-tiles] [data-face="wait"] .wcard-sum::before { content: ""; display: block; block-size: 0.9em; margin-block-start: var(--sp-2); inline-size: 70%; background: var(--line); border-radius: var(--sp-1); }
 @media (min-width: 900px) {
   .stack[data-tiles] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   /* Wide screens: the date and the Sky line share the top row, the timeline is a fixed column and the cards fill the rest. */
   .today-hello { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--sp-7); margin-block-end: var(--sp-6); padding-block-end: var(--sp-4); border-block-end: 1px solid var(--line); }
   .today-hello .today-date { font-size: 44px; }
   .skyhead { min-inline-size: 440px; min-block-size: 220px; }
-  .today-hello div.day { max-inline-size: 720px; justify-self: end; inline-size: 100%; min-block-size: 229px; align-content: end; }
+  .today-hello div.day { max-inline-size: 720px; justify-self: end; inline-size: 100%; min-block-size: 259px; align-content: end; }
   .today-cols { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
   .today-cards { margin-block-start: 0; }
 }
@@ -151,7 +172,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat;
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
 .stack[data-single] .wcard::after { width: 56px; height: 56px; opacity: 0.4; }
-.stack[data-tiles] .wcard[data-collapsed="1"], .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-head { min-height: 96px; }
+.stack[data-tiles] .wcard[data-collapsed="1"] { min-height: 96px; }
 @media (max-width: 599px) {
   .now-body { padding: var(--sp-4); }
   .now-title { font-size: 24px; }

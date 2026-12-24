@@ -33,7 +33,6 @@ export const manifest = {
 };
 
 const REFRESH_MS = 15 * 60 * 1000;
-const MAX_TITLE = 28;
 const TOGGLES = [
   { key: "showTemp", label: "Temperature" },
   { key: "showRain", label: "Rain soon" },
@@ -43,8 +42,6 @@ const TOGGLES = [
   { key: "showPicture", label: "Picture of the day" },
   { key: "showHistory", label: "On this day" },
 ];
-
-const short = (s) => (s.length > MAX_TITLE ? `${s.slice(0, MAX_TITLE - 1).trimEnd()}...` : s);
 
 // The next thing in the diary: a timed event later today, else an all-day event today, else the first
 // one tomorrow. null when there is none. events are { date, time, allDay, title } (calendar-sources).
@@ -81,7 +78,7 @@ function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDu
   }
   if (show.showNext && hasCalendars && eventsLoaded) {
     const n = nextEvent(events, now);
-    parts.push({ id: "next", text: n ? `${n.lead}: ${short(n.title)}${n.time ? ` ${n.time}` : ""}` : "No more events today" });
+    parts.push({ id: "next", text: n ? `${n.lead}: ${n.title}${n.time ? ` ${n.time}` : ""}` : "No more events today" });
   }
   if (show.showTasks && tasksDue > 0) parts.push({ id: "tasks", text: `${tasksDue} task${tasksDue === 1 ? "" : "s"} due` });
   if (show.showSun && place) {

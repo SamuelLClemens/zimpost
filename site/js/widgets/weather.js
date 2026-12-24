@@ -273,13 +273,14 @@ export async function render(host, ctx) {
         ? `<p class="notice">Could not load the forecast. Check your connection and try again.</p>
            <button type="button" class="btn-quiet" data-act="refresh">Try again</button>`
         : '<div class="skel" role="status" aria-label="Loading weather"><span class="skel-line skel-head"></span><span class="skel-line"></span><span class="skel-line skel-short"></span></div>';
-      ctx.summary(notice ? "No weather yet" : "Loading...");
+      ctx.summary(notice ? "No weather yet" : "Loading...", false, false, notice ? null : { as: "wait", parts: [] });
       return;
     }
     const c = v.view.current || {};
     const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
     const stale = data.rec.fetchedAt && Date.now() - data.rec.fetchedAt > 3600000 ? `, ${wxAgo(data.rec.fetchedAt)}` : "";
-    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}${stale}`, true);
+    const sky = `${describe(c.code, c.isDay !== false).label}${stale}`;
+    ctx.summary(`${fmt.temp(c.temp)}, ${sky}`, true, false, { as: "big", parts: [["b", fmt.temp(c.temp)], ["span", sky]] });
     if (!state.full) {
       // Look D (ZP-UI3): the temperature, the sky and today's high and low first; the ring opens under "Next 24 hours".
       const [skyLabel, skyEmoji] = wmo(c.code);

@@ -15,6 +15,7 @@ import { mount as mountNotSet } from "../lib/today-empty.js";
 import { mount as mountMore } from "../lib/today-more.js";
 import * as postmark from "../lib/postmark.js";
 import { mount as mountSkyHead } from "../lib/sky-head.js";
+import * as shape from "../lib/today-shape.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { whenText } from "../lib/when-text.js";
@@ -96,6 +97,8 @@ export function render(root) {
   cardsHead.innerHTML = `${esc(t("today.cards"))} <small>${stack.children.length}</small>`;
   root.insertBefore(cards, stack);
   cards.append(cardsHead, stack);
+  const was = shape.read();
+  shape.mount(stack, alive);
   mountNotSet(stack, alive);
   mountMore(stack, alive);
   root.prepend(hello);
@@ -156,8 +159,9 @@ export function render(root) {
     laterList.innerHTML = p.later.map((it) => row(it, today)).join("");
     later.dataset.empty = p.later.length ? "0" : "1";
     // Once the first reading is in, a section with nothing to say steps aside (no "nothing yet" lines).
-    nx.closest("section").hidden = last.loaded && !p.next.length;
-    later.closest("section").hidden = last.loaded && !p.later.length;
+    // Before that, last time's answer holds their place (MP-1c).
+    nx.closest("section").hidden = last.loaded ? !p.next.length : was?.nx === false;
+    later.closest("section").hidden = last.loaded ? !p.later.length : was?.later === false;
     top.querySelector(".later-cnt").textContent = p.later.length ? t("today.laterCount", { n: p.later.length }) : t("today.laterNone");
     if (!p.later.length) later.open = false;
     if (refocus) { refocus = false; nowEl.querySelector(".now-title").focus({ preventScroll: true }); }

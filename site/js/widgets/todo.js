@@ -100,7 +100,8 @@ export async function render(host, ctx) {
     if (hadFocus) t2.focus();
     const lead = open.find((t) => t.due && t.due <= now) || open[0];
     const first = lead ? lead.text : "";
-    ctx.summary(dueNow ? `${dueNow} due: ${first}` : open.length ? `${open.length} open: ${first}` : items.length ? "All done" : "No tasks", false, !items.length);
+    ctx.summary(dueNow ? `${dueNow} due: ${first}` : open.length ? `${open.length} open: ${first}` : items.length ? "All done" : "No tasks", false, !items.length,
+      open.length ? { as: "checks", parts: [["span", `${dueNow || open.length} ${dueNow ? "due" : "open"}`]], marks: Array.from({ length: Math.min(dueNow || open.length, 6) }, () => 0) } : null);
     announce();
   }
 

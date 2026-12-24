@@ -415,6 +415,7 @@
  "sky.ariaPolarDay": "Polar day: the sun does not set today. Now {now}.",
  "sky.ariaPolarNight": "Polar night: the sun does not rise today. Now {now}. Moon: {moon}.",
  "today.cards": "Your cards",
+ "today.moreCard": "Show 1 more card",
  "today.moreCards": "Show {n} more cards",
  "today.fewerCards": "Show fewer cards",
  "today.tickHint": "Tap a circle to mark a task done.",

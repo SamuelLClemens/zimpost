@@ -23,7 +23,7 @@ export function mount(stack, alive) {
       if (fold) el.dataset.extra = "1"; else delete el.dataset.extra;
     });
     btn.hidden = extra === 0 && !all;
-    btn.textContent = all ? t("today.fewerCards") : t("today.moreCards", { n: extra });
+    btn.textContent = all ? t("today.fewerCards") : t(extra === 1 ? "today.moreCard" : "today.moreCards", { n: extra });
     btn.setAttribute("aria-expanded", all ? "true" : "false");
   };
   btn.addEventListener("click", () => {
