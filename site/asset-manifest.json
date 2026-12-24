@@ -1,5 +1,5 @@
 {
- "version": "d5f987855d",
+ "version": "afa6bd1705",
  "files": {
   "index.html": "b0d932054715",
   "sw.js": "51e9245da276",
@@ -51,7 +51,7 @@
   "js/lib/daily.js": "9c0672dd0fac",
   "js/lib/day-log.js": "0913a9c4bb83",
   "js/lib/dayline-calc.js": "29cb8e48bd8d",
-  "js/lib/dayline.js": "e91d506b2838",
+  "js/lib/dayline.js": "aada2f626d18",
   "js/lib/daywx-calc.js": "13e5590310cb",
   "js/lib/daywx.js": "00eff6b3d4e2",
   "js/lib/dom.js": "25d83840430e",
