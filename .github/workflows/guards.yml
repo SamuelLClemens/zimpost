@@ -59,6 +59,9 @@ jobs:
       - name: News story pictures (photo or map per story, one request per place, 10 at most, 429 stops, text-only, layout shift, 375 and 1440 px)
         if: always()
         run: python3 -I scripts/browser/test_news_img.py
+      - name: Page policies (sign-in, tales and checkup pages keep their policy from their own tags)
+        if: always()
+        run: python3 -I scripts/browser/test_page_policies.py
       - name: Back up everything (round trip, no key in the file, secret store not opened)
         if: always()
         run: python3 -I scripts/browser/test_backup.py

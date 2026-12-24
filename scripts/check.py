@@ -256,6 +256,25 @@ def check_tales():
 
 TEST_FAIL = re.compile(r"^FAIL|\d+ FAILED|\d+ failed|Exception", re.M)
 
+def page_tags(site, head):
+    """A folder rule's policy and referrer setting are also written in that folder's index.html (frame-ancestors
+    has no effect in a tag), so the page carries them itself, ahead of anything it loads."""
+    errs = []
+    for folder, block in re.findall(r"^/(\w+)/\*\n((?:  .*\n)+)", head, re.M):
+        page = site / folder / "index.html"
+        text = page.read_text(encoding="utf-8")
+        first = min((m.start() for m in re.finditer(r"<(link|script)\b", text)), default=len(text))
+        own = text[:first]
+        policy = re.search(r"Content-Security-Policy: (.*)", block)
+        if policy:
+            want = "; ".join(d for d in policy.group(1).strip().split("; ") if not d.startswith("frame-ancestors"))
+            if f'<meta http-equiv="Content-Security-Policy" content="{want}">' not in own:
+                errs.append(f"{rel(page)}: the /{folder}/* policy is not in a tag before the first link or script")
+        referrer = re.search(r"Referrer-Policy: (.*)", block)
+        if referrer and f'<meta name="referrer" content="{referrer.group(1).strip()}">' not in own:
+            errs.append(f"{rel(page)}: the /{folder}/* referrer setting is not in a tag before the first link or script")
+    return errs
+
 def check_csp():
     """The main-app policy in site/_headers stays strict, and nothing shipped needs it loosened:
     no 'unsafe-inline' or 'unsafe-eval', and no style attribute or inline handler in site HTML or JS
@@ -277,6 +296,7 @@ def check_csp():
     cs = re.search(r"connect-src ([^;]*)", policy.group(1))
     if not cs or cs.group(1).strip() != "'self'":
         errs.append("site/_headers: the main policy connect-src must be exactly 'self' (outside calls go through /api/*)")
+    errs += page_tags(SITE, head)
     files = [f for f in js_files() if SITE in f.parents and "vendor" not in f.parts] + sorted(SITE.rglob("*.html"))
     for f in files:
         if f.suffix == ".js":
