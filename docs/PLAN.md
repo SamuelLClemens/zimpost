@@ -310,7 +310,7 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 - Done: an event added in Zimpost appears in the Google and Outlook apps; no token in any URL,
   log, commit or chat; signing out removes the token from the phone.
 
-### Calendar and UX slices from the 2026-12-14 score (`docs/SCORE-2026-12-14.md`; leader Google Calendar; ordered by score gain per effort)
+### Calendar and UX slices from the 2026-12-14 score (private copy; leader Google Calendar; ordered by score gain per effort)
 - ZP-CAL1 (C11, C12): grid first, calendars and options folded into one panel, one round add button. Built on branch `feat/zp-score-calendar`.
 - ZP-CAL2 (C11), shipped: the add form puts Title first with focus, folds Type, Where, Note and Reminder under "More options", and Escape closes it only when nothing is typed (the plus opens it on the selected day since CAL1).
 - ZP-CAL3 (C12): event colour from its calendar, today ring, at most 3 dots with "+N".
@@ -320,6 +320,8 @@ and unrelated to the old N1 (PR 65) and N2 (PR 66) of slice 9c. Goals, files and
 
 ### BUILD ORDER IN FORCE: `docs/MASTER-PLAN.md` (owner yes, 2026-12-23)
 Slices MP-1 to MP-19, one at a time; one week of real use after MP-4. It completes ZP-RD2-COMPARE and replaces the order of every list below; the lists stay for their details. Calendars and Gmail and Outlook sign-in are kept by the owner: MP-8b (13b) and MP-8c (13c). Parked, not dropped: the bigger stocks section, habits month grid, stamp and Sunday postcard, paper and sage look, chart library.
+
+MP-1c (card shapes, `docs/mp1c-card-shapes.md`), open: day line drag not proven on a phone; group colour left Today tiles (owner to confirm); weather picture hour labels sit far from the line, rain is unlabelled; critic 'ragged card heights' on wide screens.
 
 - **Limit (day line):** `dayItems` takes only events that start today or yesterday, so an event of three days or more leaves the line from its third day.
 - Audit files named below: copy in the owner's private folder (removed 2026-12-23).

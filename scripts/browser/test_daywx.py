@@ -53,7 +53,7 @@ CONTRAST = """(() => { const s = document.querySelector('.day'); const rgb = (c)
   const bg = getComputedStyle(document.body).backgroundColor;
   const night = getComputedStyle(s.querySelector('.wx-night') || document.body).fill;
   const c = (q, p) => { const col = getComputedStyle(s.querySelector(q))[p]; return Math.min(ratio(col, bg), night.startsWith('rgb') ? ratio(col, night) : 99); };
-  return {words: Math.min(c('.day-wx-say', 'color'), c('.wx-num', 'fill'), c('.wx-sun', 'fill')), chart: Math.min(c('.wx-temp', 'stroke'), c('.wx-rain', 'fill'))}; })()"""
+  return {words: Math.min(c('.day-wx-say', 'color'), c('.wx-num', 'fill')), chart: Math.min(c('.wx-temp', 'stroke'), c('.wx-rain', 'fill'))}; })()"""
 
 
 def main():
@@ -93,10 +93,9 @@ def main():
         cdp.value(dl.PLACE + f"({dl.GVA[0]}, {dl.GVA[1]})", wait=True)
         d = open_at("2026-12-17T08:30:00Z")
         print("     ", d["say"], "|", d["texts"], "|", d["bars"], f"block {d['blockH']}px, sentence ends at {d['bottom']}, bar at {d['barTop']}")
-        c.ok(d["say"].startswith("Between 4°C and 9°C. Rain from 14:00 to 17:00. Sunset 16:"), "the sentence: heat, rain, sunset", d["say"])
+        c.ok(d["say"].startswith("Between 4°C and 9°C. Rain from 14:00 to 17:00."), "the sentence: heat and rain", d["say"])
         c.ok(d["bars"] and abs(d["bars"][0][0] - 840) <= 1 and abs(d["bars"][-1][1] - 1020) <= 1, "the bars on screen run from 14:00 to 17:00, as said", str(d["bars"]))
-        sunset = d["say"].split("Sunset ")[1].rstrip(".")
-        c.ok("9°C" in d["texts"] and "4°C" in d["texts"] and f"↓ {sunset}" in d["texts"], "the numbers and the sunset on the picture are the ones in the sentence", str(d["texts"]))
+        c.ok(sorted(d["texts"]) == ["4°C", "9°C"] and "Sun" not in d["say"], "the numbers on the picture are the ones in the sentence; no sun time is repeated", str(d["texts"]))
         c.ok(not d["clash"] and not d["outside"] and d["sw"] <= d["W"], "labels do not overlap or stick out; no sideways scroll", str(d))
         c.ok(d["svgHidden"] == "true" and d["moving"] == 0 and abs(d["mark"] - 570) <= 1, "the picture is silent to a screen reader, still, and marked at now", str(d))
         k = cdp.value(CONTRAST)
@@ -133,7 +132,7 @@ def main():
 
         # Night, after sunset and after the rain.
         d = open_at("2026-12-17T19:30:00Z")
-        c.ok("No rain for the rest of today." in d["say"] and "The sun set at 16:" in d["say"], "in the evening it speaks from now on", d["say"])
+        c.ok("No rain for the rest of today." in d["say"], "in the evening it speaks from now on", d["say"])
         shot("night")
         scheme("dark")
         shot("night-dark")

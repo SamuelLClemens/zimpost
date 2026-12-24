@@ -8,7 +8,7 @@ import {
   loadWeather, weatherKey, asOfNow, sourceDay, sourceHour, wmo, describe,
   WX_MODELS, WX_MODEL_LABELS,
 } from "../lib/weather.js";
-import { rainSection } from "../lib/wx-rain.js";
+import { rainSection, hourAhead } from "../lib/wx-rain.js";
 import { makeFmt, compass, metricSeg, sourceSeg, next24h, ringSvg, hourDetail, calendar } from "../lib/wx-ui.js";
 import { wxAgo, wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
 import { fetchMarine, seaSection, SEA_FRESH_MS } from "../lib/wx-sea.js";
@@ -256,7 +256,7 @@ export async function render(host, ctx) {
     const view = asOfNow(data.rec);
     if (!view) return null;
     const daily = view.daily.map((d) => sourceDay(d, state.source));
-    const hourly = view.hourly.map((x) => sourceHour(x, state.source));
+    const hourly = hourAhead(view.hourly.map((x) => sourceHour(x, state.source)));
     return { view, daily, hourly, src: { ...view, daily, hourly } };
   }
 
@@ -273,13 +273,14 @@ export async function render(host, ctx) {
         ? `<p class="notice">Could not load the forecast. Check your connection and try again.</p>
            <button type="button" class="btn-quiet" data-act="refresh">Try again</button>`
         : '<div class="skel" role="status" aria-label="Loading weather"><span class="skel-line skel-head"></span><span class="skel-line"></span><span class="skel-line skel-short"></span></div>';
-      ctx.summary(notice ? "No weather yet" : "Loading...");
+      ctx.summary(notice ? "No weather yet" : "Loading...", false, false, notice ? null : { as: "wait", parts: [] });
       return;
     }
     const c = v.view.current || {};
     const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
     const stale = data.rec.fetchedAt && Date.now() - data.rec.fetchedAt > 3600000 ? `, ${wxAgo(data.rec.fetchedAt)}` : "";
-    ctx.summary(`${fmt.temp(c.temp)}, ${describe(c.code, c.isDay !== false).label}${stale}`, true);
+    const sky = `${describe(c.code, c.isDay !== false).label}${stale}`;
+    ctx.summary(`${fmt.temp(c.temp)}, ${sky}`, true, false, { as: "big", parts: [["b", fmt.temp(c.temp)], ["span", sky]] });
     if (!state.full) {
       // Look D (ZP-UI3): the temperature, the sky and today's high and low first; the ring opens under "Next 24 hours".
       const [skyLabel, skyEmoji] = wmo(c.code);

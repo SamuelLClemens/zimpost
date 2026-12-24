@@ -190,7 +190,8 @@ export async function render(host, ctx) {
     const gl = searching() ? null : groups();
     const list = gl ? gl.map((g) => g.lead) : stories();
     const places = ctx.places();
-    ctx.summary(list[0] ? list[0].title : problem ? "Needs attention" : "Loading");
+    ctx.summary(list[0] ? list[0].title : problem ? "Needs attention" : "Loading", false, false,
+      list[0] ? { as: "list", parts: [...new Set(list.map((s) => s.title))].slice(0, 3).map((title) => ["span", title]) } : problem ? null : { as: "wait", parts: [] });
     const calm = problem && !list.length
       ? `<div class="nw-calm"><p class="nw-note">${esc(problem.text)}</p>${NEEDS_SETTINGS.has(problem.code) ? '<a class="btn" href="#/settings">Open Settings</a>' : ""}</div>`
       : "";

@@ -360,7 +360,8 @@ export async function render(host, ctx) {
       if (el) { el.focus(); try { if (keep.pos != null) el.setSelectionRange(keep.pos, keep.pos); } catch (err) { /* not a text field */ } }
     }
     const cur = money.totals(bd.inMonth(st.exps, nowYm), home(), rates(), (e) => catOf(e).id).total;
-    ctx.summary(st.exps.length ? `${money.format(cur, home(), true)} this month` : "Nothing logged yet", false, !st.exps.length);
+    const total = money.format(cur, home(), true);
+    ctx.summary(st.exps.length ? `${total} this month` : "Nothing logged yet", false, !st.exps.length, st.exps.length ? { as: "big", parts: [["b", total], ["span", "this month"]] } : null);
     mark();
   }
 

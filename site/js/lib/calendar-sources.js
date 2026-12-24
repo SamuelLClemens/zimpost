@@ -69,7 +69,7 @@ function snapshot(from, to, active) {
     const entry = cache[s.id];
     if (!entry) continue;
     for (const ev of entry.events || []) {
-      for (const day of perDay(ev, s.id)) if (day.date >= from && day.date <= to) events.push(day);
+      for (const day of perDay(ev, s.id)) if ((day.date >= from || day.endDate >= from) && day.date <= to) events.push(day);
     }
     if (entry.error) notices.push({ source: s.id, label: s.label, error: entry.error, at: entry.at || 0 });
   }

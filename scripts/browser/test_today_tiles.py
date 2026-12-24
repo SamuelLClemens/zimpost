@@ -50,6 +50,18 @@ MYCAL = """(async () => {
 })()"""
 
 SUMS = """(() => [...document.querySelectorAll('.stack > .wcard')].map((e) => ({type: e.dataset.type, hidden: e.hidden || (getComputedStyle(e).display === 'none' && e.dataset.extra !== '1'), sum: (e.querySelector('.wcard-sum') || {}).textContent || '', empty: e.dataset.empty === '1'})))()"""
+# Visible tiles that touch across or down, with the same form (MP-1c: no two neighbours look alike).
+ALIKE = """(() => { const tiles = [...document.querySelectorAll('.stack > .wcard')].filter((e) => e.getClientRects().length).map((e) => ({t: e.dataset.type, f: e.dataset.face || 'line', b: e.getBoundingClientRect()}));
+  const out = []; const over = (a1, a2, b1, b2) => Math.min(a2, b2) - Math.max(a1, b1) > 8;
+  for (const a of tiles) for (const b of tiles) {
+    if (a === b || a.f !== b.f) continue;
+    const across = b.b.left >= a.b.right - 1 && b.b.left - a.b.right < 24 && over(a.b.top, a.b.bottom, b.b.top, b.b.bottom);
+    const down = b.b.top >= a.b.bottom - 1 && b.b.top - a.b.bottom < 24 && over(a.b.left, a.b.right, b.b.left, b.b.right);
+    if (across || down) out.push(`${a.t}+${b.t} ${a.f}`);
+  }
+  return {alike: out, faces: tiles.map((x) => `${x.t}:${x.f}`)}; })()"""
+# Tile words that are clipped or shortened.
+CUT = """(() => [...document.querySelectorAll('.stack > .wcard .wcard-sum, .stack > .wcard .wcard-sum *')].filter((e) => e.getClientRects().length && ((e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') || (e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY !== 'visible') || /\\u2026|\\.\\.\\./.test(e.textContent))).map((e) => e.textContent.slice(0, 50)))()"""
 NOTHING = re.compile(r"^(No |Nothing|List empty|Loading)|\byet$", re.I)
 
 
@@ -110,6 +122,14 @@ def main():
             h.wait_for(cdp, "[...document.querySelectorAll('.wcard-sum')].every((e) => e.textContent.trim())", timeout=20)
             shifts.append(round(cdp.value("window.__cls"), 3))
         cls = statistics.median(shifts)
+        alike = cdp.value(ALIKE)
+        c.ok(not alike["alike"], "no two neighbouring tiles share a form", str(alike))
+        cdp.value("document.querySelector('.more-cards').click(); true")
+        alike = cdp.value(ALIKE)
+        c.ok(not alike["alike"], "all tiles shown: no two neighbours share a form", str(alike))
+        cut = cdp.value(CUT)
+        c.ok(not cut, "no tile text is cut or shortened", str(cut))
+        cdp.value("document.querySelector('.more-cards').click(); true")
         rows = cdp.value(SUMS)
         by = {r["type"]: r for r in rows}
         if os.environ.get("LIST"):
@@ -118,7 +138,7 @@ def main():
         shown = [r for r in rows if not r["hidden"]]
         c.ok(all(r["sum"].strip() for r in shown), "filled: no visible tile shows only a label", str([r["type"] for r in shown if not r["sum"].strip()]))
         c.ok(len([r for r in shown if NOTHING.search(r["sum"])]) <= 1, "filled: at most one 'nothing yet' line on the tiles", str([(r["type"], r["sum"]) for r in shown if NOTHING.search(r["sum"])]))
-        want = {"todo": r"^\d+ due: ", "habits": r"^0 of 2 today$", "people": r"^Dana: ", "budget": r"this month$", "stocks": r"^1 pick", "tools": r"^5 tools", "weather": r"\d+.*C|\d+.*F", "calendar": r"\w"}
+        want = {"todo": r"^\d+ due\s*$", "habits": r"^0 of 2 today", "people": r"^Dana ", "budget": r"this month\s*$", "stocks": r"^1 pick", "tools": r"^Tip", "weather": r"\d+.*C|\d+.*F", "calendar": r"next 7 days|Quiet week"}
         for k, rx in want.items():
             c.ok(k in by and not by[k]["hidden"] and re.search(rx, by[k]["sum"]), f"filled: {k} tile line holds a real value", repr(by.get(k)))
         # The fold (ZP-DESIGN2): only the first tiles show; the rest wait behind one button that says how many.

@@ -35,7 +35,8 @@ export async function render(host, ctx) {
     roll: "", pickText: typeof saved.pickText === "string" ? saved.pickText : "", pick: "",
   };
   let timer = null;
-  const sum = () => ctx.summary(st.running ? `Timer running, ${clock(st.left)} left` : "5 tools: tip, units, timer, dice, picker");
+  const sum = () => ctx.summary(st.running ? `Timer running, ${clock(st.left)} left` : "Tip, units, timer, dice, picker", false, false,
+    st.running ? null : { as: "keys", parts: ["Tip", "Units", "Timer", "Dice", "Picker"].map((w) => ["span", w]) });
   const keep = () => ctx.device.set("state", { tab: st.tab, pickText: st.pickText });
   const sel = (id, map, cur) => `<select id="${id}" data-f="${id.split("-").pop()}">${Object.entries(map).map(([k, v]) => `<option value="${esc(k)}"${k === cur ? " selected" : ""}>${esc(v[0])}</option>`).join("")}</select>`;
   const money = (n) => n.toFixed(2);

@@ -15,6 +15,15 @@ const SHOW_SLOTS = 8; // two hours of 15-minute bars
 const SHOW_BLOCKS = 3; // hour bars: this hour and the next two
 const MIN_SLOTS = 4; // fewer future slots than this and the strip hides
 
+// Open-Meteo gives rain, snow and chance for the hour BEFORE its time stamp. A label "14:00" means the hour that
+// starts at 14:00, so each row takes the amounts of the next one (the last row has none).
+export function hourAhead(hours) {
+  return hours.map((x, i) => {
+    const n = hours[i + 1] || {};
+    return { ...x, precip: n.precip, pp: n.pp, snow: n.snow };
+  });
+}
+
 const ms = (iso) => Date.parse(`${iso}:00Z`);
 const clock = (t) => new Date(t).toISOString().slice(11, 16);
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);

@@ -42,7 +42,6 @@
 .td-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
 .td-t { display: grid; gap: 2px; }
 .td-due { color: var(--muted); font-size: var(--fs-s); }
-.td-due.is-over { color: var(--danger); font-weight: 700; }
 .td-tools { margin-top: var(--sp-2); }
 .td-bell { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; min-width: 44px; cursor: pointer; font-size: var(--fs-s); color: var(--muted); }
 .td-bell input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }

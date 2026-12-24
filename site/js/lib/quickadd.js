@@ -5,6 +5,7 @@
 // mount(root, { alive }) puts the bar at the top of `root`. The bar is left out when there is no live To-do card.
 import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
+import * as store from "./store.js";
 import * as log from "./cal-log.js";
 import { t, d } from "./i18n.js";
 import { esc } from "./dom.js";
@@ -12,6 +13,7 @@ import { line } from "./line-icons.js";
 import { timeText, prefs } from "./fmt-tap.js";
 
 const MAX = 120;
+const DRAFT = "draft.quick"; // the half-typed line, on this device only; gone once saved or emptied
 // The reader of typed words loads with the first bar, not with the app (boot budget). Until it is here, and if it
 // cannot load, the line is taken as typed: a title with no day and no time, never a guess.
 let parser = null;
@@ -87,6 +89,8 @@ export function mount(root, { alive = () => true } = {}) {
   let held = "";          // the hour dragged to on the Dayline (ZP-RD2-2)
   let heldDay = "";       // and the day it was dragged to on
   let since = "";         // the clock when the typing began: an hour already past then is not used
+  let touched = false;    // typed since this draw: an update waits (a restored draft is already on the device)
+  const keep = () => store.set(DRAFT, text.value.trim() ? text.value : "");
   const reading = () => {
     const p = parse(text.value, new Date());
     // A field set by hand answers the doubt: the person has said which day or time they mean.
@@ -100,7 +104,7 @@ export function mount(root, { alive = () => true } = {}) {
   const refresh = () => {
     const p = reading();
     const typed = Boolean(text.value.trim());
-    if (typed) form.dataset.dirty = "1"; else delete form.dataset.dirty;
+    if (typed && touched) form.dataset.dirty = "1"; else delete form.dataset.dirty;
     // Nothing typed, nothing filled in: a filled field would count as unsaved and hold back an update.
     if (!manual) date.value = typed ? p.date : "";
     if (!manualTime) clock.value = typed ? p.time : "";
@@ -109,11 +113,13 @@ export function mount(root, { alive = () => true } = {}) {
     preview.classList.toggle("is-read", typed);
     preview.classList.toggle("is-unsure", typed && p.unsure.length > 0);
   };
-  text.addEventListener("input", () => { since = text.value.trim() ? since || log.hhmm(new Date()) : ""; form.classList.remove("is-done", "is-asking"); refresh(); });
-  date.addEventListener("input", () => { manual = Boolean(date.value); refresh(); });
+  text.addEventListener("input", () => { touched = true; keep(); since = text.value.trim() ? since || log.hhmm(new Date()) : ""; form.classList.remove("is-done", "is-asking"); refresh(); });
+  date.addEventListener("input", () => { touched = true; manual = Boolean(date.value); refresh(); });
   // Emptying the time field also lets go of the dragged hour.
-  clock.addEventListener("input", () => { manualTime = Boolean(clock.value); if (!clock.value) held = ""; refresh(); });
+  clock.addEventListener("input", () => { touched = true; manualTime = Boolean(clock.value); if (!clock.value) held = ""; refresh(); });
   pick.addEventListener("change", refresh);
+  text.value = String(store.get(DRAFT, "") || "");
+  if (text.value) refresh();
   const ready = loadParser().then(() => { if (alive() && text.value.trim()) refresh(); });
   form.holdHour = (hm) => { held = HM.test(hm || "") && hm >= log.hhmm(new Date()) ? hm : ""; heldDay = log.todayYmd(); refresh(); };
   form.addEventListener("submit", async (event) => {
@@ -151,7 +157,7 @@ export function mount(root, { alive = () => true } = {}) {
     }
     busy = false;
     if (!alive()) return;
-    if (text.value === typed) { text.value = ""; manual = false; manualTime = false; since = ""; date.value = ""; clock.value = ""; asked = ""; form.classList.add("is-done"); }
+    if (text.value === typed) { text.value = ""; manual = false; manualTime = false; since = ""; date.value = ""; clock.value = ""; asked = ""; keep(); form.classList.add("is-done"); }
     refresh();
     // Say where it went: the list, the day and the time (or that it has none), so the person sees it land.
     const when = due ? [dayWords(due, today, true), clockWords(item.time)].filter(Boolean).join(", ") : "";

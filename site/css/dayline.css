@@ -1,7 +1,7 @@
 /* The Dayline (ZP-RD2-2, lib/dayline.js): the arc of the sun or moon, the rail of the day with its dot, and the words.
    One orange (the dot); things on the rail are told by shape, not colour alone. Nothing moves by itself. The graphics
    are inset by half the dot (15px), so a thing and the dot at the same time line up. */
-.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
+.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
 .day:empty, .day[data-wait] { min-block-size: 250px; align-content: start; }
 .day:empty[data-notown] { min-block-size: 140px; }
 .day[hidden], .day [hidden], .day-arc[hidden] { display: none; }
@@ -28,12 +28,13 @@
 .day-ticks { display: block; inline-size: calc(100% - 30px); margin-inline: 15px; block-size: 1.3em; overflow: visible; }
 .day-ticks text { fill: var(--muted); font-size: inherit; }
 .day-read { margin: 0; overflow-wrap: anywhere; }
-.day-title { display: block; color: var(--text); font-size: var(--fs-body); }
-.day-sub { display: block; }
+.day-title, .day-sub { display: block; margin-block-start: var(--sp-1); }
+.day-title { color: var(--text); font-size: var(--fs-body); }
+.day-title:empty, .day-sub:empty { display: none; }
 .day-all, .day-fail { margin: 0; overflow-wrap: anywhere; }
 .day-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-block-start: var(--sp-1); }
 .day-add { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.day-wx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-block-start: var(--sp-1); }
+.day-wx { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 .day-wx p { margin: 0; overflow-wrap: anywhere; }
 .day-wx-say { color: var(--text); }
 .day-wx-pic { margin-inline: 15px; cursor: pointer; touch-action: manipulation; }
@@ -47,6 +48,5 @@
 .wx-base { stroke: var(--border-strong); }
 .wx-sunline { stroke: var(--border-strong); stroke-dasharray: 3 3; }
 .wx-mark { stroke: var(--accent-fill); stroke-width: 2; }
-.wx-num, .wx-sun { font-size: 12px; fill: var(--text); }
-.wx-num { font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.wx-num { font-size: 12px; fill: var(--text); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
 @media (max-width: 400px) { .day-arc { font-size: 12px; } }

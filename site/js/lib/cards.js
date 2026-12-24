@@ -81,6 +81,7 @@ function shell(card, tile, single) {
   const el = document.createElement("section");
   el.className = "wcard";
   el.dataset.type = card.type;
+  el.dataset.boot = "1";
   el.dataset.cid = card.cid;
   el.dataset.group = "me";
   el.dataset.span = Number(card.span) === 2 ? "2" : "1";
@@ -123,6 +124,7 @@ function fold(el, collapsed) {
 }
 
 function head(el, title, iconKind, group) {
+  delete el.dataset.boot;
   el.querySelector(".wcard-title").textContent = title;
   const open = el.querySelector(".wcard-open");
   if (open) open.setAttribute("aria-label", t("shell.openPage", { title }));
@@ -133,9 +135,30 @@ function head(el, title, iconKind, group) {
 
 // `ready` marks a line that is a real reading (not "Loading..." or a hint), so the Today summary may quote it.
 // `empty` marks a card with nothing in it yet (no data, not set up); Today folds those into one "Not set up yet" row.
-function summary(el, text, ready, empty) {
+// `face` gives a Today tile the shape of its content (MP-1c): {as, parts: [[tag, words]], marks: [0|1]}.
+function summary(el, text, ready, empty, face) {
   const sum = el.querySelector(".wcard-sum");
-  sum.textContent = text || "";
+  const f = el.closest("[data-tiles]") ? face : null;
+  sum.textContent = f ? "" : text || "";
+  if (f) {
+    el.dataset.face = f.as;
+    for (const [tag, words] of f.parts) {
+      const node = document.createElement(tag);
+      node.textContent = words;
+      sum.append(node, " ");
+    }
+    if (f.marks) {
+      const row = document.createElement("i");
+      row.setAttribute("aria-hidden", "true");
+      for (const mark of f.marks) {
+        const [n, day] = [].concat(mark);
+        const bar = row.appendChild(document.createElement("i"));
+        bar.className = n ? `on n${Math.min(n, 3)}` : "";
+        if (day) bar.dataset.d = day;
+      }
+      sum.append(row);
+    }
+  } else delete el.dataset.face;
   if (ready && text) sum.dataset.ready = "1"; else delete sum.dataset.ready;
   if (empty) el.dataset.empty = "1"; else delete el.dataset.empty;
   el.dispatchEvent(new CustomEvent("zp-tile", { bubbles: true }));
@@ -173,7 +196,7 @@ function context(el, card, manifest, piece) {
       layout.update(card.cid, { config: { ...((now && now.config) || {}), ...patch } });
     },
     t: (text) => text,   // widgets keep their own wording until ZP-I18N2
-    summary: (text, ready, empty) => summary(el, text, ready === true, empty === true),
+    summary: (text, ready, empty, face) => summary(el, text, ready === true, empty === true, face),
     // The card's own title, such as a weather place's name. Empty text goes back to the widget's title.
     title: (text) => head(el, text || manifest.title, manifest.icon, manifest.group),
     // Weather units per family. A toggle tells every card at once ("zim:units"), so they all agree;

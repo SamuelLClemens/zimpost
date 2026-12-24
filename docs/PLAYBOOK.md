@@ -57,6 +57,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - 2026-12-23: a clean Today is redrawn on every return to the app (`app.js`); view state to keep lives in module memory (the Dayline's `kept`), not in a filled field.
 - 2026-12-23: the quick add word reader loads with the bar; a browser test waits for its chips before it reads them.
 - 2026-12-23: a block that loads late needs its room reserved on phone and desktop, or `test_steady.py` fails (run it for any Today change).
+- 2026-12-24: a class with `display` beats the `hidden` attribute (`.sec`): add `[hidden]{display:none}`, then measure layout shift again.
 
 ## 8. Needs the owner
 - Accounts, sign-ins, secrets, calendar links, the app key: the owner types them, never Claude.
@@ -80,7 +81,6 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
     and wallet recovery words are kept; it never stores them. Devices and cameras start as tiles that open the maker's app (MP-16b).
   - 2026-12-23 (owner): the picture style is the standard: one main picture of real facts per page (`docs/MASTER-PLAN.md` 4c).
 - Public repository: audit scores and personal details stay in the workspace `reports/`, never here.
-- Open threads: none recorded yet.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
     direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab: replaced by the tabs decision below.
     Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). The wait for the tester study is over (next line).

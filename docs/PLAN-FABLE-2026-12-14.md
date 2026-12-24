@@ -1,6 +1,6 @@
 # Zimpost: plan to 9 and 10 on all 16 criteria
 
-Written by Fable, 2026-12-14. Sources: `docs/SCORE-2026-12-14.md`, a Sonnet digest of `docs/PLAN.md` and `docs/IDEAS.md` on `origin/main`, the master handoff note, `status/Zimpost.md`, `OWNER-PLAN.md`.
+Written by Fable, 2026-12-14. Sources: the 2026-12-14 score (private copy), a Sonnet digest of `docs/PLAN.md` and `docs/IDEAS.md` on `origin/main`, the master handoff note, `status/Zimpost.md`, `OWNER-PLAN.md`.
 Every "to" value is ESTIMATED until measured on the real screen. Nothing from the current plan is removed: this file reorders and adds.
 Legal, consent and contract points are not answered here: they go to Omer Hanegbi or Omri Siri.
 Already merged this week (not planned again): sharing design docs (PR 139), ZP-CAL1 (PR 140), ZP-CAL2 (PR 141).

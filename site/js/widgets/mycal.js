@@ -149,7 +149,9 @@ export async function render(host, ctx) {
     const t = st.data;
     const logged = t.moods[today] || t.ticks[today] || t.notes.some((n) => n.date === today);
     // Set up means the log holds something on any day (or a habit); only a log with nothing at all is "not set up".
-    ctx.summary(logged ? "Logged today" : "Nothing logged today", false, !dl.loggedDays(t).size && !t.habits.length);
+    const kept = dl.loggedDays(t), says = logged ? "Logged today" : "Nothing logged today";
+    ctx.summary(says, false, !kept.size && !t.habits.length,
+      { as: "marks", parts: [["span", says]], marks: Array.from({ length: 7 }, (x, i) => kept.has(cal.addDays(today, i - 6))) });
   }
 
   root.addEventListener("input", (event) => {
