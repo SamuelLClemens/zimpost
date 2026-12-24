@@ -1,14 +1,16 @@
 # Handoff: 2026-12-24 (ZP-START-1; earlier in `docs/PLAN-DONE.md`)
 
 ## ZP-START-1: built, NOT merged (held)
-- Branch `feat/sky-start`, PR open. The CEO session holds the merge: the owner looks first. No new design round
+- Branch `feat/sky-start`, PR 202 open. The CEO session holds the merge: the owner looks first. No new design round
   until the owner answers. Nothing is live.
 - Built: sky photo by the hour, weather layer, sun and moon with real rise and set on the day line, Stocks one
   line until asked. Spec `docs/start-screen.md`. Own photos: ZP-START-2.
 - Open faults: two large dark panels, plain photos, the weather layer reads as haze, "Now" card label beside
   "Free for", temperature strip 4 to 6 px off the time line. Scores stay outside this public repository.
 - One checker run found seven faults (clock change, long title, other-zone times, Stocks tap, screen reader, cloud
-  figure, photo with no town). All are fixed.
+  figure, photo with no town). All are fixed, and the
+  recheck passes. Two minor points stay: with text-only zoom the date still clips, and a screen reader reads the
+  sun and moon line again after the sky sentence.
 - One browser check FAILS in `test_today`, so CI is red: the Next card title sits under the fold (375 px: 766 px,
   limit 713; 1440 px: 868, limit 812). The taller sky causes it. Decide with the look: a shorter sky, or accept
   that the sky names the next thing and change the check. Layout shift median there is close to the 0.1 limit.
