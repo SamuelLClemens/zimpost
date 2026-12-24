@@ -34,6 +34,6 @@ export function mount(head, { now = () => Date.now() } = {}) {
   };
   return {
     onModel: (m) => set(skyState(m)),
-    byClock: () => set(clockSky(new Date(now()).getHours())),
+    byClock: (hour = new Date(now()).getHours()) => set(clockSky(hour)),
   };
 }

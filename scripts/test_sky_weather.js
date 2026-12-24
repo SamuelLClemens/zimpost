@@ -16,7 +16,7 @@ const rows = [
 const get = (h, m = 30) => skyAt(rows, OFF, at(h, m));
 ok("clear hour", get(9).kind === "clear" && !get(9).fall && get(9).temp === 8, JSON.stringify(get(9)));
 ok("broken cloud", get(10).kind === "broken", JSON.stringify(get(10)));
-ok("rain covers the sky even when cloud says 40", get(11).fall === "rain" && get(11).kind === "overcast", JSON.stringify(get(11)));
+ok("rain covers the sky even when cloud says 40", get(11).fall === "rain" && get(11).kind === "overcast" && get(11).pct === 40, JSON.stringify(get(11)));
 ok("fog with no cloud figure", get(12).fog && get(12).kind === "overcast" && get(12).temp === null, JSON.stringify(get(12)));
 ok("snow", get(13).fall === "snow", JSON.stringify(get(13)));
 ok("thunderstorm", get(14).storm && get(14).fall === "rain", JSON.stringify(get(14)));

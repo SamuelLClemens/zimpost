@@ -24,5 +24,6 @@ export function skyAt(hourly, utcOffset, ms) {
   let cloud = finite(row.cloud) ? Math.max(0, Math.min(1, row.cloud / 100)) : code === 3 ? 1 : code === 2 ? 0.5 : code === 1 ? 0.2 : 0;
   if (rain || snow || fog) cloud = Math.max(cloud, 0.85);
   const kind = cloud < 0.15 ? "clear" : cloud < 0.45 ? "some" : cloud < 0.85 ? "broken" : "overcast";
-  return { cloud, kind, fall: snow ? "snow" : rain ? "rain" : "", fog, storm, temp: finite(row.temp) ? row.temp : null, code };
+  const pct = finite(row.cloud) ? Math.round(Math.max(0, Math.min(100, row.cloud))) : Math.round(cloud * 100); // the reported figure, not the boosted layer
+  return { cloud, pct, kind, fall: snow ? "snow" : rain ? "rain" : "", fog, storm, temp: finite(row.temp) ? row.temp : null, code };
 }

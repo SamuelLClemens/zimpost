@@ -12,7 +12,10 @@ const MIN = 60000;
 const FLOOR = 30;        // degrees: a low winter arc is not stretched to look like a summer one
 
 export function skymap(lat, lon, day0, lo) {
-  const at = (min) => day0 + min * MIN;
+  // The rail counts this phone's clock, so a minute is a wall-clock minute: on a clock-change day it is not day0 + min.
+  const d0 = new Date(day0);
+  const [Y, Mo, D] = [d0.getFullYear(), d0.getMonth(), d0.getDate()];
+  const at = (min) => new Date(Y, Mo, D, 0, min).getTime();
   const end = at(1440);
   const sun = sunDay(lat, lon, day0, end);
   const moon = moonDay(lat, lon, day0, end);
@@ -20,7 +23,11 @@ export function skymap(lat, lon, day0, lo) {
   for (let m = lo; m <= LAST; m += STEP) max = Math.max(max, sunAlt(at(m), lat, lon), moonAlt(at(m), lat, lon));
   const x = (min) => ((min - lo) / (LAST - lo)) * W;
   const y = (alt) => H - (Math.max(0, alt) / max) * (H - TOP);
-  const minOf = (ms) => (ms - day0) / MIN;
+  const minOf = (ms) => {
+    const d = new Date(ms);
+    const days = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(Y, Mo, D)) / 86400000);
+    return days * 1440 + d.getHours() * 60 + d.getMinutes() + (ms % MIN) / MIN;
+  };
 
   const path = (body, altOf) => body.up.map(([a, b]) => {
     const from = Math.max(lo, minOf(a));

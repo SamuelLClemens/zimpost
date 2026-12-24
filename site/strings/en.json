@@ -431,6 +431,8 @@
 "sky.is.fog": "Fog",
 "sky.is.storm": "Storm",
 "sky.cloudPct": "{n}% cloud",
+"sky.aria": "At {time}: {sky}; {sun}; {moon}, {phase}.",
+"sky.noReading": "no weather reading",
 "today.cards": "Your cards",
  "today.moreCard": "Show 1 more card",
  "today.moreCards": "Show {n} more cards",

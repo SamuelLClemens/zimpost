@@ -13,7 +13,7 @@
 /* The sky header (ZP-RD2-1, lib/sky-head.js): the weekday on a real sky photo for sunrise, day, sunset or night. The
    panel is dark ink before the photo arrives and when it cannot load, so the white words always read. The veil belongs
    to the words, not to the photo: it grows with the text (200 percent text, a long date) and keeps 4.5:1 on any picture. */
-.skyhead { position: relative; isolation: isolate; display: flex; flex-direction: column; min-block-size: 352px; min-inline-size: 0; overflow: hidden; border-radius: var(--r-hero); background: var(--sky-ink); color: var(--sky-on); }
+.skyhead { position: relative; isolation: isolate; display: flex; flex-direction: column; min-block-size: 398px; min-inline-size: 0; overflow: hidden; border-radius: var(--r-hero); background: var(--sky-ink); color: var(--sky-on); }
 .day[data-notown] .skyhead { min-block-size: 260px; }
 .skyhead-pic, .skyhead-pic img, .sky-over { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 .skyhead-pic { z-index: -2; }
@@ -28,12 +28,17 @@
 .sky-over[data-fall]::after { content: ""; position: absolute; inset: 0; }
 .sky-over[data-fall="rain"]::after { background: repeating-linear-gradient(105deg, transparent 0 13px, var(--sky-drop) 13px 14px, transparent 14px 27px); -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 38px); mask-image: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 38px); }
 .sky-over[data-fall="snow"]::after { background: radial-gradient(circle 2px, var(--sky-on) 90%, transparent) 0 0 / 46px 58px, radial-gradient(circle 1.5px, var(--sky-on) 90%, transparent) 23px 27px / 46px 58px; opacity: 0.7; }
-.skyhead .today-when { padding: var(--sp-1) var(--sp-3) var(--sp-2); margin: var(--sp-2) var(--sp-2) 0; box-sizing: border-box; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--sky-veil-t); }
+.skyhead .today-when { padding: var(--sp-1) var(--sp-2) var(--sp-2) var(--sp-3); margin: var(--sp-2) var(--sp-2) 0; box-sizing: border-box; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--sky-veil-t); }
 .skyhead .today-date, .day-title, .sky-read b { text-shadow: 0 1px 6px var(--sky-veil-1); }
 .skyhead .today-kick { color: var(--sky-on); }
 .skyhead .today-date { font-size: 22px; }
+/* Large text: the date may take two lines rather than be cut. */
+.skyhead .today-when { container-type: inline-size; }
+@container (max-width: 14rem) { .skyhead .today-date { white-space: normal; } }
 .sky-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); margin: var(--sp-1) 0 0; font-size: var(--fs-small); }
 .sky-read[hidden] { display: none; }
+/* A town is set: the reading has its room before it arrives, so nothing jumps. */
+.day:not([data-notown]) .sky-read[hidden] { display: flex; visibility: hidden; min-block-size: 22px; }
 .sky-read b { font-family: var(--font-display); font-size: 20px; line-height: 1.1; }
 .sky-read small { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .skyhead-pic img { transition: none; } }
@@ -136,6 +141,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   /* Wide screens: the sky runs across the top, the timeline is a fixed column and the cards fill the rest. */
   .today-hello { margin-block-end: var(--sp-6); }
   .skyhead .today-date { font-size: 30px; }
+  .day:not([data-notown]) .skyhead { min-block-size: 456px; }
   .today-cols { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
   .today-cards { margin-block-start: 0; }
 }

@@ -87,7 +87,7 @@ function belowMarkup() {
 // place: then there is no arc and the caller's sky header goes by the clock. onModel(model) gets the sky sums for the
 // real time only, so dragging never changes the header's photo. onHold("HH:MM" or "") tells quick add the dragged hour;
 // onAdd() is the "Add at" button (null when there is no quick add).
-export function mount(host, { now = () => Date.now(), onModel = null, onHold = null, onAdd = null } = {}) {
+export function mount(host, { now = () => Date.now(), onModel = null, onClock = null, onHold = null, onAdd = null } = {}) {
   const place = savedPlace();
   host.className = "day";
   host.hidden = false;
@@ -131,7 +131,8 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
 
   // The sun, the moon and the header photo follow the same minute as the dot.
   const drawSky = (date, lo, min) => {
-    if (!place || !ready) return;
+    if (!place) { if (onClock) onClock(held === null ? new Date(now()).getHours() : Math.floor(held / 60)); return; }
+    if (!ready) return;
     const day0 = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
     const at = held === null ? now() : new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, held).getTime();
     const m = model({ lat: place.lat, lon: place.lon, utcOffset: off, now: at });
@@ -163,14 +164,17 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     if (s && mn && Math.abs(s.y - mn.y) < 0.34) q(".day-moon").dataset.beside = s.y < 0.55 ? "below" : "above";
     else delete q(".day-moon").dataset.beside;
     arc.dataset.kind = m.kind;
-    const time = (ms) => { const [h, mi] = placeClock(ms, off === null ? undefined : off).split(":").map(Number); return timeText(h, mi, prefs().clock); };
+    // The phone's clock, like the line itself; a town in another zone gets its own note under the sky.
+    const time = (ms) => { const d = new Date(ms); return timeText(d.getHours(), d.getMinutes(), prefs().clock); };
     const list = (b) => turns(b).map((x) => t(x.kind === "rise" ? "sky.rises" : "sky.sets", { time: time(x.ms) })).join(", ");
     const sunWords = map.sun.allUp ? t("sky.sunAllDay") : map.sun.neverUp ? t("sky.sunNever") : t("sky.sunLine", { list: list(map.sun) });
     const moonWords = map.moon.allUp ? t("sky.moonAllDay") : map.moon.neverUp ? t("sky.moonNever") : t("sky.moonLine", { list: list(map.moon) });
     q(".day-rise").textContent = sunWords;
     q(".day-set").textContent = moonWords;
     const w = words(m, (h, mi) => timeText(h, mi, prefs().clock));
-    q(".day-sky").setAttribute("aria-label", `${w.aria} ${sunWords}. ${moonWords}.`);
+    const sky = nowWx && !nowWx.hidden ? [...nowWx.children].map((c) => c.textContent).filter(Boolean).join(" ") : "";
+    const shown = new Date(at);
+    q(".day-sky").setAttribute("aria-label", t("sky.aria", { time: timeText(shown.getHours(), shown.getMinutes(), prefs().clock), sun: sunWords, moon: moonWords, phase: m.moon.name.toLocaleLowerCase(), sky: sky || t("sky.noReading") }));
   };
 
   // The weather outside at the dot's minute: a still layer over the photo and a short reading by the date.
@@ -192,7 +196,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
         const what = s.storm ? "storm" : s.fall || (s.fog ? "fog" : s.kind);
         nowWx.querySelector("b").textContent = s.temp === null ? "" : makeFmt(units.get()).temp(s.temp);
         nowWx.querySelector("span").textContent = t(`sky.is.${what}`);
-        nowWx.querySelector("small").textContent = t("sky.cloudPct", { n: Math.round(s.cloud * 100) });
+        nowWx.querySelector("small").textContent = t("sky.cloudPct", { n: s.pct });
       }
     }
   };
@@ -282,8 +286,8 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     const add = q(".day-add");
     add.hidden = !(onAdd && held !== null && held >= nowMin);
     if (!add.hidden) add.querySelector("span").textContent = t("day.addAt", { time: clockWords(held) });
-    drawSky(date, lo, min);
     drawOver(date);
+    drawSky(date, lo, min);
   };
 
   function release() {

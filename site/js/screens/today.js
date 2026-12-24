@@ -117,6 +117,7 @@ export function render(root) {
     if (!alive()) return;
     day = m.mount(slot, {
       onModel: skyHead.onModel,
+      onClock: skyHead.byClock,
       onHold: quick ? (hm) => quick.holdHour(hm) : null,
       onAdd: quick ? () => quick.querySelector(".qa-text").focus() : null,
     });

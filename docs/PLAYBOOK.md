@@ -23,8 +23,7 @@ tool: follow it, and add to it. Max 100 lines; move detail into a `docs/` file a
 - Skip: `docs/PLAN-DONE.md`, `docs/RESEARCH.md`, `docs/PLAN-history.md`, `site/js/vendor/`.
 
 ## 3. Run it locally
-Preview entry `myday` in `.claude/launch.json` (static server for `site/`, port 8765).
-Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
+Preview entry `myday` in `.claude/launch.json` (static server for `site/`, port 8765). Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 
 ## 4. Before any push (local, in this order)
 1. `python3 scripts/check.py` (parse, size, bytes, manifest, secrets, csp, strings, tests, advice).
@@ -45,8 +44,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
    after an independent security review and the owner's written yes (D-S11).
 4. `git checkout main && git pull --ff-only && git fetch -p`; delete merged local branches.
 
-## 7. Traps and lessons (dated, newest last)
-- Entries before 2026-12-18 are undated.
+## 7. Traps and lessons (dated, newest last; before 2026-12-18 undated)
 - The Browser pane is always `document.hidden`: use it only for `javascript_tool` numbers.
 - `site/_headers` is in the manifest: a header change reaches installed copies only through a new version.
 - Reload to a new version only when no input is unsaved.
@@ -58,6 +56,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - 2026-12-23: the quick add word reader loads with the bar; a browser test waits for its chips before it reads them.
 - 2026-12-23: a block that loads late needs its room reserved on phone and desktop, or `test_steady.py` fails (run it for any Today change).
 - 2026-12-24: a class with `display` beats the `hidden` attribute (`.sec`): add `[hidden]{display:none}`, then measure layout shift again.
+- 2026-12-24: a long browser run is evidence only for a frozen tree; commit first, then run, and edit no shipped file meanwhile.
 
 ## 8. Needs the owner
 - Accounts, sign-ins, secrets, calendar links, the app key: the owner types them, never Claude.
@@ -80,6 +79,8 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner): After Life and the vault come straight after the locked backup (MP-7b). The vault says where passwords
     and wallet recovery words are kept; it never stores them. Devices and cameras start as tiles that open the maker's app (MP-16b).
   - 2026-12-23 (owner): the picture style is the standard: one main picture of real facts per page (`docs/MASTER-PLAN.md` 4c).
+- 2026-12-24 (owner): the start screen shows a photo for the light of the hour, the weather outside, sun and moon with
+  real moonrise and moonset, and small Stocks (`docs/IDEAS.md`).
 - Public repository: audit scores and personal details stay in the workspace `reports/`, never here.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
     direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab: replaced by the tabs decision below.
@@ -96,5 +97,4 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
     redesign is built now with real photos (`docs/sky-photos.md`); the Gemini and GPT comparison no longer blocks.
 
 ## 10. End of session
-Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in
-the handoff under "Playbook changes".
+Run `/handoff`. New lessons go in section 7, decisions in section 9, each named in the handoff under "Playbook changes".

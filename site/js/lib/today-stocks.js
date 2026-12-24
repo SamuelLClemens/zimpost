@@ -37,6 +37,14 @@ export function bind({ tile, alive }) {
     for (const el of tile.parentElement.querySelectorAll('.wcard[data-type="stocks"][data-collapsed="1"]')) el.classList.toggle("is-quiet", !!f);
     if (!f) return;
     const full = t("today.stocksFull", { symbol: f.symbol, price: f.price, dir: f.word, change: f.change });
+    tile.onclick = (e) => {
+      const card = tile.parentElement.querySelector('.wcard[data-type="stocks"]');
+      if (!card) return;          // no card on Today: the link goes to More
+      e.preventDefault();
+      card.classList.remove("is-quiet");
+      if (card.dataset.collapsed === "1") card.querySelector(".wcard-fold").click();
+      card.scrollIntoView({ block: "nearest" });
+    };
     tile.setAttribute("title", full);
     tile.setAttribute("aria-label", full);
     tile.dataset.dir = f.dir;

@@ -159,7 +159,7 @@ def main():
         # 1. Day: noon in Geneva.
         d = show(GVA, "2026-12-17T11:00:00Z", 3600)
         c.ok(d["kind"] == "day" and d["role"] == "img" and d["l"].startswith("Sun rises 08:") and "sets 16:" in d["l"] and d["r"].startswith("Moon "), "noon in Geneva: the sky map, the sun's and the moon's times written", f"{d['kind']} {d['l']} {d['r']}")
-        c.ok(abs(d["at"] - (720 - 360) / (1435 - 360)) < 0.02 and d["sun"] and "percent" in d["aria"] and "Moon " in d["aria"], "the sun sits at 12:00 on the rail's own line of time, one text alternative", f"{d['at']} {d['aria']}")
+        c.ok(abs(d["at"] - (720 - 360) / (1435 - 360)) < 0.02 and d["sun"] and d["aria"].startswith("At ") and "Sun rises " in d["aria"] and "Moon " in d["aria"], "the sun sits at 12:00 on the rail's own line of time, one text alternative", f"{d['at']} {d['aria']}")
         c.ok(d["wx"].strip().endswith("cloud") and d["over"] in ("clear", "some", "broken", "overcast") and d["hero"] <= 460, "the weather outside is written and laid over the photo; the sky is not too tall", f"{d['wx']} {d['over']} {d['hero']}")
         c.ok(d["when"] == "Now, 12:00" and d["value"] == "720" and d["min"] == "360" and d["max"] == "1435", "the dot is at now; the line runs from 6 AM to 23:55", str(d))
         c.ok(d["label"] == "Move through the day" and d["vtext"].startswith("Now, 12:00") and d["rh"] >= 44 and not d["acts"], "a labelled 44 px slider that speaks the line; no buttons before a drag", str(d))
@@ -299,7 +299,7 @@ def main():
 
         # 6. Night, early morning, another zone, polar night and day.
         n1 = show(GVA, "2026-12-17T19:00:00Z", 3600)
-        c.ok(n1["kind"] == "night" and n1["moon"] and not n1["sun"] and "Moon: " in n1["aria"] and n1["arcH"] == height, "20:00: a moon and no sun, the phase in words, same height", f"{n1['l']} {n1['r']} {n1['aria']}")
+        c.ok(n1["kind"] == "night" and n1["moon"] and not n1["sun"] and "Moon " in n1["aria"] and n1["arcH"] == height, "20:00: a moon and no sun, the phase in words, same height", f"{n1['l']} {n1['r']} {n1['aria']}")
         head(cdp, c, "night", "20:00")
         shot("night")
         early = show(GVA, "2026-12-17T03:20:00Z", 3600)
@@ -307,13 +307,13 @@ def main():
         show(GVA, "2026-12-17T07:30:00Z", 3600)
         head(cdp, c, "sunrise", "08:30, just after sunrise")
         sy = show(SYD, "2026-12-17T01:00:00Z", 39600)
-        c.ok(sy["kind"] == "day" and "rises 05:" in sy["l"] and "sets 20:" in sy["l"] and sy["when"] == "Now, 02:00", "a place in Sydney: its own sunrise and sunset; the line keeps the phone's clock", f"{sy['l']} {sy['r']} {sy['when']}")
+        c.ok(sy["kind"] == "day" and "sets 10:" in sy["l"] and "rises 19:" in sy["l"] and sy["when"] == "Now, 02:00", "a place in Sydney: its sunrise and sunset written in the phone's clock, like the line", f"{sy['l']} {sy['r']} {sy['when']}")
         p1 = show(TRO, "2026-12-17T11:00:00Z", 3600)
-        c.ok(p1["kind"] == "polar-night" and p1["l"] == "No sunrise today" and not p1["sun"] and "does not rise" in p1["aria"], "Tromso in December: polar night, in words, a moon", p1["aria"])
+        c.ok(p1["kind"] == "polar-night" and p1["l"] == "No sunrise today" and not p1["sun"] and "No sunrise today" in p1["aria"], "Tromso in December: polar night, in words, a moon", p1["aria"])
         fits(p1, "polar night")
         head(cdp, c, "night", "polar night")
         p2 = show(TRO, "2026-06-21T10:00:00Z", 7200)
-        c.ok(p2["kind"] == "polar-day" and p2["l"] == "Sun up all day" and p2["sun"] and "does not set" in p2["aria"], "Tromso in June: polar day, in words", p2["aria"])
+        c.ok(p2["kind"] == "polar-day" and p2["l"] == "Sun up all day" and p2["sun"] and "Sun up all day" in p2["aria"], "Tromso in June: polar day, in words", p2["aria"])
         head(cdp, c, "day", "polar day")
 
         late = show(GVA, "2026-12-17T22:58:00Z", 3600)
