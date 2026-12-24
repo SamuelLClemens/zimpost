@@ -13,6 +13,8 @@ The first part of MP-1, the sky header (ZP-RD2-1), is merged (PR 192).
 5. Habits month grid, stamp and Sunday postcard, paper and sage look, outside chart library: the council proposed to stop them, the owner did not drop them. They are PARKED: kept in the backlog, not scheduled.
 6. Every feature from before and every feature named on 2026-12-23 has a place: section 4b. The bigger stocks section left the parked list.
 
+Decision, 2026-12-24 (owner, form): Zimpost is finished when the whole of this plan is built.
+
 ## 1. The promise
 
 **Zimpost is a living picture of your day. You see your day instead of reading it. It thinks one step ahead, and then it lets you go.**
@@ -108,6 +110,7 @@ One slice at a time. "Ideas" are the numbers in section 5. After slice 4 the own
 | 17 | MP-17 Languages | Seven languages, right-to-left | Every screen in all seven, Arabic and Hebrew checked by eye | 11; ZP-I18N2, ZP-RTL1 leftovers |
 | 18 | MP-18 Your second device | Phone and computer agree | Two offline edits both survive; a lost device can be removed | 22, 59; slices 16 to 18 |
 | 19 | MP-19 The household | Shared lists, lanes, picture chores, guest view | A removed member sees nothing new | 18, 26, 34, 41, 54; slices 19 and 20, D1 |
+| G | MP-G Games section, Gravitiest first (owner idea, 2026-12-24) | A Games entry that plays four levels and returns to Zimpost | Starts after four Gravitiest levels work and the CEO has seen them; the game cannot read Zimpost data (tested); the general script policy is not loosened | IDEAS 2026-12-24 |
 
 **Calendars, in every slice:** no update may remove a calendar, its link, its colour or a sign-in. If a sign-in ends for a reason we cannot prevent, the card says so and offers "Sign in again"; events already on the phone stay visible. Design: `docs/calendar-design.md`. Opus reviews how sign-in tokens are handled. The owner makes the Google and Microsoft registrations, one step at a time.
 

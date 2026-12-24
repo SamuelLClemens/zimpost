@@ -244,3 +244,9 @@ Places are in `docs/MASTER-PLAN.md` section 4b. Ideas marked NEW were not in the
 ## Owner request, 2026-12-23: more of the picture style
 - The owner likes the sky with the bar for the day, the time and the weather, and wants much more of it: as much information as
   fits, in the nicest layout, with graphics that explain. Every page gets one main picture: `docs/MASTER-PLAN.md` section 4c. First: weather as a picture, MP-1b.
+
+## Owner idea, 2026-12-24: Games section (stays until it ships or the owner drops it)
+- Games section in Zimpost, with Gravitiest first. Owner's words: "plan and design and build a few levels of gravitiest and have it live
+  in zimpost games section for now but soon we will buy gravitiest if it looks good and works well". Later slice MP-G in `docs/MASTER-PLAN.md`.
+- Starts only after four Gravitiest levels work and the CEO has looked at them.
+- The game must not be able to read Zimpost's stored data. The general script policy stays as strict as it is for the rest of Zimpost.
