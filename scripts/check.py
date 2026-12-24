@@ -258,24 +258,29 @@ def check_tales():
 TEST_FAIL = re.compile(r"^FAIL|\d+ FAILED|\d+ failed|Exception", re.M)
 
 class PageTags(HTMLParser):
-    """The policy and referrer tags a browser would really read (comments do not count): every policy tag
-    that comes before the first link or script, and every referrer setting on the page (the last one wins)."""
+    """The policy and referrer tags a browser would really read. A tag counts only in the plain start of the
+    head: after any tag other than these four, later tags count for nothing. Every referrer setting anywhere
+    on the page is also collected, because a later or per-element one overrides the page setting."""
     def __init__(self):
         super().__init__()
-        self.loaded, self.policies, self.referrers = False, [], []
+        self.open, self.policies, self.first_referrers, self.referrers = True, [], [], []
 
     def handle_starttag(self, tag, attrs):
-        got = dict(attrs)
-        if tag in ("link", "script"):
-            self.loaded = True
-        elif tag == "meta" and (got.get("http-equiv") or "").lower() == "content-security-policy" and not self.loaded:
+        got = dict(reversed(attrs))  # a browser keeps the first of a repeated attribute
+        if "referrerpolicy" in got:
+            self.referrers.append(got["referrerpolicy"])
+        if tag == "meta" and (got.get("name") or "").lower() == "referrer":
+            self.referrers.append(got.get("content"))
+            if self.open:
+                self.first_referrers.append(got.get("content"))
+        elif tag == "meta" and (got.get("http-equiv") or "").lower() == "content-security-policy" and self.open:
             self.policies.append(got.get("content"))
-        elif tag == "meta" and (got.get("name") or "").lower() == "referrer":
-            self.referrers.append((got.get("content"), self.loaded))
+        if tag not in ("html", "head", "meta", "title"):
+            self.open = False
 
 def page_tags(site, head):
     """A folder rule's policy and referrer setting are also written in that folder's index.html (frame-ancestors
-    has no effect in a tag), so the page carries them itself, ahead of anything it loads."""
+    has no effect in a tag), so the page carries them itself, in the plain start of its head."""
     errs = []
     for folder, block in re.findall(r"^/(\w+)/\*\n((?:  .*\n)+)", head, re.M):
         page = site / folder / "index.html"
@@ -285,12 +290,12 @@ def page_tags(site, head):
         if policy:
             want = "; ".join(d for d in policy.group(1).strip().split("; ") if not d.startswith("frame-ancestors"))
             if want not in tags.policies:
-                errs.append(f"{rel(page)}: the /{folder}/* policy is not in a tag before the first link or script")
+                errs.append(f"{rel(page)}: the /{folder}/* policy is not in a tag at the plain start of the head")
         referrer = re.search(r"Referrer-Policy: (.*)", block)
         if referrer:
             want = referrer.group(1).strip()
-            if not tags.referrers or tags.referrers[0][1] or any(v != want for v, _ in tags.referrers):
-                errs.append(f"{rel(page)}: the /{folder}/* referrer setting is not the one tag setting, ahead of loads")
+            if want not in tags.first_referrers or any(v != want for v in tags.referrers):
+                errs.append(f"{rel(page)}: the /{folder}/* referrer setting is not set at the start of the head, or is overridden")
     return errs
 
 def check_csp():
