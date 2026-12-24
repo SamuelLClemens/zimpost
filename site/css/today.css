@@ -4,8 +4,7 @@
 .li { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .li-lit { fill: currentColor; }
 .cal-badge .li, .wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
-/* The day as a timeline. The Sky line across the top is the day ruler; under it a dashed spine runs down the page, with a
-   sunflower node for Now and a round or square node for each thing after it. Orange stays on the one action (Done, add). */
+/* The day: the date on the sky, then Now, Next and Later, then the cards. */
 .today-hello { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin: 0 0 var(--sp-5); }
 .today-when { min-width: 0; }
 .today-kick { margin: 0 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -33,34 +32,21 @@
 .cards-h::after { content: ""; flex: 1; border-block-start: 1px solid var(--border-strong); opacity: 0.5; order: 3; }
 .cards-h small { font-size: var(--fs-small); font-weight: 700; color: var(--text); }
 .sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
-/* The spine: a dashed line (the part still to come, as on the Sky line) through the centre of the node column. */
-.tl { --node: 44px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
-.tl::before { content: ""; position: absolute; inset-inline-start: calc(var(--node) / 2 - 1px); inset-block: 28px 30px; inline-size: 2px; background: repeating-linear-gradient(to bottom, var(--border-strong) 0 6px, transparent 6px 11px); }
-.tl:not(:has(.sec:not([hidden])))::before { display: none; }
-/* Now: a node on the spine, and the one big card. */
-.now { min-height: 200px; display: grid; grid-template-columns: var(--node) minmax(0, 1fr); column-gap: var(--sp-2); align-items: start; }
-.now::before { content: ""; justify-self: center; margin-block-start: 22px; inline-size: 26px; block-size: 26px; box-sizing: border-box; border-radius: 50%; background: var(--stripe-today); border: 4px solid var(--text); position: relative; }
-.now-body { display: grid; align-content: start; gap: var(--sp-2); padding: var(--sp-4); background: var(--surface); border: 1px solid var(--line); border-inline-start: 6px solid var(--stripe-today); border-radius: var(--r-card); min-height: 200px; min-width: 0; }
+.tl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .today-top h2.now-lab { margin: 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.now-title { margin: 0; font-size: 26px; line-height: var(--lh-tight); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .now-title:focus { outline: none; }
 .now-title:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .now-sub { margin: 0; color: var(--muted); min-height: 1.45em; }
-.now-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); min-height: 48px; margin-block-start: var(--sp-1); }
-.now-acts .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-5); border-color: var(--border-strong); background: var(--surface-2); color: var(--text); }
-.now-acts .btn.go { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
-.now-acts .btn .li { width: 22px; height: 22px; }
-/* Next and Later: rows on the spine. The time or day sits over the title, small and plain. */
+.now-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-block-start: var(--sp-1); }
 .tl .nx, .tl .later-list { list-style: none; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; overflow: visible; }
-.nx { min-height: 114px; }
-.tl .sec > h2 { margin-inline-start: calc(var(--node) + var(--sp-2)); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tl .sec > h2 { margin-inline-start: 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .trow { display: flex; align-items: center; gap: var(--sp-2); min-height: 60px; padding-inline: 0 var(--sp-2); }
 .trow-t { flex: 1; min-width: 0; display: grid; gap: 1px; padding-block: var(--sp-1); }
 .trow-t b { font-weight: 650; font-size: var(--fs-body); line-height: var(--lh-snug); overflow-wrap: anywhere; }
-.trow-empty { color: var(--muted); padding-inline-start: calc(var(--node) + var(--sp-2)); }
+.trow-empty { color: var(--muted); }
 .trow-m { color: var(--muted); font-size: var(--fs-small); font-weight: 600; }
 .row-ic { flex: none; inline-size: 44px; block-size: 44px; display: grid; place-items: center; }
-.row-ic::before { content: ""; grid-area: 1 / 1; inline-size: 28px; block-size: 28px; border-radius: 8px; background: var(--stripe-today); }
+.row-ic::before { content: ""; grid-area: 1 / 1; inline-size: 26px; block-size: 26px; border-radius: 50%; background: var(--stripe-today); }
 .row-ic .li { grid-area: 1 / 1; inline-size: 16px; block-size: 16px; color: var(--on-stripe); position: relative; }
 .tick { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: var(--r-pill); color: var(--text); cursor: pointer; }
 .tick::before { content: ""; width: 26px; height: 26px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--bg); }
@@ -68,8 +54,7 @@
 .tick:hover::before { border-color: var(--accent); }
 .tick:hover .li { opacity: 0.5; }
 @media (prefers-reduced-motion: no-preference) { .tick::before { transition: border-color var(--t-fast); } }
-/* Later: one folded line with a count, on the content side of the spine. */
-.later > summary { list-style: none; display: flex; align-items: center; gap: var(--sp-3); min-height: 56px; margin-inline-start: calc(var(--node) + var(--sp-2)); padding: 0 var(--sp-3) 0 var(--sp-4); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); font-weight: 650; font-size: var(--fs-ui); cursor: pointer; }
+.later > summary { list-style: none; display: flex; align-items: center; gap: var(--sp-3); min-height: 56px; padding: 0 var(--sp-3) 0 var(--sp-4); background: var(--surface); box-shadow: var(--shadow-card); border: 1px solid var(--line); border-radius: var(--r-card); font-weight: 650; font-size: var(--fs-ui); cursor: pointer; }
 .later > summary::-webkit-details-marker { display: none; }
 .later-n { flex: 1; }
 .later-cnt { display: grid; place-items: center; min-height: 28px; padding: 0 var(--sp-2); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-pill); font-size: var(--fs-small); }
@@ -80,7 +65,7 @@
 .today-top .qa { margin: 0; padding: var(--sp-2); }
 /* The date and list fields wait until the add field has focus or text, so the first screen holds the day, not a form. */
 .today-top .qa:not(:focus-within):not(:has(.qa-text:not(:placeholder-shown))) .qa-fields { display: none; }
-.nx-hint { margin: 0; padding-inline-start: calc(var(--node) + var(--sp-2)); font-size: var(--fs-small); color: var(--muted); }
+.nx-hint { margin: 0; font-size: var(--fs-small); color: var(--muted); }
 .nx-hint[hidden] { display: none; }
 /* Tiles: the group colour lives on the icon chip; Weather leads at full width on a phone. */
 @media (max-width: 899px) { .stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { grid-column: 1 / -1; } }
@@ -124,16 +109,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .notset-why { display: block; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
 .stack[data-tiles] .wcard[hidden] { display: none; }
 
-/* Phone: a tighter Now card and a quiet add line, so the first screen holds Now and the first task. */
 .today-top .qa:not(:focus-within):not(:has(.qa-text:not(:placeholder-shown))) .qa-preview { display: none; }
-@media (max-width: 599px) {
-  .now, .now-body { min-height: 172px; }
-  .now-body { padding: var(--sp-3) var(--sp-4); gap: var(--sp-1); }
-  .now-title { font-size: 22px; }
-  .now-acts { min-height: 44px; }
-  .now-acts .btn { min-height: 44px; }
-  .now::before { margin-block-start: 14px; }
-}
 
 /* Add line: a visible label, a quiet placeholder. */
 .qa-lab { display: block; padding-inline: var(--sp-2); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-block-end: var(--sp-1); }
@@ -167,21 +143,17 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .notset > summary { font-weight: 600; color: var(--muted); }
 @media (prefers-color-scheme: light) { .today-top, .today-cards, .notset { --muted: #333B52; } }
 
-/* One main action (add); Now is a white card, Next one card of rows. */
-.tl::before, .now::before { display: none; }
-.now { grid-template-columns: minmax(0, 1fr); }
-.tl .sec > h2, .nx-hint, .later > summary { margin-inline-start: 0; }
-.tl .nx { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-2) var(--sp-4); min-height: 0; }
+.tl .nx { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-2) var(--sp-4); }
 .tl .nx .trow + .trow { border-block-start: 1px solid var(--line); }
-.trow-empty { padding-inline-start: 0; }
-.now, .now-body { min-height: 0; }
-.now-body { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-inline-start: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-5) var(--sp-4); gap: var(--sp-2); }
-.now-title { font-family: var(--font-display); font-weight: 600; font-size: 26px; padding-inline-end: 76px; }
-.now-acts { min-height: 0; }
-.now-acts .btn, .now-acts .btn.go { background: transparent; border: 0; color: var(--accent); padding: 0 var(--sp-4) 0 0; min-height: 44px; font-weight: 600; justify-content: flex-start; }
-.now-body::after { content: ""; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 64px; height: 64px; background: var(--accent); opacity: 0.5; transform: rotate(-12deg); pointer-events: none;
+.now { display: grid; grid-template-columns: minmax(0, 1fr); }
+.now-body { display: grid; align-content: start; min-width: 0; position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-5) var(--sp-4); gap: var(--sp-2); }
+.now-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: var(--lh-tight); letter-spacing: -0.01em; overflow-wrap: anywhere; padding-inline-end: 76px; }
+.now-acts .btn, .now-acts .btn.go { display: inline-flex; align-items: center; justify-content: flex-start; gap: var(--sp-2); background: transparent; border: 0; color: var(--accent); padding: 0 var(--sp-4) 0 0; min-height: 44px; font-weight: 600; }
+.now-acts .btn .li { width: 22px; height: 22px; }
+.now-body::after, .stack[data-single] .wcard::after { content: ""; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 64px; height: 64px; background: var(--accent); opacity: 0.5; transform: rotate(-12deg); pointer-events: none;
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat;
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
+.stack[data-single] .wcard::after { width: 56px; height: 56px; opacity: 0.4; }
 .today-hello { margin-block-end: var(--sp-5); }
 .stack[data-tiles] .wcard[data-collapsed="1"], .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-head { min-height: 96px; }
 @media (max-width: 599px) {
@@ -189,14 +161,6 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   .now-title { font-size: 24px; }
 }
 
-/* Round 8: surfaces agree (Later is white like Next), one marker size and radius in Next, a thinner header line. */
-.later > summary { background: var(--surface); box-shadow: var(--shadow-card); }
-.row-ic::before { border-radius: 50%; inline-size: 26px; block-size: 26px; }
-.tick::before { inline-size: 26px; block-size: 26px; }
 
-/* A neutral header line; orange stays for add and links. */
 .page-empty .btn { margin-block-start: var(--sp-3); }
 .stack[data-single] .wcard { box-shadow: var(--shadow-card); }
-.stack[data-single] .wcard::after { content: ""; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 56px; height: 56px; background: var(--accent); opacity: 0.4; transform: rotate(-12deg); pointer-events: none;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
