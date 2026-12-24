@@ -16,11 +16,13 @@ export function mount(head, { now = () => Date.now() } = {}) {
     if (!STATES.includes(state) || state === cur) return;
     cur = state;
     head.dataset.skystate = state;
+    // A photo still on its way is out of date now; left in, an earlier one's load would later remove the newer one.
+    for (const old of [...pic.children]) if (!old.hasAttribute("data-on")) old.remove();
     const img = document.createElement("img");
     img.alt = "";
     img.decoding = "async";
     img.addEventListener("load", () => {
-      if (cur !== state) { img.remove(); return; }
+      if (cur !== state || !img.isConnected) { img.remove(); return; }
       for (const old of [...pic.children]) {
         if (old === img) continue;
         old.removeAttribute("data-on");

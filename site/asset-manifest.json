@@ -1,5 +1,5 @@
 {
- "version": "cb0b731991",
+ "version": "5e874bbc3c",
  "files": {
   "index.html": "b0d932054715",
   "sw.js": "51e9245da276",
@@ -114,7 +114,7 @@
   "js/lib/secrets.js": "c0cf7ea8ced4",
   "js/lib/sheet.js": "a5b1b2e0de83",
   "js/lib/shopping-add.js": "8fcf41b49e11",
-  "js/lib/sky-head.js": "ea0d1b139810",
+  "js/lib/sky-head.js": "06a9fde38581",
   "js/lib/sky-weather.js": "bda1ce22ae1a",
   "js/lib/skyline-calc.js": "dea5209fc482",
   "js/lib/skymap.js": "40d1b75cdb17",
@@ -129,7 +129,7 @@
   "js/lib/today-plan.js": "60c71d0f78ae",
   "js/lib/today-rank.js": "edaede3c4428",
   "js/lib/today-shape.js": "bd7fa2715b58",
-  "js/lib/today-stocks.js": "9d270eefd9f5",
+  "js/lib/today-stocks.js": "4ceca162083b",
   "js/lib/todo-source.js": "d73ca1659cdc",
   "js/lib/todo-toast.js": "840cfa236e53",
   "js/lib/tools-calc.js": "cb6d2c5030b0",

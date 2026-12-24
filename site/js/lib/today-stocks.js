@@ -43,7 +43,7 @@ export function bind({ tile, alive }) {
       e.preventDefault();
       card.classList.remove("is-quiet");
       if (card.dataset.collapsed === "1") card.querySelector(".wcard-fold").click();
-      card.scrollIntoView({ block: "nearest" });
+      card.scrollIntoView({ block: "center" });   // clear of the tab bar
     };
     tile.setAttribute("title", full);
     tile.setAttribute("aria-label", full);
