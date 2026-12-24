@@ -38,7 +38,7 @@
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
   /* Shape. --r-card is the card corner (look D, 20 since ZP-UI3); controls and inner rows use --r-ctl (12). */
   /* The sky header (ZP-RD2-1): the same ink and white by day and by night, because the words sit on a photo. */
-  --sky-ink: #0B0F18; --sky-on: #FFFFFF; --sky-veil-0: rgb(11 15 24 / 0); --sky-veil-1: rgb(11 15 24 / 0.72); --sky-veil-2: rgb(11 15 24 / 0.84);
+  --sky-ink: #0B0F18; --sky-on: #FFFFFF; --sky-veil-0: rgb(11 15 24 / 0); --sky-veil-s: rgb(11 15 24 / 0.2); --sky-veil-m: rgb(11 15 24 / 0.5); --sky-veil-1: rgb(11 15 24 / 0.72); --sky-veil-2: rgb(11 15 24 / 0.84);
   --r-card: 20px; --r-hero: 20px; --r-ctl: 12px; --r-big: 28px; --r-pill: 999px; --r-chip: 9px;
   --elev-1: none;
   --shadow: 0 1px 2px rgba(15, 20, 32, 0.08), 0 8px 24px rgba(15, 20, 32, 0.07);
@@ -1499,7 +1499,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .li-lit { fill: currentColor; }
 .cal-badge .li, .wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
 /* The day: the date on the sky, then Now, Next and Later, then the cards. */
-.today-hello { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin: 0 0 var(--sp-5); }
+.today-hello { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin: 0 0 var(--sp-4); }
 .today-when { min-width: 0; }
 .today-kick { margin: 0 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .today-hello .today-date { font-size: 30px; letter-spacing: -0.01em; }
@@ -1512,21 +1512,22 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .skyhead-pic { z-index: -1; }
 .skyhead-pic img { object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 0.6s ease; }
 .skyhead-pic img[data-on] { opacity: 1; }
-.skyhead .today-when { padding: 48px var(--sp-3) var(--sp-3); background: linear-gradient(to bottom, var(--sky-veil-0), var(--sky-veil-1) 40px, var(--sky-veil-2)); }
+.skyhead .today-when { padding: 64px var(--sp-3) var(--sp-3); background: linear-gradient(to bottom, var(--sky-veil-0), var(--sky-veil-s) 24px, var(--sky-veil-m) 44px, var(--sky-veil-1) 64px, var(--sky-veil-2)); }
 .skyhead .today-kick { color: var(--sky-on); }
 .skyhead .today-date { font-size: 28px; }
 @media (prefers-reduced-motion: reduce) { .skyhead-pic img { transition: none; } }
 /* ZP-MP-1b: a shorter photo on a phone, so the weather picture and the next thing both fit the first screen. */
-@media (max-width: 599px) { .skyhead { min-block-size: 112px; } .skyhead .today-when { padding-block-start: 28px; background: linear-gradient(to bottom, var(--sky-veil-0), var(--sky-veil-1) 24px, var(--sky-veil-2)); } }
+@media (max-width: 599px) { .skyhead { min-block-size: 112px; } .skyhead .today-when { padding-block-start: 44px; background: linear-gradient(to bottom, var(--sky-veil-0), var(--sky-veil-s) 16px, var(--sky-veil-m) 30px, var(--sky-veil-1) 44px, var(--sky-veil-2)); } }
 .today-cols { display: block; }
 .today-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-content: start; min-width: 0; }
 .today-top h2, .cards-h { margin: 0; font-size: var(--fs-title); line-height: var(--lh-tight); }
-.today-cards { min-width: 0; margin-block-start: var(--sp-6); }
+.today-cards { min-width: 0; margin-block-start: var(--sp-4); }
 .cards-h { margin-block: 0 var(--sp-3); display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .cards-h::after { content: ""; flex: 1; border-block-start: 1px solid var(--border-strong); opacity: 0.5; order: 3; }
 .cards-h small { font-size: var(--fs-small); font-weight: 700; color: var(--text); }
-.sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
-.tl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.sec[hidden] { display: none; }
+.tl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 .today-top h2.now-lab { margin: 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .now-title:focus { outline: none; }
 .now-title:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -1621,12 +1622,8 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .more-cards { display: flex; align-items: center; justify-content: center; inline-size: 100%; min-height: 48px; margin-block-start: var(--sp-2); font: inherit; font-weight: 650; font-size: var(--fs-ui); color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); cursor: pointer; }
 .more-cards[hidden] { display: none; }
 
-/* Tighter top, so three Next rows fit a phone. */
-@media (max-width: 899px) {
-  .today-hello { margin-block-end: var(--sp-3); gap: var(--sp-2); }
-  .today-top { gap: var(--sp-3); }
-  .tl { gap: var(--sp-2); }
-}
+/* A phone uses one smaller step, so Now stays on the first screen. */
+@media (max-width: 899px) { .today-hello { gap: var(--sp-2); margin-block-end: var(--sp-3); } .today-top, .tl { gap: var(--sp-3); } .today-cards { margin-block-start: var(--sp-3); } }
 .today-top .qa { padding: 0; background: none; border: 0; border-radius: 0; gap: var(--sp-1); }
 .today-top .qa .qa-lab { padding-inline: var(--sp-1); }
 .today-top .qa .qa-preview { padding-inline: var(--sp-1); }
@@ -1648,7 +1645,6 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat;
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
 .stack[data-single] .wcard::after { width: 56px; height: 56px; opacity: 0.4; }
-.today-hello { margin-block-end: var(--sp-5); }
 .stack[data-tiles] .wcard[data-collapsed="1"], .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-head { min-height: 96px; }
 @media (max-width: 599px) {
   .now-body { padding: var(--sp-4); }
@@ -1714,7 +1710,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 /* The Dayline (ZP-RD2-2, lib/dayline.js): the arc of the sun or moon, the rail of the day with its dot, and the words.
    One orange (the dot); things on the rail are told by shape, not colour alone. Nothing moves by itself. The graphics
    are inset by half the dot (15px), so a thing and the dot at the same time line up. */
-.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
+.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
 .day:empty, .day[data-wait] { min-block-size: 250px; align-content: start; }
 .day:empty[data-notown] { min-block-size: 140px; }
 .day[hidden], .day [hidden], .day-arc[hidden] { display: none; }
@@ -1741,12 +1737,13 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .day-ticks { display: block; inline-size: calc(100% - 30px); margin-inline: 15px; block-size: 1.3em; overflow: visible; }
 .day-ticks text { fill: var(--muted); font-size: inherit; }
 .day-read { margin: 0; overflow-wrap: anywhere; }
-.day-title { display: block; color: var(--text); font-size: var(--fs-body); }
-.day-sub { display: block; }
+.day-title, .day-sub { display: block; margin-block-start: var(--sp-1); }
+.day-title { color: var(--text); font-size: var(--fs-body); }
+.day-title:empty, .day-sub:empty { display: none; }
 .day-all, .day-fail { margin: 0; overflow-wrap: anywhere; }
 .day-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-block-start: var(--sp-1); }
 .day-add { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.day-wx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-block-start: var(--sp-1); }
+.day-wx { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 .day-wx p { margin: 0; overflow-wrap: anywhere; }
 .day-wx-say { color: var(--text); }
 .day-wx-pic { margin-inline: 15px; cursor: pointer; touch-action: manipulation; }
@@ -1760,6 +1757,5 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .wx-base { stroke: var(--border-strong); }
 .wx-sunline { stroke: var(--border-strong); stroke-dasharray: 3 3; }
 .wx-mark { stroke: var(--accent-fill); stroke-width: 2; }
-.wx-num, .wx-sun { font-size: 12px; fill: var(--text); }
-.wx-num { font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.wx-num { font-size: 12px; fill: var(--text); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
 @media (max-width: 400px) { .day-arc { font-size: 12px; } }

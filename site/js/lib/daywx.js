@@ -1,6 +1,6 @@
 // The day's weather as a picture and a sentence (ZP-MP-1b). Pure string functions over one model (daywx-calc.js):
 // temperature is the curve, rain the bars under it (snow is drawn as outlines), night is shaded and sunrise and
-// sunset are written above. No style attribute and no chart library. An unknown hour is a dashed gap, never zero.
+// sunset are dashed lines (their times are written once, on the Dayline's arc). No style attribute and no chart library. An unknown hour is a dashed gap, never zero.
 // `f` = { temp(c), clock(min) }: the person's units and clock.
 import { t } from "./i18n.js";
 import { LAST } from "./dayline-calc.js";
@@ -8,9 +8,10 @@ import { esc } from "./dom.js";
 import { wet, aheadTemps, outlook, atMinute, HEAVY_MM } from "./daywx-calc.js";
 
 export const H = 60;            // the picture's height in CSS pixels
-export const CURVE = [29, 40];  // y of the highest and lowest temperature: the high label sits above, the low one below
+export const CURVE = [14, 26];  // y of the highest and lowest temperature: the high label sits above, the low one below
 export const BASE = 58;         // where the rain bars stand
-export const BAR = 16;          // height of the tallest bar
+export const BAR = 20;          // height of the tallest bar
+const BAR_MIN = 6;              // a light shower is still seen
 const SPAN_C = 8;        // the scale never spans less: a flat day stays flat
 const GRID = 1000;              // the curve's own width; it is stretched to the picture
 
@@ -38,42 +39,24 @@ function curve(m, sc, cls, points) {
   return d ? `<path class="${cls}" d="${d}"/>` : "";
 }
 
-// The times above the picture. A time outside the line sits at its edge with its real time; two times that would
-// run into each other are set side by side.
-function sunTexts(m, f) {
-  const list = [["wx-rise", "↑", m.sun.rise], ["wx-set", "↓", m.sun.set]].filter(([, , e]) => e)
-    .sort((a, b) => a[2].min - b[2].min)
-    .map(([cls, arrow, e]) => {
-      const at = share(m, e.min);
-      return { cls, at, x: xPct(m, e.min), words: `${arrow} ${f.clock(e.min % 1440)}`, anchor: at < 0.1 ? "start" : at > 0.9 ? "end" : "middle", dx: 0 };
-    });
-  const [a, b] = list;
-  if (b && b.at - a.at < 0.17) {
-    if (a.at < 0.2) { a.anchor = b.anchor = "start"; b.x = a.x; b.dx = (a.words.length + 2) * 6; }
-    else if (b.at > 0.8) { a.anchor = b.anchor = "end"; a.x = b.x; a.dx = -(b.words.length + 2) * 6; }
-    else { a.anchor = "end"; b.anchor = "start"; }
-  }
-  return list.map((p) => `<text class="wx-sun ${p.cls}" x="${p.x}"${p.dx ? ` dx="${p.dx}"` : ""} y="11" text-anchor="${p.anchor}">${esc(p.words)}</text>`);
-}
-
 export function picture(m, f) {
   const out = [];
   const rect = (cls, from, to, y, h, extra = "") => `<rect class="${cls}" x="${xPct(m, from)}" width="${((share(m, to) - share(m, from)) * 100).toFixed(3)}%" y="${y}" height="${h}"${extra}/>`;
   const { rise, set, night } = m.sun;
-  for (const [from, to] of night) out.push(rect("wx-night", from, to, 16, BASE - 16));
+  for (const [from, to] of night) out.push(rect("wx-night", from, to, 0, BASE));
   // rain and snow
   for (const s of m.slots) {
     const past = s.to <= m.now ? " wx-past" : "";
     if (s.mm === null) out.push(`<line class="wx-unknown${past}" x1="${xPct(m, s.from)}" x2="${xPct(m, s.to)}" y1="${BASE - 4}" y2="${BASE - 4}"/>`);
     else if (wet(s)) {
-      const h = Math.max(3, Math.min(1, s.mm / HEAVY_MM) * BAR); // one scale for every day
+      const h = BAR_MIN + Math.sqrt(Math.min(1, s.mm / HEAVY_MM)) * (BAR - BAR_MIN); // one scale for every day
       out.push(rect(`${s.snow ? "wx-snow" : "wx-rain"}${past}`, s.from, s.to, (BASE - h).toFixed(2), h.toFixed(2), ' rx="1"'));
     }
   }
   out.push(`<line class="wx-base" x1="0" x2="100%" y1="${BASE}" y2="${BASE}"/>`);
   // the dot's marker, under the numbers so they stay readable
-  out.push(`<line class="wx-mark" x1="0" x2="0" y1="16" y2="${BASE}"/>`);
-  for (const e of [rise, set]) if (e) out.push(`<line class="wx-sunline" x1="${xPct(m, e.min)}" x2="${xPct(m, e.min)}" y1="14" y2="${BASE}"/>`);
+  out.push(`<line class="wx-mark" x1="0" x2="0" y1="0" y2="${BASE}"/>`);
+  for (const e of [rise, set]) if (e) out.push(`<line class="wx-sunline" x1="${xPct(m, e.min)}" x2="${xPct(m, e.min)}" y1="0" y2="${BASE}"/>`);
   // temperature
   const sc = scale(m);
   if (sc) {
@@ -92,7 +75,6 @@ export function picture(m, f) {
       }
     }
   }
-  out.push(...sunTexts(m, f));
   return `<svg class="wx-svg" width="100%" height="${H}" focusable="false" aria-hidden="true">${out.join("")}</svg>`;
 }
 
@@ -114,18 +96,7 @@ function rainWords(m, o, f) {
   return t("daywx.wetFrom", { what, from: f.clock(from), to: end(to, f) }) + more;
 }
 
-function sunWords(m, f) {
-  const { rise, set, polar } = m.sun;
-  if (polar) return t(polar === "day" ? "daywx.polarDay" : "daywx.polarNight");
-  const at = (e) => (e.min >= 1440 ? t("daywx.tomorrow", { time: f.clock(e.min % 1440) }) : f.clock(e.min));
-  const riseAhead = rise && rise.min > m.now;
-  if (!set) return riseAhead ? t("daywx.sunrise", { rise: at(rise) }) : "";
-  if (set.min <= m.now) return [t("daywx.sunWasSet", { time: at(set) }), riseAhead ? t("daywx.sunrise", { rise: at(rise) }) : ""].filter(Boolean).join(" ");
-  if (!riseAhead) return t("daywx.sunset", { time: at(set) });
-  return t(rise.min < set.min ? "daywx.sunBoth" : "daywx.sunSetRise", { rise: at(rise), set: at(set) });
-}
-
-// The same things as the picture, from the same model: heat, rain, sun.
+// The same things as the picture, from the same model: heat and rain.
 export function sentence(m, f) {
   const o = outlook(m);
   let heat = t("daywx.tempUnknown");
@@ -133,7 +104,7 @@ export function sentence(m, f) {
     heat = f.temp(o.low) === f.temp(o.high) ? t("daywx.tempSame", { temp: f.temp(o.low) }) : t("daywx.tempRange", { low: f.temp(o.low), high: f.temp(o.high) });
     if (o.someTempUnknown) heat += ` ${t("daywx.tempSomeUnknown")}`;
   }
-  return [heat, rainWords(m, o, f), sunWords(m, f)].filter(Boolean).join(" ");
+  return [heat, rainWords(m, o, f)].join(" ");
 }
 
 // The weather at the dragged minute, for the words beside the dot and for a screen reader.

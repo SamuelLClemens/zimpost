@@ -199,6 +199,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     // The dot follows the clock only while the person has not moved it.
     if (held === null) range.value = String(Math.min(LAST, Math.floor(min / STEP) * STEP));
     let words_ = data.loaded ? say(timed, min) : { title: "", sub: "" };
+    if (data.clear && held === null && words_.title === t("day.nothing")) words_ = { title: "", sub: "" };
     // While a calendar is still loading, "nothing more" or "free" without a next thing would be a guess.
     const s = at(timed, min);
     if (data.loading && !s.next) words_ = s.on.length ? { title: words_.title, sub: "" } : { title: t("day.loading"), sub: "" };

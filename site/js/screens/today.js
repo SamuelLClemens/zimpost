@@ -131,11 +131,13 @@ export function render(root) {
   const paint = (data) => {
     if (!alive()) return;
     if (data) last = { ...data, loaded: true };
-    if (day) day.update(last);
     const now = new Date();
     const today = log.ymd(now);
     const p = plan({ tasks: last.tasks, events: last.events, today, hm: log.hhmm(now), snooze: tp.snoozeMap() });
     const n = p.now;
+    // With nothing for Now, the Now card says it; the Dayline does not say it a second time.
+    last.clear = !n;
+    if (day) day.update(last);
     // Nothing for now: if something is dated later (even past the week Later holds), say so instead of "A clear day".
     const ahead = n ? null : upcoming(last, today);
     nowEl.dataset.state = n ? n.kind : "clear";
