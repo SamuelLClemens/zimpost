@@ -469,7 +469,6 @@
  "eventform.discardAsk": "Discard what you typed?",
  "quickadd.empty": "Type a task first, then tap Add.",
  "td.empty": "Type a task first, then tap Add.",
- "td.overdue": "Overdue, {when}",
  "quickadd.notSaved": "Not saved. Check the phone's storage and try again.",
  "quickadd.todo": "To-do",
  "quickadd.todoN": "To-do {n}",

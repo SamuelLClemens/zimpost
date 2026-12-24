@@ -134,9 +134,10 @@ def wait_http(url, timeout=30):
     raise TimeoutError(url)
 
 
-def start_chrome(width=1280, height=800):
+def start_chrome(width=1280, height=800, profile=None):
+    """A given `profile` reopens the same device storage (a close and reopen of the app)."""
     port = free_port()
-    profile = tempfile.mkdtemp(prefix="zp-prof-")
+    profile = profile or tempfile.mkdtemp(prefix="zp-prof-")
     args = [find_chrome(), "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
             f"--remote-debugging-port={port}", f"--user-data-dir={profile}", "--no-first-run",
             "--no-default-browser-check", f"--window-size={width},{height}"]

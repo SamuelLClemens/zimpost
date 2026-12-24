@@ -34,11 +34,9 @@ export function order(items) {
   return [...open, ...items.filter((t) => t.done)];
 }
 
-// "Fri 9:00", "Today", "Tomorrow", or a short date; an earlier day says Overdue first (never an ISO string).
+// "Fri 9:00", "Today", "Tomorrow", or a short date (never an ISO string). A past day is shown as its plain date: no shame marks.
 function dueLabel(task, now) {
-  if (!task.due) return "";
-  const when = whenText(task.due, task.time, now);
-  return task.due < now ? t("td.overdue", { when }) : when;
+  return task.due ? whenText(task.due, task.time, now) : "";
 }
 
 export async function render(host, ctx) {
@@ -48,6 +46,7 @@ export async function render(host, ctx) {
   let openId = null; // the row whose "..." menu is open
   let foldOpen = false; // the "N done" fold
   let fresh = false; // a task was just added: the date line stays folded until the next keystroke
+  let touched = false; // typed since this draw: an update waits (a restored draft is already on the device)
   host.innerHTML = '<div class="td"></div>';
   const root = host.firstChild;
 
@@ -69,13 +68,14 @@ export async function render(host, ctx) {
   function paint() {
     const text = root.querySelector("input[type='text']");
     const date = root.querySelector("input[type='date']");
-    const draft = { text: text ? text.value : "", due: date ? date.value : "" };
+    const kept = ctx.device.get("draft") || {}; // half-typed text survives closing the app
+    const draft = text ? { text: text.value, due: date.value } : { text: kept.text || "", due: kept.due || "" };
     const hadFocus = text && document.activeElement === text;
     const now = today();
     const list = order(items);
     const open = items.filter((t) => !t.done);
     const dueNow = open.filter((t) => t.due && t.due <= now).length;
-    const extra = (x) => (x.due && !x.done ? `<span class="td-due${x.due < now ? " is-over" : ""}">${esc(dueLabel(x, now))}</span>` : "");
+    const extra = (x) => (x.due && !x.done ? `<span class="td-due">${esc(dueLabel(x, now))}</span>` : "");
     const body = items.length ? listHtml("td", list, extra, openId, foldOpen) : '<p class="wcard-note">No tasks yet. Type one and tap Add.</p>';
     const done = items.filter((t) => t.done).length;
     const bell = notifySupported() ? `<label class="td-bell"><input type="checkbox" data-act="bell"${ctx.device.get("notify") && notifyGranted() ? " checked" : ""}> <span>Notify me when tasks are due</span></label>` : "";
@@ -90,7 +90,7 @@ export async function render(host, ctx) {
     // One phone notification a day at most, only when the person turned it on and allowed it.
     if (dueNow > 0 && ctx.device.get("notify") && notifyGranted() && ctx.device.get("notified") !== now) {
       ctx.device.set("notified", now);
-      fire("Tasks due", `${dueNow} task${dueNow === 1 ? " is" : "s are"} due or overdue.`, "zimpost-tasks");
+      fire("Tasks due", `${dueNow} task${dueNow === 1 ? " is" : "s are"} due.`, "zimpost-tasks");
     }
     const t2 = root.querySelector("input[type='text']");
     const d2 = root.querySelector("input[type='date']");
@@ -123,12 +123,18 @@ export async function render(host, ctx) {
   // Half-typed text counts as unsaved input: an update waits instead of reloading.
   const mark = () => {
     const t = root.querySelector("input[type='text']");
-    if (t && t.value.trim()) root.dataset.dirty = "1"; else delete root.dataset.dirty;
+    if (touched && t && t.value.trim()) root.dataset.dirty = "1"; else delete root.dataset.dirty;
     const dd = root.querySelector("input[type='date']");
     const form = root.querySelector(".td-add");
     if (form && dd) form.classList.toggle("has-due", Boolean(dd.value));
   };
-  root.addEventListener("input", () => {
+  const keep = () => {
+    const text = root.querySelector("input[type='text']").value;
+    const due = root.querySelector("input[type='date']").value;
+    ctx.device.set("draft", text.trim() || due ? { text, due } : null);
+  };
+  root.addEventListener("input", (event) => {
+    if (event.target.type === "text" || event.target.type === "date") { touched = true; keep(); }
     if (fresh) { fresh = false; const f = root.querySelector(".td-add"); if (f) f.classList.remove("is-fresh"); }
     if (note) { note = ""; const n = root.querySelector(".td-note"); if (n) n.remove(); const f = root.querySelector("input[type='text']"); if (f) { f.removeAttribute("aria-invalid"); f.removeAttribute("aria-describedby"); } }
     mark();
@@ -143,7 +149,7 @@ export async function render(host, ctx) {
     const due = DATE_OK.test(dateField.value) ? dateField.value : "";
     const ok = await change((cur) => log.append(cur, { op: "add", id: log.newId(), item: { text, due, done: false } }));
     const live = root.querySelector("input[type='text']");
-    if (ok && live && live.value.trim().slice(0, MAX) === text) { live.value = ""; root.querySelector("input[type='date']").value = ""; fresh = true; mark(); }
+    if (ok && live && live.value.trim().slice(0, MAX) === text) { live.value = ""; root.querySelector("input[type='date']").value = ""; fresh = true; keep(); mark(); }
     paint();
     root.querySelector("input[type='text']").focus();
   });
