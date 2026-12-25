@@ -281,6 +281,7 @@ Owner's words: "can you illustrate the sunrise and moonrise and moonset and suns
 1. Sunrise, sunset, moonrise and moonset as clear pictures on the ring.
 2. The picture as the whole background, compared with the picture inside the ring (council).
 3. The time in other places, in the circle, for several places at once (council).
+Owner's picks, 2026-12-25 (form in the CEO chat): the picture stays inside the ring; places on the ring after a tap on "Places".
 Hard cases: no moonrise or moonset that day, places that change their clocks or have another date, many places at once.
 Model: `docs/mockups/home-2026-12-25/mix-2.html`. Plan: `docs/home-plan.md`.
 

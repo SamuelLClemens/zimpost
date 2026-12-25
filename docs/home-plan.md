@@ -1,7 +1,8 @@
 # Home page plan: the ring (2026-12-25, waiting for the owner's yes)
 
 **Direction picked by the owner, 2026-12-25 (form in the CEO chat): the mix, without the straight line.**
-This is the direction only. This plan and any picture download each still need their own yes. Nothing here is built.
+**Picked by the owner, 2026-12-25 (same form): the picture inside the ring; the times in other places on the ring after a tap on "Places".**
+These are the direction only. This plan and any picture download each still need their own yes. Nothing here is built.
 Design to look at: `docs/mockups/home-2026-12-25/mix-2.html` (first version: `mix.html`). Where it came from: `docs/IDEAS.md` (owner's words),
 `outside-ideas.md` beside the model (ChatGPT, Gemini, council), `blind-test.md` (scores).
 
@@ -23,11 +24,14 @@ values and free time in words, so no fact lives only on the ring.
    - On the ring in every view: four small pictures at the true time of sunrise, sunset, moonrise and moonset. The same four stand
      larger under the ring with their word and time.
    - Corners: the unit of the ring's numbers, and the value now.
-   - A finger on the ring reads any time: hour, value, plan or "free". On free time, "Add at 16:00" appears and fills the add line.
+   - A thin blue line on the band's edge marks the hours with rain in every weather view.
+   - A finger on the ring reads any time: hour, plan or "free" and until when, and the value, in words over the picture. The words
+     stay until a tap in the middle. On free time to come, "Add at 16:00" appears and fills the add line. In Places the finger moves the places.
 4. The words that switch the item: Temp, Rain, Sun and moon, Places, Other.
-   - Places (proposed, waits for the owner): two letters stand on the ring at the time it is in each place now. The middle shows up to
+   - Places (picked by the owner): two letters stand on the ring at the time it is in each place now. The middle shows up to
      four names with their time, the list under the ring shows all. A finger on the ring moves all places to that hour.
-5. The plans still to come, then "5 earlier", then tasks without a time.
+5. The plans still to come, then "5 earlier", then tasks without a time, then "All hours" (the plain table).
+   On the first screen no line is cut by the add line: a line that would be cut starts below it.
 6. Cards: every card the person has, as one flat line each: name and one short state.
 7. Search, Settings, Move cards, and the version line.
 8. Fixed at the bottom: the add line and five words as the menu.
@@ -80,9 +84,9 @@ The Tales section and ZimplyTax are not touched.
   44 px, a line under the unit, spoken as "°C, switch to °F". `wx-units-tap.js` skips drawings and buttons, so in a flat card line the
   value stands beside the button, not inside it. Percent and UV have no second unit and stay plain text.
 - **Memory:** the chosen item is remembered on the phone (`store.js`), never sent.
-- **Colour:** one orange. Text 4.5 to 1, bars and marks 3 to 1, in light and dark. Measured in the model: lowest text 5.14. Marks do not
-  all pass yet: bars of past hours and the edge of the next plan against a blue sky (2.86) are under 3 to 1. HR-2 ends with every mark
-  that carries a fact at 3 to 1, measured at each hour of the day. Tokens get a new set beside the old one and
+- **Colour:** one orange. Text 4.5 to 1, bars and marks 3 to 1, in light and dark. Measured in the model: lowest text 5.14. Marks, from
+  the colour values: bars 4.1, rain line 6.9; each plan has a dark edge (3.4 to 9.8 on the day and dusk colours) and a light or orange
+  fill for the night colours; the next plan has a dark and a white edge. HR-2 measures the same on the real page at each hour of the day. Tokens get a new set beside the old one and
   the old one goes when no screen uses it; `theme-color` and the manifest splash follow.
 - **Type:** Didot and Avenir Next where the device has them, else Fraunces and the system font. Our Fraunces files hold weights 600 to 700
   only, so other phones show a heavier letter than the model. HR-0 shows that version to the owner too. No new font file.
@@ -104,7 +108,7 @@ The Tales section and ZimplyTax are not touched.
 - **Motion:** the outside bars grow in 200 ms, or not at all with reduced motion. No live animation; the hand moves once a minute.
 - **Updates:** new worker version through `build-manifest.py`; typed text in the add line blocks a reload (`test_update_delivery.py`).
 
-- **Picture inside the ring, not behind the page (proposed, waits for the owner):** measured on four pictures at 375 px, a page-wide
+- **Picture inside the ring, not behind the page (picked by the owner):** measured on four pictures at 375 px, a page-wide
   picture needs 62 percent darkening before every text reaches 4.5 to 1; at 40 percent up to 24 texts fail. The day would look dark.
 - **Places:** names stay on the phone. They can show where relatives live, so the owner decides if the backup file holds them.
 
@@ -169,11 +173,9 @@ Branch `feat/home-ring` from fresh `main`. Sonnet, medium effort. HR-1 may run b
 2. One rounding helper for sun and moon times, used by `sun.js` and `moon-calc.js`. Test with the 119 met.no values, limit 3 minutes.
 3. New `site/js/lib/ring-calc.js`: minute to angle and back, lanes for plans at the same time, colour of the sky by sun height and cloud,
    free time, values per hour in the unit from `units.js`. No drawing, no page.
-4. If the owner picks places: new `site/js/lib/places-time.js`: time, date and difference in a zone, next clock change within seven days.
+4. New `site/js/lib/places-time.js`: time, date and difference in a zone, next clock change within seven days.
 5. Tests `scripts/test_ring_calc.js` and `scripts/test_places_time.js` hold every row of section 6 that is a sum.
 6. None of these files is loaded by `app.js` yet, so boot size does not change. Then `build-manifest.py` and `check.py`.
-What each answer changes: picture behind the page: HR-2 adds one dark look and a contrast test on every photo; a choice in Settings: both,
-and twice the screen tests. Places as a list only: step 3 has no letters on the ring. No places: step 4 falls away.
 HR-2 replaces `dayline.js` (16,164 bytes, already loaded late) and `dayline.css` (4,907), so the ring gets their room.
 
 ## 10. Place in the big plan
@@ -183,9 +185,8 @@ outside calendars and weather, stays in `docs/IDEAS.md`. MP-1b
 and MP-2 are built; the ring takes over their "done when". The rest of `docs/MASTER-PLAN.md` keeps its order.
 
 ## 11. The owner decides
-Decided 2026-12-25: the direction (the mix, no straight line).
+Decided 2026-12-25: the direction (the mix, no straight line); the picture inside the ring; places on the ring after a tap.
 Open: 1. This plan. 2. Closing PR 202 after its useful parts move. 3. Looking for and downloading new free photos.
-4. Picture inside the ring or behind the page. 5. Places in the circle after a tap, or only a list. 6. The new page colour and letters.
-7. Places in the backup file or not.
+4. The new page colour and letters. 5. Names of places in the backup file or not.
 Two separate reviewers scored the first version on 2026-12-25: design 73 and 69, plan 59 and 61, pass mark 85. This text is the corrected
 plan and has no new score. It goes to the owner for approval only after both pass.

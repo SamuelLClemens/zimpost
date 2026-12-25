@@ -7,9 +7,9 @@
 <script src="data.js"></script>
 <style>
 @font-face { font-family: Fraunces; src: url(fraunces-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --page: #e8ecf1; --ink: #10182b; --soft: #465068; --line: #b4bdca; --void: #c3cbd6; --bar: #5d7291; --hot: #b5330c; --sun: #a86a00; --moon: #5b6685; color-scheme: light;
+:root { --page: #e8ecf1; --ink: #10182b; --soft: #465068; --line: #b4bdca; --void: #c3cbd6; --bar: #5d7291; --hot: #b5330c; --sun: #a86a00; --moon: #5b6685; --rain: #14508f; color-scheme: light;
   --show: Didot, "Bodoni 72", Fraunces, Georgia, serif; --text: "Avenir Next", Avenir, "Segoe UI", Roboto, system-ui, sans-serif; --tight: "Avenir Next Condensed", "Roboto Condensed", var(--text); }
-:root[data-theme=dark] { --page: #070a13; --ink: #eef1f7; --soft: #a5afc4; --line: #2c3548; --void: #283146; --bar: #8b9dbd; --hot: #ff9466; --sun: #f0c060; --moon: #a9b5d4; color-scheme: dark; }
+:root[data-theme=dark] { --page: #070a13; --ink: #eef1f7; --soft: #a5afc4; --line: #2c3548; --void: #283146; --bar: #8b9dbd; --hot: #ff9466; --sun: #f0c060; --moon: #a9b5d4; --rain: #7fbcff; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
@@ -37,6 +37,9 @@ main { padding: calc(.75rem + env(safe-area-inset-top)) 0 calc(var(--dock, 7rem)
 .ring svg, .band { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ring svg { overflow: visible; pointer-events: none; }
 .band { border-radius: 50%; }
+/* a finger that starts on the band reads the time; one that starts in the middle scrolls the page */
+.hit, .core { position: absolute; border-radius: 50%; } .hit { inset: 0; touch-action: none; cursor: crosshair; } .core { touch-action: pan-y; cursor: default; }
+.ring:focus-visible { border-radius: 50%; outline-offset: -2px; }
 .pic { position: absolute; border-radius: 50%; background-size: cover; background-position: center; }
 .num { font: 600 .75rem var(--text); fill: var(--soft); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .val { font: 700 .875rem var(--text); fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
@@ -102,6 +105,10 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
 .mid { position: absolute; display: flex; flex-direction: column; justify-content: center; border-radius: 50%; background: rgb(7 10 19 / .74); color: #fff; padding: 0 7%; pointer-events: none; }
 .mid p { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .35rem; align-items: baseline; font: 600 .9375rem/1.75 var(--tight); font-variant-numeric: tabular-nums; } .mid p span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mid b { font-size: 1.0625rem; } .mid b i { font: 600 .875rem var(--tight); }
 .mid p.few { display: block; text-align: center; }
+.mid.say { align-items: center; text-align: center; padding: 0 12%; background: rgb(7 10 19 / .8); } .mid.say > * { display: block; }
+.mid.say b { font: 400 2.3rem/1 var(--show); font-variant-numeric: lining-nums; } .mid.say p { font: 600 1.0625rem/1.25 var(--text); padding-top: .35rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .mid.say span { font: 600 .9375rem/1.4 var(--text); }
+.mid.say button { pointer-events: auto; min-height: 44px; padding: 0 .75rem; font: 700 1rem/1 var(--text); text-decoration: underline; text-underline-offset: .25em; }
+.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: .5rem; } .hours th, .hours td { text-align: left; font-weight: 500; padding: .35rem .5rem .35rem 0; border-top: 1px solid var(--line); vertical-align: top; } .hours thead th { font-weight: 700; border: 0; } .hours .is { font-weight: 700; }
 .badge { font: 700 .75rem var(--text); fill: var(--page); text-anchor: middle; dominant-baseline: central; }
 .places { padding: .4rem 1.25rem 0; } .places ul { list-style: none; padding: 0; } .places li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; align-items: baseline; padding: .5rem 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .places small { grid-column: 2 / -1; color: var(--soft); font-size: .875rem; } .places i { font-style: normal; color: var(--soft); font-weight: 700; }
@@ -137,7 +144,7 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
   <section class="dial" aria-label="The whole day">
     <p class="vh" id="say"></p>
     <div class="ringbox">
-      <div class="ring" id="ring" aria-hidden="true"><div class="pic" id="pic"></div><div class="band" id="band"></div><svg id="over"></svg></div><div class="mid" id="mid" aria-hidden="true" hidden></div>
+      <div class="ring" id="ring" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1435"><div class="pic" id="pic"></div><div class="band" id="band"></div><svg id="over" aria-hidden="true"></svg><div class="hit" id="hit"></div><div class="core" id="core"></div></div><div class="mid" id="mid" hidden></div>
       <div class="facts" id="facts">
         <div class="corner c1 unit" id="unit"></div>
         <p class="corner c2" id="read"></p>
@@ -177,7 +184,7 @@ function there(zone, m, plus = 0) { const t = inst(m, plus), p = Object.fromEntr
 const code = (n) => (n.includes(' ') ? n.split(' ').map((x) => x[0]).join('') : n.slice(0, 2));
 const gap = (d) => d === 0 ? 'same time' : span(Math.abs(d)) + (d > 0 ? ' ahead' : ' behind');
 function soon(zone) { const d0 = there(zone, 720).diff; for (let i = 1; i <= 7; i++) { const t = there(zone, 720, i); if (t.diff !== d0) return `clock changes ${t.wd}, then ${gap(t.diff)}`; } return ''; }
-let picked = null, item = new URLSearchParams(location.search).get('show') || 'temp', wide2 = false, past = false;
+let picked = null, item = new URLSearchParams(location.search).get('show') || 'temp', wide2 = false, past = false, pin = null, hours = false;
 
 /* One entry per item: the list the ring can show. units: [label, change, decimals] */
 const degC = [['°C', (v) => v, 0], ['°F', (v) => v * 9 / 5 + 32, 0]];
@@ -225,7 +232,7 @@ function draw() {
   const alt = sky ? at(sky.sunAlt, now, 15) : 20, rising = now < 720, p = $('pic');
   const name = alt > 8 ? 'day' : alt < -9 ? 'night' : rising ? 'sunrise' : 'sunset', cl = wx && alt > 0 ? at(wx.cloud, now, 60) / 100 : 0;
   Object.assign(p.style, { inset: (C - rp) + 'px', backgroundImage: `url(sky-${name === 'sunset' ? 'sunrise' : name}.jpg)`, transform: name === 'sunset' ? 'scaleX(-1)' : '', filter: `saturate(${1 - cl * .55}) brightness(${1 - cl * .08})` });
-  $('bg').style.backgroundImage = p.style.backgroundImage; $('bg').style.transform = p.style.transform; $('mid').style.inset = (C - rp) + 'px';
+  $('bg').style.backgroundImage = p.style.backgroundImage; $('bg').style.transform = p.style.transform; $('mid').style.inset = $('core').style.inset = (C - rp) + 'px'; $('hit').style.inset = Math.max(0, C - foot - 8 * k) + 'px';
   /* the band: colour of the sky at every minute */
   const page = hex(css('--page')), rgb = (c) => `rgb(${c.map(Math.round).join(' ')})`, st = [];
   for (let m = 0; m <= 1440; m += 7.5) { const c = sky ? skyAt(at(sky.sunAlt, m, 15), wx ? at(wx.cloud, m, 60) : 0) : hex(css('--void')); st.push(rgb(c) + ' ' + (m / 4).toFixed(2) + 'deg'); }
@@ -254,7 +261,8 @@ function draw() {
       }
     } else {
       const v = wx[it.key], lo = it.zero ? 0 : Math.min(...v), hi = Math.max(lo + it.fit, ...v), dry = item === 'rain' && !v.some((x) => x > 0);
-      v.forEach((x, h) => { if (it.zero && x <= 0) return; const len = 3 * k + (tall - 3 * k) * (x - lo) / (hi - lo); o += `<path d="M${P(h * 60 + 30, foot + 3 * k)}L${P(h * 60 + 30, foot + 3 * k + len)}" stroke="var(--bar)" stroke-width="${8 * k}" opacity="${h * 60 + 60 <= now ? .8 : 1}"/>`; });
+      v.forEach((x, h) => { if (it.zero && x <= 0) return; const len = 3 * k + (tall - 3 * k) * (x - lo) / (hi - lo); o += `<path d="M${P(h * 60 + 30, foot + 4 * k)}L${P(h * 60 + 30, foot + 4 * k + len)}" stroke="var(--bar)" stroke-width="${8 * k}"/>`; });
+      if (item !== 'rain') wx.rainMm.forEach((x, h) => { if (x > 0) o += `<path d="${arc(h * 60, h * 60 + 60, foot + 1.5 * k)}" fill="none" stroke="var(--rain)" stroke-width="${3 * k}"/>`; });
       const lab = [];
       if (item === 'rain') { const q = wet() || (dry ? null : [v.findIndex((x) => x > 0) * 60, (v.findLastIndex((x) => x > 0) + 1) * 60]); if (q) { for (const m of q) { o += `<path d="M${P(m, foot + 1)}L${P(m, foot + 23 * k)}" stroke="var(--ink)" stroke-width="${1.5 * k}"/>`; } lab.push(text(q[0] - 26, rv, hhmm(q[0]), 'val hr'), text(q[1] + 26, rv, hhmm(q[1]), 'val hr')); } }
       else for (let h = 0; h < 24; h += flow ? 6 : 3) lab.push(text(h * 60 + 30, rv, show(it, v[h])));
@@ -263,16 +271,18 @@ function draw() {
     o += '</g>';
   }
   /* hours */
-  for (let h = 0; h < 24; h++) { const near = sky && item !== 'zone' && turns().some(([, m]) => m != null && Math.abs((m - h * 60 + 2160) % 1440 - 720) < 52 * (rem > 20 ? 1.5 : 1)); if (near) continue; if (h % 6) { if (h % 3 === 0) o += `<path d="M${P(h * 60, r - 6 * k)}L${P(h * 60, r - 2 * k)}" stroke="var(--soft)" stroke-width="${1.5 * k}"/>`; } else o += text(h * 60, rh, String(h), 'num').svg; }
+  for (let h = 0; h < 24; h++) { const near = sky && item !== 'zone' && turns().some(([, m]) => m != null && Math.abs((m - h * 60 + 2160) % 1440 - 720) < 52 * (rem > 20 ? 1.5 : 1)); if (near) continue; if (h % (rem > 20 ? 6 : 3)) o += `<path d="M${P(h * 60, r - 5 * k)}L${P(h * 60, r - 2 * k)}" stroke="var(--soft)" stroke-width="${1.25 * k}"/>`; else o += text(h * 60, rh, String(h), 'num').svg; }
   /* plans: only the next one is in the strong colour */
   const star = picked || nextUp(), solid = sky ? '#fff' : 'var(--ink)', edge = sky ? '#0b1230' : 'var(--page)';
-  for (const e of events) { const big = e === star, pad = (big && e.of === 1 ? 2 : 6) * k, gap = 2 * k, each = (thick - pad * 2 - gap * (e.of - 1)) / e.of, hiR = foot - pad - e.lane * (each + gap), a = e.a, b = Math.max(e.b, e.a + 12);
-    o += `<g opacity="${big || e.b > now ? 1 : .55}"><path d="${sector(a, b, hiR - each, hiR)}" fill="${big ? 'var(--nextfill)' : solid}" stroke="${big ? '#fff' : edge}" stroke-width="${big ? 2 : 1}"/></g>`; }
+  for (const e of events) { const big = e === star, pad = (big && e.of === 1 ? 2 : e.of > 1 ? 2.5 : 5) * k, gap = 2 * k, each = (thick - pad * 2 - gap * (e.of - 1)) / e.of, hiR = foot - pad - e.lane * (each + gap), a = e.a, b = Math.max(e.b, e.a + 12);
+    const shape = sector(a, b, hiR - each, hiR);
+    if (big) o += `<path d="${shape}" fill="none" stroke="${edge}" stroke-width="${4.5 * k}"/>`;
+    o += `<path d="${shape}" fill="${big ? 'var(--nextfill)' : e.b > now || !sky ? solid : '#a9b8cf'}" stroke="${big ? '#fff' : edge}" stroke-width="${big ? 2 : 1.25}"${!sky && e.b <= now ? ' fill-opacity=".45"' : ''}/>`; }
   /* now */
   o += `<path d="M${P(now, rp)}L${P(now, foot + 2 * k)}" stroke="var(--page)" stroke-width="${7 * k}"/><path d="M${P(now, rp - 5 * k)}L${P(now, foot + 2 * k)}" stroke="var(--ink)" stroke-width="${3 * k}" stroke-linecap="round"/><circle cx="${pt(now, rp - 5 * k)[0]}" cy="${pt(now, rp - 5 * k)[1]}" r="${4.5 * k}" fill="var(--ink)" stroke="var(--page)" stroke-width="${2 * k}"/><path id="ghost" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   /* the four pictures stand on the ring at their true time, in every view */
   if (sky && item !== 'zone') { const q = 12.5 * k, done = []; for (const [n, m] of turns()) if (m != null) { let d = r - q - 1 * k; for (const z of done) if (Math.abs((m - z + 2160) % 1440 - 720) < 52) d = r - q * 3.1; done.push(m); const [x, y] = pt(m, d); o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 1.5 * k}" fill="var(--page)"/>${pict(n, q)}</g><path d="M${P(m, r - 1.5 * k)}L${P(m, r + 4 * k)}" stroke="var(--ink)" stroke-width="${2 * k}"/>`; } }
-  $('over').innerHTML = o; read(null);
+  $('over').innerHTML = o; read(pin); clearDock();
 }
 
 /* one small picture: ground, sky colour, half a sun or the moon in its true shape, and an arrow up or down */
@@ -289,7 +299,23 @@ function strip() {
   if (sky) $('strip').innerHTML = turns().map(([n, m]) => `<div><svg viewBox="-10.5 -10.5 21 21" aria-hidden="true"${m == null ? ' opacity=".55"' : ''}>${pict(n, 10)}</svg><span>${NAMES[n]}</span><b>${m == null ? 'not today' : hhmm(m)}</b></div>`).join('');
   $('places').innerHTML = `<ul>${PLACES.map(([n, z], i) => { const t = there(z, now), c = soon(z); return `<li><i>${code(n)}</i><span>${n}</span><b>${t.date ? t.wd + ' ' : ''}${hhmm(t.m)}</b><small>${gap(t.diff)}${c ? ', ' + c : ''}</small></li>`; }).join('')}</ul><button>${PLACES.length ? 'Add or remove places' : 'Add a place'}</button>`;
 }
+/* on the first screen no line is cut by the add line: a line that would be cut starts below it */
+function clearDock() {
+  const all = [...document.querySelectorAll('.strip, .places li, .places > button, .rows > *, .rows li')]; for (const e of all) e.style.marginTop = '';
+  if (getComputedStyle($('dock')).position !== 'fixed' || innerWidth >= 900) return;
+  const top = innerHeight - $('dock').offsetHeight, y = scrollY;
+  const cut = all.filter((e) => e.tagName !== 'UL').find((e) => { const b = e.getBoundingClientRect(); return b.height && b.top + y < top && b.bottom + y > top; });
+  if (cut) cut.style.marginTop = Math.ceil(top - cut.getBoundingClientRect().top - y + 2) + 'px';
+}
+/* what the finger or the arrow keys are on, in words in the middle */
+function tell(m) {
+  const e = events.find((x) => x.a <= m && x.b > m), next = events.find((x) => x.a > m), it = ITEMS[item], h = Math.min(23, Math.floor(m / 60));
+  const v = wx && it.key ? it.full + ' ' + show(it, wx[it.key][h]) + (it.deg ? '' : ' ' + it.units[pick(it)][0]) : '', what = e ? e.title : 'Free', till = e ? ' until ' + hhmm(e.b) : next ? ' until ' + hhmm(next.a) : ' until midnight';
+  return { e, v, what, till };
+}
 function mid(m) {
+  const say = pin != null && item !== 'zone' && !document.body.classList.contains('flow'); $('mid').classList.toggle('say', say);
+  if (say) { const { e, v, what, till } = tell(pin); $('mid').hidden = false; $('mid').innerHTML = `<b>${hhmm(pin)}</b><p>${esc(what)}</p><span>${till.trim()}</span>${v ? `<span>${v}</span>` : ''}${e || pin <= now ? '' : `<button id="addat">Add at ${hhmm(pin)}</button>`}`; return; }
   const flow = document.body.classList.contains('flow'), on = item === 'zone' && !flow && PLACES.length > 0; $('mid').hidden = !on; if (!on) return;
   const max = PLACES.length > 4 ? 3 : 4; $('mid').innerHTML = PLACES.slice(0, max).map(([n, z], i) => { const t = there(z, m); return `<p><span>${n}</span><b>${t.date ? `<i>${t.wd}</i> ` : ''}${hhmm(t.m)}</b></p>`; }).join('') + (PLACES.length > max ? `<p class="few">${PLACES.length - max} more below</p>` : '');
 }
@@ -298,7 +324,8 @@ function moonFace(q) { const f = sky.moonLit, x = q * Math.abs(1 - 2 * f), s = s
 function read(m) {
   const it = ITEMS[item], q = m ?? now, h = Math.min(23, Math.floor(q / 60)), v = wx && it.key ? full(item, wx[it.key][h]) : '';
   const e = events.find((x) => x.a <= q && x.b > q);
-  mid(q); $('read').innerHTML = m == null ? (v && item !== 'temp' && `<span>now</span><b>${v}</b>` || '') : `<b>${hhmm(q)}</b><span>${v}</span><span>${e ? esc(e.title) : 'free'}</span>`;
+  mid(q); { const t = tell(q); $('ring').setAttribute('aria-valuenow', q); $('ring').setAttribute('aria-valuetext', `${hhmm(q)}, ${t.what}${t.till}${t.v ? ', ' + t.v : ''}`); }
+  $('read').innerHTML = m == null || $('mid').classList.contains('say') ? (v && item !== 'temp' && `<span>now</span><b>${v}</b>` || '') : `<b>${hhmm(q)}</b><span>${v}</span><span>${e ? esc(e.title) : 'free'}</span>`;
 }
 function facts() {
   strip();
@@ -317,23 +344,32 @@ function words() {
   const run = events.filter((x) => x.a <= now && x.b > now); if (run.length) $('next').innerHTML += `<p class="nowline">Now: ${run.map((x) => esc(x.title) + ' until ' + hhmm(x.b)).join(', ')}</p>`; else if (e) $('next').innerHTML += `<p class="nowline">Free until ${hhmm(e.a)}</p>`;
   const q = wet(); $('say').textContent = !sky ? '' : `Sun up ${hhmm(sky.sunrise)}, down ${hhmm(sky.sunset)}. ` + (wx ? `${show(ITEMS.temp, Math.min(...wx.temp))} to ${show(ITEMS.temp, Math.max(...wx.temp)).replace('°', '')}${ITEMS.temp.units[pick(ITEMS.temp)][0]}. ${q ? `Rain from ${hhmm(q[0])} to ${hhmm(q[1])}.` : 'No rain.'}` : '');
 }
+/* the same day as a plain table, so nothing lives only on the ring */
+function table() {
+  const at2 = (h) => events.filter((e) => e.a < h * 60 + 60 && e.b > h * 60).map((e) => esc(e.title)).join(', ') || 'free';
+  return `<table class="hours"><thead><tr><th scope="col">Time</th>${wx ? `<th scope="col">${unit('temp')}</th><th scope="col">Rain ${unit('rain')}</th>` : ''}<th scope="col">Plan</th></tr></thead><tbody>${Array.from({ length: 24 }, (_, h) => `<tr${h === Math.floor(now / 60) ? ' class="is"' : ''}><th scope="row">${hhmm(h * 60)}</th>${wx ? `<td>${show(ITEMS.temp, wx.temp[h])}</td><td>${show(ITEMS.rain, wx.rainMm[h])}</td>` : ''}<td>${at2(h)}</td></tr>`).join('')}</tbody></table>`;
+}
 function rows() {
   const up = nextUp(), row = (e) => `<li><button class="row${e.b <= now ? ' gone' : ''}" data-i="${events.indexOf(e)}" aria-pressed="${picked === e}"><time>${e.a <= now && e.b > now ? 'Now' : hhmm(e.a)}</time><span class="tt">${esc(e.title)}</span><small>to ${hhmm(e.b)}</small></button></li>`;
   const ahead = events.filter((e) => e.a > now && e !== up), gone = events.filter((e) => e.b <= now);
   $('rows').innerHTML = (ahead.length ? `<ul>${ahead.map(row).join('')}</ul>` : '') + (gone.length ? `<button class="more" aria-expanded="${past}">${gone.length} earlier</button>${past ? `<ul>${gone.map(row).join('')}</ul>` : ''}` : '')
-    + `${tasks.length ? '<h2>Any time</h2>' : ''}${tasks.map((x, i) => `<button class="task" data-i="${i}" aria-pressed="${x.done}"><i></i><span>${esc(x.t)}</span></button>`).join('')}<h2>Cards</h2><ul>${CARDS.map(([n, v]) => `<li><button class="row card"><span class="tt">${n}</span><small>${v}</small></button></li>`).join('')}</ul><div class="aside"><button>Search</button><button>Settings</button><button>Move cards</button></div><p class="ver">Version 1.0, up to date</p>`;
+    + `${tasks.length ? '<h2>Any time</h2>' : ''}${tasks.map((x, i) => `<button class="task" data-i="${i}" aria-pressed="${x.done}"><i></i><span>${esc(x.t)}</span></button>`).join('')}${sky || events.length ? `<button class="more all" aria-expanded="${hours}">All hours</button>${hours ? table() : ''}` : ''}<h2>Cards</h2><ul>${CARDS.map(([n, v]) => `<li><button class="row card"><span class="tt">${n}</span><small>${v}</small></button></li>`).join('')}</ul><div class="aside"><button>Search</button><button>Settings</button><button>Move cards</button></div><p class="ver">Version 1.0, up to date</p>`;
 }
-$('switch').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.n === 'other') { wide2 = !wide2; item = wide2 ? 'wind' : 'temp'; } else item = b.dataset.n; const n = b.dataset.n; facts(); draw(); $('switch').querySelector(`[data-n=${n}]`)?.focus(); $('status').textContent = ITEMS[item].full + ' around the ring'; };
+$('switch').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.n === 'other') { wide2 = !wide2; item = wide2 ? 'wind' : 'temp'; } else item = b.dataset.n; const n = b.dataset.n; pin = null; facts(); draw(); $('switch').querySelector(`[data-n=${n}]`)?.focus(); $('status').textContent = ITEMS[item].full + ' around the ring'; };
 /* one listener for every unit on the page; the same kind changes everywhere, and the focus stays on the tapped unit */
 document.addEventListener('click', (ev) => { const b = ev.target.closest('.u'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const box = b.closest('[id]').id, it = ITEMS[b.dataset.u];
-  unitOf.set(it.units, 1 - pick(it)); facts(); words(); draw(); $(box).querySelector('.u')?.focus({ preventScroll: true }); $('status').textContent = `${it.full} in ${it.units[pick(it)][0]}`; }, true);
+  unitOf.set(it.units, 1 - pick(it)); facts(); words(); rows(); draw(); $(box).querySelector('.u')?.focus({ preventScroll: true }); $('status').textContent = `${it.full} in ${it.units[pick(it)][0]}`; }, true);
 $('rows').onclick = (ev) => { const t = ev.target.closest('.task'), b = ev.target.closest('.row');
-  if (ev.target.closest('.more')) { past = !past; rows(); $('rows').querySelector('.more').focus(); }
+  if (ev.target.closest('.all')) { hours = !hours; rows(); clearDock(); $('rows').querySelector('.all').focus(); }
+  else if (ev.target.closest('.more')) { past = !past; rows(); $('rows').querySelector('.more').focus(); }
   if (t) { const x = tasks[t.dataset.i]; x.done = !x.done; t.setAttribute('aria-pressed', x.done); }
   if (b) { const e = events[b.dataset.i]; picked = picked === e ? null : e; document.querySelectorAll('.row').forEach((x) => x.setAttribute('aria-pressed', x === b && !!picked)); draw(); } };
-const ring = $('ring'), point = (ev) => { const b = ring.getBoundingClientRect(), t = Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2) * 180 / Math.PI, m = Math.round(((t - 90 + 720) % 360) * 4 / 5) * 5 % 1440, a = t * Math.PI / 180, { C, k } = geo;
-  $('ghost').setAttribute('d', `M${C + Math.cos(a) * 60 * k} ${C + Math.sin(a) * 60 * k}L${C + Math.cos(a) * (C - 24 * k)} ${C + Math.sin(a) * (C - 24 * k)}`); read(m); }, off = () => { $('ghost').setAttribute('d', ''); read(null); };
-ring.onpointerdown = point; ring.onpointermove = (ev) => { if (ev.buttons || ev.pointerType === 'mouse') point(ev); }; ring.onpointerleave = ring.onpointercancel = off;
+const ring = $('ring'), ghost = () => { if (pin == null) return $('ghost').setAttribute('d', ''); const a = (pin / 4 + 90) * Math.PI / 180, { C, k } = geo; $('ghost').setAttribute('d', `M${C + Math.cos(a) * 92 * k} ${C + Math.sin(a) * 92 * k}L${C + Math.cos(a) * (C - 20 * k)} ${C + Math.sin(a) * (C - 20 * k)}`); };
+const hold = (m) => { pin = m; read(m); ghost(); }, point = (ev) => { const b = ring.getBoundingClientRect(), t = Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2) * 180 / Math.PI; hold(Math.round(((t - 90 + 720) % 360) * 4 / 5) * 5 % 1440); };
+/* the reading stays after the finger leaves, so the words can be read; a tap in the middle, Escape or the item words end it */
+ring.onpointerdown = (ev) => ev.target.id === 'hit' ? point(ev) : hold(null); ring.onpointermove = (ev) => { if (ev.target.id === 'hit' && ev.buttons) point(ev); };
+ring.onkeydown = (ev) => { const st = { ArrowRight: 15, ArrowUp: 15, ArrowLeft: -15, ArrowDown: -15 }[ev.key]; if (ev.key === 'Escape') hold(null); else if (st) { ev.preventDefault(); hold((Math.round((pin ?? now) / 15) * 15 + st + 1440) % 1440); } };
+$('mid').onclick = (ev) => { if (ev.target.id !== 'addat') return; const t = hhmm(pin); hold(null); $('line').value = t + ' '; $('line').focus(); };
 $('add').onsubmit = (ev) => { ev.preventDefault(); const s = $('line').value.trim(), m = s.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/); if (!s) return $('line').focus();
   if (m) { const a = +m[1] * 60 + +m[2]; events.push({ title: s.replace(m[0], '').replace(/\s+/g, ' ').trim() || 'Something', a, b: Math.min(1440, a + 30) }); } else tasks.push({ t: s, done: false });
   $('line').value = ''; picked = null; lanes(); words(); rows(); draw(); $('status').textContent = 'Added'; };
