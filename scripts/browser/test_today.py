@@ -4,8 +4,8 @@
 Run: python3 -I scripts/browser/test_today.py   (needs Chrome; CHROME=path to override)
 Env: LIST=1 prints the measured numbers; DARK=1 dark mode; SHOTS=dir saves screenshots; CARDS12=1 uses 12 cards (the mock-up count).
 Fixture: a stand-in for /api/weather and /api/calendar (today_fixture.py) and made-up tasks and events (today_data.py).
-Checks: Now above the fold with the right task; Next holds two rows; Later is closed and counts its rows; one tile per live
-card, two columns on a phone; a tap opens a tile at full width and writes nothing to the layout; Done, Tonight and Add
+Checks: Now above the fold with the right task; Next holds two rows; the folded rest is closed and counts its rows; one tile per live
+card, two columns on a phone; a tap opens a tile at full width and writes nothing to the layout; Done, This evening and Add
 write through the real pieces; no control under 44 px; no sideways scroll; layout shift of four loads (median under 0.1);
 reduced motion stops the animations; a moved card keeps the person's own order; Calendar, Lists and More still draw cards.
 """
@@ -158,11 +158,14 @@ def main():
           return log.fold(await p.handle('p-c-todo', 'todo', 'log').read()).filter((t) => t.text === 'Call the dentist' && t.done).length; })()""", wait=True)
         nt = cdp.value("document.querySelector('.now-title').textContent")
         c.ok(done == 1 and nt != "Call the dentist", "Done ticks the task in the piece and Now shows the next one", f"{done} {nt}")
-        # Tonight (before 18:00) hides the task from Now; it stays in the To-do piece.
-        if cdp.value("!!document.querySelector('.now [data-act=tonight]')"):
-            cdp.value("document.querySelector('.now [data-act=tonight]').click(); true")
+        # Later, then This evening (offered before 18:00), hides the task from Now; it stays in the To-do piece.
+        cdp.value("document.querySelector('.now [data-act=later]').click(); true")
+        h.settle(cdp, 300, 8000)
+        c.ok(cdp.value("!!document.querySelector('.day-choose [data-act=tomorrow]')"), "Later opens its choices")
+        if cdp.value("!!document.querySelector('.day-choose [data-act=tonight]')"):
+            cdp.value("document.querySelector('.day-choose [data-act=tonight]').click(); true")
             h.settle(cdp, 500, 8000)
-            c.ok(cdp.value("document.querySelector('.now-title').textContent") != nt, "Tonight moves the task out of Now", nt)
+            c.ok(cdp.value("document.querySelector('.now-title').textContent") != nt, "This evening moves the task out of Now", nt)
         # A moved card keeps the person's own order.
         cdp.value("""(async () => { const l = await import('/js/lib/layout.js'); const c = l.cards(); l.moveBefore(c[c.length - 1].cid, c[0].cid); return true; })()""", wait=True)
         cdp.value("location.hash = '#/news'; true")

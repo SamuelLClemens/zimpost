@@ -5,7 +5,7 @@
 //   0 a timed event that starts within 90 minutes   1 a task due today or earlier (older first, no red, no label)
 //   2 the rest of today's events                     3 anything dated in the next 7 days   4 tasks with no date
 // tasks: { id, pid, text, due, done }. events: { date, time, allDay, title }. Tonight: a task the person moved to
-// the evening is left out until 18:00 (snooze maps a task id to the date it was moved on).
+// the evening waits in `evening` until 18:00 (snooze maps a task id to the date it was moved on).
 const SOON_MINUTES = 90;
 export const HORIZON_DAYS = 7;
 const NEXT_COUNT = 2;
@@ -35,12 +35,12 @@ export function plan({ tasks, events, today, hm, snooze }) {
   const last = addDays(today, HORIZON_DAYS);
   const asleep = snooze && typeof snooze === "object" ? snooze : {};
   const items = [];
+  const evening = [];
   for (const t of Array.isArray(tasks) ? tasks : []) {
     if (!t || t.done || typeof t.text !== "string" || !t.text) continue;
-    if (asleep[t.id] === today && hm < EVENING) continue;
     const due = isDay(t.due) ? t.due : "";
     if (due > last) continue;
-    items.push({ kind: "task", id: t.id, pid: t.pid, title: t.text, date: due, time: "", at: due && isHm(t.time) ? t.time : "" });
+    (asleep[t.id] === today && hm < EVENING ? evening : items).push({ kind: "task", id: t.id, pid: t.pid, title: t.text, date: due, time: "", at: due && isHm(t.time) ? t.time : "" });
   }
   for (const e of Array.isArray(events) ? events : []) {
     if (!e || typeof e.title !== "string" || !e.title || !isDay(e.date)) continue;
@@ -50,6 +50,8 @@ export function plan({ tasks, events, today, hm, snooze }) {
     items.push({ kind: "event", id: `${e.date}|${time}|${e.title}`, title: e.title, date: e.date, time });
   }
   const key = (it) => [bucket(it, today, hm), it.date || "9999", it.time || "99:99", it.title];
-  items.sort((a, b) => { const x = key(a), y = key(b); for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; });
-  return { now: items[0] || null, next: items.slice(1, 1 + NEXT_COUNT), later: items.slice(1 + NEXT_COUNT) };
+  const order = (a, b) => { const x = key(a), y = key(b); for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
+  items.sort(order);
+  evening.sort(order);
+  return { now: items[0] || null, next: items.slice(1, 1 + NEXT_COUNT), later: items.slice(1 + NEXT_COUNT), evening };
 }

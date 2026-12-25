@@ -114,6 +114,20 @@ for (const [v, n] of [[[], "a list"], [{ news: "x" }, "text for a list"], [{ new
   refuse(tweak((b) => { b.settings.foldN = v; }), "folds as " + n);
 }
 
+// ---------- the person's other choices (MP-3)
+const chosen = { lang: "en", wxUnits: { wind: "kmh", len: "imp" }, newsTextOnly: true, foldS: { "quiz-card": 1, backup: 0 } };
+const sc = mkStore({ ...seed, ...chosen, layout: { ...seed.layout, ordered: true } });
+const mine = backup.parse(await backup.build({ store: sc, pieces: mkPieces([]) }));
+const s7 = mkStore({});
+ok((await backup.restore(mine.data, { store: s7, pieces: mkPieces([]) })).ok, "restore with every choice ok");
+eq([s7.d.lang, s7.d.wxUnits, s7.d.newsTextOnly, s7.d.foldS], [chosen.lang, chosen.wxUnits, chosen.newsTextOnly, chosen.foldS], "language, units, text-only news and folded settings restored");
+eq(s7.d.layout.ordered, true, "the person's own card order is kept");
+const odd = backup.parse(tweak((b) => { b.settings.wxUnits = [1]; b.settings.newsTextOnly = "yes"; b.settings.foldS = { a: 7 }; b.settings.lang = 5; b.settings.notYetKnown = { x: 1 }; }));
+ok(odd.ok, "a wrong shape or an unknown setting does not stop a restore");
+eq(Object.keys(odd.data.settings).sort(), ["fmt", "quiz", "units"], "wrong shapes and unknown settings are left out");
+refuse(text.slice(0, Math.floor(text.length / 2)), "cut off half way");
+ok(backup.parse(tweak((b) => { b.pieces = []; })).ok, "a backup with no pieces restores");
+
 // ---------- a failed write keeps the old data
 const s3 = mkStore({ schema: 14, layout: { schema: 1, mode: "stack", cards: [card("c-old", "notes")] }, places: [{ id: "pl-old", name: "Old", lat: 1, lon: 2 }], place: { id: "pl-old", name: "Old", lat: 1, lon: 2 } });
 const p3 = mkPieces([rec("p-old", "notes", { text: "old" })]);

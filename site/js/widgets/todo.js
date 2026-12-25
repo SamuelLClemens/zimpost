@@ -107,7 +107,8 @@ export async function render(host, ctx) {
 
   // In-app reminder: once per task per day, while the app is open.
   function announce() {
-    if (!root.isConnected) return;
+    // Today lists these tasks itself, so no bar covers it there (MP-3).
+    if (!root.isConnected || root.closest('[data-screen="today"]')) return;
     const shown = ctx.device.get("toasted", {});
     const now = today();
     const due = tt.pending(items, now, shown);

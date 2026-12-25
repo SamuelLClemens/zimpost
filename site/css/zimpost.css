@@ -1538,6 +1538,16 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .trow-t { flex: 1; min-width: 0; display: grid; gap: 1px; padding-block: var(--sp-1); }
 .trow-t b { font-weight: 650; font-size: var(--fs-body); line-height: var(--lh-snug); overflow-wrap: anywhere; }
 .trow-empty { color: var(--muted); }
+/* The answers on a task (lib/today-day.js): a second line under the row. */
+.trow { flex-wrap: wrap; }
+.trow > .now-acts { flex-basis: 100%; margin: 0; padding-inline-start: 52px; }
+.now[data-state="task"] .day-host { min-block-size: 44px; }
+.day-ask { padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.day-ask::before { content: none; }
+.row-ic.day-ask .li { color: inherit; }
+.day-ask[aria-expanded="true"] .li { transform: rotate(180deg); }
+.day-date.f { inline-size: auto; }
+.day-end { text-align: center; }
 .trow-m { color: var(--muted); font-size: var(--fs-small); font-weight: 600; }
 .row-ic { flex: none; inline-size: 44px; block-size: 44px; display: grid; place-items: center; }
 .row-ic::before { content: ""; grid-area: 1 / 1; inline-size: 26px; block-size: 26px; border-radius: 50%; background: var(--stripe-today); }
