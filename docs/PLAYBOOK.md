@@ -46,7 +46,7 @@ Preview entry `myday` in `.claude/launch.json` (static server for `site/`, port 
 
 ## 7. Traps and lessons (dated, newest last; before 2026-12-18 undated)
 - The Browser pane is always `document.hidden`: use it only for `javascript_tool` numbers.
-- `site/_headers` is in the manifest: a header change reaches installed copies only through a new version.
+- `site/_headers` is in the manifest: a header change reaches installed copies only through a new version. A folder rule is also written as a tag in that folder's `index.html` (2026-12-24, guard `csp`).
 - Reload to a new version only when no input is unsaved.
 - Tickers, calendar links and personal values never go in a URL, log or commit.
 - 2026-12-21: a bigger display font in the header or date breaks the a11y 320 px reflow check; `.top` must wrap. Design shots need `prefers-color-scheme` light (headless Chrome is dark by default).

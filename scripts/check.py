@@ -19,6 +19,7 @@ Each check exists because the failure it catches actually shipped in an earlier 
 Add a new check only when a real failure ships; document it here.
 """
 import importlib.util, json, os, re, shutil, subprocess, sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -256,6 +257,47 @@ def check_tales():
 
 TEST_FAIL = re.compile(r"^FAIL|\d+ FAILED|\d+ failed|Exception", re.M)
 
+class PageTags(HTMLParser):
+    """The policy and referrer tags a browser would really read. A tag counts only in the plain start of the
+    head: after any tag other than these four, later tags count for nothing. Every referrer setting anywhere
+    on the page is also collected, because a later or per-element one overrides the page setting."""
+    def __init__(self):
+        super().__init__()
+        self.open, self.policies, self.first_referrers, self.referrers = True, [], [], []
+
+    def handle_starttag(self, tag, attrs):
+        got = dict(reversed(attrs))  # a browser keeps the first of a repeated attribute
+        if "referrerpolicy" in got:
+            self.referrers.append(got["referrerpolicy"])
+        if tag == "meta" and (got.get("name") or "").lower() == "referrer":
+            self.referrers.append(got.get("content"))
+            if self.open:
+                self.first_referrers.append(got.get("content"))
+        elif tag == "meta" and (got.get("http-equiv") or "").lower() == "content-security-policy" and self.open:
+            self.policies.append(got.get("content"))
+        if tag not in ("html", "head", "meta", "title"):
+            self.open = False
+
+def page_tags(site, head):
+    """A folder rule's policy and referrer setting are also written in that folder's index.html (frame-ancestors
+    has no effect in a tag), so the page carries them itself, in the plain start of its head."""
+    errs = []
+    for folder, block in re.findall(r"^/(\w+)/\*\n((?:  .*\n)+)", head, re.M):
+        page = site / folder / "index.html"
+        tags = PageTags()
+        tags.feed(page.read_text(encoding="utf-8"))
+        policy = re.search(r"Content-Security-Policy: (.*)", block)
+        if policy:
+            want = "; ".join(d for d in policy.group(1).strip().split("; ") if not d.startswith("frame-ancestors"))
+            if want not in tags.policies:
+                errs.append(f"{rel(page)}: the /{folder}/* policy is not in a tag at the plain start of the head")
+        referrer = re.search(r"Referrer-Policy: (.*)", block)
+        if referrer:
+            want = referrer.group(1).strip()
+            if want not in tags.first_referrers or any(v != want for v in tags.referrers):
+                errs.append(f"{rel(page)}: the /{folder}/* referrer setting is not set at the start of the head, or is overridden")
+    return errs
+
 def check_csp():
     """The main-app policy in site/_headers stays strict, and nothing shipped needs it loosened:
     no 'unsafe-inline' or 'unsafe-eval', and no style attribute or inline handler in site HTML or JS
@@ -277,6 +319,7 @@ def check_csp():
     cs = re.search(r"connect-src ([^;]*)", policy.group(1))
     if not cs or cs.group(1).strip() != "'self'":
         errs.append("site/_headers: the main policy connect-src must be exactly 'self' (outside calls go through /api/*)")
+    errs += page_tags(SITE, head)
     files = [f for f in js_files() if SITE in f.parents and "vendor" not in f.parts] + sorted(SITE.rglob("*.html"))
     for f in files:
         if f.suffix == ".js":
