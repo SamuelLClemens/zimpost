@@ -15,6 +15,7 @@ import { mount as mountNotSet } from "../lib/today-empty.js";
 import { mount as mountMore } from "../lib/today-more.js";
 import { mount as mountSkyHead } from "../lib/sky-head.js";
 import * as shape from "../lib/today-shape.js";
+import * as look from "../lib/look.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { whenText } from "../lib/when-text.js";
@@ -83,7 +84,6 @@ export function render(root) {
   // (Now, Next, Later, then the add field) and the cards beside it. On a phone the same pieces run in one column.
   const hello = document.createElement("div");
   hello.className = "today-hello";
-  hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>`;
   const cols = document.createElement("div");
   cols.className = "today-cols";
   const cards = document.createElement("div");
@@ -113,7 +113,6 @@ export function render(root) {
   end.hidden = true;
   end.textContent = t("today.end");
   cols.after(end);
-  fitDate(hello.querySelector(".today-date"), now0, alive);
   // ZP-QUICKADD-1: the one add field (it replaces the add line of the Next section); above the timeline on a wide screen.
   const quick = mountQuickAdd(top, { alive });
   // On a phone it waits under Now and Next, so those are on the first screen (MP-3).
@@ -121,22 +120,38 @@ export function render(root) {
   // On a phone the weather picture waits under Next, so Now and Next are on the first screen (MP-3).
   const under = window.innerWidth < 900 ? top.querySelector(".day-under") : null;
   if (!under) top.querySelector(".day-under").remove();
-  // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.
-  // ZP-RD2-2: the Dayline loads after the first paint (boot budget); its room is reserved in dayline.css.
-  const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
-  const slot = hello.querySelector("[data-day]");
+  // The top slot: the ring or the line (lib/look.js). Each loads after the first paint (boot budget) into reserved room.
   let day = null;
-  import("../lib/dayline.js").then((m) => {
+  const asLine = () => {
     if (!alive()) return;
-    day = m.mount(slot, {
-      under,
-      onModel: skyHead.onModel,
-      onHold: quick ? (hm) => quick.holdHour(hm) : null,
-      onAdd: quick ? () => quick.querySelector(".qa-text").focus() : null,
-    });
-    if (!day.placed) skyHead.byClock();
-    day.update(last);
-  }, () => { slot.hidden = true; under?.remove(); skyHead.byClock(); });
+    delete hello.dataset.look;
+    hello.style.removeProperty("min-height");
+    hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>`;
+    fitDate(hello.querySelector(".today-date"), now0, alive);
+    if (under && !under.isConnected) top.querySelector(".sec").after(under);
+    // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.
+    const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
+    const slot = hello.querySelector("[data-day]");
+    import("../lib/dayline.js").then((m) => {
+      if (!alive()) return;
+      day = m.mount(slot, {
+        under,
+        onModel: skyHead.onModel,
+        onHold: quick ? (hm) => quick.holdHour(hm) : null,
+        onAdd: quick ? () => quick.querySelector(".qa-text").focus() : null,
+      });
+      if (!day.placed) skyHead.byClock();
+      day.update(last);
+    }, () => { slot.hidden = true; under?.remove(); skyHead.byClock(); });
+  };
+  if (look.get() === "ring") {
+    hello.dataset.look = "ring";
+    under?.remove(); // the ring has the weather in it
+    hello.style.setProperty("min-height", window.innerWidth < 900 ? "calc(min(100vw, 560px) + 22px)" : "min(100vh - 136px, 640px)");
+    // Whatever goes wrong with the ring, now or later, the Line takes its place; the person's choice stays as it is.
+    import("../lib/ring.js").then((m) => m.mount(hello, { alive, onFail: () => { day = null; asLine(); } }))
+      .then((ring) => { day = ring; day.update(last); }).catch(() => { day = null; asLine(); });
+  } else asLine();
 
   const nowEl = top.querySelector(".now");
   const nx = top.querySelector(".nx");

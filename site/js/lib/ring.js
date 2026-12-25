@@ -1,0 +1,457 @@
+// The ring: the top of Today as one 24 hour dial, noon at the top (the design is ring K of the 2026-12-25 mock-ups).
+// The band has the colours of the sky at each hour, the timed plans of today are pieces of it, a hand shows the time,
+// and the sun, the moon, the temperature and the rain stand around and inside it. The middle says what is next, over a
+// picture that fits the light. Under it every plan stands in words: nothing is left out, however many there are.
+// It reads what the Line reads (lib/day-source.js): no network call of its own but the app's own pictures, no location
+// request, nothing stored but those pictures (lib/sky-photo.js). Times follow this phone's clock.
+// If anything here fails, mount() rejects or calls onFail, and Today shows the Line (screens/today.js).
+import * as pieces from "./pieces.js";
+import * as units from "./units.js";
+import { esc } from "./dom.js";
+import { t, d } from "./i18n.js";
+import { ymd } from "./cal-log.js";
+import { timeText, prefs } from "./fmt-tap.js";
+import { moonOn } from "./lunar.js";
+import { weatherKey, sourceHour, asOfNow } from "./weather.js";
+import { makeFmt } from "./wx-ui.js";
+import { dayItems } from "./dayline-calc.js";
+import { savedPlace, weatherPid, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
+import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing } from "./ring-calc.js";
+import { sunAlt, moonAlt } from "./moon-calc.js";
+import { instantOf, dayStart, shiftDate } from "./places-time.js";
+import { lightAt, addressOf, keepPictures } from "./sky-photo.js";
+import * as art from "./ring-draw.js";
+
+const MIN = 60 * 1000;
+const EM = 16;
+const NARROW = 256; // under this the words do not fit in the middle and stand above the ring
+const finite = (x) => typeof x === "number" && Number.isFinite(x);
+
+let live = 0; // rings drawn and not yet gone; the browser test reads it to prove no timer is left behind
+export const active = () => live;
+
+// Resolves when the styles are in. Without them there is no ring: the caller shows the Line.
+let style = null;
+function loadStyle() {
+  if (!style) style = new Promise((resolve, reject) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = new URL("../../css/ring.css", import.meta.url).href;
+    link.onload = () => resolve();
+    link.onerror = () => { link.remove(); style = null; reject(new Error("ring styles")); };
+    document.head.appendChild(link);
+  });
+  return style;
+}
+
+const markup = () => `<section class="rg-stage" aria-label="${esc(t("ring.label"))}">
+    <p class="rg-c rg-c1"></p>
+    <div class="rg-c rg-c2" hidden><button class="rg-unit" type="button"></button><span></span></div>
+    <p class="sr-only rg-say"></p><p class="sr-only rg-picked" role="status"></p>
+    <div class="rg-ring" dir="ltr" aria-hidden="true"><svg class="rg-under" focusable="false"></svg><div class="rg-band"></div><div class="rg-pic" hidden></div><svg class="rg-over" focusable="false"></svg></div>
+    <div class="rg-centre"></div>
+    <p class="rg-c rg-c3" hidden></p><p class="rg-c rg-c4" hidden></p>
+  </section><section class="rg-rows" aria-label="${esc(t("ring.plans"))}" hidden></section>`;
+
+// "2:05 PM" in two sizes, "14:05" in one.
+// The weather speaks of whole hours: "4 PM" on a 12 hour clock.
+const hourWords = (min) => clockWords(min).replace(":00 ", " ");
+const clockHtml = (min) => esc(clockWords(min)).replace(/\s([AP]M)$/, "<small> $1</small>");
+
+// The heights of the sun and the moon through the day, every 15 minutes, by the wall clock of this phone.
+function heights(date, place, alt) {
+  const list = [];
+  for (let m = 0; m < DAY; m += 15) {
+    const ms = instantOf(date, m) ?? instantOf(date, m + 60); // a clock change jumps over the minute: the next hour's
+    list.push(ms === null ? 0 : alt(ms, place.lat, place.lon));
+  }
+  list.push(alt(dayStart(shiftDate(date, 1)), place.lat, place.lon));
+  return (m) => { const i = Math.min(95, Math.floor(m / 15)); return list[i] + (list[i + 1] - list[i]) * (m / 15 - i); };
+}
+
+// Draws the ring into `hello`, the top slot of Today. Resolves with { update(data) }.
+export async function mount(hello, { alive, onFail }) {
+  await loadStyle();
+  if (!alive()) return { update() {} };
+  const place = savedPlace();
+  const pid = place ? weatherPid(place) : null;
+  const root = document.createElement("div");
+  root.className = "rg";
+  root.setAttribute("data-no-units", ""); // the times are written the way the person chose; the temperature is its own switch
+  root.innerHTML = markup();
+  const q = (s) => root.querySelector(s);
+  const stage = q(".rg-stage");
+  const ring = q(".rg-ring");
+  const box = q(".rg-centre");
+  const pic = q(".rg-pic");
+  const rows = q(".rg-rows");
+
+  let data = { tasks: [], events: [], loaded: false, loading: false, failed: false };
+  let stored = null;     // the weather card's last reading for this place
+  let ready = !pid;
+  let plans = [];
+  let picked = "";       // the key of the plan the person touched, or ""
+  let sky = null;        // { key, sun, moon }: worked out once a day
+  let geo = null;
+  let gone = false;
+  let unwatch = null;
+  let saved = false;
+  const drawn = {};      // what each part shows now: a part is written only when it changes
+  const put = (name, html, el) => { if (drawn[name] === html) return false; drawn[name] = html; el.innerHTML = html; return true; };
+
+  // ---- What there is to show -------------------------------------------------------
+  const readSky = (date) => {
+    if (!place) return null;
+    if (sky?.key !== date) {
+      const m = skyMarks({ lat: place.lat, lon: place.lon, date });
+      sky = { key: date, sun: { ...m.sun, alt: heights(date, place, sunAlt) }, moon: { ...m.moon, alt: heights(date, place, moonAlt) } };
+    }
+    return sky;
+  };
+  const readWeather = (date, nowMs, now) => {
+    const rec = stored && place && stored.key === weatherKey(place) ? stored.rec : null;
+    if (!rec) return null;
+    const hours = hoursOf({ hourly: (Array.isArray(rec.hourly) ? rec.hourly : []).map((h) => sourceHour(h, stored.source)), utcOffset: rec.utcOffset, date });
+    const temps = values(hours, "temp");
+    if (!temps.some(finite)) return { rec, none: true };
+    const snow = values(hours, "snow");
+    const mm = values(hours, "rain");
+    const { run } = nextRain(hours, now);
+    let word = "";
+    if (run) {
+      const wet = hours.map((h, i) => i).filter((i) => i * 60 >= run.from && i * 60 < run.to && mm[i] !== null);
+      const white = wet.filter((i) => snow[i] > 0 && (snow[i] * 10) / 7 >= mm[i] / 2); // the rule of lib/daywx-calc.js
+      const what = t(!white.length ? "daywx.rain" : white.length === wet.length ? "daywx.snow" : "daywx.mix");
+      word = run.from > now ? t("ring.wetAt", { what, time: hourWords(run.from) }) : t("ring.wetUntil", { what, time: run.to >= DAY ? t("daywx.midnight") : hourWords(run.to) });
+    } else {
+      const c = between(cover(hours), now);
+      word = c === null ? "" : t(c < 25 ? "ring.clear" : c < 70 ? "ring.someCloud" : "ring.cloudy");
+    }
+    const fresh = asOfNow(rec)?.current?.temp;
+    return { rec, temps, rain: mm, cloud: cover(hours), word, temp: finite(fresh) ? fresh : between(temps, now) };
+  };
+  const readPlans = (timed, now) => {
+    const seen = new Map();
+    let group = [];
+    let end = -1;
+    plans = plansOnRing(timed);
+    for (const p of plans) {
+      const id = JSON.stringify([p.start, p.end, p.title]);
+      seen.set(id, (seen.get(id) || 0) + 1);
+      p.key = `${id}#${seen.get(id)}`;
+      p.over = p.b <= now;
+      if (p.a >= end) { group = []; end = -1; }
+      p.group = group;
+      group.push(p);
+      end = Math.max(end, p.b);
+    }
+    if (!plans.some((p) => p.key === picked)) picked = "";
+  };
+  const nextUp = (now) => plans.find((p) => p.start > now) || null;
+  const long = (p, now) => p.end !== null && p.end - now >= DAY; // ends on another day: a time alone would mislead
+
+  // ---- The parts -------------------------------------------------------------------
+  const drawFacts = (date, wx, hues) => {
+    put("c1", `<b>${esc(d(date, { weekday: "long" }))}</b><span>${esc(d(date, { day: "numeric", month: "long" }))}</span>`, q(".rg-c1"));
+    q(".rg-c2").hidden = !wx?.temps;
+    if (wx?.temps) {
+      const fmt = makeFmt(units.get());
+      const btn = q(".rg-unit");
+      put("c2", `${fmt.num(wx.temp)}<small>${esc(fmt.deg)}</small>`, btn);
+      btn.setAttribute("aria-label", `${fmt.temp(wx.temp)}, ${t("ring.unit", { unit: fmt.imperial ? "°C" : "°F" })}`);
+      q(".rg-c2 span").textContent = wx.word;
+    }
+    q(".rg-c3").hidden = q(".rg-c4").hidden = !hues;
+    if (hues) drawSkyFacts(date, hues);
+  };
+  const drawSkyFacts = (date, hues) => {
+    const lines = (body, up, down) => {
+      const all = [...body.rises.map((m) => [m, up, "↑"]), ...body.sets.map((m) => [m, down, "↓"])].sort((a, b) => a[0] - b[0]);
+      if (!all.length) return `<span>${esc(t(body.allUp ? "ring.upAllDay" : "ring.notUp"))}</span>`;
+      return all.map(([m, name, arrow]) => `<span><span class="sr-only">${esc(name)} </span><span aria-hidden="true">${arrow} </span>${esc(clockWords(m))}</span>`).join("");
+    };
+    put("c3", `<svg viewBox="-10 -10 20 20" aria-hidden="true" focusable="false"><circle class="rg-sun" r="8.5"/></svg>${lines(hues.sun, t("ring.sunrise"), t("ring.sunset"))}`, q(".rg-c3"));
+    put("c4", `<svg viewBox="-10 -10 20 20" aria-hidden="true" focusable="false">${art.moonFace(8.5, phaseOf(date))}</svg>${lines(hues.moon, t("ring.moonrise"), t("ring.moonset"))}`, q(".rg-c4"));
+  };
+  // The corners keep clear of the ring: long words ask for more room above or below it, never a place on it.
+  const clear = () => {
+    stage.style.removeProperty("--rg-top");
+    stage.style.removeProperty("--rg-foot");
+    if (root.hasAttribute("data-flow")) return;
+    const m = ring.getBoundingClientRect();
+    const [x, y] = [m.left + m.width / 2, m.top + m.height / 2];
+    const reach = geo.R + (root.hasAttribute("data-plain") ? 8 * geo.k : geo.lift + geo.disc) + 2; // the hand, or the sun and the moon
+    for (const [name, sel, above] of [["--rg-top", ".rg-c1 > *, .rg-c2 > *", true], ["--rg-foot", ".rg-c3 > *, .rg-c4 > *", false]]) {
+      let short = 0;
+      for (const el of root.querySelectorAll(sel)) {
+        if (!el.offsetWidth) continue;
+        const words = document.createRange();
+        words.selectNodeContents(el);
+        const b = el.matches("svg") ? el.getBoundingClientRect() : words.getBoundingClientRect();
+        const dx = Math.max(b.left - x, x - b.right, 0);
+        if (dx < reach) short = Math.max(short, Math.sqrt(reach ** 2 - dx ** 2) - (above ? y - b.bottom : b.top - y));
+      }
+      if (short > 0) stage.style.setProperty(name, `${Math.ceil(short)}px`);
+    }
+  };
+  const phaseOf = (date) => { const m = moonOn(ymd(date)); return { lit: m.lit, waxing: m.fraction < 0.5 }; };
+
+  const drawPicture = (nowMs, wx, now) => {
+    pic.hidden = !place;
+    root.toggleAttribute("data-pic", Boolean(place));
+    if (!place) return;
+    const size = `${(geo.inner * 2).toFixed(1)}px`;
+    pic.style.setProperty("width", size);
+    pic.style.setProperty("height", size);
+    // The colour of this hour's sky is the ground: it shows while a picture loads, and when there is none offline.
+    pic.style.setProperty("background-color", `rgb(${skyColour(sunAlt(nowMs, place.lat, place.lon), wx?.cloud ? between(wx.cloud, now) : null).join(" ")})`);
+    const light = lightAt(nowMs, place.lat, place.lon);
+    if (pic.dataset.light === light) return;
+    pic.dataset.light = light;
+    const img = new Image();
+    img.alt = "";
+    img.decoding = "async";
+    img.onload = () => { if (pic.dataset.light !== light) return; pic.replaceChildren(img); requestAnimationFrame(() => img.setAttribute("data-on", "")); };
+    img.onerror = () => { if (pic.dataset.light === light) { pic.replaceChildren(); delete pic.dataset.light; } }; // tried again at the next minute
+    img.src = addressOf(light);
+  };
+
+  const drawCentre = (star, now, hues) => {
+    const seen = data.loaded && ready;
+    const p = (cls, text, big = false) => { const el = document.createElement("p"); el.className = cls; el.textContent = text; if (big) el.dataset.big = ""; return el; };
+    let parts = [];
+    if (!seen) parts = [];
+    else if (star) {
+      const next = star === nextUp(now);
+      const lead = star.start > now ? t(next ? "ring.nextIn" : "ring.in", { time: duration(star.start - now) })
+        : star.end === null || long(star, now) ? t(star.over ? "ring.earlier" : "ring.now")
+        : t(star.end > now ? "ring.until" : "ring.doneAt", { time: clockWords(star.end) });
+      const clock = p("rg-clock", "");
+      clock.innerHTML = clockHtml(star.start);
+      parts = [p("rg-when", lead), clock, p("rg-what", star.title)];
+    } else if (data.loading) parts = [p("rg-when", t("day.loading"))];
+    else {
+      const all = dayItems({ tasks: data.tasks, events: data.events, today: ymd(new Date()) }).allDay.length;
+      parts = [p("rg-what", t(plans.length ? "ring.nothingMore" : data.failed ? "ring.notSeen" : all ? "ring.nothingTimed" : "ring.nothing"), true)];
+      const s = hues && !plans.length ? art.upTimes(hues.sun).reduce((n, [a, b]) => n + b - a, 0) : 0;
+      if (s) parts.push(p("rg-when", t("ring.light", { time: duration(s) })));
+    }
+    const small = parts.some((x) => x.querySelector("small"));
+    const key = JSON.stringify([parts.map((x) => x.textContent), stage.clientWidth, drawn.fonts]);
+    if (drawn.centre === key) return;
+    drawn.centre = key;
+    box.replaceChildren(...parts);
+    fit(small);
+  };
+  // The words get as large as the circle allows: first a narrower column, then a smaller name, then all of it smaller.
+  const fit = (small) => {
+    const flow = root.hasAttribute("data-flow");
+    const set = (name, v) => box.style.setProperty(name, v);
+    const full = flow ? 1 : Math.max(0.7, Math.min(geo.k, stage.clientWidth / EM / 23.4));
+    set("--cs", String(full));
+    set("--ts", "1");
+    set("--ws", "1");
+    set("--ks", small && !flow ? "0.8" : "1");
+    if (flow) return;
+    const room = geo.inner - 3 * geo.k;
+    const mid = ring.getBoundingClientRect();
+    const cy = mid.top + mid.height / 2;
+    const fits = () => [...box.children].every((el) => { const b = el.getBoundingClientRect(); return el.scrollWidth <= el.clientWidth + 1 && [b.top, b.bottom].every((y) => Math.hypot(b.width / 2, y - cy) <= room); });
+    for (const all of [1, 0.88, 0.76]) for (const ts of [1, 0.92, 0.84, 0.76, 0.7]) for (const cw of [1.8, 1.65, 1.5, 1.35]) {
+      set("--cs", String(full * all));
+      set("--ws", String(Math.max(0.87, all))); // never under 13 px
+      set("--ts", String(ts));
+      set("--cw", `${(room * cw).toFixed(1)}px`);
+      if (fits()) return;
+    }
+  };
+
+  const drawRows = (now, wx, nowMs, allDay) => {
+    if (!data.loaded || !ready) return;
+    rows.hidden = false;
+    const up = nextUp(now);
+    const row = (p) => {
+      const near = p.group.length > 1 ? ` class="rg-pair"${p.group[0] === p ? ' data-at="first"' : p.group.at(-1) === p ? ' data-at="last"' : ""}` : "";
+      const until = p.end === null || long(p, now) ? "" : t(p.start <= now && !p.over ? "ring.nowTo" : "ring.to", { time: clockWords(p.end) });
+      return `<li${near}><button type="button" class="rg-row" data-n="${plans.indexOf(p)}" data-s="${p === up ? "next" : p.over ? "gone" : ""}" aria-pressed="false">${art.dial(p.a, p.b)}<time>${esc(clockWords(p.start))}</time><span class="rg-tt" dir="auto"></span><small>${esc(until)}</small></button></li>`;
+    };
+    const notes = [];
+    const link = (text) => notes.push(`<p class="rg-note">${esc(t(text))} <a href="#/settings">${esc(t("daywx.choosePlace"))}</a></p>`);
+    const note = (text) => notes.push(`<p class="rg-note">${esc(text)}</p>`);
+    if (!place) link("ring.addTown");
+    const ahead = plans.filter((p) => !p.over);
+    const before = plans.filter((p) => p.over);
+    let html = "";
+    if (!plans.length && !allDay.length && !data.loading && !data.failed) html += `<p class="rg-note">${esc(t("ring.hint"))}</p>`;
+    if (ahead.length) html += `<ul>${ahead.map(row).join("")}</ul>`;
+    if (before.length) html += `<h2>${esc(t("ring.earlier"))}</h2><ul>${before.map(row).join("")}</ul>`;
+    if (allDay.length) note(t("day.allDay", { titles: allDay.map(own).join(", ") }));
+    if (data.loading && plans.length) note(t("day.loading"));
+    if (data.failed) note(t("day.failed"));
+    const online = navigator.onLine !== false;
+    if (place && !pid) note(t("daywx.noCard"));
+    else if (place && !wx) note(t(online ? "daywx.noReading" : "daywx.noReadingOffline"));
+    else if (wx?.none) note(t("daywx.noToday"));
+    else if (wx) {
+      const age = Math.floor((nowMs - wx.rec.fetchedAt) / MIN);
+      const gap = zoneGap(wx.rec.utcOffset, nowMs);
+      const words = [];
+      if (finite(age) && (!online || age >= 60)) words.push(t(online ? "daywx.old" : "daywx.offline", { ago: duration(Math.max(0, age)) }));
+      if (gap) words.push(t(gap > 0 ? "daywx.ahead" : "daywx.behind", { time: duration(Math.abs(gap)) }));
+      if (words.length) note(words.join(" "));
+    }
+    html += notes.join("");
+    const key = JSON.stringify([html, plans.map((p) => p.key)]);
+    if (drawn.rows !== key) {
+      const held = rows.contains(document.activeElement) ? document.activeElement.dataset.key : undefined;
+      drawn.rows = key;
+      rows.innerHTML = html;
+      for (const b of rows.querySelectorAll(".rg-row")) {
+        const p = plans[Number(b.dataset.n)];
+        b.dataset.key = p.key;
+        b.querySelector(".rg-tt").textContent = p.title; // a name a person typed is text, never markup
+      }
+      if (held) [...rows.querySelectorAll(".rg-row")].find((b) => b.dataset.key === held)?.focus({ preventScroll: true });
+    }
+    for (const b of rows.querySelectorAll(".rg-row")) b.setAttribute("aria-pressed", String(b.dataset.key === picked));
+  };
+
+  const redraw = () => {
+    const width = ring.clientWidth;
+    if (!width) return;
+    const nowMs = Date.now();
+    const date = new Date(nowMs);
+    const today = ymd(date);
+    const now = date.getHours() * 60 + date.getMinutes();
+    const { timed, allDay } = dayItems({ tasks: data.tasks, events: data.events, today });
+    readPlans(timed, now);
+    const hues = readSky(today);
+    const wx = readWeather(today, nowMs, now);
+    const flow = stage.clientWidth < NARROW;
+    root.toggleAttribute("data-flow", flow);
+    root.toggleAttribute("data-plain", !hues);
+    geo = art.geometry(ring.clientWidth, Boolean(hues), Boolean(place));
+
+    const band = q(".rg-band");
+    band.toggleAttribute("data-plain", !hues);
+    if (hues) band.style.setProperty("background-image", art.bandColours(skyBand({ lat: place.lat, lon: place.lon, date: today, cloud: wx?.cloud || null, step: 10 })));
+    for (const name of ["mask-image", "-webkit-mask-image"]) band.style.setProperty(name, art.bandMask(geo));
+    put("under", hues ? art.sky(geo, { sun: hues.sun, moon: hues.moon, now, phase: phaseOf(date) }) : "", q(".rg-under"));
+
+    const mine = plans.find((p) => p.key === picked) || null;
+    const star = mine || nextUp(now) || plans.find((p) => !p.over) || null;
+    const clock = prefs().clock;
+    // With a 12 hour clock 6 stands left and right; the 12 at the top and the bottom says which half is which.
+    const hourText = (h) => (clock === "24" ? String(h) : h % 12 ? String(h % 12) : timeText(h, 0, clock).replace(":00", ""));
+    const fmt = makeFmt(units.get());
+    put("over", art.past(geo, now) + (hues ? art.horizons(geo, hues.sun) : "") + art.blocks(geo, plans, star, Boolean(mine), now)
+      + art.inside(geo, { temps: wx?.temps || [], rain: wx?.rain || [], now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.hand(geo, now), q(".rg-over"));
+
+    drawFacts(date, wx, hues);
+    clear();
+    drawPicture(nowMs, wx, now);
+    drawCentre(star, now, hues);
+    drawRows(now, wx, nowMs, allDay);
+    const time = clockWords(now);
+    q(".rg-say").textContent = !data.loaded || !ready ? "" : plans.length ? t("ring.say", { time, n: plans.length }) : t("ring.sayNone", { time });
+  };
+
+  // ---- Life ------------------------------------------------------------------------
+  const end = () => {
+    if (gone) return;
+    gone = true; live -= 1;
+    clearInterval(timer);
+    unwatch?.();
+    watch.disconnect();
+    document.removeEventListener("visibilitychange", onShow);
+    for (const name of WINDOW_EVENTS) window.removeEventListener(name, draw);
+  };
+  // One way out: any fault takes the ring away whole and hands Today to the Line.
+  const fail = (err) => { if (gone) return; end(); root.remove(); onFail(err); };
+  const draw = () => {
+    if (gone) return;
+    if (!root.isConnected) { end(); return; }
+    try { redraw(); } catch (err) { fail(err); }
+  };
+  const onShow = () => { if (document.visibilityState === "visible") draw(); };
+  const WINDOW_EVENTS = ["online", "offline", "zim:units"];
+  hello.replaceChildren(root);
+  hello.style.removeProperty("min-height");
+  live += 1;
+  document.addEventListener("visibilitychange", onShow);
+  for (const name of WINDOW_EVENTS) window.addEventListener(name, draw);
+  const timer = setInterval(draw, MIN);
+  let width = 0;
+  const watch = new ResizeObserver(() => { if (ring.clientWidth !== width) { width = ring.clientWidth; draw(); } });
+  watch.observe(ring);
+  document.fonts?.ready.then(() => { drawn.fonts = 1; draw(); }, () => {});
+  if (pid) {
+    const reread = () => readingOf(pid).then((s) => { stored = s; ready = true; draw(); });
+    unwatch = pieces.watch(pid, reread); // the weather card has a new reading
+    reread();
+  }
+
+  // ---- Touch -----------------------------------------------------------------------
+  const pick = (key, say) => {
+    if (key === picked) return;
+    picked = key;
+    draw();
+    const p = plans.find((x) => x.key === key);
+    if (say) q(".rg-picked").textContent = p ? `${clockWords(p.start)}, ${own(p.title)}` : "";
+  };
+  // The plans at a point of the ring, the nearest first: those that hold the minute, else the nearest within a finger.
+  const plansAt = (x, y) => {
+    const b = ring.getBoundingClientRect();
+    const dx = x - b.left - b.width / 2;
+    const dy = y - b.top - b.height / 2;
+    const far = Math.hypot(dx, dy);
+    if (!geo || far < geo.inner || far > geo.R + geo.lift + geo.disc) return [];
+    const min = minuteAt(dx, dy, 1);
+    const across = (p) => { const [lo, hi] = art.laneOf(geo, p, false); return Math.max(0, lo - far, far - hi); };
+    const on = plans.filter((p) => min >= p.a && min < p.b).sort((p, o) => across(p) - across(o));
+    if (on.length) return on;
+    const finger = (22 / geo.R) * (DAY / (2 * Math.PI));
+    const away = (p) => (min < p.a ? p.a - min : min - p.b);
+    return plans.filter((p) => away(p) <= finger).sort((p, o) => away(p) - away(o)).slice(0, 1);
+  };
+  // A tap names the plan under it, a second tap at the same place the next one there; a finger moved along the band names
+  // each plan it meets. The browser keeps the up and down movement for the page: then it cancels this, and the pick goes back.
+  let hold = null;
+  ring.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || e.button > 0) return;
+    hold = { id: e.pointerId, x: e.clientX, y: e.clientY, was: picked, moved: false };
+  });
+  ring.addEventListener("pointermove", (e) => {
+    if (!hold || e.pointerId !== hold.id) return;
+    if (!hold.moved && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) < 8) return;
+    if (!hold.moved) { hold.moved = true; ring.setPointerCapture?.(e.pointerId); }
+    const [p] = plansAt(e.clientX, e.clientY);
+    if (p) pick(p.key, false);
+  });
+  ring.addEventListener("pointerup", (e) => {
+    if (!hold || e.pointerId !== hold.id) return;
+    const { moved } = hold;
+    hold = null;
+    if (moved) { const key = picked; picked = ""; pick(key, true); return; }
+    const here = plansAt(e.clientX, e.clientY);
+    const i = here.findIndex((p) => p.key === picked);
+    pick(!here.length || (i === 0 && here.length === 1) ? "" : here[(i + 1) % here.length].key, true);
+  });
+  ring.addEventListener("pointercancel", (e) => { if (hold && e.pointerId === hold.id) { const { was } = hold; hold = null; pick(was, false); } });
+  rows.addEventListener("click", (e) => {
+    const b = e.target.closest(".rg-row");
+    if (b) pick(b.dataset.key === picked ? "" : b.dataset.key, false);
+  });
+  q(".rg-unit").addEventListener("click", () => { units.toggle("temp"); window.dispatchEvent(new CustomEvent("zim:units")); });
+
+  // The pictures are saved for offline once the page is still: never while it opens, never on the way to being drawn.
+  const keep = () => {
+    if (saved || gone || !place || navigator.onLine === false) return;
+    saved = true;
+    keepPictures(navigator.connection?.saveData ? pic.dataset.light : "").catch(() => {});
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(keep, { timeout: 8000 }); else setTimeout(keep, 4000);
+
+  try { redraw(); } catch (err) { end(); throw err; } // a fault in the first drawing: the caller shows the Line
+  return { update(next) { data = next; draw(); } };
+}
