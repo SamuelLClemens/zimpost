@@ -35,10 +35,16 @@ export function rowHtml(g, now = Date.now(), hasMap = false, lead = false, slot 
   </li>`;
 }
 
-// slotOf(g) gives each story's slot (see rowHtml).
-export function sectionHtml(sections, now, hasMap = () => false, lead = false, slotOf = () => undefined) {
+// slotOf(g) gives each story's slot (see rowHtml). A section with a heading folds: a folded one keeps its heading and
+// draws no story, so it asks for no picture and no map.
+export function sectionHtml(sections, now, hasMap = () => false, lead = false, slotOf = () => undefined, folded = new Set()) {
   let first = lead;
-  return sections.map((sec) => `<section class="nws-sec">${sec.heading ? `<h2 class="nws-h">${esc(sec.heading)}</h2>` : ""}<ol class="nws-list">${sec.groups.map((g) => { const on = first; first = false; return rowHtml(g, now, hasMap(g), on, slotOf(g)); }).join("")}</ol></section>`).join("");
+  return sections.map((sec) => {
+    const shut = !!sec.heading && folded.has(sec.id);
+    const head = sec.heading ? `<h2 class="nws-h"><button type="button" class="sec-fold" data-fold="${esc(sec.id)}" aria-expanded="${!shut}">${esc(sec.heading)}</button></h2>` : "";
+    const rows = shut ? "" : `<ol class="nws-list">${sec.groups.map((g) => { const on = first; first = false; return rowHtml(g, now, hasMap(g), on, slotOf(g)); }).join("")}</ol>`;
+    return `<section class="nws-sec">${head}<div${shut ? " hidden" : ""}>${rows}</div></section>`;
+  }).join("");
 }
 
 // The right-hand column on a wide screen: what each outlet says about the story, in its own words.

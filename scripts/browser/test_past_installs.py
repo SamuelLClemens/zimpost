@@ -141,6 +141,32 @@ def reopen(chrome, url):
     return cdp
 
 
+FOLDS = {"news": ["world:asia", "places:pl-x"], "sports": ["4328"]}
+READ_FOLDS = "(async () => (await import('/js/lib/store.js')).get('foldN'))()"
+
+
+def next_release(c, chrome, cdp, srv, dir_c, ver_b):
+    """Folded headings (foldN) written by the current release are unchanged after one more version bump."""
+    cdp.value("(async () => (await import('/js/lib/store.js')).set('foldN', %s))()" % json.dumps(FOLDS), wait=True)
+    stored = cdp.value("JSON.parse(localStorage.getItem('myday.store')).foldN")
+    c.ok(stored == FOLDS, "the current release stores the folded headings", str(stored))
+    ver_c = h.build_release(dir_c, mutate='window.__zpRelease = "C";')
+    c.ok(ver_c != ver_b, "one more version bump")
+    srv.root = str(dir_c)
+    cdp.value(RETURN)
+    moved = h.wait_for(cdp, "window.__zpRelease === 'C'", timeout=12)
+    if not moved:
+        cdp = reopen(chrome, srv.url)
+        moved = h.wait_for(cdp, "window.__zpRelease === 'C'", timeout=25)
+        if not moved:
+            cdp.call("Page.reload")
+            moved = h.wait_for(cdp, "window.__zpRelease === 'C'", timeout=25)
+    c.ok(bool(moved), "the next release is running")
+    got = cdp.value(READ_FOLDS, wait=True)
+    c.ok(got == FOLDS, "foldN is unchanged after the next version", str(got))
+    return cdp
+
+
 def scenario(tmp, name, commit, sw, upd, manifest):
     c = h.Checks(name)
     dir_a, dir_b = Path(tmp) / "a", Path(tmp) / "b"
@@ -179,6 +205,8 @@ def scenario(tmp, name, commit, sw, upd, manifest):
         c.ok(all(new.get(k) == v for k, v in old.items() if k != "schema") and new.get("schema", 0) >= old["schema"],
              "the old-shaped store keeps every key (only the schema number may rise)", str(new)[:200])
         c.ok(after["rows"] == before["rows"], "the IndexedDB rows are byte-identical")
+        if name == SCENARIOS[-1][0]:
+            cdp = next_release(c, chrome, cdp, srv, Path(tmp) / "c", ver_b)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

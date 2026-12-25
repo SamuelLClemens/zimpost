@@ -99,6 +99,21 @@ ok(forced.ok, "a changed sid still parses");
 eq([forced.data.pieces[0].sid, forced.data.pieces[0].level, forced.data.pieces[0].grants], ["me", "private", []], "piece sharing fields forced to personal values");
 eq([forced.data.calendars[0].name, forced.data.calendars[0].colour], ["A b", "slate"], "calendar name and colour cleaned");
 
+// ---------- folded headings
+const folds = { news: ["world:asia", "topics:world health", "places:pl-aa"], sports: ["4328"] };
+const fs = mkStore({ ...seed, foldN: folds });
+const withFolds = backup.parse(await backup.build({ store: fs, pieces: mkPieces([]) }));
+eq(withFolds.data.settings.foldN, folds, "folded headings are in the file and read back");
+const s5 = mkStore(seed);
+ok((await backup.restore(withFolds.data, { store: s5, pieces: mkPieces([]) })).ok, "restore with folds ok");
+eq(s5.d.foldN, folds, "folded headings restored");
+const s6 = mkStore({ ...seed, foldN: folds });
+ok((await backup.restore(parsed.data, { store: s6, pieces: mkPieces([]) })).ok, "an older backup without folds restores");
+eq(s6.d.foldN, folds, "an older backup leaves the device's folds alone");
+for (const [v, n] of [[[], "a list"], [{ news: "x" }, "text for a list"], [{ news: [1] }, "a number as id"], [{ sports: ["x".repeat(121)] }, "a very long id"], [{ news: new Array(501).fill("a") }, "too many ids"]]) {
+  refuse(tweak((b) => { b.settings.foldN = v; }), "folds as " + n);
+}
+
 // ---------- a failed write keeps the old data
 const s3 = mkStore({ schema: 14, layout: { schema: 1, mode: "stack", cards: [card("c-old", "notes")] }, places: [{ id: "pl-old", name: "Old", lat: 1, lon: 2 }], place: { id: "pl-old", name: "Old", lat: 1, lon: 2 } });
 const p3 = mkPieces([rec("p-old", "notes", { text: "old" })]);

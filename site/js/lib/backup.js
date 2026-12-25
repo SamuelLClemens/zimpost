@@ -24,7 +24,7 @@ const TYPE = /^[a-z0-9-]{1,30}$/;
 const CAL_ID = /^[a-z0-9-]{1,40}$/;
 const COLOURS = new Set(["sky", "navy", "purple", "green", "teal", "pink", "slate", "sun"]);
 const BAD_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-const SETTING_KEYS = ["units", "fmt", "quiz"];
+const SETTING_KEYS = ["units", "fmt", "quiz", "foldN"];
 const MAX = { cards: 60, pieces: 2000, places: 40, calendars: 40 };
 const NOT_BACKUP = "That file is not a Zimpost backup. Nothing was changed.";
 
@@ -101,6 +101,13 @@ function cleanCalendar(c) {
   };
 }
 
+// Folded headings: two lists of ids. An id may hold spaces (a topic), so only its length is capped.
+function cleanFolds(v) {
+  const ids = (list) => (list === undefined ? [] : listOf(list, 500, (x) => { if (!text(x, 120)) throw bad("fold"); return x; }));
+  if (!isObj(v)) throw bad("fold");
+  return { news: ids(v.news), sports: ids(v.sports) };
+}
+
 function listOf(v, max, one) {
   if (!Array.isArray(v) || v.length > max) throw bad("list");
   return v.map(one);
@@ -141,7 +148,7 @@ export function parse(raw) {
     if (top.settings !== undefined && !isObj(top.settings)) throw bad("settings");
     for (const k of SETTING_KEYS) {
       if (top.settings && top.settings[k] !== undefined) {
-        const v = clean(top.settings[k]);
+        const v = k === "foldN" ? cleanFolds(top.settings[k]) : clean(top.settings[k]);
         if (JSON.stringify(v).length > 20000) throw bad("setting");
         data.settings[k] = v;
       }
