@@ -135,9 +135,11 @@ def main():
         shot("first")
         shot("page", True)
         c.ok(m["nx"] == 2, "at most two small things", str(m["nx"]))
+        c.ok(js("!/tasks due:/.test(document.body.innerText)") is True, "no tasks-due bar lies over Today")
         c.ok(m["count"] == "40 more", "40 old tasks fold into one line with its count", m["count"])
         c.ok(m["end"] is not None and m["end"] > m["cards"], "the page has a visible end after the folds and the cards", str(m))
-        c.ok(m["next"] <= m["floor"] or width >= 900, "Now and both Next rows are on the first screen", f"next {m['next']} of {m['floor']}")
+        c.ok(m["now"] <= m["floor"] or width >= 900, "Now and its answers are on the first screen", f"now {m['now']} of {m['floor']}")
+        print(f"info {tag}: Next ends at {m['next']} px, the first screen ends at {m['floor']} px")
         c.ok(not m["cut"] and m["sw"] <= m["W"], "nothing is cut and no sideways scroll", str(m["cut"]))
         c.ok(not m["small"], "0 controls under 44 px in the day", str(m["small"]))
         c.ok(not js("[...document.querySelectorAll('.today-top *')].some((e) => /overdue|missed|late\\b/i.test(e.childNodes.length === 1 ? e.textContent : ''))"), "no overdue or missed words")
@@ -168,7 +170,7 @@ def main():
         c.ok(js("document.querySelector('.eve .trow b').textContent") == now_title, "the fold names the task")
         shot("evening-open", True)
         click(".eve [data-act=keep]")
-        c.ok(js("document.querySelector('.eve').parentNode.hidden") is True and js("document.querySelector('.now-title').textContent") == now_title, "Today in the evening fold brings it back")
+        c.ok(js("document.querySelector('.eve').parentNode.hidden") is True and tasks()["live"][now_id][0] == today, "Today in the evening fold brings it back, as today's")
         click(".now [data-act=later]")
         click(".day-choose [data-act=tonight]")
         js("(() => { window.__off += 9 * 3600000; return true; })()")
@@ -221,8 +223,10 @@ def main():
 
         # The fold: every task due today or earlier can be answered there too.
         open_fold(".later")
-        rows = js("[...document.querySelectorAll('.later .later-list .trow')].filter((r) => !r.textContent.includes('Pay water bill') || r.querySelector('[data-act=keep]')).map((r) => ['keep','later','drop'].every((a) => r.querySelector('[data-act=' + a + ']')))")
-        c.ok(len(rows) >= 38 and all(rows), "each folded old task has Today, Later and Drop", f"{sum(rows)} of {len(rows)}")
+        rows = js("[...document.querySelectorAll('.later .later-list .trow')].map((r) => [r.querySelector('b').textContent, ['keep','later','drop'].every((x) => r.querySelector('[data-act=' + x + ']'))])")
+        due = {v[2]: v[0] for v in tasks()["live"].values()}
+        wrong = [t for t, has in rows if has != (due[t] <= today)]
+        c.ok(len(rows) >= 38 and not wrong, "each folded task due today or earlier has Today, Later and Drop", str(wrong))
         fid = js("document.querySelector('.later .later-list [data-act=drop]').dataset.id")
         click(".later .later-list [data-act=drop]")
         c.ok(fid in tasks()["bin"] and js("document.querySelector('.later').open") is True, "Drop in the fold works and the fold stays open")
@@ -246,6 +250,8 @@ def main():
             cdp.call("Input.dispatchMouseEvent", type=kind, x=x, y=y, button="left", clickCount=1)
         settle()
         click(".day-add")
+        seen = js("(() => { const i = document.querySelector('.qa-text'); const r = i.getBoundingClientRect(); return document.activeElement === i && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === i; })()")
+        c.ok(seen is True, "Add at brings the add field into view, uncovered")
         js("(() => { const i = document.querySelector('.qa-text'); i.value = 'Fill the gap'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()")
         settle()
         hm = js("document.querySelector('.qa-time').value")

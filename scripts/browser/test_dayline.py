@@ -91,6 +91,7 @@ def head(cdp, c, state, label):
     """The sky header shows `state`, its photo arrived, and white words keep 4.5:1 on the brightest pixel behind them."""
     h.wait_for(cdp, f"(() => {{ const e = document.querySelector('.skyhead'); return !!e && e.dataset.skystate === '{state}' && !!e.querySelector('.skyhead-pic img[data-on]'); }})()", timeout=10)
     cdp.sleep(900)
+    cdp.value("window.scrollTo(0, 0); true")  # "Add at" goes to the add field; the top bar must not lie over the photo
     v = cdp.value(HEAD)
     c.ok(v["state"] == state and v["loaded"] and v["src"] == f"img/sky/sky-{state}.jpg" and v["imgs"] == 1, f"{label}: the {state} photo is behind the weekday, and only that one", str(v))
     c.ok(v["date"] == WHITE and v["kick"] == WHITE and v["oneLine"] and v["inside"] and v["sw"] <= v["W"], f"{label}: white words, the date on one line, no sideways scroll", str(v))

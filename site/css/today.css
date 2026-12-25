@@ -50,7 +50,7 @@
 .trow > .now-acts { flex-basis: 100%; margin: 0; padding-inline-start: 52px; }
 .now[data-state="task"] .day-host { min-block-size: 44px; }
 .day-ask { padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
-.day-ask::before { content: none; }
+.row-ic.day-ask::before { content: none; }
 .row-ic.day-ask .li { color: inherit; }
 .day-ask[aria-expanded="true"] .li { transform: rotate(180deg); }
 .day-date.f { inline-size: auto; }

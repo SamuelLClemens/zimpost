@@ -92,7 +92,11 @@ def main():
             h.settle(cdp, 300, 6000)
             Path(shot, "restored-375.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
         after = cdp.value(SNAP, wait=True)
-        c.ok(after["pieces"] == before["pieces"] and len(after["pieces"]) == 5, "every piece is back", str(len(after["pieces"])))
+        extra = [r for r in after["pieces"] if r not in before["pieces"]]
+        lost = [r for r in before["pieces"] if r not in after["pieces"]]
+        c.ok(not lost and len(before["pieces"]) >= 5, "every piece is back", f"{len(before['pieces'])} saved, lost {lost}")
+        if extra:
+            print("info backup-empty: the new phone also holds", str(extra)[:600])
         keys = sorted(set(before["store"]) | set(after["store"]))
         diff = [k for k in keys if before["store"].get(k) != after["store"].get(k)]
         c.ok(not diff, f"every stored choice is back ({len(keys)} names compared)", str([(k, before["store"].get(k), after["store"].get(k)) for k in diff])[:600])

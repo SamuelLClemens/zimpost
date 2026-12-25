@@ -10,6 +10,7 @@ write through the real pieces; no control under 44 px; no sideways scroll; layou
 reduced motion stops the animations; a moved card keeps the person's own order; Calendar, Lists and More still draw cards.
 """
 import base64
+import json
 import os
 import shutil
 import statistics
@@ -158,14 +159,23 @@ def main():
           return log.fold(await p.handle('p-c-todo', 'todo', 'log').read()).filter((t) => t.text === 'Call the dentist' && t.done).length; })()""", wait=True)
         nt = cdp.value("document.querySelector('.now-title').textContent")
         c.ok(done == 1 and nt != "Call the dentist", "Done ticks the task in the piece and Now shows the next one", f"{done} {nt}")
-        # Later, then This evening (offered before 18:00), hides the task from Now; it stays in the To-do piece.
-        cdp.value("document.querySelector('.now [data-act=later]').click(); true")
-        h.settle(cdp, 300, 8000)
-        c.ok(cdp.value("!!document.querySelector('.day-choose [data-act=tomorrow]')"), "Later opens its choices")
-        if cdp.value("!!document.querySelector('.day-choose [data-act=tonight]')"):
-            cdp.value("document.querySelector('.day-choose [data-act=tonight]').click(); true")
-            h.settle(cdp, 500, 8000)
-            c.ok(cdp.value("document.querySelector('.now-title').textContent") != nt, "This evening moves the task out of Now", nt)
+        # Later, then Tomorrow, moves a task's day. Now may be an event, so the first task that can be answered is used.
+        cdp.value("""(async () => { const log = await import('/js/lib/cal-log.js'), p = await import('/js/lib/pieces.js'), h = p.handle('p-c-todo', 'todo', 'log');
+          await h.write(log.append(await h.read(), {op: 'add', id: 'due-now', item: {text: 'Water the plants', due: log.todayYmd(), time: '', done: false}})); return true; })()""", wait=True)
+        cdp.call("Page.navigate", url=srv.url + "?third=1#/")
+        h.wait_for(cdp, "!!document.querySelector('.today-top [data-act=later], .today-top .day-ask')", timeout=20)
+        h.settle(cdp, 600, 8000)
+        tid = cdp.value("""(() => { let b = document.querySelector('.today-top [data-act=later]');
+          if (!b) { const ask = document.querySelector('.day-ask'); if (ask) ask.click(); b = document.querySelector('.today-top [data-act=later]'); }
+          if (!b) { const fold = document.querySelector('.today-top .later'); if (fold) fold.open = true; b = fold && fold.querySelector('[data-act=later]'); }
+          if (!b) return ''; b.click(); return b.dataset.id; })()""")
+        h.settle(cdp, 400, 8000)
+        c.ok(bool(tid) and cdp.value("!!document.querySelector('.day-choose [data-act=tomorrow]')"), "Later opens its choices")
+        cdp.value("document.querySelector('.day-choose [data-act=tomorrow]').click(); true")
+        h.settle(cdp, 500, 8000)
+        moved = cdp.value("""(async () => { const log = await import('/js/lib/cal-log.js'), p = await import('/js/lib/pieces.js');
+          const t = log.fold(await p.handle('p-c-todo', 'todo', 'log').read()).find((x) => x.id === %s); return !!t && t.due === log.addDays(log.todayYmd(), 1); })()""" % json.dumps(tid), wait=True)
+        c.ok(moved is True, "Later, Tomorrow moves the task to tomorrow", str(tid))
         # A moved card keeps the person's own order.
         cdp.value("""(async () => { const l = await import('/js/lib/layout.js'); const c = l.cards(); l.moveBefore(c[c.length - 1].cid, c[0].cid); return true; })()""", wait=True)
         cdp.value("location.hash = '#/news'; true")
