@@ -7,9 +7,9 @@
 <script src="data.js"></script>
 <style>
 @font-face { font-family: Fraunces; src: url(fraunces-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --page: #e8ecf1; --ink: #10182b; --soft: #465068; --line: #b4bdca; --void: #c3cbd6; --bar: #5d7291; --hot: #b5330c; --sun: #a86a00; --moon: #5b6685; --rain: #0f62bd; --p1: #006a5e; --p2: #7b2d8e; color-scheme: light;
+:root { --now: #10182b; --page: #e8ecf1; --ink: #10182b; --soft: #465068; --line: #b4bdca; --void: #c3cbd6; --bar: #5d7291; --hot: #b5330c; --sun: #a86a00; --moon: #5b6685; --rain: #0f62bd; --p1: #006a5e; --p2: #7b2d8e; color-scheme: light;
   --show: Didot, "Bodoni 72", Fraunces, Georgia, serif; --text: "Avenir Next", Avenir, "Segoe UI", Roboto, system-ui, sans-serif; --tight: "Avenir Next Condensed", "Roboto Condensed", var(--text); }
-:root[data-theme=dark] { --page: #070a13; --ink: #eef1f7; --soft: #a5afc4; --line: #2c3548; --void: #283146; --bar: #8b9dbd; --hot: #ff9466; --sun: #f0c060; --moon: #a9b5d4; --rain: #7fbcff; --p1: #5fd6c2; --p2: #d9a2ff; color-scheme: dark; }
+:root[data-theme=dark] { --now: #eef1f7; --page: #070a13; --ink: #eef1f7; --soft: #a5afc4; --line: #2c3548; --void: #283146; --bar: #8b9dbd; --hot: #ff9466; --sun: #f0c060; --moon: #a9b5d4; --rain: #7fbcff; --p1: #5fd6c2; --p2: #d9a2ff; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
@@ -25,11 +25,11 @@ main { padding: calc(.5rem + env(safe-area-inset-top)) 0 calc(var(--dock, 7rem) 
 .date { display: flex; justify-content: space-between; column-gap: 1rem; white-space: nowrap; color: var(--soft); font-size: .9375rem; font-weight: 600; }
 .next { padding-top: .3rem; }
 .when { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .7rem; }
-.when b { font: 400 2.9rem/1 var(--show); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+.when b { font: 400 2.7rem/1 var(--show); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
 .when span { color: var(--hot); font-weight: 700; font-size: 1.125rem; }
 .what { font-size: 1.5rem; line-height: 1.15; font-weight: 600; text-wrap: balance; }
 .what.long { font-size: 1.1875rem; }
-.what.none { font: 400 2.4rem/1.05 var(--show); }
+.what.none { font: 400 2.4rem/1.2 var(--show); }
 
 /* the ring */
 .ringbox { position: relative; max-width: 100%; margin: .25rem auto 0; }
@@ -93,31 +93,32 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
 .flow .facts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; padding: .5rem 1.25rem 0; }
   .flow .switch { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } .flow .switch button { text-align: left; }
 .flow .row { grid-template-columns: minmax(0, 1fr) auto; } .flow .row .tt { grid-column: 1 / -1; grid-row: 2; }
-.flow .when b { font-size: 2.4rem; } .flow .what { font-size: 1.1rem; } .flow .what.none { font-size: 1.7rem; }
+.flow .when b { font-size: 2.4rem; } .flow .what { font-size: 1.35rem; } .flow .when span { font-size: 1rem; } .flow .num { font-size: .6875rem; } .flow .what.none { font-size: 1.7rem; }
 .flow .dock { position: static; } .flow main { padding-bottom: 1rem; }
 .flow .what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.nowline { text-wrap: balance; color: var(--soft); font-weight: 600; padding-top: .15rem; }
+.nowline { text-wrap: balance; color: var(--soft); font-weight: 600; line-height: 1.3; } .nowline.free { color: var(--ink); font-weight: 700; }
 
 /* four pictures: sun and moon coming up and going down, in the order of the day */
 .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .4rem 1.25rem 0; text-align: center; font-variant-numeric: tabular-nums; }
-.strip svg { display: block; width: 2.1rem; height: 2.1rem; margin: 0 auto .15rem; } .strip span { display: block; font: 600 .875rem/1.25 var(--tight); color: var(--soft); } .strip b { display: block; font-size: 1rem; }
+.strip svg { display: block; width: 1.9rem; height: 1.9rem; margin: 0 auto .1rem; } .strip span { display: block; font: 600 .875rem/1.25 var(--tight); color: var(--soft); } .strip b { display: block; font-size: 1rem; }
 .flow .strip { grid-template-columns: 1fr 1fr; row-gap: .75rem; }
 /* two added places: each its own colour, always with letters and name, and its own kind of line */
 .p0 { --c: var(--ink); } .p1 { --c: var(--p1); } .p2 { --c: var(--p2); }
-.far p { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto auto; column-gap: .6rem; align-items: baseline; color: var(--c); font-size: .9375rem; line-height: 1.45; font-weight: 700; font-variant-numeric: tabular-nums; }
-.far .own { grid-column: 1 / 3; } .far i { font-style: normal; } .far .n, .places .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.far p { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto auto; column-gap: .6rem; align-items: baseline; color: var(--c); font-size: .9375rem; line-height: 1.32; font-weight: 700; font-variant-numeric: tabular-nums; }
+.far .own { grid-column: 1 / 3; } .far small { font-size: 1em; font-weight: 600; color: var(--soft); } .far i { font-style: normal; } .far .n, .places .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .date { align-items: baseline; } .date #wxline { min-width: 0; } .date .wet { color: var(--rain); font-weight: 700; font-size: 1rem; } .date svg { width: .75rem; height: .9rem; margin-right: .3rem; vertical-align: -.1rem; } .date .town-n { overflow: hidden; text-overflow: ellipsis; margin-right: .4rem; }
 .date { flex-wrap: wrap; } .flow .date, .flow .date #wxline { flex-wrap: wrap; white-space: normal; }
-.flow main { display: flex; flex-direction: column; } .flow .head { display: contents; } .flow .head > * { padding-inline: 1.25rem; } .flow .dial { order: 1; } .flow .far { order: 2; padding-top: .5rem; } .flow .rows { order: 3; } .flow .far p { display: flex; flex-wrap: wrap; } .flow .far .n { flex: 1 0 70%; white-space: normal; }
+.flow main { display: flex; flex-direction: column; } .flow .head, .flow .far { display: contents; } .flow .head > *, .flow .far p { padding-inline: 1.25rem; } .flow .next, .flow .dial { order: 1; } .flow .far p:not(.p0) { order: 2; } .flow .rows { order: 3; } .flow .far p { display: flex; flex-wrap: wrap; } .flow .far .n { flex: 1 0 70%; white-space: normal; }
 .mid { position: absolute; display: flex; flex-direction: column; justify-content: center; border-radius: 50%; --p1: #5fd6c2; --p2: #d9a2ff; --ink: #fff; color: #fff; padding: 0 7%; pointer-events: none; }
 .mid p { text-align: center; font: 700 1rem/1.2 var(--tight); color: var(--c); padding: .15rem 0; font-variant-numeric: tabular-nums; } .mid p span { display: block; font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mid p b { font: 700 .9375rem/1.2 var(--text); } .mid p b + b { margin-left: .5rem; }
-.four { transition: none; } body:has(#mid.say:not([hidden])) .four { visibility: hidden; }
-.mid.say { align-items: center; text-align: center; padding: 0 9%; } .mid.say > * { display: block; }
+.four { transition: none; } body:has(#mid:not([hidden]):not(.plain)) .four { visibility: hidden; }
+.mid.plain { color: var(--now); } .mid.say { align-items: center; text-align: center; padding: 0 1rem; } .mid.say > * { display: block; }
 .mid.say b { font: 400 2.3rem/1 var(--show); font-variant-numeric: lining-nums; } .mid.say p { font: 600 1.0625rem/1.25 var(--text); padding-top: .35rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .mid.say span { font: 600 .9375rem/1.4 var(--text); }
-.mid.say button { pointer-events: auto; min-height: 44px; padding: 0 .75rem; font: 700 1rem/1 var(--text); text-decoration: underline; text-underline-offset: .25em; }
+.mid .u { pointer-events: auto; } #addat { pointer-events: auto; min-height: 44px; padding: 0 .75rem; font: 700 1rem/1 var(--text); text-decoration: underline; text-underline-offset: .25em; }
 .hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: .5rem; } .hours th, .hours td { text-align: left; font-weight: 500; padding: .35rem .5rem .35rem 0; border-top: 1px solid var(--line); vertical-align: top; } .hours thead th { font-weight: 700; border: 0; } .hours .is { font-weight: 700; }
-.pic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; } body:has(#mid:not([hidden])) .pic::after { visibility: visible; background: rgb(7 10 19 / .8); }
-.badge { font: 700 .75rem var(--text); fill: var(--page); text-anchor: middle; dominant-baseline: central; }
+.pic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; } body:has(#mid:not([hidden]):not(.plain)) .pic::after { visibility: visible; background: rgb(7 10 19 / .8); }
+.far-h { font: 700 .8125rem var(--text); fill: var(--c); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.badge { font: 700 .6875rem var(--text); fill: var(--page); text-anchor: middle; dominant-baseline: central; }
 .places { padding: .4rem 1.25rem 0; } .places ul { list-style: none; padding: 0; } .places li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; column-gap: .6rem; align-items: center; padding: .1rem 0; font-size: .9375rem; font-variant-numeric: tabular-nums; }
 .places ul { border-top: 1px solid var(--line); padding-top: .3rem; } .places .n { white-space: normal; } .places small { display: inline-block; font-weight: 600; color: var(--soft); font-size: .875rem; } .places i { font-style: normal; font-weight: 700; } .places i, .places .n, .places b { color: var(--c); } .places svg { display: block; width: 1.7rem; height: .5rem; }
 .places > button { min-height: 44px; color: var(--soft); text-decoration: underline; text-underline-offset: .3em; }
@@ -210,9 +211,9 @@ function there(zone, m, plus = 0) { const t = inst(m, plus), p = Object.fromEntr
 const code = (n) => (n.includes(' ') ? n.split(' ').map((x) => x[0]).join('') : n.slice(0, 2));
 const gap = (d) => d === 0 ? 'same time' : span(Math.abs(d)) + (d > 0 ? ' ahead' : ' behind');
 function soon(zone) { const d0 = there(zone, 720).diff; for (let i = 1; i <= 7; i++) { const t = there(zone, 720, i); if (t.diff !== d0) return `${gap(d0)}, clock changes ${t.wd}, then ${gap(t.diff)}`; } return ''; }
-/* made-up temperatures for the added places, by the hour of the place itself (OWNDAY, for its line) and by the phone's hour (FARTEMP, for the words) */
-const OWNDAY = PLACES.map((_, i) => Array.from({ length: 24 }, (_, h) => Math.round([-1, 8][i] + 4 * Math.cos((h - 15) * Math.PI / 12)))), FARTEMP = PLACES.map(([, z], i) => Array.from({ length: 24 }, (_, h) => OWNDAY[i][Math.floor(there(z, h * 60).m / 60)]));
-const HOME = 'Harbour Town', DASH = ['', '6 4', '1.5 4'], when = (t) => (t.date ? t.wd + ' ' : '') + hhmm(t.m), warm = (v) => full('temp', v);
+/* made-up temperatures for the added places, one for each hour of the phone's day */
+const FARTEMP = PLACES.map(([, z], i) => Array.from({ length: 24 }, (_, h) => Math.round([-1, 8][i] + 4 * Math.cos((Math.floor(there(z, h * 60).m / 60) - 15) * Math.PI / 12))));
+const HOME = 'Harbour Town', when = (t) => (t.date ? t.wd + ' ' : '') + hhmm(t.m), warm = (v) => full('temp', v);
 let picked = null, item = new URLSearchParams(location.search).get('show') || 'temp', wide2 = false, past = false, pin = null, hours = false;
 
 /* One entry per item: the list the ring can show. units: [label, change, decimals] */
@@ -247,16 +248,12 @@ const wet = () => { if (!wx) return null; const a = wx.rainMm.findIndex((v, h) =
 const runs = (up, down) => up == null && down == null ? [] : up == null ? [[0, down]] : down == null ? [[up, 1440]] : up < down ? [[up, down]] : [[0, down], [up, 1440]];
 
 let geo = null;
-/* where the letters of the added places stand; two that would touch move apart, their line still shows the true time */
-function hands(k, rp, rem) { const q = 12.5 * k * (rem > 20 ? 1.4 : 1), d = rp - q + 1.5 * k, step = (q * 2 + 2) / d * 720 / Math.PI, L = PLACES.map(([n, z], i) => { const m = there(z, now).m; return { n, i: i + 1, m, at: m, q, d }; });
-  if (L.length > 1) { const [a, b] = L, g = (b.m - a.m + 2160) % 1440 - 720, s = g < 0 ? -1 : 1; if (Math.abs(g) < step) { const push = (step - Math.abs(g)) / 2; a.at = (a.m - s * push + 1440) % 1440; b.at = (b.m + s * push + 1440) % 1440; } }
-  return L; }
 function draw() {
   lanes();
   const rem = parseFloat(getComputedStyle(root).fontSize), flow = root.clientWidth / rem < 17; document.body.classList.toggle('flow', flow);
   $('line').placeholder = flow ? 'Add a line' : 'Add, like 16:30 dentist';
   const w = $('ring').clientWidth, C = w / 2, k = Math.min(1.75, w / 375), it = ITEMS[item], quiet = !wx || !sky;
-  const rv = C - 14 * k * (rem > 20 ? 1.6 : 1), foot = quiet ? C - 18 * k : C - (rem > 20 ? 62 : 45) * k, thick = 26 * k, r = foot - thick, rh = r - 9 * k * (rem > 20 ? 1.4 : 1), rp = rh - 10 * k * (rem > 20 ? 1.4 : 1), tall = (item === 'rain' ? 18 : 15) * k;
+  const rv = C - 14 * k * (rem > 20 ? 1.6 : 1), foot = quiet ? C - 18 * k : C - (rem > 20 ? 62 : 45) * k, thick = 26 * k, r = foot - thick, rh = r - 10 * k * (rem > 20 ? 1.4 : 1), rp = rh - 11 * k * (rem > 20 ? 1.4 : 1), tall = (item === 'rain' ? 18 : 15) * k;
   geo = { C, k };
   const pt = (m, d) => { const t = (m / 4 + 90) * Math.PI / 180; return [C + Math.cos(t) * d, C + Math.sin(t) * d]; }, P = (m, d) => pt(m, d).map((v) => v.toFixed(2)).join(' ');
   const arc = (a, b, d) => `M${P(a, d)}A${d} ${d} 0 ${b - a > 720 ? 1 : 0} 1 ${P(b, d)}`;
@@ -274,15 +271,15 @@ function draw() {
 
   let o = '';
   /* around the outside: ONE thing at a time */
-  const text = (m, d, s, cls = 'val') => { let [x, y] = pt(m, d); const half = s.length * rem * (cls === 'num' ? .2 : .27); x = Math.max(half + 2, Math.min(w - half - 2, x)); return { x, y, half, svg: `<text class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${s}</text>` }; };
+  const text = (m, d, s, cls = 'val') => { let [x, y] = pt(m, d); const half = s.length * rem * (cls === 'val' ? .27 : .2); x = Math.max(half + 2, Math.min(w - half - 2, x)); return { x, y, half, svg: `<text class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${s}</text>` }; };
   const spread = (list) => { const seen = []; return list.filter((t) => { const hit = seen.some((q) => Math.abs(q.x - t.x) < q.half + t.half + 4 && Math.abs(q.y - t.y) < rem * .95); if (!hit) seen.push(t); return !hit; }).map((t) => t.svg).join(''); };
   if (!quiet) {
     o += '<g class="wx">';
     if (item === 'zone') {
-      /* the same 24-hour clock with more hands: each place stands at the time it is there now, inside the band; its temperature runs outside */
-      const all = [wx.temp, ...OWNDAY], lo = Math.min(...all.flat()), hi = Math.max(lo + 8, ...all.flat()), up = (x) => foot + 6 * k + 34 * k * (x - lo) / (hi - lo);
-      all.forEach((v, i) => { const t = i ? there(PLACES[i - 1][1], now).m : now, [cx, cy] = pt(t, up(at(v, t - 30, 60))); o += `<g class="p${i}"><path d="M${Array.from({ length: 139 }, (_, n) => P(30 + n * 10, up(at(v, n * 10, 60)))).join('L')}" fill="none" stroke="var(--c)" stroke-width="${2.5 * k}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/><circle cx="${cx}" cy="${cy}" r="${4 * k}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/></g>`; });
-      for (const p of hands(k, rp, rem)) { const [x, y] = pt(p.at, p.d); o += `<g class="p${p.i}"><path d="M${P(p.m, r + 5 * k)}L${P(p.m, r)}M${P(p.m, rp + (rh - rp) * .4)}L${P(p.at, p.d)}" stroke="var(--c)" stroke-width="${3 * k}"/><circle cx="${x}" cy="${y}" r="${p.q}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/><text class="badge" x="${x}" y="${y}">${code(p.n)}</text></g>`; }
+      /* one time axis for everything: each place has its own hours on a ring outside, turned so that its hour stands beside the same moment here; its letters stand at now */
+      PLACES.forEach(([n, z], i) => { const d = foot + (13 + 22 * i) * k, diff = there(z, now).diff, q = 10 * k, near = (m) => Math.abs((m - now + 2160) % 1440 - 720), [x, y] = pt(now, d); o += `<g class="p${i + 1}">`;
+        for (let h = 0; h < 24; h += 3) { const m = (h * 60 - diff + 2880) % 1440, room = 60 * 150 * k / d * .62; o += `<path d="${arc(m + room, m + 180 - room, d)}" fill="none" stroke="var(--c)" stroke-width="${1.25 * k}" opacity=".55"${i ? ` stroke-dasharray="${2 * k} ${3 * k}"` : ''}/>`; if (near(m) > (q + rem * .65) / d * 720 / Math.PI) o += text(m, d, String(h), 'far-h').svg; }
+        o += `<circle cx="${x}" cy="${y}" r="${q}" fill="var(--c)" stroke="var(--page)" stroke-width="${2 * k}"/><text class="badge" x="${x}" y="${y}">${code(n)}</text></g>`; });
     } else if (item === 'sky') {
       /* the times stand in the corners; here the sun and the moon stand where they rise, are now, and set */
       const body = (m, d, moon, q) => { const [x, y] = pt(m, d); return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 2 * k}" fill="var(--page)"/>${moon ? moonFace(q) : `<circle r="${q}" fill="#ffc83d" stroke="var(--sun)"/>`}</g>`; };
@@ -294,8 +291,8 @@ function draw() {
       }
     } else {
       const v = wx[it.key], lo = it.zero ? 0 : Math.min(...v), hi = Math.max(lo + it.fit, ...v), dry = item === 'rain' && !v.some((x) => x > 0);
-      v.forEach((x, h) => { if (it.zero && x <= 0) return; const from = foot + (item === 'rain' ? 4 : 8) * k, len = 3 * k + (tall - 3 * k) * (x - lo) / (hi - lo); o += `<path d="M${P(h * 60 + 30, from)}L${P(h * 60 + 30, from + len)}" stroke="var(--bar)" stroke-width="${8 * k}"/>`; });
-      if (item !== 'rain') wx.rainMm.forEach((x, h) => { if (x > 0) o += `<path d="${arc(h * 60, h * 60 + 60, foot + 4 * k)}" fill="none" stroke="var(--rain)" stroke-width="${5 * k}"${h * 60 + 60 <= now ? ' opacity=".3"' : ''}/>`; });
+      v.forEach((x, h) => { if (it.zero && x <= 0) return; const from = foot + 8 * k, len = 3 * k + (tall - 3 * k) * (x - lo) / (hi - lo); o += `<path d="M${P(h * 60 + 30, from)}L${P(h * 60 + 30, from + len)}" stroke="var(--${item === 'rain' ? 'rain' : 'bar'})" stroke-width="${8 * k}"/>`; });
+      if (item !== 'rain') wx.rainMm.forEach((x, h) => { if (x > 0 && h * 60 + 60 > now) o += `<path d="${arc(h * 60, h * 60 + 60, foot + 4 * k)}" fill="none" stroke="var(--rain)" stroke-width="${5 * k}"/>`; });
       if (item !== 'rain' && wet()) { const [x, y] = pt(wet()[0] - 15, foot + 7 * k); o += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})" d="M0 -7C2 -3 4.5 -1 4.5 2A4.5 4.5 0 0 1 -4.5 2C-4.5 -1 -2 -3 0 -7Z" fill="var(--rain)"/>`; }
       const lab = [];
       if (item === 'rain') { const q = wet() || (dry ? null : [v.findIndex((x) => x > 0) * 60, (v.findLastIndex((x) => x > 0) + 1) * 60]); if (q) { for (const m of q) { o += `<path d="M${P(m, foot + 1)}L${P(m, foot + 23 * k)}" stroke="var(--ink)" stroke-width="${1.5 * k}"/>`; } lab.push(text(q[0] - 26, rv, hhmm(q[0]), 'val hr'), text(q[1] + 26, rv, hhmm(q[1]), 'val hr')); } }
@@ -309,15 +306,15 @@ function draw() {
   for (let h = 0; h < 24; h++) { if (h % (rem > 20 ? 6 : 3)) o += `<path d="M${P(h * 60, r - 5 * k)}L${P(h * 60, r - 2 * k)}" stroke="var(--soft)" stroke-width="${1.25 * k}"/>`; else o += text(h * 60, rh, String(h), 'num').svg; }
   /* plans: only the next one is in the strong colour */
   const star = picked || nextUp(), solid = sky ? '#fff' : 'var(--ink)', edge = sky ? '#0b1230' : 'var(--page)';
-  for (const e of events) { const big = e === star, pad = (big && e.of === 1 ? 2 : e.of > 1 ? 2.5 : 5) * k, gap = 2 * k, each = (thick - pad * 2 - gap * (e.of - 1)) / e.of, hiR = foot - pad - e.lane * (each + gap), a = e.a, b = Math.max(e.b, e.a + 12);
-    const shape = sector(a, b, hiR - each, hiR);
+  for (const e of events) { const big = e === star, pad = (big && e.of === 1 ? 2 : e.of > 1 ? 2.5 : 5) * k, gap = 2 * k, each = (thick - pad * 2 - gap * (e.of - 1)) / e.of, hiR = foot - pad - e.lane * (each + gap) + (big && !e.lane ? 7 * k : 0), loR = foot - pad - e.lane * (each + gap) - each, a = e.a, b = Math.max(e.b, e.a + 12);
+    const shape = sector(a, b, loR, hiR);
     if (big) o += `<path d="${shape}" fill="none" stroke="${edge}" stroke-width="${4.5 * k}"/>`;
-    if (!big && e.b <= now && sky) { o += `<path d="${shape}" fill="none" stroke="${edge}" stroke-width="${3.5 * k}"/><path d="${shape}" fill="none" stroke="#fff" stroke-width="${1.5 * k}"/>`; continue; }
-    o += `<path d="${shape}" fill="${big ? 'var(--nextfill)' : solid}" stroke="${big ? '#fff' : edge}" stroke-width="${big ? 2 : 1.25}"${!sky && e.b <= now ? ' fill-opacity=".45"' : ''}/>`; }
+    if (!big && e.b <= now) { o += `<path d="${shape}" fill="none" stroke="${sky ? edge : 'var(--ink)'}" stroke-width="${3.5 * k}"/><path d="${shape}" fill="none" stroke="${sky ? '#fff' : 'var(--page)'}" stroke-width="${1.5 * k}"/>`; continue; }
+    o += `<path d="${shape}" fill="${big ? 'var(--nextfill)' : solid}" stroke="${big ? '#fff' : edge}" stroke-width="${big ? 2 : 1.25}"/>`; }
   /* the four pictures stand on the ring at their true time, in every view */
-  if (sky && item !== 'zone') { const q = 12.5 * k, done = []; o += '<g class="four">'; for (const [n, m] of turns()) if (m != null) { let d = rp - q + 1.5 * k; for (const z of done) if (Math.abs((m - z + 2160) % 1440 - 720) < (q * 2 + 3 * k) / (rp - q) * 720 / Math.PI) d -= q * 2.2; done.push(m); const [x, y] = pt(m, d); o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 1.5 * k}" fill="var(--page)"/>${pict(n, q)}</g><path d="M${P(m, r - 1.5 * k)}L${P(m, r + 4 * k)}" stroke="var(--ink)" stroke-width="${2 * k}"/>`; } o += '</g>'; }
+  if (sky && !flow) { const q = 12.5 * k, done = []; o += '<g class="four">'; for (const [n, m] of turns()) if (m != null) { let d = rp - q + 1.5 * k; for (const z of done) if (Math.abs((m - z + 2160) % 1440 - 720) < (q * 2 + 3 * k) / (rp - q) * 720 / Math.PI) d -= q * 2.2; done.push(m); const [x, y] = pt(m, d); o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 1.5 * k}" fill="var(--page)"/>${pict(n, q)}</g><path d="M${P(m, r - 1.5 * k)}L${P(m, r + 4 * k)}" stroke="var(--ink)" stroke-width="${2 * k}"/>`; } o += '</g>'; }
   /* now */
-  o += `<path d="M${P(now, rp + 9 * k)}L${P(now, foot + 2 * k)}" stroke="var(--page)" stroke-width="${7 * k}"/><path d="M${P(now, rp + 9 * k)}L${P(now, foot + 2 * k)}" stroke="var(--ink)" stroke-width="${3 * k}" stroke-linecap="round"/><circle cx="${pt(now, rp + 9 * k)[0]}" cy="${pt(now, rp + 9 * k)[1]}" r="${4.5 * k}" fill="var(--ink)" stroke="var(--page)" stroke-width="${2 * k}"/><path id="ghost" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  o += `<path d="M${P(now, rp + 10 * k)}L${P(now, foot + 2 * k)}" stroke="var(--page)" stroke-width="${7 * k}"/><path d="M${P(now, rp + 10 * k)}L${P(now, foot + 2 * k)}" stroke="var(--ink)" stroke-width="${3 * k}" stroke-linecap="round"/><circle cx="${pt(now, rp + 10 * k)[0]}" cy="${pt(now, rp + 10 * k)[1]}" r="${4.5 * k}" fill="var(--ink)" stroke="var(--page)" stroke-width="${2 * k}"/><path id="ghost" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   $('over').innerHTML = o; read(pin); clearDock();
 }
 
@@ -333,10 +330,10 @@ const turns = () => Object.keys(NAMES).map((n) => [n, sky[n]]).sort((a, b) => (a
 function strip() {
   $('strip').hidden = !sky || item === 'zone'; $('places').hidden = item !== 'zone';
   if (sky) $('strip').innerHTML = turns().map(([n, m]) => `<div><svg viewBox="-10.5 -10.5 21 21" aria-hidden="true"${m == null ? ' opacity=".55"' : ''}>${pict(n, 10)}</svg><span>${NAMES[n]}</span><b>${m == null ? 'not today' : hhmm(m)}</b></div>`).join('');
-  const line = (i) => `<svg viewBox="0 0 27 8" aria-hidden="true"><path d="M1 4H26" stroke="var(--c)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/></svg>`, h = Math.floor(now / 60);
+  const h = Math.floor(now / 60);
   const span24 = (v) => `<b>${show(ITEMS.temp, Math.min(...v))} to ${show(ITEMS.temp, Math.max(...v)).replace('°', '')}${unit('temp')}</b>`;
-  $('places').innerHTML = `<ul><li class="p0"><i>${line(0)}</i><span class="n">${HOME}</span>${wx ? span24(wx.temp) : ''}</li>${PLACES.map(([n, z], i) => { const t = there(z, now), c = soon(z); return `<li class="p${i + 1}"><i>${line(i + 1)}</i><span class="n">${n} <small>${c || gap(t.diff)}</small></span>${span24(FARTEMP[i])}</li>`; }).join('')}</ul>${PLACES.length < 2 ? '<button>Add a place</button>' : ''}`;
-  $('far').innerHTML = (wx ? `<p class="p0"><span class="n own">${HOME}</span><b>${hhmm(now)}</b><b>${warm(wx.temp[h])}</b></p>` : '') + PLACES.map(([n, z], i) => `<p class="p${i + 1}"><i>${code(n)}</i><span class="n">${n}</span><b>${when(there(z, now))}</b><b>${warm(FARTEMP[i][h])}</b></p>`).join('');
+  $('places').innerHTML = `<ul>${PLACES.map(([n, z], i) => { const t = there(z, now), c = soon(z); return `<li class="p${i + 1}"><i>${code(n)}</i><span class="n">${n} <small>${c || gap(t.diff)}</small></span>${span24(FARTEMP[i])}</li>`; }).join('')}</ul>${PLACES.length < 2 ? '<button>Add a place</button>' : ''}`;
+  $('far').innerHTML = (wx ? `<p class="p0"><span class="n own">${HOME}</span><b><small>now</small> ${hhmm(now)}</b><b>${warm(wx.temp[h])}</b></p>` : '') + PLACES.map(([n, z], i) => `<p class="p${i + 1}"><i>${code(n)}</i><span class="n">${n}</span><b>${when(there(z, now))}</b><b>${warm(FARTEMP[i][h])}</b></p>`).join('');
 }
 /* on the first screen no line is cut by the add line: a line that would be cut starts below it */
 function clearDock() {
@@ -354,9 +351,9 @@ function tell(m) {
   return { e, v, what, till, rain: rain && item !== 'rain' ? 'Rain until ' + hhmm(z * 60) : '' };
 }
 function mid(m) {
-  const say = pin != null && item !== 'zone' && !document.body.classList.contains('flow'); $('mid').classList.toggle('say', say);
-  if (say) { const { e, v, what, till, rain } = tell(pin); $('mid').hidden = false; $('mid').innerHTML = `<b>${hhmm(pin)}</b><p>${esc(what)}${e ? '' : till}</p>${e ? `<span>${till.trim()}</span>` : ''}${v ? `<span>${v}</span>` : ''}${rain ? `<span>${rain}</span>` : ''}${e || pin <= now ? '' : `<button id="addat">Add at ${hhmm(pin)}</button>`}`; return; }
-  if (!sky && !document.body.classList.contains('flow')) { $('mid').hidden = false; $('mid').classList.add('say'); $('mid').innerHTML = `<b>${hhmm(now)}</b>`; return; }
+  const say = pin != null && item !== 'zone' && !document.body.classList.contains('flow'); $('mid').classList.toggle('say', say); $('mid').classList.remove('plain');
+  if (say) { const { e, v, what, till, rain } = tell(pin); $('mid').hidden = false; $('mid').innerHTML = `<b>${hhmm(pin)}</b><p>${esc(what)}${e ? '' : till}</p>${e ? `<span>${till.trim()}</span>` : ''}${v ? `<span>${ITEMS[item].full} ${full(item, wx[ITEMS[item].key][Math.min(23, Math.floor(pin / 60))])}</span>` : ''}${rain ? `<span>${rain}</span>` : ''}${e || pin <= now ? '' : `<button id="addat">Add at ${hhmm(pin)}</button>`}`; return; }
+  if (!sky && !document.body.classList.contains('flow')) { $('mid').hidden = false; $('mid').classList.add('say', 'plain'); $('mid').innerHTML = `<span>Now</span><b>${hhmm(now)}</b>`; return; }
   const flow = document.body.classList.contains('flow'), on = item === 'zone' && pin != null && !flow && !!wx; $('mid').hidden = !on; if (!on) return;
   const h = Math.min(23, Math.floor(m / 60)), one = (i, n, t, v) => `<p class="p${i}"><span>${n}</span><b>${t}</b><b>${v}</b></p>`;
   $('mid').innerHTML = one(0, HOME, hhmm(m), show(ITEMS.temp, wx.temp[h])) + PLACES.map(([n, z], i) => one(i + 1, n, when(there(z, m)), show(ITEMS.temp, FARTEMP[i][h]))).join('');
@@ -367,7 +364,7 @@ function read(m) {
   const it = ITEMS[item], q = m ?? now, h = Math.min(23, Math.floor(q / 60)), v = wx && it.key ? full(item, wx[it.key][h]) : '';
   const e = events.find((x) => x.a <= q && x.b > q);
   mid(q); { const t = tell(q); $('ring').setAttribute('aria-valuenow', q); $('ring').setAttribute('aria-valuetext', `${hhmm(q)}, ${t.what}${t.till}${t.v ? ', ' + t.v : ''}${t.rain ? ', ' + t.rain : ''}`); }
-  $('read').innerHTML = m == null || $('mid').classList.contains('say') ? (v && item !== 'temp' && (item === 'rain' && Math.max(...wx.rainMm.slice(h)) > wx.rainMm[h] ? `<span>up to</span><b>${full('rain', Math.max(...wx.rainMm.slice(h)))}</b>` : `<span>now</span><b>${v}</b>`) || '') : `<b>${hhmm(q)}</b><span>${v}</span><span>${e ? esc(e.title) : 'free'}</span>`;
+  $('read').innerHTML = m == null || $('mid').classList.contains('say') ? (v && item !== 'temp' && (item === 'rain' && Math.max(...wx.rainMm.slice(h)) > wx.rainMm[h] ? `<span>up to</span><b>${full('rain', Math.max(...wx.rainMm.slice(h)))}</b><span>an hour</span>` : `<span>now</span><b>${v}</b>`) || '') : `<b>${hhmm(q)}</b><span>${v}</span><span>${e ? esc(e.title) : 'free'}</span>`;
 }
 function facts() {
   strip();
@@ -382,8 +379,9 @@ function facts() {
 }
 function words() {
   const e = nextUp(), t = e ? e.title : events.length ? 'Nothing more planned' : 'Nothing planned';
-  $('next').innerHTML = (e ? `<p class="when"><b>${hhmm(e.a)}</b><span>next, in ${span(e.a - now)}</span></p>` : '') + `<p class="what${!e ? ' none' : t.length > 40 ? ' long' : ''}">${esc(t)}</p>`;
-  const run = events.filter((x) => x.a <= now && x.b > now), till = Math.max(...run.map((x) => x.b)); if (run.length) $('next').innerHTML += `<p class="nowline">Now: ${run.map((x) => esc(x.title) + (run.length < 2 && e && e.a > x.b ? '' : ' to ' + hhmm(x.b))).join(', ')}${!e ? ', then free' : e.a > till ? `, free ${hhmm(till)} to ${hhmm(e.a)}` : ''}</p>`; else $('next').innerHTML += `<p class="nowline">Free ${e ? 'until ' + hhmm(e.a) : 'for the rest of the day'}</p>`;
+  $('next').innerHTML = (e ? `<p class="when"><span>Next</span><b>${hhmm(e.a)}</b><span>in ${span(e.a - now)}</span></p>` : '') + `<p class="what${!e ? ' none' : t.length > 40 ? ' long' : ''}">${esc(t)}</p>`;
+  const run = events.filter((x) => x.a <= now && x.b > now), till = Math.max(...run.map((x) => x.b)); const gapNow = !run.length, to = !e ? '' : hhmm(e.a);
+  $('next').innerHTML += (gapNow ? '' : `<p class="nowline">Now: ${run.map((x) => esc(x.title) + ' to ' + hhmm(x.b)).join(', ')}</p>`) + (gapNow ? `<p class="nowline free">Free ${e ? 'until ' + to : 'for the rest of the day'}</p>` : !e ? `<p class="nowline free">Free from ${hhmm(till)}</p>` : e.a > till ? `<p class="nowline free">Free ${hhmm(till)} to ${to}</p>` : '');
   const q = wet(); $('say').textContent = !sky ? '' : `Sun up ${hhmm(sky.sunrise)}, down ${hhmm(sky.sunset)}. ` + (wx ? `${show(ITEMS.temp, Math.min(...wx.temp))} to ${show(ITEMS.temp, Math.max(...wx.temp)).replace('°', '')}${ITEMS.temp.units[pick(ITEMS.temp)][0]}. ${q ? `Rain from ${hhmm(q[0])} to ${hhmm(q[1])}.` : 'No rain.'}` : '');
 }
 /* the same day as a plain table, so nothing lives only on the ring */
