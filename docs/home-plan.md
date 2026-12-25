@@ -2,7 +2,7 @@
 
 **Direction picked by the owner, 2026-12-25 (form in the CEO chat): the mix, without the straight line.**
 **Picked by the owner, 2026-12-25 (same form): the picture inside the ring; the times in other places on the ring after a tap on "Places".**
-These are the direction only. This plan and any picture download each still need their own yes. Nothing here is built.
+These are the direction only: this plan still needs its own yes. Built so far: only the sums (HR-1), which no page loads.
 Design to look at: `docs/mockups/home-2026-12-25/mix-2.html` (first version: `mix.html`). Where it came from: `docs/IDEAS.md` (owner's words),
 `outside-ideas.md` beside the model (ChatGPT, Gemini, council), `blind-test.md` (scores).
 
@@ -16,7 +16,7 @@ values and free time in words, so no fact lives only on the ring.
 1. Date on the left; temperature and the next rain on the right. No "night", "morning" or other part-of-day word.
 2. The next plan: time, how long until then, name. Under it one line: what is running now and until when, or "Free until 15:00". Nothing left today: the first plan of tomorrow, or "Nothing planned".
 3. The ring: a 24-hour clock, noon at the top, midnight at the bottom, hours running clockwise.
-   - Middle: a photo that fits the light. No words on it.
+   - Middle: a photo that fits the light, without words at rest. Words come over it only while a finger reads, or in Places, on a dark veil.
    - Band: the colour of the sky at each minute, from the height of the sun and the cloud share. Plans are blocks on it. Only the
      next plan is orange.
    - Outside: one item at a time: temperature, rain, sun and moon; under Other: wind, feels like, cloud, humidity, UV;
@@ -68,7 +68,7 @@ The Tales section and ZimplyTax are not touched.
 - Left: the full-width photo with panels, the separate slider, the second "what is next".
 - PR 202 is not merged. After the owner's yes to this plan it is closed; its branch stays until the ring is live.
 - The six points of 2026-12-24 stay covered: calendar plus weather (ring), small Stocks (line), photo by the light (middle), current
-  weather and clouds (cloud share changes the photo and band), sun and moon marks (outside), real moon times (corners).
+  weather and clouds (the cloud share changes the band; the reading gives the weather), sun and moon marks (outside), real moon times (corners).
 
 ## 5. Rules for the build
 - **Times:** one function rounds sun and moon times to the nearest minute, everywhere. The 119 rises and sets compared with met.no on
@@ -95,7 +95,7 @@ The Tales section and ZimplyTax are not touched.
 - **Size:** each slice lists the bytes it adds and removes, and ends inside the budget. Boot code stays under 198,000 bytes (now 197,790) and the style file under 158,000 (now 157,127). No budget is raised:
   the ring loads after first paint, and the old header, Dayline and tile styles leave in the same slice.
 - **Pictures offline:** pictures are not in the saved files today (`build-manifest.py` leaves `img` out). The slice adds `img/sky`, so they
-  work offline and a changed picture makes a new version. Only the first choice of each kind is saved at install (at most eight files);
+  work offline and a changed picture makes a new version. Only the first choice of each of the four kinds is saved at install;
   another choice is saved when the person picks it. 160 KB each.
 - **No jump:** the ring's square is reserved before it loads; `test_steady.py` covers it.
 - **Security:** plan names go in as text, never as markup. Strict content policy, no inline style in shipped code (the model has
@@ -141,10 +141,10 @@ The Tales section and ZimplyTax are not touched.
 | 320 px, 200 percent text | No sideways scroll; the hour labels drop to every 6 hours; the add line prints a shorter hint |
 
 ## 7. Photos
-Four exist (`docs/sky-photos.md`). Two do not fit: the sunset shows factory masts, the night is black and white. Wanted: eight
-free pictures (public domain or CC0) for dawn, clear day, cloudy day, rain, snow, sunset, dusk, night, each calm in the middle, under
-160 KB, all on our own server, only the current one loaded. The owner sees them first and says yes before any download.
-**Night and sunset (owner, 2026-12-25):** six pictures are downloaded and recorded in `docs/sky-photos.md`; Settings offers all of them plus the present two.
+**Four kinds of light at release:** sunrise and day (one present picture each), sunset and night (four each: the present one and three new ones the
+owner allowed on 2026-12-25). Sources and licences: `docs/sky-photos.md`. Settings offers every picture of a kind; first choice: Denali and Tatra.
+Clouds change the colour of the band, not the picture. Rain, snow, cloud and dusk pictures come later, each only after the owner has seen it and said yes.
+All from our own server, at most 160 KB each, only the current one loaded. The present night file (165 KB) is made smaller in HR-2.
 
 **Own photos, slice HR-6 (was ZP-START-2; owner, 2026-12-25).** Settings, "Picture in the ring", one choice of three:
 1. Our pictures: one per kind of light, the person picks which.
@@ -171,7 +171,7 @@ gets a half-changed page. Going back is one revert; saved data has the same shap
 
 | Slice | What | Done when |
 |---|---|---|
-| HR-0 Test before building | The model on a phone, three made-up days. The top words are covered, so the ring alone is tested. Three people, three questions each: next plan, first free hour, end of the rain, 5 seconds each. Then two fresh reviewers. Photos chosen | At least 8 of 9 answers right and both reviewers 85 or more. Fewer: the ring goes and the page keeps words and list (second choice: Tides and Blocks) |
+| HR-0 Test before building | The model on a phone, three made-up days. The top words are covered, so the ring alone is tested. Three people, three questions each: next plan, first free hour, end of the rain, 5 seconds each. Then two fresh reviewers | At least 8 of 9 answers right and both reviewers 85 or more. Fewer: the ring goes and the page keeps words and list (second choice: Tides and Blocks) |
 | HR-1 Sums | `moon-calc.js`, one rounding rule, hourly items from the saved forecast, ring geometry, as small files without a page | Tests for section 6 pass; met.no check within 3 minutes |
 | HR-2 The ring | Ring, item switch, units by tap, finger and arrow keys, corners; header and Dayline leave, and their tests (`test_dayline`, `test_daywx`, `test_skyline`) are rewritten for the ring | Real screen at 320, 375 and 1280 px, light and dark, 07:00, 13:00, sunset, 02:00; both budgets; no jump |
 | HR-3 List and cards | One plan list, tasks with their three buttons, cards as flat lines; tile styles leave; `test_today`, `test_today_tiles` rewritten | Every row of section 3 shown working; an old saved layout opens with the same cards in the same order |
