@@ -283,3 +283,9 @@ Owner's words: "can you illustrate the sunrise and moonrise and moonset and suns
 3. The time in other places, in the circle, for several places at once (council).
 Hard cases: no moonrise or moonset that day, places that change their clocks or have another date, many places at once.
 Model: `docs/mockups/home-2026-12-25/mix-2.html`. Plan: `docs/home-plan.md`.
+
+## Owner rule, 2026-12-25, for every site: units switch on tap (stays until every page follows it)
+"A shown unit is its own switch: the user taps the unit (the C) and it changes to the other (F). The same way for every unit of measure."
+1. Home page: in the ring, the header reading and the flat card lines (`docs/home-plan.md` section 5, slice HR-2 and HR-3).
+2. Rest of the app: the cards follow it today through `wx-units-tap.js`. Still to check, page by page: the glance line, the search
+   results, news, meals and recipes, and the Tales section.

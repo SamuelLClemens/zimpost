@@ -22,7 +22,7 @@ values and free time in words, so no fact lives only on the ring.
      then rain chance, gusts and snow, which the forecast already brings and the model does not show yet.
    - On the ring in every view: four small pictures at the true time of sunrise, sunset, moonrise and moonset. The same four stand
      larger under the ring with their word and time.
-   - Corners: the unit switch and the value now.
+   - Corners: the unit of the ring's numbers, and the value now.
    - A finger on the ring reads any time: hour, value, plan or "free". On free time, "Add at 16:00" appears and fills the add line.
 4. The words that switch the item: Temp, Rain, Sun and moon, Places, Other.
    - Places (proposed, waits for the owner): two letters stand on the ring at the time it is in each place now. The middle shows up to
@@ -73,7 +73,12 @@ The Tales section and ZimplyTax are not touched.
 - **Data:** hourly fields already come through `/api/weather`; no new source, no location question. Today only the Weather and glance
   cards fetch it (`widgets/weather.js`, `glance.js`). Closed cards would stop it, so the page itself calls `loadWeather` with the saved
   town, at most as often as the card does, and both read the same saved record.
-- **Units:** `lib/units.js` stays the one place. The switch on the ring changes the unit in the whole app.
+- **Units (owner rule for all sites, 2026-12-25):** a shown unit is its own switch: tap the C and it becomes F, the same for every unit of
+  measure. The cards do this already (`lib/units.js`, `wx-units-tap.js`, event `zim:units`); the ring, the header reading and the flat
+  lines use the same code. So: no number with a unit stands as a bare "7°" in the header, corner or lists; the numbers around the ring are
+  bare and their unit stands once in the corner. One tap changes that kind of unit in the whole app and is remembered. Touch area
+  44 px, a line under the unit, spoken as "°C, switch to °F". `wx-units-tap.js` skips drawings and buttons, so in a flat card line the
+  value stands beside the button, not inside it. Percent and UV have no second unit and stay plain text.
 - **Memory:** the chosen item is remembered on the phone (`store.js`), never sent.
 - **Colour:** one orange. Text 4.5 to 1, bars and marks 3 to 1, in light and dark. Measured in the model: lowest text 5.14. Marks do not
   all pass yet: bars of past hours and the edge of the next plan against a blue sky (2.86) are under 3 to 1. HR-2 ends with every mark
@@ -150,13 +155,26 @@ gets a half-changed page. Going back is one revert; saved data has the same shap
 |---|---|---|
 | HR-0 Test before building | The model on a phone, three made-up days. The top words are covered, so the ring alone is tested. Three people, three questions each: next plan, first free hour, end of the rain, 5 seconds each. Then two fresh reviewers. Photos chosen | At least 8 of 9 answers right and both reviewers 85 or more. Fewer: the ring goes and the page keeps words and list (second choice: Tides and Blocks) |
 | HR-1 Sums | `moon-calc.js`, one rounding rule, hourly items from the saved forecast, ring geometry, as small files without a page | Tests for section 6 pass; met.no check within 3 minutes |
-| HR-2 The ring | Ring, item switch, units, finger and arrow keys, corners; header and Dayline leave, and their tests (`test_dayline`, `test_daywx`, `test_skyline`) are rewritten for the ring | Real screen at 320, 375 and 1280 px, light and dark, 07:00, 13:00, sunset, 02:00; both budgets; no jump |
+| HR-2 The ring | Ring, item switch, units by tap, finger and arrow keys, corners; header and Dayline leave, and their tests (`test_dayline`, `test_daywx`, `test_skyline`) are rewritten for the ring | Real screen at 320, 375 and 1280 px, light and dark, 07:00, 13:00, sunset, 02:00; both budgets; no jump |
 | HR-3 List and cards | One plan list, tasks with their three buttons, cards as flat lines; tile styles leave; `test_today`, `test_today_tiles` rewritten | Every row of section 3 shown working; an old saved layout opens with the same cards in the same order |
 | HR-4 Menu, add line, look | On every screen; tokens, type, splash | `test_a11y.py`, `test_targets.py`, contrast guard; add from every tab; the keyboard never covers the line |
 | HR-5 Proof and release | All browser tests, `/security-review`, fresh checker, owner's iPhone on the preview, then merge | Both reviewers 85 or more on the real page, owner's yes, live check, update reaches an old install with typed text kept |
 | HR-6 Own photos | Chosen with the phone's picker, sorted by light on the device | Nothing leaves the phone; backup question answered by the owner |
 
 After release: seven days of real use before any new redesign.
+
+### Ready to start: HR-1 (no page changes, so nothing a person sees can break)
+Branch `feat/home-ring` from fresh `main`. Sonnet, medium effort. HR-1 may run beside HR-0; HR-2 waits until HR-0 passes.
+1. Copy `site/js/lib/moon-calc.js` with its test, and the cloud sums of `sky-weather.js`, from `feat/sky-start`. Take nothing else from there.
+2. One rounding helper for sun and moon times, used by `sun.js` and `moon-calc.js`. Test with the 119 met.no values, limit 3 minutes.
+3. New `site/js/lib/ring-calc.js`: minute to angle and back, lanes for plans at the same time, colour of the sky by sun height and cloud,
+   free time, values per hour in the unit from `units.js`. No drawing, no page.
+4. If the owner picks places: new `site/js/lib/places-time.js`: time, date and difference in a zone, next clock change within seven days.
+5. Tests `scripts/test_ring_calc.js` and `scripts/test_places_time.js` hold every row of section 6 that is a sum.
+6. None of these files is loaded by `app.js` yet, so boot size does not change. Then `build-manifest.py` and `check.py`.
+What each answer changes: picture behind the page: HR-2 adds one dark look and a contrast test on every photo; a choice in Settings: both,
+and twice the screen tests. Places as a list only: step 3 has no letters on the ring. No places: step 4 falls away.
+HR-2 replaces `dayline.js` (16,164 bytes, already loaded late) and `dayline.css` (4,907), so the ring gets their room.
 
 ## 10. Place in the big plan
 HR-0 to HR-5 replace ZP-START-1 (row 2b, on the held branch only). MP-3 (one large thing, two small, then an end) stays open: this page shows every
