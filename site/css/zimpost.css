@@ -1830,3 +1830,4 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .day-wx[data-wait] { min-block-size: 110px; }
 .day-wxslot { color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
 .day-wxslot [hidden] { display: none; }
+.day-wxslot-hold:empty { min-block-size: 110px; }

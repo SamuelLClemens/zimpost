@@ -109,7 +109,8 @@ export function render(root) {
   // sky so that the next item is on the first screen; the weather strip and this field follow it.
   const quick = mountQuickAdd(top, { alive });
   const wxSlot = document.createElement("div");
-  wxSlot.className = "day-wxslot";
+  // With a saved town the strip's room is held until the Dayline loads, so quick add does not jump under a finger.
+  wxSlot.className = hello.querySelector("[data-notown]") ? "day-wxslot" : "day-wxslot day-wxslot-hold";
   wxSlot.setAttribute("data-no-units", "");
   top.querySelector(".now").after(wxSlot);
   if (quick) wxSlot.after(quick);
