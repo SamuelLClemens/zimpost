@@ -95,7 +95,8 @@ The Tales section and ZimplyTax are not touched.
 - **Size:** each slice lists the bytes it adds and removes, and ends inside the budget. Boot code stays under 198,000 bytes (now 197,790) and the style file under 158,000 (now 157,127). No budget is raised:
   the ring loads after first paint, and the old header, Dayline and tile styles leave in the same slice.
 - **Pictures offline:** pictures are not in the saved files today (`build-manifest.py` leaves `img` out). The slice adds `img/sky`, so they
-  work offline and a changed picture makes a new version. At most eight files, 160 KB each.
+  work offline and a changed picture makes a new version. Only the first choice of each kind is saved at install (at most eight files);
+  another choice is saved when the person picks it. 160 KB each.
 - **No jump:** the ring's square is reserved before it loads; `test_steady.py` covers it.
 - **Security:** plan names go in as text, never as markup. Strict content policy, no inline style in shipped code (the model has
   some; the build uses classes, SVG attributes and `applyCss`). No outside address.
@@ -143,7 +144,20 @@ The Tales section and ZimplyTax are not touched.
 Four exist (`docs/sky-photos.md`). Two do not fit: the sunset shows factory masts, the night is black and white. Wanted: eight
 free pictures (public domain or CC0) for dawn, clear day, cloudy day, rain, snow, sunset, dusk, night, each calm in the middle, under
 160 KB, all on our own server, only the current one loaded. The owner sees them first and says yes before any download.
-The person's own photos stay slice HR-6 (was ZP-START-2).
+**Night and sunset (owner, 2026-12-25):** six pictures are downloaded and recorded in `docs/sky-photos.md`; Settings offers all of them plus the present two.
+
+**Own photos, slice HR-6 (was ZP-START-2; owner, 2026-12-25).** Settings, "Picture in the ring", one choice of three:
+1. Our pictures: one per kind of light, the person picks which.
+2. My photos, in turn: the next one each day.
+3. My photos, best match: the photo that fits the light and weather of now.
+
+- **What a web app can see:** only the photos the person picks in the phone's own window. It cannot look through the library, so
+  "find the best of my photos" means "the best of the photos you picked". Settings says this in one plain sentence.
+- **Best match:** the phone measures each picked photo itself (brightness, main colours, the time it was taken if the phone passes it on) and sorts it
+  into night, dawn or dusk, bright day, grey day. The person can correct the group. No outside service, no AI service, no upload.
+- **Saved:** a small copy (1,000 px, no camera details, no place) on the device only; at most 30, so storage stays small. Removing one deletes the copy.
+- **Hard cases:** no photo for this light (ours is shown); storage full (say so, keep the old ones); a photo the phone cannot open (skip it and
+  say which); a face or a busy photo under the words (the veil is measured for each photo); a phone that clears storage; another device (starts with our pictures).
 
 ## 8. Tools (from the search for new ones, 2026-12-25)
 - Used: plain SVG, CSS conic colour bands and masks, our own sun and moon sums, view transitions only as an extra where they exist.
@@ -163,7 +177,7 @@ gets a half-changed page. Going back is one revert; saved data has the same shap
 | HR-3 List and cards | One plan list, tasks with their three buttons, cards as flat lines; tile styles leave; `test_today`, `test_today_tiles` rewritten | Every row of section 3 shown working; an old saved layout opens with the same cards in the same order |
 | HR-4 Menu, add line, look | On every screen; tokens, type, splash | `test_a11y.py`, `test_targets.py`, contrast guard; add from every tab; the keyboard never covers the line |
 | HR-5 Proof and release | All browser tests, `/security-review`, fresh checker, owner's iPhone on the preview, then merge | Both reviewers 85 or more on the real page, owner's yes, live check, update reaches an old install with typed text kept |
-| HR-6 Own photos | Chosen with the phone's picker, sorted by light on the device | Nothing leaves the phone; backup question answered by the owner |
+| HR-6 Own photos | Chosen with the phone's picker, sorted by light on the device | Nothing leaves the phone (network log empty while picking); each hard case of section 7 shown; best match right for at least 8 of 10 test photos; backup question answered by the owner |
 
 After release: seven days of real use before any new redesign.
 
@@ -194,7 +208,7 @@ and MP-2 are built; the ring takes over their "done when". The rest of `docs/MAS
 
 ## 11. The owner decides
 Decided 2026-12-25: the direction (the mix, no straight line); the picture inside the ring; places on the ring after a tap.
-Open: 1. This plan. 2. Closing PR 202 after its useful parts move. 3. Which night and sunset picture to download (looking was approved 2026-12-25; six candidates went to the owner, nothing downloaded).
+Open: 1. This plan. 2. Closing PR 202 after its useful parts move. 3. Answered 2026-12-25: all six night and sunset pictures may be downloaded and are offered in Settings. A picture for any other kind of light needs its own yes.
 4. The new page colour and letters. 5. Names of places in the backup file or not.
 Two separate reviewers scored the first version on 2026-12-25: design 73 and 69, plan 59 and 61, pass mark 85. This text is the corrected
 plan and has no new score. It goes to the owner for approval only after both pass.

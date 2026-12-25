@@ -290,3 +290,11 @@ Model: `docs/mockups/home-2026-12-25/mix-2.html`. Plan: `docs/home-plan.md`.
 1. Home page: in the ring, the header reading and the flat card lines (`docs/home-plan.md` section 5, slice HR-2 and HR-3).
 2. Rest of the app: the cards follow it today through `wx-units-tap.js`. Still to check, page by page: the glance line, the search
    results, news, meals and recipes, and the Tales section.
+
+## Owner request, 2026-12-25: choose the picture, or use my own photos (none leaves this list until it ships or the owner drops it)
+Owner's words: "can you offer all the options in settings but also one where you use my photos on my ohone or cicle through them or find
+the best mastches of my ohonts and uyse those".
+1. All night and sunset pictures as choices in Settings (six new, two present). Slice HR-2.
+2. My own photos, one after another. Slice HR-6.
+3. My own photos, the best match for the light and weather. Slice HR-6.
+Photos stay on the phone and are never uploaded. A web app sees only the photos the person picks. Spec: `docs/home-plan.md` section 7.
