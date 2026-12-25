@@ -12,6 +12,7 @@ code or its styles cannot load the Line shows and the choice is untouched, and w
 asked for; nothing stored is changed by opening Today; no console errors; no sideways scroll; no timer left behind.
 """
 import base64
+import http.server
 import json
 import os
 import sys
@@ -75,6 +76,9 @@ def main():
     h.build_release(Path(tmp) / "site")
     sizes = {n: (h.ROOT / "site/img/sky" / n).stat().st_size for n in PICTURES}
     c.ok(max(sizes.values()) <= 160 * 1024, "each of the five pictures is at most 160 KB", str(sizes))
+    # Without the worker and the cache a page asks for its files all at once: with Python's queue of 5 the test server
+    # now and then resets one of them, and the app itself does not start.
+    http.server.ThreadingHTTPServer.request_queue_size = 128
     srv = h.Server(Path(tmp) / "site")
     chrome, profile, cdp = h.start_chrome(width, height)
     try:
@@ -343,7 +347,7 @@ def main():
         for path, what in (("*/js/lib/ring.js*", "code"), ("*/css/ring.css*", "styles")):
             cdp.call("Network.setBlockedURLs", urls=[path])
             open_at(f"{DATE}T11:40:00Z", ready=line, seen=False)
-            got = cdp.value("(() => { const q = (s) => document.querySelectorAll(s).length; return [q('.rg'), q('.skyhead'), q('.day-range'), document.querySelector('.today-hello').dataset.look || '', document.querySelector('.today-hello').style.minHeight, document.querySelector('.day-title').textContent]; })()")
+            got = cdp.value("(() => { const q = (s) => document.querySelectorAll(s).length; return [q('.rg'), q('.skyhead'), q('.day-range'), document.querySelector('.today-hello')?.dataset.look ?? '', document.querySelector('.today-hello')?.style.minHeight ?? 'no slot', document.querySelector('.day-title')?.textContent ?? '', location.href, document.readyState, document.querySelectorAll('.wcard').length, document.querySelector('.today-hello')?.innerHTML.slice(0, 200) ?? '']; })()")
             c.ok(got[:5] == [0, 1, 1, "", ""] and got[5] != "" and store("st.get('look')") == "ring", f"the ring's {what} cannot load: the Line shows, the choice stays", str(got))
         cdp.call("Network.setBlockedURLs", urls=["*/img/sky/*"])
         v = open_at(f"{DATE}T11:40:00Z", seen=False)
