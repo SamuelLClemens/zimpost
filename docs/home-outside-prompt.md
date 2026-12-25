@@ -30,7 +30,10 @@ Hard limits
 - No streaks, guilt or "missed" counters.
 
 Give me
-1. Three ideas that differ in structure, not just colour. For each: its name, one sentence on what makes it unlike
+1. Three ideas that differ in structure, not just colour. One of them must be a round 24-hour day: a picture inside the
+   circle, and weather around the circle that a person can switch between weather items (temperature, rain, wind, cloud
+   and so on) and units. Say also whether a straight line of the day under the circle helps or is too much. The other two
+   ideas are free, and must not be circles. For each: its name, one sentence on what makes it unlike
    anything else, a text wireframe at 375 px, how the one line works, how it looks at 07:00, 13:00, sunset and 02:00,
    and its biggest weakness.
 2. Your pick of the three, in full: typefaces (free licence), hex colours, spacing, gestures, what happens with no

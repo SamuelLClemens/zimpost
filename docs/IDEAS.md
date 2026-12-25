@@ -258,3 +258,10 @@ Also: "it doesn't need to say night as the time and picture tell us that".
 4. Owner answers, 2026-12-25 (form in the CEO chat): the cards under the start screen AND the look and type must feel most
    different (the photo was not picked as a complaint). Blind test: fresh critics plus the owner, unlabelled, with the current
    screen hidden among them. Design work moves to Opus.
+5. Owner's blind pick, 2026-12-25 (form in the CEO chat; K is the ring, R the printed page, T the held screen): "can you make a mix of k and t
+   I like the circle but I want to get a picture inside the circle and I want to get weather around the circle and then let the
+   weather toggle between all the weather items and also units of measure and also sunrise and sunset and moonrise and moonset
+   and maybe also the linary look under it but maybe that is too much anyway run that past the council". Also: "I like the bottom
+   menu and adding event look of R that is clean and smooth".
+6. Gemini and ChatGPT, same form: "I want you to get answers from them where you ask them to design this and give you options and
+   you share all the ootions from both with me and also council it and give me what the choice is from your end".
