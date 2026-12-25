@@ -27,7 +27,7 @@ export function mount(stack, alive) {
     for (const el of tiles()) if (el.offsetHeight && el.dataset.collapsed === "1" && !waiting(el)) h[el.dataset.cid] = el.offsetHeight;
     const screen = stack.closest("[data-screen]");
     const shown = (sel) => !screen.querySelector(sel)?.closest("section").hidden;
-    store.set(KEY, { w: window.innerWidth, h: { ...(read() || {}).h, ...h }, nx: shown(".nx"), later: shown(".later"),
+    store.set(KEY, { w: window.innerWidth, h: { ...(read() || {}).h, ...h }, nx: shown(".nx"), later: shown(".later"), eve: shown(".eve"),
       empty: tiles().filter((el) => el.dataset.empty === "1").map((el) => el.dataset.cid) });
   };
   stack.addEventListener("zp-tile", (event) => {

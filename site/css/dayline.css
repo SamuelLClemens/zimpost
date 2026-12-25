@@ -4,6 +4,7 @@
 .day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin-block-start: var(--sp-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.25; }
 .day:empty, .day[data-wait] { min-block-size: 250px; align-content: start; }
 .day:empty[data-notown] { min-block-size: 140px; }
+@media (max-width: 899px) { .today-hello .day { gap: var(--sp-1); } .today-hello .day:empty, .today-hello .day[data-wait] { min-block-size: 150px; } .day-under:empty, .day-under[data-wait] { min-block-size: 96px; } }
 .day[hidden], .day [hidden], .day-arc[hidden] { display: none; }
 .day-arc { display: grid; grid-template-columns: minmax(0, auto) minmax(40px, 1fr) minmax(0, auto); gap: var(--sp-2); align-items: end; }
 .day-arc[data-kind="wait"] { visibility: hidden; }

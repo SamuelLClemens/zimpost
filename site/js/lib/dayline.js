@@ -83,8 +83,9 @@ function markup() {
 // Draws the line into `host` (an empty element) and returns { placed, update(data) }. `placed` is false without a saved
 // place: then there is no arc and the caller's sky header goes by the clock. onModel(model) gets the sky sums for the
 // real time only, so dragging never changes the header's photo. onHold("HH:MM" or "") tells quick add the dragged hour;
-// onAdd() is the "Add at" button (null when there is no quick add).
-export function mount(host, { now = () => Date.now(), onModel = null, onHold = null, onAdd = null } = {}) {
+// onAdd() is the "Add at" button (null when there is no quick add). `under` (a phone) takes the weather picture and
+// its words, further down the page than the line.
+export function mount(host, { now = () => Date.now(), onModel = null, onHold = null, onAdd = null, under = null } = {}) {
   const place = savedPlace();
   host.className = "day";
   host.hidden = false;
@@ -93,6 +94,9 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
   host.setAttribute("data-no-units", ""); // the times are already written the way the person chose
   host.innerHTML = markup();
   const q = (s) => host.querySelector(s);
+  const box = q(".day-wx");
+  if (under) under.append(box);
+  const qw = (s) => box.querySelector(s);
   const range = q(".day-range");
   const arc = q(".day-arc");
   if (place) { arc.hidden = false; arc.dataset.kind = "wait"; }
@@ -136,13 +140,14 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
 
   // The picture and its sentence, or the plain words why there is none.
   const drawWx = (today, nowMs, lo, min) => {
-    const pic = q(".day-wx-pic");
-    const line_ = q(".day-wx-say");
-    const note = q(".day-wx-note");
+    const pic = qw(".day-wx-pic");
+    const line_ = qw(".day-wx-say");
+    const note = qw(".day-wx-note");
     const online = navigator.onLine !== false;
     const reading = stored && place && stored.key === weatherKey(place) && stored.rec ? stored.rec : null;
     // Keeps the room until the reading is here (stored, or on its way for a new town): the page does not jump.
-    host.toggleAttribute("data-wait", !ready || (online && !reading && !!appKey() && !!place && !!weatherPid(place)));
+    const waiting = !ready || (online && !reading && !!appKey() && !!place && !!weatherPid(place));
+    for (const el of [host, under]) el?.toggleAttribute("data-wait", waiting);
     wx = null;
     let text = "";
     let link = false;
@@ -236,7 +241,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     draw();
   });
   // A tap on the picture moves the same dot: one control, two places to touch it.
-  q(".day-wx-pic").addEventListener("click", (e) => {
+  qw(".day-wx-pic").addEventListener("click", (e) => {
     const box = e.currentTarget.getBoundingClientRect();
     if (!box.width) return;
     const lo = Number(range.min);

@@ -322,3 +322,11 @@ weather needs leaves the phone. The site blocks phone location today (`site/_hea
   - 2026-12-25 (CEO form): "I want to do the joke notes tool in zimpost and just add it to the project, not ocnnected to the ring". Comedy is its own joke notes tool, never a ring item; still after the ring. Notes and comedy competitor check (partly ESTIMATED) is in the workspace reports folder, zimpost-notes-check-2026-12-25.md; test voice recording on a real installed iPhone app before building that part.
   - 2026-12-25: After Life content is locked behind a passkey, like the private calendar (CEO reading of the owner). A screen lock alone does not protect stored text: check what that lock does before relying on it.
 - 2026-12-25 (owner): Calendar and After Life both open with Face ID or fingerprint. Build after the ring. Keep a recovery path (PIN or printed code; CEO reading, not asked) so a lost phone or failed scan loses nothing; existing calendar data must survive. Before building, check on the owner's kind of phone that a passkey can give the encryption key, and report if it cannot.
+
+## Owner requests, 2026-12-25: not listed above (none leaves this list until it ships or the owner drops it)
+- **News cards with photos.** Approved: show the publisher's own photo beside the headline, credit and link each one. Before shipping, report every outlet whose terms forbid this. Relates to ZP-NEWS-IMG.
+- **Team logos in sports.** Show each team's logo beside its name. Check the terms of use before shipping.
+- **Maps.** More maps in the app; the news country map (2026-12-05 above) is the first one listed.
+- **Voice notes through a Siri shortcut.** Start a voice note or a typed note from a Siri shortcut. Check what an installed web app on the iPhone allows before building.
+- **Sleep and health data.** Bring in sleep and health readings. Check feasibility first: what a web app can read at all, and what would have to leave the phone. The typed sleep log (MP-8d) is separate.
+- Comedy notes as their own tool: already listed above (2026-12-25, CEO form).

@@ -13,7 +13,6 @@ import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js
 import { mount as mountQuickAdd } from "../lib/quickadd.js";
 import { mount as mountNotSet } from "../lib/today-empty.js";
 import { mount as mountMore } from "../lib/today-more.js";
-import * as postmark from "../lib/postmark.js";
 import { mount as mountSkyHead } from "../lib/sky-head.js";
 import * as shape from "../lib/today-shape.js";
 import { esc } from "../lib/dom.js";
@@ -61,12 +60,15 @@ function upcoming(data, today) {
   return all[0] || null;
 }
 
-function row(it, today) {
+function row(it, today, more, brief) {
   const task = it.kind === "task";
   const lead = task
     ? `<button class="tick" type="button" data-act="done" data-id="${esc(it.id)}" data-pid="${esc(it.pid)}" aria-label="${esc(t("today.markDone", { title: it.title }))}">${line("check")}</button>`
     : `<span class="row-ic">${line("calendar")}</span>`;
-  return `<li class="trow">${lead}<span class="trow-t"><span class="trow-m">${esc(when(it, today))}</span><b>${esc(it.title)}</b></span></li>`;
+  // The day and the clock each stay whole (today.css).
+  const parts = [whenText(it.date, "", today, brief), whenText("", it.time || it.at, today)].filter(Boolean);
+  const meta = parts.length ? parts.map((x) => `<span>${esc(x)}</span>`).join(" ") : esc(when(it, today));
+  return `<li class="trow">${lead}<span class="trow-t"><span class="trow-m">${meta}</span><b>${esc(it.title)}</b></span>${more}</li>`;
 }
 
 export function render(root) {
@@ -89,9 +91,11 @@ export function render(root) {
   const top = document.createElement("div");
   top.className = "today-top";
   top.innerHTML = `<div class="tl">
-    <section class="now" aria-labelledby="now-t" data-state="loading"><div class="now-body"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="now-acts"></div></div></section>
+    <section class="now" aria-labelledby="now-t" data-state="loading"><div class="now-body"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="day-host"></div></div></section>
     <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><p class="nx-hint" hidden>${esc(t("today.tickHint"))}</p><ul class="card nx"></ul></section>
-    <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section></div>`;
+    <div class="day day-under" data-no-units></div>
+    <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section>
+    <section class="sec" hidden><details class="later eve"><summary><span class="later-n">${esc(t("today.tonight"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section></div>`;
   const cardsHead = document.createElement("h2");
   cardsHead.className = "cards-h";
   cardsHead.innerHTML = `${esc(t("today.cards"))} <small>${stack.children.length}</small>`;
@@ -104,10 +108,19 @@ export function render(root) {
   root.prepend(hello);
   hello.after(cols);
   cols.append(top, cards);
+  const end = document.createElement("p"); // the page ends here, under both columns (MP-3)
+  end.className = "nx-hint day-end";
+  end.hidden = true;
+  end.textContent = t("today.end");
+  cols.after(end);
   fitDate(hello.querySelector(".today-date"), now0, alive);
-  // ZP-QUICKADD-1: the one add field, above the timeline, so it is on the first screen (it replaces the add line of the Next section).
+  // ZP-QUICKADD-1: the one add field (it replaces the add line of the Next section); above the timeline on a wide screen.
   const quick = mountQuickAdd(top, { alive });
-  if (quick) top.querySelector(".tl").before(quick);
+  // On a phone it waits under Now and Next, so those are on the first screen (MP-3).
+  if (quick) { if (window.innerWidth < 900) top.append(quick); else top.querySelector(".tl").before(quick); }
+  // On a phone the weather picture waits under Next, so Now and Next are on the first screen (MP-3).
+  const under = window.innerWidth < 900 ? top.querySelector(".day-under") : null;
+  if (!under) top.querySelector(".day-under").remove();
   // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.
   // ZP-RD2-2: the Dayline loads after the first paint (boot budget); its room is reserved in dayline.css.
   const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
@@ -116,23 +129,29 @@ export function render(root) {
   import("../lib/dayline.js").then((m) => {
     if (!alive()) return;
     day = m.mount(slot, {
+      under,
       onModel: skyHead.onModel,
       onHold: quick ? (hm) => quick.holdHour(hm) : null,
       onAdd: quick ? () => quick.querySelector(".qa-text").focus() : null,
     });
     if (!day.placed) skyHead.byClock();
     day.update(last);
-  }, () => { slot.hidden = true; skyHead.byClock(); });
+  }, () => { slot.hidden = true; under?.remove(); skyHead.byClock(); });
 
   const nowEl = top.querySelector(".now");
   const nx = top.querySelector(".nx");
   const later = top.querySelector(".later");
   const laterList = top.querySelector(".later-list");
   let last = { tasks: [], events: [], loaded: false };
-  let refocus = false;
+  const eve = top.querySelector(".eve");
+  let acts = null; // the answers on a task (lib/today-day.js), loaded after the first paint
 
   const paint = (data) => {
     if (!alive()) return;
+    const held = top.contains(document.activeElement) ? document.activeElement.closest("button[data-act]") : null;
+    const fold = held?.closest(".later-list");
+    const acted = held ? `[data-act="${held.dataset.act}"]` : "";
+    const nth = fold ? [...fold.querySelectorAll(acted)].indexOf(held) : -1;
     if (data) last = { ...data, loaded: true };
     const now = new Date();
     const today = log.ymd(now);
@@ -144,19 +163,22 @@ export function render(root) {
     // Nothing for now: if something is dated later (even past the week Later holds), say so instead of "A clear day".
     const ahead = n ? null : upcoming(last, today);
     nowEl.dataset.state = n ? n.kind : "clear";
-    nowEl.querySelector(".now-title").textContent = n ? n.title : t(ahead ? "today.nothingToday" : "today.clearNow");
+    const waits = !n && p.evening.length;
+    nowEl.querySelector(".now-title").textContent = n ? n.title : t(waits ? "today.allEvening" : ahead ? "today.nothingToday" : "today.clearNow");
     nowEl.querySelector(".now-sub").textContent = n ? when(n, today) || t("today.event")
+      : waits ? t("today.eveCount", { n: waits })
       : ahead ? t("today.nextOn", { title: ahead.title, day: d(log.dateOf(ahead.date), { weekday: "long", day: "numeric", month: "short" }) })
       : t(todos.length ? "today.clearSub" : "today.clearSubNoTodo");
-    const acts = nowEl.querySelector(".now-acts");
-    if (!n) acts.innerHTML = "";
-    else if (n.kind === "task") {
-      const evening = log.hhmm(now) >= "18:00";
-      acts.innerHTML = `<button class="btn go" type="button" data-act="done" data-id="${esc(n.id)}" data-pid="${esc(n.pid)}">${line("check")}${esc(t("today.done"))}</button><button class="btn" type="button" data-act="${evening ? "tomorrow" : "tonight"}" data-id="${esc(n.id)}" data-pid="${esc(n.pid)}">${line("clock")}${esc(t(evening ? "today.tomorrow" : "today.tonight"))}</button>`;
-    } else acts.innerHTML = `<a class="btn" href="#/calendar">${line("calendar")}${esc(t("today.openCalendar"))}</a>`;
-    nx.innerHTML = p.next.length ? p.next.map((it) => row(it, today)).join("") : `<li class="trow trow-empty"><span class="trow-t">${esc(t("today.nothingNext"))}</span></li>`;
+    const own = (it, where) => (acts && it.kind === "task" ? acts.acts(it, where, today) : "");
+    const list = (items, where) => items.map((it) => row(it, today, own(it, where), where === "next")).join("");
+    nowEl.querySelector(".day-host").innerHTML = !n ? "" : n.kind === "task" ? own(n, "now") : `<span class="now-acts"><a class="btn" href="#/calendar">${line("calendar")}${esc(t("today.openCalendar"))}</a></span>`;
+    nx.innerHTML = p.next.length ? list(p.next, "next") : `<li class="trow trow-empty"><span class="trow-t">${esc(t("today.nothingNext"))}</span></li>`;
     top.querySelector(".nx-hint").hidden = !p.next.some((it) => it.kind === "task");
-    laterList.innerHTML = p.later.map((it) => row(it, today)).join("");
+    laterList.innerHTML = list(p.later, "row");
+    eve.querySelector(".later-list").innerHTML = list(p.evening, "eve");
+    eve.querySelector(".later-cnt").textContent = t("today.eveCount", { n: p.evening.length });
+    eve.parentNode.hidden = last.loaded ? !p.evening.length : !was?.eve;
+    end.hidden = !last.loaded;
     later.dataset.empty = p.later.length ? "0" : "1";
     // Once the first reading is in, a section with nothing to say steps aside (no "nothing yet" lines).
     // Before that, last time's answer holds their place (MP-1c).
@@ -164,45 +186,22 @@ export function render(root) {
     later.closest("section").hidden = last.loaded ? !p.later.length : was?.later === false;
     top.querySelector(".later-cnt").textContent = p.later.length ? t("today.laterCount", { n: p.later.length }) : t("today.laterNone");
     if (!p.later.length) later.open = false;
-    if (refocus) { refocus = false; nowEl.querySelector(".now-title").focus({ preventScroll: true }); }
+    // A repaint replaces the buttons: the keyboard stays on the same answer (the same task, else in a fold the row
+    // that took its place), else on the Now title, never on the page.
+    if (held && !held.isConnected) (top.querySelector(`${acted}[data-id="${CSS.escape(held.dataset.id || "")}"]`) || fold?.querySelectorAll(acted)[nth] || nowEl.querySelector(".now-title")).focus({ preventScroll: true });
+    if (acts) acts.refocus();
   };
 
-  // A tick, Tonight or Tomorrow on Now, Next or Later. The write is the same one the To-do card makes; the piece
-  // watch repaints. A tick shows the postmark with Undo (lib/postmark.js). A write that did not reach the device is
-  // taken back, so the task stays open, and the bar says so in words (ZP-DONE-FEEL).
-  const titleOf = (btn) => {
-    const host = btn.closest(".trow, .now");
-    const el = host && host.querySelector(".trow-t b, .now-title");
-    return el ? el.textContent : "";
-  };
-  const tick = async (task, title) => {
-    await tp.complete(task);
-    if (tp.isUnsaved(task)) {
-      try { await tp.reopen(task); } catch (err) { /* still open in the list the person sees below */ }
-      throw new Error("not saved");
-    }
-    postmark.done({
-      title, after: nowEl,
-      undo: () => tp.reopen(task).then(() => { if (tp.isUnsaved(task)) throw new Error("not saved"); }),
-      onUndone: () => { refocus = true; },
-    });
-  };
-  top.addEventListener("click", async (event) => {
+  // Done, Today, Later and Drop, on Now and on the rows (lib/today-day.js). The piece watch repaints.
+  const ready = import("../lib/today-day.js").then((m) => {
+    if (!alive()) return null;
+    acts = m.mount({ top, nowEl, paint, alive });
+    paint();
+    return acts;
+  }, () => null);
+  top.addEventListener("click", (event) => {
     const btn = event.target.closest("button[data-act]");
-    if (!btn || !top.contains(btn)) return;
-    const task = { id: btn.dataset.id, pid: btn.dataset.pid };
-    const act = btn.dataset.act;
-    const title = titleOf(btn);
-    btn.disabled = true;
-    try {
-      if (act === "done") await tick(task, title);
-      else if (act === "tomorrow") await tp.moveTo(task, log.addDays(log.todayYmd(), 1));
-      else if (act === "tonight") { tp.snoozeTonight(task); paint(); }
-      refocus = btn.closest(".now") !== null;
-    } catch (err) {
-      btn.disabled = false;
-      if (act === "done") postmark.fail(t("postmark.saveFailed", { title }), { after: nowEl });
-    }
+    if (btn && top.contains(btn)) ready.then((m) => m && m.click(btn));
   });
   later.querySelector("summary").addEventListener("click", (event) => { if (later.dataset.empty === "1") event.preventDefault(); });
 

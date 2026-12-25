@@ -4,12 +4,13 @@
 Run: python3 -I scripts/browser/test_today.py   (needs Chrome; CHROME=path to override)
 Env: LIST=1 prints the measured numbers; DARK=1 dark mode; SHOTS=dir saves screenshots; CARDS12=1 uses 12 cards (the mock-up count).
 Fixture: a stand-in for /api/weather and /api/calendar (today_fixture.py) and made-up tasks and events (today_data.py).
-Checks: Now above the fold with the right task; Next holds two rows; Later is closed and counts its rows; one tile per live
-card, two columns on a phone; a tap opens a tile at full width and writes nothing to the layout; Done, Tonight and Add
+Checks: Now above the fold with the right task; Next holds two rows; the folded rest is closed and counts its rows; one tile per live
+card, two columns on a phone; a tap opens a tile at full width and writes nothing to the layout; Done, This evening and Add
 write through the real pieces; no control under 44 px; no sideways scroll; layout shift of four loads (median under 0.1);
 reduced motion stops the animations; a moved card keeps the person's own order; Calendar, Lists and More still draw cards.
 """
 import base64
+import json
 import os
 import shutil
 import statistics
@@ -100,6 +101,11 @@ def main():
         c.ok(cls < 0.1, "layout shift of four loads, median under 0.1", f"{cls} of {shifts}")
         c.ok(m["sw"] <= m["W"], "scroll width equals the viewport", f"{m['sw']} of {m['W']}")
         limit = m["barTop"] if width < 1024 else m["H"]
+        c.ok(width >= 900 or m["now"][1] <= limit, "MP-3: the whole Now card, with the weather picture showing, is on the first screen", f"{m['now'][1]} of {limit}")
+        nx_end = cdp.value("Math.round(document.querySelector('.tl .nx').getBoundingClientRect().bottom + scrollY)")
+        c.ok(width >= 900 or nx_end <= limit, "MP-3: both Next items are above the tab bar, with the weather reading", f"{nx_end} of {limit}")
+        if os.environ.get("LIST"):
+            print("   next ends", nx_end, "of", limit)
         # ZP-RD2-2: the Dayline sits above, so the card may end below the fold; its title (what is next) must not.
         c.ok(m["nowTitle"] == want and m["nowText"][1] <= limit, "Now holds the first item by the rule and its title sits above the fold", f"{m['nowTitle']} {m['nowText']} of {limit}")
         c.ok(m["nextRows"] == 2, "Next holds two rows", str(m["nextRows"]))
@@ -158,11 +164,23 @@ def main():
           return log.fold(await p.handle('p-c-todo', 'todo', 'log').read()).filter((t) => t.text === 'Call the dentist' && t.done).length; })()""", wait=True)
         nt = cdp.value("document.querySelector('.now-title').textContent")
         c.ok(done == 1 and nt != "Call the dentist", "Done ticks the task in the piece and Now shows the next one", f"{done} {nt}")
-        # Tonight (before 18:00) hides the task from Now; it stays in the To-do piece.
-        if cdp.value("!!document.querySelector('.now [data-act=tonight]')"):
-            cdp.value("document.querySelector('.now [data-act=tonight]').click(); true")
-            h.settle(cdp, 500, 8000)
-            c.ok(cdp.value("document.querySelector('.now-title').textContent") != nt, "Tonight moves the task out of Now", nt)
+        # Later, then Tomorrow, moves a task's day. Now may be an event, so the first task that can be answered is used.
+        cdp.value("""(async () => { const log = await import('/js/lib/cal-log.js'), p = await import('/js/lib/pieces.js'), h = p.handle('p-c-todo', 'todo', 'log');
+          await h.write(log.append(await h.read(), {op: 'add', id: 'due-now', item: {text: 'Water the plants', due: log.todayYmd(), time: '', done: false}})); return true; })()""", wait=True)
+        cdp.call("Page.navigate", url=srv.url + "?third=1#/")
+        h.wait_for(cdp, "!!document.querySelector('.today-top [data-act=later], .today-top .day-ask')", timeout=20)
+        h.settle(cdp, 600, 8000)
+        tid = cdp.value("""(() => { let b = document.querySelector('.today-top [data-act=later]');
+          if (!b) { const ask = document.querySelector('.day-ask'); if (ask) ask.click(); b = document.querySelector('.today-top [data-act=later]'); }
+          if (!b) { const fold = document.querySelector('.today-top .later'); if (fold) fold.open = true; b = fold && fold.querySelector('[data-act=later]'); }
+          if (!b) return ''; b.click(); return b.dataset.id; })()""")
+        h.settle(cdp, 400, 8000)
+        c.ok(bool(tid) and cdp.value("!!document.querySelector('.day-choose [data-act=tomorrow]')"), "Later opens its choices")
+        cdp.value("document.querySelector('.day-choose [data-act=tomorrow]').click(); true")
+        h.settle(cdp, 500, 8000)
+        moved = cdp.value("""(async () => { const log = await import('/js/lib/cal-log.js'), p = await import('/js/lib/pieces.js');
+          const t = log.fold(await p.handle('p-c-todo', 'todo', 'log').read()).find((x) => x.id === %s); return !!t && t.due === log.addDays(log.todayYmd(), 1); })()""" % json.dumps(tid), wait=True)
+        c.ok(moved is True, "Later, Tomorrow moves the task to tomorrow", str(tid))
         # A moved card keeps the person's own order.
         cdp.value("""(async () => { const l = await import('/js/lib/layout.js'); const c = l.cards(); l.moveBefore(c[c.length - 1].cid, c[0].cid); return true; })()""", wait=True)
         cdp.value("location.hash = '#/news'; true")

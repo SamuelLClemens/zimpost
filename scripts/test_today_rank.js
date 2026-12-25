@@ -12,7 +12,7 @@ const task = (id, text, due = "", done = false) => ({ id, pid: "p1", text, due, 
 const ev = (title, date, time = "", allDay = false) => ({ title, date, time, allDay });
 const titles = (list) => list.map((x) => x.title);
 
-eq("empty: nothing for Now, Next or Later", plan({ tasks: [], events: [], today: T, hm: "09:00" }), { now: null, next: [], later: [] });
+eq("empty: nothing for Now, Next or Later", plan({ tasks: [], events: [], today: T, hm: "09:00" }), { now: null, next: [], later: [], evening: [] });
 eq("bad input is ignored", plan({ tasks: [null, { text: 5 }], events: [{ title: "x", date: "soon" }], today: T, hm: "09:00" }).now, null);
 let p = plan({ tasks: [task("a", "Pay water bill", "2026-12-17"), task("b", "Call the dentist", T), task("c", "Old one", "2026-12-10")], events: [ev("Piano lesson", T, "17:00")], today: T, hm: "09:00" });
 eq("a task due earlier comes first, then due today, then the event", titles([p.now, ...p.next, ...p.later]), ["Old one", "Call the dentist", "Piano lesson", "Pay water bill"]);
@@ -30,6 +30,9 @@ eq("more than 7 days away is left out", plan({ tasks: [task("a", "Far", "2026-12
 eq("exactly 7 days away is kept", plan({ tasks: [], events: [ev("Edge", "2026-12-23")], today: T, hm: "09:00" }).now.title, "Edge");
 eq("undated tasks come last", titles([plan({ tasks: [task("a", "Someday"), task("b", "Friday thing", "2026-12-18")], events: [], today: T, hm: "09:00" }).now]), ["Friday thing"]);
 eq("Tonight hides a task before 18:00", plan({ tasks: [task("a", "Call", T)], events: [], today: T, hm: "10:00", snooze: { a: T } }).now, null);
+p = plan({ tasks: [task("a", "Call", T), task("b", "Post", T)], events: [], today: T, hm: "17:59", snooze: { a: T } });
+eq("a task put off is kept in This evening, not lost", [titles(p.evening), p.now.title], [["Call"], "Post"]);
+eq("at 18:00 This evening is empty again", plan({ tasks: [task("a", "Call", T)], events: [], today: T, hm: "18:00", snooze: { a: T } }).evening, []);
 eq("Tonight shows it again at 18:00", plan({ tasks: [task("a", "Call", T)], events: [], today: T, hm: "18:00", snooze: { a: T } }).now.title, "Call");
 eq("an old Tonight does not hide it today", plan({ tasks: [task("a", "Call", T)], events: [], today: T, hm: "10:00", snooze: { a: "2026-12-15" } }).now.title, "Call");
 eq("ties break by title", titles(plan({ tasks: [task("a", "Zed", T), task("b", "Abe", T)], events: [], today: T, hm: "09:00" }).next), ["Zed"]);

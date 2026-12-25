@@ -10,7 +10,7 @@ const ROWS = [["pieces", "Pieces (notes, lists, budget and more)"], ["cards", "C
 export function backupHtml() {
   return `<section class="card" id="backup">
     <h2 class="pl-h">Back up everything</h2>
-    <p class="hint">One file with your cards, notes, lists, places, calendar list and settings. It stays on this phone unless you send it on. It does not hold the app key or the secret calendar links: type those again after a restore.</p>
+    <p class="hint">One file with your cards, notes, lists, places, calendar list and settings. It stays on this phone unless you send it on. It does not hold the app key, the secret calendar links or your sign-ins.</p>
     <div class="wl-tools">
       <button type="button" class="btn" data-bk-save>Save backup file</button>
       <label class="btn-quiet wl-file">Restore from a file<input type="file" accept="application/json,.json" data-bk-file class="sr-only"></label>
@@ -72,6 +72,6 @@ export function bindBackup(root) {
     const res = await backup.restore(pending);
     pending = null;
     box.innerHTML = "";
-    say(res.ok ? "Restored. Open Home to see it. Type the app key and the secret calendar links again if you use them." : res.why);
+    say(res.ok ? "Restored. If you use them, enter the app key and the secret calendar links again, and sign in to your calendars again." : res.why);
   });
 }

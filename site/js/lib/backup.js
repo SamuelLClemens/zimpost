@@ -24,7 +24,16 @@ const TYPE = /^[a-z0-9-]{1,30}$/;
 const CAL_ID = /^[a-z0-9-]{1,40}$/;
 const COLOURS = new Set(["sky", "navy", "purple", "green", "teal", "pink", "slate", "sun"]);
 const BAD_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-const SETTING_KEYS = ["units", "fmt", "quiz", "foldN"];
+// What the person chose. Keys are only ever added: an older app skips the ones it does not know, and a file without
+// them still restores. A value of a new key with the wrong shape is skipped, never a reason to refuse the file.
+const SETTING_KEYS = ["units", "fmt", "quiz", "foldN", "lang", "wxUnits", "newsTextOnly", "foldS"];
+const flat = (v, ok) => isObj(v) && Object.values(v).every(ok);
+const SHAPE = {
+  lang: (v) => typeof v === "string" && v.length <= 10,
+  wxUnits: (v) => flat(v, (x) => typeof x === "string" && x.length <= 10),
+  newsTextOnly: (v) => typeof v === "boolean",
+  foldS: (v) => flat(v, (x) => x === 0 || x === 1),
+};
 const MAX = { cards: 60, pieces: 2000, places: 40, calendars: 40 };
 const NOT_BACKUP = "That file is not a Zimpost backup. Nothing was changed.";
 
@@ -72,7 +81,9 @@ function cleanLayout(l) {
     seen.add(k.cid);
     return k;
   });
-  return { schema: 1, mode: l.mode === "grid" ? "grid" : "stack", cards };
+  const out = { schema: 1, mode: l.mode === "grid" ? "grid" : "stack", cards };
+  if (l.ordered === true) out.ordered = true;   // the person moved a card: Today keeps their order
+  return out;
 }
 
 function cleanPiece(p) {
@@ -150,7 +161,7 @@ export function parse(raw) {
       if (top.settings && top.settings[k] !== undefined) {
         const v = k === "foldN" ? cleanFolds(top.settings[k]) : clean(top.settings[k]);
         if (JSON.stringify(v).length > 20000) throw bad("setting");
-        data.settings[k] = v;
+        if (!SHAPE[k] || SHAPE[k](v)) data.settings[k] = v;
       }
     }
     const pids = new Set();

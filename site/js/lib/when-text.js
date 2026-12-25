@@ -9,13 +9,14 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HM = /^\d{2}:\d{2}$/;
 
 // date "YYYY-MM-DD" (or ""), time "HH:MM" (or ""), today "YYYY-MM-DD". "" when there is neither.
-export function whenText(date, time, today) {
+// brief: a far date without its weekday, for a narrow place (the Next tiles).
+export function whenText(date, time, today, brief) {
   let day = "";
   if (DAY.test(date || "")) {
     if (date === today) day = t("today.dayToday");
     else if (date === log.addDays(today, 1)) day = t("today.dayTomorrow");
     else if (date > today && date <= log.addDays(today, 6)) day = d(log.dateOf(date), { weekday: "short" });
-    else day = d(log.dateOf(date), { weekday: "short", day: "numeric", month: "short" });
+    else day = d(log.dateOf(date), { weekday: brief ? undefined : "short", day: "numeric", month: "short" });
   }
   const clock = HM.test(time || "") ? timeText(+time.slice(0, 2), +time.slice(3, 5), prefs().clock) : "";
   return [day, clock].filter(Boolean).join(" ");

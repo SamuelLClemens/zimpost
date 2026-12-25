@@ -49,7 +49,7 @@ LONGEV = """(() => { if (!new URLSearchParams(location.search).get('long')) retu
 # ?slow=1: the calendar answers after 6 seconds.
 SLOW = """(() => { if (!new URLSearchParams(location.search).get('slow')) return; const real = window.fetch;
   window.fetch = (url, init) => String(url).startsWith('/api/calendar') ? new Promise((r) => setTimeout(r, 6000)).then(() => real(url, init)) : real(url, init); })()"""
-DAY = """(() => { const s = document.querySelector('.day'); if (!s) return null; const q = (x) => s.querySelector(x); const R = (e) => e.getBoundingClientRect();
+DAY = """(() => { const s = document.querySelector('.day'); if (!s) return null; const q = (x) => document.querySelector(x); const R = (e) => e.getBoundingClientRect();
   const arc = q('.day-arc'), sky = q('.day-sky'), orb = q('.day-orb'), range = q('.day-range'), add = q('.day-add');
   const out = [...s.querySelectorAll('*')].filter((e) => !e.closest('svg') && R(e).width > 0 && (R(e).left < R(s).left - 1 || R(e).right > R(s).right + 1)).map((e) => e.className);
   return {kind: arc.hidden ? '' : arc.dataset.kind, arcH: Math.round(R(arc).height), role: sky.getAttribute('role'), aria: sky.getAttribute('aria-label') || '', l: q('.day-rise').textContent, r: q('.day-set').textContent,
@@ -59,7 +59,7 @@ DAY = """(() => { const s = document.querySelector('.day'); if (!s) return null;
 CONTRAST = """(() => { const s = document.querySelector('.day'); const rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
   const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, g) => { const x = lum(a), y = lum(g); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
-  const bg = getComputedStyle(document.body).backgroundColor; const c = (q, p) => ratio(getComputedStyle(s.querySelector(q))[p || 'color'], bg);
+  const bg = getComputedStyle(document.body).backgroundColor; const c = (q, p) => ratio(getComputedStyle(document.querySelector(q))[p || 'color'], bg);
   const dot = document.createElement('i'); dot.style.setProperty('color', 'var(--accent-fill)'); s.append(dot); const accent = ratio(getComputedStyle(dot).color, bg); dot.remove();
   return {words: Math.min(c('.day-rise'), c('.day-when'), c('.day-title'), c('.day-sub'), c('.day-ticks text', 'fill')), dot: accent, marks: Math.min(c('.day-base', 'stroke'), c('.day-sky path', 'stroke'), c('.day-orb', 'borderTopColor'))}; })()"""
 # Drag the dot to a minute of the day, as a finger or an arrow key would report it.
@@ -91,6 +91,7 @@ def head(cdp, c, state, label):
     """The sky header shows `state`, its photo arrived, and white words keep 4.5:1 on the brightest pixel behind them."""
     h.wait_for(cdp, f"(() => {{ const e = document.querySelector('.skyhead'); return !!e && e.dataset.skystate === '{state}' && !!e.querySelector('.skyhead-pic img[data-on]'); }})()", timeout=10)
     cdp.sleep(900)
+    cdp.value("window.scrollTo(0, 0); true")  # "Add at" goes to the add field; the top bar must not lie over the photo
     v = cdp.value(HEAD)
     c.ok(v["state"] == state and v["loaded"] and v["src"] == f"img/sky/sky-{state}.jpg" and v["imgs"] == 1, f"{label}: the {state} photo is behind the weekday, and only that one", str(v))
     c.ok(v["date"] == WHITE and v["kick"] == WHITE and v["oneLine"] and v["inside"] and v["sw"] <= v["W"], f"{label}: white words, the date on one line, no sideways scroll", str(v))
