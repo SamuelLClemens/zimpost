@@ -79,6 +79,9 @@ calendar plus weather (ring), small Stocks (line), photo by the light (middle), 
 - **Weather:** the ring only reads. It takes the record that this town's Weather card saves (`weatherPid`, `pieces.watch`, `sourceHour`, as `dayline.js`
   does today) and never writes it. Closed cards are still drawn hidden, so they keep loading as they do now. No Weather card: section 6.
 - **Hours:** rain, snow, rain chance, gusts and UV count for the hour before their stamp (Open-Meteo's documentation); the rest is at the hour.
+  All stamps carry one offset, the town's when it was asked, also past a clock change (seen 2026-12-25). Today's day line reads them as
+  clock time and stands one hour off after a change until the next reading; the ring's sums do not. The ring gets the saved hours, not the
+  cut list of `asOfNow`, so a town that is ahead still fills the phone's morning.
 - **Sun and moon:** ring, row and header use `skyMarks` (nearest minute, within 3 minutes of met.no on 119 values). `sun.js` is not changed: candle
   lighting and nightfall in Calendar keep the minutes they show now. HR-2 moves only the glance card's sunrise and sunset to the same sums.
 - **Memory:** the chosen item, pictures and places stay on the phone (`store.js`). A finger's reading lives in memory only, as today.
@@ -193,7 +196,8 @@ All on `feat/home-ring`, in this order, one merge to `main` after HR-5, so nobod
 records keep their shape. New saved things (`clocks`, item and picture choice, own photos) are simply not read by the old page and are kept.
 
 **HR-1 as written** (local branch, not pushed): `moon-calc.js` and its test from `feat/sky-start`; new `ring-calc.js` and `places-time.js`; tests `test_ring_calc.js`,
-`test_places_time.js`, `test_sun_moon_metno.js`. Two choices: `sun.js` stays untouched (section 5), and the cloud sums became `cover` in `ring-calc.js`.
+`test_places_time.js`, `test_sun_moon_metno.js`. A fresh reviewer found
+four faults on 2026-12-25 (hours at a clock change, marks that touch, letters); all are fixed and tested. Two choices: `sun.js` stays untouched (section 5), and the cloud sums became `cover` in `ring-calc.js`.
 
 ## 10. Place in the big plan
 HR-0 to HR-5 replace ZP-START-1 (row 2b, on the held branch only); HR-6 takes over the own photos of ZP-START-2 and of MP-6. MP-1b and MP-2 are built; the ring
