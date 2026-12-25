@@ -30,3 +30,15 @@ a full text version for screen readers. Not taken: small text on the sky without
 
 All want a five-second test with people. Drawn result: `mix.html`. Difference from the council: the next plan stands above the ring,
 not below, so that it is always on the first screen. Open: the sunset photo shows factory masts and needs another picture.
+
+## Council on the picture and other places (2026-12-25, five members, separate answers)
+| Member | Picture | Other places |
+|---|---|---|
+| Architect | inside the ring | after a tap |
+| Skeptic | inside the ring | only a list |
+| Privacy and access | inside the ring | after a tap |
+| Cost | inside the ring | only a list |
+| Everyday user | inside the ring | after a tap |
+
+Nobody wants the places on the ring all the time. Against marks on the ring: numbers read as hours, so the model now shows two letters.
+Everyday user on the other side: inside the ring looks "less special". Recommendation: inside the ring; places after a tap, with a test.

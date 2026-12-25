@@ -2,25 +2,31 @@
 
 **Direction picked by the owner, 2026-12-25 (form in the CEO chat): the mix, without the straight line.**
 This is the direction only. This plan and any picture download each still need their own yes. Nothing here is built.
-Design to look at: `docs/mockups/home-2026-12-25/mix.html`. Where it came from: `docs/IDEAS.md` (owner's words),
+Design to look at: `docs/mockups/home-2026-12-25/mix-2.html` (first version: `mix.html`). Where it came from: `docs/IDEAS.md` (owner's words),
 `outside-ideas.md` beside the model (ChatGPT, Gemini, council), `blind-test.md` (scores).
 
 ## 1. Verdict
 Build, on one condition: the five-second test (HR-0) passes first. The ring scored 78 of 100 in the blind test, the pass mark is 85,
 and one of five council members would drop it because a circle takes longer to read than a list. The next plan is therefore always
-written in words above the ring, and the list below holds every plan. The ring is the picture; no fact lives only there.
+written in words above the ring, and the list below holds every plan. Under "All hours" a plain table gives every hour's
+values and free time in words, so no fact lives only on the ring.
 
 ## 2. The page, top to bottom (phone)
 1. Date on the left; temperature and the next rain on the right. No "night", "morning" or other part-of-day word.
-2. The next plan: time, how long until then, name. Nothing left today: the first plan of tomorrow, or "Nothing planned".
+2. The next plan: time, how long until then, name. Under it one line: what is running now and until when, or "Free until 15:00". Nothing left today: the first plan of tomorrow, or "Nothing planned".
 3. The ring: a 24-hour clock, noon at the top, midnight at the bottom, hours running clockwise.
    - Middle: a photo that fits the light. No words on it.
    - Band: the colour of the sky at each minute, from the height of the sun and the cloud share. Plans are blocks on it. Only the
      next plan is orange.
-   - Outside: one item at a time: temperature, rain, wind, sun and moon; under Other: feels like, cloud, humidity, UV.
-   - Corners: the unit switch, the value now, sunrise and sunset, moonrise and moonset with the true moon shape.
+   - Outside: one item at a time: temperature, rain, sun and moon; under Other: wind, feels like, cloud, humidity, UV;
+     then rain chance, gusts and snow, which the forecast already brings and the model does not show yet.
+   - On the ring in every view: four small pictures at the true time of sunrise, sunset, moonrise and moonset. The same four stand
+     larger under the ring with their word and time.
+   - Corners: the unit switch and the value now.
    - A finger on the ring reads any time: hour, value, plan or "free". On free time, "Add at 16:00" appears and fills the add line.
-4. The words that switch the item.
+4. The words that switch the item: Temp, Rain, Sun and moon, Places, Other.
+   - Places (proposed, waits for the owner): two letters stand on the ring at the time it is in each place now. The middle shows up to
+     four names with their time, the list under the ring shows all. A finger on the ring moves all places to that hour.
 5. The plans still to come, then "5 earlier", then tasks without a time.
 6. Cards: every card the person has, as one flat line each: name and one short state.
 7. Search, Settings, Move cards, and the version line.
@@ -36,7 +42,14 @@ No straight line under the ring: council 5 of 5, ChatGPT and Gemini all said it 
 | Now card with Done, Tonight, Tomorrow, Open calendar | A timed plan stands in the top lines. A task that is due opens its line in "Any time" with the same three buttons |
 | Next and Later lists, tick with Undo | One list. Plans of the next seven days sit behind "Later this week"; the postmark and Undo stay |
 | Quick add and its word reader | Same code, new place: the fixed line at the bottom |
-| Card tiles | Flat lines. A tap opens the same card, with the same minimize, move, edit and remove. `layout.v1` is only read, never reset |
+| Card tiles | Flat lines. A tap opens the same card, with the same minimize, move, edit and remove. `layout.v1` keeps its shape and is never reset |
+| "Free 2 h", "then free" and the weather sentence of the day line | "Free until", the ring's finger reading and "All hours" |
+| "Next on Friday" when the coming days are empty | The top lines show the next plan of the coming seven days, with its day |
+| "Not set up yet" row, Phone checks, first-run hints | The same row, after the cards; it goes when all is set |
+| Quick add preview, warning, date, time and list fields | They open above the add line while typing, same code |
+| "Update ready" | Same words, above the add line |
+| Card size and width | Kept in `layout.v1` and used when the card is open |
+| Links to Phone Checkup and ZimplyTax, version line | The same foot, after the cards |
 | Stocks tile | One line without a number; "Information only, may be delayed" stands with every number inside |
 | Search and Settings in the header | The end of Today and the More page; on desktop they also stay at the top right |
 | Tabs Today, News, Calendar, Lists, More | The same five. New tabs stay with MP-6b |
@@ -54,38 +67,58 @@ The Tales section and ZimplyTax are not touched.
   weather and clouds (cloud share changes the photo and band), sun and moon marks (outside), real moon times (corners).
 
 ## 5. Rules for the build
-- **Times:** one function rounds sun and moon times to the nearest minute, everywhere. Today the held screen cuts and the model
-  rounds, so they differ by one minute. Test: within 3 minutes of met.no for the 119 rises and sets already checked.
-- **Data:** hourly fields already come through `/api/weather`; no new source, no new request, no location question.
+- **Times:** one function rounds sun and moon times to the nearest minute, everywhere. The 119 rises and sets compared with met.no on
+  2026-12-25 (largest difference 2.1 minutes) were a one-time check outside the repository; HR-1 commits the values as a test, limit 3
+  minutes. The test on the held branch allows 8 minutes, 20 in the far north.
+- **Data:** hourly fields already come through `/api/weather`; no new source, no location question. Today only the Weather and glance
+  cards fetch it (`widgets/weather.js`, `glance.js`). Closed cards would stop it, so the page itself calls `loadWeather` with the saved
+  town, at most as often as the card does, and both read the same saved record.
 - **Units:** `lib/units.js` stays the one place. The switch on the ring changes the unit in the whole app.
 - **Memory:** the chosen item is remembered on the phone (`store.js`), never sent.
-- **Colour:** one orange. Text 4.5 to 1, bars and marks 3 to 1, in light and dark. Measured in the model: lowest text 5.14, lowest
-  mark 3.74. Plan blocks carry their own edge, because the sky behind them changes. Tokens get a new set beside the old one and
+- **Colour:** one orange. Text 4.5 to 1, bars and marks 3 to 1, in light and dark. Measured in the model: lowest text 5.14. Marks do not
+  all pass yet: bars of past hours and the edge of the next plan against a blue sky (2.86) are under 3 to 1. HR-2 ends with every mark
+  that carries a fact at 3 to 1, measured at each hour of the day. Tokens get a new set beside the old one and
   the old one goes when no screen uses it; `theme-color` and the manifest splash follow.
-- **Type:** Didot and Avenir Next where the device has them, else Fraunces (already on our server) and the system font. Both sets
-  are tested at 320 px, because their widths differ. No new font file.
-- **Size:** boot code stays under 198,000 bytes (now 197,790) and the style file under 158,000 (now 157,127). No budget is raised:
+- **Type:** Didot and Avenir Next where the device has them, else Fraunces and the system font. Our Fraunces files hold weights 600 to 700
+  only, so other phones show a heavier letter than the model. HR-0 shows that version to the owner too. No new font file.
+- **A changed rule:** the cool page colour and these letters replace the cream ground (decision 29) and the letters of `docs/DESIGN.md`.
+  That needs the owner's yes (section 11); both files change in the same slice.
+- **Size:** each slice lists the bytes it adds and removes, and ends inside the budget. Boot code stays under 198,000 bytes (now 197,790) and the style file under 158,000 (now 157,127). No budget is raised:
   the ring loads after first paint, and the old header, Dayline and tile styles leave in the same slice.
+- **Pictures offline:** pictures are not in the saved files today (`build-manifest.py` leaves `img` out). The slice adds `img/sky`, so they
+  work offline and a changed picture makes a new version. At most eight files, 160 KB each.
 - **No jump:** the ring's square is reserved before it loads; `test_steady.py` covers it.
 - **Security:** plan names go in as text, never as markup. Strict content policy, no inline style in shipped code (the model has
   some; the build uses classes, SVG attributes and `applyCss`). No outside address.
-- **Privacy:** a "Hide names" switch in Settings, off at first, prints "Busy" on Today. Own photos stay on the device. Private
+- **Privacy:** a "Hide names" switch in Settings, off at first, prints "Busy" on Today. Own photos and the names of places stay on the device. Private
   calendars show on the ring only where the calendar already shows them.
 - **Words:** every word from `strings/en.json`. In right-to-left languages the page turns, the clock direction does not.
-- **Screen reader:** the ring is one picture with one spoken sentence; the list carries every plan; the item switch is a group of
-  buttons with a pressed state. Reading by keyboard: the ring takes left and right arrows in 15 minute steps.
+- **Screen reader:** the ring is a slider named "Time of day"; its spoken value is the hour, the plan or "free", and the item (`aria-valuetext`).
+  Arrow keys move 15 minutes. The list carries every plan; the item switch is a group of buttons with a pressed state.
+- **Finger:** a finger that starts on the band reads the time and does not scroll; one that starts in the middle or outside scrolls.
 - **Motion:** the outside bars grow in 200 ms, or not at all with reduced motion. No live animation; the hand moves once a minute.
 - **Updates:** new worker version through `build-manifest.py`; typed text in the add line blocks a reload (`test_update_delivery.py`).
+
+- **Picture inside the ring, not behind the page (proposed, waits for the owner):** measured on four pictures at 375 px, a page-wide
+  picture needs 62 percent darkening before every text reaches 4.5 to 1; at 40 percent up to 24 texts fail. The day would look dark.
+- **Places:** names stay on the phone. They can show where relatives live, so the owner decides if the backup file holds them.
 
 ## 6. Hard cases
 | Case | What the page does |
 |---|---|
 | No town | Grey ring with plans, phone clock, "Add town". No sun, moon or weather |
+| Town saved, no Weather card or no app key | The page fetches without the card. No key: ring with sun and moon, and "Weather needs the app key" with a link |
+| No list card | The add line offers to add the list; the typed text stays |
+| Calendar still loading | The saved plans show; without any, "Loading plans", never "Nothing planned" |
 | Offline, saved weather | Values stay, with "as of 09:20" beside the header reading. Older than today: no weather, sun and moon stay |
 | Weather missing for some hours | Those bars are left out; the finger says "no value" |
 | No moonrise or moonset that day | Only the one that happens is printed; neither: "Moon up all day" or "No moon today" |
 | Sun never sets or never rises | "Sun up all day" or "No sunrise today"; the band follows the real height |
 | Town in another time zone | The ring is the phone's day; a line says "Town is 6 h ahead" |
+| A place with another date | The weekday stands beside its time, "Thu 01:00" |
+| A place changes its clock within a week | The list says "clock changes Sun, then 5 h behind"; sums come from the browser's own table |
+| Many places | From five on: three in the middle and "2 more below"; all in the list. Letters that would touch move apart, a line shows the true time. Same two letters twice: a third letter |
+| No place yet | The ring stays as it is; "Add a place" |
 | Clock change | 24 wall-clock hours. The missing hour stays empty; a repeated hour shows its first pass, the list shows both |
 | Plan over midnight | Drawn to midnight today, from midnight tomorrow; the list prints the real end |
 | All-day plan | First in "Any time", not on the ring |
@@ -115,10 +148,10 @@ gets a half-changed page. Going back is one revert; saved data has the same shap
 
 | Slice | What | Done when |
 |---|---|---|
-| HR-0 Test before building | The model on a phone, three made-up days. Owner and at least two more people say in 5 seconds: next plan, free time, end of the rain. Photos chosen | At least 8 of 9 answers right. Fewer: the ring goes and the page keeps words and list (second choice: Tides and Blocks) |
+| HR-0 Test before building | The model on a phone, three made-up days. The top words are covered, so the ring alone is tested. Three people, three questions each: next plan, first free hour, end of the rain, 5 seconds each. Then two fresh reviewers. Photos chosen | At least 8 of 9 answers right and both reviewers 85 or more. Fewer: the ring goes and the page keeps words and list (second choice: Tides and Blocks) |
 | HR-1 Sums | `moon-calc.js`, one rounding rule, hourly items from the saved forecast, ring geometry, as small files without a page | Tests for section 6 pass; met.no check within 3 minutes |
-| HR-2 The ring | Ring, item switch, units, finger and arrow keys, corners; header and Dayline leave | Real screen at 320, 375 and 1280 px, light and dark, 07:00, 13:00, sunset, 02:00; both budgets; no jump |
-| HR-3 List and cards | One plan list, tasks with their three buttons, cards as flat lines | Every row of section 3 shown working; an old saved layout opens with the same cards in the same order |
+| HR-2 The ring | Ring, item switch, units, finger and arrow keys, corners; header and Dayline leave, and their tests (`test_dayline`, `test_daywx`, `test_skyline`) are rewritten for the ring | Real screen at 320, 375 and 1280 px, light and dark, 07:00, 13:00, sunset, 02:00; both budgets; no jump |
+| HR-3 List and cards | One plan list, tasks with their three buttons, cards as flat lines; tile styles leave; `test_today`, `test_today_tiles` rewritten | Every row of section 3 shown working; an old saved layout opens with the same cards in the same order |
 | HR-4 Menu, add line, look | On every screen; tokens, type, splash | `test_a11y.py`, `test_targets.py`, contrast guard; add from every tab; the keyboard never covers the line |
 | HR-5 Proof and release | All browser tests, `/security-review`, fresh checker, owner's iPhone on the preview, then merge | Both reviewers 85 or more on the real page, owner's yes, live check, update reaches an old install with typed text kept |
 | HR-6 Own photos | Chosen with the phone's picker, sorted by light on the device | Nothing leaves the phone; backup question answered by the owner |
@@ -126,9 +159,15 @@ gets a half-changed page. Going back is one revert; saved data has the same shap
 After release: seven days of real use before any new redesign.
 
 ## 10. Place in the big plan
-HR-0 to HR-5 replace ZP-START-1 (row 2b) and do most of MP-3 (a short Today). HR-6 replaces ZP-START-2 and overlaps MP-6. MP-1b
+HR-0 to HR-5 replace ZP-START-1 (row 2b, on the held branch only). MP-3 (one large thing, two small, then an end) stays open: this page shows every
+plan and card, and a week of use decides what folds. HR-6 takes the own photos of ZP-START-2; its other wish, more links to
+outside calendars and weather, stays in `docs/IDEAS.md`. MP-1b
 and MP-2 are built; the ring takes over their "done when". The rest of `docs/MASTER-PLAN.md` keeps its order.
 
 ## 11. The owner decides
 Decided 2026-12-25: the direction (the mix, no straight line).
 Open: 1. This plan. 2. Closing PR 202 after its useful parts move. 3. Looking for and downloading new free photos.
+4. Picture inside the ring or behind the page. 5. Places in the circle after a tap, or only a list. 6. The new page colour and letters.
+7. Places in the backup file or not.
+Two separate reviewers scored the first version on 2026-12-25: design 73 and 69, plan 59 and 61, pass mark 85. This text is the corrected
+plan and has no new score. It goes to the owner for approval only after both pass.
