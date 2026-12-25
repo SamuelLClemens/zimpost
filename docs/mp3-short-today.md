@@ -46,3 +46,9 @@ phone, such as the To-do notification switch: the permission belongs to the phon
 ## "Tap a gap to fill it"
 It exists through the Dayline: tap a free time on the rail or the weather picture, then "Add at"; the quick add
 takes that time and the person types and saves. Nothing new is built; a browser test proves it.
+
+## Not met: both Next rows on the first screen
+At 375 x 812 with insets the tab bar starts at 713 px. The whole Now card fits above it, also with the weather
+picture showing. The Next card ends at 874 px with the weather picture (161 px too low) and at 852 px without a
+weather reading in a test with one very long title (139 px). Closing the gap needs a change to the sky header or
+the day line (a shorter photo, a folded weather picture, or Next side by side), which this slice does not make.

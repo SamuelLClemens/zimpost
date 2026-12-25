@@ -145,9 +145,9 @@ def main():
         c.ok(not js("[...document.querySelectorAll('.today-top *')].some((e) => /overdue|missed|late\\b/i.test(e.childNodes.length === 1 ? e.textContent : ''))"), "no overdue or missed words")
 
         now_title = js("document.querySelector('.now-title').textContent")
+        c.ok(js("['done','keep','later','drop'].every((a) => document.querySelector('.now [data-act=' + a + ']'))") is True, "Now has Done, Today, Later and Drop")
         now_id = js("document.querySelector('.now [data-act=later]').dataset.id")
         before = tasks()["live"]
-        c.ok(js("['done','keep','later','drop'].every((a) => document.querySelector('.now [data-act=' + a + ']'))") is True, "Now has Done, Today, Later and Drop")
 
         # Today on an old task: it becomes today's; Undo gives the old day back.
         click(".now [data-act=keep]")
@@ -259,6 +259,10 @@ def main():
         settle()
         hit = [v for v in tasks()["live"].values() if v[2] == "Fill the gap"]
         c.ok(bool(hm) and hm > "10:00" and hit and hit[0][0] == today, "a tap on a free time fills it and the typed task is saved", f"{hm} {hit}")
+
+        cdp.call("Page.navigate", url=srv.url + "?due#/lists")
+        c.ok(h.wait_for(cdp, "/tasks due:/.test(document.body.innerText)", timeout=15), "the tasks-due bar still shows on Lists")
+        load("big")
 
         # Large text: the words wrap, nothing is cut and nothing runs off the side.
         js("(() => { document.documentElement.style.fontSize = '200%'; return true; })()")

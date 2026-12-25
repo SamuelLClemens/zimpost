@@ -101,6 +101,9 @@ def main():
         c.ok(cls < 0.1, "layout shift of four loads, median under 0.1", f"{cls} of {shifts}")
         c.ok(m["sw"] <= m["W"], "scroll width equals the viewport", f"{m['sw']} of {m['W']}")
         limit = m["barTop"] if width < 1024 else m["H"]
+        c.ok(width >= 900 or m["now"][1] <= limit, "MP-3: the whole Now card, with the weather picture showing, is on the first screen", f"{m['now'][1]} of {limit}")
+        if os.environ.get("LIST"):
+            print("   next ends", cdp.value("Math.round(document.querySelector('.tl .nx').getBoundingClientRect().bottom + scrollY)"), "of", limit)
         # ZP-RD2-2: the Dayline sits above, so the card may end below the fold; its title (what is next) must not.
         c.ok(m["nowTitle"] == want and m["nowText"][1] <= limit, "Now holds the first item by the rule and its title sits above the fold", f"{m['nowTitle']} {m['nowText']} of {limit}")
         c.ok(m["nextRows"] == 2, "Next holds two rows", str(m["nextRows"]))

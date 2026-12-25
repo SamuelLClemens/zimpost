@@ -1686,7 +1686,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-single] .wcard::after { width: 56px; height: 56px; opacity: 0.4; }
 .stack[data-tiles] .wcard[data-collapsed="1"] { min-height: 96px; }
 @media (max-width: 599px) {
-  .now-body { padding: var(--sp-4); }
+  .now-body { padding: var(--sp-2) var(--sp-4); gap: var(--sp-1); }
   .now-title { font-size: 24px; }
 }
 
