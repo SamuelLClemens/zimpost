@@ -178,7 +178,7 @@ Source: `docs/phone-checkup-design.md`.
 
 ### 4.12 After Life (private folder)
 Source: `docs/after-life-design.md`.
-- Owner's five sections first: funeral wishes, will (where the paper is, optional labelled copy), notes for the kids (one folder per child), passwords and access for the wife, where to find things; suggested sections are optional. Each note carries a "Last checked" date and "Give to my wife after" or "Keep private".
+- Owner's five sections first: funeral wishes, will (where the paper is, optional labelled copy), per-person folders (one per child), passwords and access for a trusted person, where to find things; suggested sections are optional. Each note carries a "Last checked" date and "Give to the trusted person after" or "Keep private".
 - Design stance: security first, modelled on Signal; our server never reads it; content in its own encrypted store; handover requires request, wait (default 30 days), and a Deny the owner can use. Rename only the display name (id `fd-gone` kept). Passwords: point to a real password manager with emergency access.
 - Wording rule: no After Life content in logs, export, sync, AI or on the wall. Legal points go to the owner's end consultation.
 
@@ -305,7 +305,7 @@ Direction A is chosen, so the order above stands. Picks and the canvas link: `do
 9. **ZP-MEASURE-2:** yes to installing Lighthouse and axe-core; a phone session for iPhone, VoiceOver, update check.
 10. **Self-hosted web font:** open since `design-large-update.md` section 8; system font stays unless the owner picks one.
 11. **Write `docs/DESIGN.md`:** the one-page agent brief (memory rule 2026-12-17). Proposed content: sections 2 and 3 of this master. Owner may say no.
-12. **After Life:** AL-Q1 to AL-Q8 (handover, wait 30 days, passwords, unlock, server copy, kit, kids, start with rename). **Sports:** which sports first; ESPN personal-use route; legal question on betting lines. **Sharing:** D-S1 to D-S11 (D-S10 has no default). **Phone Checkup:** battery wording review.
+12. **After Life:** AL-Q1 to AL-Q8 (handover, wait 30 days, passwords, unlock, server copy, kit, per-person folders, start with rename). **Sports:** which sports first; ESPN personal-use route; legal question on betting lines. **Sharing:** D-S1 to D-S11 (D-S10 has no default). **Phone Checkup:** battery wording review.
 13. **Branch cleanup:** old branches (`draft/e1-sports`, `e5-habits`, `e6-people`, `e7-meals`, `draft/d0-sharing-design`, `docs/zp-d0-fix`, `draft/phone-checkup-design`) hold nothing of value per the audit; deletion needs the owner's approval. This master recommends keeping them until the owner signs a list.
 14. **Old merged-session cleanup:** the coordinator asked to show a list before old sessions are removed; none is touched by this file.
 

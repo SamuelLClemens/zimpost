@@ -50,5 +50,5 @@ owner's named internal contacts.
 - All keys server-side in Pages Functions; cache to stay inside every limit.
 
 ## Owner-added requirement (2026-12-02)
-Sharing like Lego: wife and children can be looped into any or all pieces, or have their own
+Sharing like Lego: household members can be looped into any or all pieces, or have their own
 spaces, with pieces visible to others inside one shared Zimpost structure.

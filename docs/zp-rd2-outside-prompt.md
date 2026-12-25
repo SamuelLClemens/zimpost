@@ -24,7 +24,7 @@ What the owner asked for, in their words
 - Large tiles that fold and reopen. The most customisable look and layout you can design.
 - New features that are truly useful every day.
 - The best style and the best UX. No gimmick, and no pill "chips" everywhere.
-- The owner has ADHD: calm, clear, one obvious next step, little text.
+- Design for easy focus: calm, clear, one obvious next step, little text.
 
 Hard limits
 - Phone first: 375 px wide, one thumb, touch targets at least 44 px. Must also work at 320 px
