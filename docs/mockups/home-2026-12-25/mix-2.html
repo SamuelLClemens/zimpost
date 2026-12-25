@@ -7,9 +7,9 @@
 <script src="data.js"></script>
 <style>
 @font-face { font-family: Fraunces; src: url(fraunces-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --page: #e8ecf1; --ink: #10182b; --soft: #465068; --line: #b4bdca; --void: #c3cbd6; --bar: #5d7291; --hot: #b5330c; --sun: #a86a00; --moon: #5b6685; --rain: #14508f; color-scheme: light;
+:root { --page: #e8ecf1; --ink: #10182b; --soft: #465068; --line: #b4bdca; --void: #c3cbd6; --bar: #5d7291; --hot: #b5330c; --sun: #a86a00; --moon: #5b6685; --rain: #14508f; --p1: #006a5e; --p2: #7b2d8e; color-scheme: light;
   --show: Didot, "Bodoni 72", Fraunces, Georgia, serif; --text: "Avenir Next", Avenir, "Segoe UI", Roboto, system-ui, sans-serif; --tight: "Avenir Next Condensed", "Roboto Condensed", var(--text); }
-:root[data-theme=dark] { --page: #070a13; --ink: #eef1f7; --soft: #a5afc4; --line: #2c3548; --void: #283146; --bar: #8b9dbd; --hot: #ff9466; --sun: #f0c060; --moon: #a9b5d4; --rain: #7fbcff; color-scheme: dark; }
+:root[data-theme=dark] { --page: #070a13; --ink: #eef1f7; --soft: #a5afc4; --line: #2c3548; --void: #283146; --bar: #8b9dbd; --hot: #ff9466; --sun: #f0c060; --moon: #a9b5d4; --rain: #7fbcff; --p1: #5fd6c2; --p2: #d9a2ff; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
@@ -101,17 +101,20 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
 .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .4rem 1.25rem 0; text-align: center; font-variant-numeric: tabular-nums; }
 .strip svg { display: block; width: 2.9rem; height: 2.9rem; margin: 0 auto .2rem; } .strip span { display: block; font: 600 .875rem/1.25 var(--tight); color: var(--soft); } .strip b { display: block; font-size: 1rem; }
 .flow .strip { grid-template-columns: 1fr 1fr; row-gap: .75rem; }
-/* other places */
-.mid { position: absolute; display: flex; flex-direction: column; justify-content: center; border-radius: 50%; background: rgb(7 10 19 / .74); color: #fff; padding: 0 7%; pointer-events: none; }
-.mid p { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .35rem; align-items: baseline; font: 600 .9375rem/1.75 var(--tight); font-variant-numeric: tabular-nums; } .mid p span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mid b { font-size: 1.0625rem; } .mid b i { font: 600 .875rem var(--tight); }
-.mid p.few { display: block; text-align: center; }
+/* two added places: each its own colour, always with letters and name, and its own kind of line */
+.p0 { --c: var(--ink); } .p1 { --c: var(--p1); } .p2 { --c: var(--p2); }
+.far p { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto auto; column-gap: .6rem; align-items: baseline; color: var(--c); font-size: .9375rem; line-height: 1.6; font-weight: 700; font-variant-numeric: tabular-nums; }
+.far i { font-style: normal; } .far .n, .places .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow .far p { display: block; } .flow .far p > * { margin-right: .5rem; white-space: normal; }
+.mid { position: absolute; display: flex; flex-direction: column; justify-content: center; border-radius: 50%; background: rgb(7 10 19 / .8); --p1: #5fd6c2; --p2: #d9a2ff; --ink: #fff; color: #fff; padding: 0 7%; pointer-events: none; }
+.mid p { text-align: center; font: 700 1rem/1.2 var(--tight); color: var(--c); padding: .15rem 0; font-variant-numeric: tabular-nums; } .mid p span { display: block; font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mid p b + b { margin-left: .5rem; }
 .mid.say { align-items: center; text-align: center; padding: 0 12%; background: rgb(7 10 19 / .8); } .mid.say > * { display: block; }
 .mid.say b { font: 400 2.3rem/1 var(--show); font-variant-numeric: lining-nums; } .mid.say p { font: 600 1.0625rem/1.25 var(--text); padding-top: .35rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .mid.say span { font: 600 .9375rem/1.4 var(--text); }
 .mid.say button { pointer-events: auto; min-height: 44px; padding: 0 .75rem; font: 700 1rem/1 var(--text); text-decoration: underline; text-underline-offset: .25em; }
 .hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: .5rem; } .hours th, .hours td { text-align: left; font-weight: 500; padding: .35rem .5rem .35rem 0; border-top: 1px solid var(--line); vertical-align: top; } .hours thead th { font-weight: 700; border: 0; } .hours .is { font-weight: 700; }
 .badge { font: 700 .75rem var(--text); fill: var(--page); text-anchor: middle; dominant-baseline: central; }
-.places { padding: .4rem 1.25rem 0; } .places ul { list-style: none; padding: 0; } .places li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; align-items: baseline; padding: .5rem 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.places small { grid-column: 2 / -1; color: var(--soft); font-size: .875rem; } .places i { font-style: normal; color: var(--soft); font-weight: 700; }
+.places { padding: .4rem 1.25rem 0; } .places ul { list-style: none; padding: 0; } .places li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto auto; column-gap: .6rem; align-items: baseline; padding: .5rem 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.places small { grid-column: 2 / -1; color: var(--soft); font-size: .875rem; } .places i { font-style: normal; font-weight: 700; } .places i, .places .n, .places b { color: var(--c); } .places svg { display: block; width: 1.7rem; height: .5rem; }
 .places button { min-height: 44px; color: var(--soft); text-decoration: underline; text-underline-offset: .3em; }
 /* the picture behind the whole page */
 .bg { display: none; }
@@ -139,6 +142,7 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
   <h1 class="vh">Today</h1>
   <section class="head" aria-label="Next">
     <p class="date"><span id="date"></span><span id="wxline"></span></p>
+    <div class="far" id="far"></div>
     <div class="next" id="next"></div>
   </section>
   <section class="dial" aria-label="The whole day">
@@ -179,7 +183,7 @@ const PICS = { night: skyPic('night', 'tatra', ['joshua', 'joshua-wide']), sunse
 if (sky) for (const n of (Q.get('no') || '').split(',')) if (n in sky) sky[n] = null;
 /* Other places. Made-up choice. The phone clock is one hour ahead of UTC; the browser's own zone table does the sums, clock changes and dates included. */
 const ALL = [['New York', 'America/New_York'], ['London', 'Europe/London'], ['Tokyo', 'Asia/Tokyo'], ['Auckland', 'Pacific/Auckland'], ['Kathmandu', 'Asia/Kathmandu'], ['Honolulu', 'Pacific/Honolulu'], ['San Francisco', 'America/Los_Angeles']];
-const PLACES = ALL.slice(0, Math.min(ALL.length, +(Q.get('places') ?? 4))), [Y, MO, D] = (Q.get('date') || (day.date.includes('28') ? '2027-01-28' : '2027-01-20')).split('-').map(Number);
+const PLACES = (Q.get('far') || '0,1').split(',').map((i) => ALL[+i]).filter(Boolean).slice(0, Math.min(2, +(Q.get('places') ?? 2))), [Y, MO, D] = (Q.get('date') || (day.date.includes('28') ? '2027-01-28' : '2027-01-20')).split('-').map(Number);
 const inst = (m, plus = 0) => new Date(Date.UTC(Y, MO - 1, D + plus, 0, m - 60)), DAYS7 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function there(zone, m, plus = 0) { const t = inst(m, plus), p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(t).map((x) => [x.type, +x.value]));
   const local = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute), diff = Math.round((local - t) / 6e4) - 60, date = Math.round((Date.UTC(p.year, p.month - 1, p.day) - Date.UTC(Y, MO - 1, D + plus)) / 864e5);
@@ -188,6 +192,9 @@ function there(zone, m, plus = 0) { const t = inst(m, plus), p = Object.fromEntr
 const code = (n) => (n.includes(' ') ? n.split(' ').map((x) => x[0]).join('') : n.slice(0, 2));
 const gap = (d) => d === 0 ? 'same time' : span(Math.abs(d)) + (d > 0 ? ' ahead' : ' behind');
 function soon(zone) { const d0 = there(zone, 720).diff; for (let i = 1; i <= 7; i++) { const t = there(zone, 720, i); if (t.diff !== d0) return `clock changes ${t.wd}, then ${gap(t.diff)}`; } return ''; }
+/* made-up temperatures for the added places, one value for each hour of the phone's day */
+const FARTEMP = PLACES.map(([, z], i) => Array.from({ length: 24 }, (_, h) => Math.round([-1, 8][i] + 4 * Math.cos((there(z, h * 60).m / 60 - 15) * Math.PI / 12))));
+const DASH = ['', '6 4', '1.5 4'], when = (t) => (t.date ? t.wd + ' ' : '') + hhmm(t.m), warm = (v) => full('temp', v);
 let picked = null, item = new URLSearchParams(location.search).get('show') || 'temp', wide2 = false, past = false, pin = null, hours = false;
 
 /* One entry per item: the list the ring can show. units: [label, change, decimals] */
@@ -222,6 +229,10 @@ const wet = () => { if (!wx) return null; const a = wx.rainMm.findIndex((v, h) =
 const runs = (up, down) => up == null && down == null ? [] : up == null ? [[0, down]] : down == null ? [[up, 1440]] : up < down ? [[up, down]] : [[0, down], [up, 1440]];
 
 let geo = null;
+/* where the letters of the added places stand; two that would touch move apart, their line still shows the true time */
+function hands(k, r, rem) { const q = 12.5 * k * (rem > 20 ? 1.4 : 1), d = r - q - k, step = (q * 2 + 2) / d * 720 / Math.PI, L = PLACES.map(([n, z], i) => { const m = there(z, now).m; return { n, i: i + 1, m, at: m, q, d }; });
+  if (L.length > 1) { const [a, b] = L, g = (b.m - a.m + 2160) % 1440 - 720, s = g < 0 ? -1 : 1; if (Math.abs(g) < step) { const push = (step - Math.abs(g)) / 2; a.at = (a.m - s * push + 1440) % 1440; b.at = (b.m + s * push + 1440) % 1440; } }
+  return L; }
 function draw() {
   lanes();
   const rem = parseFloat(getComputedStyle(root).fontSize), flow = innerWidth / rem < 17; document.body.classList.toggle('flow', flow);
@@ -250,10 +261,10 @@ function draw() {
   if (!quiet) {
     o += '<g class="wx">';
     if (item === 'zone') {
-      /* the same 24-hour clock with more hands: each number stands at the time it is there now */
-      const q = 11.5 * k * (rem > 20 ? 1.5 : 1), d = foot + 16 * k * (rem > 20 ? 1.3 : 1), step = (q * 2 + 2) / d * 720 / Math.PI, L = PLACES.map(([n, z]) => ({ n, m: there(z, now).m })).sort((a, b) => a.m - b.m); let last = -1e4;
-      for (const p of L) { p.at = Math.max(p.m, last + step); last = p.at; }
-      for (const p of L) { const [x, y] = pt(p.at, d); o += `<path d="M${P(p.m, foot - 4 * k)}L${P(p.at, d)}" stroke="var(--ink)" stroke-width="${2 * k}"/><circle cx="${x}" cy="${y}" r="${q}" fill="var(--ink)"/><text class="badge" x="${x}" y="${y}">${code(p.n)}</text>`; }
+      /* the same 24-hour clock with more hands: each place stands at the time it is there now, inside the band; its temperature runs outside */
+      const all = [wx.temp, ...FARTEMP], lo = Math.min(...all.flat()), hi = Math.max(lo + 8, ...all.flat()), up = (x) => foot + 6 * k + 34 * k * (x - lo) / (hi - lo);
+      all.forEach((v, i) => { o += `<g class="p${i}"><path d="M${v.map((x, h) => P(h * 60 + 30, up(x))).join('L')}" fill="none" stroke="var(--c)" stroke-width="${2.5 * k}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/><circle cx="${pt(now, up(at(v, now - 30, 60)))[0]}" cy="${pt(now, up(at(v, now - 30, 60)))[1]}" r="${4 * k}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/></g>`; });
+      for (const p of hands(k, r, rem)) { const [x, y] = pt(p.at, p.d); o += `<g class="p${p.i}"><path d="M${P(p.m, r + 5 * k)}L${P(p.at, p.d)}" stroke="var(--c)" stroke-width="${3 * k}"/><circle cx="${x}" cy="${y}" r="${p.q}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/><text class="badge" x="${x}" y="${y}">${code(p.n)}</text></g>`; }
     } else if (item === 'sky') {
       /* the times stand in the corners; here the sun and the moon stand where they rise, are now, and set */
       const body = (m, d, moon, q) => { const [x, y] = pt(m, d); return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 2 * k}" fill="var(--page)"/>${moon ? moonFace(q) : `<circle r="${q}" fill="#ffc83d" stroke="var(--sun)"/>`}</g>`; };
@@ -275,7 +286,7 @@ function draw() {
     o += '</g>';
   }
   /* hours */
-  for (let h = 0; h < 24; h++) { const near = sky && item !== 'zone' && turns().some(([, m]) => m != null && Math.abs((m - h * 60 + 2160) % 1440 - 720) < 52 * (rem > 20 ? 1.5 : 1)); if (near) continue; if (h % (rem > 20 ? 6 : 3)) o += `<path d="M${P(h * 60, r - 5 * k)}L${P(h * 60, r - 2 * k)}" stroke="var(--soft)" stroke-width="${1.25 * k}"/>`; else o += text(h * 60, rh, String(h), 'num').svg; }
+  for (let h = 0; h < 24; h++) { const near = sky && !(quiet && item === 'zone') && (item === 'zone' ? hands(k, r, rem).map((p) => [0, p.at]) : turns()).some(([, m]) => m != null && Math.abs((m - h * 60 + 2160) % 1440 - 720) < 52 * (rem > 20 ? 1.5 : 1)); if (near) continue; if (h % (rem > 20 ? 6 : 3)) o += `<path d="M${P(h * 60, r - 5 * k)}L${P(h * 60, r - 2 * k)}" stroke="var(--soft)" stroke-width="${1.25 * k}"/>`; else o += text(h * 60, rh, String(h), 'num').svg; }
   /* plans: only the next one is in the strong colour */
   const star = picked || nextUp(), solid = sky ? '#fff' : 'var(--ink)', edge = sky ? '#0b1230' : 'var(--page)';
   for (const e of events) { const big = e === star, pad = (big && e.of === 1 ? 2 : e.of > 1 ? 2.5 : 5) * k, gap = 2 * k, each = (thick - pad * 2 - gap * (e.of - 1)) / e.of, hiR = foot - pad - e.lane * (each + gap), a = e.a, b = Math.max(e.b, e.a + 12);
@@ -301,7 +312,9 @@ const turns = () => Object.keys(NAMES).map((n) => [n, sky[n]]).sort((a, b) => (a
 function strip() {
   $('strip').hidden = !sky || item === 'zone'; $('places').hidden = item !== 'zone';
   if (sky) $('strip').innerHTML = turns().map(([n, m]) => `<div><svg viewBox="-10.5 -10.5 21 21" aria-hidden="true"${m == null ? ' opacity=".55"' : ''}>${pict(n, 10)}</svg><span>${NAMES[n]}</span><b>${m == null ? 'not today' : hhmm(m)}</b></div>`).join('');
-  $('places').innerHTML = `<ul>${PLACES.map(([n, z], i) => { const t = there(z, now), c = soon(z); return `<li><i>${code(n)}</i><span>${n}</span><b>${t.date ? t.wd + ' ' : ''}${hhmm(t.m)}</b><small>${gap(t.diff)}${c ? ', ' + c : ''}</small></li>`; }).join('')}</ul><button>${PLACES.length ? 'Add or remove places' : 'Add a place'}</button>`;
+  const line = (i) => `<svg viewBox="0 0 27 8" aria-hidden="true"><path d="M1 4H26" stroke="var(--c)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/></svg>`, h = Math.floor(now / 60);
+  $('places').innerHTML = `<ul><li class="p0"><i>${line(0)}</i><span class="n">Here</span><b>${hhmm(now)}</b>${wx ? `<b>${warm(wx.temp[h])}</b>` : ''}</li>${PLACES.map(([n, z], i) => { const t = there(z, now), c = soon(z); return `<li class="p${i + 1}"><i>${code(n)}${line(i + 1)}</i><span class="n">${n}</span><b>${when(t)}</b><b>${warm(FARTEMP[i][h])}</b><small>${gap(t.diff)}${c ? ', ' + c : ''}</small></li>`; }).join('')}</ul>${PLACES.length < 2 ? '<button>Add a place</button>' : ''}`;
+  $('far').innerHTML = PLACES.map(([n, z], i) => `<p class="p${i + 1}"><i>${code(n)}</i><span class="n">${n}</span><b>${when(there(z, now))}</b><b>${warm(FARTEMP[i][h])}</b></p>`).join('');
 }
 /* on the first screen no line is cut by the add line: a line that would be cut starts below it */
 function clearDock() {
@@ -320,8 +333,9 @@ function tell(m) {
 function mid(m) {
   const say = pin != null && item !== 'zone' && !document.body.classList.contains('flow'); $('mid').classList.toggle('say', say);
   if (say) { const { e, v, what, till } = tell(pin); $('mid').hidden = false; $('mid').innerHTML = `<b>${hhmm(pin)}</b><p>${esc(what)}</p><span>${till.trim()}</span>${v ? `<span>${v}</span>` : ''}${e || pin <= now ? '' : `<button id="addat">Add at ${hhmm(pin)}</button>`}`; return; }
-  const flow = document.body.classList.contains('flow'), on = item === 'zone' && !flow && PLACES.length > 0; $('mid').hidden = !on; if (!on) return;
-  const max = PLACES.length > 4 ? 3 : 4; $('mid').innerHTML = PLACES.slice(0, max).map(([n, z], i) => { const t = there(z, m); return `<p><span>${n}</span><b>${t.date ? `<i>${t.wd}</i> ` : ''}${hhmm(t.m)}</b></p>`; }).join('') + (PLACES.length > max ? `<p class="few">${PLACES.length - max} more below</p>` : '');
+  const flow = document.body.classList.contains('flow'), on = item === 'zone' && !flow && !!wx; $('mid').hidden = !on; if (!on) return;
+  const h = Math.min(23, Math.floor(m / 60)), one = (i, n, t, v) => `<p class="p${i}"><span>${n}</span><b>${t}</b><b>${v}</b></p>`;
+  $('mid').innerHTML = one(0, 'Here', hhmm(m), show(ITEMS.temp, wx.temp[h])) + PLACES.map(([n, z], i) => one(i + 1, n, when(there(z, m)), show(ITEMS.temp, FARTEMP[i][h]))).join('');
 }
 function moonFace(q) { const f = sky.moonLit, x = q * Math.abs(1 - 2 * f), s = sky.moonWaxing ? 1 : 0; return `<circle r="${q}" fill="#39446b"/><path d="M0 ${-q}A${q} ${q} 0 0 ${s} 0 ${q}A${x} ${q} 0 0 ${f > .5 ? s : 1 - s} 0 ${-q}Z" fill="#f4f1e6"/><circle r="${q}" fill="none" stroke="var(--moon)"/>`; }
 /* the corner tells what the finger is on; without a finger, the value now */
