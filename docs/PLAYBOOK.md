@@ -83,8 +83,8 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - Public repository: audit scores and personal details stay in the workspace `reports/`, never here.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
     direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab: replaced by the tabs decision below.
-    Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). The wait for the tester study is over (next line).
-  - 2026-12-23 (owner): the tester-study freeze is lifted; ZP-RD2 onward may start.
+    Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). The tester-study freeze is lifted; ZP-RD2 onward may start.
+  - 2026-12-25 (owner picks): the home page becomes a 24-hour ring, picture inside, other places after a tap, three places at most. Plan `docs/home-plan.md` is NOT approved yet: no product code before the yes.
   - 2026-12-23 (owner): the ambitious redesign (`docs/IDEAS.md`, 2026-12-23 list) starts with three mock-ups on one phone page, a fresh
     critic, then the owner picks. Sky photos: a hand-picked free-licence set in the app plus the person's own photos (device only).
   - 2026-12-23 (owner pick, ZP-RD2-MOCK): build the Dayline as the base, mixed with the best of the other two, the most

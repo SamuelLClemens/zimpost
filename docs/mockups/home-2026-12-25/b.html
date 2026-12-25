@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Today</title>
+<script src="data.js"></script>
+<style>
+@font-face { font-family: "Fraunces"; src: url("fraunces-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --paper: #f3f6f5; --ink: #0c2a45; --soft: #48617a; --hair: #b4c1ca; --faint: #7a90a1; --lit: #ffffff; --shade: #0c2a45;
+  --sun: #ffc61f; --spot: #bf1a45; --line: #0c2a45; --rain: #0c2a45;
+  --display: Didot, "Bodoni 72", "Fraunces", "Noto Serif Display", serif;
+  --text: "Avenir Next", Avenir, "Roboto", system-ui, sans-serif;
+  --tight: "Avenir Next Condensed", "Avenir Next", "Roboto Condensed", "Roboto", system-ui, sans-serif;
+  --m: 1.25rem;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --paper: #04192e; --ink: #eaf2f7; --soft: #9fb6c9; --hair: #2b4a66; --faint: #55748e; --lit: #eaf2f7; --shade: #04192e;
+  --sun: #ffcb3d; --spot: #ff8ba3; --line: #6fa3c9; --rain: #bfe0f5;
+  color-scheme: dark;
+}
+@media (max-width: 420px) { :root { --m: min(1.25rem, 22px); } }
+* { box-sizing: border-box; }
+html { background: var(--paper); scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 1rem/1.3 var(--text); }
+main { max-width: 90rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + .9rem) var(--m) 1.5rem; padding-bottom: calc(var(--dock, 7rem) + 1.5rem); }
+button, input, a { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; margin: 0; text-align: left; border-radius: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--spot); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* date */
+.date { margin: 0; display: flex; justify-content: space-between; gap: 1rem; font-size: .95rem; color: var(--soft); min-height: 1.3em; }
+.read { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* what is next */
+.next { padding: 1.15rem 0 0; }
+.next h1 { margin: 0; font-weight: 400; }
+.next button { display: block; width: 100%; }
+.when { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .8rem; color: var(--spot); }
+.when b { font: 400 2.6rem/1 var(--display); letter-spacing: -.01em; font-variant-numeric: lining-nums; }
+.when span { font: 600 1.15rem/1.2 var(--text); }
+.what { display: block; font: 400 4rem/.87 var(--display); letter-spacing: -.025em; margin: .06em 0 0 -.03em; padding-bottom: .16em; text-wrap: balance; overflow-wrap: anywhere; }
+.what.long { letter-spacing: -.012em; line-height: 1.06; }
+.more { color: var(--soft); font-size: 1rem; }
+
+/* the strip */
+.strip { position: relative; margin-top: .9rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.strip svg { position: absolute; inset: 0; overflow: visible; display: block; }
+.strip i { position: absolute; font: 600 .8rem/1 var(--tight); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; color: var(--ink); }
+.strip i.mark { background: var(--paper); }
+.strip i.temp em { font: 500 .8em/1 var(--text); }
+.strip i.hour { color: var(--soft); }
+.strip i.now { color: var(--spot); font-weight: 700; }
+.strip i.temp { font: 400 1.15rem/1 var(--display); }
+.strip i.rainw { background: var(--paper); padding: .1em .25em; }
+.strip i svg { position: static; display: inline-block; vertical-align: -.1em; width: .85em; height: .85em; margin: 0 .2em 0 0; }
+.town { position: absolute; left: 0; right: 0; padding-top: .8rem; }
+.town button { min-height: 44px; font: 400 1.45rem/1.15 var(--display); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.town p { margin: .3rem 0 0; color: var(--soft); font-size: .95rem; }
+
+/* the rest: every rule under a line is the same axis as the strip */
+.rest { list-style: none; margin: .7rem 0 0; padding: 0; }
+.rest button { width: 100%; min-height: 2.9rem; min-height: max(44px, 2.75rem); display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .8rem; padding: .7rem 0 .55rem; position: relative; }
+.rest .t { font: 400 1.4rem/1 var(--display); font-variant-numeric: lining-nums; flex: none; min-width: 3.5rem; }
+.rest .n { flex: 1 1 6.3rem; font-size: 1.08rem; line-height: 1.22; min-width: 0; overflow-wrap: anywhere; }
+.rest .u { color: var(--soft); font-size: .95rem; white-space: nowrap; }
+.rest button::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--hair); }
+.rest button::after { content: ""; position: absolute; left: calc(var(--a) * 100%); width: max(4px, calc((var(--z) - var(--a)) * 100%)); bottom: -1px; height: 4px; background: var(--ink); }
+.rest .on .t { color: var(--spot); }
+.rest .on button::after { background: var(--spot); }
+.rest .past .t, .rest .past .n { color: var(--soft); }
+.rest .past button::after { background: var(--faint); }
+.earlier { min-height: 44px; min-width: 44px; color: var(--soft); font-size: .95rem; padding: .4rem 0; }
+.earlier::after { content: "+"; margin-left: .45em; }
+.earlier[aria-expanded=true]::after { content: "\2212"; }
+
+/* no time */
+.loose { margin-top: 1.5rem; }
+.loose h2 { margin: 0; font: 400 1.4rem/1.2 var(--display); }
+.loose ul { list-style: none; margin: .1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.loose button, .loose a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: .55rem; color: var(--soft); text-decoration: none; }
+.loose button::before { content: ""; width: .8rem; height: .8rem; border: 1.5px solid currentColor; border-radius: 50%; flex: none; }
+.loose [aria-pressed=true] { text-decoration: line-through; }
+.loose [aria-pressed=true]::before { background: currentColor; }
+.loose a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+
+/* dock */
+.dock { position: fixed; inset: auto 0 0; background: var(--paper); padding: 0 var(--m) env(safe-area-inset-bottom); z-index: 2; }
+.dock > * { max-width: calc(90rem - 2 * var(--m)); margin: 0 auto; }
+.add { display: flex; align-items: center; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.add input { flex: 1; min-width: 0; height: max(48px, 2.3rem); border: 0; background: none; padding: 0; font-size: 1.1rem; border-radius: 0; appearance: none; outline-offset: -2px; }
+.add input::placeholder { color: var(--soft); opacity: 1; }
+.add button { min-width: 48px; min-height: 48px; font: 400 2.1rem/1 var(--display); color: var(--spot); text-align: right; }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .5rem; }
+.bar a { min-width: 44px; min-height: max(46px, 1.5rem); display: flex; align-items: center; justify-content: center; text-decoration: none; font: 500 .95rem/1 var(--tight); color: var(--soft); }
+.bar.two { justify-content: flex-start; column-gap: 1rem; }
+.bar a[aria-current] { color: var(--ink); font-weight: 700; box-shadow: inset 0 3px 0 var(--ink); }
+@media (max-height: 520px) { .dock { position: static; } main { padding-bottom: 1rem; } }
+
+@media (min-width: 900px) {
+  :root { --m: 3rem; }
+  main { padding-top: 1.2rem; } .next { padding-top: .5rem; } .loose li { line-height: 1; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(17rem, 32vw)); gap: 3rem; align-items: end; }
+  .loose { margin: 0 0 .9rem; }
+  .loose ul { display: block; }
+  .loose ul.places li { display: inline-block; margin-right: 1.5rem; }
+  .when b { font-size: 3.4rem; } .when span { font-size: 1.4rem; }
+  .strip i { font-size: .95rem; } .strip i.temp { font-size: 1.5rem; }
+  .rest { position: relative; margin-top: .4rem; }
+  .rest li { position: absolute; }
+  .rest button { width: 100%; flex-wrap: nowrap; gap: .5rem; padding: .75rem 0 .3rem; min-height: 44px; }
+  .rest button::before { display: none; }
+  .rest button::after { left: var(--sx, 0px); width: var(--sw, 4px); top: 0; bottom: auto; }
+  .rest .t { min-width: 0; }
+  .rest .n { flex: 0 1 auto; }
+  .dock > * { margin: 0; }
+  .dock { display: flex; gap: 3rem; }
+  .dock::before { content: ""; position: absolute; left: var(--m); right: var(--m); top: 0; height: 2px; background: var(--ink); }
+  .add { flex: 1; border: 0; }
+  .bar { gap: 2rem; align-items: center; } .bar a { min-height: 56px; }
+}
+@media (prefers-reduced-motion: no-preference) { .rest button::after { transition: height .2s; } }
+.rest button[aria-expanded=true]::after { height: 7px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="date"><span id="date"></span><span class="read" id="read" aria-hidden="true"></span></p>
+  <div class="top">
+    <section class="next" id="next" aria-label="Next"></section>
+    <section class="loose" id="loose" aria-label="Whenever"></section>
+  </div>
+  <p class="sr" id="say"></p>
+  <div class="strip" id="strip"></div>
+  <section id="sched" aria-label="Schedule"></section>
+</main>
+<div class="dock">
+  <form class="add" id="add" autocomplete="off">
+    <input id="line" type="text" aria-label="Add something" placeholder="Add, like 16:30 dentist" enterkeyhint="done">
+    <button aria-label="Add">+</button>
+  </form>
+  <nav class="bar" aria-label="Main">
+    <a href="#" aria-current="page">Today</a><a href="#">News</a><a href="#">Calendar</a><a href="#">Lists</a><a href="#">More</a>
+  </nav>
+</div>
+<p class="sr" role="status" id="status"></p>
+<script>
+(() => {
+const { day, now } = VIEW, sky = day.sky, wx = day.weather;
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in n ? n[k] = v : n.setAttribute(k, v); n.append(...kids); return n; };
+const svg = (tag, attrs, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
+const mins = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const clock = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const span = (m) => { const h = Math.floor(m / 60), r = m % 60; return [h && h + ' h', (r || !h) && r + ' min'].filter(Boolean).join(' '); };
+const at = (arr, m) => { const i = Math.min(m / 15, 96), a = Math.floor(i), b = Math.min(a + 1, 96); return arr[a] + (arr[b] - arr[a]) * (i - a); };
+const wide = () => matchMedia('(min-width: 900px)').matches;
+const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+
+const events = day.events.map((e) => ({ title: e.title, a: mins(e.from), z: mins(e.to) }));
+const tasks = [...day.tasks];
+let showPast = false;
+
+const nextUp = () => events.filter((e) => e.a > now).sort((p, q) => p.a - q.a)[0];
+const isPast = (e) => e.z <= now;
+const isOn = (e) => e.a <= now && e.z > now;
+
+/* What comes next in the sky, used only when no event is ahead */
+function skyNext() {
+  if (!sky) return '';
+  if (sky.sunrise > now) return 'Sun up in ' + span(sky.sunrise - now);
+  if (sky.sunset > now) return 'Sun down in ' + span(sky.sunset - now);
+  return 'Sun up in ' + span(sky.sunriseTomorrow + 1440 - now);
+}
+
+function drawNext() {
+  const e = nextUp(), box = $('next');
+  const what = el('span', { className: 'what' });
+  let h;
+  if (e) {
+    what.textContent = e.title;
+    const more = el('span', { className: 'more', hidden: true }, 'until ' + clock(e.z));
+    const b = el('button', { type: 'button' }, el('span', { className: 'when' }, el('b', {}, clock(e.a)), el('span', {}, 'in ' + span(e.a - now)), more), what);
+    b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); };
+    h = el('h1', {}, b);
+  } else {
+    what.textContent = events.length ? 'All done' : 'Wide open';
+    h = el('h1', {}, el('span', { className: 'when' }, el('span', {}, skyNext())), what);
+  }
+  box.replaceChildren(h);
+  fit(what);
+}
+/* Largest size at which no word breaks and the height stays in budget */
+function fit(what) {
+  const r = rem(), cap = wide() ? 172 : (r > 1.5 ? 330 : 158);
+  const chars = what.textContent.length;
+  what.classList.toggle('long', chars > 30);
+  what.style.overflowWrap = 'normal';
+  let s = (wide() ? 11 : 6) * 16 * r;
+  for (; s > 20 * r; s -= 2) {
+    what.style.fontSize = s / 16 / r + 'rem';
+    if (what.scrollWidth <= what.clientWidth && what.offsetHeight <= cap) break;
+  }
+  const h = what.offsetHeight; what.style.overflowWrap = '';
+  if (what.offsetHeight > h + 2) what.style.fontSize = (s - 2) / 16 / r + 'rem';
+}
+
+function moonPath(r) {
+  const k = sky.moonLit, rx = r * Math.abs(1 - 2 * k);
+  return svg('path', { d: `M0,${-r}A${r},${r} 0 0 1 0,${r}A${rx},${r} 0 0 ${k > .5 ? 1 : 0} 0,${-r}Z`, transform: sky.moonWaxing ? '' : 'scale(-1,1)', fill: 'var(--lit)' });
+}
+function glyph(kind) {
+  const s = svg('svg', { viewBox: '-9 -9 18 18' });
+  if (kind === 'sun') s.append(svg('circle', { r: 7.5, fill: 'var(--sun)', stroke: 'var(--ink)', 'stroke-width': 1.5 }));
+  else s.append(svg('circle', { r: 7.5, fill: 'var(--shade)', stroke: 'var(--ink)', 'stroke-width': 1.2 }), moonPath(7.5));
+  return s;
+}
+
+function drawStrip() {
+  const strip = $('strip'); strip.replaceChildren();
+  const W = strip.clientWidth, r = rem(), big = wide(), X = (m) => m / 1440 * W;
+  const g = svg('svg', { width: W, 'aria-hidden': 'true' }); strip.append(g);
+  const put = (cls, x, y, ...kids) => { const n = el('i', { className: cls }, ...kids); n.setAttribute('aria-hidden', 'true'); strip.append(n);
+    n.style.top = y + 'px'; const w = n.offsetWidth, l = Math.max(0, Math.min(W - w, x - w / 2)); n.style.left = l + 'px'; return { n, l, w }; };
+  let y = 0;
+  const dark = document.documentElement.dataset.theme === 'dark';
+
+  /* temperature: the numbers themselves ride the curve */
+  if (wx) {
+    const lo = Math.min(...wx.temp), hi = Math.max(...wx.temp), band = (big ? 34 : 20) * Math.min(r, 1.4), th = (big ? 25 : 19) * r;
+    const step = r > 1.5 ? 6 : big ? 2 : 3;
+    for (let h = step / 2; h < 24; h += step) { const k = Math.floor(h), v = wx.temp[k];
+      put('temp', X(h * 60), (1 - (v - lo) / (hi - lo || 1)) * band, ...(v < 0 ? [el('em', {}, '\u2212'), String(-v)] : [String(v)]), '\u00b0'); }
+    y = band + th + 4;
+  }
+  const top = y, H = sky ? (big ? (events.length ? 160 : 260) : events.length ? 142 : 250) : 0;
+  let hz = top + H;
+  if (sky) {
+    /* engraved tone: level lines that swell where the sky is dark, and roll where there is cloud */
+    const gap = big ? 5 : 4, rows = Math.floor(H / gap), dx = 3, col = 'var(--line)';
+    const smooth = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+    let d = '';
+    for (let i = 0; i < rows; i++) {
+      const y0 = top + (i + .5) * gap, f = i / rows, up = [], down = [];
+      for (let x = 0; x <= W; x += dx) {
+        const m = x / W * 1440, alt = at(sky.sunAlt, m), dk = smooth((9 - alt - f * 9) / 24);
+        const hr = m / 60 - .5, c0 = wx ? wx.cloud[Math.max(0, Math.floor(hr))] : 0, c1 = wx ? wx.cloud[Math.min(23, Math.max(0, Math.ceil(hr)))] : 0;
+        const c = (c0 + (c1 - c0) * (hr - Math.floor(hr))) / 100;
+        const roll = Math.max(0, c - .25) * gap * 1.5 * (1 - f) * Math.sin(x / (big ? 17 : 9) + i * .75) * (0.6 + .4 * Math.sin(x / 41 + i * .3));
+        const t = gap * (dark ? .1 + .42 * (1 - dk) : .13 + .57 * dk) / 2;
+        up.push(x.toFixed(1) + ',' + (y0 + roll - t).toFixed(2)); down.push(x.toFixed(1) + ',' + (y0 + roll + t).toFixed(2));
+      }
+      d += 'M' + up.join('L') + 'L' + down.reverse().join('L') + 'Z';
+    }
+    const under = svg('g', {}); g.append(under, svg('path', { d, fill: col }));
+
+    const scale = (H - 14) / Math.max(...sky.sunAlt, ...sky.moonAlt), Y = (alt) => hz - alt * scale;
+    /* pieces above the horizon, meeting it at the true minute */
+    const arcs = (arr) => { const out = []; let cur = null;
+      for (let m = 0; m <= 1440; m += 5) { const v = at(arr, m); if (v > 0) { (cur ||= []).push([X(m), Y(v)]); } else if (cur) { out.push(cur); cur = null; } }
+      if (cur) out.push(cur); return out; };
+    const path = (p) => 'M' + p.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L');
+    for (const p of arcs(sky.sunAlt)) {
+      const a = X(sky.sunrise), z = X(sky.sunset), full = [[a, hz], ...p.filter((q) => q[0] > a && q[0] < z), [z, hz]];
+      under.append(svg('path', { d: path(full) + 'Z', fill: 'var(--sun)' })); g.append(svg('path', { d: path(full), fill: 'none', stroke: dark ? 'var(--sun)' : 'var(--ink)', 'stroke-width': 1.6 }));
+    }
+    for (const p of arcs(sky.moonAlt)) {
+      const full = [...p];
+      if (sky.moonrise != null && p[0][0] > 1) full.unshift([X(sky.moonrise), hz]);
+      if (sky.moonset != null && p[p.length - 1][0] < W - 1) full.push([X(sky.moonset), hz]);
+      g.append(svg('path', { d: path(full), fill: 'none', stroke: 'var(--paper)', 'stroke-width': 6 }), svg('path', { d: path(full), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6 }));
+    }
+    /* rain: slanting strokes, more of them for more rain */
+    if (wx) { let s = '', first = -1, last = -1;
+      wx.rainMm.forEach((mm, h) => { if (!mm) return; if (first < 0) first = h; last = h + 1;
+        const n = Math.round(Math.min(5, 1.5 + mm * 1.2) * (big ? 1.6 : 1)), w = X(60), r0 = top + 26 * r;
+        for (let k = 0; k < n; k++) { const seed = (h * 7 + k * 5) % 11, x0 = X(h * 60) + 3 + (k + .5) * (w - 3) / n; let yy = r0 + seed * 2.2, j = 0;
+          while (yy < hz - 8) { const len = Math.min(12 + (seed * 3 + j * 7) % 15, hz - 5 - yy), sl = (y1) => x0 - (y1 - yy) * .16; s += `M${sl(yy).toFixed(1)},${yy.toFixed(1)}L${sl(yy + len).toFixed(1)},${(yy + len).toFixed(1)}`; yy += len + 9 + (seed + j * 5) % 7; j++; } } });
+      if (s) { g.append(svg('path', { d: s, stroke: 'var(--paper)', 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none' }), svg('path', { d: s, stroke: 'var(--rain)', 'stroke-width': 1.6, 'stroke-linecap': 'round', fill: 'none' }));
+        put('rainw', X((first + last) * 30), top + 7, 'rain'); } }
+    /* sun and moon where they stand now */
+    const mAlt = at(sky.moonAlt, now), sAlt = at(sky.sunAlt, now), big2 = big ? 13 : 10;
+    if (mAlt > 0) { const m = svg('g', { transform: `translate(${Math.max(big2, X(now))},${Y(mAlt)})` }, svg('circle', { r: big2 + 3, fill: 'var(--paper)' }), svg('circle', { r: big2, fill: 'var(--shade)', stroke: 'var(--ink)', 'stroke-width': 1.2 }), moonPath(big2)); m.dataset.top = 1; g.append(m); }
+    if (now > sky.sunrise && now < sky.sunset) { const s = svg('g', { transform: `translate(${X(now)},${Y(Math.max(0, sAlt))})` }, svg('circle', { r: big2 + 1, fill: 'var(--sun)', stroke: dark ? 'var(--paper)' : 'var(--ink)', 'stroke-width': 2 })); s.dataset.top = 1; g.append(s); }
+  } else {
+    const box = el('div', { className: 'town' }, el('button', { type: 'button' }, 'Add your town for sun, moon and weather'));
+    if (day.offline) box.append(el('p', {}, 'Offline just now. Your plans are here.'));
+    strip.append(box); hz = box.offsetHeight + 14;
+  }
+  g.append(svg('rect', { x: 0, y: hz - 1, width: W, height: 2.5, fill: 'var(--ink)' }));
+  y = hz + 7;
+
+  const told = nextUp() ? null : sky && (sky.sunrise > now ? sky.sunrise : sky.sunset > now ? sky.sunset : null);
+  if (told) g.append(svg('rect', { x: X(told) - .75, y: hz, width: 1.5, height: 12, fill: 'var(--ink)' }));
+  /* rise and set times: pick sides so that nothing touches */
+  if (sky) {
+    const marks = [['sun', '\u2191', sky.sunrise], ['sun', '\u2193', sky.sunset], ['moon', '\u2191', sky.moonrise], ['moon', '\u2193', sky.moonset]].filter((k) => k[2] != null && !(k[0] === 'sun' && k[2] === told)).sort((p, q) => p[2] - q[2])
+      .map(([kind, arrow, m]) => ({ x: X(m), ...put('mark', 0, y, glyph(kind), arrow + clock(m)) }));
+    let best = null;
+    for (let c = 0; c < 1 << marks.length; c++) {
+      const pos = marks.map((k, i) => { const l = c >> i & 1 ? k.x + 5 : k.x - 5 - k.w; return Math.max(0, Math.min(W - k.w, l)); });
+      const ends = [], row = pos.map((l, i) => { let q = 0; while (ends[q] != null && ends[q] > l) q++; ends[q] = l + marks[i].w + 6; return q; });
+      let cut = 0; marks.forEach((k) => pos.forEach((l, j) => { if (k.x > l - 1 && k.x < l + marks[j].w + 1) cut++; }));
+      const cost = ends.length * 10 + cut; if (!best || cost < best.cost) best = { cost, pos, row, n: ends.length };
+    }
+    const lh = (big ? 20 : 17) * r;
+    marks.forEach((k, i) => { k.n.style.left = best.pos[i] + 'px'; k.n.style.top = y + best.row[i] * lh + 'px';
+      g.append(svg('rect', { x: k.x - .75, y: hz, width: 1.5, height: 7 + (best.row[i] + 1) * lh - 5, fill: 'var(--ink)' })); });
+    y += best.n * lh + 5;
+  }
+
+  /* events: solid marks, a second lane when two overlap */
+  const e0 = nextUp(), lanes = [], bh = big ? 13 : 10, sorted = [...events].sort((p, q) => p.a - q.a);
+  for (const e of sorted) { let q = 0; while (lanes[q] > e.a) q++; lanes[q] = e.z;
+    const hot = e === e0 || isOn(e);
+    g.append(svg('rect', { x: X(e.a) + .5, y: y + q * (bh + 3), width: Math.max(4, X(e.z - e.a) - 1), height: bh, fill: hot ? 'var(--spot)' : isPast(e) ? 'var(--faint)' : 'var(--ink)' })); }
+  if (lanes.length) y += lanes.length * (bh + 3) + 5;
+
+  /* clock */
+  const n = put('now', X(now), y, 'now'), hs = r > 1.5 ? 6 : 3;
+  for (let h = 0; h <= 24; h += hs) { const k = put('hour', X(h * 60), y, String(h)); if (k.l < n.l + n.w + 5 && k.l + k.w > n.l - 5) k.n.remove(); }
+  const nowTop = sky ? top - 2 : hz - 10;
+  const nl = svg('rect', { x: X(now) - 1, y: nowTop, width: 2, height: y - nowTop - 2, fill: 'var(--spot)' }), halo = svg('rect', { x: X(now) - 2.5, y: nowTop, width: 5, height: hz - nowTop, fill: 'var(--paper)' });
+  const firstTop = g.querySelector('[data-top]'); firstTop ? firstTop.before(halo, nl) : g.append(halo, nl);
+  y += (big ? 20 : 15) * r;
+  strip.style.height = y + 'px'; g.setAttribute('height', y);
+
+  /* slide a finger along the strip to read any time */
+  const cur = svg('rect', { x: 0, y: nowTop, width: 1.5, height: y - nowTop - 15 * r, fill: 'var(--ink)', visibility: 'hidden' }); g.append(cur);
+  const show = (ev) => { const m = Math.round(Math.max(0, Math.min(1439, (ev.clientX - strip.getBoundingClientRect().left) / W * 1440)) / 15) * 15, h = Math.min(23, Math.floor(m / 60));
+    cur.setAttribute('x', X(m)); cur.setAttribute('visibility', 'visible');
+    $('read').textContent = clock(m) + (wx ? '  ' + wx.temp[h] + '\u00b0' + (wx.rainMm[h] ? '  rain' : '') : ''); };
+  const hide = () => { cur.setAttribute('visibility', 'hidden'); $('read').textContent = ''; };
+  strip.onpointerdown = (ev) => { if (!ev.target.closest('button')) show(ev); };
+  strip.onpointermove = (ev) => { if (ev.buttons || ev.pointerType === 'mouse') show(ev); };
+  strip.onpointerup = (ev) => { if (ev.pointerType !== 'mouse') hide(); };
+  strip.onpointerleave = strip.onpointercancel = hide;
+}
+
+function drawSay() {
+  if (!sky) return $('say').textContent = '';
+  const p = [`Sun up ${clock(sky.sunrise)}, down ${clock(sky.sunset)}`];
+  const moon = [[sky.moonrise, 'up '], [sky.moonset, 'down ']].filter((k) => k[0] != null).sort((a, b) => a[0] - b[0]).map((k) => k[1] + clock(k[0]));
+  if (moon.length) p.push('moon ' + moon.join(', '));
+  if (wx) { p.push(`${Math.min(...wx.temp)} to ${Math.max(...wx.temp)} degrees`); const a = wx.rainMm.findIndex((v) => v > 0); if (a >= 0) p.push(`rain from ${clock(a * 60)} to ${clock((wx.rainMm.findLastIndex((v) => v > 0) + 1) * 60)}`); }
+  $('say').textContent = p.join('; ') + '.';
+}
+
+function drawRest() {
+  const box = $('sched'), e0 = nextUp(), big = wide(); box.replaceChildren();
+  const order = [...events].sort((p, q) => p.a - q.a), past = order.filter(isPast);
+  const row = (e) => {
+    const until = el('span', { className: 'u', hidden: !isOn(e) }, 'until ' + clock(e.z));
+    const b = el('button', { type: 'button' }, el('span', { className: 't' }, isOn(e) ? 'Now' : clock(e.a)), el('span', { className: 'n' }, e.title), until);
+    b.style.setProperty('--a', e.a / 1440); b.style.setProperty('--z', e.z / 1440);
+    if (!isOn(e)) { b.setAttribute('aria-expanded', 'false'); b.onclick = () => { until.hidden = !until.hidden; b.setAttribute('aria-expanded', String(!until.hidden)); if (big) place(ul); }; }
+    const li = el('li', { className: isOn(e) ? 'on' : isPast(e) ? 'past' : '' }, b); li.ev = e; return li;
+  };
+  const list = big ? order.filter((e) => e !== e0) : [...order.filter(isOn), ...order.filter((e) => e.a > now && e !== e0)];
+  const ul = el('ul', { className: 'rest' }, ...list.map(row));
+  if (list.length) box.append(ul);
+  if (big) place(ul);
+  else if (past.length) {
+    const pl = el('ul', { className: 'rest', hidden: !showPast }, ...past.map(row));
+    const b = el('button', { type: 'button', className: 'earlier' }, past.length + ' earlier'); b.setAttribute('aria-expanded', String(showPast));
+    b.onclick = () => { showPast = !showPast; pl.hidden = !showPast; b.setAttribute('aria-expanded', String(showPast)); };
+    box.append(b, pl);
+  }
+}
+/* Wide screens: every title hangs under its own true time */
+function place(ul) {
+  const W = +$('strip').firstChild.getAttribute('width'), ends = [], tall = []; let q0 = 0;
+  for (const li of ul.children) {
+    li.style.left = '0px'; li.style.width = 'max-content'; li.style.maxWidth = W + 'px';
+    const w = Math.min(W, Math.ceil(li.getBoundingClientRect().width) + 1), x = li.ev.a / 1440 * W, l = Math.max(0, Math.min(x, W - w)); let q = 0;
+    while (ends[q] != null && ends[q] > l) q++;
+    ends[q] = l + w + 22; li.style.width = w + 'px'; li.style.left = l + 'px'; li.row = q; tall[q] = Math.max(tall[q] || 0, li.offsetHeight + 2);
+    li.firstChild.style.setProperty('--sx', x - l + 'px'); li.firstChild.style.setProperty('--sw', Math.max(4, (li.ev.z - li.ev.a) / 1440 * W) + 'px');
+  }
+  const tops = tall.map((h) => (q0 += h) - h);
+  for (const li of ul.children) li.style.top = tops[li.row] + 'px';
+  ul.style.height = q0 + 'px';
+}
+
+function drawLoose() {
+  const box = $('loose'); box.replaceChildren(el('h2', {}, 'Whenever'));
+  if (tasks.length) box.append(el('ul', {}, ...tasks.map((t) => { const b = el('button', { type: 'button' }, t); b.setAttribute('aria-pressed', 'false'); b.onclick = () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); return el('li', {}, b); })));
+  box.append(el('ul', { className: 'places' }, ...['Notes', 'Stocks'].map((t) => el('li', {}, el('a', { href: '#' }, t)))));
+}
+
+function arrange() { /* quiet things sit beside the headline on wide screens, last on a phone */
+  wide() ? document.querySelector('.top').append($('loose')) : document.querySelector('main').append($('loose'));
+  const bar = document.querySelector('.bar'); bar.classList.remove('two');
+  bar.classList.toggle('two', bar.lastElementChild.offsetTop > bar.firstElementChild.offsetTop + 9);
+  $('line').placeholder = rem() > 1.5 ? 'Add anything' : 'Add, like 16:30 dentist';
+  document.documentElement.style.setProperty('--dock', document.querySelector('.dock').offsetHeight + 'px');
+}
+function draw() { arrange(); drawNext(); drawStrip(); drawSay(); drawRest(); }
+
+$('date').textContent = day.date;
+let back = 0;
+$('add').onsubmit = (ev) => {
+  ev.preventDefault(); const text = $('line').value.trim(); if (!text) return $('line').focus();
+  const t = text.match(/(?:^|\s)(?:at\s+)?([01]?\d|2[0-3])[:.]([0-5]\d)(?=\s|$)/), title = t ? text.replace(t[0], ' ').replace(/\s+/g, ' ').trim() : text;
+  if (t && title) { const a = +t[1] * 60 + +t[2]; events.push({ title, a, z: Math.min(1440, a + 30) }); draw(); $('status').textContent = title + ' added at ' + clock(a); }
+  else { tasks.push(text); drawLoose(); $('status').textContent = text + ' added'; }
+  $('line').value = ''; $('line').placeholder = $('status').textContent;
+  clearTimeout(back); back = setTimeout(arrange, 4000);
+};
+drawLoose(); draw();
+let last = innerWidth; addEventListener('resize', () => { if (innerWidth !== last) { last = innerWidth; draw(); } });
+document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>

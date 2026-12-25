@@ -244,3 +244,66 @@ Places are in `docs/MASTER-PLAN.md` section 4b. Ideas marked NEW were not in the
 ## Owner request, 2026-12-23: more of the picture style
 - The owner likes the sky with the bar for the day, the time and the weather, and wants much more of it: as much information as
   fits, in the nicest layout, with graphics that explain. Every page gets one main picture: `docs/MASTER-PLAN.md` section 4c. First: weather as a picture, MP-1b.
+
+## Owner request, 2026-12-25: rethink the home page (none leaves this list until it ships or the owner drops it)
+The sky start screen (PR 202) is held. Owner's words: "I like the line of the weather and schedule and all that in one line
+and the sunrise accurately displayed and the moon rise and set also accurately displayed and I want to design it differently.
+I also want to get gemini and gpt and the council and a lot of views and a lot of tools that are new to make things unique
+and then redesign and build after blind test and cce or ecc the plan and design and all of the zimpost aspects".
+Also: "it doesn't need to say night as the time and picture tell us that".
+1. Keep one line with weather, schedule and the rest; accurate sunrise; accurate moonrise and moonset. No "night" label.
+2. New design directions, unlike the held one; new tools; the council; views from Gemini and GPT (`docs/home-outside-prompt.md`).
+3. Blind test, then a review of plan and design across Zimpost, then redesign and build. Nothing is built before the owner
+   approves a written plan and a design. "cce or ecc" means two reviewers who do not see each other must both pass (nothing installed).
+4. Owner answers, 2026-12-25 (form in the CEO chat): the cards under the start screen AND the look and type must feel most
+   different (the photo was not picked as a complaint). Blind test: fresh critics plus the owner, unlabelled, with the current
+   screen hidden among them. Design work moves to Opus.
+5. Owner's blind pick, 2026-12-25 (form in the CEO chat; K is the ring, R the printed page, T the held screen): "can you make a mix of k and t
+   I like the circle but I want to get a picture inside the circle and I want to get weather around the circle and then let the
+   weather toggle between all the weather items and also units of measure and also sunrise and sunset and moonrise and moonset
+   and maybe also the linary look under it but maybe that is too much anyway run that past the council". Also: "I like the bottom
+   menu and adding event look of R that is clean and smooth".
+6. Gemini and ChatGPT, same form: "I want you to get answers from them where you ask them to design this and give you options and
+   you share all the ootions from both with me and also council it and give me what the choice is from your end".
+
+## Owner request, 2026-12-24: the start screen (none leaves this list until it ships or the owner drops it)
+Owner's words: "the calendar weather integration of the start itgreat and I want more things like that and more professional modern and inspiritational. no need for the stocks to be big on the start it can expand to that but only if asked to and it should be a photo from the library that fits the lighting of that time of day or one we provide that does that and it should have an over lay of the current weather and clouds outside and the sun and moon icons are great and being about to use it all to map ouf thte dat is great and then use the real moon rise and set not just nighttime so we will have a book instead of sun." ("a book" is read as "both".)
+1. A more professional, modern, inspiring start screen; more integrations like calendar plus weather. KEEP the calendar plus weather day line.
+2. Stocks small on the start; they grow only when the person asks.
+3. A background photo that fits the light of the time of day: the person's own photo, or one we provide.
+4. An overlay with the current weather and the clouds outside.
+5. Keep the sun and moon icons and using them to map out the day.
+6. Real moonrise and moonset, in daytime too, so sun and moon can show together.
+Copied from the held branch `feat/sky-start` (PR 202). Now planned in `docs/home-plan.md` section 4.
+
+## Owner request, 2026-12-25 (evening): more for the ring (none leaves this list until it ships or the owner drops it)
+Owner's words: "can you illustrate the sunrise and moonrise and moonset and sunset and also idea (council it) what about having the picture be the entire background and also can we add other timezones in the circle so we can have multiple locations timezones".
+1. Sunrise, sunset, moonrise and moonset as clear pictures on the ring.
+2. The picture as the whole background, compared with the picture inside the ring (council).
+3. The time in other places, in the circle, for several places at once (council).
+Owner's picks, 2026-12-25 (form in the CEO chat): the picture stays inside the ring; places on the ring after a tap on "Places".
+Hard cases: no moonrise or moonset that day, places that change their clocks or have another date, many places at once.
+Model: `docs/mockups/home-2026-12-25/mix-2.html`. Plan: `docs/home-plan.md`.
+
+## Owner rule, 2026-12-25, for every site: units switch on tap (stays until every page follows it)
+"A shown unit is its own switch: the user taps the unit (the C) and it changes to the other (F). The same way for every unit of measure."
+1. Home page: in the ring, the header reading and the flat card lines (`docs/home-plan.md` section 5, slice HR-2 and HR-3).
+2. Rest of the app: the cards follow it today through `wx-units-tap.js`. Still to check, page by page: the glance line, the search
+   results, news, meals and recipes, and the Tales section.
+
+## Owner request, 2026-12-25: choose the picture, or use my own photos (none leaves this list until it ships or the owner drops it)
+Owner's words: "can you offer all the options in settings but also one where you use my photos on my ohone or cicle through them or find
+the best mastches of my ohonts and uyse those".
+1. All night and sunset pictures as choices in Settings (six new, two present). Slice HR-2.
+2. My own photos, one after another. Slice HR-6.
+3. My own photos, the best match for the light and weather. Slice HR-6.
+Photos stay on the phone and are never uploaded. A web app sees only the photos the person picks. Spec: `docs/home-plan.md` section 7.
+
+## Owner idea, 2026-12-25: up to three places, each in its own colour (none leaves this list until it ships or the owner drops it)
+Owner's words: "zimpost should default to the temp and timezone of the location of the user but then if the user adds another timezone it
+should add the info in another color for that location and the limit is 3". Form answer: three places in all, the own one and two more.
+1. The page starts with the temperature and the time of where the person is.
+2. An added place shows its time and temperature in its own colour, always with its letters and name, so colour is never the only sign.
+3. At most three. Slice HR-2b (`docs/home-plan.md`).
+Hard cases: location refused, switched off or offline; 375 px; a place on another date. Only the rounded position (about 1 km) that the
+weather needs leaves the phone. The site blocks phone location today (`site/_headers`), so opening that is part of the owner's yes to the plan.
