@@ -14,8 +14,10 @@
 - PR 202 stays open and unmerged until the owner answers.
 - Left as taste: `docs/home-redesign-brief.md`.
 - From 2026-12-24, still open: Games stage 1 built and not published (`feat/games-gravitiest`, local; reword its last docs commit before a push);
-  a Habits test at 1280 px looks flaky; MP-1c not tried by finger drag or VoiceOver; MP-1b heavy-rain line 7.6 mm/h is ESTIMATED;
-  ZP-RD2-1b date cut off at 320 px and double size; ZP-P3 rollback does not see the moved key; `_headers` cache rules cover plain addresses only.
+  a Habits test at 1280 px looks flaky; MP-1c not tried by finger drag, VoiceOver, full keyboard or with the live weather curve, its hour labels sit far from the line
+  and card heights are uneven on wide screens; MP-1b heavy-rain line 7.6 mm/h is ESTIMATED, and clock changes in another zone may shift times by 1 h;
+  ZP-RD2-1b date cut off at 320 px and double size; ZP-P3 rollback does not see the moved key; `_headers` cache rules cover plain addresses only;
+  less common address forms still get the home screen while offline.
 
 ## Playbook changes
 - Section 9: the owner's ring picks of 2026-12-25, plan not approved yet.
@@ -23,7 +25,7 @@
 ## Open decisions (need the owner)
 1. Home page, five questions sent to the CEO session: the plan below the mark, the design below the mark, new colours and letters, "Use my location", closing PR 202.
 2. Later, with HR-6: own photos in the backup file or not.
-3. Games stage 1 (owner desk). Group colour on Today tiles. Stocks key, calendars, notes folders, quiz, P4 and P3 update paths on the phone.
+3. Games stage 1 (owner desk). Group colour on Today tiles. On the phone: the heading typeface, Stocks key, calendars, notes folders, quiz, P4 and P3 update paths.
 4. `www.zimpost.com` redirect (desk E9); Cloudflare Web Analytics off; Google OAuth client.
 5. Legal list (`docs/news-design.md` 11, 14.5), child accounts, sharing gates; rich news N-1 to N-5; ZP-WXPROXY; family command centre
    Q1, Q3 to Q5, Q7, Q8; Nightaroo gates G-* and NR-Q1 to Q7.
