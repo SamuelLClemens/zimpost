@@ -1,6 +1,6 @@
-# Home page redesign: brief and test rules (2026-12-25, DRAFT)
+# Home page redesign: brief and test rules (2026-12-25)
 
-Status: draft. The owner has approved neither a design nor a plan. No app code changes until both are approved.
+Status: used. The owner picked the ring with a picture inside; plan and model wait for the owner's yes (`docs/home-plan.md`).
 Request and answers: `docs/IDEAS.md`, "rethink the home page". Outside prompt: `docs/home-outside-prompt.md`.
 
 ## Must hold in every design
@@ -49,3 +49,19 @@ Each at 07:00, 13:00, sunset and 02:00, in light and dark, at 375 px. Day 1 also
 - Two reviewers who do not see each other must both pass the winner (85 or more) and the plan.
 - Stop rule: one round. If nothing passes, the owner chooses between the favourite with its faults fixed and the
   held screen. After release: seven days of real use before any new redesign.
+
+## Scores of the plan and the final model (blind pairs, mark 85)
+| Round | Design | Plan |
+|---|---|---|
+| Earlier | 68/75, 79/81, 78/80 | 87/88 at `b6b7957`, before the places were added |
+| Last | 80/79 at `6711a2f` | 83/78 at `2529cb3`, then 83/79 at `e6d5bf5` |
+
+Neither passed in its last round. The proven faults were corrected in `2529cb3` (design) and `8f536b3` (plan) and not scored again. Going on is the owner's decision.
+Lesson: each new pair found other points and the score stayed near 80. After two rounds, correct the proven faults and ask people.
+
+## Known and left as taste
+Place lines above "Next"; the label "Temperature" beside the ring; the night picture with light on the horizon (a new one needs a download yes);
+no hint that a finger can read the ring; large text has no pictures on the ring; sun and moon stand on the ring and in the row.
+
+## Tools
+What was looked at and why it is not used: `docs/home-plan.md`, section 8. Outside ideas: `docs/mockups/home-2026-12-25/outside-ideas.md`.
