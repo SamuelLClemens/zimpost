@@ -1,6 +1,7 @@
 # Home page plan: the ring (2026-12-25, waiting for the owner's yes)
 
-Nothing here is built. It starts only after the owner approves the design and this plan.
+**Direction picked by the owner, 2026-12-25 (form in the CEO chat): the mix, without the straight line.**
+This is the direction only. This plan and any picture download each still need their own yes. Nothing here is built.
 Design to look at: `docs/mockups/home-2026-12-25/mix.html`. Where it came from: `docs/IDEAS.md` (owner's words),
 `outside-ideas.md` beside the model (ChatGPT, Gemini, council), `blind-test.md` (scores).
 
@@ -129,4 +130,5 @@ HR-0 to HR-5 replace ZP-START-1 (row 2b) and do most of MP-3 (a short Today). HR
 and MP-2 are built; the ring takes over their "done when". The rest of `docs/MASTER-PLAN.md` keeps its order.
 
 ## 11. The owner decides
-1. The design. 2. This plan. 3. Closing PR 202 after its useful parts move. 4. Looking for and downloading new free photos.
+Decided 2026-12-25: the direction (the mix, no straight line).
+Open: 1. This plan. 2. Closing PR 202 after its useful parts move. 3. Looking for and downloading new free photos.
