@@ -18,9 +18,18 @@ empty = {"date": "Thursday 28 January", "sky": k["empty"],
 hard = {"date": busy["date"], "sky": None, "weather": None, "offline": True, "tasks": ["Pay water bill"],
         "events": [{"from": "09:00", "to": "10:30", "title": "Quarterly planning meeting with the regional partners and the finance team"},
                    {"from": "14:00", "to": "15:00", "title": "Parent and teacher conversation about the spring excursion"}]}
+busy["weather"] |= {"feels": [-1, -1, -2, -2, -2, -2, -1, -1, 0, 1, 3, 4, 5, 5, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0],
+                    "windKmh": [6, 6, 5, 5, 5, 6, 7, 8, 9, 10, 12, 14, 17, 20, 26, 28, 25, 20, 16, 13, 11, 10, 9, 8],
+                    "humidity": [82, 83, 84, 85, 86, 86, 85, 84, 80, 75, 70, 66, 64, 68, 88, 92, 91, 86, 82, 80, 80, 81, 82, 83],
+                    "uv": [0] * 9 + [0, 1, 1, 1, 1] + [0] * 10}
+empty["weather"] |= {"feels": [-4, -4, -5, -5, -5, -6, -6, -5, -4, -2, 0, 2, 3, 4, 4, 3, 1, -1, -2, -3, -3, -4, -4, -4],
+                     "windKmh": [4] * 8 + [5, 6, 7, 8, 8, 8, 7, 6] + [5] * 8,
+                     "humidity": [88] * 9 + [80, 72, 65, 60, 57, 58, 62, 70, 78] + [84] * 6,
+                     "uv": [0] * 10 + [1, 1, 2, 1, 1] + [0] * 9}
 HEAD = """// Shared made-up test days for the home page mock-ups: the same facts for every design. Written by build_data.py.
 // Sun and moon are computed for 47.37 N, 8.54 E. Values are minutes after midnight on the phone clock (null = none that day).
 // sunAlt and moonAlt: degrees above the horizon, every 15 minutes, 97 values.
+// weather: 24 hourly values each; temp and feels in C, rainMm, cloud and humidity in percent, windKmh, uv index.
 // Address: ?day=busy|empty|hard&at=07:00&theme=light|dark&big=1 (big = 200 percent text)
 """
 TAIL = """
