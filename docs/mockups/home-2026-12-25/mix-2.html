@@ -174,7 +174,7 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
 /* three made-up days for the five-second test. Each person gets every day once and every question once. The answers are in docs/home-test.md. */
 const TEST = (() => {
   const who = 'abc'.indexOf(new URLSearchParams(location.search).get('test') || '-'); if (who < 0) return null;
-  const Q3 = ['When does the next plan start?', 'After that plan, from when are you free?', 'When does the rain stop?'];
+  const Q3 = ['When does the next plan start?', 'When does the next plan end?', 'When does the rain stop?'];
   const D3 = [{ now: 430, ev: [['09:30', '11:30'], ['15:00', '16:30']], rain: [13, 17] }, { now: 740, ev: [['08:00', '09:00'], ['14:00', '15:00'], ['18:30', '20:00']], rain: [10, 16] }, { now: 1000, ev: [['10:00', '11:00'], ['17:30', '18:30'], ['20:00', '21:00']], rain: [18, 22] }];
   const step = Math.min(2, Math.max(0, +(new URLSearchParams(location.search).get('step') || 1) - 1)), d = D3[step], base = window.DAYS.busy;
   VIEW.now = d.now; VIEW.day = { ...base, tasks: [], events: d.ev.map(([from, to]) => ({ from, to, title: 'Plan' })), weather: { ...base.weather, rainMm: Array.from({ length: 24 }, (_, h) => (h >= d.rain[0] && h < d.rain[1] ? .8 : 0)) } };
