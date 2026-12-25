@@ -275,3 +275,11 @@ Owner's words: "the calendar weather integration of the start itgreat and I want
 5. Keep the sun and moon icons and using them to map out the day.
 6. Real moonrise and moonset, in daytime too, so sun and moon can show together.
 Copied from the held branch `feat/sky-start` (PR 202). Now planned in `docs/home-plan.md` section 4.
+
+## Owner request, 2026-12-25 (evening): more for the ring (none leaves this list until it ships or the owner drops it)
+Owner's words: "can you illustrate the sunrise and moonrise and moonset and sunset and also idea (council it) what about having the picture be the entire background and also can we add other timezones in the circle so we can have multiple locations timezones".
+1. Sunrise, sunset, moonrise and moonset as clear pictures on the ring.
+2. The picture as the whole background, compared with the picture inside the ring (council).
+3. The time in other places, in the circle, for several places at once (council).
+Hard cases: no moonrise or moonset that day, places that change their clocks or have another date, many places at once.
+Model: `docs/mockups/home-2026-12-25/mix-2.html`. Plan: `docs/home-plan.md`.
