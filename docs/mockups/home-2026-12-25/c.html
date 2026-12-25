@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Today</title>
+<script src="data.js"></script>
+<style>
+@font-face { font-family: Fraunces; src: url(fraunces-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --page: #e3e8ee; --ink: #10182b; --soft: #465068; --line: #b4bdca; --void: #c3cbd6; --rain: #1f5fae; --sunline: #a86a00; --moonline: #5b6685; color-scheme: light;
+  --show: Didot, "Bodoni 72", Fraunces, Georgia, serif; --text: "Avenir Next", Avenir, "Segoe UI", Roboto, system-ui, sans-serif; }
+:root[data-theme=dark] { --page: #070a13; --ink: #eef1f7; --soft: #a5afc4; --line: #2c3548; --void: #283146; --rain: #7db8ff; --sunline: #f0c060; --moonline: #98a5c6; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--page); color: var(--ink); font: 500 1rem/1.35 var(--text); -webkit-text-size-adjust: 100%; overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; }
+button { cursor: pointer; text-align: left; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+main { padding: calc(.5rem + env(safe-area-inset-top)) 0 calc(var(--dock, 9rem) + 1.5rem); }
+
+/* the ring */
+.stage { position: relative; padding-top: 1.35rem; }
+.free .stage { margin-top: 2.25rem; } .free .rows { text-align: center; } .free .open { border: 0; margin: 0 auto; padding: 1.25rem 0; max-width: 19rem; text-wrap: balance; } .free .aside { justify-content: center; border: 0; margin: 0; }
+.ring { position: relative; width: 100%; aspect-ratio: 1; margin: 0 auto; }
+.ring svg, .band { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ring svg { overflow: visible; pointer-events: none; }
+.band { border-radius: 50%; }
+.num { font: 600 .75rem var(--text); fill: var(--soft); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.num.t { fill: var(--ink); font-weight: 700; }
+.ev { transition: opacity .2s; }
+.centre { position: absolute; inset: 1.35rem 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.centre > * { max-width: var(--cw, 11rem); }
+.centre > .clock { max-width: none; }
+.when { font-size: .9375rem; color: var(--soft); font-weight: 600; }
+.clock { font: 400 calc(4.1rem * var(--cs, 1))/1 var(--show); letter-spacing: -.02em; font-variant-numeric: lining-nums; white-space: nowrap; margin: .1rem 0 .3rem; }
+.what { font-size: calc(1.3rem * var(--ts, 1) * var(--cs, 1)); line-height: 1.18; font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+.what.free { font: 400 calc(2.2rem * var(--ts, 1) * var(--cs, 1))/1.05 var(--show); margin-bottom: .5rem; }
+
+/* four corners of the dial */
+.corner { position: absolute; font-size: .8125rem; line-height: 1.3; color: var(--soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.corner b { display: block; color: var(--ink); font-weight: 700; }
+.c1 { top: .25rem; left: 1rem; } .c2 { top: .25rem; right: 1rem; text-align: right; }
+.c3 { bottom: 0; left: 1rem; } .c4 { bottom: 0; right: 1rem; text-align: right; }
+.c2 b { font: 400 1.75rem/1 var(--show); }
+.corner svg { display: block; width: 1rem; height: 1rem; margin-bottom: .15rem; } .c4 svg { margin-left: auto; }
+.corner span { display: block; }
+
+/* large text: the words leave the ring and stand above it */
+.flow .stage { display: flex; flex-direction: column; padding: 0 1rem; }
+.flow .corner { position: static; text-align: left; margin-bottom: .5rem; } .flow .corner svg { margin-left: 0; }
+.flow .centre { position: static; align-items: flex-start; text-align: left; order: -1; margin-bottom: 1rem; } .flow .centre > * { max-width: 100%; }
+.flow .c1 { order: -2; } .flow .c2 b { display: inline; margin-right: .5rem; } .flow .c2 span { display: inline; }
+.flow .clock { font-size: 2.6rem; } .flow .what { font-size: 1rem; } .flow .what.free { font-size: 1.6rem; } .flow .when { font-size: .875rem; }
+.flow .tabs { display: grid; grid-template-columns: auto auto auto; justify-content: stretch; } .flow .tabs button { padding: 0; }
+.flow .add { padding-top: .25rem; } .flow .add input, .flow .add button { height: 44px; } .flow .add button { width: 44px; } .flow .tabs button { min-height: 44px; font-size: .75rem; line-height: 1.1; }
+.flow .ring { width: calc(100% + 2rem); margin: 0 -1rem; }
+
+/* the list */
+.rows { padding: .75rem 1rem 0; }
+.rows ul { list-style: none; padding: 0; }
+.row { display: grid; grid-template-columns: 1.5rem 3.1rem minmax(0, 1fr) auto; column-gap: .625rem; align-items: center; width: 100%; min-height: 3rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.row time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.row small { font-size: .8125rem; color: var(--soft); font-weight: 500; white-space: nowrap; }
+.row svg { width: 1.5rem; height: 1.5rem; }
+.row.next .tt { font-weight: 700; } .row.gone { color: var(--soft); }
+.row[aria-pressed=true] .tt { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.pair { position: relative; } .pair::before { content: ""; position: absolute; left: -.5rem; width: 3px; top: 0; bottom: 0; background: var(--ink); }
+.pair.first::before { top: .7rem; } .pair.last::before { bottom: .7rem; }
+.flow .row { grid-template-columns: 1.5rem minmax(0, 1fr); } .flow .row .tt { grid-column: 1 / -1; } .flow .row small { grid-column: 1 / -1; }
+h2 { font-size: .875rem; font-weight: 600; color: var(--soft); padding: 1.5rem 0 .4rem; }
+.task { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 2.75rem; font-weight: 500; }
+.task i { flex: none; width: 1.15rem; height: 1.15rem; border: 1.5px solid var(--soft); border-radius: 50%; }
+.task[aria-pressed=true] i { background: var(--ink); border-color: var(--ink); } .task[aria-pressed=true] { color: var(--soft); text-decoration: line-through; }
+.aside { display: flex; flex-wrap: wrap; column-gap: 2rem; border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .25rem; }
+.aside button { min-height: 2.75rem; min-width: 2.75rem; color: var(--soft); font-weight: 600; }
+.note { border-top: 1px solid var(--line); padding: .75rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.note p { flex: 1 1 11rem; color: var(--soft); font-size: .9375rem; }
+.solid { min-height: 2.75rem; padding: .4rem 1.1rem; background: var(--ink); color: var(--page); font-weight: 600; border-radius: 1.6rem; }
+.open { padding: .9rem 0; border-top: 1px solid var(--line); color: var(--soft); max-width: 26rem; }
+
+/* within reach of the thumb */
+.dock { position: fixed; inset: auto 0 0; background: var(--page); border-top: 1px solid var(--line); padding: 0 .5rem env(safe-area-inset-bottom); z-index: 5; }
+.add { display: flex; align-items: center; gap: .5rem; padding: .5rem .5rem 0; }
+.add input { flex: 1; min-width: 0; height: 2.875rem; border-bottom: 2px solid var(--ink); outline-offset: 0; }
+.add input::placeholder { color: var(--soft); opacity: 1; }
+.add button { flex: none; width: 2.875rem; height: 2.875rem; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+.add svg { width: 1.25rem; height: 1.25rem; stroke: var(--page); stroke-width: 2; }
+.tabs { display: flex; justify-content: space-between; flex-wrap: wrap; }
+.tabs button { flex: 1 1 auto; min-width: 2.75rem; min-height: 3rem; text-align: center; font-size: .8125rem; font-weight: 600; color: var(--soft); padding: 0 .2rem; }
+.tabs [aria-current] { color: var(--ink); font-weight: 700; } .tabs [aria-current] span { border-bottom: 2px solid; padding-bottom: .15rem; }
+
+@media (min-width: 900px) {
+  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(min(20rem, 42vw), 1fr); gap: min(3.5rem, 5vw); max-width: 80rem; margin: 0 auto; padding: 1.5rem 2.5rem 7rem; align-items: start; }
+  .stage { width: min(100%, calc(100vh - 8.5rem)); justify-self: center; position: sticky; top: 1.5rem; }
+  .corner { font-size: 1rem; } .c2 b { font-size: 2.5rem; } .c1, .c3 { left: 0; } .c2, .c4 { right: 0; } .corner svg { width: 1.25rem; height: 1.25rem; }
+  .num { font-size: .9375rem; } .when { font-size: 1.125rem; }
+  .rows { padding: 0; } .free .rows { align-self: center; } .row { min-height: 3.25rem; }
+  .dock { display: flex; gap: 3rem; padding: .6rem max(2.5rem, calc(50vw - 37.5rem)); align-items: center; }
+  .add { flex: 1.25; padding: 0; } .tabs { flex: 1; } .tabs button { font-size: .9375rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1 class="vh">Today</h1>
+  <section class="stage" id="stage" aria-label="What is next">
+    <p class="corner c1" id="date"></p>
+    <p class="corner c2" id="wx"></p>
+    <p class="vh" id="say"></p>
+    <div class="ring" id="ring" aria-hidden="true">
+      <svg id="under"></svg><div class="band" id="band"></div><svg id="over"></svg>
+    </div>
+    <div class="centre" id="centre" aria-live="polite"></div>
+    <p class="corner c3" id="sun"></p>
+    <p class="corner c4" id="moon"></p>
+  </section>
+  <section class="rows" id="rows" aria-label="Plans"></section>
+</main>
+<div class="dock" id="dock">
+  <form class="add" id="add" autocomplete="off">
+    <label class="vh" for="line">Add something by typing one line</label>
+    <input id="line" placeholder="Add: call Sam 16:30" enterkeyhint="done">
+    <button aria-label="Add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>
+  </form>
+  <nav class="tabs" aria-label="Places"><button aria-current="page"><span>Today</span></button><button>News</button><button>Calendar</button><button>Lists</button><button>More</button></nav>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const { day, now } = VIEW, sky = day.sky, wx = day.weather;
+const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const hhmm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const span = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+const deg0 = (v) => (v < 0 ? '−' : '') + Math.abs(v) + '°';
+const esc = (s) => s.replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const events = day.events.map((e) => ({ title: e.title, a: mins(e.from), b: mins(e.to) }));
+const tasks = day.tasks.map((t) => ({ t, done: false }));
+let picked = null;
+
+/* Overlaps: only the events that really touch each other share the width of the band. */
+function lanes() {
+  events.sort((p, q) => p.a - q.a || p.b - q.b);
+  let group = [], end = -1;
+  const close = () => { const n = Math.max(0, ...group.map((e) => e.lane)) + 1; group.forEach((e, i) => { e.of = n; e.first = i === 0; e.last = i === group.length - 1; }); group = []; };
+  for (const e of events) {
+    if (e.a >= end) { close(); end = -1; }
+    const taken = group.filter((o) => o.b > e.a).map((o) => o.lane);
+    e.lane = 0; while (taken.includes(e.lane)) e.lane++;
+    group.push(e); end = Math.max(end, e.b);
+  }
+  close();
+}
+const nextUp = () => events.find((e) => e.a > now);
+
+/* Colour of the hour, from the true height of the sun and the cloud cover. */
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
+const STOPS = [[-60, '#101a4a'], [-18, '#1a2868'], [-10, '#38418f'], [-5, '#80599f'], [-1, '#dc7488'], [2, '#f3ae7c'], [7, '#8fbfe2'], [14, '#4d9fe0'], [60, '#2f86d8']].map(([a, c]) => [a, hex(c)]);
+function skyAt(alt, cloud) {
+  let i = 1; while (i < STOPS.length - 1 && alt > STOPS[i][0]) i++;
+  const [a0, c0] = STOPS[i - 1], [a1, c1] = STOPS[i];
+  const c = mix(c0, c1, Math.min(1, Math.max(0, (alt - a0) / (a1 - a0))));
+  return mix(c, alt > 0 ? hex('#8a99ab') : hex('#343c5c'), cloud / 100 * (alt > 0 ? .75 : .35));
+}
+const at = (list, m, step) => { const x = Math.min(list.length - 1, Math.max(0, m / step)), i = Math.floor(x); return list[i] + ((list[i + 1] ?? list[i]) - list[i]) * (x - i); };
+
+function draw() {
+  lanes();
+  const W = $('stage').clientWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const flow = W / rem < 16; document.body.classList.toggle('flow', flow); document.body.classList.toggle('free', !events.length); $('line').placeholder = flow ? 'Add a line' : 'Add: call Sam 16:30';
+  const w = $('ring').clientWidth, C = w / 2, k = Math.min(1.7, w / 375);
+  const disc = 9 * k, lift = 18 * k, thick = 32 * k;
+  const R = sky ? C - 5 - disc - lift : C - 16 * k, r = R - thick, inner = r - (wx ? 27 : 19) * k;
+  const pt = (m, d) => { const t = (m / 1440 * 360 + 90) * Math.PI / 180; return [C + Math.cos(t) * d, C + Math.sin(t) * d]; };
+  const P = (m, d) => pt(m, d).map((v) => v.toFixed(2)).join(' ');
+  const sector = (a, b, d0, d1) => `M${P(a, d1)}A${d1} ${d1} 0 ${b - a > 720 ? 1 : 0} 1 ${P(b, d1)}L${P(b, d0)}A${d0} ${d0} 0 ${b - a > 720 ? 1 : 0} 0 ${P(a, d0)}Z`;
+  /* rounded corners that stay inside the true start and end */
+  const inlay = (a, b, d0, d1, q) => { const g = q / ((d0 + d1) / 2) * 1440 / (2 * Math.PI); return sector(a + g, Math.max(a + g + .1, b - g), d0 + q, d1 - q); };
+  const high = (alt) => R + lift * Math.pow(Math.max(0, alt) / 70, .6);
+
+  /* band */
+  const page = hex(css('--page')), stops = [];
+  for (let m = 0; m <= 1440; m += 7.5) {
+    const c = sky ? skyAt(at(sky.sunAlt, m, 15), wx ? at(wx.cloud, m, 60) : 0) : hex(css('--void'));
+    stops.push([m, c]);
+  }
+  const rgb = (c) => `rgb(${c.map(Math.round).join(' ')})`, deg = (m) => (m / 4).toFixed(2) + 'deg';
+  const past = (c) => mix(c, page, .12), cut = stops.reduce((s, [m, c]) => m <= now ? c : s, stops[0][1]);
+  const list = [...stops.filter(([m]) => m < now).map(([m, c]) => rgb(past(c)) + ' ' + deg(m)), rgb(past(cut)) + ' ' + deg(now), rgb(cut) + ' ' + deg(now), ...stops.filter(([m]) => m > now).map(([m, c]) => rgb(c) + ' ' + deg(m))];
+  $('band').style.background = `conic-gradient(from 180deg, ${list.join(',')})`;
+  const mask = `radial-gradient(circle closest-side, transparent ${r - .5}px, #000 ${r + .5}px, #000 ${R - .5}px, transparent ${R + .5}px)`;
+  $('band').style.maskImage = mask; $('band').style.webkitMaskImage = mask;
+
+  /* sun and moon: paths above the outer edge, bodies half hidden by the band when they stand at the horizon */
+  let u = '', o = '';
+  if (sky) {
+    const path = (alts, up, down, col, dash) => {
+      const runs = up == null ? [[0, down ?? 1440]] : down == null ? [[up, 1440]] : up < down ? [[up, down]] : [[0, down], [up, 1440]];
+      return runs.map(([a, b]) => {
+        const p = [P(a, a === up ? R : high(at(alts, a, 15)))];
+        for (let m = Math.ceil((a + 1) / 15) * 15; m < b; m += 15) p.push(P(m, high(at(alts, m, 15))));
+        p.push(P(b, b === down ? R : high(at(alts, b, 15))));
+        return `<path d="M${p.join('L')}" fill="none" stroke="${col}" stroke-width="${1.4 * k}" stroke-linejoin="round" ${dash ? `stroke-dasharray="${.1} ${4 * k}" stroke-linecap="round" stroke-width="${2 * k}"` : ''}/>`;
+      }).join('') + [up, down].filter((m) => m != null).map((m) => `<path d="M${P(m, R - 1)}L${P(m, R + 8 * k)}" stroke="${col}" stroke-width="${2 * k}"/>`).join('');
+    };
+    u += path(sky.moonAlt, sky.moonrise, sky.moonset, 'var(--moonline)', true) + path(sky.sunAlt, sky.sunrise, sky.sunset, 'var(--sunline)', false);
+    const upNow = (up, down) => up == null ? now < down : down == null ? now >= up : up < down ? now >= up && now < down : now < down || now >= up;
+    const place = (alts, up, down) => upNow(up, down) ? [now, high(at(alts, now, 15))] : up != null && up > now ? [up, R] : down != null && now >= down && up != null ? [down, R] : null;
+    const s = place(sky.sunAlt, sky.sunrise, sky.sunset), n = place(sky.moonAlt, sky.moonrise, sky.moonset);
+    if (n && s && Math.abs(n[0] - s[0]) < 40 && Math.abs(n[1] - s[1]) < disc * 2) n[1] = Math.min(R + lift, s[1] + disc * 1.6);
+    if (s) { const [x, y] = pt(...s); u += `<circle cx="${x}" cy="${y}" r="${disc}" fill="#ffc83d" stroke="var(--page)" stroke-width="2"/>`; }
+    if (n) { const [x, y] = pt(...n); u += `<g transform="translate(${x} ${y})">${moonFace(disc)}</g>`; }
+    for (const m of [sky.sunrise, sky.sunset]) o += `<path d="M${P(m, r)}L${P(m, R)}" stroke="#ffe9b0" stroke-width="${1.5 * k}"/>`;
+  }
+  $('under').innerHTML = u;
+
+  /* events: inlays in the band; the one that matters takes its full width */
+  const star = picked || nextUp() || events.find((e) => e.a <= now && e.b > now), bone = sky ? '#fff' : 'var(--ink)', edge = sky ? '#0b1230' : 'var(--page)';
+  for (const e of events) {
+    const big = e === star, pad = (big && e.of === 1 ? 1 : e.of > 1 ? 5 : 8.5) * k, gap = 2 * k, full = thick - pad * 2, each = (full - gap * (e.of - 1)) / e.of;
+    const hi = R - pad - e.lane * (each + gap), lo = hi - each, q = 1.5 * k, gone = e.b <= now;
+    o += `<g class="ev" opacity="${big ? 1 : picked ? .38 : gone ? .5 : .88}"><path d="${sector(e.a, e.b, lo - .7, hi + .7)}" fill="${edge}" opacity=".6"/><path d="${inlay(e.a, e.b, lo, hi, q)}" fill="${bone}" stroke="${bone}" stroke-width="${q * 2}" stroke-linejoin="round"/></g>`;
+  }
+
+  /* inner edge: hours, temperature, rain */
+  const nr = r - 12 * k - (flow ? rem * .3 : 0), hours = [0, 360, 720, 1080];
+  let gaps = [...hours];
+  if (wx) {
+    const t = wx.temp, lo = Math.min(...t), hi = Math.max(...t), off = (h) => Math.min(...[0, 6, 12, 18, 24].map((x) => Math.abs(x - h)));
+    const best = (v) => t.map((x, h) => [x, h]).filter(([x]) => x === v).sort((p, q) => off(q[1]) - off(p[1]))[0][1];
+    const even = (m) => { let v = 0, n = 0; for (let q = -90; q <= 90; q += 15) { const g = 100 - Math.abs(q); v += at(t, m + q, 60) * g; n += g; } return v / n; };
+    const rad = (m) => r - 24 * k + 18 * k * (even(m) - lo) / Math.max(4, hi - lo);
+    const marks = (hi === lo ? [best(hi)] : [best(hi), best(lo)]).filter((h) => Math.abs(h * 60 - now) > 45 && off(h) * nr * Math.PI / 12 > rem * 1.4);
+    gaps.push(...marks.map((h) => h * 60));
+    const clear = (rem * .85 + 4) / nr * 1440 / (2 * Math.PI) * .62;
+    const near = (m) => gaps.some((g) => Math.min(Math.abs(g - m), 1440 - Math.abs(g - m)) < clear);
+    let d = '', pen = false;
+    for (let m = 0; m <= 1440; m += 5) { const hide = near(m) || (near(m - 25) && near(m + 25)); d += hide ? '' : (pen ? 'L' : 'M') + P(m, rad(m)); pen = !hide; }
+    wx.rainMm.forEach((mm, h) => { if (mm > 0) for (const q of [10, 25, 40, 55]) o += `<path d="M${P(h * 60 + q, r - 3 * k)}L${P(h * 60 + q, r - (6 + 7 * Math.min(1, mm / 2)) * k)}" stroke="var(--rain)" stroke-width="${2 * k}" stroke-linecap="round"/>`; });
+    o += `<path d="${d}" fill="none" stroke="var(--soft)" stroke-width="${1.3 * k}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    marks.forEach((h) => { const [x, y] = pt(h * 60, nr); o += `<text class="num t" x="${x}" y="${y}">${deg0(t[h])}</text>`; });
+  }
+  hours.forEach((m) => { const [x, y] = pt(m, nr); o += `<text class="num" x="${x}" y="${y}">${m / 60}</text>`; });
+
+  /* the hand: crosses the ring, never the words */
+  o += `<path d="M${P(now, r - 5 * k)}L${P(now, R + 3 * k)}" stroke="var(--page)" stroke-width="${7 * k}" stroke-linecap="round"/><path d="M${P(now, r - 5 * k)}L${P(now, R + 3 * k)}" stroke="var(--ink)" stroke-width="${3 * k}" stroke-linecap="round"/>`;
+  $('over').innerHTML = o;
+  centre(star, inner, flow, k);
+}
+
+function moonFace(q) {
+  const f = sky.moonLit, x = q * Math.abs(1 - 2 * f), side = sky.moonWaxing ? 1 : 0;
+  const lit = `M0 ${-q}A${q} ${q} 0 0 ${side} 0 ${q}A${x} ${q} 0 0 ${f > .5 ? side : 1 - side} 0 ${-q}Z`;
+  return `<circle r="${q}" fill="#39446b" stroke="var(--page)" stroke-width="2"/><path d="${lit}" fill="#f4f1e6"/><circle r="${q}" fill="none" stroke="#5b6685"/>`;
+}
+
+function centre(e, room, flow, k) {
+  const box = $('centre');
+  if (e) {
+    const lead = e.a > now ? (e === nextUp() ? 'Next, in ' : 'In ') + span(e.a - now) : e.loose ? (e.b > now ? 'Now' : 'Earlier') : e.b > now ? 'Until ' + hhmm(e.b) : 'Done at ' + hhmm(e.b);
+    box.innerHTML = `<p class="when">${lead}</p><p class="clock">${hhmm(e.a)}</p><p class="what">${esc(e.title)}</p>`;
+  } else {
+    const light = !sky || events.length ? '' : span(sky.sunset - sky.sunrise) + ' of light';
+    box.innerHTML = `<p class="what free">${events.length ? 'Nothing more planned' : 'Nothing planned'}</p>${light ? `<p class="when">${light}</p>` : ''}`;
+  }
+  box.style.setProperty('--cs', flow ? 1 : Math.max(.85, Math.min(k, $('stage').clientWidth / parseFloat(getComputedStyle(document.documentElement).fontSize) / 23.4))); box.style.setProperty('--ts', 1);
+  if (flow) return;
+  const mid = $('ring').getBoundingClientRect(), cx = mid.left + mid.width / 2, cy = mid.top + mid.height / 2;
+  const fits = () => [...box.children].every((p) => { const b = p.getBoundingClientRect(); return [b.top, b.bottom].every((y) => Math.hypot(b.width / 2, y - cy) <= room); });
+  for (const ts of [1, .92, .84, .76, .7]) for (const cw of [1.8, 1.65, 1.5, 1.35]) {
+    box.style.setProperty('--ts', ts); box.style.setProperty('--cw', room * cw + 'px');
+    if (fits()) return;
+  }
+}
+
+function facts() {
+  const [wd, ...rest] = day.date.split(' ');
+  $('date').innerHTML = `<b>${wd}</b>${rest.join(' ')}`;
+  $('wx').hidden = !wx; $('sun').hidden = $('moon').hidden = !sky;
+  if (wx) {
+    const h = Math.floor(now / 60), wet = wx.rainMm.findIndex((v, i) => i >= h && v > 0); let dry = wet; while (dry < 24 && wx.rainMm[dry] > 0) dry++;
+    const c = wx.cloud[h], word = wet < 0 ? (c < 25 ? 'Clear' : c < 70 ? 'Some cloud' : 'Cloudy') : wet > h ? 'Rain at ' + hhmm(wet * 60) : 'Rain until ' + hhmm(dry * 60);
+    $('wx').innerHTML = `<b>${deg0(wx.temp[h])}</b><span>${word}</span>`;
+  }
+  if (sky) {
+    const lines = (name, up, down) => [[up, '↑', name + ' rises'], [down, '↓', name + ' sets']].filter(([m]) => m != null).sort((p, q) => p[0] - q[0]).map(([m, a, s]) => `<span><span class="vh">${s} </span><span style="display:inline" aria-hidden="true">${a} </span>${hhmm(m)}</span>`).join('');
+    $('sun').innerHTML = `<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="8.5" fill="#ffc83d" stroke="var(--sunline)"/></svg>` + lines('Sun', sky.sunrise, sky.sunset);
+    $('moon').innerHTML = `<svg viewBox="-10 -10 20 20" aria-hidden="true">${moonFace(8.5)}</svg>` + lines('Moon', sky.moonrise, sky.moonset);
+  }
+}
+function say() {
+  const n = events.length;
+  $('say').textContent = `A ring of 24 hours with the hand at ${hhmm(now)}` + (n ? `, holding ${n} ${n === 1 ? 'plan' : 'plans'}, listed below.` : ', with nothing planned.');
+}
+
+function rows() {
+  const up = nextUp(), box = $('rows');
+  const mini = (e) => { const p = (m) => { const t = (m / 4 + 90) * Math.PI / 180; return (Math.cos(t) * 9).toFixed(2) + ' ' + (Math.sin(t) * 9).toFixed(2); }; const b = Math.max(e.b, e.a + 50);
+    return `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M${p(e.a)}A9 9 0 0 1 ${p(b)}" fill="none" stroke="currentColor" stroke-width="5"/></svg>`; };
+  const row = (e) => `<li class="${e.of > 1 ? 'pair' + (e.first ? ' first' : '') + (e.last ? ' last' : '') : ''}"><button class="row${e === up ? ' next' : ''}${e.b <= now ? ' gone' : ''}" data-i="${events.indexOf(e)}" aria-pressed="${picked === e}">${mini(e)}<time>${hhmm(e.a)}</time><span class="tt">${esc(e.title)}</span><small>${e.loose ? '' : (e.a <= now && e.b > now ? 'now, to ' : 'to ') + hhmm(e.b)}</small></button></li>`;
+  const ahead = events.filter((e) => e.b > now), gone = events.filter((e) => e.b <= now);
+  let s = '';
+  if (!sky) s += `<div class="note"><p>${day.offline ? 'Offline. ' : ''}Add your town and the sky fills the ring${day.offline ? ' later' : ''}.</p><button class="solid">Add town</button></div>`;
+  if (!events.length) s += `<p class="open">Type a line below, with a time, and it takes its place on the ring.</p>`;
+  if (ahead.length) s += `<ul>${ahead.map(row).join('')}</ul>`;
+  if (gone.length) s += `<h2>Earlier</h2><ul>${gone.map(row).join('')}</ul>`;
+  if (tasks.length) s += `<h2>Any time</h2>${tasks.map((x, i) => `<button class="task" data-i="${i}" aria-pressed="${x.done}"><i></i><span>${esc(x.t)}</span></button>`).join('')}`;
+  s += `<div class="aside"><button>Stocks</button><button>Notes</button></div>`;
+  box.innerHTML = s;
+}
+
+$('rows').addEventListener('click', (ev) => {
+  const t = ev.target.closest('.task'), b = ev.target.closest('.row');
+  if (t) { const x = tasks[t.dataset.i]; x.done = !x.done; t.setAttribute('aria-pressed', x.done); }
+  if (b) { const e = events[b.dataset.i]; picked = picked === e ? null : e; document.querySelectorAll('.row').forEach((x) => x.setAttribute('aria-pressed', x === b && !!picked)); draw(); }
+});
+$('add').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const text = $('line').value.trim(), m = text.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
+  if (!text) return $('line').focus();
+  if (m) { const a = +m[1] * 60 + +m[2]; events.push({ title: text.replace(m[0], '').replace(/\s+/g, ' ').trim() || 'Something', a, b: Math.min(1440, a + 30), loose: true }); } else tasks.push({ t: text, done: false });
+  $('line').value = ''; picked = null; lanes(); rows(); draw(); say();
+});
+lanes(); facts(); rows(); draw(); say();
+new ResizeObserver(() => { document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px'); }).observe($('dock'));
+let last = 0; new ResizeObserver(() => { const w = $('stage').clientWidth; if (w !== last) { last = w; draw(); } }).observe($('stage'));
+document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
