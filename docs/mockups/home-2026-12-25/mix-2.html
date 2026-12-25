@@ -18,14 +18,14 @@ button, input { font: inherit; color: inherit; background: none; border: 0; bord
 button { cursor: pointer; text-align: left; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-main { padding: calc(.75rem + env(safe-area-inset-top)) 0 calc(var(--dock, 7rem) + 1.5rem); }
+main { padding: calc(.5rem + env(safe-area-inset-top)) 0 calc(var(--dock, 7rem) + 1.5rem); }
 .head, .rows, .switch { padding-inline: 1.25rem; }
 
 /* words first, on the plain page */
 .date { display: flex; justify-content: space-between; column-gap: 1rem; white-space: nowrap; color: var(--soft); font-size: .9375rem; font-weight: 600; }
-.next { padding-top: .5rem; }
+.next { padding-top: .3rem; }
 .when { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .7rem; }
-.when b { font: 400 3.1rem/1 var(--show); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+.when b { font: 400 2.9rem/1 var(--show); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
 .when span { color: var(--hot); font-weight: 700; font-size: 1.125rem; }
 .what { font-size: 1.5rem; line-height: 1.15; font-weight: 600; text-wrap: balance; }
 .what.long { font-size: 1.1875rem; }
@@ -41,7 +41,7 @@ main { padding: calc(.75rem + env(safe-area-inset-top)) 0 calc(var(--dock, 7rem)
 .hit, .core { position: absolute; border-radius: 50%; } .hit { inset: 0; touch-action: none; cursor: crosshair; } .core { touch-action: pan-y; cursor: default; }
 .ring:focus-visible { border-radius: 50%; outline-offset: -2px; }
 .pic { position: absolute; border-radius: 50%; background-size: cover; background-position: center; }
-.num { font: 600 .75rem var(--text); fill: var(--soft); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.num { font: 600 .8125rem var(--text); fill: var(--soft); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .val { font: 700 .875rem var(--text); fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .val.hr { font: 600 .875rem var(--tight); }
 .row.card { grid-template-columns: minmax(0, 1fr) auto; } .flow .row.card .tt { grid-row: 1; } .flow .row.card small { grid-row: 2; }
@@ -49,7 +49,7 @@ main { padding: calc(.75rem + env(safe-area-inset-top)) 0 calc(var(--dock, 7rem)
 .corner { position: absolute; font-size: .8125rem; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; }
 .c1 { top: 0; left: 1.25rem; } .c2 { top: .6rem; right: 1.25rem; text-align: right; max-width: 6rem; } .c3 { bottom: 0; left: 1.25rem; } .c4 { bottom: 0; right: 1.25rem; text-align: right; }
 .corner svg { display: block; width: 1rem; height: 1rem; margin-bottom: .15rem; } .c4 svg { margin-left: auto; }
-.corner span { display: block; }
+.corner span { display: block; } .unit span { margin-bottom: -.7rem; }
 /* every shown unit is its own switch: tap it and it changes. The touch area is 44 px, the text stays small. */
 .u { position: relative; display: inline; padding: 0; min-width: 0; min-height: 0; font: inherit; color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
 .u::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
@@ -96,30 +96,31 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
 .flow .when b { font-size: 2.4rem; } .flow .what { font-size: 1.1rem; } .flow .what.none { font-size: 1.7rem; }
 .flow .dock { position: static; } .flow main { padding-bottom: 1rem; }
 .flow .what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.nowline { color: var(--soft); font-weight: 600; padding-top: .3rem; }
+.nowline { text-wrap: balance; color: var(--soft); font-weight: 600; padding-top: .15rem; }
 
 /* four pictures: sun and moon coming up and going down, in the order of the day */
 .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .4rem 1.25rem 0; text-align: center; font-variant-numeric: tabular-nums; }
-.strip svg { display: block; width: 2.3rem; height: 2.3rem; margin: 0 auto .15rem; } .strip span { display: block; font: 600 .875rem/1.25 var(--tight); color: var(--soft); } .strip b { display: block; font-size: 1rem; }
+.strip svg { display: block; width: 2.1rem; height: 2.1rem; margin: 0 auto .15rem; } .strip span { display: block; font: 600 .875rem/1.25 var(--tight); color: var(--soft); } .strip b { display: block; font-size: 1rem; }
 .flow .strip { grid-template-columns: 1fr 1fr; row-gap: .75rem; }
 /* two added places: each its own colour, always with letters and name, and its own kind of line */
 .p0 { --c: var(--ink); } .p1 { --c: var(--p1); } .p2 { --c: var(--p2); }
-.far p { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto auto; column-gap: .6rem; align-items: baseline; color: var(--c); font-size: .9375rem; line-height: 1.6; font-weight: 700; font-variant-numeric: tabular-nums; }
-.far i { font-style: normal; } .far .n, .places .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.far p { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto auto; column-gap: .6rem; align-items: baseline; color: var(--c); font-size: .9375rem; line-height: 1.45; font-weight: 700; font-variant-numeric: tabular-nums; }
+.far .own { grid-column: 1 / 3; } .far i { font-style: normal; } .far .n, .places .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .date #wxline { display: flex; min-width: 0; } .date .town-n { overflow: hidden; text-overflow: ellipsis; margin-right: .4rem; }
 .flow .date, .flow .date #wxline { flex-wrap: wrap; white-space: normal; }
-.flow .far p { display: flex; flex-wrap: wrap; } .flow .far .n { flex: 1 0 70%; white-space: normal; }
+.flow .head { display: flex; flex-direction: column; } .flow .far { order: 2; padding-top: .5rem; } .flow .far p { display: flex; flex-wrap: wrap; } .flow .far .n { flex: 1 0 70%; white-space: normal; }
 .mid { position: absolute; display: flex; flex-direction: column; justify-content: center; border-radius: 50%; --p1: #5fd6c2; --p2: #d9a2ff; --ink: #fff; color: #fff; padding: 0 7%; pointer-events: none; }
-.mid p { text-align: center; font: 700 1rem/1.2 var(--tight); color: var(--c); padding: .15rem 0; font-variant-numeric: tabular-nums; } .mid p span { display: block; font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mid p b + b { margin-left: .5rem; }
-.mid.say { align-items: center; text-align: center; padding: 0 12%; } .mid.say > * { display: block; }
+.mid p { text-align: center; font: 700 1rem/1.2 var(--tight); color: var(--c); padding: .15rem 0; font-variant-numeric: tabular-nums; } .mid p span { display: block; font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mid p b { font: 700 .9375rem/1.2 var(--text); } .mid p b + b { margin-left: .5rem; }
+.four { transition: none; } body:has(#mid.say:not([hidden])) .four { visibility: hidden; }
+.mid.say { align-items: center; text-align: center; padding: 0 9%; } .mid.say > * { display: block; }
 .mid.say b { font: 400 2.3rem/1 var(--show); font-variant-numeric: lining-nums; } .mid.say p { font: 600 1.0625rem/1.25 var(--text); padding-top: .35rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .mid.say span { font: 600 .9375rem/1.4 var(--text); }
 .mid.say button { pointer-events: auto; min-height: 44px; padding: 0 .75rem; font: 700 1rem/1 var(--text); text-decoration: underline; text-underline-offset: .25em; }
 .hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: .5rem; } .hours th, .hours td { text-align: left; font-weight: 500; padding: .35rem .5rem .35rem 0; border-top: 1px solid var(--line); vertical-align: top; } .hours thead th { font-weight: 700; border: 0; } .hours .is { font-weight: 700; }
 .pic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; } body:has(#mid:not([hidden])) .pic::after { visibility: visible; background: rgb(7 10 19 / .8); }
 .badge { font: 700 .75rem var(--text); fill: var(--page); text-anchor: middle; dominant-baseline: central; }
-.places { padding: .4rem 1.25rem 0; } .places ul { list-style: none; padding: 0; } .places li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; column-gap: .6rem; align-items: center; padding: .4rem 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.places small { display: block; font-weight: 600; color: var(--soft); font-size: .875rem; } .places i { font-style: normal; font-weight: 700; } .places i, .places .n, .places b { color: var(--c); } .places svg { display: block; width: 1.7rem; height: .5rem; }
-.places button { min-height: 44px; color: var(--soft); text-decoration: underline; text-underline-offset: .3em; }
+.places { padding: .4rem 1.25rem 0; } .places ul { list-style: none; padding: 0; } .places li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; column-gap: .6rem; align-items: center; padding: .1rem 0; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.places ul { border-top: 1px solid var(--line); padding-top: .3rem; } .places .n { white-space: normal; } .places small { display: inline-block; font-weight: 600; color: var(--soft); font-size: .875rem; } .places i { font-style: normal; font-weight: 700; } .places i, .places .n, .places b { color: var(--c); } .places svg { display: block; width: 1.7rem; height: .5rem; }
+.places > button { min-height: 44px; color: var(--soft); text-decoration: underline; text-underline-offset: .3em; }
 /* the picture behind the whole page */
 .bg { display: none; }
 :root.full[data-theme=dark] { --soft: #e3e8f2; --line: rgb(255 255 255 / .3); --bar: #cfdcf2; --moon: #dfe5f5; }
@@ -195,7 +196,7 @@ const events = day.events.map((e) => ({ title: e.title, a: mins(e.from), b: mins
 const Q = new URLSearchParams(location.search);
 // The pictures the owner allowed: ?night=joshua and ?sunset=lake show another choice, "old" the present picture.
 const skyPic = (kind, first, others) => { const w = Q.get(kind) || first; return w === 'old' || ![first, ...others].includes(w) ? null : `sky-choices/${kind}-${w}.jpg`; };
-const PICS = { night: skyPic('night', 'tatra', ['joshua', 'joshua-wide']), sunset: skyPic('sunset', 'denali', ['valley', 'lake']) };
+const PICS = { dawn: 'sky-choices/sunset-denali.jpg', night: skyPic('night', 'tatra', ['joshua', 'joshua-wide']), sunset: skyPic('sunset', 'denali', ['valley', 'lake']) };
  if (Q.get('pic') === 'full') { root.classList.add('full'); root.dataset.theme = 'dark'; if (Q.get('veil')) root.style.setProperty('--veil', Q.get('veil')); }
 if (sky) for (const n of (Q.get('no') || '').split(',')) if (n in sky) sky[n] = null;
 /* Other places. Made-up choice. The phone clock is one hour ahead of UTC; the browser's own zone table does the sums, clock changes and dates included. */
@@ -208,7 +209,7 @@ function there(zone, m, plus = 0) { const t = inst(m, plus), p = Object.fromEntr
 /* two letters, never a number: a number on a clock reads as an hour */
 const code = (n) => (n.includes(' ') ? n.split(' ').map((x) => x[0]).join('') : n.slice(0, 2));
 const gap = (d) => d === 0 ? 'same time' : span(Math.abs(d)) + (d > 0 ? ' ahead' : ' behind');
-function soon(zone) { const d0 = there(zone, 720).diff; for (let i = 1; i <= 7; i++) { const t = there(zone, 720, i); if (t.diff !== d0) return `clock changes ${t.wd}, then ${gap(t.diff)}`; } return ''; }
+function soon(zone) { const d0 = there(zone, 720).diff; for (let i = 1; i <= 7; i++) { const t = there(zone, 720, i); if (t.diff !== d0) return `${gap(d0)}, clock changes ${t.wd}, then ${gap(t.diff)}`; } return ''; }
 /* made-up temperatures for the added places, one value for each hour of the phone's day */
 const FARTEMP = PLACES.map(([, z], i) => Array.from({ length: 24 }, (_, h) => Math.round([-1, 8][i] + 4 * Math.cos((there(z, h * 60).m / 60 - 15) * Math.PI / 12))));
 const HOME = 'Harbour Town', DASH = ['', '6 4', '1.5 4'], when = (t) => (t.date ? t.wd + ' ' : '') + hhmm(t.m), warm = (v) => full('temp', v);
@@ -247,7 +248,7 @@ const runs = (up, down) => up == null && down == null ? [] : up == null ? [[0, d
 
 let geo = null;
 /* where the letters of the added places stand; two that would touch move apart, their line still shows the true time */
-function hands(k, r, rem) { const q = 12.5 * k * (rem > 20 ? 1.4 : 1), d = r - q - k, step = (q * 2 + 2) / d * 720 / Math.PI, L = PLACES.map(([n, z], i) => { const m = there(z, now).m; return { n, i: i + 1, m, at: m, q, d }; });
+function hands(k, rp, rem) { const q = 12.5 * k * (rem > 20 ? 1.4 : 1), d = rp - q + 1.5 * k, step = (q * 2 + 2) / d * 720 / Math.PI, L = PLACES.map(([n, z], i) => { const m = there(z, now).m; return { n, i: i + 1, m, at: m, q, d }; });
   if (L.length > 1) { const [a, b] = L, g = (b.m - a.m + 2160) % 1440 - 720, s = g < 0 ? -1 : 1; if (Math.abs(g) < step) { const push = (step - Math.abs(g)) / 2; a.at = (a.m - s * push + 1440) % 1440; b.at = (b.m + s * push + 1440) % 1440; } }
   return L; }
 function draw() {
@@ -262,8 +263,8 @@ function draw() {
   const sector = (a, b, d0, d1) => `${arc(a, b, d1)}L${P(b, d0)}A${d0} ${d0} 0 ${b - a > 720 ? 1 : 0} 0 ${P(a, d0)}Z`;
   /* picture */
   const alt = sky ? at(sky.sunAlt, now, 15) : 20, rising = now < 720, p = $('pic');
-  const name = alt > 8 ? 'day' : alt < -9 ? 'night' : rising ? 'sunrise' : 'sunset', cl = wx && alt > 0 ? at(wx.cloud, now, 60) / 100 : 0;
-  Object.assign(p.style, { inset: (C - rp) + 'px', backgroundImage: `url(${PICS[name] || `sky-${name}.jpg`})`, filter: `saturate(${1 - cl * .55}) brightness(${1 - cl * .08})` });
+  const name = alt > 8 ? 'day' : alt < -9 ? 'night' : rising ? (alt < -.8 ? 'dawn' : 'sunrise') : 'sunset', cl = wx && alt > 0 ? at(wx.cloud, now, 60) / 100 : 0;
+  Object.assign(p.style, { inset: (C - rp) + 'px', backgroundImage: sky ? `url(${PICS[name] || `sky-${name}.jpg`})` : 'none', filter: `saturate(${1 - cl * .55}) brightness(${1 - cl * .08})` });
   $('bg').style.backgroundImage = p.style.backgroundImage; $('bg').style.transform = p.style.transform; $('mid').style.inset = $('core').style.inset = (C - rp) + 'px'; $('hit').style.inset = Math.max(0, C - foot - 8 * k) + 'px';
   /* the band: colour of the sky at every minute */
   const page = hex(css('--page')), rgb = (c) => `rgb(${c.map(Math.round).join(' ')})`, st = [];
@@ -281,7 +282,7 @@ function draw() {
       /* the same 24-hour clock with more hands: each place stands at the time it is there now, inside the band; its temperature runs outside */
       const all = [wx.temp, ...FARTEMP], lo = Math.min(...all.flat()), hi = Math.max(lo + 8, ...all.flat()), up = (x) => foot + 6 * k + 34 * k * (x - lo) / (hi - lo);
       all.forEach((v, i) => { o += `<g class="p${i}"><path d="M${Array.from({ length: 139 }, (_, n) => P(30 + n * 10, up(at(v, n * 10, 60)))).join('L')}" fill="none" stroke="var(--c)" stroke-width="${2.5 * k}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/><circle cx="${pt(now, up(at(v, now - 30, 60)))[0]}" cy="${pt(now, up(at(v, now - 30, 60)))[1]}" r="${4 * k}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/></g>`; });
-      for (const p of hands(k, r, rem)) { const [x, y] = pt(p.at, p.d); o += `<g class="p${p.i}"><path d="M${P(p.m, r + 5 * k)}L${P(p.at, p.d)}" stroke="var(--c)" stroke-width="${3 * k}"/><circle cx="${x}" cy="${y}" r="${p.q}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/><text class="badge" x="${x}" y="${y}">${code(p.n)}</text></g>`; }
+      for (const p of hands(k, rp, rem)) { const [x, y] = pt(p.at, p.d); o += `<g class="p${p.i}"><path d="M${P(p.m, r + 5 * k)}L${P(p.m, r)}M${P(p.m, rp + (rh - rp) * .4)}L${P(p.at, p.d)}" stroke="var(--c)" stroke-width="${3 * k}"/><circle cx="${x}" cy="${y}" r="${p.q}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/><text class="badge" x="${x}" y="${y}">${code(p.n)}</text></g>`; }
     } else if (item === 'sky') {
       /* the times stand in the corners; here the sun and the moon stand where they rise, are now, and set */
       const body = (m, d, moon, q) => { const [x, y] = pt(m, d); return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 2 * k}" fill="var(--page)"/>${moon ? moonFace(q) : `<circle r="${q}" fill="#ffc83d" stroke="var(--sun)"/>`}</g>`; };
@@ -303,17 +304,17 @@ function draw() {
     o += '</g>';
   }
   /* hours */
-  for (let h = 0; h < 24; h++) { const near = sky && !(quiet && item === 'zone') && (item === 'zone' ? hands(k, r, rem).map((p) => [0, p.at]) : turns()).some(([, m]) => m != null && Math.abs((m - h * 60 + 2160) % 1440 - 720) < 52 * (rem > 20 ? 1.5 : 1)); if (near) continue; if (h % (rem > 20 ? 6 : 3)) o += `<path d="M${P(h * 60, r - 5 * k)}L${P(h * 60, r - 2 * k)}" stroke="var(--soft)" stroke-width="${1.25 * k}"/>`; else o += text(h * 60, rh, String(h), 'num').svg; }
+  for (let h = 0; h < 24; h++) { if (h % (rem > 20 ? 6 : 3)) o += `<path d="M${P(h * 60, r - 5 * k)}L${P(h * 60, r - 2 * k)}" stroke="var(--soft)" stroke-width="${1.25 * k}"/>`; else o += text(h * 60, rh, String(h), 'num').svg; }
   /* plans: only the next one is in the strong colour */
   const star = picked || nextUp(), solid = sky ? '#fff' : 'var(--ink)', edge = sky ? '#0b1230' : 'var(--page)';
   for (const e of events) { const big = e === star, pad = (big && e.of === 1 ? 2 : e.of > 1 ? 2.5 : 5) * k, gap = 2 * k, each = (thick - pad * 2 - gap * (e.of - 1)) / e.of, hiR = foot - pad - e.lane * (each + gap), a = e.a, b = Math.max(e.b, e.a + 12);
     const shape = sector(a, b, hiR - each, hiR);
     if (big) o += `<path d="${shape}" fill="none" stroke="${edge}" stroke-width="${4.5 * k}"/>`;
     o += `<path d="${shape}" fill="${big ? 'var(--nextfill)' : e.b > now || !sky ? solid : '#a9b8cf'}" stroke="${big ? '#fff' : edge}" stroke-width="${big ? 2 : 1.25}"${!sky && e.b <= now ? ' fill-opacity=".45"' : ''}/>`; }
+  /* the four pictures stand on the ring at their true time, in every view */
+  if (sky && item !== 'zone') { const q = 12.5 * k, done = []; o += '<g class="four">'; for (const [n, m] of turns()) if (m != null) { let d = rp - q + 1.5 * k; for (const z of done) if (Math.abs((m - z + 2160) % 1440 - 720) < 52) d -= q * 2.2; done.push(m); const [x, y] = pt(m, d); o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 1.5 * k}" fill="var(--page)"/>${pict(n, q)}</g><path d="M${P(m, r - 1.5 * k)}L${P(m, r + 4 * k)}" stroke="var(--ink)" stroke-width="${2 * k}"/>`; } o += '</g>'; }
   /* now */
   o += `<path d="M${P(now, rp)}L${P(now, foot + 2 * k)}" stroke="var(--page)" stroke-width="${7 * k}"/><path d="M${P(now, rp - 5 * k)}L${P(now, foot + 2 * k)}" stroke="var(--ink)" stroke-width="${3 * k}" stroke-linecap="round"/><circle cx="${pt(now, rp - 5 * k)[0]}" cy="${pt(now, rp - 5 * k)[1]}" r="${4.5 * k}" fill="var(--ink)" stroke="var(--page)" stroke-width="${2 * k}"/><path id="ghost" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
-  /* the four pictures stand on the ring at their true time, in every view */
-  if (sky && item !== 'zone') { const q = 12.5 * k, done = []; for (const [n, m] of turns()) if (m != null) { let d = r - q - 1 * k; for (const z of done) if (Math.abs((m - z + 2160) % 1440 - 720) < 52) d = r - q * 3.1; done.push(m); const [x, y] = pt(m, d); o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 1.5 * k}" fill="var(--page)"/>${pict(n, q)}</g><path d="M${P(m, r - 1.5 * k)}L${P(m, r + 4 * k)}" stroke="var(--ink)" stroke-width="${2 * k}"/>`; } }
   $('over').innerHTML = o; read(pin); clearDock();
 }
 
@@ -331,8 +332,8 @@ function strip() {
   if (sky) $('strip').innerHTML = turns().map(([n, m]) => `<div><svg viewBox="-10.5 -10.5 21 21" aria-hidden="true"${m == null ? ' opacity=".55"' : ''}>${pict(n, 10)}</svg><span>${NAMES[n]}</span><b>${m == null ? 'not today' : hhmm(m)}</b></div>`).join('');
   const line = (i) => `<svg viewBox="0 0 27 8" aria-hidden="true"><path d="M1 4H26" stroke="var(--c)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/></svg>`, h = Math.floor(now / 60);
   const span24 = (v) => `<b>${show(ITEMS.temp, Math.min(...v))} to ${show(ITEMS.temp, Math.max(...v)).replace('°', '')}${unit('temp')}</b>`;
-  $('places').innerHTML = `<ul><li class="p0"><i>${line(0)}</i><span class="n">${HOME}</span>${wx ? span24(wx.temp) : ''}</li>${PLACES.map(([n, z], i) => { const t = there(z, now), c = soon(z); return `<li class="p${i + 1}"><i>${line(i + 1)}</i><span class="n">${n} <small>${gap(t.diff)}${c ? ', ' + c : ''}</small></span>${span24(FARTEMP[i])}</li>`; }).join('')}</ul>${PLACES.length < 2 ? '<button>Add a place</button>' : ''}`;
-  $('far').innerHTML = PLACES.map(([n, z], i) => `<p class="p${i + 1}"><i>${code(n)}</i><span class="n">${n}</span><b>${when(there(z, now))}</b><b>${warm(FARTEMP[i][h])}</b></p>`).join('');
+  $('places').innerHTML = `<ul><li class="p0"><i>${line(0)}</i><span class="n">${HOME}</span>${wx ? span24(wx.temp) : ''}</li>${PLACES.map(([n, z], i) => { const t = there(z, now), c = soon(z); return `<li class="p${i + 1}"><i>${line(i + 1)}</i><span class="n">${n} <small>${c || gap(t.diff)}</small></span>${span24(FARTEMP[i])}</li>`; }).join('')}</ul>${PLACES.length < 2 ? '<button>Add a place</button>' : ''}`;
+  $('far').innerHTML = (wx ? `<p class="p0"><span class="n own">${HOME}</span><b>${hhmm(now)}</b><b>${warm(wx.temp[h])}</b></p>` : '') + PLACES.map(([n, z], i) => `<p class="p${i + 1}"><i>${code(n)}</i><span class="n">${n}</span><b>${when(there(z, now))}</b><b>${warm(FARTEMP[i][h])}</b></p>`).join('');
 }
 /* on the first screen no line is cut by the add line: a line that would be cut starts below it */
 function clearDock() {
@@ -340,17 +341,19 @@ function clearDock() {
   if (getComputedStyle($('dock')).position !== 'fixed' || innerWidth >= 900) return;
   const top = innerHeight - $('dock').offsetHeight, y = scrollY;
   const cut = all.filter((e) => e.tagName !== 'UL').find((e) => { const b = e.getBoundingClientRect(); return b.height && b.top + y < top && b.bottom + y > top; });
-  if (cut) cut.style.marginTop = Math.ceil(top - cut.getBoundingClientRect().top - y + 2) + 'px';
+  if (cut) cut.style.marginTop = Math.ceil(top - cut.getBoundingClientRect().top - y + 2 + parseFloat(getComputedStyle(cut).marginTop)) + 'px';
 }
 /* what the finger or the arrow keys are on, in words in the middle */
 function tell(m) {
   const e = events.find((x) => x.a <= m && x.b > m), next = events.find((x) => x.a > m), it = ITEMS[item], h = Math.min(23, Math.floor(m / 60));
   const v = wx && it.key ? it.full + ' ' + show(it, wx[it.key][h]) + (it.deg ? '' : ' ' + it.units[pick(it)][0]) : '', what = e ? e.title : 'Free', till = e ? ' until ' + hhmm(e.b) : next ? ' until ' + hhmm(next.a) : ' until midnight';
-  return { e, v, what, till };
+  const rain = !!wx && wx.rainMm[h] > 0; let z = h; while (rain && z < 24 && wx.rainMm[z] > 0) z++;
+  return { e, v, what, till, rain: rain && item !== 'rain' ? 'Rain until ' + hhmm(z * 60) : '' };
 }
 function mid(m) {
   const say = pin != null && item !== 'zone' && !document.body.classList.contains('flow'); $('mid').classList.toggle('say', say);
-  if (say) { const { e, v, what, till } = tell(pin); $('mid').hidden = false; $('mid').innerHTML = `<b>${hhmm(pin)}</b><p>${esc(what)}</p><span>${till.trim()}</span>${v ? `<span>${v}</span>` : ''}${e || pin <= now ? '' : `<button id="addat">Add at ${hhmm(pin)}</button>`}`; return; }
+  if (say) { const { e, v, what, till, rain } = tell(pin); $('mid').hidden = false; $('mid').innerHTML = `<b>${hhmm(pin)}</b><p>${esc(what)}${e ? '' : till}</p>${e ? `<span>${till.trim()}</span>` : ''}${v ? `<span>${v}</span>` : ''}${rain ? `<span>${rain}</span>` : ''}${e || pin <= now ? '' : `<button id="addat">Add at ${hhmm(pin)}</button>`}`; return; }
+  if (!sky && !document.body.classList.contains('flow')) { $('mid').hidden = false; $('mid').classList.add('say'); $('mid').innerHTML = `<b>${hhmm(now)}</b>`; return; }
   const flow = document.body.classList.contains('flow'), on = item === 'zone' && !flow && !!wx; $('mid').hidden = !on; if (!on) return;
   const h = Math.min(23, Math.floor(m / 60)), one = (i, n, t, v) => `<p class="p${i}"><span>${n}</span><b>${t}</b><b>${v}</b></p>`;
   $('mid').innerHTML = one(0, HOME, hhmm(m), show(ITEMS.temp, wx.temp[h])) + PLACES.map(([n, z], i) => one(i + 1, n, when(there(z, m)), show(ITEMS.temp, FARTEMP[i][h]))).join('');
@@ -360,24 +363,24 @@ function moonFace(q) { const f = sky.moonLit, x = q * Math.abs(1 - 2 * f), s = s
 function read(m) {
   const it = ITEMS[item], q = m ?? now, h = Math.min(23, Math.floor(q / 60)), v = wx && it.key ? full(item, wx[it.key][h]) : '';
   const e = events.find((x) => x.a <= q && x.b > q);
-  mid(q); { const t = tell(q); $('ring').setAttribute('aria-valuenow', q); $('ring').setAttribute('aria-valuetext', `${hhmm(q)}, ${t.what}${t.till}${t.v ? ', ' + t.v : ''}`); }
-  $('read').innerHTML = m == null || $('mid').classList.contains('say') ? (v && item !== 'temp' && `<span>now</span><b>${v}</b>` || '') : `<b>${hhmm(q)}</b><span>${v}</span><span>${e ? esc(e.title) : 'free'}</span>`;
+  mid(q); { const t = tell(q); $('ring').setAttribute('aria-valuenow', q); $('ring').setAttribute('aria-valuetext', `${hhmm(q)}, ${t.what}${t.till}${t.v ? ', ' + t.v : ''}${t.rain ? ', ' + t.rain : ''}`); }
+  $('read').innerHTML = m == null || $('mid').classList.contains('say') ? (v && item !== 'temp' && `<span>now</span><b>${v}</b>${item === 'rain' && wet() ? `<span>most ${full('rain', Math.max(...wx.rainMm.slice(h)))}</span>` : ''}` || '') : `<b>${hhmm(q)}</b><span>${v}</span><span>${e ? esc(e.title) : 'free'}</span>`;
 }
 function facts() {
   strip();
-  $('date').textContent = day.date.replace(/^(...)\w*( \d+ ...)\w*/, '$1$2'); const q = wet(), h = Math.floor(now / 60);
-  $('wxline').innerHTML = wx ? `<span class="town-n">${HOME}</span><span>${full('temp', wx.temp[h])}${q ? (q[0] <= now ? ', rain until ' + hhmm(q[1]) : ', rain ' + hhmm(q[0])) : ', dry'}</span>` : '';
-  for (const id of ['switch', 'unit']) $(id).hidden = !sky; $('town').hidden = !!sky; $('town').firstChild.textContent = (day.offline ? 'Offline. Your plans are here. ' : '') + 'A town brings the sun, the moon and the weather.';
+  $('date').textContent = day.date.replace(/^(...)\w*( \d+ ...)\w*/, '$1$2'); const q = wet();
+  $('wxline').innerHTML = wx ? (q ? (q[0] <= now ? 'Rain until ' + hhmm(q[1]) : `Rain ${hhmm(q[0])} to ${hhmm(q[1])}`) : wx.rainMm.some((x) => x > 0) ? 'No more rain today' : 'No rain today') : '';
+  for (const id of ['switch', 'unit']) $(id).hidden = !sky; $('town').hidden = !!sky; $('town').firstChild.textContent = day.offline ? 'You are offline. Your plans are here. When you are online, add a town for the sun, the moon and the weather.' : 'A town brings the sun, the moon and the weather.'; $('town').lastElementChild.hidden = !!day.offline;
   if (!sky) return;
   const names = wide2 ? ['wind', 'feels', 'cloud', 'humid', 'uv'] : ['temp', 'rain', 'sky', 'zone'];
   $('switch').classList.toggle('six', wide2); $('switch').innerHTML = names.map((n) => `<button data-n="${n}" aria-pressed="${n === item}"><span>${ITEMS[n].name}</span></button>`).join('') + `<button data-n="other">${wide2 ? 'Back' : 'Other'}</button>`;
   const it = ITEMS[item], u = it.units; $('unit').hidden = !u || u.length < 2;
-  $('unit').innerHTML = u && u.length > 1 ? unit(item) : '';
+  $('unit').innerHTML = u && u.length > 1 ? `<span>${it.full}</span>${unit(item)}` : '';
 }
 function words() {
   const e = nextUp(), t = e ? e.title : events.length ? 'Nothing more planned' : 'Nothing planned';
-  $('next').innerHTML = (e ? `<p class="when"><b>${hhmm(e.a)}</b><span>in ${span(e.a - now)}</span></p>` : '') + `<p class="what${!e ? ' none' : t.length > 40 ? ' long' : ''}">${esc(t)}</p>`;
-  const run = events.filter((x) => x.a <= now && x.b > now); if (run.length) $('next').innerHTML += `<p class="nowline">Now: ${run.map((x) => esc(x.title) + ' until ' + hhmm(x.b)).join(', ')}</p>`; else $('next').innerHTML += `<p class="nowline">Free ${e ? 'until ' + hhmm(e.a) : 'for the rest of the day'}</p>`;
+  $('next').innerHTML = (e ? `<p class="when"><b>${hhmm(e.a)}</b><span>next, in ${span(e.a - now)}</span></p>` : '') + `<p class="what${!e ? ' none' : t.length > 40 ? ' long' : ''}">${esc(t)}</p>`;
+  const run = events.filter((x) => x.a <= now && x.b > now); if (run.length) $('next').innerHTML += `<p class="nowline">Now: ${run.map((x) => esc(x.title) + ' to ' + hhmm(x.b)).join(', ')}${!e || e.a > Math.max(...run.map((x) => x.b)) ? ', then free' : ''}</p>`; else $('next').innerHTML += `<p class="nowline">Free ${e ? 'until ' + hhmm(e.a) : 'for the rest of the day'}</p>`;
   const q = wet(); $('say').textContent = !sky ? '' : `Sun up ${hhmm(sky.sunrise)}, down ${hhmm(sky.sunset)}. ` + (wx ? `${show(ITEMS.temp, Math.min(...wx.temp))} to ${show(ITEMS.temp, Math.max(...wx.temp)).replace('°', '')}${ITEMS.temp.units[pick(ITEMS.temp)][0]}. ${q ? `Rain from ${hhmm(q[0])} to ${hhmm(q[1])}.` : 'No rain.'}` : '');
 }
 /* the same day as a plain table, so nothing lives only on the ring */

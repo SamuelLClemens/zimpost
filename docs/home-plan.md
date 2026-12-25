@@ -21,29 +21,33 @@ circle takes longer to read than a list. So the next plan always stands in words
 gives every hour in words. No fact lives only on the ring.
 
 ## 2. The page, top to bottom (phone)
-1. **Date** left, with short weekday and month ("Wed 20 Jan"), so all fits one line at 375 px; right the town's name, its temperature and the next rain (the first wet hour of the ring's own hours in the rest of today, on the phone's clock; the Weather card keeps its finer words for the next two hours), all plain text; only the unit is a switch. With "My location" the word is "Here".
-   A long town name is cut with dots. No "night" or "morning" word.
-   Under it, only when places were added: one short line for each, "NY  New York  07:12  4°C", in that place's colour.
+1. **Date** left, with short weekday and month ("Wed 20 Jan"); right the rain in words: "Rain 14:00 to 17:00", "Rain until 17:00", "No more rain today" or "No rain today"
+   (the first run of wet hours in the ring's own hours for the rest of today, on the phone's clock; the Weather card keeps its finer words for the next two hours). No "night" or "morning" word.
+   Under it one short line for each place, the own place first, all in the same form: "Harbour Town  13:00  7°C", then "NY  New York  07:12  4°C" in that place's colour.
+   Only the unit is a switch. With "My location" the name is "Here". Without weather the rain is absent, without a town the own line too. In large text these lines stand under the next plan.
 2. **The next plan**, two lines, checked every minute and at midnight. Only changed words are replaced, so focus and a tap on a button are never lost.
    A "timed plan" is an event or a task with a time today. The first rule that fits gives line 1:
-   - A timed plan is still to come today: its time, how long until then, its name.
+   - A timed plan is still to come today: its time, "next, in 2 h", its name.
    - None to come, but one is running: "Now: Course until 16:00".
    - Something open for today that no longer or never had a time (all-day event, task due or late, task whose time has passed): the first of those, without a time.
    - Something on a later day: "Next: Dentist on Friday" (the rule of `upcoming()` today; subscribed calendars know seven days ahead).
    - Nothing with a date at all: "Nothing planned", or "Nothing more planned" when today had plans. Tasks without a date stand in the list below.
 
-   Line 2, the first that fits: "Now: Course until 16:00" (when line 1 does not say it already); "Then free for the rest of the day" (line 1 says what is running; with two at once, line 1 names the one that ends last);
+   Line 2, the first that fits: "Now: Course to 13:15, then free" (when line 1 does not say it already; "then free" only when a gap follows and every calendar is read); "Then free for the rest of the day" (line 1 says what is running; with two at once, line 1 names the one that ends last);
    "Free until 15:00" (a timed plan follows); "Free for the rest of the day". If line 1 is a task, its tick and its one button stand under it: "Tonight" before
    18:00, "Tomorrow" from 18:00 on, as today. A task moved to Tonight counts as absent for lines, list and ring until 18:00: all use `snoozeMap()`.
 3. **The ring**: 24 hours, noon at the top, midnight at the bottom, clockwise.
    - Middle: a photo that fits the light (the minutes of `skyState` today: 30 before to 45 after sunrise, 45 before to 30 after sunset; no town: day from 6 to 18). No words at rest; words come on a dark veil while a finger reads, or in Places.
    - Band: the sky's colour at each minute, from sun height and cloud share. Plans are blocks on it; only the next plan is orange.
+   - Every third hour has its number, always visible; pictures and letters stand inside the numbers, and the hand lies on top of them.
+   - No town: no picture, because it would claim a weather; the disc is plain and shows the time.
+   - Before sunrise and after sunset the picture shows no sun.
    - Outside: one item at a time. A blue arc, 5 px wide with a gap to the band, marks hours with rain in every weather view except Places.
-   - Four small pictures at the true time of sunrise, sunset, moonrise, moonset, in every view. The same four, larger, with word and time,
+   - Four small pictures at the true time of sunrise, sunset, moonrise, moonset, in every view except Places (there the letters of the places need the room) and not while a finger reads. The same four, larger, with word and time,
      stand in one row under the ring. The moon is drawn in its true shape; its phase in words stands in the row and in the ring's spoken text, as today.
    - Corners: left the item's unit (a switch), right its value now. "Now" is one source everywhere (header, corner, place lines, Weather card): `asOfNow(record).current`, and the
      hour's value for the items it does not hold.
-   - A finger on the band reads any time: hour, plan or "free" and until when, and the value. The words stay until a tap in the middle or on
+   - A finger on the band reads any time: hour, plan or "free" and until when, the value, and "Rain until 17:00" in a wet hour. The words stay until a tap in the middle or on
      "Back to now". On free time to come, "Add at 16:00" fills the add line; as today, a time under the finger is also offered to the next thing typed (`holdHour`).
 4. **The switch**: Temp, Rain, Sun and moon, Places, Other. Other holds wind, feels like, cloud, humidity, UV, rain chance, gusts, snow.
    - Places: each added place stands on the ring at its own time with its letters and in its colour, and its temperature runs as a thin line in the
