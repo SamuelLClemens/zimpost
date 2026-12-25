@@ -167,7 +167,15 @@ gets a half-changed page. Going back is one revert; saved data has the same shap
 
 After release: seven days of real use before any new redesign.
 
-### Ready to start: HR-1 (no page changes, so nothing a person sees can break)
+### HR-1 is written (2026-12-25, local branch `feat/home-ring`, commit `0d2a45a`, not pushed)
+Its own four tests pass (31 and 66 checks in four time zones, 119 met.no times within 2.1 minutes, the older moon test); no screen loads it. Still to run after
+the quiet window: the whole `check.py`. Two differences from the steps below: `sun.js` is untouched, because rounding there changes
+times that people see now (Weather glance, Calendar), so HR-2 moves those callers to `minuteOn`; and `sky-weather.js` was not copied,
+its cloud sums are `cover` in `ring-calc.js`. Rain, snow, rain chance, gusts and UV count for the hour before their stamp (Open-Meteo's
+documentation); the model draws them from made-up hours and does not show this.
+Rows of section 6 that are not sums, so HR-2 tests them: no card or key, loading, offline, names, midnight redraw, storage, code that fails, 320 px.
+
+### The steps of HR-1 (no page changes, so nothing a person sees can break)
 Branch `feat/home-ring` from fresh `main`. Sonnet, medium effort. HR-1 may run beside HR-0; HR-2 waits until HR-0 passes.
 1. Copy `site/js/lib/moon-calc.js` with its test, and the cloud sums of `sky-weather.js`, from `feat/sky-start`. Take nothing else from there.
 2. One rounding helper for sun and moon times, used by `sun.js` and `moon-calc.js`. Test with the 119 met.no values, limit 3 minutes.
@@ -186,7 +194,7 @@ and MP-2 are built; the ring takes over their "done when". The rest of `docs/MAS
 
 ## 11. The owner decides
 Decided 2026-12-25: the direction (the mix, no straight line); the picture inside the ring; places on the ring after a tap.
-Open: 1. This plan. 2. Closing PR 202 after its useful parts move. 3. Looking for and downloading new free photos.
+Open: 1. This plan. 2. Closing PR 202 after its useful parts move. 3. Which night and sunset picture to download (looking was approved 2026-12-25; six candidates went to the owner, nothing downloaded).
 4. The new page colour and letters. 5. Names of places in the backup file or not.
 Two separate reviewers scored the first version on 2026-12-25: design 73 and 69, plan 59 and 61, pass mark 85. This text is the corrected
 plan and has no new score. It goes to the owner for approval only after both pass.
