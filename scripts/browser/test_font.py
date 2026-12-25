@@ -25,8 +25,8 @@ CLOCK = """(() => { const D = Date; const delta = D.parse('2026-09-30T10:00:00Z'
   class F extends D { constructor(...a) { if (a.length === 0) super(D.now() + delta); else super(...a); } static now() { return D.now() + delta; } }
   window.Date = F; })()"""
 READY = "!!document.querySelector('.today-date') && document.querySelector('.today-date').textContent !== ''"
-# A first visit opens the quiz: mark it skipped, as a person who tapped Skip, then load Today.
-SKIP_QUIZ = "import('/js/lib/store.js').then((st) => { st.set('quiz', {state: 'skipped', at: Date.now()}); return true; })"
+# A first visit opens the quiz: mark it skipped, as a person who tapped Skip, then load Today with the Line (its big date).
+SKIP_QUIZ = "import('/js/lib/store.js').then((st) => { st.set('quiz', {state: 'skipped', at: Date.now()}); st.set('look', 'line'); return true; })"
 SEEN = """(() => { const d = document.querySelector('.today-date'); const de = document.documentElement;
   return {text: d.textContent, fits: d.scrollWidth <= d.clientWidth + 1, sw: de.scrollWidth, W: de.clientWidth, status: [...document.fonts].filter((f) => f.family.includes('Fraunces')).map((f) => f.status).join()}; })()"""
 

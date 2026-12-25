@@ -73,6 +73,7 @@ def main():
         h.settle(cdp, 600, 8000)
         cdp.value(fx.SETUP, wait=True)
         cdp.value(data.SEED, wait=True)
+        cdp.value(fx.LINE, wait=True)
         cdp.call("Emulation.setTimezoneOverride", timezoneId="Europe/Zurich")
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "light"}])
 

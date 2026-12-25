@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+"""Headless Chrome: the ring on Today at 375 x 812 (WIDTH=320 or 1440), with a fixed clock and zone.
+
+Run: python3 -I scripts/browser/test_ring.py   (needs Chrome; CHROME=path to override; SHOTS=dir saves screenshots)
+Made-up plans, a made-up place and a stand-in weather answer; no network. Checks: the ring is what a person sees who
+never chose; every timed plan of the day is a piece of the ring and a line of words, also 31 plans and plans at the same
+time; a plan name with markup in it stays text; a tap and a moving finger name the plan; a finger that starts on the ring
+still scrolls the page; the temperature is its own switch; words on each of the five pictures keep 4.5:1 (measured on a
+screenshot with the words hidden); an empty day, only all-day plans, no town, a failed calendar, polar day and night;
+offline with the pictures saved, in a store of their own; Ring or Line in Settings holds over a reload; when the ring's
+code or its styles cannot load the Line shows and the choice is untouched, and with the Line chosen no ring file is
+asked for; nothing stored is changed by opening Today; no console errors; no sideways scroll; no timer left behind.
+"""
+import base64
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness as h
+import pixels
+import test_dayline as day
+import test_news_screen as news
+import today_fixture as fx
+
+# The calendar link answers with nothing (?fail=1: does not answer), and the hours get a warm afternoon and rain from 16 to 18 (an hour's sum is what fell before it).
+ANSWERS = """(() => { const q = new URLSearchParams(location.search); const real = window.fetch;
+  window.fetch = async (url, init) => { const u = String(url);
+    if (u.startsWith('/api/calendar')) return new Response(q.get('fail') ? '{}' : '{"events":[]}', {status: q.get('fail') ? 500 : 200});
+    const r = await real(url, init); if (!u.startsWith('/api/weather')) return r;
+    const j = await r.clone().json(); if (!j || !j.hourly) return r;
+    for (const k of Object.keys(j.hourly)) { if (k.startsWith('temperature')) j.hourly[k] = j.hourly.time.map((x, i) => 8 + Math.round(5 * Math.sin((i % 24 - 9) / 24 * 2 * Math.PI)));
+      if (k.startsWith('precipitation_') && !k.includes('probability')) j.hourly[k] = j.hourly.time.map((x, i) => (i % 24 === 17 || i % 24 === 18 ? 1.2 : 0)); }
+    return new Response(JSON.stringify(j), {status: 200}); }; })()"""
+# Write the plans of one day into the Calendar card: [start, end or "", title], or [title] for all day.
+PLANS = """(async (date, list) => { const pieces = await import('/js/lib/pieces.js'), log = await import('/js/lib/cal-log.js'); let cal = log.emptyLog();
+  for (const p of list) { const allDay = p.length === 1; cal = log.append(cal, {op: 'add', id: log.newId(), item: {date, allDay, time: allDay ? '' : p[0], end: allDay ? '' : p[1], type: 'event', title: allDay ? p[0] : p[2], place: '', note: '', remind: -1}}); }
+  await pieces.handle('p-c-calendar', 'calendar', 'log').write(cal); return true; })"""
+SEE = """(() => { const r = document.querySelector('.rg'); if (!r) return null; const R = (e) => e.getBoundingClientRect(); const q = (s) => r.querySelector(s); const W = document.documentElement.clientWidth;
+  const over = q('.rg-over'), ring = R(q('.rg-ring')); const mid = [ring.left + ring.width / 2, ring.top + ring.height / 2];
+  const words = [...r.querySelectorAll('.rg-c, .rg-c span, .rg-c b, .rg-centre p, .rg-rows time, .rg-rows small, .rg-tt, .rg-note, .rg-rows h2')].filter((e) => R(e).width > 1 && !e.closest('.sr-only'));
+  const corners = [...r.querySelectorAll('.rg-c')].filter((e) => !e.hidden).map((e) => R(e));
+  const reach = Math.max(...[...over.querySelectorAll('.rg-ev, .rg-hand'), ...r.querySelectorAll('.rg-under circle, .rg-under path')].map((e) => { const b = R(e); return Math.max(b.right - mid[0], mid[0] - b.left, b.bottom - mid[1], mid[1] - b.top); }));
+  const bits = [...r.querySelectorAll('.rg-c > *, .rg-unit small')].filter((e) => R(e).width > 1 && !e.closest('.sr-only')).map((e) => { let b = R(e); if (!e.matches('svg')) { const g = document.createRange(); g.selectNodeContents(e); b = g.getBoundingClientRect(); } return Math.hypot(Math.max(b.left - mid[0], mid[0] - b.right, 0), Math.max(b.top - mid[1], mid[1] - b.bottom, 0)); });
+  const touch = Math.round(Math.min(...bits) - reach);
+  const disc = q('.rg-pic').hidden ? null : R(q('.rg-pic')); const spill = disc && !r.hasAttribute('data-flow') ? Math.round(Math.max(0, ...[...r.querySelectorAll('.rg-centre p')].flatMap((p) => { const g = document.createRange(); g.selectNodeContents(p); return [...g.getClientRects()].flatMap((b) => [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([x, y]) => Math.hypot(x - mid[0], y - mid[1]) - disc.width / 2)); }))) : 0;
+  const meet = corners.some((a, i) => corners.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+  return {ev: [...over.querySelectorAll('.rg-ev')].map((g) => g.dataset.n), rows: [...r.querySelectorAll('.rg-row')].map((b) => b.querySelector('time').textContent + '|' + b.querySelector('.rg-tt').textContent + '|' + b.querySelector('small').textContent),
+    centre: [...r.querySelectorAll('.rg-centre p')].map((p) => p.textContent), say: q('.rg-say').textContent, picked: q('.rg-picked').textContent, unit: q('.rg-c2').hidden ? '' : q('.rg-c2').innerText.replace(/\\s+/g, ' '),
+    c1: q('.rg-c1').innerText, c3: q('.rg-c3').hidden ? '' : q('.rg-c3').innerText.replace(/\\s+/g, ' '), c4: q('.rg-c4').hidden ? '' : q('.rg-c4').innerText.replace(/\\s+/g, ' '), notes: [...r.querySelectorAll('.rg-note')].map((p) => p.textContent),
+    plain: r.hasAttribute('data-plain'), flow: r.hasAttribute('data-flow'), light: q('.rg-pic').hidden ? '' : q('.rg-pic').dataset.light || 'none', pic: !!q('.rg-pic img[data-on]'),
+    ring: [ring.left, ring.top, ring.width], mid, touch, spill, sw: document.documentElement.scrollWidth, W, out: words.filter((e) => R(e).left < -0.5 || R(e).right > W + 0.5).map((e) => e.className + ':' + e.textContent), meet,
+    small: [...r.querySelectorAll('button, a')].filter((e) => R(e).width > 0 && (R(e).height < 44 || (e.matches('button') && R(e).width < 44)) && !e.closest('p')).map((e) => e.className + Math.round(R(e).width) + 'x' + Math.round(R(e).height)),
+    clipped: [...r.querySelectorAll('.rg-centre p')].some((p) => p.scrollWidth > p.clientWidth + 1)}; })()"""
+STORED = """(async () => { const st = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); st[k] = localStorage.getItem(k); }
+  const log = await (await import('/js/lib/pieces.js')).handle('p-c-calendar', 'calendar', 'log').read(); return JSON.stringify([Object.keys(st).sort().map((k) => [k, st[k]]), log]); })()"""
+ERRORS = """window.__err = []; addEventListener('error', (e) => __err.push(String(e.message || (e.target && (e.target.src || e.target.href))))); addEventListener('unhandledrejection', (e) => __err.push('rejected: ' + e.reason));
+  for (const k of ['error', 'warn']) { const was = console[k]; console[k] = (...a) => { __err.push(a.map(String).join(' ')); was.apply(console, a); }; }
+  document.addEventListener('securitypolicyviolation', (e) => __err.push('csp: ' + e.violatedDirective));"""
+DATE = "2026-10-15"
+USUAL = [["07:30", "08:15", "Morning swim"], ["09:00", "11:00", "Workshop with the design team"], ["10:00", "10:45", "Call with Lena"], ["12:30", "13:30", "Lunch at the market"],
+         ["15:00", "", "Collect the parcel"], ["16:30", "17:30", "Piano lesson"], ["19:00", "21:30", "Dinner with Maya and Tom"], ["Library books due"]]
+MANY = [[f"{7 + i // 2:02d}:{30 * (i % 2):02d}", f"{7 + (i + 1) // 2:02d}:{30 * ((i + 1) % 2):02d}", f"Made-up plan {i + 1}"] for i in range(28)] + [["09:00", "12:00", "Long one"], ["09:15", "11:30", "Longer one"], ["09:20", "", "Point one"]]
+PICTURES = ["sky-day.jpg", "sky-sunrise.jpg", "sunset-denali.jpg", "sunset-lake.jpg", "night-tatra.jpg"]
+MARKUP = "<img src=x onerror=alert(1)><b>Bold</b>"
+
+
+def main():
+    width = int(os.environ.get("WIDTH", "375"))
+    height = 900 if width >= 900 else 812
+    c = h.Checks(f"ring-{width}")
+    tmp = tempfile.mkdtemp(prefix="zp-ring-")
+    h.build_release(Path(tmp) / "site")
+    sizes = {n: (h.ROOT / "site/img/sky" / n).stat().st_size for n in PICTURES}
+    c.ok(max(sizes.values()) <= 160 * 1024, "each of the five pictures is at most 160 KB", str(sizes))
+    srv = h.Server(Path(tmp) / "site")
+    chrome, profile, cdp = h.start_chrome(width, height)
+    try:
+        cdp.call("Emulation.setFocusEmulationEnabled", enabled=True)
+        cdp.call("Network.enable")
+        if width < 900:
+            cdp.call("Emulation.setTouchEmulationEnabled", enabled=True)
+        for src in (ERRORS, news.STUB, fx.STUB, ANSWERS, day.ZONE, day.CLOCK):
+            cdp.call("Page.addScriptToEvaluateOnNewDocument", source=src)
+        cdp.call("Emulation.setTimezoneOverride", timezoneId="Europe/Zurich")
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "light"}])
+        cdp.call("Page.navigate", url=srv.url)
+        h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
+        cdp.value(fx.SETUP, wait=True)
+        h.settle(cdp, 600, 8000)
+        cdp.value(fx.SETUP, wait=True)
+        turn = [0]
+
+        def store(expr):
+            return cdp.value("(async () => { const st = await import('/js/lib/store.js'); return " + expr + "; })()", wait=True)
+
+        def open_at(at, off=7200, extra="", ready="document.querySelector('.rg-rows:not([hidden])')", seen=True):
+            turn[0] += 1
+            cdp.call("Page.navigate", url=srv.url + f"?at={at}&off={off}{extra}&r={turn[0]}#/")
+            h.wait_for(cdp, f"location.search.endsWith('&r={turn[0]}') && !!{ready}", timeout=25)
+            if seen:
+                h.wait_for(cdp, "document.querySelector('.rg-pic').hidden || !!document.querySelector('.rg-pic img[data-on]')", timeout=10)
+            h.settle(cdp, 700, 8000)
+            cdp.sleep(450)  # the picture fades in over 0.4 s
+            return cdp.value(SEE)
+
+        def plans(items, date=DATE):
+            cdp.value(PLANS + f"({json.dumps(date)}, {json.dumps(items)})", wait=True)
+
+        def shot(name, full=False):
+            if os.environ.get("SHOTS"):
+                Path(os.environ["SHOTS"], f"ring-{name}-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png", captureBeyondViewport=full)["data"]))
+
+        def scheme(name):
+            cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": name}])
+            h.settle(cdp, 300, 4000)
+
+        def fits(v, label):
+            c.ok(v["sw"] <= v["W"] and not v["out"] and v["touch"] >= -1 and v["spill"] <= 0 and not v["clipped"] and not v["meet"] and not v["small"], f"{label}: no sideways scroll, no words outside or on each other, targets 44 px", f"{v['sw']}/{v['W']} {v['out']} {v['touch']} {v['spill']} {v['clipped']} {v['meet']} {v['small']}")
+
+        def all_shown(v, items, label):
+            timed = [p for p in items if len(p) == 3]
+            c.ok(sorted(map(int, v["ev"])) == list(range(len(timed))) and len(v["rows"]) == len(timed), f"{label}: {len(timed)} plans, {len(timed)} pieces of the ring, {len(timed)} lines of words", f"{len(v['ev'])} {len(v['rows'])}")
+            missing = [p for p in timed if not any(x.startswith(f"{p[0]}|{p[2]}|") for x in v["rows"])]
+            c.ok(not missing, f"{label}: each plan stands in words with its time", str(missing))
+
+        def contrast(label):
+            """The middle words over the picture: the brightest pixel of each word's box, the words hidden."""
+            cdp.value("window.scrollTo(0, 0); true")
+            boxes = cdp.value("[...document.querySelectorAll('.rg-centre p')].map((p) => { const g = document.createRange(); g.selectNodeContents(p); const b = g.getBoundingClientRect(); return [b.left, b.top + scrollY, b.width, b.height]; })")
+            ink = cdp.value("[...document.querySelectorAll('.rg-centre p')].map((p) => getComputedStyle(p).color)")
+            cdp.value("for (const e of document.querySelectorAll('.rg-centre p, .rg-centre small')) e.style.setProperty('color', 'transparent', 'important'); true")
+            cdp.sleep(120)
+            worst = min(pixels.ratio_white(pixels.brightest(cdp, b)) for b in boxes)
+            cdp.value("for (const e of document.querySelectorAll('.rg-centre p, .rg-centre small')) e.style.removeProperty('color'); true")
+            c.ok(worst >= 4.5 and set(ink) == {"rgb(255, 255, 255)"}, f"{label}: white words keep 4.5:1 on the brightest pixel of the picture", f"{worst:.2f} {ink}")
+
+        store("(st.set('fmt', {clock: '24', date: 'dm', units: 'metric'}), true)")
+
+        # 1. A usual day, half past one in October. Nobody chose a look: the ring.
+        plans(USUAL)
+        before = cdp.value(STORED, wait=True)
+        v = open_at(f"{DATE}T11:40:00Z")
+        c.ok(store("st.get('look', 'unset')") == "unset" and v is not None and not cdp.value("!!document.querySelector('.skyhead, .day')"), "no choice made: the ring shows, not the Line")
+        all_shown(v, USUAL, "a usual day")
+        c.ok(v["centre"] == ["Next, in 1 h 20 min", "15:00", "Collect the parcel"], "the middle says what is next", str(v["centre"]))
+        c.ok("°C" in v["unit"] and "Rain at 16:00" in v["unit"], "the temperature and the rain in words", v["unit"])
+        c.ok("07:5" in v["c3"] and "18:4" in v["c3"] and ":" in v["c4"], "sunrise, sunset and the moon in words", f"{v['c3']} | {v['c4']}")
+        c.ok(any("Library books due" in n for n in v["notes"]) and v["light"] == "day" and v["pic"], "the all-day plan is written; the day picture is in", f"{v['notes']} {v['light']}")
+        c.ok("13:40" in v["say"] and "7 plans" in v["say"], "one sentence for a screen reader", v["say"])
+        fits(v, "a usual day")
+        shot("light")
+        shot("light-full", True)
+        contrast("day")
+        scheme("dark")
+        shot("dark")
+        contrast("day, dark")
+        scheme("light")
+        after = cdp.value(STORED, wait=True)
+        gone = {k for k, _ in json.loads(before)[0]} ^ {k for k, _ in json.loads(after)[0]}
+        c.ok(json.loads(before)[1] == json.loads(after)[1] and not any("look" in k for k in gone), "opening Today changes no plan and writes no look", str(gone))
+
+        # 2. Touch: a tap names the plan, again puts it back; a moving finger names each it meets; a row does the same.
+        def at_min(minute, share=0.86):
+            return cdp.value(f"(() => {{ const b = document.querySelector('.rg-ring').getBoundingClientRect(); const a = ({minute} - 720) / 1440 * 2 * Math.PI; const r = b.width / 2 * {share}; return [b.left + b.width / 2 + r * Math.sin(a), b.top + b.height / 2 - r * Math.cos(a)]; }})()")
+
+        def mouse(kind, p):
+            cdp.call("Input.dispatchMouseEvent", type=kind, x=p[0], y=p[1], button="left", buttons=0 if kind == "mouseReleased" else 1, clickCount=1)
+
+        cdp.value("window.scrollTo(0, 0); true")
+        p = at_min(20 * 60)
+        mouse("mousePressed", p)
+        mouse("mouseReleased", p)
+        v = cdp.value(SEE)
+        c.ok(v["centre"][-1] == "Dinner with Maya and Tom" and v["picked"].startswith("19:00, "), "a tap on a piece names that plan, also to a screen reader", f"{v['centre']} {v['picked']}")
+        shot("picked")
+        mouse("mousePressed", p)
+        mouse("mouseReleased", p)
+        c.ok(cdp.value(SEE)["centre"][-1] == "Collect the parcel", "a second tap puts what is next back")
+        met = []
+        mouse("mousePressed", at_min(12 * 60 + 40))
+        for m in range(12 * 60 + 40, 20 * 60 + 1, 20):
+            mouse("mouseMoved", at_min(m))
+            if m > 12 * 60 + 40:
+                met.append(cdp.value(SEE)["centre"][-1])
+        mouse("mouseReleased", at_min(20 * 60))
+        c.ok(list(dict.fromkeys(met)) == ["Lunch at the market", "Collect the parcel", "Piano lesson", "Dinner with Maya and Tom"], "a finger along the ring names each plan it meets", str(list(dict.fromkeys(met))))
+        cdp.value("[...document.querySelectorAll('.rg-row')].find((b) => b.textContent.includes('Call with Lena')).click(); true")
+        v = cdp.value(SEE)
+        c.ok(v["centre"][-1] == "Call with Lena" and v["centre"][0] == "Done at 10:45" and cdp.value("document.querySelectorAll('.rg-row[aria-pressed=true]').length") == 1, "a line of words names its plan in the ring", str(v["centre"]))
+        cdp.value("document.querySelector('.rg-row[aria-pressed=true]').click(); true")
+
+        # A finger that starts on the ring and moves up scrolls the page, and picks nothing.
+        if width < 900:
+            r = cdp.value(SEE)["ring"]
+            cdp.call("Input.synthesizeScrollGesture", x=r[0] + r[2] / 2, y=r[1] + r[2] * 0.93, yDistance=-300, gestureSourceType="touch", speed=800)
+            cdp.sleep(300)
+            c.ok(cdp.value("window.scrollY") > 150 and cdp.value(SEE)["centre"][-1] == "Collect the parcel", "a finger that starts on the ring scrolls the page and picks nothing", str(cdp.value("window.scrollY")))
+            cdp.value("window.scrollTo(0, 0); true")
+
+        # 3. The unit is its own switch.
+        cdp.value("document.querySelector('.rg-unit').focus(); document.querySelector('.rg-unit').click(); true")
+        v = cdp.value(SEE)
+        c.ok("°F" in v["unit"] and cdp.value("document.activeElement.className") == "rg-unit" and "switch to °C" in cdp.value("document.activeElement.getAttribute('aria-label')"), "a tap on the temperature switches to °F and keeps the focus", v["unit"])
+        cdp.value("document.querySelector('.rg-unit').click(); true")
+        c.ok("°C" in cdp.value(SEE)["unit"], "and back to °C")
+
+        # 4. 31 plans with overlaps, and a name that looks like markup.
+        plans(MANY)
+        v = open_at(f"{DATE}T07:10:00Z")
+        all_shown(v, MANY, "a crowded day")
+        fits(v, "a crowded day")
+        shot("31")
+        shot("31-full", True)
+        hit = cdp.value("""(() => { const b = document.querySelector('.rg-ring').getBoundingClientRect(); return [...document.querySelectorAll('.rg-over .rg-ev')].filter((g) => { const r = g.getBoundingClientRect(); return !(r.width > 0 && r.height > 0 && r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1); }).length; })()""")
+        c.ok(hit == 0, "every piece has a size and lies inside the ring", str(hit))
+        names = set()
+        cdp.value("window.scrollTo(0, 0); true")
+        p = at_min(9 * 60 + 25)
+        for _ in range(6):
+            mouse("mousePressed", p)
+            mouse("mouseReleased", p)
+            names.add(cdp.value(SEE)["centre"][-1])
+        c.ok({"Long one", "Longer one", "Made-up plan 5"} <= names, "taps at one place go through all the plans there", str(names))
+        plans([["14:00", "15:00", MARKUP], ["14:00", "15:00", MARKUP]])
+        v = open_at(f"{DATE}T11:40:00Z")
+        all_shown(v, [["14:00", "15:00", MARKUP]] * 2, "two plans with the same words and time")
+        c.ok(v["centre"][-1] == MARKUP and not cdp.value("!!document.querySelector('.rg-centre b, .rg-tt b, .rg-tt img, .rg-centre img')"), "a name with markup in it is text")
+        fits(v, "a long name")
+
+        # 5. The five pictures, each at its hour.
+        plans(USUAL)
+        for at, light in (("05:25", "dawn"), ("06:05", "sunrise"), ("16:30", "sunset"), ("20:30", "night")):
+            v = open_at(f"{DATE}T{at}:00Z")
+            c.ok(v["light"] == light and v["pic"], f"{at} UTC: the {light} picture", v["light"])
+            contrast(light)
+            shot(light)
+        c.ok(v["centre"] == ["Nothing more planned"], "after the last plan the ring says so", str(v["centre"]))
+
+        # 6. Other days: empty, only all day, past midnight, a 12 hour clock, polar day and night.
+        plans([])
+        v = open_at(f"{DATE}T11:40:00Z")
+        c.ok(v["centre"][0] == "Nothing planned" and "of light" in v["centre"][1] and not v["ev"] and "nothing planned" in v["say"] and any("Add something" in n for n in v["notes"]), "an empty day says so", f"{v['centre']} {v['notes']}")
+        fits(v, "an empty day")
+        shot("empty")
+        plans([["Public holiday"]])
+        v = open_at(f"{DATE}T11:40:00Z")
+        c.ok(v["centre"][0] == "Nothing at a set time" and any("Public holiday" in n for n in v["notes"]), "a day with only an all-day plan", f"{v['centre']} {v['notes']}")
+        plans([["22:00", "02:00", "Night shift"]])
+        v = open_at(f"{DATE}T20:30:00Z")
+        c.ok(v["centre"] == ["Until 02:00", "22:00", "Night shift"] and v["rows"] == ["22:00|Night shift|now, to 02:00"], "a plan past midnight", f"{v['centre']} {v['rows']}")
+        plans(USUAL)
+        store("(st.set('fmt', {clock: '12', date: 'dm', units: 'metric'}), true)")
+        v = open_at(f"{DATE}T11:40:00Z")
+        c.ok(v["centre"][1] == "3:00 PM" and any(x.startswith("12:30 PM|") for x in v["rows"]), "a 12 hour clock", f"{v['centre']} {v['rows'][:4]}")
+        fits(v, "a 12 hour clock")
+        shot("12h")
+        store("(st.set('fmt', {clock: '24', date: 'dm', units: 'metric'}), true)")
+        cdp.value(day.PLACE + "(69.65, 18.96)", wait=True)
+        v = open_at("2026-12-17T11:00:00Z", 3600)
+        c.ok("Not up today" in v["c3"] and v["light"] in ("dawn", "night"), "polar night in words", f"{v['c3']} {v['light']}")
+        v = open_at("2026-06-21T10:00:00Z")
+        c.ok("Up all day" in v["c3"] and v["light"] == "day", "polar day in words", f"{v['c3']} {v['light']}")
+        cdp.value(day.PLACE + "(46.2, 6.14)", wait=True)
+
+        # 7. A calendar that does not answer: said, and the plans that are known still stand.
+        plans(USUAL)
+        v = open_at(f"{DATE}T11:40:00Z", extra="&fail=1")
+        h.wait_for(cdp, "[...document.querySelectorAll('.rg-note')].some((p) => /calendar/i.test(p.textContent))", timeout=15)
+        v = cdp.value(SEE)
+        c.ok(len(v["ev"]) == 7 and any("alendar" in n for n in v["notes"]), "a failed calendar is said and hides nothing", str(v["notes"]))
+
+        # 8. No errors so far on any page (the last one is asked; each page had the same listener).
+        errors = cdp.value("window.__err")
+        errors = [e for e in errors if "500" not in e]
+        c.ok(errors == [], "no console error, no refused style or script", str(errors))
+
+        # 9. Leaving Today leaves nothing behind; coming back draws one ring.
+        cdp.value("location.hash = '#/calendar'; true")
+        h.wait_for(cdp, "document.querySelector('.rg') === null", timeout=10)
+        cdp.value("document.dispatchEvent(new Event('visibilitychange')); true")
+        left = cdp.value("(async () => (await import('/js/lib/ring.js')).active())()", wait=True)
+        c.ok(left == 0, "after leaving Today no ring, timer or listener is left", str(left))
+
+        # 10. Settings: Line, then Ring; each holds over a reload.
+        def choose(kind):
+            cdp.call("Page.navigate", url=srv.url + f"?set={kind}{turn[0]}#/settings")
+            h.wait_for(cdp, f"location.search.includes('set={kind}') && !!document.querySelector('#look [data-look-pick]')", timeout=20)
+            h.settle(cdp, 400, 6000)
+            if cdp.value("document.querySelector('#look').dataset.collapsed") == "1":
+                cdp.value("document.querySelector('#look .fold-h').click(); true")
+            cdp.value(f"document.querySelector('#look [data-look-pick={kind}]').click(); true")
+            return cdp.value("(() => { const b = [...document.querySelectorAll('#look [data-look-pick]')]; return [b.map((x) => x.textContent + ':' + x.getAttribute('aria-pressed')).join(' '), b.every((x) => x.getBoundingClientRect().height >= 44), document.querySelector('#look-status').textContent, document.documentElement.scrollWidth <= document.documentElement.clientWidth]; })()")
+
+        s = choose("line")
+        c.ok(s == ["Ring:false Line:true", True, "Saved. Today shows: Line.", True], "Settings, How Today looks: Line", str(s))
+        cdp.value("document.querySelector('#look').scrollIntoView({block: 'center'}); true")
+        shot("settings")
+        cdp.call("Network.clearBrowserCache")
+        cdp.events.clear()
+        line = "document.querySelector('.day-title') && document.querySelector('.day-title').textContent"
+        for n in (1, 2):
+            open_at(f"{DATE}T11:40:00Z", ready=line, seen=False)
+            c.ok(cdp.value("!!document.querySelector('.skyhead') && !!document.querySelector('.day-range') && !document.querySelector('.rg')") is True and store("st.get('look')") == "line", f"Line stays after a reload ({n})")
+        asked = cdp.value("performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\\/ring[^/]*$/.test(n))")
+        c.ok(asked == [], "with the Line no ring file is asked for", str(asked))
+        s = choose("ring")
+        c.ok(s[0] == "Ring:true Line:false", "Settings: Ring again", str(s))
+        c.ok(open_at(f"{DATE}T11:40:00Z") is not None and store("st.get('look')") == "ring", "Ring stays after a reload")
+        store("(st.set('look', 'cube'), true)")
+        open_at(f"{DATE}T11:40:00Z", ready=line, seen=False)
+        c.ok(cdp.value("!!document.querySelector('.day-range') && !document.querySelector('.rg')") and store("st.get('look')") == "cube", "a look this release does not know shows the Line and is not overwritten")
+        store("(st.set('look', 'ring'), true)")
+
+        # 11. Offline: the pictures are in a store of their own and Today opens with the server gone.
+        v = open_at(f"{DATE}T11:40:00Z")
+        kept = h.wait_for(cdp, "caches.open('zimpost-sky').then((s) => s.keys()).then((k) => k.length === 5 && k.map((r) => new URL(r.url).pathname).join(' '))", timeout=25)
+        c.ok(bool(kept), "the five pictures are saved on the phone", str(kept))
+        names = cdp.value("(async () => { const out = []; for (const n of await caches.keys()) if (n !== 'zimpost-sky') for (const r of await (await caches.open(n)).keys()) if (r.url.includes('/img/sky/')) out.push(n); return out; })()", wait=True)
+        c.ok(names == [], "and in no store that an update clears", str(names))
+        h.wait_for(cdp, "navigator.serviceWorker.controller !== null", timeout=15)
+        srv.close()
+        cdp.call("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=-1, uploadThroughput=-1)
+        v = open_at(f"{DATE}T20:30:00Z")  # a picture this page did not show yet
+        c.ok(v is not None and v["light"] == "night" and v["pic"] and len(v["ev"]) == 7, "offline: the ring, its plans and the night picture", str(v and [v["light"], v["pic"], len(v["ev"])]))
+        fits(v, "offline")
+        shot("offline")
+        cdp.call("Network.emulateNetworkConditions", offline=False, latency=0, downloadThroughput=-1, uploadThroughput=-1)
+        srv = h.Server(Path(tmp) / "site")
+
+        # 12. The ring's code, then its styles, cannot load: the Line, and the choice stays. (A new address: a new phone.)
+        cdp.call("Network.setBypassServiceWorker", bypass=True)
+        cdp.call("Network.setCacheDisabled", cacheDisabled=True)
+        cdp.call("Page.navigate", url=srv.url)
+        h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
+        cdp.value(fx.SETUP, wait=True)
+        h.settle(cdp, 600, 8000)
+        cdp.value(fx.SETUP, wait=True)
+        store("(st.set('look', 'ring'), true)")
+        plans(USUAL)
+        for path, what in (("*/js/lib/ring.js*", "code"), ("*/css/ring.css*", "styles")):
+            cdp.call("Network.setBlockedURLs", urls=[path])
+            open_at(f"{DATE}T11:40:00Z", ready=line, seen=False)
+            got = cdp.value("(() => { const q = (s) => document.querySelectorAll(s).length; return [q('.rg'), q('.skyhead'), q('.day-range'), document.querySelector('.today-hello').dataset.look || '', document.querySelector('.today-hello').style.minHeight, document.querySelector('.day-title').textContent]; })()")
+            c.ok(got[:5] == [0, 1, 1, "", ""] and got[5] != "" and store("st.get('look')") == "ring", f"the ring's {what} cannot load: the Line shows, the choice stays", str(got))
+        cdp.call("Network.setBlockedURLs", urls=["*/img/sky/*"])
+        v = open_at(f"{DATE}T11:40:00Z", seen=False)
+        c.ok(v is not None and not v["pic"] and not cdp.value("!!document.querySelector('.rg-pic img')"), "a picture that cannot load: the colour of the sky, no broken picture")
+        contrast("no picture")
+        cdp.call("Network.setBlockedURLs", urls=[])
+
+        # 13. No town: a plain ring, the plans still on it, and the way to add one.
+        cdp.value(day.NOPLACE, wait=True)
+        v = open_at(f"{DATE}T11:40:00Z")
+        c.ok(v["plain"] and v["light"] == "" and v["c3"] == "" and v["unit"] == "" and len(v["ev"]) == 7 and any("Add your town" in n for n in v["notes"]), "no town: a plain ring with every plan", f"{v['plain']} {v['notes']}")
+        fits(v, "no town")
+        shot("no-town")
+        if width == 375:
+            # Text at twice the size: the words may leave the ring, never the screen.
+            cdp.call("Emulation.setDeviceMetricsOverride", width=188, height=406, deviceScaleFactor=2, mobile=True)
+            v = open_at(f"{DATE}T11:40:00Z")
+            c.ok(v["flow"] and not v["out"] and cdp.value("document.querySelector('.rg').getBoundingClientRect().right <= document.documentElement.clientWidth") and len(v["ev"]) == 7, "zoomed to 200 percent the words stand above the ring", f"{v['flow']} {v['sw']}/{v['W']} {v['out']}")
+            shot("zoom")
+    finally:
+        h.stop_chrome(chrome, profile)
+        srv.close()
+    c.finish()
+
+
+if __name__ == "__main__":
+    main()

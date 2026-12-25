@@ -179,6 +179,7 @@ def main():
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
         js(SEED)
+        js(fx.LINE)  # the first-screen promise and "Add at" belong to the Line
         load("first")
         today = js("(async () => (await import('/js/lib/cal-log.js')).todayYmd())()")
         later_day = js("(async () => { const l = await import('/js/lib/cal-log.js'); return l.addDays(l.todayYmd(), 5); })()")

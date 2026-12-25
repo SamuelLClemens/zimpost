@@ -53,3 +53,6 @@ SETUP = """(async () => {
   st.set('layout', {schema: 1, mode: 'stack', cards: [mk('glance'), mk('weather', {size: 'compact', config: {placeId: 'pl-1'}}), mk('calendar'), mk('todo'), mk('news', {size: 'full'}), mk('calm', {collapsed: true}), mk('tools', {collapsed: true})]});
   return true;
 })()"""
+
+# The top of Today as the Line (Settings, How Today looks): for the tests of the Line. Unset, a page shows the ring.
+LINE = "(async () => { (await import('/js/lib/store.js')).set('look', 'line'); return true; })()"

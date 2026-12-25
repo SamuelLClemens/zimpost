@@ -160,6 +160,7 @@ AUDIT = r"""((expectDir) => {
     if (el.closest(':disabled, [aria-disabled=true]')) continue;   // inactive controls are exempt
     const clip = cs.clip && cs.clip !== 'auto' ? true : false;
     if (clip || (cs.position === 'absolute' && el.getBoundingClientRect().width <= 1)) continue;   // screen-reader-only text
+    if (el.closest('.rg[data-pic]:not([data-flow]) .rg-centre')) continue;   // on the ring's picture, a sibling and not a parent: test_ring.py measures its painted pixels
     const bg = bgOf(el);
     if (!bg) continue;
     let op = 1; for (let e = el; e && e.nodeType === 1; e = e.parentElement) op *= parseFloat(getComputedStyle(e).opacity);

@@ -75,6 +75,7 @@ def main():
         h.settle(cdp, 600, 8000)
         cdp.value(fx.SETUP, wait=True) if not os.environ.get("CARDS12") else cdp.value(data.CARDS12, wait=True)
         cdp.value(data.SEED, wait=True)
+        cdp.value(fx.LINE, wait=True)  # Now and Next on the first screen is a promise of the Line
         n_cards = cdp.value("(async () => (await import('/js/lib/layout.js')).cards().filter((c) => !c.hidden && !c.removed).length)()", wait=True)
         # Layout shift: four cold loads, the median counts (one reading is noise).
         shifts = []
