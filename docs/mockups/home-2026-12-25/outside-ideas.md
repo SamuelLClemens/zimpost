@@ -17,3 +17,16 @@ Straight line under the ring: both say no, because it shows the same time axis t
 Worth taking: the switch changes the values, never the shape; tapping the unit changes the unit; the last choice is remembered
 on the phone; tapping a free gap says how long it is; no moonrise that day means no mark plus a short note on tap; the ring has
 a full text version for screen readers. Not taken: small text on the sky without a solid ground, hidden swipes.
+
+## Council on the mix, 2026-12-25 (five roles, one round)
+
+| Question | Result |
+|---|---|
+| Straight line under the ring | 5 of 5: never. It draws the same day twice |
+| Middle of the ring | 3 of 5: the photo without words. 1: a drawn sky with words. 1 (skeptic): words only |
+| Weather | 4 of 5: a visible row of words, one item around the ring. 1: one large button |
+| Units | 3 in settings, 1 in the card's edit sheet, 1 on the reading. The owner asked for a switch on the page, so it stays there |
+| Keep the ring | 4 of 5 yes, if it stays simple. The skeptic says no: a glance must not need decoding |
+
+All want a five-second test with people. Drawn result: `mix.html`. Difference from the council: the next plan stands above the ring,
+not below, so that it is always on the first screen. Open: the sunset photo shows factory masts and needs another picture.
