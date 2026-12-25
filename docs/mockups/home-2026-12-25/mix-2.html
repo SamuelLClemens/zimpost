@@ -171,7 +171,11 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
 const neg = (v) => (v < 0 ? '−' : '') + Math.abs(v);
 const events = day.events.map((e) => ({ title: e.title, a: mins(e.from), b: mins(e.to) })), tasks = day.tasks.map((t) => ({ t, done: false }));
-const Q = new URLSearchParams(location.search); if (Q.get('pic') === 'full') { root.classList.add('full'); root.dataset.theme = 'dark'; if (Q.get('veil')) root.style.setProperty('--veil', Q.get('veil')); }
+const Q = new URLSearchParams(location.search);
+// The pictures the owner allowed: ?night=joshua and ?sunset=lake show another choice, "old" the present picture.
+const skyPic = (kind, first, others) => { const w = Q.get(kind) || first; return w === 'old' || ![first, ...others].includes(w) ? null : `sky-choices/${kind}-${w}.jpg`; };
+const PICS = { night: skyPic('night', 'tatra', ['joshua', 'joshua-wide']), sunset: skyPic('sunset', 'denali', ['valley', 'lake']) };
+ if (Q.get('pic') === 'full') { root.classList.add('full'); root.dataset.theme = 'dark'; if (Q.get('veil')) root.style.setProperty('--veil', Q.get('veil')); }
 if (sky) for (const n of (Q.get('no') || '').split(',')) if (n in sky) sky[n] = null;
 /* Other places. Made-up choice. The phone clock is one hour ahead of UTC; the browser's own zone table does the sums, clock changes and dates included. */
 const ALL = [['New York', 'America/New_York'], ['London', 'Europe/London'], ['Tokyo', 'Asia/Tokyo'], ['Auckland', 'Pacific/Auckland'], ['Kathmandu', 'Asia/Kathmandu'], ['Honolulu', 'Pacific/Honolulu'], ['San Francisco', 'America/Los_Angeles']];
@@ -231,7 +235,7 @@ function draw() {
   /* picture */
   const alt = sky ? at(sky.sunAlt, now, 15) : 20, rising = now < 720, p = $('pic');
   const name = alt > 8 ? 'day' : alt < -9 ? 'night' : rising ? 'sunrise' : 'sunset', cl = wx && alt > 0 ? at(wx.cloud, now, 60) / 100 : 0;
-  Object.assign(p.style, { inset: (C - rp) + 'px', backgroundImage: `url(sky-${name === 'sunset' ? 'sunrise' : name}.jpg)`, transform: name === 'sunset' ? 'scaleX(-1)' : '', filter: `saturate(${1 - cl * .55}) brightness(${1 - cl * .08})` });
+  Object.assign(p.style, { inset: (C - rp) + 'px', backgroundImage: `url(${PICS[name] || `sky-${name}.jpg`})`, filter: `saturate(${1 - cl * .55}) brightness(${1 - cl * .08})` });
   $('bg').style.backgroundImage = p.style.backgroundImage; $('bg').style.transform = p.style.transform; $('mid').style.inset = $('core').style.inset = (C - rp) + 'px'; $('hit').style.inset = Math.max(0, C - foot - 8 * k) + 'px';
   /* the band: colour of the sky at every minute */
   const page = hex(css('--page')), rgb = (c) => `rgb(${c.map(Math.round).join(' ')})`, st = [];
