@@ -183,7 +183,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .nx .trow-m { grid-area: 1 / 2 / auto / 4; align-self: center; padding-inline-end: var(--sp-1); }
 .nx .trow b { grid-column: 1 / -1; padding-inline: var(--sp-2); }
 .nx .day-ask { grid-area: 1 / 3; }
-.nx .day-ask ~ .trow-t .trow-m { grid-column: 2; }
+.nx .trow:has(.day-ask) .trow-m { grid-column: 2; }
 .nx .trow > .now-acts { grid-column: 1 / -1; padding-inline: var(--sp-2); }
 .nx .trow:only-child, .nx .trow:has(.now-acts) { grid-column: 1 / -1; }
 .now { display: grid; grid-template-columns: minmax(0, 1fr); }

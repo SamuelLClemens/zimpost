@@ -145,6 +145,10 @@ export function render(root) {
 
   const paint = (data) => {
     if (!alive()) return;
+    const held = top.contains(document.activeElement) ? document.activeElement.closest("button[data-act]") : null;
+    const fold = held?.closest(".later-list");
+    const acted = held ? `[data-act="${held.dataset.act}"]` : "";
+    const nth = fold ? [...fold.querySelectorAll(acted)].indexOf(held) : -1;
     if (data) last = { ...data, loaded: true };
     const now = new Date();
     const today = log.ymd(now);
@@ -179,6 +183,9 @@ export function render(root) {
     later.closest("section").hidden = last.loaded ? !p.later.length : was?.later === false;
     top.querySelector(".later-cnt").textContent = p.later.length ? t("today.laterCount", { n: p.later.length }) : t("today.laterNone");
     if (!p.later.length) later.open = false;
+    // A repaint replaces the buttons: the keyboard stays on the same answer (the same task, else in a fold the row
+    // that took its place), else on the Now title, never on the page.
+    if (held && !held.isConnected) (top.querySelector(`${acted}[data-id="${CSS.escape(held.dataset.id || "")}"]`) || fold?.querySelectorAll(acted)[nth] || nowEl.querySelector(".now-title")).focus({ preventScroll: true });
     const want = acts && acts.takeFocus();
     if (want) top.querySelector(want).focus({ preventScroll: true });
   };

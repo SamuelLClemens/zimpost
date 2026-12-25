@@ -116,7 +116,7 @@ export function mount({ top, nowEl, paint, alive }) {
       await answer(
         async () => { if (old) await setDue(it, today); need(mark("todaySnooze", it.id, "")); need(mark(KEPT, it.id, today)); },
         async () => { if (old) await setDue(it, was.due); mark("todaySnooze", it.id, slept); mark(KEPT, it.id, kept); },
-        t("today.keptMsg", { title }), title);
+        t(was.due && was.due <= today ? "today.keptMsg" : "today.backMsg", { title }), title);
     },
     async tonight(it, title) {
       const slept = tp.snoozeMap()[it.id];
@@ -168,10 +168,10 @@ export function mount({ top, nowEl, paint, alive }) {
       if (act === "move") await moveTo(it, pick, title); else await run[act](it, title);
       open = null;
       paint();
-      // Focus stays where the person was: the same answer on the task that took this place, else the Now title.
-      const same = list && list.isConnected ? list.querySelectorAll(at)[index] : null;
-      const target = same || nowEl.querySelector(".now-title");
-      if (act !== "done" || list === nowEl) target.focus({ preventScroll: true });
+      // In a fold the person stays on the same answer of the row that took this place; else the Now title, which
+      // later repaints leave alone.
+      const same = list && list.matches(".later-list") ? list.querySelectorAll(at)[index] : null;
+      (same || nowEl.querySelector(".now-title")).focus({ preventScroll: true });
     } catch (err) {
       el.disabled = false;
       open = null;

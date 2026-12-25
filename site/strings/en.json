@@ -465,6 +465,7 @@
   "today.move": "Move",
   "today.dayPast": "Pick a day after today.",
   "today.keptMsg": "Kept for today: {title}",
+  "today.backMsg": "Back on your list: {title}",
   "today.movedMsg": "Moved to {day}: {title}",
   "today.eveningMsg": "Waiting for this evening: {title}",
   "today.droppedMsg": "Dropped to the bin: {title}",

@@ -10,6 +10,7 @@ that does not reach the device is taken back and said; a tap on a free time fill
 """
 import base64
 import datetime
+import itertools
 import json
 import os
 import shutil
@@ -85,6 +86,26 @@ FIT = """(() => { const r = [...document.querySelectorAll('.nx .trow')].map((e) 
 TWO_LINE = "Renew the insurance form"
 
 
+# Replaces the to-do list with made-up rows [id, title, days from today or null, time]; `eve` ids wait for the evening.
+ROWS = """(async (rows, eve) => {
+  const log = await import('/js/lib/cal-log.js'), p = await import('/js/lib/pieces.js'), s = await import('/js/lib/store.js');
+  const t = log.todayYmd(); let todo = log.emptyLog();
+  rows.forEach(([id, text, off, time]) => { todo = log.append(todo, {op: 'add', id, item: {text, due: off === null ? '' : log.addDays(t, off), time, done: false}}); });
+  await p.handle('p-c-todo', 'todo', 'log').write(todo);
+  s.set('todaySnooze', Object.fromEntries(eve.map((id) => [id, t])));
+  s.set('todayKept', {});
+  return true;
+})"""
+MANY = [[f"f{i}", f"Task {i}", -9 + i, ""] for i in range(8)]
+TIMED = [["n", "Pay water bill", -9, "08:00"], ["x", "Renew the insurance form", -1, "11:00"], ["y", "Call the dentist", -1, "12:30"]]
+# Words of a Next date that lie under the circle or the answers button.
+OVER = """(() => [...document.querySelectorAll('.nx .trow')].flatMap((row) => {
+  const range = document.createRange(); range.selectNodeContents(row.querySelector('.trow-m'));
+  return [...row.querySelectorAll('button')].filter((b) => [...range.getClientRects()].some((r) => { const o = b.getBoundingClientRect(); return r.right > o.left + 0.5 && r.left < o.right - 0.5 && r.bottom > o.top + 0.5 && r.top < o.bottom - 0.5; }))
+    .map((b) => row.querySelector('.trow-m').textContent + ' under ' + b.dataset.act);
+}))()"""
+
+
 def main():
     width = int(os.environ.get("WIDTH", "375"))
     dark = bool(os.environ.get("DARK"))
@@ -123,8 +144,10 @@ def main():
     def open_fold(sel):
         js(f"(() => {{ document.querySelector({sel!r}).open = true; return true; }})()")
 
+    loads = itertools.count()
+
     def load(tagq):
-        cdp.call("Page.navigate", url=srv.url + f"?{tagq}#/")
+        cdp.call("Page.navigate", url=srv.url + f"?{tagq}{next(loads)}#/")   # a new address each time, so it really loads
         h.wait_for(cdp, "!!document.querySelector('.now [data-act=later]') && !!document.querySelector('.day-range')", timeout=25)
         settle()
 
@@ -279,6 +302,45 @@ def main():
         cdp.call("Page.navigate", url=srv.url + "?due#/lists")
         c.ok(h.wait_for(cdp, "/tasks due:/.test(document.body.innerText)", timeout=15), "the tasks-due bar still shows on Lists")
         load("big")
+
+        # A keyboard answer leaves focus on something sensible, also after the list repaints (not on the page body).
+        def answer_from(sel, open_sel=None):
+            js(ROWS + f"({json.dumps(MANY)}, [])")
+            load("focus")
+            if open_sel:
+                open_fold(open_sel)
+            if sel.startswith(".nx") and "done" not in sel:
+                click(".nx [data-act=ask]")
+            js(f"(() => {{ const b = document.querySelector({sel!r}); b.focus(); b.click(); return true; }})()")
+            settle()
+            cdp.sleep(600)
+            return js("(() => { const a = document.activeElement; return a === document.body ? 'body' : a.matches('.now-title') ? 'now-title' : (a.closest('.later-list') ? 'fold ' : '') + a.dataset.act; })()")
+
+        for sel, want in ((".now [data-act=done]", "now-title"), (".now [data-act=keep]", "now-title"), (".now [data-act=drop]", "now-title"),
+                          (".nx [data-act=done]", "now-title"), (".nx [data-act=keep]", "now-title"), (".nx [data-act=drop]", "now-title")):
+            got = answer_from(sel)
+            c.ok(got == want, f"focus after {sel}", got)
+        got = answer_from(".later .later-list [data-act=drop]", ".later")
+        c.ok(got == "fold drop", "focus after Drop in a fold stays on the next Drop", got)
+
+        # "Today" on a waiting task with no date (or a later one) must not claim the date changed.
+        for name, off in (("undated", None), ("future", 4)):
+            js(ROWS + f"({json.dumps([['n', 'Pay water bill', -2, ''], ['u', 'Water the plants', off, '']])}, ['u'])")
+            load("eve-words")
+            open_fold(".eve")
+            click(".eve [data-act=keep]")
+            said = js("document.querySelector('.snack').textContent")
+            c.ok("Water the plants" in said and "today" not in said.lower(), f"{name} task: the words after Today are true", said)
+
+        # A timed date in Next never lies under a button.
+        for w in ((375, 360, 320) if width < 900 else ()):
+            cdp.call("Emulation.setDeviceMetricsOverride", width=w, height=812, deviceScaleFactor=1, mobile=True)
+            for extra in (-1, -8):
+                js(ROWS + f"({json.dumps([[i, x, (o if i == 'n' else extra), tm] for i, x, o, tm in TIMED])}, [])")
+                load("over")
+                over = js(OVER)
+                c.ok(not over and js("document.documentElement.scrollWidth") <= w, f"{w} px, {-extra} days old: no date under a button", str(over))
+        cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=812, deviceScaleFactor=1, mobile=width < 500)
 
         # The first screen: the second Next item ends above the tab bar, with and without the weather picture.
         if width < 900:
