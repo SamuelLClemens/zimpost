@@ -82,6 +82,14 @@ self.addEventListener("fetch", (event) => {
   // The tales section has its own worker, cache and offline page: this worker never answers for it,
   // so its offline fallback can never show a child the Zimpost shell.
   if (path.startsWith("/tales/") || path === "/tales") return;
+  // The sky pictures: the page saves them in a store of their own (js/lib/sky-photo.js), which no update removes.
+  if (path.startsWith("/img/sky/")) {
+    event.respondWith((async () => {
+      const kept = await caches.open("zimpost-sky").then((c) => c.match(req, { ignoreSearch: true })).catch(() => null);
+      return kept || fetch(req);
+    })());
+    return;
+  }
   event.respondWith((async () => {
     // Answer from this worker's own release only. While a newer release waits, its cache exists
     // too; a lookup across all caches could hand an old page a file from the new release.
