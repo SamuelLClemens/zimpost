@@ -244,3 +244,14 @@ Places are in `docs/MASTER-PLAN.md` section 4b. Ideas marked NEW were not in the
 ## Owner request, 2026-12-23: more of the picture style
 - The owner likes the sky with the bar for the day, the time and the weather, and wants much more of it: as much information as
   fits, in the nicest layout, with graphics that explain. Every page gets one main picture: `docs/MASTER-PLAN.md` section 4c. First: weather as a picture, MP-1b.
+
+## Owner request, 2026-12-25: rethink the home page (none leaves this list until it ships or the owner drops it)
+The sky start screen (PR 202) is held. Owner's words: "I like the line of the weather and schedule and all that in one line
+and the sunrise accurately displayed and the moon rise and set also accurately displayed and I want to design it differently.
+I also want to get gemini and gpt and the council and a lot of views and a lot of tools that are new to make things unique
+and then redesign and build after blind test and cce or ecc the plan and design and all of the zimpost aspects".
+Also: "it doesn't need to say night as the time and picture tell us that".
+1. Keep one line with weather, schedule and the rest; accurate sunrise; accurate moonrise and moonset. No "night" label.
+2. New design directions, unlike the held one; new tools; the council; views from Gemini and GPT (`docs/home-outside-prompt.md`).
+3. Blind test, then a review of plan and design across Zimpost, then redesign and build. Nothing is built before the owner
+   approves a written plan and a design. "cce or ecc": asked, not yet answered.
