@@ -21,7 +21,7 @@ circle takes longer to read than a list. So the next plan always stands in words
 gives every hour in words. No fact lives only on the ring.
 
 ## 2. The page, top to bottom (phone)
-1. **Date** left; right the town's name, its temperature and the next rain (the first wet hour of the ring's own hours in the rest of today, on the phone's clock; the Weather card keeps its finer words for the next two hours), all plain text; only the unit is a switch. With "My location" the word is "Here".
+1. **Date** left, with short weekday and month ("Wed 20 Jan"), so all fits one line at 375 px; right the town's name, its temperature and the next rain (the first wet hour of the ring's own hours in the rest of today, on the phone's clock; the Weather card keeps its finer words for the next two hours), all plain text; only the unit is a switch. With "My location" the word is "Here".
    A long town name is cut with dots. No "night" or "morning" word.
    Under it, only when places were added: one short line for each, "NY  New York  07:12  4°C", in that place's colour.
 2. **The next plan**, two lines, checked every minute and at midnight. Only changed words are replaced, so focus and a tap on a button are never lost.
@@ -30,7 +30,7 @@ gives every hour in words. No fact lives only on the ring.
    - None to come, but one is running: "Now: Course until 16:00".
    - Something open for today that no longer or never had a time (all-day event, task due or late, task whose time has passed): the first of those, without a time.
    - Something on a later day: "Next: Dentist on Friday" (the rule of `upcoming()` today; subscribed calendars know seven days ahead).
-   - Nothing with a date at all: "Nothing planned". Tasks without a date stand in the list below.
+   - Nothing with a date at all: "Nothing planned", or "Nothing more planned" when today had plans. Tasks without a date stand in the list below.
 
    Line 2, the first that fits: "Now: Course until 16:00" (when line 1 does not say it already); "Then free for the rest of the day" (line 1 says what is running; with two at once, line 1 names the one that ends last);
    "Free until 15:00" (a timed plan follows); "Free for the rest of the day". If line 1 is a task, its tick and its one button stand under it: "Tonight" before
@@ -38,7 +38,7 @@ gives every hour in words. No fact lives only on the ring.
 3. **The ring**: 24 hours, noon at the top, midnight at the bottom, clockwise.
    - Middle: a photo that fits the light (the minutes of `skyState` today: 30 before to 45 after sunrise, 45 before to 30 after sunset; no town: day from 6 to 18). No words at rest; words come on a dark veil while a finger reads, or in Places.
    - Band: the sky's colour at each minute, from sun height and cloud share. Plans are blocks on it; only the next plan is orange.
-   - Outside: one item at a time. A thin blue line on the band marks hours with rain in every weather view.
+   - Outside: one item at a time. A blue arc, 5 px wide with a gap to the band, marks hours with rain in every weather view except Places.
    - Four small pictures at the true time of sunrise, sunset, moonrise, moonset, in every view. The same four, larger, with word and time,
      stand in one row under the ring. The moon is drawn in its true shape; its phase in words stands in the row and in the ring's spoken text, as today.
    - Corners: left the item's unit (a switch), right its value now. "Now" is one source everywhere (header, corner, place lines, Weather card): `asOfNow(record).current`, and the
@@ -47,7 +47,8 @@ gives every hour in words. No fact lives only on the ring.
      "Back to now". On free time to come, "Add at 16:00" fills the add line; as today, a time under the finger is also offered to the next thing typed (`holdHour`).
 4. **The switch**: Temp, Rain, Sun and moon, Places, Other. Other holds wind, feels like, cloud, humidity, UV, rain chance, gusts, snow.
    - Places: each added place stands on the ring at its own time with its letters and in its colour, and its temperature runs as a thin line in the
-     same colour. The middle and the list under the ring show name, time and temperature. A finger moves every place to that hour.
+     same colour. The middle shows name, time and temperature. A finger moves every place to that hour.
+     The list under the ring repeats none of that: it shows each line's pattern, the lowest and highest temperature of the day, the hours ahead or behind, and a clock change within a week.
      With fewer than three places the last line is "Add a place".
 5. **Plans**: first what is running ("Now"), then the timed plans still to come today. Then "Any time": all-day events, tasks due today without a time,
    tasks from earlier days or whose time has passed (oldest first, no red, no label), and last the open tasks without any date. Then "5 earlier",
