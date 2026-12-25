@@ -41,6 +41,8 @@ main { padding: calc(.75rem + env(safe-area-inset-top)) 0 calc(var(--dock, 7rem)
 .num { font: 600 .75rem var(--text); fill: var(--soft); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .val { font: 700 .875rem var(--text); fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .val.hr { font: 600 .875rem var(--tight); }
+.row.card { grid-template-columns: minmax(0, 1fr) auto; } .flow .row.card .tt { grid-row: 1; } .flow .row.card small { grid-row: 2; }
+.ver { color: var(--soft); font-size: .875rem; margin: .5rem 0 0; }
 .corner { position: absolute; font-size: .8125rem; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; }
 .c1 { top: 0; left: 1.25rem; } .c2 { top: .6rem; right: 1.25rem; text-align: right; max-width: 6rem; } .c3 { bottom: 0; left: 1.25rem; } .c4 { bottom: 0; right: 1.25rem; text-align: right; }
 .corner svg { display: block; width: 1rem; height: 1rem; margin-bottom: .15rem; } .c4 svg { margin-left: auto; }
@@ -155,6 +157,8 @@ function lanes() {
   for (const e of events) { if (e.a >= end) { close(); end = -1; } const taken = group.filter((o) => o.b > e.a).map((o) => o.lane); e.lane = 0; while (taken.includes(e.lane)) e.lane++; group.push(e); end = Math.max(end, e.b); }
   close();
 }
+/* every card the person has, one flat line each: name and state; a tap opens the card */
+const CARDS = [['Weather', sky ? 'Dry tomorrow' : 'Add town'], ['News', '3 new'], ['Habits', 'Walk, stretch'], ['Shopping', '4 to buy'], ['Notes', 'Garden list'], ['Stocks', 'Open']];
 const nextUp = () => events.find((e) => e.a > now);
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
 const STOPS = [[-60, '#101a4a'], [-18, '#1a2868'], [-10, '#38418f'], [-5, '#80599f'], [-1, '#dc7488'], [2, '#f3ae7c'], [7, '#8fbfe2'], [14, '#4d9fe0'], [60, '#2f86d8']].map(([a, c]) => [a, hex(c)]);
@@ -250,7 +254,7 @@ function rows() {
   const up = nextUp(), row = (e) => `<li><button class="row${e.b <= now ? ' gone' : ''}" data-i="${events.indexOf(e)}" aria-pressed="${picked === e}"><time>${e.a <= now && e.b > now ? 'Now' : hhmm(e.a)}</time><span class="tt">${esc(e.title)}</span><small>to ${hhmm(e.b)}</small></button></li>`;
   const ahead = events.filter((e) => e.b > now && e !== up), gone = events.filter((e) => e.b <= now);
   $('rows').innerHTML = (ahead.length ? `<ul>${ahead.map(row).join('')}</ul>` : '') + (gone.length ? `<button class="more" aria-expanded="${past}">${gone.length} earlier</button>${past ? `<ul>${gone.map(row).join('')}</ul>` : ''}` : '')
-    + `<h2>Any time</h2>${tasks.map((x, i) => `<button class="task" data-i="${i}" aria-pressed="${x.done}"><i></i><span>${esc(x.t)}</span></button>`).join('')}<div class="aside"><button>Notes</button><button>Stocks</button></div>`;
+    + `<h2>Any time</h2>${tasks.map((x, i) => `<button class="task" data-i="${i}" aria-pressed="${x.done}"><i></i><span>${esc(x.t)}</span></button>`).join('')}<h2>Cards</h2><ul>${CARDS.map(([n, v]) => `<li><button class="row card"><span class="tt">${n}</span><small>${v}</small></button></li>`).join('')}</ul><div class="aside"><button>Search</button><button>Settings</button><button>Move cards</button></div><p class="ver">Version 1.0, up to date</p>`;
 }
 $('switch').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.n === 'other') { wide2 = !wide2; item = wide2 ? 'feels' : 'temp'; } else item = b.dataset.n; const n = b.dataset.n; facts(); draw(); $('switch').querySelector(`[data-n=${n}]`)?.focus(); $('status').textContent = ITEMS[item].full + ' around the ring'; };
 $('unit').onclick = () => { const it = ITEMS[item]; unitOf.set(it.units, 1 - pick(it)); facts(); draw(); };

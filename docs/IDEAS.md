@@ -265,3 +265,13 @@ Also: "it doesn't need to say night as the time and picture tell us that".
    menu and adding event look of R that is clean and smooth".
 6. Gemini and ChatGPT, same form: "I want you to get answers from them where you ask them to design this and give you options and
    you share all the ootions from both with me and also council it and give me what the choice is from your end".
+
+## Owner request, 2026-12-24: the start screen (none leaves this list until it ships or the owner drops it)
+Owner's words: "the calendar weather integration of the start itgreat and I want more things like that and more professional modern and inspiritational. no need for the stocks to be big on the start it can expand to that but only if asked to and it should be a photo from the library that fits the lighting of that time of day or one we provide that does that and it should have an over lay of the current weather and clouds outside and the sun and moon icons are great and being about to use it all to map ouf thte dat is great and then use the real moon rise and set not just nighttime so we will have a book instead of sun." ("a book" is read as "both".)
+1. A more professional, modern, inspiring start screen; more integrations like calendar plus weather. KEEP the calendar plus weather day line.
+2. Stocks small on the start; they grow only when the person asks.
+3. A background photo that fits the light of the time of day: the person's own photo, or one we provide.
+4. An overlay with the current weather and the clouds outside.
+5. Keep the sun and moon icons and using them to map out the day.
+6. Real moonrise and moonset, in daytime too, so sun and moon can show together.
+Copied from the held branch `feat/sky-start` (PR 202). Now planned in `docs/home-plan.md` section 4.
