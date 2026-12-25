@@ -298,3 +298,12 @@ the best mastches of my ohonts and uyse those".
 2. My own photos, one after another. Slice HR-6.
 3. My own photos, the best match for the light and weather. Slice HR-6.
 Photos stay on the phone and are never uploaded. A web app sees only the photos the person picks. Spec: `docs/home-plan.md` section 7.
+
+## Owner idea, 2026-12-25: up to three places, each in its own colour (none leaves this list until it ships or the owner drops it)
+Owner's words: "zimpost should default to the temp and timezone of the location of the user but then if the user adds another timezone it
+should add the info in another color for that location and the limit is 3". Form answer: three places in all, the own one and two more.
+1. The page starts with the temperature and the time of where the person is.
+2. An added place shows its time and temperature in its own colour, always with its letters and name, so colour is never the only sign.
+3. At most three. Slice HR-2b (`docs/home-plan.md`).
+Hard cases: location refused, switched off or offline; 375 px; a place on another date. Only the rounded position (about 1 km) that the
+weather needs leaves the phone. The site blocks phone location today (`site/_headers`), so opening that is part of the owner's yes to the plan.
