@@ -1,6 +1,4 @@
-/* Today (ZP-TODAY-B, mock-up B): Now, Next, Later and the tile view. Colours and sizes from tokens.css only.
-   Every control is at least 44 px. The Now, Next and Later blocks have their final height from the first paint,
-   so the cards below them do not move when the readings arrive (audit F2). Nothing animates with reduced motion. */
+/* Today: Now, Next, Later and the tiles. Tokens only, controls 44 px or more, rooms reserved from the first paint (audit F2). */
 .li { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .li-lit { fill: currentColor; }
 .cal-badge .li, .wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
@@ -10,9 +8,7 @@
 .today-kick { margin: 0 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .today-hello .today-date { font-size: 30px; letter-spacing: -0.01em; }
 .today-hello .day { margin-block-start: 0; }
-/* The sky header (ZP-RD2-1, lib/sky-head.js): the weekday on a real sky photo for sunrise, day, sunset or night. The
-   panel is dark ink before the photo arrives and when it cannot load, so the white words always read. The veil belongs
-   to the words, not to the photo: it grows with the text (200 percent text, a long date) and keeps 4.5:1 on any picture. */
+/* Sky header (lib/sky-head.js): dark ink until the photo arrives; the veil grows with the words and keeps 4.5:1. */
 .skyhead { position: relative; isolation: isolate; display: grid; align-items: end; min-block-size: 190px; min-inline-size: 0; overflow: hidden; border-radius: var(--r-hero); background: var(--sky-ink); color: var(--sky-on); }
 .skyhead-pic, .skyhead-pic img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 .skyhead-pic { z-index: -1; }
@@ -22,7 +18,7 @@
 .skyhead .today-kick { color: var(--sky-on); }
 .skyhead .today-date { font-size: 28px; }
 @media (prefers-reduced-motion: reduce) { .skyhead-pic img { transition: none; } }
-/* ZP-MP-1b: a shorter photo on a phone, so the weather picture and the next thing both fit the first screen. */
+/* ZP-MP-1b: a shorter photo on a phone. */
 @media (max-width: 599px) { .skyhead { min-block-size: 112px; } .skyhead .today-when { padding-block-start: 44px; background: linear-gradient(to bottom, var(--sky-veil-0), var(--sky-veil-s) 16px, var(--sky-veil-m) 30px, var(--sky-veil-1) 44px, var(--sky-veil-2)); } }
 .today-cols { display: block; }
 .today-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-content: start; min-width: 0; }
@@ -49,9 +45,8 @@
 .trow { flex-wrap: wrap; }
 .trow > .now-acts { flex-basis: 100%; margin: 0; padding-inline-start: 52px; }
 .now[data-state="task"] .day-host { min-block-size: 44px; }
-.day-ask { padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
-.row-ic.day-ask::before { content: none; }
-.row-ic.day-ask .li { color: inherit; }
+.day-ask { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.day-ask .li { inline-size: 16px; block-size: 16px; }
 .day-ask[aria-expanded="true"] .li { transform: rotate(180deg); }
 .day-date.f { inline-size: auto; }
 .day-end { text-align: center; }
@@ -74,22 +69,22 @@
 .later[data-empty="1"] .later-chev, .later[data-empty="1"] .later-cnt { display: none; }
 .tl .later-list { margin-block-start: var(--sp-2); }
 .today-top .qa { margin: 0; padding: var(--sp-2); }
-/* The date and list fields wait until the add field has focus or text, so the first screen holds the day, not a form. */
+/* Date and list fields wait for focus or text. */
 .today-top .qa:not(:focus-within):not(:has(.qa-text:not(:placeholder-shown))) .qa-fields { display: none; }
 .nx-hint { margin: 0; font-size: var(--fs-small); color: var(--muted); }
 .nx-hint[hidden] { display: none; }
 /* Tiles: Weather and News take the full width on a phone; no tile has an icon circle. */
 @media (max-width: 899px) { .stack[data-tiles] :is([data-type="weather"], [data-type="news"])[data-collapsed="1"] { grid-column: 1 / -1; } }
-/* Add a task: a text field with a round button, then the list and date fields (same look as every field). */
+/* Add a task. */
 .plus { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: var(--r-pill); cursor: pointer; }
 .sel, .dat { position: relative; display: block; }
 .dat input { position: relative; min-width: 0; padding-inline-end: 44px; }
 .dat input::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .dat .li { position: absolute; inset-inline-end: 12px; top: 50%; margin-top: -10px; width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
-/* Drop-down fields: the same look as the text fields, with one drawn arrow (no browser chrome). */
+/* Drop-down fields look like text fields. */
 select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; min-height: 44px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
 [dir="rtl"] select { background-position: 20px 50%, 14px 50%; }
-/* Tile view of the cards (cards.js opts.tiles): two columns, a tap opens a card at full width. */
+/* Tile view (cards.js opts.tiles). */
 .stack[data-tiles] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); align-items: start; }
 .stack[data-tiles] .wcard[data-collapsed="0"] { grid-column: 1 / -1; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-head { align-items: flex-start; padding: var(--sp-3); }
@@ -98,7 +93,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold:focus-visible { outline-offset: -3px; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold svg { display: none; }
 .stack[data-tiles] .wcard-icon { display: none; }
-/* The shape of the content (MP-1c, docs/mp1c-card-shapes.md). Nothing on a tile is cut. */
+/* MP-1c, docs/mp1c-card-shapes.md: nothing on a tile is cut. */
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-sum { display: block; min-height: 1.3em; overflow: visible; }
 .stack[data-tiles] .wcard-sum :is(b, span, em) { font-style: normal; }
 [data-face="big"] .wcard-sum b { display: block; color: var(--text); font: 600 30px/var(--lh-tight) var(--font-display); }
@@ -121,7 +116,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 [data-face="checks"] .wcard-sum > i > i { border-radius: 50%; }
 .wcard-sum > i > i.on, [data-face="week"] .wcard-sum > i > i.on { background: var(--text); }
 /* Waiting: grey bars where the words will be. */
-/* A first visit has no remembered heights: these three cards are taller than the rest once their content arrives. */
+/* First visit: these three cards are taller. */
 .stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { min-block-size: 100px; }
 .stack[data-tiles] .wcard[data-type="news"][data-collapsed="1"] { min-block-size: 128px; }
 .stack[data-tiles] .wcard[data-type="calendar"][data-collapsed="1"] { min-block-size: 121px; }
@@ -180,8 +175,17 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .notset > summary { font-weight: 600; color: var(--muted); }
 @media (prefers-color-scheme: light) { .today-top, .today-cards, .notset { --muted: #333B52; } }
 
-.tl .nx { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-2) var(--sp-4); }
-.tl .nx .trow + .trow { border-block-start: 1px solid var(--line); }
+/* Next: two tiles, buttons on top, whole title under them. */
+.tl .nx { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); box-shadow: none; }
+.nx .trow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-content: start; gap: 0; padding: 0 0 var(--sp-1); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.nx .trow-t { display: contents; }
+.nx .trow > :first-child { grid-area: 1 / 1; }
+.nx .trow-m { grid-area: 1 / 2 / auto / 4; align-self: center; padding-inline-end: var(--sp-1); }
+.nx .trow b { grid-column: 1 / -1; padding-inline: var(--sp-2); }
+.nx .day-ask { grid-area: 1 / 3; }
+.nx .day-ask ~ .trow-t .trow-m { grid-column: 2; }
+.nx .trow > .now-acts { grid-column: 1 / -1; padding-inline: var(--sp-2); }
+.nx .trow:only-child, .nx .trow:has(.now-acts) { grid-column: 1 / -1; }
 .now { display: grid; grid-template-columns: minmax(0, 1fr); }
 .now-body { display: grid; align-content: start; min-width: 0; position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-5) var(--sp-4); gap: var(--sp-2); }
 .now-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: var(--lh-tight); letter-spacing: -0.01em; overflow-wrap: anywhere; padding-inline-end: 76px; }

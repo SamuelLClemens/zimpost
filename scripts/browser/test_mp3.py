@@ -69,6 +69,22 @@ SCREEN = """(() => {
 })()"""
 
 
+# Three made-up tasks for the first-screen measurement: Now, then two Next tiles, one of them with the given title.
+TRIO = """(async (title) => {
+  const log = await import('/js/lib/cal-log.js'), p = await import('/js/lib/pieces.js'), s = await import('/js/lib/store.js');
+  const t = log.todayYmd(); let todo = log.emptyLog();
+  [['n', 'Pay water bill', 9], ['x', title, 3], ['y', 'Call the dentist', 2]].forEach(([id, text, back]) => { todo = log.append(todo, {op: 'add', id, item: {text, due: log.addDays(t, -back), time: '', done: false}}); });
+  await p.handle('p-c-todo', 'todo', 'log').write(todo);
+  s.set('todaySnooze', {});
+  return true;
+})"""
+FIT = """(() => { const r = [...document.querySelectorAll('.nx .trow')].map((e) => e.getBoundingClientRect());
+  return {n: r.length, side: r.length === 2 && Math.abs(r[0].top - r[1].top) < 1, second: r.length === 2 ? Math.round(r[1].bottom + scrollY) : null, both: Math.round(Math.max(...r.map((x) => x.bottom)) + scrollY),
+    floor: Math.round(document.querySelector('.tabbar').getBoundingClientRect().top), weather: !!document.querySelector('.wx-svg'), sw: document.documentElement.scrollWidth, W: innerWidth,
+    small: [...document.querySelectorAll('.nx button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width < 43.5 || b.height < 43.5; }).length}; })()"""
+TWO_LINE = "Renew the insurance form"
+
+
 def main():
     width = int(os.environ.get("WIDTH", "375"))
     dark = bool(os.environ.get("DARK"))
@@ -263,6 +279,41 @@ def main():
         cdp.call("Page.navigate", url=srv.url + "?due#/lists")
         c.ok(h.wait_for(cdp, "/tasks due:/.test(document.body.innerText)", timeout=15), "the tasks-due bar still shows on Lists")
         load("big")
+
+        # The first screen: the second Next item ends above the tab bar, with and without the weather picture.
+        if width < 900:
+            def fit(title, tag_):
+                js(TRIO + f"({title!r})")
+                load(tag_)
+                js("(() => { document.activeElement.blur(); window.scrollTo(0, 0); return true; })()")
+                settle()
+                return js(FIT)
+
+            for weather in (False, True):
+                word = "with weather" if weather else "without weather"
+                if weather:
+                    js("(async () => { const s = await import('/js/lib/secrets.js'); await s.ready(); await s.setAppKey('k-test'); return true; })()")
+                    load("wx-first")
+                    h.wait_for(cdp, "!!document.querySelector('.wx-svg')", timeout=25)
+                for name, title in (("two-line title", TWO_LINE), ("very long title", LONG)):
+                    f = fit(title, "fit")
+                    if weather:
+                        h.wait_for(cdp, "!!document.querySelector('.wx-svg')", timeout=25)
+                        settle()
+                        f = js(FIT)
+                    print(f"info {tag}: {word}, {name}: second Next item ends at {f['second']}, lowest {f['both']}, tab bar at {f['floor']}")
+                    c.ok(f["weather"] == weather and f["side"] and not f["small"] and f["sw"] <= f["W"], f"{word}, {name}: two tiles side by side, 44 px targets", str(f))
+                    if name == "two-line title":
+                        c.ok(f["second"] <= f["floor"] and f["both"] <= f["floor"], f"{word}: both Next items are above the tab bar", f"{f['both']} of {f['floor']}")
+                        shot("fit-weather" if weather else "fit")
+                        cdp.call("Emulation.setDeviceMetricsOverride", width=320, height=812, deviceScaleFactor=1, mobile=True)
+                        small = fit(title, "narrow")
+                        if weather:
+                            h.wait_for(cdp, "!!document.querySelector('.wx-svg')", timeout=25)
+                            settle()
+                            small = js(FIT)
+                        print(f"info 320: {word}, {name}: second Next item ends at {small['second']}, tab bar at {small['floor']}, page width {small['sw']} of {small['W']}")
+                        cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=812, deviceScaleFactor=1, mobile=True)
 
         # Large text: the words wrap, nothing is cut and nothing runs off the side.
         js("(() => { document.documentElement.style.fontSize = '200%'; return true; })()")

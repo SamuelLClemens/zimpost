@@ -46,7 +46,7 @@ export function mount({ top, nowEl, paint, alive }) {
     const due = Boolean(it.date) && it.date <= today;
     const asks = due || where === "eve";
     if (where !== "now" && !asks) return "";
-    const more = where !== "next" ? "" : `<button class="row-ic day-ask" type="button" data-act="ask" data-id="${esc(it.id)}" aria-expanded="${asked === it.id}" aria-label="${esc(t("today.answer", { title: it.title }))}">${line("chev")}</button>`;
+    const more = where !== "next" ? "" : `<button class="day-ask" type="button" data-act="ask" data-id="${esc(it.id)}" aria-expanded="${asked === it.id}" aria-label="${esc(t("today.answer", { title: it.title }))}">${line("chev")}</button>`;
     if (more && asked !== it.id) return more;
     const kept = mapOf(KEPT)[it.id] === today;
     const later = open && open.id === it.id;

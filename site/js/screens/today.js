@@ -90,6 +90,7 @@ export function render(root) {
   top.innerHTML = `<div class="tl">
     <section class="now" aria-labelledby="now-t" data-state="loading"><div class="now-body"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="day-host"></div></div></section>
     <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><p class="nx-hint" hidden>${esc(t("today.tickHint"))}</p><ul class="card nx"></ul></section>
+    <div class="day day-under" data-no-units></div>
     <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section>
     <section class="sec" hidden><details class="later eve"><summary><span class="later-n">${esc(t("today.tonight"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section></div>`;
   const cardsHead = document.createElement("h2");
@@ -114,6 +115,9 @@ export function render(root) {
   const quick = mountQuickAdd(top, { alive });
   // On a phone it waits under Now and Next, so those are on the first screen (MP-3).
   if (quick) { if (window.innerWidth < 900) top.append(quick); else top.querySelector(".tl").before(quick); }
+  // On a phone the weather picture waits under Next, so Now and Next are on the first screen (MP-3).
+  const under = window.innerWidth < 900 ? top.querySelector(".day-under") : null;
+  if (!under) top.querySelector(".day-under").remove();
   // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.
   // ZP-RD2-2: the Dayline loads after the first paint (boot budget); its room is reserved in dayline.css.
   const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
@@ -122,13 +126,14 @@ export function render(root) {
   import("../lib/dayline.js").then((m) => {
     if (!alive()) return;
     day = m.mount(slot, {
+      under,
       onModel: skyHead.onModel,
       onHold: quick ? (hm) => quick.holdHour(hm) : null,
       onAdd: quick ? () => quick.querySelector(".qa-text").focus() : null,
     });
     if (!day.placed) skyHead.byClock();
     day.update(last);
-  }, () => { slot.hidden = true; skyHead.byClock(); });
+  }, () => { slot.hidden = true; under?.remove(); skyHead.byClock(); });
 
   const nowEl = top.querySelector(".now");
   const nx = top.querySelector(".nx");

@@ -31,7 +31,7 @@ SHAPE = """(() => { const real = window.fetch; const q = new URLSearchParams(loc
       for (const k of Object.keys(hr)) { const v = hr[k]; if (k.startsWith('temperature_2m')) v[i] = gaps && at === 13 ? null : 4 + Math.max(0, 5 - Math.abs(14 - at));
         if (k.startsWith('precipitation') && !k.startsWith('precipitation_probability')) v[i] = gaps && at === 12 ? null : (at >= 15 && at <= 17 ? 1.4 : 0); } });
     return new Response(JSON.stringify(j), { status: 200 }); }; })()"""
-WX = """(() => { const s = document.querySelector('.day'); if (!s) return null; const q = (x) => s.querySelector(x); const R = (e) => e.getBoundingClientRect();
+WX = """(() => { const s = document.querySelector('.day'); if (!s) return null; const q = (x) => document.querySelector(x); const R = (e) => e.getBoundingClientRect();
   const pic = q('.day-wx-pic'), svg = q('.wx-svg'), say = q('.day-wx-say'), note = q('.day-wx-note');
   const box = pic.hidden ? null : R(pic); const lo = Number(q('.day-range').min);
   const min = (x) => Math.round(lo + parseFloat(x) / 100 * (1435 - lo));
@@ -51,8 +51,8 @@ CONTRAST = """(() => { const s = document.querySelector('.day'); const rgb = (c)
   const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, g) => { const x = lum(a), y = lum(g); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
   const bg = getComputedStyle(document.body).backgroundColor;
-  const night = getComputedStyle(s.querySelector('.wx-night') || document.body).fill;
-  const c = (q, p) => { const col = getComputedStyle(s.querySelector(q))[p]; return Math.min(ratio(col, bg), night.startsWith('rgb') ? ratio(col, night) : 99); };
+  const night = getComputedStyle(document.querySelector('.wx-night') || document.body).fill;
+  const c = (q, p) => { const col = getComputedStyle(document.querySelector(q))[p]; return Math.min(ratio(col, bg), night.startsWith('rgb') ? ratio(col, night) : 99); };
   return {words: Math.min(c('.day-wx-say', 'color'), c('.wx-num', 'fill')), chart: Math.min(c('.wx-temp', 'stroke'), c('.wx-rain', 'fill'))}; })()"""
 
 
