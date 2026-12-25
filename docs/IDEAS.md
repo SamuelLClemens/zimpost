@@ -254,4 +254,7 @@ Also: "it doesn't need to say night as the time and picture tell us that".
 1. Keep one line with weather, schedule and the rest; accurate sunrise; accurate moonrise and moonset. No "night" label.
 2. New design directions, unlike the held one; new tools; the council; views from Gemini and GPT (`docs/home-outside-prompt.md`).
 3. Blind test, then a review of plan and design across Zimpost, then redesign and build. Nothing is built before the owner
-   approves a written plan and a design. "cce or ecc": asked, not yet answered.
+   approves a written plan and a design. "cce or ecc" means two reviewers who do not see each other must both pass (nothing installed).
+4. Owner answers, 2026-12-25 (form in the CEO chat): the cards under the start screen AND the look and type must feel most
+   different (the photo was not picked as a complaint). Blind test: fresh critics plus the owner, unlabelled, with the current
+   screen hidden among them. Design work moves to Opus.
