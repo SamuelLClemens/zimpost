@@ -3,7 +3,7 @@
 ## 0. In short, for the owner
 - Today opens with the date, the next plan in words, and one round day: plans, sky colours, sun, moon and weather on a 24-hour ring, with a photo inside.
 - One tap switches what the ring shows (temperature, rain, sun and moon, places, more). A tap on a unit switches the unit.
-- It starts with the time and temperature where you are. You can add two more places, each in its own colour and with its name.
+- It starts with your phone's time and the temperature of your first town. If you say yes to question 4, one tap uses the place where you are instead. You can add two more places, each in its own colour and with its name.
 - Below it: the plans, then every card as one calm line. At the bottom: the add line and five words as the menu.
 - Nothing you have today is taken away without being named in section 3. Saved data keeps its shape, and one step back brings the old page back.
 - First a small test with three people. If the ring fails it, the ring is not built.
@@ -20,18 +20,23 @@ circle takes longer to read than a list. So the next plan always stands in words
 gives every hour in words. No fact lives only on the ring.
 
 ## 2. The page, top to bottom (phone)
-1. **Date** left; temperature and next rain right (the present value of the Weather card, so both agree). No "night" or "morning" word.
+1. **Date** left; temperature and next rain right (the present value of the same saved reading that the Weather card shows,
+   so both agree; a tap on it opens a small line with the name of the town). No "night" or "morning" word.
    Under it, only when places were added: one short line for each, "NY  New York  07:12  4°C", in that place's colour.
-2. **The next plan**, two lines. Line 1: the next event or task with a time today: time, how long until then, name. Line 2: what is running and
-   until when, or "Free until 15:00". Nothing timed left today: "Next: Dentist on Friday", the nearest dated plan at any distance (the rule of
-   `upcoming()` today). Nothing dated at all: "Nothing planned". If the next plan is a task, its tick and its one button stand under it: "Tonight"
-   before 18:00, "Tomorrow" from 18:00 on, as today.
+2. **The next plan**, two lines, redrawn every minute and at midnight. The first rule that fits counts:
+   - A timed plan is still to come today: line 1 is its time, how long until then, its name.
+   - None, but something without a time stands in "Any time" for today (all-day event, task due or late): line 1 is the first of those, without a time.
+   - Nothing for today, something later: "Next: Dentist on Friday" (the rule of `upcoming()` today; subscribed calendars know seven days ahead).
+   - Nothing with a date at all: "Nothing planned". Tasks without a date stand in the list below.
+
+   Line 2: what is running and until when, or "Free until 15:00". If line 1 is a task, its tick and its one button stand under it: "Tonight" before 18:00,
+   "Tomorrow" from 18:00 on, as today. A task moved to Tonight leaves lines, list and ring together until 18:00: all three use the same rule (`snoozeMap()`).
 3. **The ring**: 24 hours, noon at the top, midnight at the bottom, clockwise.
-   - Middle: a photo that fits the light. No words at rest; words come on a dark veil while a finger reads, or in Places.
+   - Middle: a photo that fits the light (the minutes of `skyState` today: 30 before to 45 after sunrise, 45 before to 30 after sunset; no town: day from 6 to 18). No words at rest; words come on a dark veil while a finger reads, or in Places.
    - Band: the sky's colour at each minute, from sun height and cloud share. Plans are blocks on it; only the next plan is orange.
    - Outside: one item at a time. A thin blue line on the band marks hours with rain in every weather view.
    - Four small pictures at the true time of sunrise, sunset, moonrise, moonset, in every view. The same four, larger, with word and time,
-     stand in one row under the ring.
+     stand in one row under the ring. The moon is drawn in its true shape; its phase in words stands in the row and in the ring's spoken text, as today.
    - Corners: left the item's unit (a switch), right its value now.
    - A finger on the band reads any time: hour, plan or "free" and until when, and the value. The words stay until a tap in the middle or on
      "Back to now". On free time to come, "Add at 16:00" fills the add line.
@@ -42,7 +47,7 @@ gives every hour in words. No fact lives only on the ring.
 5. **Plans**: first what is running ("Now"), then the timed plans still to come today. Then "Any time": all-day events, tasks due today without a time,
    tasks from earlier days or whose time has passed (oldest first, no red, no label), and last the open tasks without any date. Then "5 earlier",
    "Later this week" and "All hours" (a plain table), each folded. Every task has its tick. The first due task of "Any time" shows the same one button
-   as above (Tonight or Tomorrow). A tap on an event opens the calendar.
+   as above (Tonight or Tomorrow), unless it already stands in line 1 with its button. A tap on an event opens the calendar.
 6. **Cards**: every card as one flat line: colour mark, name, and the words the card already sends as its summary (`ctx.summary`); the small
    drawings of the tiles go. A tap opens the card in place; a long press moves it. Then the "Not set up yet" row.
 7. **Foot**: Search, Settings, "Choose and move cards" (opens the present Settings part "What shows"), Phone Checkup, ZimplyTax, the word Zimpost, version line.
@@ -101,18 +106,22 @@ calendar plus weather (ring), small Stocks (line), photo by the light (middle), 
 - **Memory:** the chosen item, pictures and places stay on the phone (`store.js`). A finger's reading lives in memory only, as today.
 
 **Places** (three at most: the own one and two more; owner, 2026-12-25)
-- They are the first three towns of the present list "Weather places" (`lib/places.js`). Each already has a Weather card that loads and saves its forecast, and
-  the list is already in the backup file. So there is no second list and no second loader. More towns than three stay as they are, as cards only; the arrows in
-  Settings choose which three count. "Add a place" on the ring opens that part of Settings; with three places it is not shown.
-- **Zone:** the forecast answer already contains the town's zone name, but our server drops it. `functions/api/weather.js` keeps `timezone`, its cache key moves to
-  `v2`, and the saved record gets one new field `zone`. A record without it still works with its offset until the next reading.
+- **Which three:** without "My location", the first three towns of the present list "Weather places" (`lib/places.js`), the first one being the own place. With it:
+  "My location" and the first two towns. The list, its cards and its place in the backup stay as they are; the arrows in Settings choose which towns count.
+  "Add a place" on the ring opens that part of Settings; with three places it is not shown.
+- **Zone:** a town gets a new field `zone` when it is added: the place search already returns it and our server drops it (`pickGeo`). A town saved earlier gets it from its next
+  forecast, whose `timezone` our server also drops today; both answers get a new cache key. Until then its last reading's offset counts. With neither: "Time not known yet".
+- **Loading:** normally the Weather card of a town loads and saves its reading. A ring place without a working card (hidden, removed, or "My location") is
+  loaded by the ring through the same `loadWeather` with the same 15 minutes; its reading is kept under a store key of its own, `ringwx`, with only those places in it.
 - **Colour:** own place in the page's text colour, the second teal, the third violet, as tokens for light and dark, 4.5 to 1 as text and 3 to 1 as line. Orange stays
   for the next plan. Letters and name always stand with the colour, and the lines differ (dashed, dotted), so colour is never the only sign.
-- **"Use my location"** is a button in Settings and on a page without a town. Only a tap asks the phone; the page never asks by itself. The position is rounded
-  to 2 decimals (about 1 km) on the phone, before it is saved, and becomes the first town, "My location" (`here: true`); other towns move down one. A second tap
-  updates the same entry. It travels only to our own `/api/weather` in the POST body, as a typed town does today, and from there rounded to Open-Meteo. No name is looked up.
-- When the phone's zone differs from the zone of "My location", one line asks "Are you somewhere else? Update my location". No tracking.
-- `site/_headers` blocks location for every page today. It becomes `geolocation=(self)` for the app and stays blocked for `/tales/*`, `/oauth/*`, `/checkup/*`. **Needs the
+- **"Use my location"** is a button in Settings and on a page without a town. Only a tap asks the phone; the page never asks by itself. The position is rounded to
+  2 decimals (about 1 km) on the phone, before it is saved, as **one record of its own, `here`** (position, zone, time). It is not in the list of towns. So News
+  never searches for it, Calendar's candle lighting and the glance card keep the first town, it is not in the backup file, and no typed town is ever changed.
+  A second tap updates it; "Remove my location" deletes it and its reading. It travels only to our own `/api/weather` in the POST body, and from there rounded to Open-Meteo.
+- When the phone's zone differs from the zone saved in `here`, one line asks "Are you somewhere else? Update my location". No tracking.
+- `site/_headers` blocks location for every page today. It becomes `geolocation=(self)` for the app and stays blocked for `/tales/*`, `/oauth/*`, `/checkup/*`: these rules first remove the
+  shared line (`! Permissions-Policy`) and then set their own, because Cloudflare otherwise joins both. The real header of all four is read on the preview. **Needs the
   owner's yes** (section 11), because it is new data. Without it, HR-2b is built without this button and the first town is typed, as today.
 
 **Pictures**
@@ -131,13 +140,13 @@ calendar plus weather (ring), small Stocks (line), photo by the light (middle), 
 
 **Units:** tap the C and it becomes F, everywhere at once, and it is remembered. The corner's unit has no number beside it and the unit code looks for
 number plus unit, so the ring makes its own button: it calls `units.toggle` and sends `zim:units`. In a flat card line the value stands
-beside the opening button, not in it, and `[data-tiles] .wcard-sum` leaves the skip list of `wx-units-tap.js`. 44 px, spoken as "°C, switch to °F". Percent and UV have no second unit.
+beside the opening button, not in it, and `[data-tiles] .wcard-sum` leaves the skip lists of `wx-units-tap.js` and `fmt-tap.js`. 44 px, spoken as "°C, switch to °F". Percent and UV have no second unit.
 
 **Size:** boot code is 197,790 of 198,000 bytes, the style file 157,127 of 158,000. No limit is raised.
 | Slice | Leaves | Comes, at most |
 |---|---|---|
-| HR-2 | boot: `sky-head.js` 1,669; late: `dayline.js` 16,164, `skyline-calc.js` 5,504; style: `dayline.css` 4,907 and the sky header's rules | boot 1,600 (a loader and `zim:fmt`); late 60,000 with the 22,758 of HR-1 in it; style 4,500 |
-| HR-2b | nothing | boot 150 (the field `zone`); late 6,000; style 700 |
+| HR-2 | boot: `sky-head.js` 1,669 and `skyline-calc.js` 5,504; late: `dayline.js` 16,164; style: `dayline.css` 4,907 and the sky header's rules | boot 1,600 (a loader and `zim:fmt`); late 60,000 with the 22,758 of HR-1 in it; style 4,500 |
+| HR-2b | nothing | boot 300 (the field `zone`); late 6,000; style 700 |
 | HR-3 | boot: `today-shape.js` 1,879, `today-more.js` 1,715, the Now, Next, Later drawing in `today.js`; style: tile, Now and Next rules in `today.css` | not more than leaves, in both. `dayline-calc.js` (3,844) moves to boot, because the two lines at the top must work without the ring |
 | HR-4 | boot and style: the old bar and header parts | not more than leaves, in both |
 
@@ -145,7 +154,7 @@ beside the opening button, not in it, and `[data-tiles] .wcard-sum` leaves the s
 - **Room:** the ring's square is reserved before it loads; `test_steady.py` covers it.
 - **Security:** names go in as text, never as markup. Strict content policy: classes, SVG attributes and `applyCss`, no inline style. No outside address.
 - **Privacy:** "Hide names" in Settings, off at first, prints "Busy" for an event and "Task" for a task in the two lines at the top, the
-  ring, the list, the tick's spoken text and the Undo bar. Closed card lines then show the card's name and no words, except Weather, News, Stocks, Sports and
+  ring, the list, "All hours", the tick's spoken text, the Undo bar and the "Could not save" bar. Closed card lines then show the card's name and no words, except Weather, News, Stocks, Sports and
   Tools. An opened card shows its content as always. Private calendars show only where they show today.
 - **Words:** all from `strings/en.json`. In right-to-left languages the page turns, the clock does not.
 - **Screen reader:** the ring is a slider "Time of day" whose value says hour, plan or "free", and the item. Arrow keys move 15 minutes. The switch is a group of buttons.
@@ -157,7 +166,7 @@ beside the opening button, not in it, and `[data-tiles] .wcard-sum` leaves the s
 |---|---|---|
 | No town | Grey ring with plans and phone clock; "No town chosen", "Choose a town" | HR-2 |
 | Town, no Weather card | Sun, moon and plans; "Add a Weather card to see the day's weather", with a link | HR-2 |
-| Weather card hidden in Settings | Its last reading with its age, and "The Weather card is hidden. Show it" | HR-2 |
+| Weather card hidden in Settings | HR-2: its last reading with its age, and "The Weather card is hidden. Show it". From HR-2b the ring loads it itself and the line goes | HR-2, 2b |
 | No app key, or no reading yet | Sun, moon and plans; "No weather reading yet" and why | HR-2 |
 | Offline, or reading older than an hour | Values stay, with "Weather read 3 h ago" (words of today) | HR-2 |
 | Reading from an earlier day | Still used when it holds today's hours (it carries 16 days), with its age; else "The last weather reading has nothing for today" | HR-2 |
@@ -173,7 +182,8 @@ beside the opening button, not in it, and `[data-tiles] .wcard-sum` leaves the s
 | Very short plan | At least 12 minutes wide on the ring | HR-1, 2 |
 | All-day plan | First in "Any time", not on the ring | HR-3 |
 | Task with a time that has passed | Moves to "Any time", tick and buttons stay | HR-3 |
-| Task moved to Tonight | Hidden until 18:00, as today | HR-3 |
+| Task moved to Tonight | Hidden until 18:00 in the lines, the list and on the ring | HR-3 |
+| Only untimed things today | Line 1 names the first, line 2 says free or busy; never "Next: Friday" while something is due today | HR-3 |
 | Calendar still loading | Saved plans show; line 2 says "Your calendar is loading", never "free" or "Nothing planned" | HR-3 |
 | A calendar did not load | The plans that did load, and "A calendar did not load, so this may be incomplete" instead of "Free until" | HR-3 |
 | Long name | Two lines at the top, full in the list | HR-3 |
@@ -183,9 +193,10 @@ beside the opening button, not in it, and `[data-tiles] .wcard-sum` leaves the s
 | More than three towns saved already | The first three count; Settings says so and has the arrows | HR-2b |
 | Two places at nearly the same time | Letters that would touch move apart, a line shows the true time; same letters twice: a third letter | HR-1, 2b |
 | Location refused | "Location is off for Zimpost. Choose a town, or allow it in the phone's settings." The time works; nothing is asked again without a tap | HR-2b |
-| Location switched off, no answer in 10 seconds, or offline | "Your location could not be found. Try again" and "Choose a town"; the last saved place and reading stay with their age | HR-2b |
-| "My location" within 1 km of a saved town | That town moves to the first place; no double | HR-2b |
+| Location switched off, no answer in 10 seconds, or offline | "Your location could not be found. Try again" and "Choose a town"; the last saved place and reading stay with their age. No answer from the forecast: the position is kept, its zone comes later | HR-2b |
+| "My location" within 1 km of a saved town | The ring shows the place once, as "My location", and the next town takes the free place. The town itself stays unchanged | HR-2b |
 | A place without a reading, or offline while adding | Its time, and "no weather yet" in place of the temperature; adding: "Adding needs a connection", the typed name stays | HR-2b |
+| Weather card of a place hidden or removed | The ring loads that place itself | HR-2b |
 | Three places at 375 and 320 px | One line each; a long name is cut with dots, never the time or the temperature; the ring keeps its size | HR-2b |
 | Storage fails or a card breaks | The bar and "This card could not load. Retry" of today | HR-3 |
 | Ring code fails to load | The room closes and the rest of the page works. After HR-3 that includes the two lines at the top | HR-2, 3 |
@@ -215,17 +226,17 @@ All on `feat/home-ring`, in this order, one merge to `main` after HR-5, so nobod
 
 | Slice | What | Done when |
 |---|---|---|
-| HR-0 Test | The model on a phone, three made-up days, the words at the top covered. Three people, three questions each, 5 seconds: next plan, first free hour, end of the rain | At least 8 of 9 answers right. Fewer: stop. The present page stays and the owner gets a new proposal |
+| HR-0 Test | First the model gets three made-up days and a cover for the top words (this session's work). The owner shows it on a phone. Three people, three questions each, 5 seconds: next plan, first free hour, end of the rain | At least 8 of 9 answers right. Fewer: stop. The present page stays and the owner gets a new proposal |
 | HR-1 Sums | Written, no page loads it (note below) | Its tests and `check.py` pass |
-| HR-2 Ring | Sky header and day line leave. Ring, switch with all items except Places, unit button, finger, arrow keys, row of four, "All hours", header reading; picture choice, `sw.js` rule | Real screen at 320, 375, 1280 px, light and dark, at 07:00, 13:00, sunset, 02:00; every HR-2 row of section 6 forced and seen; each unit and the 12 or 24 hour clock switch by tap and key and stay after a reload; pictures show offline; `test_dayline`, `test_daywx` rewritten and passing; `test_steady`; sizes of section 5 |
-| HR-2b Places | Zone in the saved forecast, colours, place lines, Places view, "Use my location" and its page policy (if the owner says yes) | Three places at 320 and 375 px, light and dark: name, time and temperature readable, also in a grey picture; a fourth cannot be put on the ring; every HR-2b row seen, with location refused, silent and offline; the network log shows only the rounded position; an old saved reading still works; `/security-review` of this slice |
+| HR-2 Ring | Sky header and day line leave. Ring, switch with all items except Places, unit button, finger, arrow keys, row of four, "All hours", header reading; picture choice, `sw.js` rule | Real screen at 320, 375, 1280 px, light and dark, at 07:00, 13:00, sunset, 02:00, with a finger on the owner's iPhone too; every HR-2 row of section 6 forced and seen; each unit and the 12 or 24 hour clock switch by tap and key and stay after a reload; pictures show offline; `test_dayline`, `test_daywx`, `test_skyline` rewritten and passing; `test_steady`; sizes of section 5 |
+| HR-2b Places | Zone in the saved forecast, colours, place lines, Places view, "Use my location" and its page policy (if the owner says yes) | Three places at 320 and 375 px, light and dark: name, time and temperature readable, also in a grey picture; a fourth cannot be put on the ring; every HR-2b row seen, with location refused, silent and offline; the network log shows only the rounded position, News asks for no "My location", candle lighting is the same before and after, the backup file does not hold it; an old saved reading still works; `/security-review` of this slice |
 | HR-3 Plans and cards | Two lines at the top, one plan list, flat cards, "Hide names" | Each HR-3 row of sections 3 and 6 seen; an old saved layout opens with the same cards in the same order; with "Hide names" on and all cards closed no name can be read or heard; long press still moves a card; undated tasks seen. `test_today`, `test_today_tiles`, `test_postmark`, `test_stocks_page` are rewritten for the new page and keep their checks of tick, Undo, Tonight, order and the stocks notice; `test_rtl` passes |
 | HR-4 Menu, add line, look | On every screen; tokens, letters, splash, rule files | Each HR-4 row seen; add works from every tab; on the owner's iPhone, in the browser, the keyboard never covers the line; `test_quickadd`, `test_a11y`, `test_targets`, `test_taps`, `test_font`, `test_shell`, `test_update_delivery`, contrast guard |
-| HR-5 Proof | Every browser test, `/security-review`, a fresh checker, two fresh reviewers, the owner's iPhone on the preview (opened in the browser, not installed) | Both reviewers 85 or more, owner's yes, merge, live check, an old install updates with typed text kept |
+| HR-5 Proof | Every browser test, `/security-review`, a fresh checker, two fresh reviewers, the owner's iPhone on the preview (opened in the browser, not installed). Keyboard and finger on the installed app are checked right after the merge, with the step back ready, because previews are never installed | Both reviewers 85 or more, owner's yes, merge, live check, an old install updates with typed text kept |
 | HR-6 Own photos | Section 7. Own branch from `main` and own merge, after seven days of real use | No request leaves while picking; each hard case seen; 8 of 10 test photos sorted right; owner's answer on the backup |
 
 **Going back:** revert the merge and build a new version; installed phones get the old page by the normal update. `layout.v1`, tasks and calendars keep
-their shape; `zone` and `here` are extra fields that the old page does not read. Item and picture choice and own photos are kept, not read. "My location" stays as a normal weather town.
+their shape; the old page does not read the extra field `zone` or the records `here` and `ringwx`. Item and picture choice and own photos are kept, not read.
 
 **HR-1 as written** (local branch, not pushed): `moon-calc.js` and its test from `feat/sky-start`; new `ring-calc.js` and `places-time.js`; tests `test_ring_calc.js`,
 `test_places_time.js`, `test_sun_moon_metno.js`. A fresh reviewer found
@@ -238,8 +249,9 @@ takes over their "done when". MP-3 stays open. The rest of `docs/MASTER-PLAN.md`
 ## 11. The owner decides
 1. This plan: build it as written, starting with the test (HR-0)?
 2. PR 202: close it? Its branch stays until the ring is live.
-3. The cool page colour and the new letters instead of the cream ground?
-4. "Use my location": may Zimpost ask the phone for its position after a tap, rounded to about 1 km, only for the weather? Without it, you type your town.
+3. The cool page colour and the new letters instead of the cream ground? If no: HR-4 keeps the present tokens and changes only the menu and the add line.
+4. "Use my location": may Zimpost ask the phone for its position after a tap, rounded to about 1 km, only for this page's weather, sun
+   and moon? It goes through our server to the weather service we use now. Without it, you type your town.
 
 Later, with HR-6: own photos in the backup file, or not?
 Before these questions go out, two reviewers who do not see each other must both give this text and the design 85 or more.
