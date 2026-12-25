@@ -21,14 +21,14 @@ circle takes longer to read than a list. So the next plan always stands in words
 gives every hour in words. No fact lives only on the ring.
 
 ## 2. The page, top to bottom (phone)
-1. **Date** left; right the town's name, its temperature and the next rain (from `rainOutlook()` in `wx-rain.js`, as in the Weather card, so the two never differ), all plain text; only the unit is a switch. With "My location" the word is "Here".
+1. **Date** left; right the town's name, its temperature and the next rain (the first wet hour of the ring's own hours in the rest of today, on the phone's clock; the Weather card keeps its finer words for the next two hours), all plain text; only the unit is a switch. With "My location" the word is "Here".
    A long town name is cut with dots. No "night" or "morning" word.
    Under it, only when places were added: one short line for each, "NY  New York  07:12  4°C", in that place's colour.
 2. **The next plan**, two lines, checked every minute and at midnight. Only changed words are replaced, so focus and a tap on a button are never lost.
    A "timed plan" is an event or a task with a time today. The first rule that fits gives line 1:
    - A timed plan is still to come today: its time, how long until then, its name.
    - None to come, but one is running: "Now: Course until 16:00".
-   - Something for today without a time (all-day event, task due or late): the first of those, without a time.
+   - Something open for today that no longer or never had a time (all-day event, task due or late, task whose time has passed): the first of those, without a time.
    - Something on a later day: "Next: Dentist on Friday" (the rule of `upcoming()` today; subscribed calendars know seven days ahead).
    - Nothing with a date at all: "Nothing planned". Tasks without a date stand in the list below.
 
@@ -118,10 +118,10 @@ calendar plus weather (ring), small Stocks (line), photo by the light (middle), 
   "My location" and the first two towns. The list, its cards and its place in the backup stay as they are; the arrows in Settings choose which towns count.
   "Add a place" on the ring opens that part of Settings; with three places it is not shown.
 - **Zone:** a town gets a new field `zone` when it is added: the place search already returns it and our server (`pickGeo`) and `findPlace` drop it. A town saved earlier
-  gets it with its next reading: server and `processForecast` pass `timezone` on, and `loadWeather`, the one place both the card and the ring go through, saves it with a new `places.setZone(id, zone)`; the card itself still touches only `host` and `ctx`. Both
+  gets it with its next reading: server and `processForecast` pass `timezone` on, and `loadWeather`, the one place both the card and the ring go through, saves it with a new `places.setZone(id, zone)`, and for "My location" into `here`; the card itself still touches only `host` and `ctx`. Both
   answers get a new cache key. Until then its last reading's offset counts. With neither: "Time not known yet".
 - **Loading:** normally the Weather card of a town loads and saves its reading. A ring place without a working card (hidden, removed, or "My location") is
-  loaded by the ring through the same `loadWeather` with the same 15 minutes; it saves the air reading too, or `loadWeather` would fetch it again each time. That reading is cut to three days and the ring's items, but keeps `current`, `daily`, `utcOffset` and `fetchedAt`, which `asOfNow` needs, and the 15-minute rain of the next six hours for `rainOutlook` (about 5 KB a place, estimated)
+  loaded by the ring through the same `loadWeather` with the same 15 minutes; it saves the air reading too, or `loadWeather` would fetch it again each time. That reading is cut to three days and the ring's items, but keeps `current`, `daily`, `utcOffset` and `fetchedAt`, which `asOfNow` needs (about 5 KB a place, estimated)
   and stands in its own `localStorage` entry `zp.ringwx`: not in the store, which is rewritten at every key press, and not in the backup. If saving fails, it lives in memory.
 - **Colour:** own place in the page's text colour, the second teal, the third violet, as tokens for light and dark, 4.5 to 1 as text and 3 to 1 as line. Orange stays
   for the next plan. Letters and name always stand with the colour, and the lines differ (dashed, dotted), so colour is never the only sign.
@@ -194,8 +194,8 @@ beside the opening button, not in it, and `[data-tiles] .wcard-sum` leaves the s
 | Task with a time that has passed | Moves to "Any time", tick and buttons stay | HR-3 |
 | Task moved to Tonight | Hidden until 18:00 in the lines, the list and on the ring | HR-3 |
 | Only untimed things today | Line 1 names the first, line 2 as in section 2; never "Next: Friday" while something due today is shown (a task moved to Tonight is not shown until 18:00) | HR-3 |
-| Calendar still loading | Saved plans show; line 2 says "Your calendar is loading", never "free" or "Nothing planned" | HR-3 |
-| A calendar did not load | The plans that did load, and "A calendar did not load, so this may be incomplete" in place of every sentence with the word "free" (all three of section 2) and of "Nothing planned" | HR-3 |
+| Calendar still loading | Saved plans show; line 2 says "Your calendar is loading", never "Nothing planned". The word "free" appears nowhere: not in the lines, not under a finger, not in the ring's spoken value; there it says "No plan seen" | HR-3 |
+| A calendar did not load | The plans that did load, and "A calendar did not load, so this may be incomplete" in place of every line with "free" and of "Nothing planned"; finger and spoken value as in the row above | HR-3 |
 | Long name | Two lines at the top, full in the list | HR-3 |
 | No list card | The add line offers to add the list; the typed text stays | HR-4 |
 | Text typed, not saved, update arrives | No reload; "Update ready" stands above the add line | HR-4 |
