@@ -39,11 +39,13 @@ gives every hour in words. No fact lives only on the ring.
    18:00, "Tomorrow" from 18:00 on, as today. A task moved to Tonight counts as absent for lines, list and ring until 18:00: all use `snoozeMap()`.
 3. **The ring**: 24 hours, noon at the top, midnight at the bottom, clockwise.
    - Middle: a photo that fits the light (the minutes of `skyState` today: 30 before to 45 after sunrise, 45 before to 30 after sunset; no town: day from 6 to 18). No words at rest; words come on a dark veil only while a finger reads.
-   - Band: the sky's colour at each minute, from sun height and cloud share. Plans are blocks on it; only the next plan is orange and stands out of the band a little, plans still to come are filled, past ones are outlines. On a dark page the band has a thin edge.
+   - Band: the sky's colour at each minute, from sun height and cloud share. Plans are blocks on it; only the next plan is orange and fills the whole width of the band, plans still to come are filled, past ones are outlines. On a dark page the band has a thin edge.
    - Every third hour has its number, always visible; pictures and letters stand inside the numbers, and the hand ends before the picture, so it never covers one.
    - No town: no picture, because it would claim a weather; the disc is plain and shows the time.
    - Before sunrise and after sunset the picture shows no sun, and the two are different pictures: before sunrise one of the allowed sunset pictures that is not chosen for sunset.
-   - Outside: one item at a time. A blue arc, 5 px wide with a gap to the band, marks hours with rain in every weather view except Places and Rain, with a drop at its start; hours that are over have none. The Rain view has blue bars and says "up to 1.4 mm an hour".
+   - Outside: one item at a time. A blue arc, 5 px wide with a gap to the band, marks hours with rain in every weather view except Places and Rain, with a drop just inside its start; hours that are over have none. The Rain view has blue bars and says "up to 1.4 mm an hour".
+   - Sun, moon view: one line for the time the sun is up, one for the moon, with both bodies where they are now. The ring is one calendar day, so a moon line that crosses midnight
+     opens there: this morning's pass and tonight's pass are two pieces.
    - Four small pictures at the true time of sunrise, sunset, moonrise, moonset, in every view, but not while a finger reads and not in large text, where they stand only in the row. The same four, larger, with word and time,
      stand in one row under the ring. The moon is drawn in its true shape; its phase in words stands in the row and in the ring's spoken text, as today.
    - Corners: left the item's unit (a switch), right its value now. "Now" is one source everywhere (header, corner, place lines, Weather card): `asOfNow(record).current`, and the
@@ -52,9 +54,9 @@ gives every hour in words. No fact lives only on the ring.
      "Back to now". On free time to come, "Add at 16:00" fills the add line; as today, a time under the finger is also offered to the next thing typed (`holdHour`).
 4. **The switch**: Temp, Rain, Sun and moon, Places, Other. Other holds wind, feels like, cloud, humidity, UV, rain chance, gusts, snow.
    - Places: a world-time ring, like the turning ring of a traveller's watch. Each added place has its own row of hour numbers (0, 3, 6 and so on) outside the band, in its colour, turned so that its hour stands
-     beside the same moment here. So the whole page has one time axis: at 12 here, New York shows 6. Its letters stand at now. The second row has a dotted line, the first a plain one.
+     beside the same moment here. So the whole page has one time axis: at 12 here, New York shows 6. Its letters stand at now. The second row has a dotted line, the first a plain one. The room for the numbers is set first and the ring takes the rest, so the two rows never touch, also at 320 px.
      The picture stays in the middle; while a finger reads, the middle shows name, time and temperature of every place at that moment.
-     The list under the ring shows for each added place the hours ahead or behind, the lowest and highest temperature of the day, and a clock change within a week.
+     The list under the ring shows for each added place the hours ahead or behind, "today" with the lowest and highest temperature, and a clock change within a week.
      With fewer than three places the last line is "Add a place".
 5. **Plans**: first what is running ("Now"), then the timed plans still to come today. Then "Any time": all-day events, tasks due today without a time,
    tasks from earlier days or whose time has passed (oldest first, no red, no label), and last the open tasks without any date. Then "5 earlier",

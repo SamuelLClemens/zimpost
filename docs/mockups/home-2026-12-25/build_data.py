@@ -5,7 +5,7 @@ from pathlib import Path
 k = json.loads(Path(sys.argv[1]).read_text())
 busy = {"date": "Wednesday 20 January", "sky": k["busy"],
         "weather": {"temp": [1, 1, 0, 0, 0, 0, 1, 1, 2, 3, 5, 6, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2],
-                    "rainMm": [1.4 if 14 <= h < 17 else 0 for h in range(24)],
+                    "rainMm": [{14: 0.6, 15: 1.4, 16: 0.9}.get(h, 0) for h in range(24)],
                     "cloud": [20] * 8 + [40, 45, 55, 70, 85, 90] + [100] * 3 + [80, 60, 50, 40, 30, 30, 30]},
         "events": [{"from": a, "to": b, "title": t} for a, b, t in [
             ("07:30", "07:50", "School run"), ("08:15", "08:45", "Stand-up"), ("09:00", "10:00", "Budget review"),
