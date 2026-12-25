@@ -41,7 +41,7 @@ main { padding: calc(.5rem + env(safe-area-inset-top)) 0 calc(var(--dock, 7rem) 
 .hit, .core { position: absolute; border-radius: 50%; } .hit { inset: 0; touch-action: none; cursor: crosshair; } .core { touch-action: pan-y; cursor: default; }
 .ring:focus-visible { border-radius: 50%; outline-offset: -2px; }
 .pic { position: absolute; border-radius: 50%; background-size: cover; background-position: center; }
-.num { font: 600 .8125rem var(--text); fill: var(--soft); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.num { font: 600 .9375rem var(--text); fill: var(--soft); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .val { font: 700 .875rem var(--text); fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .val.hr { font: 600 .875rem var(--tight); }
 .row.card { grid-template-columns: minmax(0, 1fr) auto; } .flow .row.card .tt { grid-row: 1; } .flow .row.card small { grid-row: 2; }
@@ -106,9 +106,9 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
 .p0 { --c: var(--ink); } .p1 { --c: var(--p1); } .p2 { --c: var(--p2); }
 .far p { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto auto; column-gap: .6rem; align-items: baseline; color: var(--c); font-size: .9375rem; line-height: 1.45; font-weight: 700; font-variant-numeric: tabular-nums; }
 .far .own { grid-column: 1 / 3; } .far i { font-style: normal; } .far .n, .places .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.date #wxline { display: flex; min-width: 0; } .date .town-n { overflow: hidden; text-overflow: ellipsis; margin-right: .4rem; }
-.flow .date, .flow .date #wxline { flex-wrap: wrap; white-space: normal; }
-.flow .head { display: flex; flex-direction: column; } .flow .far { order: 2; padding-top: .5rem; } .flow .far p { display: flex; flex-wrap: wrap; } .flow .far .n { flex: 1 0 70%; white-space: normal; }
+.date { align-items: baseline; } .date #wxline { min-width: 0; } .date .wet { color: var(--rain); font-weight: 700; font-size: 1rem; } .date svg { width: .75rem; height: .9rem; margin-right: .3rem; vertical-align: -.1rem; } .date .town-n { overflow: hidden; text-overflow: ellipsis; margin-right: .4rem; }
+.date { flex-wrap: wrap; } .flow .date, .flow .date #wxline { flex-wrap: wrap; white-space: normal; }
+.flow main { display: flex; flex-direction: column; } .flow .head { display: contents; } .flow .head > * { padding-inline: 1.25rem; } .flow .dial { order: 1; } .flow .far { order: 2; padding-top: .5rem; } .flow .rows { order: 3; } .flow .far p { display: flex; flex-wrap: wrap; } .flow .far .n { flex: 1 0 70%; white-space: normal; }
 .mid { position: absolute; display: flex; flex-direction: column; justify-content: center; border-radius: 50%; --p1: #5fd6c2; --p2: #d9a2ff; --ink: #fff; color: #fff; padding: 0 7%; pointer-events: none; }
 .mid p { text-align: center; font: 700 1rem/1.2 var(--tight); color: var(--c); padding: .15rem 0; font-variant-numeric: tabular-nums; } .mid p span { display: block; font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mid p b { font: 700 .9375rem/1.2 var(--text); } .mid p b + b { margin-left: .5rem; }
 .four { transition: none; } body:has(#mid.say:not([hidden])) .four { visibility: hidden; }
@@ -133,10 +133,10 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
   main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 4rem; max-width: 78rem; margin: 0 auto; padding-top: 1.5rem; }
   .dial { grid-row: 1 / 3; grid-column: 1; position: sticky; top: 1.5rem; align-self: start; }
   .ringbox { width: min(100%, calc(100vh - 11rem)); margin-top: 0; }
-  .corner { font-size: 1rem; } .corner svg { width: 1.3rem; height: 1.3rem; } .num { font-size: .9375rem; } .val { font-size: 1.125rem; } .unit .u { font-size: 1.0625rem; }
+  .corner { font-size: 1rem; } .corner svg { width: 1.3rem; height: 1.3rem; } .num { font-size: 1.125rem; } .val { font-size: 1.125rem; } .unit .u { font-size: 1.0625rem; }
   .switch { max-width: 36rem; margin: .5rem auto 0; column-gap: 1.5rem; }
   .when b { font-size: 5rem; } .when span { font-size: 1.4rem; } .what { font-size: 2.2rem; } .what.long { font-size: 1.6rem; } .what.none { font-size: 3.6rem; } .next { padding-block: 1rem 1.25rem; }
-  .dock { display: flex; gap: 3rem; padding-inline: max(1.25rem, calc(50vw - 37.75rem)); border-top: 2px solid var(--ink); } .add { flex: 1; border: 0; } .bar { gap: 2rem; } .bar a { min-height: 56px; }
+  .dock { display: flex; gap: 3rem; padding-inline: max(1.25rem, calc(50vw - 37.75rem)); border-top: 2px solid var(--ink); } .add { flex: 0 1 26rem; border: 0; } .bar { gap: 2rem; margin-left: auto; } .bar a { min-height: 56px; }
 }
 @media (prefers-reduced-motion: no-preference) { .ring .wx { animation: come .25s ease-out; } @keyframes come { from { opacity: 0; } } }
 /* the five-second test, ?test=a, b or c: only the ring can be seen, each question for five seconds */
@@ -196,7 +196,7 @@ const events = day.events.map((e) => ({ title: e.title, a: mins(e.from), b: mins
 const Q = new URLSearchParams(location.search);
 // The pictures the owner allowed: ?night=joshua and ?sunset=lake show another choice, "old" the present picture.
 const skyPic = (kind, first, others) => { const w = Q.get(kind) || first; return w === 'old' || ![first, ...others].includes(w) ? null : `sky-choices/${kind}-${w}.jpg`; };
-const PICS = { dawn: 'sky-choices/sunset-denali.jpg', night: skyPic('night', 'tatra', ['joshua', 'joshua-wide']), sunset: skyPic('sunset', 'denali', ['valley', 'lake']) };
+const PICS = { dawn: `sky-choices/sunset-${Q.get('sunset') === 'lake' ? 'valley' : 'lake'}.jpg`, night: skyPic('night', 'tatra', ['joshua', 'joshua-wide']), sunset: skyPic('sunset', 'denali', ['valley', 'lake']) };
  if (Q.get('pic') === 'full') { root.classList.add('full'); root.dataset.theme = 'dark'; if (Q.get('veil')) root.style.setProperty('--veil', Q.get('veil')); }
 if (sky) for (const n of (Q.get('no') || '').split(',')) if (n in sky) sky[n] = null;
 /* Other places. Made-up choice. The phone clock is one hour ahead of UTC; the browser's own zone table does the sums, clock changes and dates included. */
@@ -210,8 +210,8 @@ function there(zone, m, plus = 0) { const t = inst(m, plus), p = Object.fromEntr
 const code = (n) => (n.includes(' ') ? n.split(' ').map((x) => x[0]).join('') : n.slice(0, 2));
 const gap = (d) => d === 0 ? 'same time' : span(Math.abs(d)) + (d > 0 ? ' ahead' : ' behind');
 function soon(zone) { const d0 = there(zone, 720).diff; for (let i = 1; i <= 7; i++) { const t = there(zone, 720, i); if (t.diff !== d0) return `${gap(d0)}, clock changes ${t.wd}, then ${gap(t.diff)}`; } return ''; }
-/* made-up temperatures for the added places, one value for each hour of the phone's day */
-const FARTEMP = PLACES.map(([, z], i) => Array.from({ length: 24 }, (_, h) => Math.round([-1, 8][i] + 4 * Math.cos((there(z, h * 60).m / 60 - 15) * Math.PI / 12))));
+/* made-up temperatures for the added places, by the hour of the place itself (OWNDAY, for its line) and by the phone's hour (FARTEMP, for the words) */
+const OWNDAY = PLACES.map((_, i) => Array.from({ length: 24 }, (_, h) => Math.round([-1, 8][i] + 4 * Math.cos((h - 15) * Math.PI / 12)))), FARTEMP = PLACES.map(([, z], i) => Array.from({ length: 24 }, (_, h) => OWNDAY[i][Math.floor(there(z, h * 60).m / 60)]));
 const HOME = 'Harbour Town', DASH = ['', '6 4', '1.5 4'], when = (t) => (t.date ? t.wd + ' ' : '') + hhmm(t.m), warm = (v) => full('temp', v);
 let picked = null, item = new URLSearchParams(location.search).get('show') || 'temp', wide2 = false, past = false, pin = null, hours = false;
 
@@ -253,10 +253,10 @@ function hands(k, rp, rem) { const q = 12.5 * k * (rem > 20 ? 1.4 : 1), d = rp -
   return L; }
 function draw() {
   lanes();
-  const rem = parseFloat(getComputedStyle(root).fontSize), flow = innerWidth / rem < 17; document.body.classList.toggle('flow', flow);
+  const rem = parseFloat(getComputedStyle(root).fontSize), flow = root.clientWidth / rem < 17; document.body.classList.toggle('flow', flow);
   $('line').placeholder = flow ? 'Add a line' : 'Add, like 16:30 dentist';
   const w = $('ring').clientWidth, C = w / 2, k = Math.min(1.75, w / 375), it = ITEMS[item], quiet = !wx || !sky;
-  const rv = C - 14 * k * (rem > 20 ? 1.6 : 1), foot = quiet ? C - 18 * k : C - (rem > 20 ? 62 : 45) * k, thick = 26 * k, r = foot - thick, rh = r - 8 * k * (rem > 20 ? 1.4 : 1), rp = rh - 8 * k * (rem > 20 ? 1.5 : 1), tall = (item === 'rain' ? 18 : 15) * k;
+  const rv = C - 14 * k * (rem > 20 ? 1.6 : 1), foot = quiet ? C - 18 * k : C - (rem > 20 ? 62 : 45) * k, thick = 26 * k, r = foot - thick, rh = r - 9 * k * (rem > 20 ? 1.4 : 1), rp = rh - 10 * k * (rem > 20 ? 1.4 : 1), tall = (item === 'rain' ? 18 : 15) * k;
   geo = { C, k };
   const pt = (m, d) => { const t = (m / 4 + 90) * Math.PI / 180; return [C + Math.cos(t) * d, C + Math.sin(t) * d]; }, P = (m, d) => pt(m, d).map((v) => v.toFixed(2)).join(' ');
   const arc = (a, b, d) => `M${P(a, d)}A${d} ${d} 0 ${b - a > 720 ? 1 : 0} 1 ${P(b, d)}`;
@@ -280,8 +280,8 @@ function draw() {
     o += '<g class="wx">';
     if (item === 'zone') {
       /* the same 24-hour clock with more hands: each place stands at the time it is there now, inside the band; its temperature runs outside */
-      const all = [wx.temp, ...FARTEMP], lo = Math.min(...all.flat()), hi = Math.max(lo + 8, ...all.flat()), up = (x) => foot + 6 * k + 34 * k * (x - lo) / (hi - lo);
-      all.forEach((v, i) => { o += `<g class="p${i}"><path d="M${Array.from({ length: 139 }, (_, n) => P(30 + n * 10, up(at(v, n * 10, 60)))).join('L')}" fill="none" stroke="var(--c)" stroke-width="${2.5 * k}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/><circle cx="${pt(now, up(at(v, now - 30, 60)))[0]}" cy="${pt(now, up(at(v, now - 30, 60)))[1]}" r="${4 * k}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/></g>`; });
+      const all = [wx.temp, ...OWNDAY], lo = Math.min(...all.flat()), hi = Math.max(lo + 8, ...all.flat()), up = (x) => foot + 6 * k + 34 * k * (x - lo) / (hi - lo);
+      all.forEach((v, i) => { const t = i ? there(PLACES[i - 1][1], now).m : now, [cx, cy] = pt(t, up(at(v, t - 30, 60))); o += `<g class="p${i}"><path d="M${Array.from({ length: 139 }, (_, n) => P(30 + n * 10, up(at(v, n * 10, 60)))).join('L')}" fill="none" stroke="var(--c)" stroke-width="${2.5 * k}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/><circle cx="${cx}" cy="${cy}" r="${4 * k}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/></g>`; });
       for (const p of hands(k, rp, rem)) { const [x, y] = pt(p.at, p.d); o += `<g class="p${p.i}"><path d="M${P(p.m, r + 5 * k)}L${P(p.m, r)}M${P(p.m, rp + (rh - rp) * .4)}L${P(p.at, p.d)}" stroke="var(--c)" stroke-width="${3 * k}"/><circle cx="${x}" cy="${y}" r="${p.q}" fill="var(--c)" stroke="var(--page)" stroke-width="${1.5 * k}"/><text class="badge" x="${x}" y="${y}">${code(p.n)}</text></g>`; }
     } else if (item === 'sky') {
       /* the times stand in the corners; here the sun and the moon stand where they rise, are now, and set */
@@ -295,7 +295,8 @@ function draw() {
     } else {
       const v = wx[it.key], lo = it.zero ? 0 : Math.min(...v), hi = Math.max(lo + it.fit, ...v), dry = item === 'rain' && !v.some((x) => x > 0);
       v.forEach((x, h) => { if (it.zero && x <= 0) return; const from = foot + (item === 'rain' ? 4 : 8) * k, len = 3 * k + (tall - 3 * k) * (x - lo) / (hi - lo); o += `<path d="M${P(h * 60 + 30, from)}L${P(h * 60 + 30, from + len)}" stroke="var(--bar)" stroke-width="${8 * k}"/>`; });
-      if (item !== 'rain') wx.rainMm.forEach((x, h) => { if (x > 0) o += `<path d="${arc(h * 60, h * 60 + 60.5, foot + 4 * k)}" fill="none" stroke="var(--rain)" stroke-width="${5 * k}"/>`; });
+      if (item !== 'rain') wx.rainMm.forEach((x, h) => { if (x > 0) o += `<path d="${arc(h * 60, h * 60 + 60, foot + 4 * k)}" fill="none" stroke="var(--rain)" stroke-width="${5 * k}"${h * 60 + 60 <= now ? ' opacity=".3"' : ''}/>`; });
+      if (item !== 'rain' && wet()) { const [x, y] = pt(wet()[0] - 15, foot + 7 * k); o += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})" d="M0 -7C2 -3 4.5 -1 4.5 2A4.5 4.5 0 0 1 -4.5 2C-4.5 -1 -2 -3 0 -7Z" fill="var(--rain)"/>`; }
       const lab = [];
       if (item === 'rain') { const q = wet() || (dry ? null : [v.findIndex((x) => x > 0) * 60, (v.findLastIndex((x) => x > 0) + 1) * 60]); if (q) { for (const m of q) { o += `<path d="M${P(m, foot + 1)}L${P(m, foot + 23 * k)}" stroke="var(--ink)" stroke-width="${1.5 * k}"/>`; } lab.push(text(q[0] - 26, rv, hhmm(q[0]), 'val hr'), text(q[1] + 26, rv, hhmm(q[1]), 'val hr')); } }
       else for (let h = 0; h < 24; h += flow ? 6 : 3) lab.push(text(h * 60 + 30, rv, show(it, v[h])));
@@ -303,6 +304,7 @@ function draw() {
     }
     o += '</g>';
   }
+  if (root.dataset.theme === 'dark') for (const d of [r, foot]) o += `<circle cx="${C}" cy="${C}" r="${d}" fill="none" stroke="var(--bar)" stroke-width="${k}"/>`;
   /* hours */
   for (let h = 0; h < 24; h++) { if (h % (rem > 20 ? 6 : 3)) o += `<path d="M${P(h * 60, r - 5 * k)}L${P(h * 60, r - 2 * k)}" stroke="var(--soft)" stroke-width="${1.25 * k}"/>`; else o += text(h * 60, rh, String(h), 'num').svg; }
   /* plans: only the next one is in the strong colour */
@@ -310,11 +312,12 @@ function draw() {
   for (const e of events) { const big = e === star, pad = (big && e.of === 1 ? 2 : e.of > 1 ? 2.5 : 5) * k, gap = 2 * k, each = (thick - pad * 2 - gap * (e.of - 1)) / e.of, hiR = foot - pad - e.lane * (each + gap), a = e.a, b = Math.max(e.b, e.a + 12);
     const shape = sector(a, b, hiR - each, hiR);
     if (big) o += `<path d="${shape}" fill="none" stroke="${edge}" stroke-width="${4.5 * k}"/>`;
-    o += `<path d="${shape}" fill="${big ? 'var(--nextfill)' : e.b > now || !sky ? solid : '#a9b8cf'}" stroke="${big ? '#fff' : edge}" stroke-width="${big ? 2 : 1.25}"${!sky && e.b <= now ? ' fill-opacity=".45"' : ''}/>`; }
+    if (!big && e.b <= now && sky) { o += `<path d="${shape}" fill="none" stroke="${edge}" stroke-width="${3.5 * k}"/><path d="${shape}" fill="none" stroke="#fff" stroke-width="${1.5 * k}"/>`; continue; }
+    o += `<path d="${shape}" fill="${big ? 'var(--nextfill)' : solid}" stroke="${big ? '#fff' : edge}" stroke-width="${big ? 2 : 1.25}"${!sky && e.b <= now ? ' fill-opacity=".45"' : ''}/>`; }
   /* the four pictures stand on the ring at their true time, in every view */
-  if (sky && item !== 'zone') { const q = 12.5 * k, done = []; o += '<g class="four">'; for (const [n, m] of turns()) if (m != null) { let d = rp - q + 1.5 * k; for (const z of done) if (Math.abs((m - z + 2160) % 1440 - 720) < 52) d -= q * 2.2; done.push(m); const [x, y] = pt(m, d); o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 1.5 * k}" fill="var(--page)"/>${pict(n, q)}</g><path d="M${P(m, r - 1.5 * k)}L${P(m, r + 4 * k)}" stroke="var(--ink)" stroke-width="${2 * k}"/>`; } o += '</g>'; }
+  if (sky && item !== 'zone') { const q = 12.5 * k, done = []; o += '<g class="four">'; for (const [n, m] of turns()) if (m != null) { let d = rp - q + 1.5 * k; for (const z of done) if (Math.abs((m - z + 2160) % 1440 - 720) < (q * 2 + 3 * k) / (rp - q) * 720 / Math.PI) d -= q * 2.2; done.push(m); const [x, y] = pt(m, d); o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${q + 1.5 * k}" fill="var(--page)"/>${pict(n, q)}</g><path d="M${P(m, r - 1.5 * k)}L${P(m, r + 4 * k)}" stroke="var(--ink)" stroke-width="${2 * k}"/>`; } o += '</g>'; }
   /* now */
-  o += `<path d="M${P(now, rp)}L${P(now, foot + 2 * k)}" stroke="var(--page)" stroke-width="${7 * k}"/><path d="M${P(now, rp - 5 * k)}L${P(now, foot + 2 * k)}" stroke="var(--ink)" stroke-width="${3 * k}" stroke-linecap="round"/><circle cx="${pt(now, rp - 5 * k)[0]}" cy="${pt(now, rp - 5 * k)[1]}" r="${4.5 * k}" fill="var(--ink)" stroke="var(--page)" stroke-width="${2 * k}"/><path id="ghost" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  o += `<path d="M${P(now, rp + 9 * k)}L${P(now, foot + 2 * k)}" stroke="var(--page)" stroke-width="${7 * k}"/><path d="M${P(now, rp + 9 * k)}L${P(now, foot + 2 * k)}" stroke="var(--ink)" stroke-width="${3 * k}" stroke-linecap="round"/><circle cx="${pt(now, rp + 9 * k)[0]}" cy="${pt(now, rp + 9 * k)[1]}" r="${4.5 * k}" fill="var(--ink)" stroke="var(--page)" stroke-width="${2 * k}"/><path id="ghost" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   $('over').innerHTML = o; read(pin); clearDock();
 }
 
@@ -340,7 +343,7 @@ function clearDock() {
   const all = [...document.querySelectorAll('.strip, .places li, .places > button, .rows > *, .rows li')]; for (const e of all) e.style.marginTop = '';
   if (getComputedStyle($('dock')).position !== 'fixed' || innerWidth >= 900) return;
   const top = innerHeight - $('dock').offsetHeight, y = scrollY;
-  const cut = all.filter((e) => e.tagName !== 'UL').find((e) => { const b = e.getBoundingClientRect(); return b.height && b.top + y < top && b.bottom + y > top; });
+  const cut = all.filter((e) => e.tagName !== 'UL').find((e) => { const b = e.getBoundingClientRect(); return b.height && b.top + y < top && b.bottom + y + (e.tagName === 'H2' ? e.nextElementSibling.offsetHeight : 0) > top; });
   if (cut) cut.style.marginTop = Math.ceil(top - cut.getBoundingClientRect().top - y + 2 + parseFloat(getComputedStyle(cut).marginTop)) + 'px';
 }
 /* what the finger or the arrow keys are on, in words in the middle */
@@ -354,7 +357,7 @@ function mid(m) {
   const say = pin != null && item !== 'zone' && !document.body.classList.contains('flow'); $('mid').classList.toggle('say', say);
   if (say) { const { e, v, what, till, rain } = tell(pin); $('mid').hidden = false; $('mid').innerHTML = `<b>${hhmm(pin)}</b><p>${esc(what)}${e ? '' : till}</p>${e ? `<span>${till.trim()}</span>` : ''}${v ? `<span>${v}</span>` : ''}${rain ? `<span>${rain}</span>` : ''}${e || pin <= now ? '' : `<button id="addat">Add at ${hhmm(pin)}</button>`}`; return; }
   if (!sky && !document.body.classList.contains('flow')) { $('mid').hidden = false; $('mid').classList.add('say'); $('mid').innerHTML = `<b>${hhmm(now)}</b>`; return; }
-  const flow = document.body.classList.contains('flow'), on = item === 'zone' && !flow && !!wx; $('mid').hidden = !on; if (!on) return;
+  const flow = document.body.classList.contains('flow'), on = item === 'zone' && pin != null && !flow && !!wx; $('mid').hidden = !on; if (!on) return;
   const h = Math.min(23, Math.floor(m / 60)), one = (i, n, t, v) => `<p class="p${i}"><span>${n}</span><b>${t}</b><b>${v}</b></p>`;
   $('mid').innerHTML = one(0, HOME, hhmm(m), show(ITEMS.temp, wx.temp[h])) + PLACES.map(([n, z], i) => one(i + 1, n, when(there(z, m)), show(ITEMS.temp, FARTEMP[i][h]))).join('');
 }
@@ -364,12 +367,12 @@ function read(m) {
   const it = ITEMS[item], q = m ?? now, h = Math.min(23, Math.floor(q / 60)), v = wx && it.key ? full(item, wx[it.key][h]) : '';
   const e = events.find((x) => x.a <= q && x.b > q);
   mid(q); { const t = tell(q); $('ring').setAttribute('aria-valuenow', q); $('ring').setAttribute('aria-valuetext', `${hhmm(q)}, ${t.what}${t.till}${t.v ? ', ' + t.v : ''}${t.rain ? ', ' + t.rain : ''}`); }
-  $('read').innerHTML = m == null || $('mid').classList.contains('say') ? (v && item !== 'temp' && `<span>now</span><b>${v}</b>${item === 'rain' && wet() ? `<span>most ${full('rain', Math.max(...wx.rainMm.slice(h)))}</span>` : ''}` || '') : `<b>${hhmm(q)}</b><span>${v}</span><span>${e ? esc(e.title) : 'free'}</span>`;
+  $('read').innerHTML = m == null || $('mid').classList.contains('say') ? (v && item !== 'temp' && (item === 'rain' && Math.max(...wx.rainMm.slice(h)) > wx.rainMm[h] ? `<span>up to</span><b>${full('rain', Math.max(...wx.rainMm.slice(h)))}</b>` : `<span>now</span><b>${v}</b>`) || '') : `<b>${hhmm(q)}</b><span>${v}</span><span>${e ? esc(e.title) : 'free'}</span>`;
 }
 function facts() {
   strip();
   $('date').textContent = day.date.replace(/^(...)\w*( \d+ ...)\w*/, '$1$2'); const q = wet();
-  $('wxline').innerHTML = wx ? (q ? (q[0] <= now ? 'Rain until ' + hhmm(q[1]) : `Rain ${hhmm(q[0])} to ${hhmm(q[1])}`) : wx.rainMm.some((x) => x > 0) ? 'No more rain today' : 'No rain today') : '';
+  $('wxline').classList.toggle('wet', !!q); $('wxline').innerHTML = wx ? (q ? '<svg viewBox="-6 -8 12 15" aria-hidden="true"><path d="M0 -7C2 -3 4.5 -1 4.5 2A4.5 4.5 0 0 1 -4.5 2C-4.5 -1 -2 -3 0 -7Z" fill="currentColor"/></svg>' + (q[0] <= now ? 'Rain until ' + hhmm(q[1]) : `Rain ${hhmm(q[0])} to ${hhmm(q[1])}`) : wx.rainMm.some((x) => x > 0) ? 'No more rain today' : 'No rain today') : '';
   for (const id of ['switch', 'unit']) $(id).hidden = !sky; $('town').hidden = !!sky; $('town').firstChild.textContent = day.offline ? 'You are offline. Your plans are here. When you are online, add a town for the sun, the moon and the weather.' : 'A town brings the sun, the moon and the weather.'; $('town').lastElementChild.hidden = !!day.offline;
   if (!sky) return;
   const names = wide2 ? ['wind', 'feels', 'cloud', 'humid', 'uv'] : ['temp', 'rain', 'sky', 'zone'];
@@ -380,7 +383,7 @@ function facts() {
 function words() {
   const e = nextUp(), t = e ? e.title : events.length ? 'Nothing more planned' : 'Nothing planned';
   $('next').innerHTML = (e ? `<p class="when"><b>${hhmm(e.a)}</b><span>next, in ${span(e.a - now)}</span></p>` : '') + `<p class="what${!e ? ' none' : t.length > 40 ? ' long' : ''}">${esc(t)}</p>`;
-  const run = events.filter((x) => x.a <= now && x.b > now); if (run.length) $('next').innerHTML += `<p class="nowline">Now: ${run.map((x) => esc(x.title) + ' to ' + hhmm(x.b)).join(', ')}${!e || e.a > Math.max(...run.map((x) => x.b)) ? ', then free' : ''}</p>`; else $('next').innerHTML += `<p class="nowline">Free ${e ? 'until ' + hhmm(e.a) : 'for the rest of the day'}</p>`;
+  const run = events.filter((x) => x.a <= now && x.b > now), till = Math.max(...run.map((x) => x.b)); if (run.length) $('next').innerHTML += `<p class="nowline">Now: ${run.map((x) => esc(x.title) + (run.length < 2 && e && e.a > x.b ? '' : ' to ' + hhmm(x.b))).join(', ')}${!e ? ', then free' : e.a > till ? `, free ${hhmm(till)} to ${hhmm(e.a)}` : ''}</p>`; else $('next').innerHTML += `<p class="nowline">Free ${e ? 'until ' + hhmm(e.a) : 'for the rest of the day'}</p>`;
   const q = wet(); $('say').textContent = !sky ? '' : `Sun up ${hhmm(sky.sunrise)}, down ${hhmm(sky.sunset)}. ` + (wx ? `${show(ITEMS.temp, Math.min(...wx.temp))} to ${show(ITEMS.temp, Math.max(...wx.temp)).replace('°', '')}${ITEMS.temp.units[pick(ITEMS.temp)][0]}. ${q ? `Rain from ${hhmm(q[0])} to ${hhmm(q[1])}.` : 'No rain.'}` : '');
 }
 /* the same day as a plain table, so nothing lives only on the ring */
