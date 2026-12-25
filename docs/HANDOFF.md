@@ -11,11 +11,10 @@
   figure, photo with no town). All are fixed, and the
   recheck passes. Two minor points stay: with text-only zoom the date still clips, and a screen reader reads the
   sun and moon line again after the sky sentence.
-- One browser check FAILS in `test_today`, so CI is red: the Next card title sits under the fold (375 px: 766 px,
-  limit 713; 1440 px: 868, limit 812). The taller sky causes it. Decide with the look: a shorter sky, or accept
-  that the sky names the next thing and change the check. Layout shift median there is close to the 0.1 limit.
-- Not proven: live weather with a real key, iPhone Home Screen, finger drag, VoiceOver. At 375 px the full Next
-  card is partly under the tab bar; the sky names the event.
+- The fold check of `test_today` is fixed: Now sits directly under the sky, then the weather strip, then quick add.
+  All browser test commands of CI pass locally. Trade-off for the owner: on a phone quick add now needs a scroll.
+  The checker passed the screen before this move; the move itself has test proof and screenshots only.
+- Not proven: live weather with a real key, iPhone Home Screen, finger drag, VoiceOver.
 
 ## Before (MP-1c, merged)
 - PR 199 and 200: each Today card takes the shape of its content (`docs/mp1c-card-shapes.md`).

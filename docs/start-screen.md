@@ -12,6 +12,7 @@ Verdict: **build**. The leader study of 2026-12-23 (check register `zimpost-toda
   question is the open one from ZP-RD2-4), more provided photos (owner's yes before any download), more integrations.
 
 ## Rules for ZP-START-1
+- Order: sky, Now card, weather strip, quick add, Next, Later. The next item stays on the first screen.
 - One time axis: sun, moon, events and the dot share the clock axis of the day line. Arc height follows altitude.
 - The moon is shown only while it is above the horizon; the phase icon stays `moonOn()`. Rise and set are
   computed on the phone from the saved town; a day with no moonrise or no moonset says so.
