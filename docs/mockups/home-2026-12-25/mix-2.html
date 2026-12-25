@@ -134,6 +134,10 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
   .dock { display: flex; gap: 3rem; padding-inline: max(1.25rem, calc(50vw - 37.75rem)); border-top: 2px solid var(--ink); } .add { flex: 1; border: 0; } .bar { gap: 2rem; } .bar a { min-height: 56px; }
 }
 @media (prefers-reduced-motion: no-preference) { .ring .wx { animation: come .25s ease-out; } @keyframes come { from { opacity: 0; } } }
+/* the five-second test, ?test=a, b or c: only the ring can be seen, each question for five seconds */
+.testing .next, .testing .rows, .testing .far, .testing #wxline, .testing .strip { visibility: hidden; }
+.cover { position: fixed; inset: 0; z-index: 9; background: var(--page); display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 2rem; text-align: center; font-size: 1.25rem; }
+.cover b { font: 400 2.1rem/1.15 var(--show); } .cover button { min-height: 56px; background: var(--ink); color: var(--page); text-align: center; font-weight: 700; } .cover table { margin: 0 auto; border-spacing: 1rem .4rem; text-align: left; }
 </style>
 </head>
 <body>
@@ -167,6 +171,15 @@ h2 { font: 400 1.4rem/1.2 var(--show); padding: 1.25rem 0 .2rem; border-top: 1px
 </div>
 <p class="vh" role="status" id="status"></p>
 <script>
+/* three made-up days for the five-second test. Each person gets every day once and every question once. The answers are in docs/home-test.md. */
+const TEST = (() => {
+  const who = 'abc'.indexOf(new URLSearchParams(location.search).get('test') || '-'); if (who < 0) return null;
+  const Q3 = ['When does the next plan start?', 'After that plan, from when are you free?', 'When does the rain stop?'];
+  const D3 = [{ now: 430, ev: [['09:30', '11:30'], ['15:00', '16:30']], rain: [13, 17] }, { now: 740, ev: [['08:00', '09:00'], ['14:00', '15:00'], ['18:30', '20:00']], rain: [10, 16] }, { now: 1000, ev: [['10:00', '11:00'], ['17:30', '18:30'], ['20:00', '21:00']], rain: [18, 22] }];
+  const step = Math.min(2, Math.max(0, +(new URLSearchParams(location.search).get('step') || 1) - 1)), d = D3[step], base = window.DAYS.busy;
+  VIEW.now = d.now; VIEW.day = { ...base, tasks: [], events: d.ev.map(([from, to]) => ({ from, to, title: 'Plan' })), weather: { ...base.weather, rainMm: Array.from({ length: 24 }, (_, h) => (h >= d.rain[0] && h < d.rain[1] ? .8 : 0)) } };
+  return { step, q: Q3[(who + step) % 3], next: `?test=${'abc'[who]}&step=${step + 2}` };
+})();
 const $ = (id) => document.getElementById(id), { day, now } = VIEW, sky = day.sky, wx = day.weather, root = document.documentElement;
 const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const hhmm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -396,6 +409,12 @@ lanes(); facts(); words(); rows(); draw();
 new ResizeObserver(() => root.style.setProperty('--dock', $('dock').offsetHeight + 'px')).observe($('dock'));
 let last = 0; new ResizeObserver(() => { const w = ring.clientWidth; if (w !== last) { last = w; draw(); } }).observe(ring);
 document.fonts.ready.then(draw);
+if (TEST) {
+  document.body.classList.add('testing');
+  const c = document.body.appendChild(document.createElement('div')), put = (html) => { c.hidden = false; c.innerHTML = html; c.querySelector('button')?.focus(); };
+  c.className = 'cover'; put(`<p>Question ${TEST.step + 1} of 3</p><b>${TEST.q}</b><p>The ring is one whole day. Noon is at the top, midnight at the bottom. You see it for 5 seconds.</p><button>Show</button>`);
+  c.onclick = (ev) => { if (!ev.target.closest('button')) return; if (c.dataset.seen) { location.search = TEST.next; return; } c.hidden = true; c.dataset.seen = 1; setTimeout(() => put(`<b>${TEST.q}</b><p>Say your answer out loud.</p>${TEST.step < 2 ? '<button>Next question</button>' : '<p>That was the last one. Thank you.</p>'}`), 5000); };
+}
 </script>
 </body>
 </html>
