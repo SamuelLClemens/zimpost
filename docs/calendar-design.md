@@ -209,7 +209,7 @@ does so on refresh.
   calendars you're subscribed to" [G3]. Needed for `calendarList.list`, which does not accept
   `calendar.events` [G6b].
 **Family calendars (owner decision, 2026-12-03).** Family calendars come in by sharing to the
-owner's Google account: the owner's wife (or anyone) shares her Google calendar with the owner's
+owner's Google account: a household member (or anyone) shares their Google calendar with the owner's
 Gmail once, in Google Calendar (step F1). After Gmail Connect, every calendar in the owner's
 Google calendar list (`calendarList.list`) appears in Settings > Calendars, each with its own name
 and colour (from `summary` and `backgroundColor`), each switchable on or off. Only the owner signs
@@ -234,8 +234,8 @@ only link with a name and colour.
     single Google Account that created the application". Verified (2026-12-04): the owner's
     plain @gmail.com account created the project at G1 and signed in during the spike without
     a `client_user_mismatch` error.
-  - Consequence: if the owner's wife wants her own Gmail later, she needs her own project, or the
-    owner moves to an External project (below). Show only links always work for her.
+  - Consequence: if a household member wants their own Gmail later, they need their own project, or the
+    owner moves to an External project (below). Show only links always work for them.
 - **External, Testing (not used).** Refresh tokens expire after 7 days unless the only scopes
   are name, email and profile [G1a]; calendar scopes are not, so the owner would have to sign in
   again every week. Limited to 100 test users [G2].

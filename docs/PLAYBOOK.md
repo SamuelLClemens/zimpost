@@ -45,8 +45,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
    after an independent security review and the owner's written yes (D-S11).
 4. `git checkout main && git pull --ff-only && git fetch -p`; delete merged local branches.
 
-## 7. Traps and lessons (dated, newest last)
-- Entries before 2026-12-18 are undated.
+## 7. Traps and lessons (dated, newest last; entries before 2026-12-18 are undated)
 - The Browser pane is always `document.hidden`: use it only for `javascript_tool` numbers.
 - `site/_headers` is in the manifest: a header change reaches installed copies only through a new version. A folder rule is also written as a tag in that folder's `index.html` (2026-12-24, guard `csp`).
 - Reload to a new version only when no input is unsaved.
@@ -80,6 +79,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner): After Life and the vault come straight after the locked backup (MP-7b). The vault says where passwords
     and wallet recovery words are kept; it never stores them. Devices and cameras start as tiles that open the maker's app (MP-16b).
   - 2026-12-23 (owner): the picture style is the standard: one main picture of real facts per page (`docs/MASTER-PLAN.md` 4c).
+  - 2026-12-25 (owner): "I want to make sure we are using the right tools to make everything look the most realistic and most impressive / In general I want our work to look like a human made it always". Every visual change: pick tools from the tool-radar design drawers first, the fresh critic hunts AI tells, real rendered pictures (Blender) where realism helps, unslop on shipped text; the launch report names tools used and skipped.
 - Public repository: audit scores and personal details stay in the workspace `reports/`, never here.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
     direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab: replaced by the tabs decision below.

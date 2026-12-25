@@ -6,9 +6,9 @@
 - **Stock name search.** Type a company name, matching symbols come up, tap one to add it. In progress: branch `feat/stock-name-search`.
 - **Notes folders.** Folders in Notes; a folder holds written notes, voice notes or both. SHIPPED (this PR, `feat/notes-folders`): folders, move, per-folder export.
 - **Comedy notes.** A ready-made Notes folder for jokes and bits. SHIPPED with notes folders (preset "Comedy"). A set-list output waits for AI clean-up.
-- **Funeral plan ("If I am gone", to be renamed "After Life", see the After Life list below).** PARTLY SHIPPED: the private preset folder exists (left out of All and the All export; export on purpose from inside it). No legal text yet; wording and sharing wait for Omer Hanegbi or Omri Siri and slice 16. A private Notes folder: where the will is kept, contacts, accounts to close, wishes, everything the family needs. Stored on the phone only; export on purpose. What a will must say is a legal question for Omer Hanegbi or Omri Siri. Sharing with family waits for slice 16.
+- **Final-wishes folder ("If I am gone", to be renamed "After Life", see the After Life list below).** PARTLY SHIPPED: the private preset folder exists (left out of All and the All export; export on purpose from inside it). No legal text yet; wording and sharing wait for Omer Hanegbi or Omri Siri and slice 16. A private Notes folder: where the will is kept, contacts, accounts to close, wishes, everything the family needs. Stored on the phone only; export on purpose. What a will must say is a legal question for Omer Hanegbi or Omri Siri. Sharing with family waits for slice 16.
 - **Every note written and voice.** Any note can hold text and voice clips together. ALREADY TRUE since slice 8b.
-- **AI clean-up with deliverables.** Owner decision 2026-12-05: a note goes to the AI only when the owner taps "Clean up"; nothing is sent on its own; the funeral plan folder is excluded by default. Output ideas: tidy text, a set list for comedy notes, a checklist, a one-page summary. Labelled "AI note, may be wrong". Needs a server function and a provider choice.
+- **AI clean-up with deliverables.** Owner decision 2026-12-05: a note goes to the AI only when the owner taps "Clean up"; nothing is sent on its own; the final-wishes folder is excluded by default. Output ideas: tidy text, a set list for comedy notes, a checklist, a one-page summary. Labelled "AI note, may be wrong". Needs a server function and a provider choice.
 - **News country map.** Each story shows a map of its country with the areas it covers highlighted, as far as the story names them. Interactive and informative, in the logo look. Tiles and shapes must be keyless and degrade gracefully.
 - **Best scores on every site.** Owner decision 2026-12-05: ZimPost in this project; each other site (Nomadic Almanac, ZimplyTax, BetterVolunteer test site) in its own session and folder.
 
@@ -37,12 +37,12 @@
 - **Weather through our own server (ZP-WXPROXY, proposed, waits for the owner's yes).** The app's own server fetches the weather, so the weather company sees only the server and a rounded place, never the phone. Proposed rule for every site: the user's device talks only to the app's own server, never directly to outside companies. Nothing built; after the secret store slice (same server files).
 
 ## Family command centre (owner L5, 2026-12-08; none leaves this list until it ships or the owner drops it)
-Owner decision, not reviewed by a lawyer: Zimpost is for the owner and the family, maybe others later. A wall display on an
-old iPad in the living room plus each person's own phone, sharing only what each person chooses. Design:
+Owner decision, not reviewed by a lawyer: Zimpost is for one household, maybe others later. A wall display on an
+old iPad in a shared room plus each person's own phone, sharing only what each person chooses. Design:
 `docs/family-command-centre-design.md` (slice ZP-FAMILY); build slices ZP-FAM1 to ZP-FAM22 in `docs/PLAN.md`.
 "Legal point" means legal point for the end consultation: children, health, location or photos of other people.
 Owner decision 2026-12-08, not reviewed by a lawyer: build it all, end-to-end encrypted with the family's keys (design 4.0, 4.5).
-The owner's question "is there a legal issue with that?" goes to Omer Hanegbi or Omri Siri at the end. The child role keeps the CLAUDE.md gate (Q8).
+The owner's legal question goes to Omer Hanegbi or Omri Siri at the end. The child role keeps the CLAUDE.md gate (Q8).
 - Calendar: C1 shared calendars by choice, "Title and time" or "Busy only" (owner); C2 wall week agenda, colour per person;
   C3 joint family calendar; C4 who is where today, from shared events only; C5 birthdays and countdowns (legal point for children);
   C6 children's school and activity times (legal point).
@@ -70,18 +70,18 @@ The owner's question "is there a legal issue with that?" goes to Omer Hanegbi or
 Owner decision, not reviewed by a lawyer: rename "If I am gone" to "After Life" and make it a well organised space
 prepared in advance of death. Design: `docs/after-life-design.md` (slice ZP-AFTERLIFE); build slices ZP-AL1 to
 ZP-AL14 in `docs/PLAN.md`. Every idea is a legal point where the design section 7 says so.
-- Owner's sections: funeral wishes; the will (where the signed paper is, plus an optional labelled copy);
-  notes for the kids, one folder per child; passwords and access for the owner's wife; where to find things.
+- Core sections: final wishes; the will (where the signed paper is, plus an optional labelled copy);
+  per-person folders, one per child; passwords and access for a trusted person; where to find things.
 - Suggested sections: AL-I1 people to call first; AL-I2 first 48 hours checklist; AL-I3 bank and insurance list;
   AL-I4 pension, savings and benefits; AL-I5 recurring bills to stop or keep; AL-I6 debts and money owed;
   AL-I7 digital accounts and what to do with each; AL-I8 phone and computer unlock; AL-I9 medical wishes;
   AL-I10 organ donation wish; AL-I11 pets; AL-I12 letters to open on set dates; AL-I13 photos and stories;
   AL-I14 values letter; AL-I15 how the house works; AL-I16 car and vehicles; AL-I17 work and business handover;
   AL-I18 guardianship wishes (legal point); AL-I19 religious and cultural wishes; AL-I20 obituary draft;
-  AL-I21 keepsakes wish list (legal point); AL-I22 a letter to my wife; AL-I23 yearly review.
+  AL-I21 keepsakes wish list (legal point); AL-I22 a personal letter; AL-I23 yearly review.
 - Features: AL-I24 "What is missing" view; AL-I25 "Last checked" dates; AL-I26 "Who sees this after" per section;
   AL-I27 printed recovery kit; AL-I28 timed release with a Deny button; AL-I29 encrypted copy on our server;
-  AL-I30 open tool for the export format; AL-I31 Face ID unlock; AL-I32 wife's read view with first 48 hours.
+  AL-I30 open tool for the export format; AL-I31 Face ID unlock; AL-I32 trusted person's read view with first 48 hours.
 - Found in the design: today the folder's notes are plain text in the notes piece and its own export is a plain
   Markdown file; ZP-AL2 moves them into an encrypted store and removes the plain export.
 
@@ -307,3 +307,18 @@ should add the info in another color for that location and the limit is 3". Form
 3. At most three. Slice HR-2b (`docs/home-plan.md`).
 Hard cases: location refused, switched off or offline; 375 px; a place on another date. Only the rounded position (about 1 km) that the
 weather needs leaves the phone. The site blocks phone location today (`site/_headers`), so opening that is part of the owner's yes to the plan.
+
+- 2026-12-25 (owner, CEO chat, current decision on the home ring):
+  - Build a 3D ring and make it live as the default now; "Line" (CEO reading: the present look) is the other choice in Settings. No model approval or 3-person test first. This replaces the earlier "model first" and "After model and test" answers.
+  - Every part of the ring is 3D: ring, segments, icons or pictures, centre, label plates. News photos are not part of this.
+  - Three separate design directions, a fresh critic on screenshots (pass 85+), Blender renders for the ring pictures served from our own server, image weight checked at 375 px.
+  - Keep: readable at 375 px in light and dark, no new library without asking, a saved choice is never lost, green CI then merge. Tell the owner if a design needs gradient shading (gradients, streaks, confetti were rejected earlier).
+  - 2026-12-25: run the 3-person test (HR-0) after the ring is live ("Yes, after it is live"); send the owner the test steps through the CEO then.
+  - 2026-12-25 gradient shading: "yes and gradients are okay" (CEO form). Used in the 3D ring and its pictures; ask before using gradients anywhere else. Update docs/DESIGN.md with these words in the ring branch.
+
+- 2026-12-25 (owner, CEO chat; build after the ring): a place for notes, typed or spoken, kept in folders. One folder for Comedy and one for After Life; both may also get their own section. Exact words are kept outside this public repository.
+  - Chosen: both an own section and inside Notes; passwords stay in a password manager, not in Zimpost; dictation uses the phone keyboard microphone, the recording is also kept in Zimpost, and nothing new leaves the app.
+  - Before building: competitor check and build/change/stop verdict for Comedy and voice; After Life content encrypted before anything sensitive goes in (design: docs/after-life-design.md); recordings stay on the device unless the owner says otherwise; report where keyboard dictation sends audio.
+  - 2026-12-25 (CEO form): "I want to do the joke notes tool in zimpost and just add it to the project, not ocnnected to the ring". Comedy is its own joke notes tool, never a ring item; still after the ring. Notes and comedy competitor check (partly ESTIMATED) is in the workspace reports folder, zimpost-notes-check-2026-12-25.md; test voice recording on a real installed iPhone app before building that part.
+  - 2026-12-25: After Life content is locked behind a passkey, like the private calendar (CEO reading of the owner). A screen lock alone does not protect stored text: check what that lock does before relying on it.
+- 2026-12-25 (owner): Calendar and After Life both open with Face ID or fingerprint. Build after the ring. Keep a recovery path (PIN or printed code; CEO reading, not asked) so a lost phone or failed scan loses nothing; existing calendar data must survive. Before building, check on the owner's kind of phone that a passkey can give the encryption key, and report if it cannot.

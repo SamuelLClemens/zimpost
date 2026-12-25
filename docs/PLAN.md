@@ -8,7 +8,7 @@ confirmed; they hold until the owner says otherwise.
 ## 1. Goal
 Zimpost is a phone-first widget platform the owner opens every day. Every widget is a card that
 can be minimized, moved and edited. It works fully for the owner alone, on the owner's device,
-before any sharing exists. Later the wife and children are looped into any or all pieces, or get
+before any sharing exists. Later household members are looped into any or all pieces, or get
 their own spaces, inside one shared household structure, like Lego bricks on one baseplate.
 
 Principles (from the lessons in `docs/RESEARCH.md`):
@@ -87,7 +87,7 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
 23. Settled, full text in PLAN-DONE: retro-modern look (PR 7).
 24. **News sources.** GDELT DOC API plus publisher RSS for the owner's places. Google News RSS is
     dropped (the research rates it risky); NewsAPI is not used (no production use on the free plan).
-25. **Household sharing, Lego style** (owner, 2026-12-02). Wife and children can be looped into
+25. **Household sharing, Lego style** (owner, 2026-12-02). Household members can be looped into
     any or all pieces, or have their own spaces; pieces are visible to others inside one shared
     structure (section 9).
 26. **Personal-first path.** Every record carries the sharing fields from the first widget
@@ -345,7 +345,7 @@ Every slice also ends with guards green and a check on the live site. Publisher 
 Moved word for word to the end of `docs/PLAN-FABLE-2026-12-14.md` (2026-12-23). Its open items have a place in `docs/MASTER-PLAN.md` section 7.
 
 ### Slice D1: calendar share by QR, with Stop and Resume (owner request 2026-12-14; design `docs/sharing-design.md` 15; NOT started)
-- Goal: the owner shows a round QR on one phone, a second person (for example the wife) scans it and sees chosen calendars; the owner can Stop sharing and Resume sharing per person at any time. Live view (not a one-time copy) needs the stop switch to work: Stop makes the share unreadable; Resume re-enables it without a new scan.
+- Goal: the owner shows a round QR on one phone, a second person scans it and sees chosen calendars; the owner can Stop sharing and Resume sharing per person at any time. Live view (not a one-time copy) needs the stop switch to work: Stop makes the share unreadable; Resume re-enables it without a new scan.
 - Gate D-S11 (CLAUDE.md Git): never self-merge; write the review request to the OWNER DESK.
 - Needs first (design 15): design review PASS, 2FA on GitHub and Cloudflare, Cloudflare injection off, section 12 proofs, `camera=(self)`, the owner signs the plain-words lines.
 - Done: second phone sees the calendar by QR at 375 px; Stop hides it, Resume shows it again; hostile fixtures create no element.
@@ -448,8 +448,8 @@ Owner decision 2026-12-08 (no lawyer review): build it all, end-to-end encrypted
 | ZP-FAM22 | Sonnet | Voice messages to the wall, locked clips; legal point |
 
 ### After Life ZP-AL1 to ZP-AL14 (design `docs/after-life-design.md`, 2026-12-08)
-Owner L7: rename "If I am gone" to "After Life" and grow it (funeral, will, a folder per child, access for the
-owner's wife, where things are). Content locked on the phone; our server never reads it. Ideas AL-I1 to AL-I32:
+Owner L7: rename "If I am gone" to "After Life" and grow it (final wishes, will, per-person folders, trusted-person
+access, where things are). Content locked on the phone; our server never reads it. Ideas AL-I1 to AL-I32:
 `docs/IDEAS.md`. Full done lines and files: design section 6. Questions AL-Q1 to AL-Q8: owner desk 2026-12-08.
 
 | Id | Model | Done when (short) |
@@ -464,7 +464,7 @@ owner's wife, where things are). Content locked on the phone; our server never r
 | ZP-AL8 | Opus | Face ID via passkey PRF on the owner's iPhone, passcode fallback |
 | ZP-AL9 | Opus | Opt-in encrypted copy on our server (ciphertext only) |
 | ZP-AL10 | Opus | Handover: request, wait, Deny, release (needs 16 and 18) |
-| ZP-AL11 | Sonnet | Wife's read view with first 48 hours checklist |
+| ZP-AL11 | Sonnet | Recipient's read view with first 48 hours checklist |
 | ZP-AL12 | Sonnet | Yearly review reminder |
 | ZP-AL13 | Sonnet | Guards: no After Life data in logs, export, sync, AI, wall |
 | ZP-AL14 | Opus check, then Sonnet | Encrypted photo of a signed page |

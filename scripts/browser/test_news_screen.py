@@ -15,6 +15,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,10 +29,24 @@ STUB = """(() => {
   performance.setResourceTimingBufferSize(5000);   // the default 250 entries would fill up and hide a late request
   const rss = (id) => {
     const host = hosts[id.split('-')[0]];
+    if (sessionStorage.getItem('zpSlow') === '1') {   // many places, one story each, for the queue check
+      return `<?xml version="1.0"?><rss><channel>${['France', 'Japan', 'Brazil', 'Kenya', 'Canada', 'Egypt', 'Norway', 'Peru'].map((n, i) => `<item><title>${['Harvest', 'Election', 'Railway', 'Museum', 'Glacier', 'Festival', 'Budget', 'Vaccine'][i]} news from ${n}</title><link>https://${host}/news/${id}-${i}</link><pubDate>${new Date(Date.now() - i * 3600000).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
+    }
+    if (id === 'bbc-asia') return `<?xml version="1.0"?><rss><channel><item><title>Trade envoys gather in Geneva</title><link>https://${host}/news/asia-1</link><description>Envoys are meeting this week.</description><pubDate>${new Date(Date.now() - 7200000).toUTCString()}</pubDate></item></channel></rss>`;
     const item = (n, t, d, path) => `<item><title>${t}</title><link>https://${host}/${path || 'news'}/${id}-${n}</link><description>${d}</description><pubDate>${new Date(Date.now() - n * 3600000).toUTCString()}</pubDate></item>`;
     return `<?xml version="1.0"?><rss><channel>${item(1, 'Geneva talks resume after a pause', 'Delegations met for a second day in Geneva.')}${item(2, 'Floods close the main road into ' + id, 'Heavy rain cut the road.')}${item(3, 'Live: storm update from ' + id, 'Updates as they come.', 'news/live')}</channel></rss>`;
   };
   const real = window.fetch.bind(window);
+  // With zpSlow the fold styles arrive late; the first heading's height is recorded when it appears.
+  const append = HTMLHeadElement.prototype.appendChild;
+  HTMLHeadElement.prototype.appendChild = function (n) {
+    if (n.dataset && n.dataset.folds && sessionStorage.getItem('zpSlow') === '1') { setTimeout(() => append.call(this, n), 1500); return n; }
+    return append.call(this, n);
+  };
+  new MutationObserver(() => {
+    const b = document.querySelector('.sec-fold');
+    if (b && window.__firstFold === undefined) window.__firstFold = b.getBoundingClientRect().height;
+  }).observe(document, {subtree: true, childList: true});
   window.fetch = async (url, init) => {
     const u = String(url);
     window.__reqs.push([u, init && init.body ? String(init.body) : '']);
@@ -43,6 +58,7 @@ STUB = """(() => {
     }
     if (u.startsWith('/api/placepic')) {
       window.__calls.push('placepic');
+      if (sessionStorage.getItem('zpSlow') === '1') await new Promise((r) => setTimeout(r, 2500));
       return new Response(JSON.stringify({picture: {image: '%s', artist: 'Test Author', licence: 'CC BY-SA', page: 'https://commons.wikimedia.org/wiki/File:Test.png'}}), {status: 200});
     }
     return real(url, init);
@@ -56,6 +72,7 @@ SETUP = """(async () => {
   const st = await import('/js/lib/store.js');
   st.set('places', [{id: 'pl-1', name: 'Geneva', lat: 46.2, lon: 6.14}]);
   st.remove('newsTextOnly');
+  st.remove('foldN');
   st.set('quiz', {state: 'skipped', at: Date.now()});
   return true;
 })()"""
@@ -136,6 +153,96 @@ def look_d(cdp, c, width):
     c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.nws-story').length > 0", timeout=10)), "Refresh after a failed load brings the stories")
 
 
+def folding(cdp, c, url, width):
+    """News folding: each heading is a button, a folded section draws no story (so it asks for no picture), the
+    choice survives a reload, and Fold all / Open all work. Runs last: it reloads with a clean foldN."""
+    def fresh():
+        cdp.call("Page.navigate", url="about:blank")
+        cdp.call("Page.navigate", url=url + "?fold=1#/news")
+        h.wait_for(cdp, "document.querySelectorAll('.nws-story').length > 0", timeout=15)
+        h.settle(cdp, 800, 10000)
+
+    def tab(name):
+        cdp.value("document.querySelector('[data-tab=%s]').click(); true" % name)
+        h.settle(cdp, 500, 8000)
+
+    geneva = "window.__reqs.filter(r => r[0].startsWith('/api/placepic') && JSON.parse(r[1]).place === 'Geneva').length"   # the My places list's own request
+    states = "[...document.querySelectorAll('.nws-sec')].map(s => [s.querySelector('[data-fold]').dataset.fold, s.querySelector('[data-fold]').getAttribute('aria-expanded'), s.querySelector('.nws-story') !== null, s.querySelector('h2 + div').hidden])"
+    cdp.value("(async () => { const st = await import('/js/lib/store.js'); st.remove('newsTextOnly');"
+              " st.set('foldN', {news: ['places:gone'], sports: ['9999']}); const l = st.get('layout'); st.set('layout', {...l, cards: l.cards.map((k) => k.type === 'news' ? {...k, config: {feeds: ['bbc-world', 'bbc-asia']}} : k)});"
+              " st.set('places', [{id: 'pl-1', name: 'Geneva', lat: 46.2, lon: 6.14}, {id: 'pl-2', name: 'Geneva', region: 'Elsewhere', lat: 41.9, lon: -88.3}]); return true; })()", wait=True)
+    fresh()
+    c.ok(cdp.value("document.querySelector('[data-fold], [data-foldall]')") is None, "Top has no heading, so no fold control")
+    tab("world")
+    before = cdp.value(states)
+    c.ok(before and all(x[1:] == ["true", True, False] for x in before), "every World section starts open", str(before))
+    c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.nws-sec .nws-slot').length > 0", timeout=8)), "control: an open section has picture slots")
+    first = before[0][0]
+    c.ok([x[0] for x in before] == ["world:world", "world:asia"], "two World sections", str(before))
+    owner = "(() => { const li = [...document.querySelectorAll('.nws-story')].find((x) => x.textContent.includes('envoys')); const s = li && li.querySelector('.nws-slot'); return s ? s.dataset.owner : null; })()"
+    c.ok(cdp.value(owner) == "0", "control: with both open, the later Geneva story does not own the photo", str(cdp.value(owner)))
+    cdp.value("(() => { const b = document.querySelector('[data-fold]'); b.focus(); b.click(); return true; })()")
+    got = cdp.value(states)[0]
+    c.ok(got == [first, "false", False, True], "a tap on a heading folds the section: no story, no slot", str(got))
+    c.ok(cdp.value("document.activeElement.dataset.fold") == first, "the focus stays on the heading after the repaint")
+    c.ok(cdp.value(owner) == "1", "a folded first story gives the photo to the next open one", str(cdp.value(owner)))
+    tab("places")
+    c.ok(bool(h.wait_for(cdp, "!!document.querySelector('.nws-pic img')", timeout=8)), "control: the open place shows its photo")
+    cdp.value("document.querySelector('[data-fold=\"places:pl-1\"]').click(); true")
+    c.ok(cdp.value("document.querySelector('.nws-pic') === null && document.querySelector('.nws-slot') === null"), "a folded place shows no photo and no slot")
+    fresh()
+    c.ok(cdp.value(geneva) == 0, "after a reload the folded place asks for no photo", str(cdp.value("window.__reqs.filter(r => r[0].startsWith('/api/placepic'))")))
+    tab("world")
+    got = cdp.value(states)[0]
+    c.ok(got == [first, "false", False, True], "the folded World section is still folded after a reload", str(got))
+    tab("places")
+    got = cdp.value(states)
+    c.ok(got == [["places:pl-1", "false", False, True]], "the folded place is still folded after a reload", str(got))
+    c.ok(cdp.value(geneva) == 0 and cdp.value("document.querySelector('.nws-pic, .nws-slot') === null"), "still no photo and no request for it")
+    cdp.value("(() => { const b = document.querySelector('[data-foldall=open]'); b.focus(); b.click(); return true; })()")
+    c.ok(bool(h.wait_for(cdp, geneva + " === 1", timeout=8)), "Open all asks for the place photo then")
+    c.ok(bool(h.wait_for(cdp, "!!document.querySelector('.nws-pic img')", timeout=8)), "and shows it")
+    c.ok(cdp.value("document.activeElement.dataset.foldall") == "open", "the focus stays on Open all, also after the late photo repaint")
+    tab("world")
+    got = cdp.value(states)[0]
+    c.ok(got == [first, "false", False, True], "Open all on My places leaves the folded World section folded", str(got))
+    cdp.value("document.querySelector('[data-foldall=fold]').click(); true")
+    got = cdp.value(states)
+    c.ok(all(x[1:] == ["false", False, True] for x in got), "Fold all folds every section", str(got))
+    c.ok(cdp.value("document.querySelector('.nws-main [role=status]') === null && document.querySelector('[data-foldall=open]') !== null"), "all folded: no empty note, Open all stays")
+    small = cdp.value("[...document.querySelectorAll('[data-fold], [data-foldall]')].filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).length")
+    c.ok(small == 0, "fold controls are at least 44 px", str(small))
+    c.ok(cdp.value("document.documentElement.scrollWidth <= window.innerWidth") is True, "no sideways scroll with sections folded")
+    if os.environ.get("SHOTS"):
+        cdp.value("window.scrollTo(0, 0); true")
+        Path(os.environ["SHOTS"], f"news-folded-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+    cdp.value("document.querySelector('[data-foldall=open]').click(); true")
+    c.ok(all(x[1:] == ["true", True, False] for x in cdp.value(states)), "Open all opens every section")
+    kept = cdp.value("(async () => (await import('/js/lib/store.js')).get('foldN'))()", wait=True)
+    c.ok(kept == {"news": ["places:gone"], "sports": ["9999"]}, "ids that nothing shows are never pruned", str(kept))
+    # Fold all while photos are still on their way: what waits in line is dropped, the places with no heading are asked again.
+    cdp.value("(async () => { sessionStorage.setItem('zpSlow', '1'); const st = await import('/js/lib/store.js'); st.set('places', [{id: 'pl-z', name: 'Zurich', lat: 47.4, lon: 8.5}, {id: 'pl-b', name: 'Basel', lat: 47.6, lon: 7.6}]); return true; })()", wait=True)
+    cdp.call("Page.navigate", url="about:blank")
+    cdp.call("Page.navigate", url=url + "?slow=1#/news")
+    h.wait_for(cdp, "document.querySelectorAll('.nws-story').length > 0", timeout=15)
+    c.ok((cdp.value("window.__firstFold") or 0) == 0, "Top draws no heading")
+    cdp.value("document.querySelector('[data-tab=world]').click(); true")
+    first_fold = cdp.value("window.__firstFold")
+    c.ok(first_fold is not None and first_fold >= 43.5, "headings are at their final height from the start, even with late styles", str(first_fold))
+    asked = "window.__reqs.filter(r => r[0].startsWith('/api/placepic')).map(r => JSON.parse(r[1]).place)"
+    countries = "%s.filter(p => p !== 'Zurich' && p !== 'Basel')" % asked
+    h.wait_for(cdp, "%s.length > 0" % countries, timeout=8)
+    cdp.value("document.querySelector('[data-foldall=fold]').click(); true")
+    at_click = cdp.value(countries)
+    c.ok(0 < len(at_click) < 8, "control: photos were still to come when Fold all was tapped", str(at_click))
+    c.ok(bool(h.wait_for(cdp, "['Zurich', 'Basel'].every(n => %s.includes(n))" % asked, timeout=15)), "a place with no heading is still asked", str(cdp.value(asked)))
+    time.sleep(6)
+    c.ok(cdp.value(countries) == at_click, "nothing more is asked for the folded sections", str([at_click, cdp.value(countries)]))
+    cdp.value("document.querySelector('[data-tab=places]').click(); true")
+    c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.nws-pic img').length === 2", timeout=10)), "both open places get their photo, none is lost to the drop")
+    cdp.value("sessionStorage.removeItem('zpSlow'); true")
+
+
 def run(width, shots):
     tmp = tempfile.mkdtemp(prefix="zp-news-")
     c = h.Checks(f"news-screen-{width}")
@@ -196,6 +303,7 @@ def run(width, shots):
         if shots:
             data = cdp.call("Page.captureScreenshot", format="png")["data"]
             Path(shots, f"news-{width}.png").write_bytes(base64.b64decode(data))
+        folding(cdp, c, srv.url, width)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

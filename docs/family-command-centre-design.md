@@ -10,13 +10,9 @@ legal question goes to Omer Hanegbi or Omri Siri at the end, and this file gives
 Facts about outside products carry their links; a fact with fewer than 3 agreeing sources is
 labelled ESTIMATED. Updated 2026-12-08 with the owner decision below (section 4.0).
 
-Owner's words, 2026-12-08 (desk form 14, L5): "I want to make a family command center that works
-with an old ipad and that will be in the living room and then on each phone a family member can
-have their own personalized stuff that shares to the family things like the calendars they choose
-to share, shopping list, things that could be good to share between the family and maybe photos
-or other fun things to share the could help manage the house and the family (I want more ideas
-and features from you for this and i want you to build them and merge them and clean and
-archeve)".
+Owner's request, 2026-12-08 (desk form 14, L5): a family command centre on an old iPad in a shared room. Each member keeps
+personal content on their own phone and chooses what to share: calendars, a shopping list, photos and other items that
+help run the household. The owner asked for more feature ideas, all to be built, merged, cleaned up and archived.
 
 Owner rule, 2026-12-08: the device talks only to our own server, never directly to an outside
 company. Outside data is fetched by our server, with the place rounded or removed, or is
@@ -187,10 +183,8 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1434898
 ## 4. Sharing model and privacy (modelled on Signal)
 
 ### 4.0 Owner decision, 2026-12-08 (not reviewed by a lawyer)
-Owner's words: "build it all. the family can have all this sesative info because we are building
-the site to not save the info and it all lives on their family network that cant be infiltrated
-because we are building it that way and it is safe and secure because we are building it that
-way. is there a legal issue with that?"
+The owner's decision: build it all, including the sensitive family items, on the basis that the site keeps no readable
+copy and protects the data by design. The owner also asked whether this raises a legal issue.
 
 What this file does with it:
 1. Every feature gets a build slice, including children, health and place (section 8). Each keeps
@@ -199,7 +193,7 @@ What this file does with it:
    member and recovery after a lost device are designed in section 4.5.
 3. Texts say what is done ("locked on the phone before it leaves", "our server does not hold the
    key"), never that something "cannot be broken" or "cannot be infiltrated".
-4. The legal question ("is there a legal issue with that?") goes, word for word, to Omer Hanegbi or
+4. The owner's legal question goes to Omer Hanegbi or
    Omri Siri at the end consultation. This file gives no legal view, and encryption is not offered
    as the answer to it.
 

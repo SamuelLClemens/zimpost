@@ -11,7 +11,7 @@ slice names. Never read the whole repo.
 Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/workflows/uptime.yml`.
 
 ## Owner
-- Not technical, visual learner, ADHD. Short text, pictures, one small step per message.
+- Not technical. Short text, pictures, one small step per message.
 - Every question to the owner goes in one AskUserQuestion form with a "You decide" option.
 - Owner steps (accounts, sign-ins, secrets) are done by the owner. Claude never types or
   sees passwords, API keys, calendar links, the app key or recovery codes.

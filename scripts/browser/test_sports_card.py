@@ -104,8 +104,34 @@ def main():
         if shots:
             Path(shots).mkdir(parents=True, exist_ok=True)
             (Path(shots) / f"sports-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+        # Folding a league: a per-device choice (foldN), never written into the sports piece.
+        folded = "(() => { const b = document.querySelector('.spt-lg button'); const body = document.querySelector('.spt-head + div'); return [b.getAttribute('aria-expanded'), body.hidden, document.querySelector('.spt-ev').getClientRects().length > 0, document.querySelector('.spt-x').getClientRects().length > 0]; })()"
+        c.ok(cdp.value(folded) == ["true", False, True, True], "a league starts open", str(cdp.value(folded)))
+        c.ok(tap(cdp, "document.querySelector('.spt-lg button')"), "the league heading is tapped")
+        c.ok(cdp.value(folded) == ["false", True, False, True], "the league folds and Remove stays", str(cdp.value(folded)))
+        c.ok(cdp.value("document.activeElement === document.querySelector('.spt-lg button')"), "the focus stays on the heading")
+        cdp.call("Page.navigate", url=srv.url + "?c=2#/")
+        h.wait_for(cdp, "!!document.querySelector('.spt')", timeout=40)
+        h.open_tiles(cdp)
+        h.wait_for(cdp, "!!document.querySelector('.spt-ev')", timeout=20)
+        h.settle(cdp, 600, 8000)
+        if rtl:
+            cdp.value("document.documentElement.dir = 'rtl'; true")
+        c.ok(cdp.value(folded) == ["false", True, False, True], "the league is still folded after a reload", str(cdp.value(folded)))
+        kept = cdp.value("(async () => [(await import('/js/lib/store.js')).get('foldN'), JSON.stringify(await (await import('/js/lib/pieces.js')).allRecords())])()", wait=True)
+        c.ok(kept[0] == {"news": [], "sports": ["4328"]}, "the choice is in foldN", str(kept[0]))
+        c.ok("4328" in kept[1] and "fold" not in kept[1], "the sports piece holds the league and no fold state")
+        c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll when folded")
+        if shots:
+            cdp.value("document.querySelector('.spt').scrollIntoView(); true")
+            (Path(shots) / f"sports-folded-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+        c.ok(tap(cdp, "document.querySelector('.spt [data-foldall=open]')"), "Open all is tapped")
+        c.ok(cdp.value(folded) == ["true", False, True, True], "Open all opens it", str(cdp.value(folded)))
+        c.ok(tap(cdp, "document.querySelector('.spt [data-foldall=fold]')"), "Fold all is tapped")
+        c.ok(cdp.value(folded) == ["false", True, False, True], "Fold all folds it", str(cdp.value(folded)))
         c.ok(tap(cdp, "document.querySelector('.spt-x')"), "Remove is tapped")
         c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.spt-box').length === 0", timeout=10)), "the league is gone")
+        c.ok(cdp.value("document.querySelector('.spt [data-foldall]') === null"), "no league: no Fold all or Open all")
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

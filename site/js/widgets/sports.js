@@ -1,9 +1,12 @@
 // Sports card (slice E1): results of the last round and the next fixtures for up to four leagues the
 // owner follows. Source: TheSportsDB free tier through /api/sports (docs/sports-source.md). Scores are
 // not live: rows say "Final" or "Scheduled" and the card says so. Text only, no badges. The followed
-// leagues live in this card's doc piece and travel in a POST body. Touches only host and ctx.
+// leagues live in this card's doc piece and travel in a POST body. Touches only host and ctx, except that which
+// league headings are folded is a per-device choice kept by lib/folds.js, never in the piece.
 import { esc } from "../lib/dom.js";
 import * as sd from "../lib/sports-data.js";
+import * as folds from "../lib/folds.js";
+import { t } from "../lib/i18n.js";
 
 export const manifest = {
   id: "sports",
@@ -32,6 +35,7 @@ const PROBLEMS = {
 
 export async function render(host, ctx) {
   const uid = `spt-${++seq}`;
+  await folds.loadStyle();
   let doc = sd.normalise(await ctx.piece.read());
   let items = doc.last ? doc.last.items : [];
   let fetchedAt = doc.last ? doc.last.fetchedAt : 0;
@@ -59,17 +63,29 @@ export async function render(host, ctx) {
 
   function leagueHtml(id, it) {
     const x = `<button class="btn-quiet spt-x" type="button" data-act="del" data-id="${esc(id)}" aria-label="Stop following ${esc(sd.leagueName(id))}">Remove</button>`;
-    const head = `<div class="spt-head"><h3 class="spt-lg">${esc(sd.leagueName(id))}</h3>${x}</div>`;
-    if (!it) return `<section class="spt-box">${head}<p class="spt-na">${busy ? "Loading" : "No scores yet"}</p></section>`;
-    if (it.error) return `<section class="spt-box">${head}<p class="spt-na">Could not load this league.</p></section>`;
+    const shut = folds.folded("sports").has(id);
+    const head = `<div class="spt-head"><h3 class="spt-lg"><button type="button" class="sec-fold" data-act="lg-fold" data-id="${esc(id)}" aria-expanded="${!shut}">${esc(sd.leagueName(id))}</button></h3>${x}</div>`;
+    const box = (body) => `<section class="spt-box">${head}<div${shut ? " hidden" : ""}>${body}</div></section>`;
+    if (!it) return box(`<p class="spt-na">${busy ? "Loading" : "No scores yet"}</p>`);
+    if (it.error) return box('<p class="spt-na">Could not load this league.</p>');
     const results = (it.results || []).slice(0, full() ? 10 : 3);
     const fixtures = (it.fixtures || []).slice(0, full() ? 3 : 1);
-    return `<section class="spt-box">${head}
+    return box(`
       ${results.length ? `<p class="spt-cap">${esc(it.label || "Results")}</p><ul class="spt-list">${results.map(eventHtml).join("")}</ul>` : '<p class="spt-na">No recent results.</p>'}
-      ${fixtures.length ? `<p class="spt-cap">Next</p><ul class="spt-list">${fixtures.map(eventHtml).join("")}</ul>` : ""}</section>`;
+      ${fixtures.length ? `<p class="spt-cap">Next</p><ul class="spt-list">${fixtures.map(eventHtml).join("")}</ul>` : ""}`);
   }
 
+  // A repaint replaces the card body; a fold button that had the focus gets it back.
   function paint() {
+    const a = document.activeElement;
+    const had = a && root.contains(a) ? { act: a.dataset.act, id: a.dataset.id, all: a.dataset.foldall } : {};
+    draw();
+    if (had.act !== "lg-fold" && !had.all) return;
+    const again = [...root.querySelectorAll("button")].find((b) => (had.all ? b.dataset.foldall === had.all : b.dataset.act === had.act && b.dataset.id === had.id));
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  function draw() {
     const byId = new Map(items.map((i) => [i.league, i]));
     const free = sd.PRESETS.filter((p) => !doc.leagues.includes(p.id));
     const list = doc.leagues.length ? doc.leagues.map((id) => leagueHtml(id, byId.get(id))).join("") : '<p class="wcard-note">No leagues yet. Pick one below and tap Follow.</p>';
@@ -77,7 +93,7 @@ export async function render(host, ctx) {
       <label class="lst-sr" for="${uid}">League</label>
       <select id="${uid}">${free.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
       <button class="btn" type="submit">Follow</button></form>`;
-    root.innerHTML = `${add}${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${problem ? `<p class="hint" role="alert">${esc(problem)}</p>` : ""}${list}
+    root.innerHTML = `${add}${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${problem ? `<p class="hint" role="alert">${esc(problem)}</p>` : ""}${doc.leagues.length ? folds.foldBarHtml(esc(t("home.foldAll")), esc(t("home.openAll"))) : ""}${list}
       <div class="spt-foot"><button class="btn-quiet" type="button" data-act="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing..." : "Refresh"}</button>
       <p class="spt-info">${DISCLAIMER}${fetchedAt ? ` Source: TheSportsDB, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p></div>`;
     ctx.summary(sd.headline(doc.leagues, items, fetchedAt), false, !doc.leagues.length);
@@ -116,9 +132,13 @@ export async function render(host, ctx) {
   });
 
   root.addEventListener("click", async (event) => {
-    const btn = event.target.closest("button[data-act]");
+    const btn = event.target.closest("button[data-act], button[data-foldall]");
     if (!btn || !root.contains(btn)) return;
-    if (btn.dataset.act === "del") {
+    if (btn.dataset.foldall || btn.dataset.act === "lg-fold") {
+      const one = btn.dataset.act === "lg-fold";
+      folds.setFolded("sports", one ? [btn.dataset.id] : doc.leagues, one ? btn.getAttribute("aria-expanded") === "true" : btn.dataset.foldall === "fold");
+      paint();
+    } else if (btn.dataset.act === "del") {
       await save(sd.removeLeague(doc, btn.dataset.id));
       items = items.filter((i) => i.league !== btn.dataset.id);
       paint();

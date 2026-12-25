@@ -65,7 +65,7 @@ Categories only. Places, city, tickers and links are personal and typed on the p
 | Phone | iPhone. |
 | Look | Sleek, beautiful, little scrolling. Widened 2026-12-02: retro-modern, navy and cream, 1970s emblem feel (section 7). |
 | Stocks | A few picks plus market numbers, now with charts, tables and sourced analyst consensus. |
-| Reach | Personal first; later wife and children, Lego style (decision 25). |
+| Reach | Personal first; later the household, Lego style (decision 25). |
 | Weather place | A city the owner types. No phone location. |
 
 ## Moved from PLAN section 7 (palette, stripes, action colour), 2026-12-12

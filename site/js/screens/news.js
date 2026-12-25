@@ -19,6 +19,7 @@ import { clock, openLabel } from "../lib/news-label.js";
 import { SECTIONS, build } from "../lib/news-sections.js";
 import * as nmap from "../lib/news-map.js";
 import * as npics from "../lib/news-pics.js";
+import * as folds from "../lib/folds.js";
 import { sectionHtml, detailHtml, placePicHtml, savedHtml } from "../lib/news-screen-ui.js";
 
 const CHUNK = 12;
@@ -32,6 +33,7 @@ const newsCard = () => layout.cards().find((c) => c.type === "news") || null;
 
 export function render(root) {
   root.dataset.screen = "news";
+  const styled = folds.loadStyle();
   const card = newsCard();
   const cfg = card && card.config && Array.isArray(card.config.feeds) ? card.config.feeds : DEFAULT_FEEDS;
   const wanted = cfg.filter((id) => byId(id)).slice(0, MAX_FEEDS);
@@ -46,6 +48,8 @@ export function render(root) {
   const box = wrap.querySelector(".nws-search input");
 
   const names = () => places.list().map((p) => p.name);
+  // Places with the same name share one heading (the first one's id), so they fold together.
+  const placeShut = (p, shut) => shut.has(`places:${places.list().find((x) => x.name.toLowerCase() === p.name.toLowerCase()).id}`);
   // Search works only on the stories already loaded on this phone (news-search.js is pure: no network, no storage).
   const shown = () => (st.q.trim() ? search(st.stories, { q: st.q }) : st.stories);
   const groups = () => rank.rank(group(shown(), { places: names() }), rank.emptyPrefs(), { now: Date.now(), places: names() });
@@ -120,7 +124,16 @@ export function render(root) {
     try { const r = await fetch("/data/maps/index.json", { credentials: "omit" }); st.index = r.ok ? await r.json() : null; } catch (err) { st.index = null; }
   }
 
+  // A repaint replaces the list; a fold button that had the focus gets it back.
   function paint() {
+    const had = main.contains(document.activeElement) ? document.activeElement.dataset : {};
+    draw();
+    if (!had.fold && !had.foldall) return;
+    const again = [...main.querySelectorAll("button")].find((b) => (had.fold ? b.dataset.fold === had.fold : b.dataset.foldall === had.foldall));
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  function draw() {
     if (picCtl) { picCtl.disconnect(); picCtl = null; }
     wrap.classList.toggle("nws-textonly", st.textOnly);
     toggle.setAttribute("aria-pressed", String(st.textOnly));
@@ -130,13 +143,17 @@ export function render(root) {
     const searching = !!st.q.trim();
     wrap.classList.toggle("nws-searching", searching);
     tabs.querySelectorAll(".nws-tab").forEach((b) => b.setAttribute("aria-pressed", String(!searching && st.tab === b.dataset.tab)));
-    const secs = searching ? [{ heading: "", groups: all }] : build(st.tab, all, { places: names() });
+    const placeIds = new Map([...places.list()].reverse().map((p) => [p.name, p.id]));
+    const secs = searching ? [{ heading: "", groups: all }] : build(st.tab, all, { places: names(), placeIds });
+    const shut = folds.folded("news");
+    const open = secs.filter((s) => !(s.heading && shut.has(s.id)));
+    const bar = secs.some((s) => s.heading) ? folds.foldBarHtml(esc(t("home.foldAll")), esc(t("home.openAll"))) : "";
     let body;
     if (st.busy && !st.stories.length) body = `<p class="nws-note" role="status">${esc(t("news.loading"))}</p>`;
     else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(t(st.error))}</p>${NEEDS_SETTINGS.includes(st.error) ? `<a class="btn" href="#/settings">${esc(t("news.openSettings"))}</a>` : ""}${endLine(false)}`;
     else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${st.tab}`))}</p>${endLine(false)}`;
-    else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top", planSlots(secs)) + endLine(!searching);
-    const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id]).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
+    else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + bar + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top", planSlots(open), shut) + endLine(!searching);
+    const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id] && !placeShut(p, shut)).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
     main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: clock(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
     const g = st.detail && all.find((x) => x.lead.link === st.detail);
     mountMaps(all);
@@ -162,25 +179,39 @@ export function render(root) {
     } catch (err) {
       st.error = ERRORS[err && err.code] || GENERIC;
     }
-    await indexReady;   // the first paint of the stories already knows each picture slot, so nothing jumps
+    await Promise.all([indexReady, styled]);   // the first paint of the stories knows each picture slot and heading size, so nothing jumps
     st.busy = false;
     if (root.isConnected) { paint(); loadPics(); }
   }
 
   // One Commons photo per My places place through the same queue (it counts against the same cap); never in text-only mode.
   let picBusy = false;
+  let picAgain = false;   // a place was opened, or a queued request dropped, while the loop ran: go round once more
+  let drops = 0;          // how often folding dropped the queued requests
   async function loadPics() {
-    if (picBusy || st.textOnly || st.error) return;
+    if (picBusy) { picAgain = true; return; }
+    if (st.textOnly || st.error) return;
     picBusy = true;
     for (const p of places.list()) {
-      if (st.pics[p.id] !== undefined || !root.isConnected || st.textOnly) continue;
+      if (st.pics[p.id] !== undefined || !root.isConnected || st.textOnly || placeShut(p, folds.folded("news"))) continue;
+      const before = drops;
       const pic = await queue.fetch(p.name.toLowerCase(), p.name);
       if (st.textOnly) break;   // dropped by text-only; asked again when it is turned off
+      if (drops !== before && !queue.peek(p.name.toLowerCase())) { picAgain = true; continue; }   // dropped, not answered
       st.pics[p.id] = pic;
       if (queue.stopped) break;
       if (root.isConnected && st.tab === "places") paint();
     }
     picBusy = false;
+    if (picAgain) { picAgain = false; loadPics(); }
+  }
+
+  function fold(ids, on) {
+    folds.setFolded("news", ids, on);
+    // Requests still waiting in line may belong to what was just folded: drop them all; the repaint asks for the open ones.
+    if (on) { drops++; queue.cancel(); }
+    paint();
+    if (!on) loadPics();
   }
 
   async function loadSaved() {
@@ -196,6 +227,8 @@ export function render(root) {
     const b = e.target.closest("button");
     if (!b) return;
     if (b === toggle) { st.textOnly = !st.textOnly; store.set("newsTextOnly", st.textOnly); if (st.textOnly) queue.cancel(); paint(); if (!st.textOnly) loadPics(); }
+    else if (b.dataset.fold) fold([b.dataset.fold], b.getAttribute("aria-expanded") === "true");
+    else if (b.dataset.foldall) fold([...main.querySelectorAll("[data-fold]")].map((x) => x.dataset.fold), b.dataset.foldall === "fold");
     else if (b.dataset.tab) { st.tab = b.dataset.tab; st.detail = ""; st.q = ""; box.value = ""; mark(); paint(); }
     else if (b.dataset.act === "refresh") load();
     else if (b.dataset.map) { if (st.maps.has(b.dataset.map)) st.maps.delete(b.dataset.map); else st.maps.add(b.dataset.map); mountMaps(); }

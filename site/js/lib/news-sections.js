@@ -18,7 +18,10 @@ const REGIONS = {
 };
 const REGION_ORDER = ["world", "europe", "asia", "middleEast", "africa", "usCanada", "latinAmerica"];
 const topicOf = (s) => { const f = byId(s.feed); return f ? f.topic : ""; };
-export const regionOf = (s) => (REGIONS[topicOf(s)] ? t(`news.region.${REGIONS[topicOf(s)]}`) : "");
+export function regionOf(s) {
+  const k = REGIONS[topicOf(s)];
+  return k ? t(`news.region.${k}`) : "";
+}
 
 // "Opinion", "Analysis", "Live" or "": from the path of the link or the start of the title, as the feed gave them.
 export function typeOf(s) {
@@ -29,29 +32,31 @@ export function typeOf(s) {
   return "";
 }
 
-const push = (map, key, g) => { if (!map.has(key)) map.set(key, []); map.get(key).push(g); };
-const asList = (map, order) => [...map.entries()].sort((a, b) => (order ? order.indexOf(a[0]) - order.indexOf(b[0]) : a[0].localeCompare(b[0]))).map(([heading, groups]) => ({ heading, groups }));
+// A section's id is stable across languages and repaints (folding keeps it): never the translated heading.
+const push = (map, key, id, heading, g) => { if (!map.has(key)) map.set(key, { id, heading, groups: [] }); map.get(key).groups.push(g); };
+const byHeading = (map) => [...map.values()].sort((a, b) => a.heading.localeCompare(b.heading));
 
-// groups: ranked groups (news-group.js shape). Returns [{ heading, groups }]; heading "" means no heading.
-export function build(id, groups, { places = [] } = {}) {
+// groups: ranked groups (news-group.js shape). Returns [{ id, heading, groups }]; heading "" means no heading and no id.
+// places holds the names; placeIds maps a name to the place's own id (the name stands in when there is none).
+export function build(id, groups, { places = [], placeIds = new Map() } = {}) {
   if (id === "top") return [{ heading: "", groups: groups.slice(0, TOP_LIMIT) }];
   if (id === "world") {
     const m = new Map();
-    for (const g of groups) { const r = regionOf(g.lead); if (r) push(m, r, g); }
-    return asList(m, REGION_ORDER.map((k) => t(`news.region.${k}`)));
+    for (const g of groups) { const k = REGIONS[topicOf(g.lead)]; if (k) push(m, k, `world:${k}`, regionOf(g.lead), g); }
+    return [...m.entries()].sort((a, b) => REGION_ORDER.indexOf(a[0]) - REGION_ORDER.indexOf(b[0])).map(([, sec]) => sec);
   }
   if (id === "places") {
     const m = new Map();
     for (const g of groups) {
       const hit = placesIn(g.lead, places)[0] || g.items.map((s) => placesIn(s, places)[0]).find(Boolean);
-      if (hit) push(m, hit, g);
+      if (hit) push(m, hit, `places:${placeIds.get(hit) || hit}`, hit, g);
     }
-    return asList(m);
+    return byHeading(m);
   }
   if (id === "topics") {
     const m = new Map();
-    for (const g of groups) { const t = topicOf(g.lead); if (t && !regionOf(g.lead)) push(m, t[0].toUpperCase() + t.slice(1), g); }
-    return asList(m);
+    for (const g of groups) { const topic = topicOf(g.lead); if (topic && !regionOf(g.lead)) push(m, topic, `topics:${topic}`, topic[0].toUpperCase() + topic.slice(1), g); }
+    return byHeading(m);
   }
   return [];
 }
