@@ -29,7 +29,7 @@ function mark(key, id, day) {
 export function mount({ top, nowEl, paint, alive }) {
   let open = null; // { id, value }: the Later choices showing under one task (kept across repaints)
   let asked = "";  // the Next row whose answers are showing: they wait behind its button, so the day stays short
-  let focus = "";  // the selector to focus after the next repaint
+  let back = null; // after Undo: the item that came back, holding the keyboard while the list repaints
   const phase = () => `${log.todayYmd()}${log.hhmm(new Date()) >= EVENING}`;
   let seen = phase();
   // A page left open repaints at 18:00 and at midnight.
@@ -68,28 +68,45 @@ export function mount({ top, nowEl, paint, alive }) {
   const setDue = (it, due) => edit(it, (cur) => log.append(cur, { op: "edit", id: it.id, patch: { due } }));
   const need = (ok) => { if (ok === false) throw new Error("not saved"); };
 
+  // The keyboard goes to the item that came back: its same answer, else its first button, else the fold it is in.
+  function refocus() {
+    const at = document.activeElement;
+    if (!back || (at && at !== document.body && at !== back.el && !at.closest(".snack, .pm"))) return;
+    const id = `[data-id="${CSS.escape(back.id)}"]`;
+    const el = top.querySelector(`button[data-act="${back.act}"]${id}`) || top.querySelector(`button[data-act]${id}`);
+    if (!el) return;
+    back.el = el.closest("details:not([open])")?.querySelector("summary") || el;
+    back.el.focus({ preventScroll: true });
+  }
+  // The stored list is read again after the Undo, so this holds for a moment, over more than one repaint.
+  function cameBack(it, act) {
+    const mine = back = { id: it.id, act: ["tomorrow", "tonight", "move"].includes(act) ? "later" : act };
+    setTimeout(() => { if (back === mine) back = null; }, 1500);
+    paint();
+  }
+
   // Runs one answer. `go` writes, `back` puts things as they were; `back` also runs when `go` fails half way.
-  async function answer(go, back, message, title) {
+  async function answer(go, undo, message, [title, it, act]) {
     try {
       await go();
     } catch (err) {
-      try { await back(); } catch (again) { /* still in memory; the bar says it was not saved */ }
+      try { await undo(); } catch (again) { /* still in memory; the bar says it was not saved */ }
       throw err;
     }
     postmark.hide("done"); // one Undo at a time, never one bar over another
     snack.show(message, async () => {
-      try { await back(); paint(); } catch (err) { postmark.fail(t("postmark.saveFailed", { title }), { after: nowEl }); }
+      try { await undo(); cameBack(it, act); } catch (err) { postmark.fail(t("postmark.saveFailed", { title }), { after: nowEl }); }
     }, { after: nowEl });
   }
 
   // Puts a task off to a day: the date changes and the evening mark goes.
-  async function moveTo(it, due, title) {
+  async function moveTo(it, due, title, act = "tomorrow") {
     const was = await read(it);
     const slept = tp.snoozeMap()[it.id];
     await answer(
       async () => { await setDue(it, due); need(mark("todaySnooze", it.id, "")); },
       async () => { await setDue(it, was.due || ""); mark("todaySnooze", it.id, slept); },
-      t("today.movedMsg", { title, day: d(log.dateOf(due), { weekday: "long", day: "numeric", month: "short" }) }), title);
+      t("today.movedMsg", { title, day: d(log.dateOf(due), { weekday: "long", day: "numeric", month: "short" }) }), [title, it, act]);
   }
 
   const run = {
@@ -103,7 +120,7 @@ export function mount({ top, nowEl, paint, alive }) {
       postmark.done({
         title, after: nowEl,
         undo: () => tp.reopen(it).then(() => { if (tp.isUnsaved(it)) throw new Error("not saved"); }),
-        onUndone: () => { focus = ".now-title"; },
+        onUndone: () => cameBack(it, "done"),
       });
     },
     async keep(it, title) {
@@ -116,14 +133,14 @@ export function mount({ top, nowEl, paint, alive }) {
       await answer(
         async () => { if (old) await setDue(it, today); need(mark("todaySnooze", it.id, "")); need(mark(KEPT, it.id, today)); },
         async () => { if (old) await setDue(it, was.due); mark("todaySnooze", it.id, slept); mark(KEPT, it.id, kept); },
-        t(was.due && was.due <= today ? "today.keptMsg" : "today.backMsg", { title }), title);
+        t(was.due && was.due <= today ? "today.keptMsg" : "today.backMsg", { title }), [title, it, "keep"]);
     },
     async tonight(it, title) {
       const slept = tp.snoozeMap()[it.id];
       await answer(
         async () => need(mark("todaySnooze", it.id, log.todayYmd())),
         async () => { mark("todaySnooze", it.id, slept); },
-        t("today.eveningMsg", { title }), title);
+        t("today.eveningMsg", { title }), [title, it, "tonight"]);
     },
     // Days are worked out at the tap, so a page open past midnight still means the right day.
     tomorrow: (it, title) => moveTo(it, log.addDays(log.todayYmd(), 1), title),
@@ -131,7 +148,7 @@ export function mount({ top, nowEl, paint, alive }) {
       await answer(
         () => edit(it, (cur) => log.append(cur, { op: "del", id: it.id })),
         () => edit(it, (cur) => log.restore(cur, [it.id])),
-        t("today.droppedMsg", { title }), title);
+        t("today.droppedMsg", { title }), [title, it, "drop"]);
     },
   };
 
@@ -165,7 +182,7 @@ export function mount({ top, nowEl, paint, alive }) {
     }
     el.disabled = true;
     try {
-      if (act === "move") await moveTo(it, pick, title); else await run[act](it, title);
+      if (act === "move") await moveTo(it, pick, title, "move"); else await run[act](it, title);
       open = null;
       paint();
       // In a fold the person stays on the same answer of the row that took this place; else the Now title, which
@@ -182,5 +199,5 @@ export function mount({ top, nowEl, paint, alive }) {
   }
 
   top.addEventListener("input", (e) => { if (open && e.target.classList.contains("day-date")) open.value = e.target.value; });
-  return { acts, click, takeFocus: () => { const f = focus; focus = ""; return f; } };
+  return { acts, click, refocus };
 }

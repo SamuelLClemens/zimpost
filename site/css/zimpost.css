@@ -1670,13 +1670,15 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 
 /* Next: two tiles, buttons on top, whole title under them. */
 .tl .nx { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); box-shadow: none; }
-.nx .trow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-content: start; gap: 0; padding: 0 0 var(--sp-1); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.nx .trow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-content: start; gap: 0; padding: 0 0 var(--sp-1); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); container-type: inline-size; }
 .nx .trow-t { display: contents; }
+.nx .trow-m > span { display: inline-block; white-space: nowrap; }
 .nx .trow > :first-child { grid-area: 1 / 1; }
 .nx .trow-m { grid-area: 1 / 2 / auto / 4; align-self: center; padding-inline-end: var(--sp-1); }
 .nx .trow b { grid-column: 1 / -1; padding-inline: var(--sp-2); }
 .nx .day-ask { grid-area: 1 / 3; }
 .nx .trow:has(.day-ask) .trow-m { grid-column: 2; }
+@container (max-width: 9.75em) { .nx .trow > .trow-t > .trow-m { grid-area: 2 / 1 / auto / -1; padding-inline: var(--sp-2); } }
 .nx .trow > .now-acts { grid-column: 1 / -1; padding-inline: var(--sp-2); }
 .nx .trow:only-child, .nx .trow:has(.now-acts) { grid-column: 1 / -1; }
 .now { display: grid; grid-template-columns: minmax(0, 1fr); }

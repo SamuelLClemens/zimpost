@@ -54,4 +54,4 @@ On a phone the weather picture and its words sit under Next, and the two Next it
 | Two-line title, with or without a weather reading | 682 |
 | Fixture with a calendar event and weather | 708 |
 | Very long title (about 100 characters) | 815: not met, the title is never cut or shrunk |
-| Two-line title at 320 wide | 734: not met |
+| Two-line title at 320 wide | 752: not met (the date has its own row in a narrow tile) |

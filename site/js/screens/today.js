@@ -60,12 +60,15 @@ function upcoming(data, today) {
   return all[0] || null;
 }
 
-function row(it, today, more) {
+function row(it, today, more, brief) {
   const task = it.kind === "task";
   const lead = task
     ? `<button class="tick" type="button" data-act="done" data-id="${esc(it.id)}" data-pid="${esc(it.pid)}" aria-label="${esc(t("today.markDone", { title: it.title }))}">${line("check")}</button>`
     : `<span class="row-ic">${line("calendar")}</span>`;
-  return `<li class="trow">${lead}<span class="trow-t"><span class="trow-m">${esc(when(it, today))}</span><b>${esc(it.title)}</b></span>${more}</li>`;
+  // The day and the clock each stay whole (today.css).
+  const parts = [whenText(it.date, "", today, brief), whenText("", it.time || it.at, today)].filter(Boolean);
+  const meta = parts.length ? parts.map((x) => `<span>${esc(x)}</span>`).join(" ") : esc(when(it, today));
+  return `<li class="trow">${lead}<span class="trow-t"><span class="trow-m">${meta}</span><b>${esc(it.title)}</b></span>${more}</li>`;
 }
 
 export function render(root) {
@@ -167,7 +170,7 @@ export function render(root) {
       : ahead ? t("today.nextOn", { title: ahead.title, day: d(log.dateOf(ahead.date), { weekday: "long", day: "numeric", month: "short" }) })
       : t(todos.length ? "today.clearSub" : "today.clearSubNoTodo");
     const own = (it, where) => (acts && it.kind === "task" ? acts.acts(it, where, today) : "");
-    const list = (items, where) => items.map((it) => row(it, today, own(it, where))).join("");
+    const list = (items, where) => items.map((it) => row(it, today, own(it, where), where === "next")).join("");
     nowEl.querySelector(".day-host").innerHTML = !n ? "" : n.kind === "task" ? own(n, "now") : `<span class="now-acts"><a class="btn" href="#/calendar">${line("calendar")}${esc(t("today.openCalendar"))}</a></span>`;
     nx.innerHTML = p.next.length ? list(p.next, "next") : `<li class="trow trow-empty"><span class="trow-t">${esc(t("today.nothingNext"))}</span></li>`;
     top.querySelector(".nx-hint").hidden = !p.next.some((it) => it.kind === "task");
@@ -186,8 +189,7 @@ export function render(root) {
     // A repaint replaces the buttons: the keyboard stays on the same answer (the same task, else in a fold the row
     // that took its place), else on the Now title, never on the page.
     if (held && !held.isConnected) (top.querySelector(`${acted}[data-id="${CSS.escape(held.dataset.id || "")}"]`) || fold?.querySelectorAll(acted)[nth] || nowEl.querySelector(".now-title")).focus({ preventScroll: true });
-    const want = acts && acts.takeFocus();
-    if (want) top.querySelector(want).focus({ preventScroll: true });
+    if (acts) acts.refocus();
   };
 
   // Done, Today, Later and Drop, on Now and on the rows (lib/today-day.js). The piece watch repaints.

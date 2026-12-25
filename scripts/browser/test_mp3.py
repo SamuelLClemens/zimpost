@@ -106,6 +106,24 @@ OVER = """(() => [...document.querySelectorAll('.nx .trow')].flatMap((row) => {
 }))()"""
 
 
+# Lines taken by the day and by the clock time of each Next date (1 each when unbroken), and words past the tile.
+PARTS = """(() => [...document.querySelectorAll('.nx .trow')].map((row) => {
+  const chars = []; const walk = document.createTreeWalker(row.querySelector('.trow-m'), NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) for (let i = 0; i < n.length; i++) chars.push([n, i]);
+  const text = chars.map(([n, i]) => n.data[i]).join('');
+  const clock = /\\d{1,2}:\\d{2}(\\s?[AP]M)?/.exec(text);
+  const box = row.getBoundingClientRect(); let out = false;
+  const lines = (from, to) => { const r = document.createRange(); r.setStart(...chars[from]); r.setEnd(chars[to - 1][0], chars[to - 1][1] + 1);
+    const rects = [...r.getClientRects()]; out = out || rects.some((x) => x.right > box.right - 1 || x.left < box.left + 1);
+    return new Set(rects.map((x) => Math.round(x.top))).size; };
+  const day = clock ? text.slice(0, clock.index).trimEnd() : text;
+  return {text, day: day ? lines(0, day.length) : 1, time: clock ? lines(clock.index, clock.index + clock[0].length) : 1, out,
+    size: parseFloat(getComputedStyle(row.querySelector('.trow-m')).fontSize)};
+}))()"""
+# A long day name and month (Wed, Sep 30), the widest the short date gets.
+WIDE = (datetime.date(2026, 9, 30) - datetime.date.today()).days
+
+
 def main():
     width = int(os.environ.get("WIDTH", "375"))
     dark = bool(os.environ.get("DARK"))
@@ -331,6 +349,52 @@ def main():
             click(".eve [data-act=keep]")
             said = js("document.querySelector('.snack').textContent")
             c.ok("Water the plants" in said and "today" not in said.lower(), f"{name} task: the words after Today are true", said)
+
+        # Undo leaves the keyboard on the item that came back, never on the page.
+        def undo_from(act, row, button=".snack-undo", open_sel=None):
+            js(ROWS + f"({json.dumps(MANY)}, [])")
+            load("undo")
+            if open_sel:
+                open_fold(open_sel)
+            if row == ".nx" and act != "done":
+                click(".nx [data-act=ask]")
+            first = "tomorrow" if act == "tomorrow" else act
+            if act == "tomorrow":
+                click(f"{row} [data-act=later]")
+            tid = js(f"document.querySelector('{row} [data-act={first}]').dataset.id")
+            click(f"{row} [data-act={first}]")
+            cdp.sleep(300)
+            js(f"(() => {{ const b = document.querySelector('{button}'); b.focus(); b.click(); return true; }})()")
+            settle()
+            cdp.sleep(600)
+            return tid, js("(() => { const a = document.activeElement; return a === document.body ? 'body' : a.dataset.id || a.className; })()")
+
+        for act, row, button, fold in (("drop", ".now", ".snack-undo", None), ("keep", ".now", ".snack-undo", None), ("tomorrow", ".now", ".snack-undo", None),
+                                       ("drop", ".nx", ".snack-undo", None), ("drop", ".later .later-list", ".snack-undo", ".later"), ("done", ".now", ".pm-btn", None)):
+            tid, got = undo_from(act, row, button, fold)
+            c.ok(got == tid, f"focus after Undo of {act} in {row} is on the item", f"{got}, wanted {tid}")
+
+        # Next dates: the day and the time are each on one line, inside the tile and clear of the buttons.
+        for w in ((375, 360, 320) if width < 900 else (width,)):
+            cdp.call("Emulation.setDeviceMetricsOverride", width=w, height=812, deviceScaleFactor=1, mobile=w < 500)
+            js(ROWS + f"({json.dumps([['n', 'Pay water bill', WIDE - 9, '08:00'], ['x', TWO_LINE, WIDE, '12:30'], ['y', 'Call the dentist', WIDE, '22:30']])}, [])")
+            load("dates")
+            js("(() => { document.activeElement.blur(); window.scrollTo(0, 0); return true; })()")
+            settle()
+            parts = js(PARTS)
+            over = js(OVER)
+            c.ok(len(parts) == 2 and all(p["day"] == 1 and p["time"] == 1 and not p["out"] and p["size"] >= 13 for p in parts) and not over,
+                 f"{w} px: Next day and time unbroken", f"{parts} {over}")
+            if w == 375:
+                f = js(FIT)
+                print(f"info {tag}: timed two-line title, second Next item ends at {f['second']}, tab bar at {f['floor']}")
+                c.ok(f["second"] <= f["floor"], "timed Next items end above the tab bar", f"{f['second']} of {f['floor']}")
+                shot("dates")
+            if w == 320:
+                c.ok(js("[...document.querySelectorAll('.nx .trow')].every((r) => r.querySelector('.trow-m').getBoundingClientRect().left < r.getBoundingClientRect().left + 4)") is True,
+                     "320 px: a narrow tile gives the date its own full row")
+                shot("dates-320")
+        cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=812, deviceScaleFactor=1, mobile=width < 500)
 
         # A timed date in Next never lies under a button.
         for w in ((375, 360, 320) if width < 900 else ()):
