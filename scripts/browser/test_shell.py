@@ -102,6 +102,11 @@ def main():
             else:
                 side_ok = (m["barRight"] >= m["W"] - 2 and m["barLeft"] > 0) if he else (m["barLeft"] == 0 and m["barRight"] < m["W"] // 2)
                 c.ok(side_ok and m["barW"] < 300, f"{label}: the rail is on the {'right' if he else 'left'}", f"{m['barLeft']}..{m['barRight']}")
+            if route == "/more":
+                links = cdp.value("""[...document.querySelectorAll('.page:not([hidden]) .more-links a')].filter((a) => a.textContent === 'Gravitiest').map((a) => { const b = a.getBoundingClientRect(); return { href: a.getAttribute('href'), rel: a.rel.split(' ').sort().join(' '), target: a.target, h: Math.round(b.height), left: Math.round(b.left), right: Math.round(b.right) }; })""")
+                c.ok(len(links) == 1 and links[0]["href"] == "https://games.zimpost.com/", f"{label}: one Gravitiest link, to the bare game address", str(links))
+                c.ok(bool(links) and links[0]["rel"] == "noopener noreferrer" and links[0]["target"] == "_blank", f"{label}: the game gets no opener and no referrer", str(links))
+                c.ok(bool(links) and links[0]["h"] >= 44 and links[0]["left"] >= 0 and links[0]["right"] <= m["W"], f"{label}: the game link is 44 px high and on screen", str(links))
             shoot(cdp, shots, f"{tag}-{'today' if route == '/' else route[1:]}")
         # Old routes and bad hashes say so in words (ZP-RD1); nothing throws.
         for bad in ["#/nope", "#/%00", "#//", "#/calendar/x", "#/__proto__", "#/" + "a" * 500, "#constructor", "#/Settings"]:

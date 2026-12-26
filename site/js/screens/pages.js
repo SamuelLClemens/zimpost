@@ -17,5 +17,5 @@ export const calendar = (root) => page(root, "calendar", (c) => CALENDAR.include
 export const lists = (root) => page(root, "lists", (c) => LISTS.includes(c.type), "shell.emptyLists");
 export function more(root) {
   page(root, "more", (c) => !ON_TODAY.includes(c.type), "shell.emptyMore");
-  root.insertAdjacentHTML("afterbegin", `<div class="more-links"><a class="btn-quiet" href="#/settings">${esc(t("shell.settings"))}</a><a class="btn-quiet" href="#/bin">${esc(t("shell.bin"))}</a><a class="btn-quiet" href="#/privacy">${esc(t("shell.privacy"))}</a><a class="btn-quiet" href="checkup/">${esc(t("shell.phoneCheckup"))}</a></div>`);
+  root.insertAdjacentHTML("afterbegin", `<div class="more-links"><a class="btn-quiet" href="#/settings">${esc(t("shell.settings"))}</a><a class="btn-quiet" href="#/bin">${esc(t("shell.bin"))}</a><a class="btn-quiet" href="#/privacy">${esc(t("shell.privacy"))}</a><a class="btn-quiet" href="checkup/">${esc(t("shell.phoneCheckup"))}</a><a class="btn-quiet" href="https://games.zimpost.com/" target="_blank" rel="noopener noreferrer">${esc(t("shell.gravitiest"))}</a></div>`);
 }
