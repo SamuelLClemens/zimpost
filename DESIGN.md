@@ -10,6 +10,9 @@ Leaders: Fantastical (the day as a readable timeline, time above the title, roun
 - Components: `.tl` dashed spine with nodes; `.now` card with a 6 px sunflower edge; the add line is one row, its date and list fields appear only with focus or text; Weather tile is full width on a phone.
 - Wide screen (900 px and up): date and Sky line across the top, timeline column (340 to 440 px) beside a 3-column tile grid.
 
+## DS-1, approved 2026-12-26
+The system page is `docs/DESIGN.md`. It replaces the "Not copied: gamification, gradients" and colour lines above where they differ.
+
 ## Lessons
 - Three isolated directions were A calm list (Things 3, Apple Reminders), B timeline, C editorial front page (GOV.UK, The Guardian). B won on fit to "see today at a glance" and on needing no new font. C's serif set it apart but broke the system-font rule; A hid the add fields behind focus (kept here, taken from A).
 - `index.html` links only the built `site/css/zimpost.css`. After any CSS edit run `python3 scripts/build-css.py`, then `build-manifest.py`. A designer who edits `today.css` alone sees nothing.
