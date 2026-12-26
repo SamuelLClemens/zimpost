@@ -20,19 +20,16 @@
 ## Open decisions (need the owner)
 - None.
 
-## DS-1 Today A: state (branch `feat/ds1-today`, not pushed, no PR)
-- Verified locally (reported by the build helper, not re-run by the manager): check.py; test_ring (375, wide font,
-  320, 1440), test_steady, today, today_tiles, postmark, a11y, a11y_forms, targets, taps, bar_slot, rtl, dayline, shell.
-- Not verified: independent checker, manager's own look at the screenshots, CI, live site, a real iPhone.
-- Open: boot JS has 15 bytes free; an empty day shows about 65 px blank inside the sheet; `art.dial` in
-  ring-draw.js is unused; events show a calendar icon (the picture shows category icons).
+## DS-1 Today A (branch `feat/ds1-today`)
+- Checked: check.py, browser tests, an independent checker at 375 and 1440 px, light and dark. Its faults
+  (double tap ticked two tasks, wrong message on failed reopen, stray line, check icon) fixed in `1faa107`.
+- Open: boot JS nearly full; an ongoing overnight event sits under Morning; overlap bars differ from the picture;
+  one unexplained single failure each in `test_dayline` and `test_ring` (FONT=wide), both passed on rerun.
+- Not verified: a real iPhone, screen reader, 200 percent text. PR, CI and live proof: see the PR.
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Continue in worktree `.claude/worktrees/zp-ds1-today`, branch `feat/ds1-today`.
-> Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last section).
-> 1. DS-1 Today A: run check.py; have a checker who did not build it compare 375 and 1440 px, light and dark, with
->    the approved picture (SHOTS=dir with test_ring.py); one push, PR, merge on green, prove live. Tasks still show
->    twice (sheet and Now/Next) until part B puts Later and Drop on the row.
-> 2. Then "Header and taps" and the ring slices (top screen and circle first), then DS-1 Today B.
->    Owner answers of 2026-12-26 are in docs/IDEAS.md (bank file import, recovery code, QR sharing).
-> Weekly stop: 75%. Questions and reports go to the CEO chat (line 1 of /Users/zim/HQ/CEO-NOW.md).
+> Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
+> 1. Confirm DS-1 Today A is merged and live; ask the owner for the iPhone check through the CEO chat.
+> 2. Planning brief `/Users/zim/HQ/briefs/planning-2026-12-26.md` (planning only, top 5 to the CEO chat). Not started.
+> 3. Then "Header and taps", the ring slices, DS-1 Today B (order in docs/IDEAS.md).
+> CEO chat: line 1 of /Users/zim/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
