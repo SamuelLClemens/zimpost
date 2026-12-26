@@ -56,7 +56,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - 2026-12-23: a clean Today is redrawn on every return to the app (`app.js`); view state to keep lives in module memory (the Dayline's `kept`), not in a filled field.
 - 2026-12-23: the quick add word reader loads with the bar; a browser test waits for its chips before it reads them.
 - 2026-12-23: a block that loads late needs its room reserved on phone and desktop, or `test_steady.py` fails (run it for any Today change).
-- 2026-12-24: a class with `display` beats the `hidden` attribute (`.sec`): add `[hidden]{display:none}`, then measure layout shift again. 2026-12-26: CI is Linux with wider fonts (`FONT=wide python3 scripts/browser/test_ring.py`); a lazy screen part asks for all its files in one go and is measured on slow 4G.
+- 2026-12-24: a class with `display` beats the `hidden` attribute (`.sec`): add `[hidden]{display:none}`, then measure layout shift again. 2026-12-26: CI is Linux with wider fonts (`FONT=wide python3 scripts/browser/test_ring.py`); a lazy screen part asks for all its files in one go and is measured on slow 4G. 2026-12-26: the CSS bundle drops comments; Chrome reports no font right after a text change, so font tests wait.
 
 ## 8. Needs the owner
 - Accounts, sign-ins, secrets, calendar links, the app key: the owner types them, never Claude.
@@ -93,7 +93,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
     compare with `docs/zp-rd2-build.md` and mix the best (slice ZP-RD2-COMPARE). The prompt also asks which tools they would use.
   - 2026-12-23 (owner): own sky photos come from the phone's photo library, only with the person's permission (system picker, device only).
   - 2026-12-23 (owner): "just use the real in the real site and make it all happen"; form answer "Build now". The
-    redesign is built now with real photos (`docs/sky-photos.md`); the Gemini and GPT comparison no longer blocks.
+    redesign is built now with real photos (`docs/sky-photos.md`); the Gemini and GPT comparison no longer blocks. 2026-12-26 (owner, relayed): "put a link in zimpost to get to it" (Gravitiest, https://games.zimpost.com/); plain link, no data.
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in
