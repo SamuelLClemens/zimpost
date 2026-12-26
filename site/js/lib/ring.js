@@ -290,7 +290,7 @@ export async function mount(hello, { alive, onFail }) {
     const done = doneToday(today);
     // What a person typed (a title) is never part of this markup: it goes in as text once the rows are there.
     const tick = (x) => `<button type="button" class="rg-tick" data-act="${x.done ? "reopen" : "done"}" data-id="${esc(x.task.id)}" data-pid="${esc(x.task.pid)}" data-key="tick:${esc(x.task.id)}"><span>${x.done ? line("check") : ""}</span></button>`;
-    const chip = (x) => `<span class="rg-chip">${line(x.task ? "check" : "calendar")}</span>`;
+    const chip = (x) => `<span class="rg-chip">${line(x.done ? "check" : x.task ? "list" : "calendar")}</span>`;
     const item = (x) => {
       const pair = x.group?.length > 1;
       const near = pair ? (x.group[0] === x ? ' data-at="first"' : x.group.at(-1) === x ? ' data-at="last"' : "") : "";
@@ -476,7 +476,12 @@ export async function mount(hello, { alive, onFail }) {
     pick(!here.length || (i === 0 && here.length === 1) ? "" : here[(i + 1) % here.length].key, true);
   });
   ring.addEventListener("pointercancel", (e) => { if (hold && e.pointerId === hold.id) { const { was } = hold; hold = null; pick(was, false); } });
+  let last = null; // the last tick that counted
   rows.addEventListener("click", (e) => {
+    // A double tap: the rows are drawn anew between its two taps and another tick can be under the finger. A click that
+    // soon at that place does nothing, and Today (which listens further out) never hears of it.
+    if (last && e.timeStamp - last.timeStamp < 400 && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 30) { e.stopPropagation(); return; }
+    if (e.target.closest(".rg-tick")) last = e;
     const tick = e.target.closest('.rg-tick[data-act="done"]');
     if (tick) ticked = tick.dataset.id; // the write itself is Today's (lib/today-day.js)
     const b = e.target.closest(".rg-row");

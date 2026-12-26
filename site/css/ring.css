@@ -120,6 +120,7 @@
   @keyframes rg-burst { 0% { transform: scale(0.6); box-shadow: 0 0 0 0 var(--up); } 60% { transform: scale(1.15); } 100% { transform: none; box-shadow: 0 0 0 10px transparent; } }
 }
 .rg-note { margin: 0; padding-block: var(--sp-2); border-block-start: 1px solid var(--line); color: var(--muted); font-size: var(--fs-ui); overflow-wrap: anywhere; }
+.rg-note:first-child { border-block-start: 0; }
 .rg-note a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--accent); font-weight: 650; }
 
 /* Large text: the words leave the ring and stand above it. */

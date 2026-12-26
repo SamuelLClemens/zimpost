@@ -217,7 +217,7 @@ export function mount({ top, hello, nowEl, paint, alive }) {
       open = null;
       paint();
       snack.hide();
-      postmark.fail(t("postmark.saveFailed", { title }), { after: nowEl });
+      postmark.fail(act === "reopen" ? t("postmark.undoFailed", { title }) : t("postmark.saveFailed", { title }), { after: nowEl });
       if (sheet) el.focus({ preventScroll: true });
     }
   }

@@ -1,5 +1,5 @@
 {
- "version": "b3235e036b",
+ "version": "3d5ab5565f",
  "files": {
   "index.html": "b0d932054715",
   "sw.js": "4be8185d6140",
@@ -23,7 +23,7 @@
   "css/postmark.css": "86568ff7edcc",
   "css/quickadd.css": "56fe153813b1",
   "css/quiz.css": "ccbe1d9234de",
-  "css/ring.css": "e855fb340b22",
+  "css/ring.css": "0cab08f2163d",
   "css/settings.css": "529c747e91d3",
   "css/sports.css": "2aea483f6124",
   "css/stocks.css": "90f4774a929a",
@@ -114,7 +114,7 @@
   "js/lib/reminders.js": "9b54225125bf",
   "js/lib/ring-calc.js": "982254374c4a",
   "js/lib/ring-draw.js": "c7bfee6ca05c",
-  "js/lib/ring.js": "f2adc18d8407",
+  "js/lib/ring.js": "7b960ba99d1b",
   "js/lib/save-bar.js": "f8693337ed85",
   "js/lib/save-state.js": "9509188e14be",
   "js/lib/search-index.js": "302e3f071627",
@@ -132,7 +132,7 @@
   "js/lib/stocks-data.js": "c6a21d149ac5",
   "js/lib/store.js": "6c5b56685bb9",
   "js/lib/sun.js": "025991baa8f7",
-  "js/lib/today-day.js": "bba1b1b03b9a",
+  "js/lib/today-day.js": "6cf9c1e1707f",
   "js/lib/today-empty.js": "54d8c7eef270",
   "js/lib/today-more.js": "eea406f348b1",
   "js/lib/today-plan.js": "4e4972fdf4fa",

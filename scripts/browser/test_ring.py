@@ -309,6 +309,8 @@ def main():
         v = open_at(f"{DATE}T11:40:00Z")
         c.ok(v["centre"][0] == "Nothing planned" and "of light" in v["centre"][1] and not v["ev"] and "nothing planned" in v["say"] and any("Add something" in n for n in v["notes"]), "an empty day says so", f"{v['centre']} {v['notes']}")
         fits(v, "an empty day")
+        edge = cdp.value("getComputedStyle(document.querySelector('.rg-rows > :first-child')).borderBlockStartWidth")
+        c.ok(edge == "0px", "no line above the first words of an empty sheet", edge)
         shot("empty")
         plans([["Public holiday"]])
         v = open_at(f"{DATE}T11:40:00Z")
@@ -418,7 +420,47 @@ def main():
         until("!document.querySelector('.rg-item[data-s=done]')")
         v = sheet()
         c.ok(not v["struck"] and v["focus"] == "Done: Feed the cat" and not v["postmark"], "the struck tick opens the task again and no old Undo stays", f"{v['focus']} {v['postmark']}")
+        # A double tap: the sheet is drawn anew and another tick can come under the finger. It completes one task.
+        struck = "[...document.querySelectorAll('.rg-item[data-s=done] .rg-tt')].map((e) => e.textContent)"
+
+        later = iter(range(41, 60))
+
+        def fresh(items):
+            todos(items)
+            open_at(f"{DATE}T11:{next(later)}:00Z")  # a later minute each time: a tick is never older than the task it ticks
+            return cdp.value(f"(() => {{ const e = document.querySelector('[aria-label=\\'Done: {items[0][1]}\\']'); e.scrollIntoView({{block: 'center', behavior: 'instant'}}); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }})()")
+
+        def twice(at, gap):
+            for n in (0, 1):
+                mouse("mousePressed", at)
+                mouse("mouseReleased", at)
+                if not n:
+                    cdp.sleep(gap)
+            h.settle(cdp, 600, 6000)
+            return cdp.value(struck)
+
+        plans([])
+        three = [["15:00", "Task one"], ["15:30", "Task two"], ["16:00", "Task three"]]
+        for gap in (60, 150):
+            got = twice(fresh(three), gap)
+            c.ok(got == ["Task one"], f"a double tap {gap} ms apart completes exactly one task", str(got))
+        got = twice(fresh(three[:1]), 100)
+        c.ok(got == ["Task one"], "a double tap on the only task of its group does not open it again", str(got))
+        got = twice(fresh(three), 700)
+        c.ok(got == ["Task one", "Task two"], "two ticks a moment apart complete two tasks", str(got))
+        chips = cdp.value("(() => { const d = (s) => document.querySelector(s + ' .rg-chip path')?.getAttribute('d'); return [d('.rg-item[data-s=done]'), d('.rg-item:not([data-s=done])')]; })()")
+        c.ok(chips[0] != chips[1], "an open task does not wear the check of a done one", str(chips))
+
+        # A reopen that cannot be written says that the task is still done.
+        cdp.value("window.__real = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (...a) { if (a[1] === 'readwrite') throw new DOMException('test', 'QuotaExceededError'); return window.__real.apply(this, a); }; true")
+        tap("Not done: Task one")
+        h.wait_for(cdp, "!!document.querySelector('.pm[data-kind=fail] .pm-t')?.textContent", timeout=8)
+        got = [cdp.value("document.querySelector('.pm[data-kind=fail] .pm-t')?.textContent"), cdp.value(struck)]
+        c.ok("Task one is still marked done" in (got[0] or "") and "Task one" in got[1], "a failed reopen says the task is still done", str(got))
+        cdp.value("IDBDatabase.prototype.transaction = window.__real; true")
+        plans(USUAL)
         todos([])
+        open_at(f"{DATE}T11:40:00Z")
 
         # 8. No errors so far on any page (the last one is asked; each page had the same listener).
         errors = cdp.value("window.__err")
