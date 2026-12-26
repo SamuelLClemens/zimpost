@@ -15,7 +15,8 @@ import { timeText, prefs } from "./fmt-tap.js";
 import { moonOn } from "./lunar.js";
 import { weatherKey, sourceHour, asOfNow } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
-import { dayItems } from "./dayline-calc.js";
+import { dayItems, toMin } from "./dayline-calc.js";
+import { line } from "./line-icons.js";
 import { savedPlace, weatherPid, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
 import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
@@ -28,6 +29,9 @@ const EM = 16;
 const NARROW = 256; // under this the words do not fit in the middle and stand above the ring
 const startOf = (p) => p.from ?? p.start; // what began before today stands from midnight, and is named by its real time
 const finite = (x) => typeof x === "number" && Number.isFinite(x);
+// The sheet's groups, in the order they stand: the pill's words and icon. A plan is in the part it starts in.
+const PARTS = [["morning", "today.partMorning", "sun"], ["afternoon", "today.partAfternoon", "sun"], ["evening", "today.partEvening", "moon"], ["earlier", "ring.earlier", "clock"]];
+const partOf = (start) => (start < 12 * 60 ? "morning" : start < 18 * 60 ? "afternoon" : "evening");
 
 let live = 0; // rings drawn and not yet gone; the browser test reads it to prove no timer is left behind
 export const active = () => live;
@@ -80,6 +84,7 @@ export async function mount(hello, { alive, onFail }) {
   let ready = !pid;
   let plans = [];
   let picked = "";       // the key of the plan the person touched, or ""
+  let ticked = "";       // the task just ticked in the sheet: its row gets the small burst, once
   let sky = null;        // { key, sun, moon }: worked out once a day
   let geo = null;
   let gone = false;
@@ -273,25 +278,45 @@ export async function mount(hello, { alive, onFail }) {
     if (cut) size(...cut);
   };
 
-  const drawRows = (now, wx, nowMs, allDay) => {
+  // A ticked task leaves the ring (dayItems skips it) and stays in the sheet, struck through.
+  const doneToday = (today) => (Array.isArray(data.tasks) ? data.tasks : [])
+    .filter((x) => x && x.done && x.due === today && typeof x.text === "string" && x.text && toMin(x.time) !== null)
+    .map((x) => ({ task: x, title: x.text, start: toMin(x.time), done: true }));
+
+  const drawRows = (now, wx, nowMs, today, allDay) => {
     if (!data.loaded || !ready) return;
     rows.hidden = false;
     const up = nextUp(now);
-    const row = (p) => {
-      const near = p.group.length > 1 ? ` class="rg-pair"${p.group[0] === p ? ' data-at="first"' : p.group.at(-1) === p ? ' data-at="last"' : ""}` : "";
-      const until = p.end === null || long(p, now) ? "" : t(p.start <= now && !p.over ? "ring.nowTo" : "ring.to", { time: clockWords(p.end) });
-      return `<li${near}><button type="button" class="rg-row" data-n="${plans.indexOf(p)}" data-s="${p === up ? "next" : p.over ? "gone" : ""}" aria-pressed="false">${art.dial(p.a, p.b)}<time>${esc(clockWords(startOf(p)))}</time><span class="rg-tt" dir="auto"></span><small>${esc(until)}</small></button></li>`;
+    const done = doneToday(today);
+    // What a person typed (a title) is never part of this markup: it goes in as text once the rows are there.
+    const tick = (x) => `<button type="button" class="rg-tick" data-act="${x.done ? "reopen" : "done"}" data-id="${esc(x.task.id)}" data-pid="${esc(x.task.pid)}" data-key="tick:${esc(x.task.id)}"><span>${x.done ? line("check") : ""}</span></button>`;
+    const chip = (x) => `<span class="rg-chip">${line(x.task ? "check" : "calendar")}</span>`;
+    const item = (x) => {
+      const pair = x.group?.length > 1;
+      const near = pair ? (x.group[0] === x ? ' data-at="first"' : x.group.at(-1) === x ? ' data-at="last"' : "") : "";
+      const open = `<li class="rg-item${pair ? " rg-pair" : ""}"${near} data-kind="${x.task ? "task" : "event"}" data-s="${x.done ? "done" : x === up ? "next" : x.over ? "gone" : ""}">`;
+      const time = `<time>${esc(clockWords(startOf(x)))}</time>`;
+      if (x.done) return `${open}<div class="rg-done">${chip(x)}<span class="rg-tt" dir="auto"></span>${time}</div>${tick(x)}</li>`;
+      const until = x.end === null || long(x, now) ? "" : t(x.start <= now && !x.over ? "ring.nowTo" : "ring.to", { time: clockWords(x.end) });
+      // No length for a task, a point, or what began on an earlier day: none would be true.
+      const length = x.end !== null && x.from === undefined && x.end - x.start < DAY ? `<span class="rg-len">${esc(duration(x.end - x.start))}</span>` : "";
+      return `${open}<button type="button" class="rg-row" data-n="${plans.indexOf(x)}" data-s="${x === up ? "next" : x.over ? "gone" : ""}" aria-pressed="false">${chip(x)}<span class="rg-tt" dir="auto"></span>${time}<small>${esc(until)}</small></button>${x.task ? tick(x) : length}</li>`;
+    };
+    const all = [...plans, ...done];
+    const shown = []; // the items in the order of their rows
+    const group = ([part, words, icon]) => {
+      const list = all.filter((x) => (x.done || x.over ? "earlier" : partOf(x.start)) === part).sort((a, b) => a.start - b.start);
+      if (!list.length) return "";
+      shown.push(...list);
+      return `<h2 tabindex="-1" data-key="h:${part}"><span class="rg-pill" data-part="${part}">${line(icon)}${esc(t(words))}</span> <span class="rg-count">${esc(t("ring.count", { n: list.length }))}</span></h2><ul>${list.map(item).join("")}</ul>`;
     };
     const notes = [];
     const link = (text) => notes.push(`<p class="rg-note">${esc(t(text))} <a href="#/settings">${esc(t("daywx.choosePlace"))}</a></p>`);
     const note = (text) => notes.push(`<p class="rg-note">${esc(text)}</p>`);
     if (!place) link("ring.addTown");
-    const ahead = plans.filter((p) => !p.over);
-    const before = plans.filter((p) => p.over);
     let html = "";
-    if (!plans.length && !allDay.length && !data.loading && !data.failed) html += `<p class="rg-note">${esc(t("ring.hint"))}</p>`;
-    if (ahead.length) html += `<ul>${ahead.map(row).join("")}</ul>`;
-    if (before.length) html += `<h2>${esc(t("ring.earlier"))}</h2><ul>${before.map(row).join("")}</ul>`;
+    if (!all.length && !allDay.length && !data.loading && !data.failed) html += `<p class="rg-note">${esc(t("ring.hint"))}</p>`;
+    html += PARTS.map(group).join("");
     if (allDay.length) note(t("day.allDay", { titles: allDay.map(own).join(", ") }));
     if (data.loading && plans.length) note(t("day.loading"));
     if (data.failed) note(t("day.failed"));
@@ -308,17 +333,23 @@ export async function mount(hello, { alive, onFail }) {
       if (words.length) note(words.join(" "));
     }
     html += notes.join("");
-    const key = JSON.stringify([html, plans.map((p) => p.key)]);
+    const key = JSON.stringify([html, shown.map((x) => x.key ?? x.title)]);
     if (drawn.rows !== key) {
       const held = rows.contains(document.activeElement) ? document.activeElement.dataset.key : undefined;
       drawn.rows = key;
       rows.innerHTML = html;
-      for (const b of rows.querySelectorAll(".rg-row")) {
-        const p = plans[Number(b.dataset.n)];
-        b.dataset.key = p.key;
-        b.querySelector(".rg-tt").textContent = p.title; // a name a person typed is text, never markup
-      }
-      if (held) [...rows.querySelectorAll(".rg-row")].find((b) => b.dataset.key === held)?.focus({ preventScroll: true });
+      rows.querySelectorAll(".rg-item").forEach((li, i) => {
+        const x = shown[i];
+        li.querySelector(".rg-tt").textContent = x.title; // a name a person typed is text, never markup
+        const row = li.querySelector(".rg-row");
+        if (row) row.dataset.key = x.key;
+        const box = li.querySelector(".rg-tick");
+        if (!box) return;
+        box.setAttribute("aria-label", t(x.done ? "ring.untick" : "ring.tick", { title: x.title }));
+        if (x.done && x.task.id === ticked) { box.dataset.burst = ""; ticked = ""; }
+      });
+      // The keyboard stays on the same row or tick; when it went away, on the first group.
+      if (held) ([...rows.querySelectorAll("[data-key]")].find((el) => el.dataset.key === held) || rows.querySelector("h2"))?.focus({ preventScroll: true });
     }
     for (const b of rows.querySelectorAll(".rg-row")) b.setAttribute("aria-pressed", String(b.dataset.key === picked));
   };
@@ -358,7 +389,7 @@ export async function mount(hello, { alive, onFail }) {
     clear();
     drawPicture(nowMs, wx, now);
     drawCentre(star, now, hues);
-    drawRows(now, wx, nowMs, allDay);
+    drawRows(now, wx, nowMs, today, allDay);
     const time = clockWords(now);
     q(".rg-say").textContent = !data.loaded || !ready ? "" : plans.length ? t("ring.say", { time, n: plans.length }) : t("ring.sayNone", { time });
   };
@@ -446,6 +477,8 @@ export async function mount(hello, { alive, onFail }) {
   });
   ring.addEventListener("pointercancel", (e) => { if (hold && e.pointerId === hold.id) { const { was } = hold; hold = null; pick(was, false); } });
   rows.addEventListener("click", (e) => {
+    const tick = e.target.closest('.rg-tick[data-act="done"]');
+    if (tick) ticked = tick.dataset.id; // the write itself is Today's (lib/today-day.js)
     const b = e.target.closest(".rg-row");
     if (b) pick(b.dataset.key === picked ? "" : b.dataset.key, false);
   });

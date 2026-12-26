@@ -9,9 +9,7 @@
 - Live 375 px, Settings: corner 24, no sideways scroll.
 
 ## Not done / known issues
-- Gravitiest link (owner, CEO chat, 12-26, relayed, word for word: "put a link in zimpost to get to it"): not built.
-  Address `https://games.zimpost.com/` (loads, 200). Plain link, no data passed. Its manager: phone check 1 is open,
-  treat as a preview; CEO chat was told it ships unless it says wait.
+- Gravitiest link: shipped in PR 212 (plain link to the games site, no data passed).
 - Browser tests `test_font` and `test_targets` failed once locally and passed on rerun.
 - Older: Hebrew "!" on Now card; week and month cells clip names at 375 px; News card "Needs attention";
   encoded-path headers (workspace `reports/zimpost-open-items-2026-12-26.md`).
@@ -23,12 +21,11 @@
 - None.
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/MyDay. Own worktree and branch from origin/main;
-> include branch docs/handoff-ds1 in the first PR.
-> Read CLAUDE.md, this file, docs/DESIGN.md.
-> 1. Small slice: the Gravitiest link (above), approved look, 375 px proof.
-> 2. DS-1 Today: the parts in docs/DESIGN.md (CSS per part, prefixed class names). Pictures: workspace
->    `reports/zimpost-design-system-2026-12-26/3-today-*.png`.
-> Done when (each slice): approved look at 375 and 1440 px, checked by someone who did not build it, merged, live.
-> No new slice at 72% weekly usage (68% at handoff); pause at 73%. Out of scope: the 3D step, circle scoring, MP-4.
-> Questions and reports go to the CEO chat (line 1 of /Users/zim/HQ/CEO-NOW.md).
+> Model: Sonnet. Effort: medium. Continue in worktree `.claude/worktrees/zp-ds1-today`, branch `feat/ds1-today`
+> (committed locally, not pushed, no PR). Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last section).
+> 1. DS-1 Today A (plan sheet): run check.py, test_ring.py (also FONT=wide, WIDTH=320 and 1440), test_steady.py
+>    and test_today*.py; compare screenshots with the approved picture at 375 and 1440 px, light and dark; a checker
+>    who did not build it; one push, PR, merge on green, prove live. Tasks still show twice (sheet and Now/Next)
+>    until part B puts Later and Drop on the row.
+> 2. Then "Header and taps", then DS-1 Today B (order in docs/IDEAS.md, not yet approved by the owner).
+> Weekly stop: 75%. Questions and reports go to the CEO chat (line 1 of /Users/zim/HQ/CEO-NOW.md).

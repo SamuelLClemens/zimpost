@@ -4,6 +4,7 @@
 .rg { --rg-void: var(--line); --rg-show: Didot, "Bodoni 72", var(--font-display); grid-column: 1 / -1; min-inline-size: 0; color: var(--text); line-height: 1.35; }
 .rg [hidden] { display: none; }
 .today-hello[data-look="ring"] { margin-block-end: var(--sp-4); }
+.now[hidden] { display: none; } /* only today's events, and the sheet has them */
 .rg-stage { position: relative; margin-inline: calc(-1 * var(--sp-4)); padding-block: calc(22px + var(--rg-top, 0px)) var(--rg-foot, 0px); }
 .rg-ring { position: relative; inline-size: 100%; aspect-ratio: 1; touch-action: pan-y pinch-zoom; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .rg-ring > svg, .rg-band { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
@@ -65,30 +66,59 @@
 .rg-c2 { inset-block-start: 0; inset-inline-end: var(--sp-4); text-align: end; }
 .rg-c3 { inset-block-end: 0; inset-inline-start: var(--sp-4); }
 .rg-c4 { inset-block-end: 0; inset-inline-end: var(--sp-4); text-align: end; }
+.rg-c1 b { font: 650 var(--fs-title)/1.15 var(--font-display); }
+.rg-c1 span { font-size: var(--fs-small); }
 .rg-c svg { display: block; inline-size: 16px; block-size: 16px; margin-block-end: 2px; }
 .rg-c4 svg { margin-inline-start: auto; }
 .rg-unit { display: block; min-inline-size: 44px; min-block-size: 44px; margin: 0 0 -14px; margin-inline-start: auto; padding: 0 0 12px; border: 0; background: none; color: var(--text); font: 400 28px/1 var(--rg-show); text-align: end; white-space: nowrap; cursor: pointer; pointer-events: auto; }
 .rg-unit small { font: 600 0.5em var(--font); vertical-align: 0.55em; text-decoration: underline; text-underline-offset: 0.2em; }
 .rg :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
-/* The plans in words. */
-.rg-rows { padding-block-start: var(--sp-3); }
+/* The plans in words: one sheet, to the edges of a phone. A group for each part of the day, a row for each plan:
+   a chip for its kind, its name and time, then a tick (a task) or its length. */
+.rg-rows { margin-inline: calc(-1 * var(--sp-4)); padding: var(--sp-4) var(--sp-4) var(--sp-2); border-radius: var(--r-card) var(--r-card) 0 0; background: var(--surface); box-shadow: var(--sheet-lift); }
+/* Room for one group and one row, held before the plans are in: what is under the sheet does not jump. */
+.rg-rows { min-block-size: 8rem; }
+.rg .rg-rows[hidden] { display: block; visibility: hidden; }
 .rg-rows ul { list-style: none; margin: 0; padding: 0; }
-.rg-rows h2 { margin: 0; padding-block: var(--sp-5) var(--sp-2); font-size: var(--fs-small); font-weight: 600; color: var(--muted); }
-.rg-row { display: grid; grid-template-columns: 24px auto minmax(0, 1fr) auto; column-gap: 10px; align-items: center; inline-size: 100%; min-block-size: 48px; margin: 0; padding: var(--sp-2) 0; border: 0; border-block-start: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: 500 16px/1.35 var(--font); text-align: start; cursor: pointer; }
-.rg-row time { min-inline-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rg-row small { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
-.rg-row svg { inline-size: 24px; block-size: 24px; }
-.rg-tt { overflow-wrap: anywhere; }
+.rg-rows h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin: 0; padding-block: var(--sp-3) var(--sp-1); font-size: var(--fs-small); font-weight: 600; color: var(--muted); }
+.rg-rows h2:first-child { padding-block-start: 0; }
+.rg-pill { display: inline-flex; align-items: center; gap: var(--sp-2); min-block-size: 32px; padding-inline: var(--sp-3); border-radius: var(--r-pill); background: var(--tint-today); color: var(--text); font-weight: 700; }
+.rg-pill svg { inline-size: 16px; block-size: 16px; color: var(--cal-sun); }
+.rg-pill[data-part="evening"] { background: var(--tint-home); }
+.rg-pill[data-part="evening"] svg { color: var(--cal-purple); }
+.rg-pill[data-part="earlier"] { background: var(--surface-2); }
+.rg-pill[data-part="earlier"] svg { color: var(--muted); }
+.rg-item { display: flex; align-items: center; gap: var(--sp-2); }
+.rg-item + .rg-item { border-block-start: 1px solid var(--line); }
+.rg-row, .rg-done { flex: 1; display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: var(--sp-1); align-content: center; align-items: center; min-inline-size: 0; min-block-size: 64px; margin: 0; padding: var(--sp-2) 0; border: 0; background: none; color: var(--text); font: 500 var(--fs-small)/1.35 var(--font); text-align: start; }
+.rg-row { cursor: pointer; }
+.rg-chip { grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-end: var(--sp-2); border-radius: 50%; background: var(--tint-today); color: var(--cal-sun); }
+.rg-item[data-kind="event"] .rg-chip { background: var(--tint-world); color: var(--cal-sky); }
+.rg-chip svg { inline-size: 20px; block-size: 20px; }
+.rg-tt { grid-column: 2 / -1; justify-self: start; font-size: var(--fs-body); font-weight: 600; overflow-wrap: anywhere; }
+.rg-row time, .rg-done time, .rg-row small { font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rg-row time, .rg-done time { grid-column: 2; }
+.rg-row small { grid-column: 3; }
 .rg-row[data-s="next"] .rg-tt { font-weight: 700; }
-.rg-row[data-s="gone"] { color: var(--muted); }
+.rg-item[data-s="gone"] .rg-tt, .rg-item[data-s="done"] .rg-tt { color: var(--muted); font-weight: 500; }
+.rg-item[data-s="gone"] .rg-chip, .rg-item[data-s="done"] .rg-chip { background: var(--surface-2); color: var(--muted); }
+.rg-item[data-s="done"] .rg-tt { text-decoration: line-through; }
 .rg-row[aria-pressed="true"] .rg-tt { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
-.rg-dial { fill: none; stroke: var(--line); stroke-width: 2; }
-.rg-arc { stroke: currentColor; stroke-width: 5; }
+.rg-len { flex: none; color: var(--muted); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rg-tick { flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.rg-tick span { display: grid; place-items: center; box-sizing: border-box; inline-size: 28px; block-size: 28px; border: 2px solid var(--muted); border-radius: 50%; }
+.rg-tick[data-act="reopen"] span { border-color: var(--up); background: var(--up); color: var(--surface); }
+.rg-tick svg { inline-size: 18px; block-size: 18px; stroke-width: 3; }
+.rg .rg-tick:focus-visible { border-radius: 50%; }
 .rg-pair { position: relative; }
 .rg-pair::before { content: ""; position: absolute; inset-inline-start: -8px; inline-size: 3px; inset-block: 0; background: var(--text); }
 .rg-pair[data-at="first"]::before { inset-block-start: 11px; }
 .rg-pair[data-at="last"]::before { inset-block-end: 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rg-tick[data-burst] span { animation: rg-burst 420ms ease-out; }
+  @keyframes rg-burst { 0% { transform: scale(0.6); box-shadow: 0 0 0 0 var(--up); } 60% { transform: scale(1.15); } 100% { transform: none; box-shadow: 0 0 0 10px transparent; } }
+}
 .rg-note { margin: 0; padding-block: var(--sp-2); border-block-start: 1px solid var(--line); color: var(--muted); font-size: var(--fs-ui); overflow-wrap: anywhere; }
 .rg-note a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--accent); font-weight: 650; }
 
@@ -102,8 +132,9 @@
 .rg[data-flow] .rg-centre p { max-inline-size: 100%; }
 .rg[data-flow] .rg-what { -webkit-line-clamp: none; display: block; }
 .rg[data-flow] .rg-ring { inline-size: calc(100% + 2 * var(--sp-4)); margin-inline: calc(-1 * var(--sp-4)); }
-.rg[data-flow] .rg-row { grid-template-columns: 24px minmax(0, 1fr); }
-.rg[data-flow] .rg-tt, .rg[data-flow] .rg-row small { grid-column: 1 / -1; }
+.rg[data-flow] .rg-item { flex-wrap: wrap; justify-content: flex-end; }
+.rg[data-flow] .rg-row, .rg[data-flow] .rg-done { flex-basis: 100%; grid-template-columns: minmax(0, 1fr); }
+.rg[data-flow] .rg-item :is(.rg-chip, .rg-tt, time, small) { grid-column: 1; grid-row: auto; }
 
 @media (min-width: 900px) {
   .rg { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(min(320px, 42vw), 1fr); gap: min(56px, 5vw); align-items: start; }
@@ -115,7 +146,6 @@
   .rg-unit { font-size: 40px; }
   .rg-num { font-size: 15px; }
   .rg-when { font-size: calc(18px * var(--ws, 1)); }
-  .rg-rows { padding-block-start: var(--sp-4); }
-  .rg-row { min-block-size: 52px; }
+  .rg-rows { margin-inline: 0; border-radius: var(--r-card); }
 }
 @media (prefers-reduced-motion: reduce) { .rg-pic img, .rg-ev { transition: none; } }

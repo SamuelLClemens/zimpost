@@ -22,7 +22,7 @@ export function dayItems({ tasks, events, today }) {
   for (const t of Array.isArray(tasks) ? tasks : []) {
     if (!t || t.done || typeof t.text !== "string" || !t.text || t.due !== today) continue;
     const start = toMin(t.time);
-    if (start !== null) timed.push({ start, end: null, title: t.text });
+    if (start !== null) timed.push({ start, end: null, title: t.text, task: t });
   }
   for (const e of Array.isArray(events) ? events : []) {
     if (!e || typeof e.title !== "string" || !e.title) continue;

@@ -343,3 +343,68 @@ weather needs leaves the phone. The site blocks phone location today (`site/_hea
 - GAMES-LINK: a Games entry that links to the game on its own separate address, once that address exists.
 
 **DS-1 approved 2026-12-26** (owner, form in the CEO chat, relayed): "Yes to all 14 (Recommended)" to "Approve the new Zimpost look?". This includes colour blends outside the ring, a small burst on a tick and a small count such as 2 of 5, which change earlier rules in DESIGN.md. Apply in slices, DESIGN.md first. Proposal: workspace `reports/zimpost-design-system-2026-12-26/`.
+
+
+## Owner request, 2026-12-26 (CEO chat, relayed; none leaves this list until it ships or the owner drops it)
+Word for word:
+
+> instead of zimpost in the top left of the screen have the logo as an icon that is on every page and when it is clicked it brings the user back to the home.
+> around the circle all the markers for times that are scheduled should all be color coded based on the calendar it is associated with.
+> The sun and moon icons that travel in their orbit around the circle should be 3d and as close to realistic depictions of themselves as possible.
+> have the image in the center be a 3d sphere. have the temp and time displayed around the circle. when there are multiple time zones saved they should both show around the circle with color to identify and seperate them from eachother
+> we want to indicate as much as we can around the circle and make it as easy to toggle and see what is happening as possible and it should be true to reality meaning the moon looks real and is waxing and waning and all that and the sun is bright and looks like the sun and they travel their actual rise to set.
+> where it says rain, have that word inside a rain cloud and have it raining on the temp number in an animated way.
+> have the seach word turn into a magnifine glass icon and the settings into a settings icon
+> Today icon should change to the date that it is so Dec 26 instead of the word today
+> click the date in the top left and get taken to the calendar, click the weather cloud or sun or whatever the icon is for the weather during that time, brings you to the weather
+> all the weather and news and stocks and all of the informaiton in the site that is constantly changing should be updated as much as it can be
+>
+> combine the shopping list and the to do in one place where the use can add something and then they choose the list they are adding it to so the default is the notes icon then there is the shopping list icon and then the comedy icon and then the coffin icon and users can create other lists to add to and then they show in the row of icons of lists to add to.
+> we need a good way to keep things organized and keep things as user friendly and easy as possible for users
+> the news should be modeled after google news agrigator
+> the calendar should have a way in the calendar to toggle on and off any of the features or calendars and show them or now on the calendar and the private calendar and the regular one are the same but without the face id it doesn't show the private calendar and the private calendar only lives on the phone and doesn't get shared, but can be after 2 verifications, face id and password. if you lose the password we need password and password recovery, if that is free and easy to set up
+> calendar needs to be sharable with a qr code if we can make it and it is free, make the qr code a circle and make it add a specific calendar with a friend who also uses zimpost
+> stocks section, sports section, even tools sesion all need to be updated in the design and make it much more professional, the sports should ahve the icons of hte teams if that is possible and if not then at least there colors of the team and the stocks should have a graph showing the stocks path the way all stock sites do and it should all be professional
+> news still need pictures, try and make the notes more fun and have icons and design that makes it fun to take notes, for sure model this after the most sucessful notes taking sites
+> gravitiest needs a landing page so it isnt just going straight into the game and also there should be levels that users can choose and settings and the game should be in a section called games and we will add more games
+> budget should be modeled after the most successful financial planning apps.
+> Is there a way to connect a bank or apple pay cards to the app so that the app can see and manage and in port info and help the user financial but it is 10000% secure and safe for the user
+>
+> what other features can we add and what else can we do to improve the design, ux, code and how can we make the sharing and other aspects of the app and site even easier and better.
+> I want to use the new tools and tips and tricks and really boost the site
+
+### Proposed slices, in order (my reading; the owner has not approved this order)
+| Order | Slice | Items | Model, effort |
+|---|---|---|---|
+| now | DS-1 Today A | plan rows on one sheet, tick, larger day name | Sonnet, medium |
+| 1 | Header and taps | logo icon home on every page; search and settings icons; date instead of "Today" on the tab; date opens calendar; weather icon opens weather | Sonnet, medium |
+| 2 | DS-1 Today B | tiles, sky card, small count, sinking buttons | Sonnet, medium |
+| 3 | Calendar colours on the ring | markers around the circle coloured by calendar | Sonnet, medium |
+| 4 | 3D ring (already ordered after the 28 December reset) | sphere centre; realistic sun and moon on true rise and set; moon phases; temperature and time around the ring; several time zones in colour; easy toggles | Opus high design, Sonnet build |
+| 5 | Rain cloud | "rain" inside a cloud, animated rain on the temperature, still with reduced motion | Sonnet, medium |
+| 6 | One add box and fun notes | to-do and shopping in one place; list icons for notes (default), shopping, comedy, After Life (coffin) and own lists | Opus high design, Sonnet build |
+| 7 | Calendar layers | switch any calendar or feature on and off | Sonnet, medium |
+| 8 | Fresh data | news, weather and stocks update as often as sources and limits allow | Sonnet, medium |
+| 9 | News like an aggregator, with pictures | Google News as the model | Opus high design, Sonnet build |
+| 10 | Stocks chart, sports colours, tools look | price path graph; team icons or colours; professional design | Sonnet, medium |
+| 11 | Games section | section in Zimpost only; landing page, levels and settings belong to Gravitiest | Sonnet, medium |
+| 12 | Budget | modelled on the leading planning apps | Opus high design, Sonnet build |
+| 13 | Private calendar lock | Face ID and password, recovery, stays on the phone | Opus high, security review |
+| 14 | Calendar share by round QR | add one calendar with a friend who uses Zimpost | Opus high, security review |
+| 15 | Bank and card import | research only; nothing connects without the owner's yes | Opus, high |
+- Also asked: organisation, ease of use and sharing improvements run inside every slice. New feature ideas: see below.
+- Not yet done: a fresh study of the news, notes and budget leaders (waits for the 28 December usage reset). Slices 6, 9 and 12 start with it.
+
+### Flags for the owner (ESTIMATED unless a repository document is named)
+- Team logos: trademarks. Use team colours and short names until Omer Hanegbi or Omri Siri answer. ESPN data is unlicensed and not used (`docs/sports-source.md`).
+- News pictures: publisher pictures carry copyright. `docs/news-design.md` allows only openly licensed pictures; Google News RSS is excluded by plan decision 24.
+- Stock data: free plans are for personal use and limit display (`docs/stocks-free-data.md`). A history graph for other users may need a paid plan.
+- Server needed: calendar sharing by QR (`docs/sharing-design.md`), password recovery by email, bank import, live notifications.
+- Account and money: bank import needs a paid aggregator and accounts. Apple Pay and Apple Card history is not open to web apps (to verify).
+- Private calendar: a web app can use Face ID through passkeys. Free recovery without a server means a recovery code that the user keeps.
+- Free: header and taps, ring colours, 3D ring in code, moon and sun pictures from openly licensed sources (to verify), rain animation, round QR drawing (scanning needs a test).
+
+### Feature ideas, not asked (at most three)
+- One search across notes, lists, calendar and news.
+- A morning summary card: weather, first plan, one headline.
+- Backup file reminder, so that a lost phone does not lose private data.
