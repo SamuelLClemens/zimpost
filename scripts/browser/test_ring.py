@@ -10,12 +10,14 @@ still scrolls the page; the temperature is its own switch; words on each of the 
 and around the letters, the words hidden); an empty day, only all-day plans, no town, a failed calendar, polar day and night;
 offline with the pictures saved, in a store of their own; Ring or Line in Settings holds over a reload; when the ring's
 code or its styles cannot load the Line shows and the choice is untouched, and with the Line chosen no ring file is
-asked for; nothing stored is changed by opening Today; no console errors; no sideways scroll; no timer left behind.
+asked for; all ring files are asked for at once; a ring that comes late takes the Line's place only on a page nobody has
+touched, else it shows on the next visit, with typed words kept; nothing stored is changed by opening Today; no console errors; no sideways scroll; no timer left behind.
 """
 import base64
 import http.server
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -451,20 +453,87 @@ def main():
             got = cdp.value("(() => { const q = (s) => document.querySelectorAll(s).length; return [q('.rg'), q('.skyhead'), q('.day-range'), document.querySelector('.today-hello')?.dataset.look ?? '', document.querySelector('.today-hello')?.style.minHeight ?? 'no slot', document.querySelector('.day-title')?.textContent ?? '', location.href, document.readyState, document.querySelectorAll('.wcard').length, document.querySelector('.today-hello')?.innerHTML.slice(0, 200) ?? '']; })()")
             c.ok(got[:5] == [0, 1, 1, "", ""] and got[5] != "" and store("st.get('look')") == "ring", f"the ring's {what} cannot load: the Line shows, the choice stays", str(got))
         cdp.call("Network.setBlockedURLs", urls=[])
-        # The same two files are asked for and never answer: the Line after a few seconds, and it stays when they come late.
-        for path, what in (("*/js/lib/ring.js*", "code"), ("*/css/ring.css*", "styles")):
+        # All the ring's files are asked for at once: with ring.js held, its styles and its modules are asked for too.
+        # The list in today.js is the whole of what ring.js imports and the app does not load by itself.
+        def graph(start):
+            seen, todo = set(), [(h.ROOT / "site/js" / start).resolve()]
+            while todo:
+                f = todo.pop()
+                if f in seen:
+                    continue
+                seen.add(f)
+                for m in re.finditer(r"""(?:^|\n)\s*(?:import|export)\b[^'"`;]*?\bfrom\s*["'](\.[^"']+)["']""", f.read_text(encoding="utf-8")):
+                    todo.append((f.parent / m.group(1)).resolve())
+            return seen
+
+        need = sorted(f.name for f in graph("lib/ring.js") - graph("app.js"))
+        listed = re.search(r"const RING_FILES = \[([^\]]*)\]", (h.ROOT / "site/js/screens/today.js").read_text())
+        listed = sorted(re.findall(r'"([^"]+)"', listed.group(1))) if listed else []
+        c.ok(listed == [n for n in need if n != "ring.js"], "today.js lists every file of the ring", f"{need} {listed}")
+
+        def held(path):
+            """A new page with the files of `path` asked for and not answered."""
             cdp.call("Fetch.enable", patterns=[{"urlPattern": path}])
             turn[0] += 1
-            t0 = time.time()
+            cdp.events.clear()
             cdp.call("Page.navigate", url=srv.url + f"?at={DATE}T11:40:00Z&off=7200&r={turn[0]}#/")
-            came = h.wait_for(cdp, f"location.search.endsWith('&r={turn[0]}') && !!document.querySelector('.day-range') && !!({line})", timeout=12)
-            took = time.time() - t0
-            c.ok(bool(came) and took < 8 and cdp.value("!document.querySelector('.rg') && !document.querySelector('.today-hello').dataset.look"), f"the ring's {what} never answer: the Line shows", f"{took:.1f} s")
-            shot(f"stall-{what}")
+
+        def release():
+            cdp.sleep(50)  # the held requests are among the events
+            ids = [e["params"]["requestId"] for e in cdp.events if e.get("method") == "Fetch.requestPaused"]
+            for i in ids:
+                cdp.call("Fetch.continueRequest", requestId=i)
             cdp.call("Fetch.disable")
+            return len(ids)
+
+        stood_in = lambda: h.wait_for(cdp, f"location.search.endsWith('&r={turn[0]}') && !!document.querySelector('.day-range') && !!({line})", timeout=20)
+
+        held("*/js/lib/ring.js*")
+        more = ("/css/ring.css", "/js/lib/ring-calc.js", "/js/lib/ring-draw.js", "/js/lib/sky-photo.js")
+        until = time.time() + 20
+        while True:
+            cdp.sleep(200)
+            urls = [e["params"]["request"]["url"] for e in cdp.events if e.get("method") == "Network.requestWillBeSent"]
+            missing = [n for n in more if not any(u.endswith(n) for u in urls)]
+            if not missing or time.time() > until:
+                break
+        c.ok(not missing, "the ring's styles and modules are asked for while ring.js is still on the way", str(missing))
+        release()
+
+        # The same two files are asked for and never answer: the Line after a few seconds, and it stays. When they come
+        # late to a page nobody touched, the ring takes its place.
+        for path, what in (("*/js/lib/ring.js*", "code"), ("*/css/ring.css*", "styles")):
+            t0 = time.time()
+            held(path)
+            came = stood_in()
+            took = time.time() - t0
+            c.ok(bool(came) and cdp.value("!document.querySelector('.rg') && !document.querySelector('.today-hello').dataset.look"), f"the ring's {what} never answer: the Line shows", f"{took:.1f} s")
+            shot(f"stall-{what}")
             cdp.sleep(2000)
-            late = cdp.value("[performance.getEntriesByType('resource').some((e) => e.name.includes('/ring.')), document.querySelectorAll('.rg').length, document.querySelectorAll('.day-range').length]")
-            c.ok(late == [True, 0, 1] and store("st.get('look')") == "ring", f"{what} that come late change nothing, the choice stays", str(late))
+            c.ok(cdp.value("!document.querySelector('.rg') && !!document.querySelector('.day-range')") and store("st.get('look')") == "ring", f"{what} that never answer: the Line stays, the choice too")
+            n = release()
+            ring = h.wait_for(cdp, "!!document.querySelector('.rg-rows:not([hidden])') && !document.querySelector('.day-range')", timeout=15)
+            c.ok(n > 0 and bool(ring) and cdp.value("document.querySelectorAll('.rg').length") == 1, f"{what} that come late to an untouched page: the ring shows", str(n))
+
+        # Late to a page where words were typed: nothing moves and nothing is lost; the ring is there on the next visit.
+        held("*/css/ring.css*")
+        stood_in()
+        cdp.value("document.querySelector('.qa-text').focus(); true")
+        cdp.call("Input.insertText", text="Half typed idea")
+        h.settle(cdp, 700, 8000)
+        where = "(() => { const q = document.querySelector('.qa-text'); return [Math.round(q.getBoundingClientRect().top), Math.round(window.scrollY), q.value, document.activeElement === q]; })()"
+        was = cdp.value(where)
+        release()
+        h.wait_for(cdp, "[...document.styleSheets].some((s) => (s.href || '').endsWith('/css/ring.css'))", timeout=10)
+        cdp.sleep(1000)
+        now = cdp.value(where)
+        c.ok(was == now and was[2:] == ["Half typed idea", True] and cdp.value("!document.querySelector('.rg') && !!document.querySelector('.day-range')"), "a late ring moves nothing under typed words", f"{was} {now}")
+        cdp.value("location.hash = '#/settings'; true")
+        h.wait_for(cdp, "!!document.querySelector('#look [data-look-pick]')", timeout=20)
+        cdp.value("location.hash = '#/'; true")
+        ring = h.wait_for(cdp, "!!document.querySelector('.rg-rows:not([hidden])')", timeout=8)
+        c.ok(bool(ring) and cdp.value("document.querySelector('.qa-text').value") == "Half typed idea", "and on the next visit the ring shows, the words kept")
+        cdp.value("(() => { const q = document.querySelector('.qa-text'); q.value = ''; q.dispatchEvent(new Event('input', {bubbles: true})); })(); true")
         cdp.call("Network.setBlockedURLs", urls=["*/img/sky/*"])
         v = open_at(f"{DATE}T11:40:00Z", seen=False)
         c.ok(v is not None and not v["pic"] and not cdp.value("!!document.querySelector('.rg-pic img')"), "a picture that cannot load: the colour of the sky, no broken picture")
