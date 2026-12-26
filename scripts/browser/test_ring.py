@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Headless Chrome: the ring on Today at 375 x 812 (WIDTH=320 or 1440), with a fixed clock and zone.
 
-Run: python3 -I scripts/browser/test_ring.py   (needs Chrome; CHROME=path to override; SHOTS=dir saves screenshots)
+Run: python3 -I scripts/browser/test_ring.py   (needs Chrome; CHROME=path to override; SHOTS=dir saves screenshots;
+FONT=wide draws with letters as wide as those of a Linux machine and without Didot, which a Mac and an iPhone have)
 Made-up plans, a made-up place and a stand-in weather answer; no network. Checks: the ring is what a person sees who
 never chose; every timed plan of the day is a piece of the ring and a line of words, also 31 plans and plans at the same
 time; a plan name with markup in it stays text; a tap and a moving finger name the plan; a finger that starts on the ring
@@ -68,6 +69,30 @@ MANY = [[f"{7 + i // 2:02d}:{30 * (i % 2):02d}", f"{7 + (i + 1) // 2:02d}:{30 * 
 PICTURES = ["sky-day.jpg", "sky-sunrise.jpg", "sunset-denali.jpg", "sunset-lake.jpg", "night-tatra.jpg"]
 HEBREW = "פגישה עם Dana בקומה 3!"
 MARKUP = "<img src=x onerror=alert(1)><b>Bold</b>"
+WIDE = {"zimpost.css": "\n:root { --font: Verdana, 'DejaVu Sans', sans-serif; }\n", "ring.css": "\n.rg { --rg-show: var(--font-display); }\n"}
+TOUCHES = """window.__touch = []; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'scroll'])
+  addEventListener(k, (e) => setTimeout(() => { const l = __touch.at(-1); if (l && l[0] === k && l[2] === e.defaultPrevented) l[1] += 1; else __touch.push([k, 1, e.defaultPrevented]); }), {capture: true, passive: true}); true"""
+
+
+def widen(site):
+    """The served copy with wide letters from its first drawing on, and a manifest that knows the changed files."""
+    for name, css in WIDE.items():
+        with open(site / "css" / name, "a", encoding="utf-8") as f:
+            f.write(css)
+    mod = h._manifest_module()
+    mod.SITE = site
+    (site / "asset-manifest.json").write_text(json.dumps(mod.compute(), indent=1) + "\n")
+
+
+def finger_up(cdp, x, y, far=300, steps=15):
+    """One finger that goes `far` px up in small steps, waits (so the page does not glide on) and lets go. Each step is
+    sent when the one before was handled: a slow machine takes longer and does not get another gesture."""
+    cdp.call("Input.dispatchTouchEvent", type="touchStart", touchPoints=[{"x": x, "y": y}])
+    for i in range(1, steps + 1):
+        cdp.call("Input.dispatchTouchEvent", type="touchMove", touchPoints=[{"x": x, "y": y - far * i / steps}])
+        cdp.sleep(16)
+    cdp.sleep(150)
+    cdp.call("Input.dispatchTouchEvent", type="touchEnd", touchPoints=[])
 
 
 def main():
@@ -76,6 +101,8 @@ def main():
     c = h.Checks(f"ring-{width}")
     tmp = tempfile.mkdtemp(prefix="zp-ring-")
     h.build_release(Path(tmp) / "site")
+    if os.environ.get("FONT") == "wide":
+        widen(Path(tmp) / "site")
     sizes = {n: (h.ROOT / "site/img/sky" / n).stat().st_size for n in PICTURES}
     c.ok(max(sizes.values()) <= 160 * 1024, "each of the five pictures is at most 160 KB", str(sizes))
     # Without the worker and the cache a page asks for its files all at once: with Python's queue of 5 the test server
@@ -201,9 +228,10 @@ def main():
         # A finger that starts on the ring and moves up scrolls the page, and picks nothing.
         if width < 900:
             r = cdp.value(SEE)["ring"]
-            cdp.call("Input.synthesizeScrollGesture", x=r[0] + r[2] / 2, y=r[1] + r[2] * 0.93, yDistance=-300, gestureSourceType="touch", speed=800)
-            cdp.sleep(300)
-            c.ok(cdp.value("window.scrollY") > 150 and cdp.value(SEE)["centre"][-1] == "Collect the parcel", "a finger that starts on the ring scrolls the page and picks nothing", str(cdp.value("window.scrollY")))
+            cdp.value(TOUCHES)
+            finger_up(cdp, r[0] + r[2] / 2, r[1] + r[2] * 0.93)
+            h.wait_for(cdp, "window.scrollY > 150", timeout=3)
+            c.ok(cdp.value("window.scrollY") > 150 and cdp.value(SEE)["centre"][-1] == "Collect the parcel", "a finger that starts on the ring scrolls the page and picks nothing", f"{cdp.value('window.scrollY')} {r} {cdp.value(SEE)['centre']} {cdp.value('JSON.stringify(__touch)')}")
             cdp.value("window.scrollTo(0, 0); true")
 
         # 3. The unit is its own switch.

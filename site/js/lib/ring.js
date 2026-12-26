@@ -249,6 +249,7 @@ export async function mount(hello, { alive, onFail }) {
     fit(small);
   };
   // The words get as large as the circle allows: first a narrower column, then a smaller name, then all of it smaller.
+  // A name that is whole at some size is never cut; one that is too long for every size is cut at the largest that fits.
   const fit = (small) => {
     const flow = root.hasAttribute("data-flow");
     const set = (name, v) => box.style.setProperty(name, v);
@@ -268,13 +269,22 @@ export async function mount(hello, { alive, onFail }) {
     const mid = ring.getBoundingClientRect();
     const cy = mid.top + mid.height / 2;
     const fits = () => [...box.children].every((el) => { const b = el.getBoundingClientRect(); return el.scrollWidth <= el.clientWidth + 1 && [b.top, b.bottom].every((y) => Math.hypot(b.width / 2, y - cy) <= room); });
-    for (const all of [1, 0.88, 0.76]) for (const ts of [1, 0.92, 0.84, 0.76, 0.7]) for (const cw of [1.8, 1.65, 1.5, 1.35]) {
+    const name = box.querySelector(".rg-what");
+    const whole = () => !name || name.scrollHeight <= name.clientHeight + 1;
+    const size = (all, ts, cw) => {
       set("--cs", String(full * all));
       set("--ws", String(Math.max(0.87, all))); // never under 13 px
       set("--ts", String(ts));
       set("--cw", `${(room * cw).toFixed(1)}px`);
-      if (fits()) return;
+    };
+    let cut = null;
+    for (const all of [1, 0.88, 0.76]) for (const ts of [1, 0.92, 0.84, 0.76, 0.7]) for (const cw of [1.8, 1.65, 1.5, 1.35]) {
+      size(all, ts, cw);
+      if (!fits()) continue;
+      if (whole()) return;
+      cut ??= [all, ts, cw];
     }
+    if (cut) size(...cut);
   };
 
   const drawRows = (now, wx, nowMs, allDay) => {
