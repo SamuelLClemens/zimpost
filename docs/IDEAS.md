@@ -341,3 +341,5 @@ weather needs leaves the phone. The site blocks phone location today (`site/_hea
   grid, month grid with the day list below). Zimpost name, colours and type. Keep our simpler layer
   switching. Placed with DS-1 (on the phone pictures) and DS-2.
 - GAMES-LINK: a Games entry that links to the game on its own separate address, once that address exists.
+
+**DS-1 approved 2026-12-26** (owner, form in the CEO chat, relayed): "Yes to all 14 (Recommended)" to "Approve the new Zimpost look?". This includes colour blends outside the ring, a small burst on a tick and a small count such as 2 of 5, which change earlier rules in DESIGN.md. Apply in slices, DESIGN.md first. Proposal: workspace `reports/zimpost-design-system-2026-12-26/`.

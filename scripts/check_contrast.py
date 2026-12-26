@@ -37,6 +37,12 @@ TEXT_PAIRS += [("on-stripe", c) for c in STRIPES] + [("on-stripe", "text"), ("in
                ("down", "bg"), ("down", "surface"), ("down", "surface-2")]
 # Slice 2b (2026-12-03, logo palette): logo orange #F58220 is 2.35:1 on cream, so light mode uses the
 # darker #D45F00 (3.50:1 on the page, 3.74:1 on the card). Buttons keep their 1px --accent edge.
+# DS-1: words on the group tints, the sky blends and the night card; names on calendar blocks and bars.
+GROUPS = [("today", "cal-sun"), ("money", "cal-navy"), ("world", "cal-sky"), ("home", "cal-purple")]
+GROUNDS = [f"tint-{g}" for g, _ in GROUPS] + ["sky-dawn-a", "sky-day-a", "sky-dusk-a", "sky-dusk-b", "sky-end"]
+TEXT_PAIRS += [(fg, bg) for bg in GROUNDS for fg in ("text", "muted")]
+TEXT_PAIRS += [("night-on", "night-a"), ("night-on", "night-b")] + [("on-stripe", c) for c in CAL]
+UI_PAIRS += [(hue, f"tint-{g}") for g, hue in GROUPS] + [("surface", "up")]
 
 def parse(css):
     m = re.search(r"@media \(prefers-color-scheme: dark\)\s*\{(.*)\}\s*$", css, re.S)

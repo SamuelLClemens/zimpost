@@ -2,7 +2,7 @@
 .spt-ic-ball { stroke: var(--text); stroke-width: 3; fill: none; }
 .spt-ic-seam { stroke: var(--stripe-world); stroke-width: 3; fill: none; stroke-linecap: round; }
 .spt-add { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-.spt-add select { flex: 1; min-width: 0; min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.spt-add select { flex: 1; min-width: 0; min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }
 .spt-box { padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
 .spt-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .spt-lg { margin: 0; font-size: var(--fs-m); }

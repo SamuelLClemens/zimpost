@@ -296,8 +296,8 @@ Also taken from the two plans: 48 px targets for main actions (GPT), the five-se
 ## 6. What keeps it from being slop
 
 1. Every card gets its form from its content: a list is a list, a number is big, weather is a curve.
-2. The sky is the only decoration. A picture that shows the person's own facts is content, not decoration (section 4c). No gradients for effect, no icon in a coloured circle, no confetti.
-3. No pills or chips. Choices are plain words with an underline.
+2. A picture that shows the person's own facts is content, not decoration (section 4c). Sky blends, group colours, round icon chips and one small burst on a tick follow `docs/DESIGN.md` (DS-1, 2026-12-26).
+3. Pills and chips only as `docs/DESIGN.md` names them (part of day, layers).
 4. Every line says something true and useful. No cut-off sentence.
 5. Logo orange means "do this" and nothing else (decision 29).
 6. Fraunces for the day and big moments, the system font for the rest.

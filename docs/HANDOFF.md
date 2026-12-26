@@ -1,32 +1,33 @@
-# Handoff: 2026-12-25 (MP-3 short Today; earlier in git)
+# Handoff: 2026-12-26 (the ring on Today; earlier in git)
 
 ## Shipped
-- MP-3, a short Today: one large thing, two small ones, then an end; Today, Later or Drop for due tasks; This Evening;
-  a fuller backup that restores on an empty phone. Spec and limits: `docs/mp3-short-today.md`. Branch `feat/mp3-short-today`.
-- Also live: news and sports folding (PR 207).
+- Today shows the day as a ring; Settings can switch back to the Line. PR 209, `10bbea2`.
+- The ring still shows on a slow connection. PR 210, `17f04b4`. Both live.
+- MP-3 (short Today, PR 208): `docs/mp3-short-today.md`. In ring mode its first-screen layout does not apply.
 
 ## Verified
-- `check.py` green; Today and backup browser tests green. A reviewer who did not build it could not lose a task in any test
-  (old and new backup files, empty profile, failed and full storage, midnight, offline). Screen mark 40 of 50, the bar, with no margin.
+- CI green on both PRs; a checker who did not build the ring lost no data and found no hidden plan.
+- Live at 375 px, simulated slow 4G: ring 1.4 s after "Skip for now" (3 of 3); reload with service worker keeps it.
 
 ## Not done / known issues
-- A very long title, and 320 px width, do not fit the first screen. "Next" answers take two taps.
-- Undo focus in the To-do, Shopping and Calendar cards is untested. With storage still full, an undone Drop can return to the bin.
-- Not tried: a real iPhone or Safari, a screen reader, real key presses.
-- CSS budget: about 60 bytes left. The next style change needs a cut first.
-- Still open from before: see git history of this file (games stage 1, home page plan HR, PR 202, MP-1b and MP-1c limits).
+- Not tried: a real iPhone, Safari, a screen reader, clock-change days, town and sky on the live site.
+- The ring has no hold-to-add; the moon can cover the sun; Now and Next sit lower on a phone.
+- Now card misplaces "!" in Hebrew titles; with typed text, a return to the Line can box "Now".
+- A new visitor on Today sees "Needs attention" on the News card: cause not checked.
+- From MP-3: Undo focus in card lists is untested; CSS budget is tight (cut before adding).
 
 ## Playbook changes
-- None.
+- Section 7: CI fonts are wider than this Mac's; measure lazy screen parts on slow 4G.
+- Section 9: owner decisions of 2026-12-26 (design system first).
 
 ## Open decisions (need the owner)
-1. Home page plan and design questions, closing PR 202.
-2. Games stage 1. On the phone: heading typeface, Stocks key, calendars, notes folders, quiz, update paths.
-3. `www.zimpost.com` redirect; Cloudflare Web Analytics off; Google OAuth client.
-4. Legal list (`docs/news-design.md` 11, 14.5), child accounts, sharing gates.
+- None for the new look: approved 2026-12-26, all 14 changes. Older open items: git history of this file.
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/MyDay.
-> Read CLAUDE.md, docs/HANDOFF.md and MP-4 in `docs/MASTER-PLAN.md`. Build MP-4, a true first day. Do not start MP-5.
-> Done when: a test person without a key has a working day and the privacy table matches the real network calls.
-> The ring belongs to its own chat: do not touch it.
+> Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/MyDay. Own worktree and branch.
+> Read CLAUDE.md, this file and the "Added 2026-12-26" block and DS-1 approval in docs/IDEAS.md.
+> First slice: write the approved tokens and parts into DESIGN.md and site/css tokens; then one screen per slice, Today first.
+> Done when (each slice): the approved look at 375 and 1440 px, checked by someone who did not build it, merged and live.
+> Fix on the way: week view and month cells clip names at 375 px; News card "Needs attention"; encoded-path headers
+> (workspace report `zimpost-open-items-2026-12-26.md`).
+> No new slice at 72% weekly usage; pause at 73%. Out of scope: Gravitiest, the 3D step, circle scoring, MP-4.
