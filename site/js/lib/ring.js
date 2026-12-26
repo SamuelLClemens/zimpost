@@ -4,7 +4,8 @@
 // picture that fits the light. Under it every plan stands in words: nothing is left out, however many there are.
 // It reads what the Line reads (lib/day-source.js): no network call of its own but the app's own pictures, no location
 // request, nothing stored but those pictures (lib/sky-photo.js). Times follow this phone's clock.
-// If anything here fails, mount() rejects or calls onFail, and Today shows the Line (screens/today.js).
+// If anything here fails, mount() rejects or calls onFail, and Today shows the Line (screens/today.js, which also loads
+// css/ring.css: mount() is called once the styles are in).
 import * as pieces from "./pieces.js";
 import * as units from "./units.js";
 import { esc } from "./dom.js";
@@ -30,20 +31,6 @@ const finite = (x) => typeof x === "number" && Number.isFinite(x);
 
 let live = 0; // rings drawn and not yet gone; the browser test reads it to prove no timer is left behind
 export const active = () => live;
-
-// Resolves when the styles are in. Without them there is no ring: the caller shows the Line.
-let style = null;
-function loadStyle() {
-  if (!style) style = new Promise((resolve, reject) => {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = new URL("../../css/ring.css", import.meta.url).href;
-    link.onload = () => resolve();
-    link.onerror = () => { link.remove(); style = null; reject(new Error("ring styles")); };
-    document.head.appendChild(link);
-  });
-  return style;
-}
 
 // The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
 const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
@@ -74,7 +61,6 @@ function heights(date, place, alt) {
 
 // Draws the ring into `hello`, the top slot of Today. Resolves with { update(data), stop() }.
 export async function mount(hello, { alive, onFail }) {
-  await loadStyle();
   if (!alive()) return { update() {}, stop() {} };
   const place = savedPlace();
   const pid = place ? weatherPid(place) : null;

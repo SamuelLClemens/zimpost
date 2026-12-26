@@ -1,5 +1,5 @@
 {
- "version": "57b98adc42",
+ "version": "9663671e47",
  "files": {
   "index.html": "b0d932054715",
   "sw.js": "4be8185d6140",
@@ -114,7 +114,7 @@
   "js/lib/reminders.js": "9b54225125bf",
   "js/lib/ring-calc.js": "982254374c4a",
   "js/lib/ring-draw.js": "c7bfee6ca05c",
-  "js/lib/ring.js": "8a26a0d44e10",
+  "js/lib/ring.js": "bda1880ff36d",
   "js/lib/save-bar.js": "f8693337ed85",
   "js/lib/save-state.js": "9509188e14be",
   "js/lib/search-index.js": "302e3f071627",
@@ -166,7 +166,7 @@
   "js/screens/settings-look.js": "4c2bb61c4662",
   "js/screens/settings-secrets.js": "385db108fa74",
   "js/screens/settings.js": "35fd31d4ef28",
-  "js/screens/today.js": "e3241a694f4f",
+  "js/screens/today.js": "c5d0700471c4",
   "js/widgets/budget.js": "9d58be945506",
   "js/widgets/calendar.js": "5b748ee605ac",
   "js/widgets/calm.js": "828f765cc5b7",

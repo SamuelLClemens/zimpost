@@ -22,7 +22,24 @@ import { whenText } from "../lib/when-text.js";
 
 // Weather, then the cards that say something Now and Next do not; To-do and Calendar repeat them and come after.
 const ORDER = ["weather", "news", "stocks", "budget", "people", "habits", "todo", "calendar", "mycal", "shopping", "notes", "tools", "calm", "glance"];
-const RING_WAIT = 4000; // ms for the ring's code and styles, then the Line shows
+const RING_WAIT = 4000; // ms for the ring's code and styles, then the Line stands in
+// All the ring needs, asked for in one go (test_ring.py keeps the list whole).
+const RING_FILES = ["day-source.js", "dayline-calc.js", "moon-calc.js", "places-time.js", "ring-calc.js", "ring-draw.js", "sky-photo.js", "weather.js", "wx-ui.js"];
+let ringLoad = null; // resolves with lib/ring.js once its code and styles are in
+function loadRing() {
+  return (ringLoad ||= Promise.all([
+    import("../lib/ring.js"),
+    new Promise((resolve, reject) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = new URL("../../css/ring.css", import.meta.url).href;
+      link.onload = resolve;
+      link.onerror = () => { link.remove(); reject(new Error("ring styles")); };
+      document.head.appendChild(link);
+    }),
+    ...RING_FILES.map((file) => import(`../lib/${file}`)),
+  ]).then((all) => all[0], (err) => { ringLoad = null; throw err; }));
+}
 // The part of the day, a quiet word over the date (hours 5-10, 11-16, 17-22, else night).
 const DAY_PARTS = ["today.partMorning", "today.partAfternoon", "today.partEvening", "today.partNight"];
 const rank = (card) => { const i = ORDER.indexOf(card.type); return i < 0 ? ORDER.length : i; };
@@ -75,6 +92,9 @@ function row(it, today, more, brief) {
 
 export function render(root) {
   root.dataset.screen = "today";
+  if (look.get() === "ring") loadRing().catch(() => {}); // ahead of the cards' own files
+  let touched = false; // a late ring takes the Line's place only on a page nobody has used
+  for (const type of ["pointerdown", "keydown", "input", "click", "wheel"]) window.addEventListener(type, () => { touched = true; }, { once: true, capture: true, passive: true });
   renderStack(root, null, { rank, tiles: true });
   const stack = root.querySelector(".stack");
   const alive = () => root.isConnected;
@@ -127,6 +147,7 @@ export function render(root) {
   let day = null;
   let drawing = 0;
   let shown = "";
+  let waiting = false; // the ring came late: it is drawn on the next visit
   const asLine = () => {
     if (!alive()) return;
     const mine = ++drawing;
@@ -161,18 +182,29 @@ export function render(root) {
     hello.dataset.look = "ring";
     under?.remove(); // the ring has the weather in it
     hello.style.setProperty("min-height", window.innerWidth < 900 ? "calc(min(100vw, 560px) + 22px)" : "min(100vh - 136px, 640px)");
-    // Whatever goes wrong with the ring, now or later, or when it does not come in time, the Line takes its place; the
-    // person's choice stays as it is.
+    // Whatever goes wrong with the ring, now or later, the Line takes its place; the person's choice stays as it is.
+    // When it does not come in time the Line stands in, and the ring follows without moving anything in use.
     const toLine = () => { if (wanted()) asLine(); };
-    const late = setTimeout(toLine, RING_WAIT);
-    import("../lib/ring.js").then((m) => m.mount(hello, { alive: wanted, onFail: toLine }))
-      .then((ring) => { clearTimeout(late); if (wanted()) { day = ring; day.update(last); } }).catch(() => { clearTimeout(late); toLine(); });
+    const late = setTimeout(() => {
+      if (!wanted()) return;
+      asLine();
+      const standIn = drawing;
+      loadRing().then(() => {
+        if (!alive() || standIn !== drawing) return;
+        if (touched || root.hidden || window.scrollY > 0) waiting = true;
+        else drawTop();
+      }, () => {});
+    }, RING_WAIT);
+    loadRing().then((m) => {
+      clearTimeout(late);
+      return wanted() && m.mount(hello, { alive: wanted, onFail: toLine }).then((ring) => { if (wanted()) { day = ring; day.update(last); } });
+    }).catch(() => { clearTimeout(late); toLine(); });
   };
-  const drawTop = () => { shown = look.get(); if (shown === "ring") asRing(); else asLine(); };
+  const drawTop = () => { waiting = false; shown = look.get(); if (shown === "ring") asRing(); else asLine(); };
   // Runs after the shell has shown or hidden this page for the new address.
   const onRoute = () => {
     if (!alive()) window.removeEventListener("hashchange", onRoute);
-    else if (!root.hidden && look.get() !== shown) {
+    else if (!root.hidden && (waiting || look.get() !== shown)) {
       drawTop();
       document.getElementById("page-title")?.focus({ preventScroll: true }); // as on a fresh visit: the slot took the heading with it
     }
