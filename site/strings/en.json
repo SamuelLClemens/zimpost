@@ -337,6 +337,7 @@
  "shell.notSaved": "Not saved, {reason}",
  "shell.pageCouldNotLoad": "This page could not load.",
  "shell.phoneCheckup": "Phone Checkup",
+ "shell.gravitiest": "Gravitiest",
  "shell.privacy": "Privacy",
  "shell.retryNow": "Retry now",
  "shell.notSavedHint": "Your change is kept on this screen until it saves.",
