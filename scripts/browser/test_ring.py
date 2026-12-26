@@ -6,8 +6,8 @@ FONT=wide draws with letters as wide as those of a Linux machine and without Did
 Made-up plans, a made-up place and a stand-in weather answer; no network. Checks: the ring is what a person sees who
 never chose; every timed plan of the day is a piece of the ring and a line of words, also 31 plans and plans at the same
 time; a plan name with markup in it stays text; a tap and a moving finger name the plan; a finger that starts on the ring
-still scrolls the page; the temperature is its own switch; words on each of the five pictures keep 4.5:1 (measured on a
-screenshot with the words hidden); an empty day, only all-day plans, no town, a failed calendar, polar day and night;
+still scrolls the page; the temperature is its own switch; words on each of the five pictures keep 4.5:1 (measured under
+and around the letters, the words hidden); an empty day, only all-day plans, no town, a failed calendar, polar day and night;
 offline with the pictures saved, in a store of their own; Ring or Line in Settings holds over a reload; when the ring's
 code or its styles cannot load the Line shows and the choice is untouched, and with the Line chosen no ring file is
 asked for; nothing stored is changed by opening Today; no console errors; no sideways scroll; no timer left behind.
@@ -95,6 +95,18 @@ def finger_up(cdp, x, y, far=300, steps=15):
     cdp.call("Input.dispatchTouchEvent", type="touchEnd", touchPoints=[])
 
 
+def behind(dark, light, bare, near=2):
+    """The brightest pixel of `bare` (the words hidden) under the letters and up to `near` px around them. The letters are
+    where the same words in black and in white differ, on any ground. No letters found: white, so the check fails."""
+    (w, bpp, a), (_, _, b), (_, _, ground) = dark, light, bare
+    spots = set()
+    for y, (p, q) in enumerate(zip(a, b)):
+        for x in range(w):
+            if any(abs(p[x * bpp + k] - q[x * bpp + k]) > 8 for k in range(3)):
+                spots.update((i, j) for j in range(max(0, y - near), min(len(ground), y + near + 1)) for i in range(max(0, x - near), min(w, x + near + 1)))
+    return max((pixels.luminance(*ground[j][i * bpp:i * bpp + 3]) for i, j in spots), default=1)
+
+
 def main():
     width = int(os.environ.get("WIDTH", "375"))
     height = 900 if width >= 900 else 812
@@ -160,15 +172,19 @@ def main():
             c.ok(not missing, f"{label}: each plan stands in words with its time", str(missing))
 
         def contrast(label):
-            """The middle words over the picture: the brightest pixel of each word's box, the words hidden."""
+            """The middle words over the picture: the brightest pixel behind the letters. Not of the word's box: a wide font's
+            box is taller than its digits, and its empty corners reach past the round picture."""
             cdp.value("window.scrollTo(0, 0); true")
-            boxes = cdp.value("[...document.querySelectorAll('.rg-centre p')].map((p) => { const g = document.createRange(); g.selectNodeContents(p); const b = g.getBoundingClientRect(); return [b.left, b.top + scrollY, b.width, b.height]; })")
+            boxes = cdp.value("[...document.querySelectorAll('.rg-centre p')].map((p) => { const g = document.createRange(); g.selectNodeContents(p); const b = g.getBoundingClientRect(); return {x: b.left, y: b.top + scrollY, width: b.width, height: b.height, scale: 1}; })")
             ink = cdp.value("[...document.querySelectorAll('.rg-centre p')].map((p) => getComputedStyle(p).color)")
-            cdp.value("for (const e of document.querySelectorAll('.rg-centre p, .rg-centre small')) e.style.setProperty('color', 'transparent', 'important'); true")
-            cdp.sleep(120)
-            worst = min(pixels.ratio_white(pixels.brightest(cdp, b)) for b in boxes)
+            seen = []
+            for colour in ("black", "white", "transparent"):
+                cdp.value(f"for (const e of document.querySelectorAll('.rg-centre p, .rg-centre small')) e.style.setProperty('color', '{colour}', 'important'); true")
+                cdp.sleep(120)
+                seen.append([pixels.decode(base64.b64decode(cdp.call("Page.captureScreenshot", format="png", clip=b)["data"])) for b in boxes])
+            worst = min(pixels.ratio_white(behind(*word)) for word in zip(*seen))
             cdp.value("for (const e of document.querySelectorAll('.rg-centre p, .rg-centre small')) e.style.removeProperty('color'); true")
-            c.ok(worst >= 4.5 and set(ink) == {"rgb(255, 255, 255)"}, f"{label}: white words keep 4.5:1 on the brightest pixel of the picture", f"{worst:.2f} {ink}")
+            c.ok(worst >= 4.5 and set(ink) == {"rgb(255, 255, 255)"}, f"{label}: white words keep 4.5:1 on the brightest pixel behind the letters", f"{worst:.2f} {ink}")
 
         store("(st.set('fmt', {clock: '24', date: 'dm', units: 'metric'}), true)")
 
