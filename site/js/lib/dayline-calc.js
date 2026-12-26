@@ -11,7 +11,8 @@ const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const toMin = (hm) => (HM.test(hm || "") ? Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5)) : null);
 export const toHm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
-// { timed: [{ start, end (null for a point), title }], allDay: [title] } for `today`.
+// { timed: [{ start, end (null for a point), title }], allDay: [title] } for `today`. What began on an earlier day starts
+// at 0 and has `from`, the minute it really began at.
 // An end past midnight counts on from 24:00 (1500 is 01:00 tomorrow), so the line can say when it is really over.
 // `endDate` (diary events) covers an event of more than one day; without it an end before the start means overnight.
 export function dayItems({ tasks, events, today }) {
@@ -40,7 +41,7 @@ export function dayItems({ tasks, events, today }) {
       if (earlier ? last >= today && total > 0 : total > start) end = total;
     }
     if (e.date === today) { timed.push({ start, end, title: e.title }); continue; }
-    if (end !== null) timed.push({ start: 0, end, title: e.title }); // began earlier
+    if (end !== null) timed.push({ start: 0, end, title: e.title, from: start }); // began earlier
   }
   timed.sort((a, b) => a.start - b.start || (b.end || b.start) - (a.end || a.start) || (a.title < b.title ? -1 : 1));
   return { timed, allDay };

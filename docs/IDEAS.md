@@ -330,3 +330,14 @@ weather needs leaves the phone. The site blocks phone location today (`site/_hea
 - **Voice notes through a Siri shortcut.** Start a voice note or a typed note from a Siri shortcut. Check what an installed web app on the iPhone allows before building.
 - **Sleep and health data.** Bring in sleep and health readings. Check feasibility first: what a web app can read at all, and what would have to leave the phone. The typed sleep log (MP-8d) is separate.
 - Comedy notes as their own tool: already listed above (2026-12-25, CEO form).
+
+## Added 2026-12-26 (owner, relayed)
+
+- DS-1: one design-system page (type, spacing, colour tokens, 6 to 8 parts). Target looks: Apple Health,
+  Apple Fitness, Shopify, Hex, Framer, Duolingo, Opal, Apple Wallet, Tiimo, Lumy, Elevate, Polarsteps,
+  Orbit (which app: not yet known). Ideas only, no copied assets. One approval on phone pictures.
+- DS-2: apply it to every screen in one pass.
+- CAL-G: calendar screens in the style of Google Calendar (day, week, month, coloured blocks on a time
+  grid, month grid with the day list below). Zimpost name, colours and type. Keep our simpler layer
+  switching. Placed with DS-1 (on the phone pictures) and DS-2.
+- GAMES-LINK: a Games entry that links to the game on its own separate address, once that address exists.

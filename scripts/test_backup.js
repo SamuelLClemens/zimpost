@@ -66,6 +66,18 @@ const again = await backup.build({ store: s2, pieces: p2 });
 eq(JSON.parse(again).pieces, JSON.parse(text).pieces, "second backup has the same pieces");
 eq(JSON.parse(again).layout, JSON.parse(text).layout, "second backup has the same layout");
 
+// ---------- the look of Today (Ring or Line) goes with the backup; what is no such choice is left out
+{
+  const withLook = (v) => { const f = JSON.parse(text); if (v === undefined) delete f.settings.look; else f.settings.look = v; return backup.parse(JSON.stringify(f)); };
+  const made = JSON.parse(await backup.build({ store: mkStore({ ...seed, look: "line" }), pieces: mkPieces([]) }));
+  eq(made.settings.look, "line", "the look is in the file");
+  for (const v of ["ring", "line"]) eq(withLook(v).data.settings.look, v, "look " + v + " is read");
+  for (const v of ["<b>", 1, null, {}, "RING"]) { const p = withLook(v); eq([p.ok, p.data.settings.look], [true, undefined], "no such look is left out: " + JSON.stringify(v)); }
+  const phone = mkStore({ ...seed, look: "line" });
+  ok((await backup.restore(withLook(undefined).data, { store: phone, pieces: mkPieces([]) })).ok, "an older file restores");
+  eq(phone.d.look, "line", "an older file without a look keeps the choice made here");
+}
+
 // ---------- no secrets, no secret store
 for (const v of [FAKE_KEY, FAKE_LINK, "secretNote", "big cache", "calcache"]) ok(!text.includes(v), "file holds no " + v);
 ok(!/"keys"|zimpost-secrets|"secrets"|"links"|"appKey"/.test(text), "file names no secret store or field");

@@ -167,7 +167,7 @@ def run(width, dark, he, full):
         ok_rows = h.wait_for(cdp, "(() => { const v = Object.fromEntries([...document.querySelectorAll('.set-li')].map((l) => [l.querySelector('.set-label').textContent, l.querySelector('.set-value').textContent])); return v['App key'] === 'Set' && v['Calendar links'] === 'Set' && v['Weather places'] === '1 place' && v['Saved stories storage'] !== 'Checking'; })()", timeout=30)
         c.ok(bool(ok_rows), "the rows are filled in (secrets and storage answered, waited up to 30 s)")
         rows = cdp.value(ROWS)
-        c.ok(len(rows) == 8, "Settings lists eight rows in four groups", str(rows))
+        c.ok(len(rows) == 9, "Settings lists nine rows in four groups", str(rows))
         values = dict(rows)
         c.ok(values.get("Weather places") == "1 place", "the places row shows its value", str(values))
         c.ok(values.get("App key") == "Set" and values.get("Calendar links") == "Set", "the secret rows show only Set", str(values))

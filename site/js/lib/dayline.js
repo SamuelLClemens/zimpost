@@ -7,8 +7,6 @@
 // Under it (ZP-MP-1b) the day's weather as a picture and a sentence, from the reading the place's weather card already
 // holds (lib/daywx.js): no network call of its own.
 import { moonIcon, line } from "./line-icons.js";
-import * as places from "./places.js";
-import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
 import { esc } from "./dom.js";
 import { t } from "./i18n.js";
@@ -22,21 +20,11 @@ import * as units from "./units.js";
 import { appKey } from "./secrets.js";
 import { dayWeather } from "./daywx-calc.js";
 import { picture, sentence, readout, share, xPct } from "./daywx.js";
+import { savedPlace, weatherPid, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
 import { dayItems, firstMinute, at, toHm, STEP, LAST } from "./dayline-calc.js";
 
 const MIN = 60 * 1000;
 const finite = (x) => typeof x === "number" && Number.isFinite(x);
-
-// The saved place is the first place the person typed in Settings (places.js). Its time zone is the one its weather card
-// last read; without a reading the phone's own zone is used.
-const savedPlace = () => places.list().find((x) => x && finite(x.lat) && finite(x.lon)) || null;
-function weatherPid(place) {
-  const card = layout.cards().find((c) => c && c.type === "weather" && !c.removed && c.config && c.config.placeId === place.id);
-  return card ? card.pieceId || `p-${card.cid}` : null;
-}
-async function readingOf(pid) {
-  try { return await pieces.handle(pid, "weather", "doc").read(); } catch (err) { return null; }
-}
 
 let live = 0; // lines drawn and not yet gone; the browser test reads it to prove no timer is left behind
 export const active = () => live;
@@ -46,17 +34,6 @@ let kept = null; // { min, day }: a dragged dot outlives a redraw of Today, for 
 const ARC_TOP = 6, ARC_BASE = 26;
 const arcY = (f) => ARC_BASE - (ARC_BASE - ARC_TOP) * Math.sin(Math.PI * f);
 const ARC = Array.from({ length: 41 }, (_, i) => `${i ? "L" : "M"}${i * 2.5} ${arcY(i / 40).toFixed(2)}`).join("");
-
-const clockWords = (min) => timeText(Math.floor(min / 60) % 24, min % 60, prefs().clock);
-export function duration(min) {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  if (!h) return t("day.minutes", { m });
-  return m ? t("day.hoursMinutes", { h, m }) : t("day.hours", { h });
-}
-
-// A title typed in a right-to-left language keeps its own direction inside the English words around it.
-const own = (text) => String.fromCharCode(0x2068) + text + String.fromCharCode(0x2069);
 
 // What the line says at one minute: { title, sub }.
 export function say(timed, min) {
@@ -174,7 +151,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
         text = sentence(m, fmt);
         const html = picture(m, fmt);
         if (html !== wxHtml) { wxHtml = html; pic.innerHTML = html; }
-        const gap = finite(reading.utcOffset) ? Math.round((reading.utcOffset + new Date(nowMs).getTimezoneOffset() * 60) / 60) : 0;
+        const gap = zoneGap(reading.utcOffset, nowMs);
         if (gap) notes.push(t(gap > 0 ? "daywx.ahead" : "daywx.behind", { time: duration(Math.abs(gap)) }));
         const mark = pic.querySelector(".wx-mark");
         mark.setAttribute("x1", xPct(m, min));

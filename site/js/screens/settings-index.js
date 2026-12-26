@@ -11,10 +11,12 @@ import * as secrets from "../lib/secrets.js";
 import { esc } from "../lib/dom.js";
 import { icon } from "../lib/icons.js";
 import { t } from "../lib/i18n.js";
+import { lookName } from "./settings-look.js";
 
 // id: the section the row opens. group picks the chip colour. value() is read at draw time.
 const ROWS = [
   { id: "places", group: "home", icon: "partly", label: "settings.places", value: () => { const n = places.list().length; return n ? t("settings.vPlaces", { n }) : t("settings.vNone"); } },
+  { id: "look", group: "home", icon: "glance", label: "settings.look", value: lookName },
   { id: "whatshows", group: "home", icon: "tasks", label: "settings.whatShows", value: () => { const all = layout.cards().filter((c) => !c.removed); return t("settings.vShown", { shown: all.filter((c) => !c.hidden).length, total: all.length }); } },
   { id: "quiz-card", group: "home", icon: "calm", label: "settings.quiz", value: () => { const s = (store.get("quiz") || {}).state; return t(s === "done" ? "settings.vDone" : s === "skipped" ? "settings.vSkipped" : "settings.vNotTaken"); } },
   { id: "calendars", group: "today", icon: "calendar", label: "settings.calendars", value: () => { const all = cals.list(); return all.length ? t("settings.vShown", { shown: all.filter((c) => c.enabled).length, total: all.length }) : t("settings.vNone"); } },
