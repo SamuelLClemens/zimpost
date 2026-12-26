@@ -20,12 +20,18 @@
 ## Open decisions (need the owner)
 - None.
 
+## DS-1 Today A: state (branch `feat/ds1-today`, not pushed, no PR)
+- Verified locally (reported by the build helper, not re-run by the manager): check.py; test_ring (375, wide font,
+  320, 1440), test_steady, today, today_tiles, postmark, a11y, a11y_forms, targets, taps, bar_slot, rtl, dayline, shell.
+- Not verified: independent checker, manager's own look at the screenshots, CI, live site, a real iPhone.
+- Open: boot JS has 15 bytes free; an empty day shows about 65 px blank inside the sheet; `art.dial` in
+  ring-draw.js is unused; events show a calendar icon (the picture shows category icons).
+
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Continue in worktree `.claude/worktrees/zp-ds1-today`, branch `feat/ds1-today`
-> (committed locally, not pushed, no PR). Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last section).
-> 1. DS-1 Today A (plan sheet): run check.py, test_ring.py (also FONT=wide, WIDTH=320 and 1440), test_steady.py
->    and test_today*.py; compare screenshots with the approved picture at 375 and 1440 px, light and dark; a checker
->    who did not build it; one push, PR, merge on green, prove live. Tasks still show twice (sheet and Now/Next)
->    until part B puts Later and Drop on the row.
+> Model: Sonnet. Effort: medium. Continue in worktree `.claude/worktrees/zp-ds1-today`, branch `feat/ds1-today`.
+> Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last section).
+> 1. DS-1 Today A: run check.py; have a checker who did not build it compare 375 and 1440 px, light and dark, with
+>    the approved picture (SHOTS=dir with test_ring.py); one push, PR, merge on green, prove live. Tasks still show
+>    twice (sheet and Now/Next) until part B puts Later and Drop on the row.
 > 2. Then "Header and taps", then DS-1 Today B (order in docs/IDEAS.md, not yet approved by the owner).
 > Weekly stop: 75%. Questions and reports go to the CEO chat (line 1 of /Users/zim/HQ/CEO-NOW.md).
