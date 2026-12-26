@@ -12,6 +12,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -84,7 +85,12 @@ def run(c, width, scheme, missing):
             return
         # Letters outside the file (a typed title) must come whole from the fallback, never as letter plus loose accent.
         cdp.value("document.querySelector('.now-title').textContent = '\\u1ec7\\u1ee3'; true")
-        other = families(cdp, ".now-title")
+        # Chrome reports no font until the new text is painted: wait for one, at most 5 s.
+        for _ in range(50):
+            other = families(cdp, ".now-title")
+            if other:
+                break
+            time.sleep(0.1)
         c.ok(other and "Fraunces" not in "".join(other), f"{label}: accented letters outside the files come from one system font", str(other))
         cdp.value("document.querySelector('.now-title').textContent = 'Z\\u00fcrich, \\u0141\\u00f3d\\u017a'; true")
         cdp.value("document.fonts.load('600 26px Fraunces', document.querySelector('.now-title').textContent).then(() => true)", wait=True)
