@@ -12,7 +12,7 @@
 .mls-dh { margin: 0; font-size: var(--fs-m); }
 .mls-slot { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: var(--sp-2); }
 .mls-slot label { font-size: var(--fs-s); color: var(--muted); }
-.mls-slot input, .mls-form input, .mls-form textarea { min-width: 0; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-card); padding: 0 var(--sp-3); }
+.mls-slot input, .mls-form input, .mls-form textarea { min-width: 0; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }
 .mls-slot input, .mls-form input { min-height: 44px; }
 .mls-form textarea { padding: var(--sp-2) var(--sp-3); line-height: 1.4; resize: vertical; }
 .mls-form { display: grid; gap: var(--sp-2); }
