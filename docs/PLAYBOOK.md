@@ -56,7 +56,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - 2026-12-23: a clean Today is redrawn on every return to the app (`app.js`); view state to keep lives in module memory (the Dayline's `kept`), not in a filled field.
 - 2026-12-23: the quick add word reader loads with the bar; a browser test waits for its chips before it reads them.
 - 2026-12-23: a block that loads late needs its room reserved on phone and desktop, or `test_steady.py` fails (run it for any Today change).
-- 2026-12-24: a class with `display` beats the `hidden` attribute (`.sec`): add `[hidden]{display:none}`, then measure layout shift again.
+- 2026-12-24: a class with `display` beats the `hidden` attribute (`.sec`): add `[hidden]{display:none}`, then measure layout shift again. 2026-12-26: CI is Linux with wider fonts (`FONT=wide python3 scripts/browser/test_ring.py`); a lazy screen part asks for all its files in one go and is measured on slow 4G.
 
 ## 8. Needs the owner
 - Accounts, sign-ins, secrets, calendar links, the app key: the owner types them, never Claude.
