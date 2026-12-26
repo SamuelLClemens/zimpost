@@ -1,6 +1,6 @@
 // Runs with: jsc -m scripts/test_ring_calc.js. The sums of the ring: made-up days, zones written out, no network.
 import {
-  pointAt, minuteAt, minuteOn, skyMarks, skyColour, skyBand, hoursOf, values, cover, between, nextRain, plansOnRing,
+  pointAt, minuteAt, minuteOn, skyMarks, skyColour, skyBand, hoursOf, values, cover, between, nextRain, plansOnRing, isOver,
 } from "../site/js/lib/ring-calc.js";
 import { dayItems } from "../site/js/lib/dayline-calc.js";
 import { instantOf, shiftDate } from "../site/js/lib/places-time.js";
@@ -111,6 +111,11 @@ const line = crowd(31, (i) => hm(540 + i * 2), "");
 eq("31 points two minutes apart: none covers another, none is lost", [line.length, covers(line), Math.max(...line.map((x) => x.lane)) < line[0].of], [31, false, true]);
 eq("a lane is always inside the group's width", crowd(31, (i) => hm(480 + i * 20), "16:00").every((x) => x.lane < x.of), true);
 eq("the title and the start stay as they were", crowd(3, () => "09:00", "").map((x) => [x.title, x.start, x.end]), [["P0", 540, null], ["P1", 540, null], ["P2", 540, null]]);
+eq("from yesterday: the real start is kept for the words", plans([ev("Shift", "22:00", "06:00", "2027-01-19")])[0].from, 1320);
+const short = plans([ev("B", "14:00", "14:05")])[0];
+eq("a five minute plan is over at its end, not at the end of its piece", [844, 845, 848].map((m) => isOver(short, m)), [false, true, true]);
+eq("a point is over when its piece is", [848, 852].map((m) => isOver(plans([ev("A", "14:00")])[0], m)), [false, true]);
+eq("a plan past midnight is not over today", isOver(late, 1439), false);
 eq("an all-day plan is not on the ring", plans([ev("Holiday", "")]), []);
 eq("nothing planned", plansOnRing([]), []);
 eq("the spring day still has its start", instantOf("2027-03-28", 0, PARIS), at("2027-03-27T23:00"));

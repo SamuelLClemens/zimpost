@@ -24,6 +24,8 @@ eq("on its second day it is on from midnight", items([{ ...ev("Fair", "09:00", "
 eq("on its third day and later it is still on", items([{ ...ev("Fair", "09:00", "17:00", "2026-12-20"), endDate: "2026-12-24" }]), [["Fair", 0, 2460]]);
 eq("one that ended before today is gone", items([{ ...ev("Fair", "09:00", "17:00", "2026-12-20"), endDate: "2026-12-22" }]), []);
 eq("yesterday's overnight event carries into this morning", items([ev("Night shift", "22:00", "06:00", Y)]), [["Night shift", 0, 360]]);
+const began = (events) => dayItems({ tasks: [], events, today: T }).timed.map((x) => [x.start, x.from]);
+eq("what began earlier keeps its real start beside it, what began today has none", began([ev("Night shift", "22:00", "06:00", Y), ev("Call", "09:30", "10:00")]), [[0, 1320], [570, undefined]]);
 eq("yesterday's ordinary events are not listed", items([ev("Old", "10:00", "11:00", Y), ev("Old allday", "", "", Y, true)]), []);
 eq("the line starts at 6 AM", firstMinute([], 9 * 60), 360);
 eq("and earlier when the clock is earlier", firstMinute([], 4 * 60 + 20), 240);

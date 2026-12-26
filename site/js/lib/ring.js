@@ -16,7 +16,7 @@ import { weatherKey, sourceHour, asOfNow } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
 import { dayItems } from "./dayline-calc.js";
 import { savedPlace, weatherPid, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
-import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing } from "./ring-calc.js";
+import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
 import { lightAt, addressOf, keepPictures } from "./sky-photo.js";
@@ -25,6 +25,7 @@ import * as art from "./ring-draw.js";
 const MIN = 60 * 1000;
 const EM = 16;
 const NARROW = 256; // under this the words do not fit in the middle and stand above the ring
+const startOf = (p) => p.from ?? p.start; // what began before today stands from midnight, and is named by its real time
 const finite = (x) => typeof x === "number" && Number.isFinite(x);
 
 let live = 0; // rings drawn and not yet gone; the browser test reads it to prove no timer is left behind
@@ -44,7 +45,9 @@ function loadStyle() {
   return style;
 }
 
-const markup = () => `<section class="rg-stage" aria-label="${esc(t("ring.label"))}">
+// The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
+const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
+    <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
     <p class="rg-c rg-c1"></p>
     <div class="rg-c rg-c2" hidden><button class="rg-unit" type="button"></button><span></span></div>
     <p class="sr-only rg-say"></p><p class="sr-only rg-picked" role="status"></p>
@@ -69,10 +72,10 @@ function heights(date, place, alt) {
   return (m) => { const i = Math.min(95, Math.floor(m / 15)); return list[i] + (list[i + 1] - list[i]) * (m / 15 - i); };
 }
 
-// Draws the ring into `hello`, the top slot of Today. Resolves with { update(data) }.
+// Draws the ring into `hello`, the top slot of Today. Resolves with { update(data), stop() }.
 export async function mount(hello, { alive, onFail }) {
   await loadStyle();
-  if (!alive()) return { update() {} };
+  if (!alive()) return { update() {}, stop() {} };
   const place = savedPlace();
   const pid = place ? weatherPid(place) : null;
   const root = document.createElement("div");
@@ -139,7 +142,7 @@ export async function mount(hello, { alive, onFail }) {
       const id = JSON.stringify([p.start, p.end, p.title]);
       seen.set(id, (seen.get(id) || 0) + 1);
       p.key = `${id}#${seen.get(id)}`;
-      p.over = p.b <= now;
+      p.over = isOver(p, now);
       if (p.a >= end) { group = []; end = -1; }
       p.group = group;
       group.push(p);
@@ -227,8 +230,10 @@ export async function mount(hello, { alive, onFail }) {
         : star.end === null || long(star, now) ? t(star.over ? "ring.earlier" : "ring.now")
         : t(star.end > now ? "ring.until" : "ring.doneAt", { time: clockWords(star.end) });
       const clock = p("rg-clock", "");
-      clock.innerHTML = clockHtml(star.start);
-      parts = [p("rg-when", lead), clock, p("rg-what", star.title)];
+      clock.innerHTML = clockHtml(startOf(star));
+      const name = p("rg-what", star.title);
+      name.dir = "auto"; // a name a person typed reads its own way
+      parts = [p("rg-when", lead), clock, name];
     } else if (data.loading) parts = [p("rg-when", t("day.loading"))];
     else {
       const all = dayItems({ tasks: data.tasks, events: data.events, today: ymd(new Date()) }).allDay.length;
@@ -252,7 +257,13 @@ export async function mount(hello, { alive, onFail }) {
     set("--ts", "1");
     set("--ws", "1");
     set("--ks", small && !flow ? "0.8" : "1");
-    if (flow) return;
+    if (flow) { // above the ring the words have the page's width: only a line that cannot wrap gets smaller
+      for (const [sel, name] of [[".rg-clock", "--ks"], ["[data-big]", "--ts"]]) {
+        const el = box.querySelector(sel);
+        if (el && el.scrollWidth > el.clientWidth) set(name, String(Math.floor((el.clientWidth / el.scrollWidth) * 97) / 100));
+      }
+      return;
+    }
     const room = geo.inner - 3 * geo.k;
     const mid = ring.getBoundingClientRect();
     const cy = mid.top + mid.height / 2;
@@ -273,7 +284,7 @@ export async function mount(hello, { alive, onFail }) {
     const row = (p) => {
       const near = p.group.length > 1 ? ` class="rg-pair"${p.group[0] === p ? ' data-at="first"' : p.group.at(-1) === p ? ' data-at="last"' : ""}` : "";
       const until = p.end === null || long(p, now) ? "" : t(p.start <= now && !p.over ? "ring.nowTo" : "ring.to", { time: clockWords(p.end) });
-      return `<li${near}><button type="button" class="rg-row" data-n="${plans.indexOf(p)}" data-s="${p === up ? "next" : p.over ? "gone" : ""}" aria-pressed="false">${art.dial(p.a, p.b)}<time>${esc(clockWords(p.start))}</time><span class="rg-tt" dir="auto"></span><small>${esc(until)}</small></button></li>`;
+      return `<li${near}><button type="button" class="rg-row" data-n="${plans.indexOf(p)}" data-s="${p === up ? "next" : p.over ? "gone" : ""}" aria-pressed="false">${art.dial(p.a, p.b)}<time>${esc(clockWords(startOf(p)))}</time><span class="rg-tt" dir="auto"></span><small>${esc(until)}</small></button></li>`;
     };
     const notes = [];
     const link = (text) => notes.push(`<p class="rg-note">${esc(t(text))} <a href="#/settings">${esc(t("daywx.choosePlace"))}</a></p>`);
@@ -397,7 +408,7 @@ export async function mount(hello, { alive, onFail }) {
     picked = key;
     draw();
     const p = plans.find((x) => x.key === key);
-    if (say) q(".rg-picked").textContent = p ? `${clockWords(p.start)}, ${own(p.title)}` : "";
+    if (say) q(".rg-picked").textContent = p ? `${clockWords(startOf(p))}, ${own(p.title)}` : "";
   };
   // The plans at a point of the ring, the nearest first: those that hold the minute, else the nearest within a finger.
   const plansAt = (x, y) => {
@@ -453,5 +464,5 @@ export async function mount(hello, { alive, onFail }) {
   if ("requestIdleCallback" in window) requestIdleCallback(keep, { timeout: 8000 }); else setTimeout(keep, 4000);
 
   try { redraw(); } catch (err) { end(); throw err; } // a fault in the first drawing: the caller shows the Line
-  return { update(next) { data = next; draw(); } };
+  return { update(next) { data = next; draw(); }, stop: end };
 }

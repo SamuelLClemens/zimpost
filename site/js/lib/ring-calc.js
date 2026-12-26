@@ -160,6 +160,10 @@ export function nextRain(hours, now) {
 }
 
 // ---- Plans -----------------------------------------------------------------------
+// Over at its own end, not at the end of its piece (a short plan is drawn longer than it is); a plan without an end is
+// over when its piece is.
+export const isOver = (p, now) => (p.end ?? p.b) <= now;
+
 // The timed things of dayItems (lib/dayline-calc.js) as pieces of the band: each gets a, b (what is drawn, at least 12
 // minutes and never past midnight), lane and of (side by side). Every plan gets a lane, however many stand at one time:
 // none is dropped. Lanes follow what is drawn, so two short plans close together do not cover each other.

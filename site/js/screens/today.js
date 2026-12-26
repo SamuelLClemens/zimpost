@@ -22,6 +22,7 @@ import { whenText } from "../lib/when-text.js";
 
 // Weather, then the cards that say something Now and Next do not; To-do and Calendar repeat them and come after.
 const ORDER = ["weather", "news", "stocks", "budget", "people", "habits", "todo", "calendar", "mycal", "shopping", "notes", "tools", "calm", "glance"];
+const RING_WAIT = 4000; // ms for the ring's code and styles, then the Line shows
 // The part of the day, a quiet word over the date (hours 5-10, 11-16, 17-22, else night).
 const DAY_PARTS = ["today.partMorning", "today.partAfternoon", "today.partEvening", "today.partNight"];
 const rank = (card) => { const i = ORDER.indexOf(card.type); return i < 0 ? ORDER.length : i; };
@@ -121,9 +122,17 @@ export function render(root) {
   const under = window.innerWidth < 900 ? top.querySelector(".day-under") : null;
   if (!under) top.querySelector(".day-under").remove();
   // The top slot: the ring or the line (lib/look.js). Each loads after the first paint (boot budget) into reserved room.
+  // The slot is drawn anew when the look was changed while this page was kept (words typed in Add); each drawing has a
+  // number, and an answer that comes after a later drawing is let go.
   let day = null;
+  let drawing = 0;
+  let shown = "";
   const asLine = () => {
     if (!alive()) return;
+    const mine = ++drawing;
+    day?.stop?.(); // a ring goes at once; the Line sees by itself that it was taken away
+    day = null;
+    under?.replaceChildren();
     delete hello.dataset.look;
     hello.style.removeProperty("min-height");
     hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>`;
@@ -133,7 +142,7 @@ export function render(root) {
     const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
     const slot = hello.querySelector("[data-day]");
     import("../lib/dayline.js").then((m) => {
-      if (!alive()) return;
+      if (!alive() || mine !== drawing) return;
       day = m.mount(slot, {
         under,
         onModel: skyHead.onModel,
@@ -142,16 +151,34 @@ export function render(root) {
       });
       if (!day.placed) skyHead.byClock();
       day.update(last);
-    }, () => { slot.hidden = true; under?.remove(); skyHead.byClock(); });
+    }, () => { if (mine !== drawing) return; slot.hidden = true; under?.remove(); skyHead.byClock(); });
   };
-  if (look.get() === "ring") {
+  const asRing = () => {
+    const mine = ++drawing;
+    const wanted = () => alive() && mine === drawing;
+    day = null;
+    hello.replaceChildren();
     hello.dataset.look = "ring";
     under?.remove(); // the ring has the weather in it
     hello.style.setProperty("min-height", window.innerWidth < 900 ? "calc(min(100vw, 560px) + 22px)" : "min(100vh - 136px, 640px)");
-    // Whatever goes wrong with the ring, now or later, the Line takes its place; the person's choice stays as it is.
-    import("../lib/ring.js").then((m) => m.mount(hello, { alive, onFail: () => { day = null; asLine(); } }))
-      .then((ring) => { day = ring; day.update(last); }).catch(() => { day = null; asLine(); });
-  } else asLine();
+    // Whatever goes wrong with the ring, now or later, or when it does not come in time, the Line takes its place; the
+    // person's choice stays as it is.
+    const toLine = () => { if (wanted()) asLine(); };
+    const late = setTimeout(toLine, RING_WAIT);
+    import("../lib/ring.js").then((m) => m.mount(hello, { alive: wanted, onFail: toLine }))
+      .then((ring) => { clearTimeout(late); if (wanted()) { day = ring; day.update(last); } }).catch(() => { clearTimeout(late); toLine(); });
+  };
+  const drawTop = () => { shown = look.get(); if (shown === "ring") asRing(); else asLine(); };
+  // Runs after the shell has shown or hidden this page for the new address.
+  const onRoute = () => {
+    if (!alive()) window.removeEventListener("hashchange", onRoute);
+    else if (!root.hidden && look.get() !== shown) {
+      drawTop();
+      document.getElementById("page-title")?.focus({ preventScroll: true }); // as on a fresh visit: the slot took the heading with it
+    }
+  };
+  window.addEventListener("hashchange", onRoute);
+  drawTop();
 
   const nowEl = top.querySelector(".now");
   const nx = top.querySelector(".nx");

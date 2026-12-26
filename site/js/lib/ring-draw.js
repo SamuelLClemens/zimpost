@@ -1,6 +1,6 @@
 // The ring, the drawing: numbers in, SVG text out. No word a person typed comes in here, so nothing typed can become
 // markup. Colours that follow the theme are classes in css/ring.css. The day sums are in lib/ring-calc.js.
-import { DAY, pointAt, between } from "./ring-calc.js";
+import { DAY, pointAt, between, isOver } from "./ring-calc.js";
 
 const f = (v) => v.toFixed(2);
 
@@ -103,7 +103,7 @@ export function blocks(g, plans, star, picked, now) {
     const q = Math.min(1.5 * g.k, (hi - lo) * 0.45);
     const turn = (q / ((lo + hi) / 2)) * (DAY / (2 * Math.PI));
     const edge = p.of > 1 && !big ? Math.min(0.7, gap / 2) : 0.7;
-    const state = big ? "star" : picked ? "dim" : p.b <= now ? "gone" : "";
+    const state = big ? "star" : picked ? "dim" : isOver(p, now) ? "gone" : "";
     return `<g class="rg-ev" data-n="${i}" data-s="${state}"><path class="rg-edge" d="${sector(g, p.a, p.b, lo - edge, hi + edge)}"/><path class="rg-bone" d="${sector(g, p.a + turn, Math.max(p.a + turn + 0.1, p.b - turn), lo + q, hi - q)}" stroke-width="${f(q * 2)}"/></g>`;
   };
   const all = plans.map((p, i) => [p, piece(p, i)]);

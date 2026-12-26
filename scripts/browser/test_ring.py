@@ -17,6 +17,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -65,6 +66,7 @@ USUAL = [["07:30", "08:15", "Morning swim"], ["09:00", "11:00", "Workshop with t
          ["15:00", "", "Collect the parcel"], ["16:30", "17:30", "Piano lesson"], ["19:00", "21:30", "Dinner with Maya and Tom"], ["Library books due"]]
 MANY = [[f"{7 + i // 2:02d}:{30 * (i % 2):02d}", f"{7 + (i + 1) // 2:02d}:{30 * ((i + 1) % 2):02d}", f"Made-up plan {i + 1}"] for i in range(28)] + [["09:00", "12:00", "Long one"], ["09:15", "11:30", "Longer one"], ["09:20", "", "Point one"]]
 PICTURES = ["sky-day.jpg", "sky-sunrise.jpg", "sunset-denali.jpg", "sunset-lake.jpg", "night-tatra.jpg"]
+HEBREW = "פגישה עם Dana בקומה 3!"
 MARKUP = "<img src=x onerror=alert(1)><b>Bold</b>"
 
 
@@ -255,6 +257,30 @@ def main():
         plans([["22:00", "02:00", "Night shift"]])
         v = open_at(f"{DATE}T20:30:00Z")
         c.ok(v["centre"] == ["Until 02:00", "22:00", "Night shift"] and v["rows"] == ["22:00|Night shift|now, to 02:00"], "a plan past midnight", f"{v['centre']} {v['rows']}")
+        v = open_at(f"{DATE}T23:00:00Z")
+        c.ok(v["centre"] == ["Until 02:00", "22:00", "Night shift"] and v["rows"] == ["22:00|Night shift|now, to 02:00"], "the same plan after midnight keeps its real start", f"{v['centre']} {v['rows']}")
+        cdp.value("document.querySelector('.rg-row').click(); true")
+        c.ok(cdp.value(SEE)["centre"][1] == "22:00", "also when it is picked", str(cdp.value(SEE)["centre"]))
+        shot("overnight")
+
+        # A plan shorter than its piece of the ring: the middle, the words and the piece all say it is over.
+        plans([["14:00", "14:05", "Short call"]])
+        v = open_at(f"{DATE}T12:03:00Z")
+        c.ok(v["centre"][0] == "Until 14:05" and v["rows"] == ["14:00|Short call|now, to 14:05"], "a five minute plan while it is on", f"{v['centre']} {v['rows']}")
+        v = open_at(f"{DATE}T12:08:00Z")
+        head = cdp.value("document.querySelector('.rg-rows h2')?.textContent ?? ''")
+        c.ok(v["centre"] == ["Nothing more planned"] and v["rows"] == ["14:00|Short call|to 14:05"] and head == "Earlier" and cdp.value("document.querySelector('.rg-over .rg-ev').dataset.s") == "gone", "and three minutes after it", f"{v['centre']} {v['rows']} {head}")
+        cdp.value("document.querySelector('.rg-row').click(); true")
+        v = cdp.value(SEE)
+        c.ok(v["centre"][0] == "Done at 14:05" and v["rows"] == ["14:00|Short call|to 14:05"], "picked, both say it is done", f"{v['centre']} {v['rows']}")
+
+        # A Hebrew name with a Latin word in it reads from the right: its "!" stands left of its first letter.
+        plans([["14:00", "15:00", HEBREW]])
+        v = open_at(f"{DATE}T11:40:00Z")
+        ends = cdp.value("(() => { const p = document.querySelector('.rg-what'); const n = p.firstChild; const at = (i) => { const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const b = g.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; }; return [getComputedStyle(p).direction, at(n.length - 1), at(n.length - 2)]; })()")
+        c.ok(v["centre"][-1] == HEBREW and ends[0] == "rtl" and ends[1][1] == ends[2][1] and ends[1][0] < ends[2][0], "a Hebrew name in the middle reads from the right, its last mark at its end", str(ends))
+        fits(v, "a Hebrew name")
+        shot("hebrew")
         plans(USUAL)
         store("(st.set('fmt', {clock: '12', date: 'dm', units: 'metric'}), true)")
         v = open_at(f"{DATE}T11:40:00Z")
@@ -313,6 +339,37 @@ def main():
         s = choose("ring")
         c.ok(s[0] == "Ring:true Line:false", "Settings: Ring again", str(s))
         c.ok(open_at(f"{DATE}T11:40:00Z") is not None and store("st.get('look')") == "ring", "Ring stays after a reload")
+        # With words typed in Add, Today is kept while Settings is open: the new look is there on return, and so are the words.
+        cdp.value("document.querySelector('.qa-text').focus(); true")
+        cdp.call("Input.insertText", text="Half typed idea")
+        for kind, sel, other in (("line", ".day-range", ".rg"), ("ring", ".rg-rows:not([hidden])", ".skyhead"), ("line", ".day-range", ".rg"), ("ring", ".rg-rows:not([hidden])", ".skyhead")):
+            cdp.value("location.hash = '#/settings'; true")
+            h.wait_for(cdp, "!!document.querySelector('#look [data-look-pick]')", timeout=20)
+            cdp.value(f"document.querySelector('#look [data-look-pick={kind}]').click(); true")
+            cdp.value("location.hash = '#/'; true")
+            came = h.wait_for(cdp, f"!!document.querySelector('.today-hello {sel}')", timeout=8)
+            h.settle(cdp, 500, 6000)
+            got = cdp.value(f"[document.querySelectorAll('{other}').length, document.querySelector('.qa-text').value, document.querySelectorAll('.today-hello').length, document.querySelectorAll('.today-hello {sel}').length, document.querySelectorAll('.day-under > *').length, document.activeElement.id]")
+            under = 1 if kind == "line" and width < 900 else 0
+            c.ok(bool(came) and got[:5] == [0, "Half typed idea", 1, 1, under], f"typed words, then {kind} chosen: it shows on return and the words are kept", str(got))
+            c.ok(got[5] == "page-title", "the focus is on the page's unseen title, as on a fresh visit", got[5])
+            shot(f"typed-{kind}")
+        # The same way out and back without a new look: no box round a heading, and Today is where it was.
+        cdp.value("window.scrollTo(0, 0); location.hash = '#/news'; true")
+        h.wait_for(cdp, "document.body.dataset.route === '/news'", timeout=8)
+        h.settle(cdp, 400, 6000)
+        cdp.value("location.hash = '#/'; true")
+        h.wait_for(cdp, "document.body.dataset.route === '/' && document.querySelector('.rg-ring').clientWidth > 0", timeout=8)
+        h.settle(cdp, 500, 6000)
+        got = cdp.value("(() => { const a = document.activeElement; const b = a.getBoundingClientRect(); return [a.id, a.classList.contains('sr-only') && b.width <= 1, Math.round(window.scrollY), document.querySelector('.qa-text').value]; })()")
+        c.ok(got == ["rg-h", True, 0, "Half typed idea"], "typed words, away and back: no box round Earlier, the ring in view, the words kept", str(got))
+        shot("typed-back")
+        v = cdp.value(SEE)
+        c.ok(len(v["ev"]) == 7 and v["centre"][-1] == "Collect the parcel", "the ring that came back has the plans", str(v["centre"]))
+        h.wait_for(cdp, "(async () => (await import('/js/lib/ring.js')).active() === 1)()", timeout=5)
+        left = cdp.value("(async () => (await import('/js/lib/ring.js')).active())()", wait=True)
+        c.ok(left == 1, "one ring is alive after the changes, not three", str(left))
+        cdp.value("(() => { const q = document.querySelector('.qa-text'); q.value = ''; q.dispatchEvent(new Event('input', {bubbles: true})); })(); true")
         store("(st.set('look', 'cube'), true)")
         open_at(f"{DATE}T11:40:00Z", ready=line, seen=False)
         c.ok(cdp.value("!!document.querySelector('.day-range') && !document.querySelector('.rg')") and store("st.get('look')") == "cube", "a look this release does not know shows the Line and is not overwritten")
@@ -328,7 +385,7 @@ def main():
         srv.close()
         cdp.call("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=-1, uploadThroughput=-1)
         v = open_at(f"{DATE}T20:30:00Z")  # a picture this page did not show yet
-        c.ok(v is not None and v["light"] == "night" and v["pic"] and len(v["ev"]) == 7, "offline: the ring, its plans and the night picture", str(v and [v["light"], v["pic"], len(v["ev"])]))
+        c.ok(v is not None and v["light"] == "night" and v["pic"] and len(v["ev"]) == 7, "offline: the ring, its plans and the night picture", str([v["light"], v["pic"], len(v["ev"])] if v else cdp.value("[location.href, document.readyState, document.body ? document.body.innerText.slice(0, 300) : '']")))
         fits(v, "offline")
         shot("offline")
         cdp.call("Network.emulateNetworkConditions", offline=False, latency=0, downloadThroughput=-1, uploadThroughput=-1)
@@ -349,6 +406,21 @@ def main():
             open_at(f"{DATE}T11:40:00Z", ready=line, seen=False)
             got = cdp.value("(() => { const q = (s) => document.querySelectorAll(s).length; return [q('.rg'), q('.skyhead'), q('.day-range'), document.querySelector('.today-hello')?.dataset.look ?? '', document.querySelector('.today-hello')?.style.minHeight ?? 'no slot', document.querySelector('.day-title')?.textContent ?? '', location.href, document.readyState, document.querySelectorAll('.wcard').length, document.querySelector('.today-hello')?.innerHTML.slice(0, 200) ?? '']; })()")
             c.ok(got[:5] == [0, 1, 1, "", ""] and got[5] != "" and store("st.get('look')") == "ring", f"the ring's {what} cannot load: the Line shows, the choice stays", str(got))
+        cdp.call("Network.setBlockedURLs", urls=[])
+        # The same two files are asked for and never answer: the Line after a few seconds, and it stays when they come late.
+        for path, what in (("*/js/lib/ring.js*", "code"), ("*/css/ring.css*", "styles")):
+            cdp.call("Fetch.enable", patterns=[{"urlPattern": path}])
+            turn[0] += 1
+            t0 = time.time()
+            cdp.call("Page.navigate", url=srv.url + f"?at={DATE}T11:40:00Z&off=7200&r={turn[0]}#/")
+            came = h.wait_for(cdp, f"location.search.endsWith('&r={turn[0]}') && !!document.querySelector('.day-range') && !!({line})", timeout=12)
+            took = time.time() - t0
+            c.ok(bool(came) and took < 8 and cdp.value("!document.querySelector('.rg') && !document.querySelector('.today-hello').dataset.look"), f"the ring's {what} never answer: the Line shows", f"{took:.1f} s")
+            shot(f"stall-{what}")
+            cdp.call("Fetch.disable")
+            cdp.sleep(2000)
+            late = cdp.value("[performance.getEntriesByType('resource').some((e) => e.name.includes('/ring.')), document.querySelectorAll('.rg').length, document.querySelectorAll('.day-range').length]")
+            c.ok(late == [True, 0, 1] and store("st.get('look')") == "ring", f"{what} that come late change nothing, the choice stays", str(late))
         cdp.call("Network.setBlockedURLs", urls=["*/img/sky/*"])
         v = open_at(f"{DATE}T11:40:00Z", seen=False)
         c.ok(v is not None and not v["pic"] and not cdp.value("!!document.querySelector('.rg-pic img')"), "a picture that cannot load: the colour of the sky, no broken picture")
@@ -367,6 +439,16 @@ def main():
             v = open_at(f"{DATE}T11:40:00Z")
             c.ok(v["flow"] and not v["out"] and cdp.value("document.querySelector('.rg').getBoundingClientRect().right <= document.documentElement.clientWidth") and len(v["ev"]) == 7, "zoomed to 200 percent the words stand above the ring", f"{v['flow']} {v['sw']}/{v['W']} {v['out']}")
             shot("zoom")
+        if width < 900:
+            # A small phone (320) with text at twice the size, on both clocks: the time is no wider than the words' own column.
+            cdp.call("Emulation.setDeviceMetricsOverride", width=160, height=350, deviceScaleFactor=2, mobile=True)
+            cdp.value(day.PLACE + "(46.2, 6.14)", wait=True)
+            for clock in ("24", "12"):
+                store(f"(st.set('fmt', {{clock: '{clock}', date: 'dm', units: 'metric'}}), true)")
+                v = open_at(f"{DATE}T09:40:00Z")
+                size = cdp.value("(() => { const R = (e) => e.getBoundingClientRect(); const p = document.querySelector('.rg-clock'); const g = document.createRange(); g.selectNodeContents(p); return [R(g).width, R(p.parentElement).width, R(document.querySelector('.rg-ring')).width, parseFloat(getComputedStyle(p).fontSize)]; })()")
+                c.ok(v["flow"] and not v["clipped"] and not v["out"] and size[0] <= size[1] + 0.5 and size[0] <= size[2] and size[3] >= 24, f"320 px at 200 percent, {clock} hour clock: the time fits", f"{size} {v['out']} {v['clipped']}")
+                shot(f"zoom160-{clock}")
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()
