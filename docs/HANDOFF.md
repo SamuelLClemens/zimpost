@@ -28,8 +28,12 @@
 - Not verified: a real iPhone, screen reader, 200 percent text. PR, CI and live proof: see the PR.
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
-> 1. Confirm DS-1 Today A is merged and live; ask the owner for the iPhone check through the CEO chat.
+> Model: Sonnet. Effort: medium. Zimpost. Worktree `.claude/worktrees/zp-ds1-today`, branch `feat/ds1-today`, PR 213.
+> Read CLAUDE.md, this file. 1. PR 213 is NOT merged: CI job `browser` is red (run 52025032733), one check:
+> `test_today.py` today-375 "MP-3: both Next items are above the tab bar, with the weather reading", 721 of 713.
+> Passes locally; Linux fonts are wider. Likely cause (not proven): the larger day name or the taller ring room in
+> `screens/today.js`. Reproduce with wider fonts, gain 8 px or more, run the guards, one push, merge on green,
+> check zimpost.com, report to the CEO chat, ask the iPhone check.
 > 2. Planning brief `/Users/zim/HQ/briefs/planning-2026-12-26.md` (planning only, top 5 to the CEO chat). Not started.
-> 3. Then "Header and taps", the ring slices, DS-1 Today B (order in docs/IDEAS.md).
-> CEO chat: line 1 of /Users/zim/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
+> CI `browser` job takes about 26 minutes. CEO chat: line 1 of /Users/zim/HQ/CEO-NOW.md.
+> One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
