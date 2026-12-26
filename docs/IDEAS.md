@@ -408,3 +408,10 @@ Word for word:
 - One search across notes, lists, calendar and news.
 - A morning summary card: weather, first plan, one headline.
 - Backup file reminder, so that a lost phone does not lose private data.
+
+### Owner answers, 2026-12-26 (relayed by the CEO chat; record only, nothing started)
+1. After Today: "top screen and circle first" (CEO summary). My reading: Header and taps, then the ring slices (orders 1, 3, 4), before Today B.
+2. Bank help: import a bank file. No bank connection (changes slice 15).
+3. Private calendar recovery: a recovery code (changes slice 13).
+4. QR sharing, owner word for word: "since we both use the app maybe they can see what I see so it is live or if not then maybe it is a snap shot of now that is updated everytime i offer a qr code or there is a shared calendar. the goal is a way for you and someone else to stay current with your schedule"
+   CEO reading: live preferred, else a refreshed copy. Plan the options first (slice 14); no server or online store without the owner's yes.

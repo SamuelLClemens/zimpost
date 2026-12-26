@@ -33,5 +33,6 @@
 > 1. DS-1 Today A: run check.py; have a checker who did not build it compare 375 and 1440 px, light and dark, with
 >    the approved picture (SHOTS=dir with test_ring.py); one push, PR, merge on green, prove live. Tasks still show
 >    twice (sheet and Now/Next) until part B puts Later and Drop on the row.
-> 2. Then "Header and taps", then DS-1 Today B (order in docs/IDEAS.md, not yet approved by the owner).
+> 2. Then "Header and taps" and the ring slices (top screen and circle first), then DS-1 Today B.
+>    Owner answers of 2026-12-26 are in docs/IDEAS.md (bank file import, recovery code, QR sharing).
 > Weekly stop: 75%. Questions and reports go to the CEO chat (line 1 of /Users/zim/HQ/CEO-NOW.md).
