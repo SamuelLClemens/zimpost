@@ -20,15 +20,14 @@
 - Section 7: CI fonts are wider than this Mac's; measure lazy screen parts on slow 4G.
 - Section 9: owner decisions of 2026-12-26 (design system first).
 
-## Open decisions (need the owner; asked through the CEO chat)
-1. Approve the design-system page | recommended: yes to all 14.
-   Pictures: `../reports/zimpost-design-system-2026-12-26/` in the workspace.
-2. Older open items: git history of this file.
+## Open decisions (need the owner)
+- None for the new look: approved 2026-12-26, all 14 changes. Older open items: git history of this file.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/MyDay. Own worktree and branch.
-> Read CLAUDE.md, docs/HANDOFF.md, the "Added 2026-12-26" block of docs/IDEAS.md and the approval answer from the CEO chat.
-> After the approval: write the approved tokens and parts into DESIGN.md, then apply them screen by screen (one slice each).
-> Done when: the first screen shows the approved look at 375 and 1440 px, checked by someone who did not build it, merged and live.
-> Before approval: only the two small fixes (News "Needs attention"; encoded-path headers, see the workspace report
-> `zimpost-open-items-2026-12-26.md`). Out of scope: Gravitiest, the 3D step, circle scoring (parked), MP-4.
+> Read CLAUDE.md, this file and the "Added 2026-12-26" block and DS-1 approval in docs/IDEAS.md.
+> First slice: write the approved tokens and parts into DESIGN.md and site/css tokens; then one screen per slice, Today first.
+> Done when (each slice): the approved look at 375 and 1440 px, checked by someone who did not build it, merged and live.
+> Fix on the way: week view and month cells clip names at 375 px; News card "Needs attention"; encoded-path headers
+> (workspace report `zimpost-open-items-2026-12-26.md`).
+> No new slice at 72% weekly usage; pause at 73%. Out of scope: Gravitiest, the 3D step, circle scoring, MP-4.
