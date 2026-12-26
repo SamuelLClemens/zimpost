@@ -415,3 +415,14 @@ Word for word:
 3. Private calendar recovery: a recovery code (changes slice 13).
 4. QR sharing, owner word for word: "since we both use the app maybe they can see what I see so it is live or if not then maybe it is a snap shot of now that is updated everytime i offer a qr code or there is a shared calendar. the goal is a way for you and someone else to stay current with your schedule"
    CEO reading: live preferred, else a refreshed copy. Plan the options first (slice 14); no server or online store without the owner's yes.
+
+## Open items carried from older chats (2026-12-26, consolidation record; not all re-checked in git; no new build task)
+- Ring, live: falls back to Line on a slow load; no hold-to-add; the moon can cover the sun. Owner acceptance not recorded.
+- Not proven on a real device or by hand: phone drag, VoiceOver, keyboard, weather curve (MP-1c).
+- Home page plan (PR 206, docs only): no owner yes recorded. PR 202 is closed: keep `feat/sky-start`.
+- Unshipped branches to compare with `main` and never delete without the owner's yes: `feat/games-gravitiest`,
+  `docs/grill-backlog`, `feat/home-ring`, `docs/zp-news-spec`, `docs/zp-games-backlog`, `claude/zp-mp1b-handoff`,
+  `claude/zp-design2-today-67fdb4`, `claude/magical-grothendieck-347a63`, `claude/docs-d0-sharing-8d2a40`,
+  `feat/zp-rd1-pages`, the E1, E5, E6 and E7 drafts and the RTL fix `18b28cd`.
+- Docs to bring onto `main`: the grill decisions and `docs/handoff-2026-12-26` (`33432a4`).
+- Owed to the owner: a short answer to "what other features and improvements" (see the feature ideas above).
