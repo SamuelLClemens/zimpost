@@ -445,3 +445,7 @@ Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earni
   `feat/zp-rd1-pages`, the E1, E5, E6 and E7 drafts and the RTL fix `18b28cd`.
 - Docs to bring onto `main`: the grill decisions and `docs/handoff-2026-12-26` (`33432a4`).
 - Owed to the owner: a short answer to "what other features and improvements" (see the feature ideas above).
+
+## Added 2026-12-27 (from the video review chat, relayed; nothing built)
+- Add one transitions.dev transition at the next design slice the owner approves (owner choice of 2026-12-26: "At next design slice").
+- Try the Claude Code Setup method at the next slice (a recommendation, not an owner decision).
