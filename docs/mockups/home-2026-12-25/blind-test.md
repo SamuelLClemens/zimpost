@@ -2,12 +2,14 @@
 
 Same 12 pictures per design, random letters, a different order for each critic. Pass mark 85 of 100.
 
-| Letter | File | Parent | Visual designer | Access and information | Mean |
-|---|---|---|---|---|---|
-| K | `c.html` (24-hour ring) | 81 | 73 | 80 | 78.0 |
-| R | `b.html` (printed page) | 75 | 76 | 75 | 75.3 |
-| M | `a.html` (vertical line) | 73 | 72 | 73 | 72.7 |
-| T | held screen, PR 202 | 46 | 37 | 56 | 46.3 |
+| Letter | File |
+|---|---|
+| K | `c.html` (24-hour ring) |
+| R | `b.html` (printed page) |
+| M | `a.html` (vertical line) |
+| T | held screen, PR 202 |
+
+Marks of the three critics: [score kept private].
 
 None passes 85. First choice: K twice, R once.
 

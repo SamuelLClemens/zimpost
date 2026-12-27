@@ -17,12 +17,12 @@ Single consolidated design document for Zimpost (zimpost.com, project folder `My
 | Item | State | Source |
 |---|---|---|
 | Look D (merged look from the best patterns) | Chosen by the owner 2026-12-11; tokens and ZP-UI1 to UI7, UI4b shipped 2026-12-11 to 12-12 | `docs/design-large-update.md` section 9.7 |
-| Audit 2026-12-16 (design and UX, 14 of 20) | Findings F1 to F11, several since fixed | `docs/DESIGN-AUDIT-2026-12-16.md` |
-| Audit 2026-12-17 (overall 5.4 of 10; Design 6.0, UX 4.8, Code 6.3) | Open; ranked fixes in section 5 | `docs/AUDIT-2026-12-17.md` |
+| Audit 2026-12-16 (design and UX, [score kept private]) | Findings F1 to F11, several since fixed | `docs/DESIGN-AUDIT-2026-12-16.md` |
+| Audit 2026-12-17 (overall, design, UX and code [score kept private]) | Open; ranked fixes in section 5 | `docs/AUDIT-2026-12-17.md` |
 | Today as mock-up B (ZP-TODAY-B, Now, Next, Later, tiles) | Shipped 2026-12-16 | `docs/HANDOFF.md`, `docs/mockups/zp-today-2026-12-16/README.md` |
 | ZP-TILES-INFO, ZP-NEWS-IMG, ZP-STEADY, ZP-DONE-FEEL, ZP-SKYLINE | Shipped 2026-12-17: PRs 167, 168, 170, 171, 172 | `origin/main:docs/PLAN-DONE.md` |
 | ZP-REDESIGN (Home dashboard, detail pages, Edit mode, picture News, family screen) | Plan and mock-ups merged (PR 169); direction A chosen; clickable canvas and picks for Calendar, News and bars 2026-12-18 | `docs/redesign-2026-12.md`, `docs/redesign-canvas-2026-12-18.md` |
-| ZP-DESIGN2 (Today page, design loop) | Branch `claude/zp-design2-today-67fdb4` exists; per the shared plan: direction B timeline, critic score about 74.5 of 100 after four rounds, PR 173 open, owner decided 2026-12-18 to ship it after two small fixes and make the card-grid rework a later slice. Not verified by me: no PR state was fetched | `reports/design-upgrade-plan-2026-12-18.md` section 6, item 4 |
+| ZP-DESIGN2 (Today page, design loop) | Branch `claude/zp-design2-today-67fdb4` exists; per the shared plan: direction B timeline, critic score [score kept private] after four rounds, PR 173 open, owner decided 2026-12-18 to ship it after two small fixes and make the card-grid rework a later slice. Not verified by me: no PR state was fetched | `reports/design-upgrade-plan-2026-12-18.md` section 6, item 4 |
 | ZP-RD1 (pages and the way home) | Merged to `main` (commit 6aa71d4) | `git log origin/main`, checked 2026-12-23 |
 
 **Owner decisions on design (dated).**
@@ -191,10 +191,10 @@ Ranking: audit 2026-12-17 "Top ten fixes" (most recent), with 2026-12-16 finding
 
 | Rank | Finding | Source | Status |
 |---|---|---|---|
-| 1 | Six sentences say data "stays on this phone" when places, tickers and the private calendar link go to our server (`site/strings/en.json:85,89,115`; `presets.js:55`; `widgets/weather.js:223`; `settings-calendars.js:77`). Trust C16 scored 4 | AUDIT-2026-12-17 worst five 1 | Open, held as ZP-PRIVACY-LINES; wording from the internal legal contact |
+| 1 | Six sentences say data "stays on this phone" when places, tickers and the private calendar link go to our server (`site/strings/en.json:85,89,115`; `presets.js:55`; `widgets/weather.js:223`; `settings-calendars.js:77`). Trust C16 [score kept private] | AUDIT-2026-12-17 worst five 1 | Open, held as ZP-PRIVACY-LINES; wording from the internal legal contact |
 | 2 | A new person gets a half-dead app: no key means weather, news and stocks fail after "All set", nothing explains an app key, a failed city does not name its cause | same, finding 2 | Open: ZP-FIRSTRUN; how to get a key is an owner decision (ZP-KEY) |
 | 3 | Pages jump: More 0.517 at 375 px, about 0.19 on four wide screens, 0.237 on wide More (limit 0.1) | same, finding 3; 2026-12-16 F1 F2 | Fixed for 6 screens by ZP-STEADY (PR 170); re-measure with 6 median runs is still advised (not re-run here) |
-| 4 | Interchangeable look: twelve equal tiles, ten-point C12 score 4 of 10, calendar uses a third of a wide screen | same, finding 4; F3 | Partly: TODAY-B, TILES-INFO shipped; grid rework is the later slice; 85 target open |
+| 4 | Interchangeable look: twelve equal tiles, ten-point C12 score [score kept private], calendar uses a third of a wide screen | same, finding 4; F3 | Partly: TODAY-B, TILES-INFO shipped; grid rework is the later slice; 85 target open |
 | 5 | Quick add damages a repeating task ("Gym every Monday 7pm" becomes "Gym every") | same, finding 5 | Open: ZP-QUICKADD-2 |
 | 6 | Calendar: moon drawn in reverse in light mode (full moon black disc), round add button covers day 27, heavy moons, 1440 px two thirds empty | audit 12-17 design; F4 F7 | Moon icons redrawn in ZP-TODAY-B (Today, calendar badge); full calendar pass open: ZP-CAL-WIDE |
 | 7 | Tools (More): seven open forms, five input shapes, "Pick one below" while the picker is above | audit 12-17 | Open: ZP-MORE (RD7) |
@@ -206,7 +206,7 @@ Ranking: audit 2026-12-17 "Top ten fixes" (most recent), with 2026-12-16 finding
 | 13 | Not measured: axe-core, Lighthouse, WebPageTest, real iPhone, VoiceOver, live network log | audit limits | Open: ZP-MEASURE-2, needs the owner's install yes and a phone |
 | 14 | Translations: 1 of 7 core languages; only Home, News and Checkup use the string table | audit C8 | Open: ZP-I18N2 |
 
-Score sheet reference (2026-12-17): C1 speed 5, C2 accessibility 7, C3 headers 8, C4 privacy 6, C5 updates 7, C6 layout 375 px 6, C7 completeness 5, C8 translations 3, C9 tests 8, C10 blockers 2, C11 UX flow 5, C12 visual design 4, C13 code 7, C14 security in depth 5, C15 engagement 5, C16 trust 4. The 2026-12-16 scores (14 of 20) used a gentler ruler; the audit states the app did not get worse, the ruler got stricter.
+Score sheet reference (2026-12-17): C1 to C16 [score kept private]. The 2026-12-16 scores [score kept private] used a gentler ruler; the audit states the app did not get worse, the ruler got stricter.
 
 ## 6. Skills and knowledge learned
 
@@ -302,7 +302,7 @@ Direction A is chosen, so the order above stands. Picks and the canvas link: `do
 5. **Icon chips** (keep D's 32 px chips or C's small square), **Undo bar** on the opposite ground or card surface, **search scope** (whole app now or later): marked Owner in `design-large-update.md` 9.6. Search shipped (PR 163) and chips and Undo bar shipped as proposed; confirm they are accepted.
 6. **ZP-PRIVACY-LINES:** the replacement wording for six "stays on this phone" lines (the internal legal contact). Held.
 7. **ZP-KEY:** how a person gets an app key; per-device keys.
-8. **ZP-SCOPE:** the version 1 list (C7 completeness 5, ESTIMATED 27 percent of 102 slice ids).
+8. **ZP-SCOPE:** the version 1 list (C7 completeness [score kept private], ESTIMATED 27 percent of 102 slice ids).
 9. **ZP-MEASURE-2:** yes to installing Lighthouse and axe-core; a phone session for iPhone, VoiceOver, update check.
 10. **Self-hosted web font:** open since `design-large-update.md` section 8; system font stays unless the owner picks one.
 11. **Write `docs/DESIGN.md`:** the one-page agent brief (memory rule 2026-12-17). Proposed content: sections 2 and 3 of this master. Owner may say no.
@@ -322,7 +322,7 @@ Direction A is chosen, so the order above stands. Picks and the canvas link: `do
 - **C8 News typeface.** `news-design.md` 8.2 says headlines in `ui-serif` 17 px; look D says one system font with 22 px lead. Audit 12-17: News has its own serif and boxes (a fault). Preferred: decide in RD5; ESTIMATED that one voice wins.
 - **C9 Floating add button.** Google Calendar has one; look D keeps the add action in place; ZP-CAL1 shipped a round add button that covers day 27 (audit). Preferred: audit fix, pad the grid or move the button.
 - **C10 Calendar chips and layers.** 2026-12-16 audit: move layer chips to a drawer; ZP-CAL1 folded options into one panel. Treated as the same fix, shipped state not re-checked.
-- **C11 Audit scores.** 2026-12-16 total 14 of 20 versus 2026-12-17 overall 5.4 of 10. Different rulers; the 12-17 sheet is newer and stricter and is preferred.
+- **C11 Audit scores.** 2026-12-16 total [score kept private] versus 2026-12-17 overall [score kept private]. Different rulers; the 12-17 sheet is newer and stricter and is preferred.
 - **C12 Moons.** 2026-12-16 F7: emoji moons. 2026-12-17: drawn moon reversed in light mode. HANDOFF says drawn moons shipped in ZP-TODAY-B. Calendar cells not rechecked.
 - **C13 PLAN drift.** Local `PLAN.md` is 6 commits behind and still lists TILES-INFO and NEWS-IMG as open; `origin/main` lists them shipped. This master follows `origin/main`.
 - **C14 Pull to refresh.** Rejected in look D; the 2026-12-17 mock-ups do not add it. No conflict, noted so nobody reintroduces it.

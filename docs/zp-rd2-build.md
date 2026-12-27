@@ -20,8 +20,8 @@ each option if possible; no postcard gimmick. The goal is the best site with the
   domain, NASA). The licence choice is the owner's; Claude gave no legal advice.
 
 ## 2. Critic scores (two fresh Sonnet critics, of 50)
-Round 1: A 24, B 28, C 32, with 15 proven faults. All fixed. Round 2: A 31, B 33, C 36.
-Words scored: stunning, unique, phone-first, useful, customisable. B round 2: 6, 8, 7, 8, 4.
+Round 1 and round 2: [score kept private], with 15 proven faults. All fixed.
+Words scored: stunning, unique, phone-first, useful, customisable.
 Honest limits: drawn skies, so "stunning" is unproven until real photos are in; not tested with
 very large text or on a real iPhone. Target for the build: 40 of 50 from a fresh critic.
 

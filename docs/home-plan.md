@@ -16,7 +16,7 @@ Built so far, before a yes: only the sums (HR-1), on a branch of their own; no p
 Model: `docs/mockups/home-2026-12-25/mix-2.html`. Ideas and votes: `outside-ideas.md` and `blind-test.md` beside it. Requests: `docs/IDEAS.md`.
 
 ## 1. Verdict
-Build, on one condition: the five-second test (HR-0) passes first. In the blind test the ring got 78 of 100 and the pass mark is 85, because a
+Build, on one condition: the five-second test (HR-0) passes first. In the blind test the ring got [score kept private] and the pass mark is 85, because a
 circle takes longer to read than a list. So the next plan always stands in words above the ring, the list holds every plan, and "All hours"
 gives every hour in words. No fact lives only on the ring.
 
