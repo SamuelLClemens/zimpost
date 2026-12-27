@@ -6,7 +6,7 @@ the "Family" control centre in its section 10). Where this file and D0 differ, D
 crypto and this file wins for the wall and the family features. It folds in the "kitchen-wall
 presence mode" from PLAN "Later". Not legal advice: every point that touches children, health,
 location or photos of other people is marked **legal point for the end consultation**; the owner's
-legal question goes to Omer Hanegbi or Omri Siri at the end, and this file gives no legal view.
+legal question goes to the internal legal contact at the end, and this file gives no legal view.
 Facts about outside products carry their links; a fact with fewer than 3 agreeing sources is
 labelled ESTIMATED. Updated 2026-12-08 with the owner decision below (section 4.0).
 
@@ -193,8 +193,8 @@ What this file does with it:
    member and recovery after a lost device are designed in section 4.5.
 3. Texts say what is done ("locked on the phone before it leaves", "our server does not hold the
    key"), never that something "cannot be broken" or "cannot be infiltrated".
-4. The owner's legal question goes to Omer Hanegbi or
-   Omri Siri at the end consultation. This file gives no legal view, and encryption is not offered
+4. The owner's legal question goes to the internal legal
+   contact at the end consultation. This file gives no legal view, and encryption is not offered
    as the answer to it.
 
 Two facts the owner and the lawyer need, in plain words (design facts, not legal ones):
@@ -351,7 +351,7 @@ the whole family as an event, and a new code is issued afterwards.
 |---|---|---|
 | admin (adult) | Everything an adult can, plus add and remove members and the wall, see the family list | See anyone's private items |
 | adult | Share own items, edit family lists, post to the wall | Add or remove members |
-| teen or child | Planned (ZP-FAM17): see family items an adult picks for them, tick chores and routines, post to the wall. **Legal point for the end consultation.** Gate: no child account before Omer Hanegbi or Omri Siri answer (CLAUDE.md, PLAN 9.5, D-S1). | See any adult's private or sensitive items by default; invite; be admin |
+| teen or child | Planned (ZP-FAM17): see family items an adult picks for them, tick chores and routines, post to the wall. **Legal point for the end consultation.** Gate: no child account before the internal legal contact answers (CLAUDE.md, PLAN 9.5, D-S1). | See any adult's private or sensitive items by default; invite; be admin |
 | wall (new) | Show pieces shared "to the wall"; add list items and messages, signed as the wall | Hold any private item; share; invite; see who shared what beyond the colour band |
 | guest | View named pieces (D0) | Post to the wall |
 
@@ -412,7 +412,7 @@ Every idea has an id, what it does, who benefits, the data it needs and a size (
 session, medium: one or two, large: several). "Legal point" in the table means **legal point for
 the end consultation**: it touches children, health, location or photos of other people. By the
 owner decision of 2026-12-08 these are all planned (section 8); the owner's legal question goes to
-Omer Hanegbi or Omri Siri at the end. Owner's own items are marked **(owner)**.
+the internal legal contact at the end. Owner's own items are marked **(owner)**.
 Nothing here is shared by default: each item is shared only when a person chooses it.
 
 ### 6.1 Calendar
@@ -539,7 +539,7 @@ and the D0 slices they name. By the owner decision of 2026-12-08 every idea has 
 | ZP-FAM14 | Chores chart for adults (H1); legal point when children take part | FAM8 | Chores rotate weekly and tick on the wall | `js/widgets/chores.js`, `wall/wall-chores.js` | Sonnet medium |
 | ZP-FAM15 | Lost device and recovery: "Remove this device", recovery code per adult, recovery shown to the family, new code issued (section 4.5) | FAM7 | In headless tests a removed device gets no new blobs, every piece it could read has a new key, and a new phone restores its own pieces from the code | `js/lib/family.js`, `js/screens/family.js`, `functions/api/sync.js` | Opus high |
 | ZP-FAM16 | Sensitive items: share to named members only, "Sensitive" label, never to the wall unless picked per item, in-person fingerprint check | FAM7 | A sensitive item reaches only the named devices and not the wall in headless tests | `js/lib/share-sheet.js`, `js/lib/family.js` | Sonnet medium, Opus review |
-| ZP-FAM17 | Child role and child device; legal point. Gate: answer from Omer Hanegbi or Omri Siri (CLAUDE.md rule) | FAM16 and that answer | A child device sees only items an adult picked for it, never adults' private or sensitive items | `js/lib/family.js`, `js/screens/family.js` | Opus high |
+| ZP-FAM17 | Child role and child device; legal point. Gate: answer from the internal legal contact (CLAUDE.md rule) | FAM16 and that answer | A child device sees only items an adult picked for it, never adults' private or sensitive items | `js/lib/family.js`, `js/screens/family.js` | Opus high |
 | ZP-FAM18 | Children's routines and stars, chores with children, school and activity times, babysitter page (H1 with children, H2, H3, C6, N4); legal point | FAM14, FAM17 | Routines tick on the wall; the babysitter page shows for one evening only | `js/widgets/routines.js`, `wall/wall-routines.js`, `wall/wall-sitter.js` | Sonnet medium |
 | ZP-FAM19 | Birthdays and countdowns with every family member (C5); legal point for children | FAM8 (FAM17 for children) | Birthdays show on the wall with a countdown; a child's date only after FAM17 | `js/widgets/birthdays.js`, `wall/wall-strip.js` | Sonnet medium |
 | ZP-FAM20 | Health: allergies by meals, medicine reminders, medical contacts (M4, W9, N3 medical); legal point | FAM16 | Health items are Sensitive; the wall shows "Medicine 08:00" without the name unless the sharer picks more | `js/widgets/health.js`, `wall/wall-health.js` | Sonnet medium, Opus review |
@@ -583,7 +583,7 @@ The same questions are on the owner desk (2026-12-08). Defaults apply if unanswe
   2. No, always the same. 3. You decide.
 - **Q6. Children, photos, health and location features.** DECIDED by the owner, 2026-12-08 (not
   reviewed by a lawyer): build it all (FAM13 to FAM22); each keeps the mark "legal point for the end
-  consultation", and the owner's legal question goes to Omer Hanegbi or Omri Siri at the end.
+  consultation", and the owner's legal question goes to the internal legal contact at the end.
 - **Q7. Where do we start?** 1. The wall screen now (ZP-FAM1 to FAM5), sharing after the sync
   work. (Recommended) 2. Wait and build it all after the sync work. 3. You decide.
 - **Q8. The child account rule.** CLAUDE.md says "no child account before the legal contacts have

@@ -128,7 +128,7 @@ NR-2 merged as PR 115, NR-6 as PR 113, NR-3 as PR 120.
 |---|---|---|---|
 | NR-2 | Sonnet | none | Shell at `/tales/`, own update path, name and folder guards |
 | NR-3 | Sonnet | none | Reader and word highlight on our own test story (PR 120): `site/tales/js/screens/{library,reader}.js`, `js/lib/{story,timing}.js`, `stories/test-1/`; tests `scripts/test_tales_timing.js`, `scripts/browser/test_tales_reader.py` |
-| NR-6 | Sonnet | none | Plain-words legal packet for the four gates: `docs/tales-legal-packet.md` (34 questions, built 2026-12-09; the owner sends it to Omer Hanegbi or Omri Siri) |
+| NR-6 | Sonnet | none | Plain-words legal packet for the four gates: `docs/tales-legal-packet.md` (34 questions, built 2026-12-09; the owner sends it to the internal legal contact) |
 
 PR numbers checked against `gh pr list --state merged` on 2026-12-09: ZP-N1 PR 108, ZP-N2 PR 109, ZP-WXPROXY PR 107, ZP-P11 PR 98, ZP-P4 PR 97, ZP-P3 PR 99, ZP-P1 PR 94.
 
@@ -142,7 +142,7 @@ Shipped widget specs and settled decisions, moved to keep the plan under its byt
     section 13): phone voice for read-aloud; no AI note in the briefing; publisher photos off;
     serif headlines; voice to text by the keyboard's dictation button; live search through GDELT
     on; briefing at 07:00, built on the next open. The legal items in that file's section 11
-    still block the features they name until Omer Hanegbi or Omri Siri answer.
+    still block the features they name until the internal legal contact answers.
 32. **News, second round** (owner, 2026-12-03; `docs/news-design.md` sections 6a to 6e and
     13.1). Saved articles keep headline, outlet, date, summary, own note and an Internet Archive
     link on the phone for good, with no full text. Trust is shown as facts (outlet and country
@@ -192,7 +192,7 @@ Shipped widget specs and settled decisions, moved to keep the plan under its byt
    only, may be delayed" line, provider named on every consensus figure. A guard in slice 12 fails
    the build if the words "buy", "sell" or "recommend" appear in stock widget output outside the
    quoted provider field. Any public release, money handling or EU users needs a lawyer: ask
-   Omer Hanegbi or Omri Siri first. Storage: picks (doc), quote cache. Sharing: shareable (the
+   the internal legal contact first. Storage: picks (doc), quote cache. Sharing: shareable (the
    picks list), never holdings.
 4. **Place history and context.** Wikipedia and Wikidata REST summaries for the owner's places and
    a story's place, cached, descriptive User-Agent, CC BY-SA attribution kept. Optional Workers AI

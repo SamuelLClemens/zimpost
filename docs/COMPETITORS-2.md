@@ -101,7 +101,7 @@ Use for us: a tap on the unit label, cycling through the real set (for example k
 - qr-code-styling: MIT licence. Dot styles rounded, dots, classy, extra-rounded. Corner styles. Logo in the centre. Error correction option. A `shape: circle` option adds dots to make a round outline. Works from a plain script tag, so it suits a no-build PWA ([GitHub README](https://github.com/kozakdenys/qr-code-styling)). Any styled code must be tested with real phones. Use a high error correction level when adding a logo.
 - Animation around a static code: keep the code static and animate only the decoration around it. This is a design approach I propose. No source tested it. Not verified.
 - Animated multi-frame QR: BC-UR (Uniform Resources) from Blockchain Commons uses fountain codes so a receiver can start at any frame and recover missed frames. It is for data too big for one QR, for example crypto wallet transactions ([Blockchain Commons](https://developer.blockchaincommons.com/animated-qrs/)). A static QR holds up to 2,953 bytes in theory, less in practice. We would need it only for large payloads, such as moving a full encrypted backup between phones. A pairing key is small and does not need it.
-- Legal: whether copying Apple's look is acceptable is a question for a lawyer. Contact Omer Hanegbi or Omri Siri.
+- Legal: whether copying Apple's look is acceptable is a question for a lawyer. Ask the internal legal contact.
 
 ### Q6. Web app notes and the phone's notes app
 

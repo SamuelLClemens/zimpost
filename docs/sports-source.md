@@ -3,7 +3,7 @@
 Checked 2026-12-04. Question: is there a free score source the Sports card (E1) can use? Answer:
 **yes, for the first version: TheSportsDB free tier through `/api/sports`, with a scheduled
 "round" fetch for scores. Live scores are not possible for free.** Display terms for a shared or
-public use go to Omer Hanegbi or Omri Siri (see "Owner decisions").
+public use go to the internal legal contact (see "Owner decisions").
 
 ## Candidates, measured
 
@@ -40,7 +40,7 @@ API-Football was not measured: its pricing page returned 403 to an automated req
 
 ## Owner decisions needed
 1. Confirm that "free tier, no app store" covers a private PWA for the household. Sharing the
-   card beyond the household: ask Omer Hanegbi or Omri Siri (legal, display terms).
+   card beyond the household: ask the internal legal contact (legal, display terms).
 2. Optional: create a personal free key at TheSportsDB (owner step, key stored as a Cloudflare
    Pages secret `SPORTS_KEY`, never in the repo). Until then the card may use the public test key.
 3. Whether to pay $9 per month for 2 minute livescores later (not recommended for v1).

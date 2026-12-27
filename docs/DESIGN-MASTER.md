@@ -127,7 +127,7 @@ Sources: `docs/calendar-design.md`, `docs/design-large-update.md` 9.3, `docs/DES
 Sources: `docs/news-design.md` (parts 0 to 14; parts 8 and 14 for look), `docs/redesign-2026-12.md` section 6, `docs/design-large-update.md` 9.3.
 - Leader: The Guardian (finite edition, lead headline, section label above headline). Also BBC and CNN for lasting ideas only (ESTIMATED; old reports; pages refused automated reading).
 - Rules: finite list that ends "That is the news for now" (shipped wording: "That is today's news"; one voice is an open item); lead headline 22 px; summary line under each headline; Refresh button with "Updated 10:05" (no pull to refresh: rejected, hidden gesture, WCAG 2.5.7); news group uses the sky-blue "world" colour; words sit under pictures, never over them; picture 16:9 with credit under it; no red; "Single source so far" outlined pill; "Reported by N" plain text; text-only mode keeps no pictures.
-- Every story shows, in order: a free-licence photo with credit, our own country or place map, a drawn section tile (ZP-NEWS-IMG shipped the photo or map). Publisher pictures stay OFF until counsel reviews (owner, 2026-12-13); legal item 16 in `news-design.md` goes to Omer Hanegbi or Omri Siri.
+- Every story shows, in order: a free-licence photo with credit, our own country or place map, a drawn section tile (ZP-NEWS-IMG shipped the photo or map). Publisher pictures stay OFF until counsel reviews (owner, 2026-12-13); legal item 16 in `news-design.md` goes to the internal legal contact.
 - Honest words: never "true" or "verified"; show how many independent outlets report it; compare coverage with no trust score; machine translation flagged with the original one tap away; no AI by default.
 - Open design faults: buttons heavier than headlines, big empty boxes at 1440 px, News uses its own serif and boxes (audit 2026-12-17). Planned ZP-N3 to ZP-N11, RD5, RD6 (section 7).
 
@@ -145,7 +145,7 @@ Sources: `design-large-update.md` 9.1 and 9.6, `docs/stocks-free-data.md` (named
 
 ### 4.6 Sports card
 Source: `docs/sports-design.md` (read in full, 92 lines).
-- Fixed rules: data and third-party consensus each with provider and "as of" date; never its own pick, bet, parlay or ranking; never a link to a betting site; standing line "Information only, may be delayed. Not betting advice."; betting lines hidden behind a switch off by default and absent for any child profile until the legal question (age and region gating) is answered by Omer Hanegbi or Omri Siri; followed teams typed on the phone and sent in a POST body only.
+- Fixed rules: data and third-party consensus each with provider and "as of" date; never its own pick, bet, parlay or ranking; never a link to a betting site; standing line "Information only, may be delayed. Not betting advice."; betting lines hidden behind a switch off by default and absent for any child profile until the legal question (age and region gating) is answered by the internal legal contact; followed teams typed on the phone and sent in a POST body only.
 - Graphs are small SVG drawn in the repo, no chart library, no CDN. Build order: E1 schedule and score list with form chart (shipped, PR 153), standings and points trend, player sparkline, lines panel only after the legal answer.
 
 ### 4.7 First run
@@ -164,7 +164,7 @@ Source: `docs/family-command-centre-design.md` (headings, sections 0, 10 and the
 - Two surfaces: the wall (old iPad, always on, `/wall/`) and each person's phone. Nothing shared by default; un-share is one tap; family data locked on the phone before it leaves (Option B, owner decision 2026-12-08, no lawyer review); the iPad is its own member and gets keys only for items put on the wall.
 - Wall rules: never signs in as a person; receives only items marked "Family phones and the wall"; shared calendars "Busy only" by default; money, notes, health, stocks and After Life can never reach the wall; "Who did it?" label with coloured names, not a sign-in; one-tap Guest view (clock, weather, picture); settings behind a PIN; works both ways up; touch targets 64 px, main text at least 28 px; dims at night (Q5 default 22:00 to 06:30).
 - Leaders studied there: Skylight, Hearth, Cozi (vendor pages, ESTIMATED). Take: a colour per person everywhere, tick with one tap. Leave: yearly fees, everyone sees everything.
-- Build: FAM1 to FAM5 need no sync (wall, weather, list, board, fun strip); FAM6 to FAM22 need slices 16 to 19 and carry "legal point for the end consultation". Child account (FAM17) is gated by the project rule until Omer Hanegbi or Omri Siri answer.
+- Build: FAM1 to FAM5 need no sync (wall, weather, list, board, fun strip); FAM6 to FAM22 need slices 16 to 19 and carry "legal point for the end consultation". Child account (FAM17) is gated by the project rule until the internal legal contact answers.
 
 ### 4.10 Sharing (D0, calendar by QR)
 Source: `docs/sharing-design.md` (opening, sections 1, 14, 15 read).
@@ -174,7 +174,7 @@ Source: `docs/sharing-design.md` (opening, sections 1, 14, 15 read).
 
 ### 4.11 Phone Checkup
 Source: `docs/phone-checkup-design.md`.
-- A guided checkup at `/checkup/`, on the Zimpost stack: pick the phone, see where in Settings to look, type three to five numbers, fixed rules run in the browser, a personal battery and storage plan. No AI, nothing uploaded; every field optional; never ask for sensitive items. Battery part removed 2026-12-08 (PLAN decision 34). Show only, no sharing (owner 2026-12-04). Battery wording needs review by Omer Hanegbi or Omri Siri. Audit: 1 of 7 targets under 44 px; empty state has no next step (F11 applies to Bin).
+- A guided checkup at `/checkup/`, on the Zimpost stack: pick the phone, see where in Settings to look, type three to five numbers, fixed rules run in the browser, a personal battery and storage plan. No AI, nothing uploaded; every field optional; never ask for sensitive items. Battery part removed 2026-12-08 (PLAN decision 34). Show only, no sharing (owner 2026-12-04). Battery wording needs review by the internal legal contact. Audit: 1 of 7 targets under 44 px; empty state has no next step (F11 applies to Bin).
 
 ### 4.12 After Life (private folder)
 Source: `docs/after-life-design.md`.
@@ -191,7 +191,7 @@ Ranking: audit 2026-12-17 "Top ten fixes" (most recent), with 2026-12-16 finding
 
 | Rank | Finding | Source | Status |
 |---|---|---|---|
-| 1 | Six sentences say data "stays on this phone" when places, tickers and the private calendar link go to our server (`site/strings/en.json:85,89,115`; `presets.js:55`; `widgets/weather.js:223`; `settings-calendars.js:77`). Trust C16 scored 4 | AUDIT-2026-12-17 worst five 1 | Open, held as ZP-PRIVACY-LINES; wording from Omer Hanegbi or Omri Siri |
+| 1 | Six sentences say data "stays on this phone" when places, tickers and the private calendar link go to our server (`site/strings/en.json:85,89,115`; `presets.js:55`; `widgets/weather.js:223`; `settings-calendars.js:77`). Trust C16 scored 4 | AUDIT-2026-12-17 worst five 1 | Open, held as ZP-PRIVACY-LINES; wording from the internal legal contact |
 | 2 | A new person gets a half-dead app: no key means weather, news and stocks fail after "All set", nothing explains an app key, a failed city does not name its cause | same, finding 2 | Open: ZP-FIRSTRUN; how to get a key is an owner decision (ZP-KEY) |
 | 3 | Pages jump: More 0.517 at 375 px, about 0.19 on four wide screens, 0.237 on wide More (limit 0.1) | same, finding 3; 2026-12-16 F1 F2 | Fixed for 6 screens by ZP-STEADY (PR 170); re-measure with 6 median runs is still advised (not re-run here) |
 | 4 | Interchangeable look: twelve equal tiles, ten-point C12 score 4 of 10, calendar uses a third of a wide screen | same, finding 4; F3 | Partly: TODAY-B, TILES-INFO shipped; grid rework is the later slice; 85 target open |
@@ -297,10 +297,10 @@ Direction A is chosen, so the order above stands. Picks and the canvas link: `do
 
 1. **Which direction for Home: A Dashboard (recommended), B Front page or C Family board.** Blocks RD2 onward (`redesign-2026-12.md` section 12).
 2. **Ship ZP-DESIGN2 timeline now (PR 173)?** Owner decided 2026-12-18 to ship after two small fixes; confirm PR state. The relation of that timeline to the Home dashboard in RD2 is not stated in any source (see C3).
-3. **Publisher news pictures:** keep OFF, or ask Omer Hanegbi or Omri Siri. Last answer "No, not yet".
+3. **Publisher news pictures:** keep OFF, or ask the internal legal contact. Last answer "No, not yet".
 4. **Which iPad is the family screen** (Settings, General, About, Model Name); an old one limits what can run (Q1). Also family Q3, Q4, Q5, Q7, Q8.
 5. **Icon chips** (keep D's 32 px chips or C's small square), **Undo bar** on the opposite ground or card surface, **search scope** (whole app now or later): marked Owner in `design-large-update.md` 9.6. Search shipped (PR 163) and chips and Undo bar shipped as proposed; confirm they are accepted.
-6. **ZP-PRIVACY-LINES:** the replacement wording for six "stays on this phone" lines (Omer Hanegbi or Omri Siri). Held.
+6. **ZP-PRIVACY-LINES:** the replacement wording for six "stays on this phone" lines (the internal legal contact). Held.
 7. **ZP-KEY:** how a person gets an app key; per-device keys.
 8. **ZP-SCOPE:** the version 1 list (C7 completeness 5, ESTIMATED 27 percent of 102 slice ids).
 9. **ZP-MEASURE-2:** yes to installing Lighthouse and axe-core; a phone session for iPhone, VoiceOver, update check.

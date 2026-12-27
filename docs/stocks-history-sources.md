@@ -1,6 +1,6 @@
 # Stocks: free history sources checked (2026-12-04)
 
-Question from the owner: can a free source give 1 day, 1 month and 1 year price history for the Stocks card, with terms that allow display in the app? Answer: no source clearly allows it. This is a legal question for Omer Hanegbi or Omri Siri. Nothing was built on either source.
+Question from the owner: can a free source give 1 day, 1 month and 1 year price history for the Stocks card, with terms that allow display in the app? Answer: no source clearly allows it. This is a legal question for the internal legal contact. Nothing was built on either source.
 
 ## Finnhub (current source)
 Candles are marked Premium on https://finnhub.io/docs/api. Free plan: personal use licence, 60 calls a minute (https://finnhub.io/pricing). No free history.
@@ -19,6 +19,6 @@ Candles are marked Premium on https://finnhub.io/docs/api. Free plan: personal u
 Twelve Data free plan: internal, non-display use only (https://twelvedata.com/pricing).
 
 ## Options for the owner
-1. Ask Omer Hanegbi or Omri Siri whether the Alpha Vantage personal licence covers this app now and the household sharing later. If yes, a 1 month chart (free key, 12 hour cache) is possible.
+1. Ask the internal legal contact whether the Alpha Vantage personal licence covers this app now and the household sharing later. If yes, a 1 month chart (free key, 12 hour cache) is possible.
 2. Pay for a plan whose terms allow display (any provider), then build 1 day, 1 month and 1 year.
 3. Keep the current line drawn from readings stored on the phone (already built).

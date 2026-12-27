@@ -11,8 +11,7 @@
 ## Not done / known issues
 - Gravitiest link: shipped in PR 212 (plain link to the games site, no data passed).
 - Browser tests `test_font` and `test_targets` failed once locally and passed on rerun.
-- Older: Hebrew "!" on Now card; week and month cells clip names at 375 px; News card "Needs attention";
-  one maintenance item (OPS-2, private notes).
+- Older: Hebrew "!" on Now card; week and month cells clip names at 375 px; News card "Needs attention".
 
 ## Playbook changes
 - Section 7: CSS bundle and font-test lessons. Section 9: games link request.
@@ -31,5 +30,5 @@
 > Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
 > 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.
 > 2. The plan is written: `docs/MASTER-PLAN.md`. Its part C is the only order; part D has each slice.
->    The owner approved it on 2026-12-27 (relayed). Next: slice 1, then 2 and on.
+>    The owner approved it on 2026-12-27 (relayed). OPS-2 is done. Next: ENG-1, then on in order.
 > CEO chat: line 1 of ~/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.

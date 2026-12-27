@@ -6,14 +6,14 @@
 - **Stock name search.** Type a company name, matching symbols come up, tap one to add it. In progress: branch `feat/stock-name-search`.
 - **Notes folders.** Folders in Notes; a folder holds written notes, voice notes or both. SHIPPED (this PR, `feat/notes-folders`): folders, move, per-folder export.
 - **Comedy notes.** A ready-made Notes folder for jokes and bits. SHIPPED with notes folders (preset "Comedy"). A set-list output waits for AI clean-up.
-- **Final-wishes folder ("If I am gone", to be renamed "After Life", see the After Life list below).** PARTLY SHIPPED: the private preset folder exists (left out of All and the All export; export on purpose from inside it). No legal text yet; wording and sharing wait for Omer Hanegbi or Omri Siri and slice 16. A private Notes folder: where the will is kept, contacts, accounts to close, wishes, everything the family needs. Stored on the phone only; export on purpose. What a will must say is a legal question for Omer Hanegbi or Omri Siri. Sharing with family waits for slice 16.
+- **Final-wishes folder ("If I am gone", to be renamed "After Life", see the After Life list below).** PARTLY SHIPPED: the private preset folder exists (left out of All and the All export; export on purpose from inside it). No legal text yet; wording and sharing wait for the internal legal contact and slice 16. A private Notes folder: where the will is kept, contacts, accounts to close, wishes, everything the family needs. Stored on the phone only; export on purpose. What a will must say is a legal question for the internal legal contact. Sharing with family waits for slice 16.
 - **Every note written and voice.** Any note can hold text and voice clips together. ALREADY TRUE since slice 8b.
 - **AI clean-up with deliverables.** Owner decision 2026-12-05: a note goes to the AI only when the owner taps "Clean up"; nothing is sent on its own; the final-wishes folder is excluded by default. Output ideas: tidy text, a set list for comedy notes, a checklist, a one-page summary. Labelled "AI note, may be wrong". Needs a server function and a provider choice.
 - **News country map.** Each story shows a map of its country with the areas it covers highlighted, as far as the story names them. Interactive and informative, in the logo look. Tiles and shapes must be keyless and degrade gracefully.
 - **Best scores on every site.** Owner decision 2026-12-05: ZimPost in this project; each other site (Nomadic Almanac, ZimplyTax, BetterVolunteer test site) in its own session and folder.
 
 ## Owner direction, 2026-12-08 (none leaves this list until it ships or the owner drops it)
-- **Large update: a fresher look and easier use.** Owner's words from the desk, after the iPhone check (the app installs and works): the app feels old in its look and use and needs a large update; the owner sees no stocks and no calendars; wants an easy way to get everything in and to see it all in a fun and beautiful way; wants every part modelled on the best or most used product in its space (leader as the model; say what was taken from each leader). Calendars: Google Calendar is the leader to study. Needs a design pass first (own plan entry, Opus).
+- **Large update: a fresher look and easier use.** Owner request from the desk, after the iPhone check (the app installs and works): the app feels old in its look and use and needs a large update; the owner sees no stocks and no calendars; wants an easy way to get everything in and to see it all in a fun and beautiful way; wants every part modelled on the best or most used product in its space (leader as the model; say what was taken from each leader). Calendars: Google Calendar is the leader to study. Needs a design pass first (own plan entry, Opus).
 - **Why no stocks or calendars show (to check, not confirmed).** Stocks exist in the code but need the app key typed in phone Settings and the Finnhub secret set on Pages (owner desk H9). Calendars need a link or sign-in typed on the phone. A first-run "add everything" path would remove this gap.
 - **`www.zimpost.com`.** Owner answer 2026-12-08 (desk E9, AU6): add the `www` address and redirect it to `zimpost.com`. Owner DNS step in Cloudflare; then check the redirect keeps the path.
 
@@ -31,8 +31,8 @@
 - **Easiest and most secure unlock for the most sensitive data.** Device Face ID, fingerprint or device passcode where the device offers it, and a strong passcode as the fallback. A design is being written for ZimplyTax first; Zimpost reuses it later for the private calendar layers, the "After Life" folder (was "If I am gone"), the vault and encrypted sync. Recorded in `docs/PLAN.md`. Nothing built.
 
 ## Owner decisions, 2026-12-08 (legal form L1 to L4; none leaves this list until it ships or the owner drops it)
-- **Rich news (L1).** Owner decision, not reviewed by a lawyer. Owner's words: "give me the news. model it after the most read news websites. bbc.com, cnn.com npr. I want a picture, map of country that is discussed if it is about the war in ukraine i want a map of current reality on map who is where and what is attacked where. i want to see a photo and have headlines and a summary and the option to list to it audio or read the article and i want it to be very well organized and searchable and easy to navigate and understand the context of the news story ... with stats on how many organizations have picked up what stories and what slant the news is taking in the stories and all of the things that will help someone understand the news in the best most thorough way". Design: `docs/news-design.md` part 14 (slice ZP-NEWS); build slices ZP-N1 onward in `docs/PLAN.md`.
-- **News extras for the owner only (L2).** Owner decision, not reviewed by a lawyer. Owner's words: "Build for me only". Every planned news extra (live search, saved stories with notes, Internet Archive copies, the Guardian, Wikipedia text with credit, foreign feeds, translation, audio, read aloud) is built for the owner's own use; nothing is offered to others before the legal consultation at the end.
+- **Rich news (L1).** Owner decision, not reviewed by a lawyer. Request: provide the news, modelled on the most read news sites (bbc.com, cnn.com, NPR). Show a picture and a map of the country discussed; for stories about the war in Ukraine, a map of the current reality: who is where and what is attacked where. Show a photo, headlines and a summary, with the choice to listen to audio or read the article. Make it very well organised, searchable and easy to navigate, with the context of each story, statistics on how many organisations picked up which stories and what slant the coverage takes, and everything else that helps a person understand the news in the best and most thorough way. Design: `docs/news-design.md` part 14 (slice ZP-NEWS); build slices ZP-N1 onward in `docs/PLAN.md`.
+- **News extras for the owner only (L2).** Owner decision, not reviewed by a lawyer. Decision: build for the owner only. Every planned news extra (live search, saved stories with notes, Internet Archive copies, the Guardian, Wikipedia text with credit, foreign feeds, translation, audio, read aloud) is built for the owner's own use; nothing is offered to others before the legal consultation at the end.
 - **Stocks, every free data point (L3).** Owner decision, not reviewed by a lawyer. Add every free data point the source terms allow, with a disclaimer; personal use; not a replacement for an official site. Research and slices: ZP-STOCKS (`docs/stocks-free-data.md`, its own PR).
 - **Weather through our own server (ZP-WXPROXY, proposed, waits for the owner's yes).** The app's own server fetches the weather, so the weather company sees only the server and a rounded place, never the phone. Proposed rule for every site: the user's device talks only to the app's own server, never directly to outside companies. Nothing built; after the secret store slice (same server files).
 
@@ -42,7 +42,7 @@ old iPad in a shared room plus each person's own phone, sharing only what each p
 `docs/family-command-centre-design.md` (slice ZP-FAMILY); build slices ZP-FAM1 to ZP-FAM22 in `docs/PLAN.md`.
 "Legal point" means legal point for the end consultation: children, health, location or photos of other people.
 Owner decision 2026-12-08, not reviewed by a lawyer: build it all, end-to-end encrypted with the family's keys (design 4.0, 4.5).
-The owner's legal question goes to Omer Hanegbi or Omri Siri at the end. The child role keeps the CLAUDE.md gate (Q8).
+The owner's legal question goes to the internal legal contact at the end. The child role keeps the CLAUDE.md gate (Q8).
 - Calendar: C1 shared calendars by choice, "Title and time" or "Busy only" (owner); C2 wall week agenda, colour per person;
   C3 joint family calendar; C4 who is where today, from shared events only; C5 birthdays and countdowns (legal point for children);
   C6 children's school and activity times (legal point).
@@ -82,8 +82,8 @@ ZP-AL14 in `docs/PLAN.md`. Every idea is a legal point where the design section 
 - Features: AL-I24 "What is missing" view; AL-I25 "Last checked" dates; AL-I26 "Who sees this after" per section;
   AL-I27 printed recovery kit; AL-I28 timed release with a Deny button; AL-I29 encrypted copy on our server;
   AL-I30 open tool for the export format; AL-I31 Face ID unlock; AL-I32 trusted person's read view with first 48 hours.
-- Found in the design: today the folder's notes are plain text in the notes piece and its own export is a plain
-  Markdown file; ZP-AL2 moves them into an encrypted store and removes the plain export.
+- Requirement from the design: the folder's notes must be held in an encrypted store, and any export of them must be
+  encrypted; ZP-AL2 delivers both.
 
 ## Harvest 2026-12-09 (audit session ZP-AUD-A; none leaves this list until it ships or the owner drops it)
 Source: the merged session ZP-N2 (PR 109), the handoff, the owner desk and the audit plan `docs/AUDIT-2026-12-09.md`.
@@ -142,7 +142,7 @@ Missing and now recorded:
 - **Quiet-machine rerun of the browser tests** (a flaky one is queued as ZP-FLAKE1): run the browser suite once on an idle machine and record the result.
 - **Plan size:** `docs/PLAN.md` was trimmed into `docs/PLAN-DONE.md`; the owner says whether any moved section goes back.
 - **An unpushed docs-only handoff commit** (`1263174`, ZP-DESIGN1 hand-off) sits on no branch and holds nothing else; its text is recorded in `docs/HANDOFF.md` terms only when the sharing design lands.
-Checked and already covered or built: the Notes "Saved on this phone" and "Not saved" wording (the save bar exists), breathing and stretches (PR 67), checkup touch and the Tools timer (listed as phone checks), rate limit (ZP-S1, PR 124; live burst test still not run).
+Checked and already covered or built: the Notes "Saved on this phone" and "Not saved" wording (the save bar exists), breathing and stretches (PR 67), checkup touch and the Tools timer (listed as phone checks), rate limit (ZP-S1, PR 124; a live burst test is part of the proof).
 
 
 ## ZP-A11Y1 screen pass findings (2026-12-12)
@@ -161,9 +161,9 @@ Checked and already covered or built: the Notes "Saved on this phone" and "Not s
 - Decide the 11 px week-grid labels (seventh font size on Today).
 - Touch-target tool `measure.js` counts checkbox inputs inside 44 px labels as small (79 of 312); `test_targets.py` counts 0. Align the two.
 - Shabbat times: compare against one published table; only an ESTIMATED label exists.
-- Real checks still open: `/api/archive` Wayback lookup on a preview with the app key; the "Ask the Archive to save" sheet on screen; rate-limit burst test on the live site (ZP-S1).
+- Real checks still open: `/api/archive` Wayback lookup on a preview with the app key; the "Ask the Archive to save" sheet on screen; the ZP-S1 live check.
 - Source register follow-ups: Finnhub key checks (owner step), GDELT 429 recheck, retire "placeholder outlets".
-- Owner or legal waits: iPhone Home Screen checks (update path, key and calendars survive, reminders toast, Tools timer, storage persistence), work IT calendar publication, ZP-WXPROXY paid key, Cloudflare WAF rate-limit step, legal packet to Omer Hanegbi or Omri Siri.
+- Owner or legal waits: iPhone Home Screen checks (update path, key and calendars survive, reminders toast, Tools timer, storage persistence), work IT calendar publication, ZP-WXPROXY paid key, Cloudflare settings check, legal packet to the internal legal contact.
 - Launch checklist has five UNKNOWN lines (`docs/launch-checklist.md`).
 
 ## Owner wishes and decisions, 2026-12-17 (none leaves this list until it ships or the owner drops it)
@@ -186,7 +186,7 @@ Copied from the owner's portfolio queue of the same date.
 
 ## Owner request, 2026-12-17: redesign of ZimPost (stays until it ships or the owner drops it)
 - **ZP-REDESIGN.** One home page that shows everything, in the manner of the Edge browser's home screen; a tap on one thing opens its detailed page; a way back home is always in sight; everything can be edited; easy, fun, keeps the owner organised.
-- **Family control center.** Zimpost connects with the other members of the family, with a shared screen on an iPad that the whole family uses, so everyone is on the same page. Consent and child-data questions go to Omer Hanegbi or Omri Siri first.
+- **Family control center.** Zimpost connects with the other members of the family, with a shared screen on an iPad that the whole family uses, so everyone is on the same page. Consent and child-data questions go to the internal legal contact first.
 - **News with pictures** the way bbc.com and cnn.com show them. Free-licence pictures only (owner answer ZA-2, 2026-12-17).
 - **Design tools from the YouTube videos the owner watched with Claude.** The videos are not located yet.
 - Plan and clickable mock-ups: a separate session writes `docs/redesign-2026-12.md`; the owner picks a direction before the site changes.
@@ -246,11 +246,11 @@ Places are in `docs/MASTER-PLAN.md` section 4b. Ideas marked NEW were not in the
   fits, in the nicest layout, with graphics that explain. Every page gets one main picture: `docs/MASTER-PLAN.md` section 4c. First: weather as a picture, MP-1b.
 
 ## Owner request, 2026-12-25: rethink the home page (none leaves this list until it ships or the owner drops it)
-The sky start screen (PR 202) is held. Owner's words: "I like the line of the weather and schedule and all that in one line
-and the sunrise accurately displayed and the moon rise and set also accurately displayed and I want to design it differently.
-I also want to get gemini and gpt and the council and a lot of views and a lot of tools that are new to make things unique
-and then redesign and build after blind test and cce or ecc the plan and design and all of the zimpost aspects".
-Also: "it doesn't need to say night as the time and picture tell us that".
+The sky start screen (PR 202) is held. Request: keep one line that holds the weather, the schedule and the rest,
+with accurate sunrise and accurate moonrise and moonset, but design it differently. Also get views from Gemini, GPT,
+the council and many others, and use many new tools to make it unique; then redesign and build after a blind test and a
+CCE or ECC pass on the plan, the design and every aspect of Zimpost. The word "night" is not needed: the time and the
+picture show it.
 1. Keep one line with weather, schedule and the rest; accurate sunrise; accurate moonrise and moonset. No "night" label.
 2. New design directions, unlike the held one; new tools; the council; views from Gemini and GPT (`docs/home-outside-prompt.md`).
 3. Blind test, then a review of plan and design across Zimpost, then redesign and build. Nothing is built before the owner
@@ -258,16 +258,17 @@ Also: "it doesn't need to say night as the time and picture tell us that".
 4. Owner answers, 2026-12-25 (form in the CEO chat): the cards under the start screen AND the look and type must feel most
    different (the photo was not picked as a complaint). Blind test: fresh critics plus the owner, unlabelled, with the current
    screen hidden among them. Design work moves to Opus.
-5. Owner's blind pick, 2026-12-25 (form in the CEO chat; K is the ring, R the printed page, T the held screen): "can you make a mix of k and t
-   I like the circle but I want to get a picture inside the circle and I want to get weather around the circle and then let the
-   weather toggle between all the weather items and also units of measure and also sunrise and sunset and moonrise and moonset
-   and maybe also the linary look under it but maybe that is too much anyway run that past the council". Also: "I like the bottom
+5. Owner's blind pick, 2026-12-25 (form in the CEO chat; K is the ring, R the printed page, T the held screen): a mix of K and T. The owner likes the
+   circle and wants a picture inside it and the weather around it; the weather toggles between all weather items and
+   units of measure, and also sunrise, sunset, moonrise and moonset; perhaps also the linear look under it, although
+   that may be too much; the council reviews this. The owner also likes the bottom menu and the clean, smooth
+   add-event look of R.
    menu and adding event look of R that is clean and smooth".
-6. Gemini and ChatGPT, same form: "I want you to get answers from them where you ask them to design this and give you options and
-   you share all the ootions from both with me and also council it and give me what the choice is from your end".
+6. Gemini and ChatGPT, same form: ask both to design this and give options;
+   share all options from both with the owner, review them in the council and state the recommended choice.
 
 ## Owner request, 2026-12-24: the start screen (none leaves this list until it ships or the owner drops it)
-Owner's words: "the calendar weather integration of the start itgreat and I want more things like that and more professional modern and inspiritational. no need for the stocks to be big on the start it can expand to that but only if asked to and it should be a photo from the library that fits the lighting of that time of day or one we provide that does that and it should have an over lay of the current weather and clouds outside and the sun and moon icons are great and being about to use it all to map ouf thte dat is great and then use the real moon rise and set not just nighttime so we will have a book instead of sun." ("a book" is read as "both".)
+Request: the calendar and weather integration on the start screen is great; add more like it, more professional, modern and inspirational. Stocks need not be big on the start; they expand only on request. Show a photo from the library that fits the light of the time of day, or one that we provide, with an overlay of the current weather and clouds outside. The sun and moon icons are great, and so is using them to map out the day; use the real moonrise and moonset, not only night time, so that the moon and the sun can both show.
 1. A more professional, modern, inspiring start screen; more integrations like calendar plus weather. KEEP the calendar plus weather day line.
 2. Stocks small on the start; they grow only when the person asks.
 3. A background photo that fits the light of the time of day: the person's own photo, or one we provide.
@@ -277,7 +278,7 @@ Owner's words: "the calendar weather integration of the start itgreat and I want
 Copied from the held branch `feat/sky-start` (PR 202). Now planned in `docs/home-plan.md` section 4.
 
 ## Owner request, 2026-12-25 (evening): more for the ring (none leaves this list until it ships or the owner drops it)
-Owner's words: "can you illustrate the sunrise and moonrise and moonset and sunset and also idea (council it) what about having the picture be the entire background and also can we add other timezones in the circle so we can have multiple locations timezones".
+Request: illustrate sunrise, moonrise, moonset and sunset; an idea for the council is to use the picture as the entire background; also add other time zones to the circle, for several locations.
 1. Sunrise, sunset, moonrise and moonset as clear pictures on the ring.
 2. The picture as the whole background, compared with the picture inside the ring (council).
 3. The time in other places, in the circle, for several places at once (council).
@@ -292,16 +293,16 @@ Model: `docs/mockups/home-2026-12-25/mix-2.html`. Plan: `docs/home-plan.md`.
    results, news, meals and recipes, and the Tales section.
 
 ## Owner request, 2026-12-25: choose the picture, or use my own photos (none leaves this list until it ships or the owner drops it)
-Owner's words: "can you offer all the options in settings but also one where you use my photos on my ohone or cicle through them or find
-the best mastches of my ohonts and uyse those".
+Request: offer all the options in Settings, including one that uses or cycles through the photos
+on the owner's phone, or finds the best matches among them and uses those.
 1. All night and sunset pictures as choices in Settings (six new, two present). Slice HR-2.
 2. My own photos, one after another. Slice HR-6.
 3. My own photos, the best match for the light and weather. Slice HR-6.
 Photos stay on the phone and are never uploaded. A web app sees only the photos the person picks. Spec: `docs/home-plan.md` section 7.
 
 ## Owner idea, 2026-12-25: up to three places, each in its own colour (none leaves this list until it ships or the owner drops it)
-Owner's words: "zimpost should default to the temp and timezone of the location of the user but then if the user adds another timezone it
-should add the info in another color for that location and the limit is 3". Form answer: three places in all, the own one and two more.
+Request: Zimpost defaults to the temperature and time zone of the user's location; when the user adds another
+time zone, its information appears in another colour; the limit is 3. Form answer: three places in all, the own one and two more.
 1. The page starts with the temperature and the time of where the person is.
 2. An added place shows its time and temperature in its own colour, always with its letters and name, so colour is never the only sign.
 3. At most three. Slice HR-2b (`docs/home-plan.md`).
@@ -314,13 +315,13 @@ weather needs leaves the phone. The site blocks phone location today (`site/_hea
   - Three separate design directions, a fresh critic on screenshots (pass 85+), Blender renders for the ring pictures served from our own server, image weight checked at 375 px.
   - Keep: readable at 375 px in light and dark, no new library without asking, a saved choice is never lost, green CI then merge. Tell the owner if a design needs gradient shading (gradients, streaks, confetti were rejected earlier).
   - 2026-12-25: run the 3-person test (HR-0) after the ring is live ("Yes, after it is live"); send the owner the test steps through the CEO then.
-  - 2026-12-25 gradient shading: "yes and gradients are okay" (CEO form). Used in the 3D ring and its pictures; ask before using gradients anywhere else. Update docs/DESIGN.md with these words in the ring branch.
+  - 2026-12-25 gradient shading: gradients are allowed (CEO form). Used in the 3D ring and its pictures; ask before using gradients anywhere else. Update docs/DESIGN.md with this decision in the ring branch.
 
 - 2026-12-25 (owner, CEO chat; build after the ring): a place for notes, typed or spoken, kept in folders. One folder for Comedy and one for After Life; both may also get their own section. Exact words are kept outside this public repository.
   - Chosen: both an own section and inside Notes; passwords stay in a password manager, not in Zimpost; dictation uses the phone keyboard microphone, the recording is also kept in Zimpost, and nothing new leaves the app.
   - Before building: competitor check and build/change/stop verdict for Comedy and voice; After Life content encrypted before anything sensitive goes in (design: docs/after-life-design.md); recordings stay on the device unless the owner says otherwise; report where keyboard dictation sends audio.
-  - 2026-12-25 (CEO form): "I want to do the joke notes tool in zimpost and just add it to the project, not ocnnected to the ring". Comedy is its own joke notes tool, never a ring item; still after the ring. Notes and comedy competitor check (partly ESTIMATED) is in the workspace reports folder, zimpost-notes-check-2026-12-25.md; test voice recording on a real installed iPhone app before building that part.
-  - 2026-12-25: After Life content is locked behind a passkey, like the private calendar (CEO reading of the owner). A screen lock alone does not protect stored text: check what that lock does before relying on it.
+  - 2026-12-25 (CEO form): add the joke notes tool to Zimpost as part of the project, not connected to the ring. Comedy is its own joke notes tool, never a ring item; still after the ring. Notes and comedy competitor check (partly ESTIMATED) is in the workspace reports folder, zimpost-notes-check-2026-12-25.md; test voice recording on a real installed iPhone app before building that part.
+  - 2026-12-25: After Life content is locked behind a passkey, like the private calendar (CEO reading of the owner). Stored text must be encrypted with a key that the passkey unlocks; confirm this before relying on the lock.
 - 2026-12-25 (owner): Calendar and After Life both open with Face ID or fingerprint. Build after the ring. Keep a recovery path (PIN or printed code; CEO reading, not asked) so a lost phone or failed scan loses nothing; existing calendar data must survive. Before building, check on the owner's kind of phone that a passkey can give the encryption key, and report if it cannot.
 
 ## Owner requests, 2026-12-25: not listed above (none leaves this list until it ships or the owner drops it)
@@ -346,32 +347,46 @@ weather needs leaves the phone. The site blocks phone location today (`site/_hea
 
 
 ## Owner request, 2026-12-26 (CEO chat, relayed; none leaves this list until it ships or the owner drops it)
-Word for word:
+Requests:
 
-> instead of zimpost in the top left of the screen have the logo as an icon that is on every page and when it is clicked it brings the user back to the home.
-> around the circle all the markers for times that are scheduled should all be color coded based on the calendar it is associated with.
-> The sun and moon icons that travel in their orbit around the circle should be 3d and as close to realistic depictions of themselves as possible.
-> have the image in the center be a 3d sphere. have the temp and time displayed around the circle. when there are multiple time zones saved they should both show around the circle with color to identify and seperate them from eachother
-> we want to indicate as much as we can around the circle and make it as easy to toggle and see what is happening as possible and it should be true to reality meaning the moon looks real and is waxing and waning and all that and the sun is bright and looks like the sun and they travel their actual rise to set.
-> where it says rain, have that word inside a rain cloud and have it raining on the temp number in an animated way.
-> have the seach word turn into a magnifine glass icon and the settings into a settings icon
-> Today icon should change to the date that it is so Dec 26 instead of the word today
-> click the date in the top left and get taken to the calendar, click the weather cloud or sun or whatever the icon is for the weather during that time, brings you to the weather
-> all the weather and news and stocks and all of the informaiton in the site that is constantly changing should be updated as much as it can be
->
-> combine the shopping list and the to do in one place where the use can add something and then they choose the list they are adding it to so the default is the notes icon then there is the shopping list icon and then the comedy icon and then the coffin icon and users can create other lists to add to and then they show in the row of icons of lists to add to.
-> we need a good way to keep things organized and keep things as user friendly and easy as possible for users
-> the news should be modeled after google news agrigator
-> the calendar should have a way in the calendar to toggle on and off any of the features or calendars and show them or now on the calendar and the private calendar and the regular one are the same but without the face id it doesn't show the private calendar and the private calendar only lives on the phone and doesn't get shared, but can be after 2 verifications, face id and password. if you lose the password we need password and password recovery, if that is free and easy to set up
-> calendar needs to be sharable with a qr code if we can make it and it is free, make the qr code a circle and make it add a specific calendar with a friend who also uses zimpost
-> stocks section, sports section, even tools sesion all need to be updated in the design and make it much more professional, the sports should ahve the icons of hte teams if that is possible and if not then at least there colors of the team and the stocks should have a graph showing the stocks path the way all stock sites do and it should all be professional
-> news still need pictures, try and make the notes more fun and have icons and design that makes it fun to take notes, for sure model this after the most sucessful notes taking sites
-> gravitiest needs a landing page so it isnt just going straight into the game and also there should be levels that users can choose and settings and the game should be in a section called games and we will add more games
-> budget should be modeled after the most successful financial planning apps.
-> Is there a way to connect a bank or apple pay cards to the app so that the app can see and manage and in port info and help the user financial but it is 10000% secure and safe for the user
->
-> what other features can we add and what else can we do to improve the design, ux, code and how can we make the sharing and other aspects of the app and site even easier and better.
-> I want to use the new tools and tips and tricks and really boost the site
+- Replace the word "Zimpost" in the top left with the logo as an icon on every page; a tap on it returns home.
+- Colour-code every marker for a scheduled time around the circle by its calendar.
+- Show the sun and moon that orbit the circle in 3D, as close to realistic as possible.
+- Make the picture in the centre a 3D sphere. Show the temperature and time around the circle.
+- With several time zones saved, show all of them around the circle, identified and separated by colour.
+- Indicate as much as possible around the circle, and make it as easy as possible to toggle and see what is happening.
+- Stay true to reality: the moon looks real and waxes and wanes, the sun is bright and looks like the sun, and both
+  travel their actual rise-to-set paths.
+- Where the screen says rain, put the word inside a rain cloud, with animated rain on the temperature number.
+- Turn the word "Search" into a magnifying glass icon and "Settings" into a settings icon.
+- Replace the word "Today" with the current date (for example Dec 26).
+- A tap on the date in the top left opens the calendar. A tap on the weather icon (cloud, sun or other) for a time
+  opens the weather.
+- Update weather, news, stocks and all other changing information on the site as often as possible.
+- Combine the shopping list and the to-do list in one place: the user adds an item, then chooses its list. The notes
+  icon is the default, followed by the shopping list icon, the comedy icon and the coffin icon. Users can create more
+  lists, which then appear in the same row of list icons.
+- Keep things well organised and as user friendly and easy as possible.
+- Model the news on the Google News aggregator.
+- Let the calendar toggle each feature or calendar on and off within the calendar.
+- The private calendar works like the regular one, but it does not show without Face ID. It lives only on the phone and
+  is not shared, except after two verifications (Face ID and password).
+- Provide a password and password recovery, if that is free and easy to set up.
+- Make a calendar shareable by QR code, if possible and free: a circular code that adds one specific calendar with a
+  friend who also uses Zimpost.
+- Redesign the stocks, sports and tools sections so that all look much more professional.
+- Sports: show team icons if possible, otherwise at least team colours.
+- Stocks: show a graph of the price path, as stock sites do.
+- News still needs pictures.
+- Make notes more fun to take, with icons and design; model this on the most successful note apps.
+- Give Gravitiest a landing page instead of opening straight into the game, with levels that users choose and settings.
+  Put the game in a section called Games; more games will follow.
+- Model the budget on the most successful financial planning apps.
+- Question: can a bank card or Apple Pay card connect to the app, so that the app can see, manage and import
+  information and help the user financially? Only if it is completely secure and safe for the user.
+- Question: which other features to add, what else improves the design, UX and code, and how to make sharing and other
+  parts of the app and site easier and better.
+- Use new tools, tips and tricks to improve the site substantially.
 
 ### Proposed slices, in order (my reading; the owner has not approved this order)
 History since 2026-12-27: the only order is `docs/MASTER-PLAN.md` part C; its part F shows where each row went.
@@ -400,7 +415,7 @@ Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earni
 - Not yet done: a fresh study of the news, notes and budget leaders (waits for the 28 December usage reset). Slices 6, 9 and 12 start with it.
 
 ### Flags for the owner (ESTIMATED unless a repository document is named)
-- Team logos: trademarks. Use team colours and short names until Omer Hanegbi or Omri Siri answer. ESPN data is unlicensed and not used (`docs/sports-source.md`).
+- Team logos: trademarks. Use team colours and short names until the internal legal contact answers. ESPN data is unlicensed and not used (`docs/sports-source.md`).
 - News pictures: publisher pictures carry copyright. `docs/news-design.md` allows only openly licensed pictures; Google News RSS is excluded by plan decision 24.
 - Stock data: free plans are for personal use and limit display (`docs/stocks-free-data.md`). A history graph for other users may need a paid plan.
 - Server needed: calendar sharing by QR (`docs/sharing-design.md`), password recovery by email, bank import, live notifications.
@@ -417,7 +432,7 @@ Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earni
 1. After Today: "top screen and circle first" (CEO summary). My reading: Header and taps, then the ring slices (orders 1, 3, 4), before Today B.
 2. Bank help: import a bank file. No bank connection (changes slice 15).
 3. Private calendar recovery: a recovery code (changes slice 13).
-4. QR sharing, owner word for word: "since we both use the app maybe they can see what I see so it is live or if not then maybe it is a snap shot of now that is updated everytime i offer a qr code or there is a shared calendar. the goal is a way for you and someone else to stay current with your schedule"
+4. QR sharing, owner request: since both people use the app, perhaps the other person sees what the owner sees, live; otherwise a snapshot of now that is updated every time the owner offers a QR code, or a shared calendar. The goal is a way for two people to stay current with each other's schedule.
    CEO reading: live preferred, else a refreshed copy. Plan the options first (slice 14); no server or online store without the owner's yes.
 
 ## Open items carried from older chats (2026-12-26, consolidation record; not all re-checked in git; no new build task)

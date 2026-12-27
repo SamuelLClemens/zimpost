@@ -57,8 +57,8 @@ owner desk (2026-12-18). Until then, nothing changes.
 | BBC News | One clear lead, then rows | journalism.co.uk; mobilemarketingmagazine.com (BBC homepage); `redesign-2026-12.md` 2.1 | ESTIMATED (site refused automated reading) |
 | CNN | Zones that change with the width | digiday.com (CNN redesign); `redesign-2026-12.md` 2.1 | ESTIMATED (site refused automated reading) |
 
-No BBC or CNN pictures are used. Publisher pictures stay off until counsel reviews (Omer Hanegbi or
-Omri Siri).
+No BBC or CNN pictures are used. Publisher pictures stay off until counsel reviews (the internal legal
+contact).
 
 ## 7. Slices this adds or changes (order in `DESIGN-MASTER.md` 7.2)
 - **ZP-BAR1 One bar place** (new, before RD1). Done when: every bar uses one place above the tab bar

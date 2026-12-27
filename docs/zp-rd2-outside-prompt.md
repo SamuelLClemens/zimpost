@@ -16,8 +16,8 @@ The product
 - "Today" is the first screen: what matters now, what is next, and a fast way to add a task or
   event by typing one line.
 
-What the owner asked for, in their words
-- "Stunning", "really ambitious", unique, never generic and never looking machine-made.
+What the owner asked for
+- A stunning, really ambitious and unique result, never generic and never machine-made in look.
 - A sky photo behind the day of the week that changes with the real sunrise, day, sunset and
   night of the person's place. The person can also use their own photos from the phone's photo
   library, only with their permission, and those photos stay on the phone.

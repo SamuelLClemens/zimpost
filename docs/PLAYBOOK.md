@@ -79,12 +79,12 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner): After Life and the vault come straight after the locked backup (MP-7b). The vault says where passwords
     and wallet recovery words are kept; it never stores them. Devices and cameras start as tiles that open the maker's app (MP-16b).
   - 2026-12-23 (owner): the picture style is the standard: one main picture of real facts per page (`docs/MASTER-PLAN.md` 4c).
-  - 2026-12-25 (owner): "I want to make sure we are using the right tools to make everything look the most realistic and most impressive / In general I want our work to look like a human made it always". Every visual change: pick tools from the tool-radar design drawers first, the fresh critic hunts AI tells, real rendered pictures (Blender) where realism helps, unslop on shipped text; the launch report names tools used and skipped.
-- Public repository: audit scores and personal details stay in the workspace `reports/`, never here.
+  - 2026-12-25 (owner): use the right tools to make everything look as realistic and impressive as possible; the work should always look human made. Every visual change: pick tools from the tool-radar design drawers first, the fresh critic hunts AI tells, real rendered pictures (Blender) where realism helps, unslop on shipped text; the launch report names tools used and skipped.
+- Public repository: audit scores and personal details stay in the workspace `reports/`, never here. Exact owner words go to a private file outside the repository; only short decisions go here.
   - 2026-12-23 (owner): the target for Zimpost is the mock-ups page https://claude.ai/artifact/W65xzdGyRbwrrnmeCLauaE,
     direction A layout, in the calm one-orange look of `docs/DESIGN.md`. Fifth tab: replaced by the tabs decision below.
     Later picks still apply (`docs/redesign-canvas-2026-12-18.md`). The tester-study freeze is lifted; ZP-RD2 onward may start.
-  - 2026-12-25 (owner picks): the home page becomes a 24-hour ring, picture inside, other places after a tap, three places at most. The rest of `docs/home-plan.md` still waits for a yes. Order (relayed): "use the first and best version and make it live with the picture element as well". 2026-12-25 (owner, form, relayed): "Circle first": Ring is the default on Today, Line is the other choice in Settings (`site/js/lib/look.js`); tests of the Line set look=line. A 3-person test follows after it is live. 2026-12-26 (owner, relayed): "One design system first": one page approved on phone pictures, then every screen; circle scoring and 3D wait. 2026-12-26 (owner, relayed): "make the zimpost calendar in the taste or style of google calendar": with the design system, calendar screens only (docs/IDEAS.md, 2026-12-26).
+  - 2026-12-25 (owner picks): the home page becomes a 24-hour ring, picture inside, other places after a tap, three places at most. The rest of `docs/home-plan.md` still waits for a yes. Order (relayed): make the first and best version live, including the picture element. 2026-12-25 (owner, form, relayed): "Circle first": Ring is the default on Today, Line is the other choice in Settings (`site/js/lib/look.js`); tests of the Line set look=line. A 3-person test follows after it is live. 2026-12-26 (owner, relayed): "One design system first": one page approved on phone pictures, then every screen; circle scoring and 3D wait. 2026-12-26 (owner, relayed): style the Zimpost calendar after Google Calendar: with the design system, calendar screens only (docs/IDEAS.md, 2026-12-26).
   - 2026-12-23 (owner): the ambitious redesign (`docs/IDEAS.md`, 2026-12-23 list) starts with three mock-ups on one phone page, a fresh
     critic, then the owner picks. Sky photos: a hand-picked free-licence set in the app plus the person's own photos (device only).
   - 2026-12-23 (owner pick, ZP-RD2-MOCK): build the Dayline as the base, mixed with the best of the other two, the most
@@ -92,8 +92,8 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner idea): before building, get blind plans from Gemini and GPT (`docs/zp-rd2-outside-prompt.md`),
     compare with `docs/zp-rd2-build.md` and mix the best (slice ZP-RD2-COMPARE). The prompt also asks which tools they would use.
   - 2026-12-23 (owner): own sky photos come from the phone's photo library, only with the person's permission (system picker, device only).
-  - 2026-12-23 (owner): "just use the real in the real site and make it all happen"; form answer "Build now". The
-    redesign is built now with real photos (`docs/sky-photos.md`); the Gemini and GPT comparison no longer blocks. 2026-12-26 (owner, relayed): "put a link in zimpost to get to it" (Gravitiest, https://games.zimpost.com/); plain link, no data.
+  - 2026-12-23 (owner): use the real design and photos in the real site and build all of it; form answer "Build now". The
+    redesign is built now with real photos (`docs/sky-photos.md`); the Gemini and GPT comparison no longer blocks. 2026-12-26 (owner, relayed): add a link in Zimpost to Gravitiest (https://games.zimpost.com/); plain link, no data.
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in

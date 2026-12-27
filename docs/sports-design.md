@@ -14,7 +14,7 @@ pick'em and fantasy data.
   is answered. Everything else (scores, standings, form, player stats) works without it.
 - Followed teams and players are typed on the phone, sent in a POST body, never in a URL or file.
 
-## OPEN LEGAL QUESTION (for Omer Hanegbi or Omri Siri; not answered here)
+## OPEN LEGAL QUESTION (for the internal legal contact; not answered here)
 May the app display betting lines (point spread, total, moneyline) from a third party as
 information? Does that require age gating (for example 18 or 21 plus) or region gating, given
 that the household may include minors and users in different countries? Is attribution to the
@@ -80,7 +80,7 @@ head to head from `lastFiveGames`. All derived from facts already fetched.
 1. Is the ESPN, NHL and MLB personal-use route acceptable for the owner's own device while
    unlicensed? (Recommended: yes for the owner only, off for other members.)
 2. Which sports first? Needs a typed list on the phone.
-3. Legal question above to Omer Hanegbi or Omri Siri.
+3. Legal question above to the internal legal contact.
 4. Whether to ask ESPN, NHL or MLB for written permission (owner or legal contact decides).
 
 ## Sources

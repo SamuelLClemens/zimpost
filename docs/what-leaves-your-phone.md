@@ -1,7 +1,7 @@
 # What leaves the phone (engineering notes, 2026-12-08)
 
 Owner rule of 2026-12-08: the device talks only to our own server. The user-facing wording of a privacy
-page (audit P7) is a legal matter for Omer Hanegbi or Omri Siri; this file lists the facts only.
+page (audit P7) is a legal matter for the internal legal contact; this file lists the facts only.
 `site/_headers` sets `connect-src 'self'`, and `scripts/check.py` (guards csp and notes) fails on any other host in
 it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `site/js`.
 
@@ -37,4 +37,4 @@ it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `
 ## Kept in step by a guard (ZP-T16)
 `scripts/check_notes.py` (guard `notes` in `scripts/check.py`) fails when a route in `functions/api/` or a `/api/<name>`
 call in `site/js`, `site/oauth` or `site/tales` is not named in this file, or when this file names an `/api/<name>` that
-no longer exists. The wording of a user-facing privacy page stays with Omer Hanegbi or Omri Siri; none exists yet.
+no longer exists. The wording of a user-facing privacy page stays with the internal legal contact; none exists yet.

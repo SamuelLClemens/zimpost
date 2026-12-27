@@ -1,6 +1,6 @@
 # Zimpost large design update (ZP-DESIGN1, 2026-12-10)
 
-Owner, 2026-12-10: "the design for zimpost needs to get updated. it looks outdated. when fixing the design of zimpost and the rest of the sites please ask yourself what are the most widely accepted "best designed" and "most user friendly" sites on the internet? then use those as the models and examples".
+Owner, 2026-12-10: the Zimpost design looks outdated and needs an update. For Zimpost and the other sites, first find the sites most widely accepted as the best designed and most user friendly, then use them as the models and examples.
 
 This document is a proposal. Nothing under `site/` changes in this PR. No ZP-UI slice is built before the owner picks a look (OWNER DESK, entry ZP-OWN-DESIGN).
 
@@ -308,7 +308,7 @@ Suggested order: ZP-B1, ZP-B2, ZP-PRF1, ZP-UI1 to ZP-UI7, ZP-A11Y1.
 
 ## 9. Merged look D (ZP-DESIGN2)
 
-Owner, 2026-12-11: "can we do better on the design by taking a merged look and design and fuctionality from all the most successful and popular and profitable sites out there as a model".
+Owner, 2026-12-11: asked whether the design can improve by merging the look, design and functionality of the most successful, popular and profitable sites as a model.
 
 Look D is look C (the owner's pick on 2026-12-11) with the best pattern from each leader added. Nothing under `site/` changes. Pictures first:
 - C and D side by side at 375 px: `docs/design/mock/img/pair-cd-today-375.png`, `-news-`, `-calendar-`, `-lists-`, `-money-`, `-setup-` (same name pattern)
@@ -426,7 +426,7 @@ The brand and safety rules win; where a leader pattern met one, D follows the ru
 | Search everywhere | Google Calendar, NN/g | No new data collection | Searches only what is on the phone; nothing is sent. **Owner**: search across the whole app now, or later (idea in `docs/IDEAS.md`) |
 | Undo bar colours | Material snackbar (dark bar) | Cream day, ink night | **Owner**: the bar uses the opposite ground (ink by day, cream by night) so it stands out, Undo in orange text. Keep it, or use the card surface with a border |
 
-No point needs Omer Hanegbi or Omri Siri: nothing here touches consent, children or contracts.
+No point needs the internal legal contact: nothing here touches consent, children or contracts.
 
 ### 9.7 If the owner picks D
 

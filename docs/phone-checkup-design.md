@@ -1,7 +1,7 @@
 # Phone Checkup: feature design
 
 Status: the battery part was removed on 2026-12-08 (PLAN decision 34); sections below that mention the battery are history. Original status: design only. Decided 2026-12-04: guided checkup, no AI, nothing uploaded.
-Owner answers 2026-12-04: show only (no sharing); built inside this repo on zimpost.com (route `/checkup`), not a second site. Battery wording still needs review by Omer Hanegbi or Omri Siri before launch.
+Owner answers 2026-12-04: show only (no sharing); built inside this repo on zimpost.com (route `/checkup`), not a second site. Battery wording still needs review by the internal legal contact before launch.
 
 ## In one picture
 
@@ -112,5 +112,5 @@ These hold for every rule and every future edit. A test checks the rules file ag
 ## Open questions for the owner
 
 1. "Shares phone health": answered, show only. Any sharing waits for the household design (slice 16).
-2. Wording and legal review of the battery service advice: ask Omer Hanegbi or Omri Siri.
+2. Wording and legal review of the battery service advice: ask the internal legal contact.
 3. Site-wide shape: settled. It uses the Zimpost stack, Cloudflare Pages hosting and update delivery; the page-level CSP above still applies.

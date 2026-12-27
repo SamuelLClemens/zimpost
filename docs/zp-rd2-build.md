@@ -5,9 +5,8 @@ Source: slice ZP-RD2-MOCK. Mock-up page in the repo: `docs/mockups/zp-rd2-2026-1
 photo licence table are on that page.
 
 ## 1. The owner's pick (form, 2026-12-23)
-In the owner's words: "I like the dayline, but I want the most customizable and I don't like all of
-the chip style of it and I want a mix of the best of each if that is possible but I don't need a
-postcard gimmick. I need the best site with the best style and the best UX."
+The owner's pick: the Dayline, but with the most customisation, not all of its chip style, and a mix of the best of
+each option if possible; no postcard gimmick. The goal is the best site with the best style and the best UX.
 
 - Base: direction B, Dayline (drag through the day, the sun moves, free time is named).
 - From A, Window: the big sky with the weekday straight on it (dark fade under the words), the
@@ -33,7 +32,7 @@ unread part is still named before saving (ZP-QUICKADD-2 stays as it is). The fir
 on the real screen; the owner can refuse it there.
 
 ## 4. Slices (stacked, in this order: `asset-manifest.json` is a hot line)
-**Owner, 2026-12-23: "just use the real in the real site and make it all happen"; form answer "Build
+**Owner, 2026-12-23: use the real design and photos in the real site and build all of it; form answer "Build
 now".** The build runs now, slice by slice, with real photos in the real site.
 **ZP-RD2-COMPARE (owner idea, 2026-12-23; Fable, high; docs only) no longer blocks.** When the owner
 brings the Gemini and GPT answers (`docs/zp-rd2-outside-prompt.md`): compare, mix the best into the

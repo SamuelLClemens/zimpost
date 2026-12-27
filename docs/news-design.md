@@ -4,7 +4,7 @@ Design for PLAN widgets 2, 4, 9 and 10, written before any news code. Docs only.
 Date: 2026-12-03. Facts about feeds, Cloudflare, Safari, GDELT and Wikimedia were checked on the
 pages listed in section 12 on that date. Anything not stated on those pages is marked
 **unverified** or **inference** and has a check in the slice that needs it. Licensing and terms
-questions are not answered here: they are listed in section 11 for Omer Hanegbi or Omri Siri.
+questions are not answered here: they are listed in section 11 for the internal legal contact.
 
 Revised 2026-12-03 (second round, at the owner's request): saved articles, story threads and
 background, compare coverage with trust facts, foreign outlets with machine translation, and
@@ -843,7 +843,7 @@ and the checks are green. The full entries are in PLAN section 10.
 | 10c Threads and background | Thread joins on the 14 day fixture are recorded in the PR; the timeline shows dated steps oldest first; connections show their shared names; Background loads only on tap, shows the Wikipedia description and credit, and "Not this" hides a wrong match; Follow keeps a thread past 90 days |
 | 15 Budget | Quick add, categories, donut, trend and target work; amounts are stored as integers; `fx.js` cached 12 h; values survive a reload |
 
-## 11. Legal questions (for Omer Hanegbi or Omri Siri)
+## 11. Legal questions (for the internal legal contact)
 Not answered here. Each item blocks only the feature named.
 1. Showing headline, a short summary and a link from each catalogue outlet's RSS (slice 9).
 2. Showing publisher images from feeds (owner choice 4).
@@ -1297,7 +1297,7 @@ New threats (continuing section 9):
 | T28 | A key or token reaches the phone | Pages secrets only; `check.py` secrets guard; the phone never receives a key in any response |
 
 ### 14.5 Rights: list for the legal consultation at the end
-Neutral list, not legal advice, for Omer Hanegbi or Omri Siri. Scope for every item: the owner's
+Neutral list, not legal advice, for the internal legal contact. Scope for every item: the owner's
 own personal use (decision L2, not reviewed by a lawyer). Sharing with the household or anyone
 else reopens every item. Numbering continues section 11. Each item has an open-only version
 that works without an answer.

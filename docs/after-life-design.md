@@ -1,7 +1,7 @@
 # After Life: design (slice ZP-AFTERLIFE, 2026-12-08)
 
 Design and backlog only. Nothing here is built yet. Not legal advice: every legal point is a question for
-the owner's end consultation with a lawyer (contacts: Omer Hanegbi or Omri Siri).
+the owner's end consultation with a lawyer (through the internal legal contact).
 
 Scope (owner, 2026-12-08): rename the preset folder to "After Life" and make it a well organised place to prepare, in
 advance, final wishes, a will, per-person folders, access for a trusted person and where to find things, plus
@@ -13,9 +13,9 @@ talks only to our own server; our server must never be able to read this content
 ## 1. What exists today (5 lines)
 
 1. A ready-made Notes folder `{ id: "fd-gone", name: "If I am gone", preset: true, private: true }` in `site/js/lib/note-doc.js` (line 104); the name lives in code only.
-2. Its notes sit in the ordinary notes piece in IndexedDB, in plain text: they are NOT encrypted (the encrypted `private-vault.js` holds only the private calendar layers).
-3. The folder is left out of "All" and the "export all" file; opened on purpose it exports a plain Markdown file (`toMarkdown(d, now, "fd-gone")`), which can land unencrypted in Files, Downloads or iCloud Drive.
-4. Planned work would carry it along today: sync (slice 17) and "back up everything" (P2) read the notes piece, and the AI clean-up idea only excludes it "by default".
+2. Its notes belong to the ordinary notes piece in IndexedDB. Requirement: they must be encrypted in their own store before any sensitive field is added (AL2).
+3. The folder is left out of "All" and the "export all" file. Requirement: any export from it must be encrypted; AL2 replaces the folder export (`toMarkdown(d, now, "fd-gone")`).
+4. Sync (slice 17), "back up everything" (P2) and the AI clean-up idea must never carry these notes in readable form.
 5. Tests: `scripts/test_folders.js` checks the preset names, the hidden view and the export rule.
 
 ## 2. Leaders studied, and what we take from each
@@ -192,7 +192,7 @@ by 4.4.
 | ZP-AL13 | Sonnet medium | Guards from 4.8 in `scripts/check.py` and CI | `scripts/check.py` |
 | ZP-AL14 | Opus check, then Sonnet | Encrypted photo of a signed page (will copy, children's photos); size limit | `afterlife-store.js` |
 
-AL1 needs nothing. AL2 should come before any new section so no new sensitive field ever lands in plain text.
+AL1 needs nothing. AL2 should come before any new section so that every new sensitive field is encrypted from the start.
 AL10 waits for the sharing slices 16 and 18 and the owner's Q1 and Q2 answers.
 
 ## 7. Legal points for the owner's end consultation (questions only)
@@ -223,5 +223,5 @@ copy; AL-I30 open tool for the export format; AL-I31 Face ID unlock; AL-I32 trus
 - AL-Q4. How do you open After Life? 1. Passcode now, Face ID once it is proven on your iPhone. (Recommended) 2. Passcode only. 3. You decide.
 - AL-Q5. Keep a locked copy on our server in case the phone is lost? 1. Yes, locked so the server cannot read it. (Recommended) 2. No, only a locked file I save. 3. You decide.
 - AL-Q6. Who keeps the printed kit? 1. In the safe with the will. (Recommended) 2. With the lawyer. 3. You decide.
-- AL-Q7. Letters and per-person folders: when do they get them? 1. Through the trusted person, after the legal contacts answer. (Recommended) 2. Ask Omer Hanegbi or Omri Siri first, build nothing for children yet. 3. You decide.
+- AL-Q7. Letters and per-person folders: when do they get them? 1. Through the trusted person, after the legal contacts answer. (Recommended) 2. Ask the internal legal contact first, build nothing for children yet. 3. You decide.
 - AL-Q8. Where do we start? 1. The rename now (ZP-AL1), then locking the folder (ZP-AL2). (Recommended) 2. Wait until all answers are in. 3. You decide.

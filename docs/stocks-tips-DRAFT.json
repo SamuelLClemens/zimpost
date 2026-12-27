@@ -1,5 +1,5 @@
 {
-  "status": "WAITING FOR LEGAL REVIEW (Omer Hanegbi or Omri Siri). Not shipped: this file is outside site/ and no code reads it. Do not show in the card until they answer. General education only; none of it says what to hold or when to act.",
+  "status": "WAITING FOR LEGAL REVIEW (the internal legal contact). Not shipped: this file is outside site/ and no code reads it. Do not show in the card until the answer arrives. General education only; none of it says what to hold or when to act.",
   "schema": 1,
   "tips": [
     { "id": "index-fund", "title": "What an index fund is", "text": "An index fund is a fund that holds the shares in a published list of companies, called an index, in the same proportions as the list. Its result follows the index, less the fund's fees." },

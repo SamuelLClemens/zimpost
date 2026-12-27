@@ -13,18 +13,18 @@ Mock-ups: `docs/mockups/zp-redesign-2026-12-17/` (start with its `README.md`). E
 - Three directions to choose from: **A Dashboard** (recommended), **B Front page**, **C Family board**.
 
 ## 1. What the owner asked for, and where it is answered
-| Owner's words (2026-12-17) | Answer |
+| Request (2026-12-17) | Answer |
 |---|---|
-| "see and access everything I need in one place" | Home, section 4 |
-| "connect with other members of the family" | Family page and sharing, section 7 |
-| "a family control center on an ipad that is used by all the family" | The family screen, section 7 |
-| "the news to show pictures" like BBC and CNN | Picture-led News, section 6 |
-| "a dashboard like the way that edge browser home screen has one" | Direction A, section 3 |
-| "click into one thing it brings you to a more detailed page" | Detail pages, section 5 |
-| "always a way to get back to the home page" | The Home rule, section 5 |
-| "edit everything" | One Edit mode, section 4.3 |
-| "accessible and fun and keeps me organized" | Sections 4, 8 |
-| "use the tools from the youtube videos" | Section 2.2 |
+| See and reach everything needed in one place | Home, section 4 |
+| Connect with other members of the family | Family page and sharing, section 7 |
+| A family control centre on an iPad that the whole family uses | The family screen, section 7 |
+| News with pictures, like BBC and CNN | Picture-led News, section 6 |
+| A dashboard like the Edge browser home screen | Direction A, section 3 |
+| A tap on one item opens a more detailed page | Detail pages, section 5 |
+| A way back to the home page at all times | The Home rule, section 5 |
+| Everything is editable | One Edit mode, section 4.3 |
+| Accessible, fun and helps with staying organised | Sections 4, 8 |
+| Use the tools from the YouTube videos | Section 2.2 |
 
 ## 2. What we learned from
 
@@ -94,7 +94,7 @@ family screen, the same data. They differ in what Home looks like and what comes
 | Weak side | Needs good default sizes, or it looks crowded | Tasks get less room | Almost empty until others join |
 | Size of the work | Medium | Medium | Large: needs sharing to be useful |
 
-**Recommended: A.** It is the closest match to the owner's words, it keeps the Now, Next and Later
+**Recommended: A.** It is the closest match to the owner's request, it keeps the Now, Next and Later
 list the owner chose on 2026-12-16, and it works on day one for one person. The picture-led News page
 from B and the family page from C are built inside A as full pages, so choosing A drops neither.
 
@@ -162,7 +162,7 @@ top. The old address `#/more` keeps working and opens the same cards, so no save
 
 **Open decision, not switched on: pictures from the publishers** (as BBC and CNN show their own).
 The last recorded answer is "No, not yet". The layout works the same with or without them. Rights
-questions go to Omer Hanegbi or Omri Siri (legal item 16 in `docs/news-design.md`); this document gives no
+questions go to the internal legal contact (legal item 16 in `docs/news-design.md`); this document gives no
 view on them. If the answer becomes yes, pictures still go through our own server.
 
 ## 7. The family
@@ -184,7 +184,7 @@ This is the rule that keeps a shared screen safe:
    not a sign-in.
 6. **Guest view**, one tap: the screen shows only the clock, the weather and a picture.
 7. Settings are behind a PIN in a corner.
-8. No child account and no data about a child's own account before Omer Hanegbi or Omri Siri answer.
+8. No child account and no data about a child's own account before the internal legal contact answers.
 
 ### 7.3 Both ways up
 - **Sideways:** time and weather on the left, everyone's day in the middle, lists and messages on the
@@ -274,7 +274,7 @@ Each slice ships alone, behind the normal update path, and can be rolled back al
 
 ## 12. Decisions for the owner
 1. Which direction: A, B or C.
-2. Pictures from publishers: keep off, or ask Omer Hanegbi or Omri Siri first.
+2. Pictures from publishers: keep off, or ask the internal legal contact first.
 3. Which iPad it is (Q1 in the family design), because an old one limits what can run.
 
 Later, when needed: who is in the family and their colours (Q3), calendar detail (Q4), night dim (Q5).

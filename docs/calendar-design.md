@@ -644,7 +644,7 @@ Pulls forward from slice 9 what it needs: `functions/_lib/guard.js`, `js/lib/api
 - Google PKCE for Web clients (2.3): the authorize step accepts it; the token exchange is checked
   in PR 2.
 - Microsoft: tenant cost (M1), personal account remove-access link (2.5).
-- Legal or consent questions: Omer Hanegbi or Omri Siri.
+- Legal or consent questions: the internal legal contact.
 
 ## 9. Sources (checked 2026-12-03)
 Google

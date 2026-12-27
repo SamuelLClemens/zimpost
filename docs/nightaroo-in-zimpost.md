@@ -1,7 +1,7 @@
 # Nightaroo inside Zimpost: design (slice NR-1, 2026-12-09)
 
 Design only. Nothing here is built. Not legal advice: every legal point is a question for the owner, who
-decides with Omer Hanegbi or Omri Siri. "Nightaroo" is a provisional name (owner, 2026-12-09).
+decides with the internal legal contact. "Nightaroo" is a provisional name (owner, 2026-12-09).
 
 Owner decision, 2026-12-09: until a domain is bought and the name is final, Nightaroo is built as a section
 of Zimpost, in this repository. The standalone project in `~/Claude Code/Nightaroo` (its own repo,
