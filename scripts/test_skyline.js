@@ -1,7 +1,8 @@
 // Runs with: jsc -m scripts/test_skyline.js. The Sky line sums and words (ZP-SKYLINE) with fixed dates and places; no network.
 // Made-up instants only. Places: Geneva (46.2, 6.14), Tromso (69.65, 18.96, polar), Sydney (-33.87, 151.21, a far zone).
 import * as i18n from "../site/js/lib/i18n.js";
-import { model, words, skyState, clockSky } from "../site/js/lib/skyline-calc.js";
+import { model, words } from "../site/js/lib/skyline-calc.js";
+import { skyState, clockSky } from "../site/js/lib/sky-head.js";
 import { sunTimes } from "../site/js/lib/sun.js";
 
 i18n.setStrings(JSON.parse(read("site/strings/en.json")));

@@ -4,11 +4,14 @@
 // where the card and its stock page live.
 import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
-import * as sd from "./stocks-data.js";
 import { t } from "./i18n.js";
 
-// Pure: the tile's figures from a stocks doc, or null. Picks the first pick that has a price.
-export function figures(raw) {
+// The figures and their wording are in stocks-data.js. It loads with the first tile, not with the app (ENG-1, boot
+// budget); the tile stays hidden until it is here, as it does until the card has a reading.
+const loadData = () => import("./stocks-data.js");
+
+// Pure: the tile's figures from a stocks doc, or null. Picks the first pick that has a price. `sd` is stocks-data.js.
+export function figures(sd, raw) {
   const doc = sd.normalise(raw);
   const items = doc.last ? doc.last.items : [];
   for (const symbol of doc.picks) {
@@ -29,9 +32,9 @@ export function bind({ tile, alive }) {
   const card = stocksCard();
   if (!card) { tile.hidden = true; return; }
   const pid = card.pieceId || `p-${card.cid}`;
-  const paint = (raw) => {
+  const paint = (sd, raw) => {
     if (!alive()) return;
-    const f = figures(raw);
+    const f = figures(sd, raw);
     tile.hidden = !f;
     if (!f) return;
     const full = t("today.stocksFull", { symbol: f.symbol, price: f.price, dir: f.word, change: f.change });
@@ -47,7 +50,7 @@ export function bind({ tile, alive }) {
     arrow.textContent = f.arrow;
     label.append(arrow, ` ${f.symbol} ${f.change}`);
   };
-  const read = async () => { try { paint(await pieces.handle(pid, "stocks", "doc").read()); } catch (err) { tile.hidden = true; } };
+  const read = async () => { try { paint(...await Promise.all([loadData(), pieces.handle(pid, "stocks", "doc").read()])); } catch (err) { tile.hidden = true; } };
   const stop = pieces.watch(pid, () => { if (alive()) read(); });
   read();
   const onVisible = () => {

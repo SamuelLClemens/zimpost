@@ -24,7 +24,7 @@ import { whenText } from "../lib/when-text.js";
 const ORDER = ["weather", "news", "stocks", "budget", "people", "habits", "todo", "calendar", "mycal", "shopping", "notes", "tools", "calm", "glance"];
 const RING_WAIT = 4000; // ms for the ring's code and styles, then the Line stands in
 // All the ring needs, asked for in one go (test_ring.py keeps the list whole).
-const RING_FILES = ["day-source.js", "dayline-calc.js", "moon-calc.js", "places-time.js", "ring-calc.js", "ring-draw.js", "sky-photo.js", "weather.js", "wx-ui.js"];
+const RING_FILES = ["day-source.js", "dayline-calc.js", "lunar.js", "moon-calc.js", "places-time.js", "ring-calc.js", "ring-draw.js", "sky-photo.js", "weather.js", "wx-ui.js"];
 let ringLoad = null; // resolves with lib/ring.js once its code and styles are in
 function loadRing() {
   return (ringLoad ||= Promise.all([
@@ -39,6 +39,20 @@ function loadRing() {
     }),
     ...RING_FILES.map((file) => import(`../lib/${file}`)),
   ]).then((all) => all[0], (err) => { ringLoad = null; throw err; }));
+}
+// ENG-1: the sun and moon sums left the start code. The Line asks for them together with its own code, not one after
+// the other. The rest is fetched once the page has asked for no file for a while, so it never competes with the start
+// and the first tap on Stocks or a later Line does not wait. Once per visit; a failure is silent and the real use asks again.
+const LINE_FILES = ["lunar.js", "skyline-calc.js", "sun.js"];
+const QUIET = 1500; // ms without a new file
+const ask = (files) => { for (const file of files) import(`../lib/${file}`).catch(() => {}); };
+let warmed = false;
+function warm() {
+  if (warmed) return;
+  warmed = true;
+  const files = () => performance.getEntriesByType("resource").length;
+  const wait = (n) => setTimeout(() => { if (files() === n) ask(["stocks-data.js", ...LINE_FILES]); else wait(files()); }, QUIET);
+  wait(files());
 }
 // The part of the day, a quiet word over the date (hours 5-10, 11-16, 17-22, else night).
 const DAY_PARTS = ["today.partMorning", "today.partAfternoon", "today.partEvening", "today.partNight"];
@@ -162,6 +176,7 @@ export function render(root) {
     // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.
     const skyHead = mountSkyHead(hello.querySelector(".skyhead"));
     const slot = hello.querySelector("[data-day]");
+    ask(LINE_FILES);
     import("../lib/dayline.js").then((m) => {
       if (!alive() || mine !== drawing) return;
       day = m.mount(slot, {
@@ -298,4 +313,5 @@ export function render(root) {
     cards.insertBefore(money, cardsHead);
     bindStocks({ tile: money, alive });
   }
+  warm();
 }
