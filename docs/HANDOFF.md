@@ -28,12 +28,9 @@
 - Not verified: a real iPhone, screen reader, 200 percent text. PR, CI and live proof: see the PR.
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Zimpost. Worktree `.claude/worktrees/zp-ds1-today`, branch `feat/ds1-today`, PR 213.
-> Read CLAUDE.md, this file. 1. PR 213 is NOT merged: CI job `browser` is red (run 52025032733), one check:
-> `test_today.py` today-375 "MP-3: both Next items are above the tab bar, with the weather reading", 721 of 713.
-> Passes locally; Linux fonts are wider. Likely cause (not proven): the larger day name or the taller ring room in
-> `screens/today.js`. Reproduce with wider fonts, gain 8 px or more, run the guards, one push, merge on green,
-> check zimpost.com, report to the CEO chat, ask the iPhone check.
-> 2. Planning brief `/Users/zim/HQ/briefs/planning-2026-12-26.md` (planning only, top 5 to the CEO chat). Not started.
-> CI `browser` job takes about 26 minutes. CEO chat: line 1 of /Users/zim/HQ/CEO-NOW.md.
-> One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
+> Model: Sonnet. Effort: medium. Zimpost. PR 213 (`feat/ds1-today`). Read CLAUDE.md, this file.
+> 1. CI run 52025032733 failed one check (Next items 8 px under the tab bar; late clock plus wide fonts).
+> Fixed in 8d487cc with tighter phone spacing. Confirm PR 213 is merged and live; if CI is red again, fix it, never bypass.
+> Open: the late-clock state is not forced in CI. No real iPhone check yet.
+> 2. Planning brief `/Users/zim/HQ/briefs/planning-2026-12-26.md` (planning only, top 5 to the CEO chat).
+> CEO chat: line 1 of /Users/zim/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
