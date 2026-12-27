@@ -1,7 +1,7 @@
 # Zimpost: plan
 
 Kickoff as "My Day": 2026-11-30 (Opus). Rewritten as a widget platform: 2026-12-02. Production
-address: `https://zimpost.com/`. Folder: `/Users/zim/Claude Code/MyDay`. Research behind this plan:
+address: `https://zimpost.com/`. Folder: `~/Claude Code/MyDay`. Research behind this plan:
 `docs/RESEARCH.md`. Items marked **DEFAULT** are recommended answers the owner has not yet
 confirmed; they hold until the owner says otherwise.
 

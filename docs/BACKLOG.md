@@ -243,7 +243,7 @@ and the search box a place in the brief's build order.
 ### ZimplyTax link (owner, 2026-12-03)
 ZimplyTax is a separate app with its own repo, build and Cloudflare Pages project at
 `https://zimplytax.zimpost.com/` (zimplytax.com later). Its plan lives in that repo
-(`/Users/zim/Claude Code/ZimplyTax`). ZimPost only gets a "ZimplyTax" link, added by a small PR
+(`~/Claude Code/ZimplyTax`). ZimPost only gets a "ZimplyTax" link, added by a small PR
 during ZimplyTax slice T1. No tax code or tax data lives in this repo.
 
 Renumbering note (2026-12-02): `docs/PLAN-history.md`.
