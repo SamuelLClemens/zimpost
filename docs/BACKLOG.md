@@ -483,3 +483,22 @@ Also taken from the two plans: 48 px targets for main actions (GPT), the five-se
 | Open the exact search result | MP-13 |
 | ZP-SCOPE | Answered by section 4 |
 | ZP-ARCH1, `www` redirect, hosting rules, ZP-PHONE | Owner steps, unchanged |
+
+# Part 3: queued by the newest plan of 2026-12-27
+
+The order and the "done when" of each are in `docs/MASTER-PLAN.md` parts C, D and E; this list keeps the ids findable.
+
+| Id | What | Place in the order |
+|---|---|---|
+| LOOK-0 | Picture guard: approved 375 px pictures compared on every run | with ENG-2 |
+| SAFE-0 | Safety net: keep the data, show the space, remind to export | before HEAD-1 |
+| FAULT-1 | Note a fault, storing nothing | with SAFE-0 |
+| CLOSE-1 | Evening close | after RAIN-1 |
+| FIND-1 | Search everything | after DS-2A |
+| GAP-1 | Fits the gap (task length) | after MP-9 |
+| ICS-1 | Calendar file in and out | before MP-8 |
+| DAY-1 | Day types | after MP-8 |
+| FOCUS-1 | One thing | after DAY-1 |
+
+Asked with their slice (owner, 2026-12-27, relayed): new fields on the phone, any automatic backup place, any install, any cost. Open proposals: `docs/MASTER-PLAN.md` part G, items 14 to 21.
+Not scheduled, kept as ideas: a daily local snapshot beside "undo to yesterday" (MP-7); the test suite on a second browser engine; a last-updated time on cached weather (FRESH-1 covers it); a postmark with Undo as a still mark on a finished task.

@@ -450,3 +450,11 @@ Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earni
 - Add one transitions.dev transition at the next design slice the owner approves (owner choice of 2026-12-26: "At next design slice").
 - Try the Claude Code Setup method at the next slice (a recommendation, not an owner decision).
 - Improve Zimpost with the methods from the video review (owner request of 2026-12-27, relayed): design critic on screenshots, one transition, then the 3D ring in the plan order (suggested approach, not an owner decision). Order (owner, 2026-12-27, relayed: "Next design step"): ENG-1 stays next; the critic and one transition join the next design slice the owner approves.
+
+## Newest plan, 2026-12-27 (owner answers relayed by the CEO chat)
+- "Yes, go (Recommended)": the new order of `docs/MASTER-PLAN.md` part C, with the evening close early, the locked backup early and a shorter first screen. Heavy building starts after 2026-12-28 15:00 UTC.
+- "Yes (Recommended)": one short iPhone check by the owner for each change to a screen.
+- "Yes (Recommended)": one date is stored on the phone, the day of the last backup export.
+- "Newest first (Recommended)": a learned news order is off unless switched on.
+- The comedy set list stays as asked before. New fields, any automatic backup place, installs and any cost are asked with their slice.
+- New ideas now scheduled: now and next line, ring sweep, rain mark on a plan, safety net, note a fault, evening close, search everything, type it like you say it, Fits the gap, Park for later, One thing, Day types, calendar files.

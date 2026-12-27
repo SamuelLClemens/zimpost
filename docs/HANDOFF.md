@@ -30,5 +30,6 @@
 > Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
 > 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.
 > 2. The plan is written: `docs/MASTER-PLAN.md`. Its part C is the only order; part D has each slice.
->    The owner approved it on 2026-12-27 (relayed). OPS-2 is done. Next: ENG-1, then on in order.
+>    The owner approved it on 2026-12-27 (relayed). The order changed on 2026-12-27 (owner approved, relayed): see part J. OPS-2 is done.
+>    Next: ENG-1, then ENG-3, ENG-2 with LOOK-0, SAFE-0 with FAULT-1, HEAD-1. Each screen change gets one owner iPhone check.
 > CEO chat: line 1 of ~/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
