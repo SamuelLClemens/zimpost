@@ -16,6 +16,8 @@ Each check exists because the failure it catches actually shipped in an earlier 
   - strings:   Home, News and Checkup words live in site/strings/en.json (ZP-I18N1); a hard-coded visible
                literal there, or a key that is not in the file, fails (scripts/check_strings.py).
   - tests:     20 unit test files existed but nothing ran them (audit 2026-12-04), so a red test could merge.
+  - ci-parts:  the browser tests run in parallel CI parts (ENG-3); five test files were found that no job ran, so
+               a test file in no part, or a last job that does not wait for a part, fails (scripts/check_ci_parts.py).
 Add a new check only when a real failure ships; document it here.
 """
 import importlib.util, json, os, re, shutil, subprocess, sys
@@ -222,6 +224,10 @@ def check_advice():
 def check_strings():
     return _load("scripts/check_strings.py", "check_strings").check_strings()
 
+def check_ci_parts():
+    """ENG-3: every browser test file is in exactly one CI part and the job `browser` waits for all (scripts/check_ci_parts.py)."""
+    return _load("scripts/check_ci_parts.py", "check_ci_parts").check_ci_parts()
+
 def _load(path, name):
     spec = importlib.util.spec_from_file_location(name, ROOT / path)
     mod = importlib.util.module_from_spec(spec)
@@ -360,7 +366,7 @@ def check_tests():
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing), ("dead-code", check_dead_code), ("notes", check_notes), ("budget", check_budget),
-          ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("tests", check_tests)]
+          ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("ci-parts", check_ci_parts), ("tests", check_tests)]
 
 def main():
     failed = 0

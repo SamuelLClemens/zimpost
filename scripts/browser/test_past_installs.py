@@ -124,20 +124,56 @@ def boot(cdp, url, ver):
     return bool(ready)
 
 
+MOVING = {"new", "installing", "installed", "activating"}   # worker states that are not final
+
+
+def worker_took_over(watch, url, timeout=30):
+    """Wait until no worker of this address is still new, installing, waiting or activating: with no window left, the
+    browser promotes a waiting worker on its own, in its own time. `watch` is a blank tab with the ServiceWorker domain
+    on; it is no window of the app, so it holds no worker back. Returns (settled, seconds waited, last states).
+    Measured 2026-12-27 (Chrome 159, 56 waits): the promotion took 0.1 to 8.9 s. In 4 waits Chrome left the new worker
+    waiting for as long as no window was open (150 s tried once); the page still reached the current release when it
+    opened (4 of 4). So the wait is bounded: after `timeout` the page is opened anyway, and the checks after it decide,
+    as they always did."""
+    seen, start = {}, time.time()
+    while True:
+        for e in watch.events:
+            if e.get("method") == "ServiceWorker.workerVersionUpdated":
+                for v in e["params"]["versions"]:
+                    if v.get("scriptURL", "").startswith(url):
+                        seen[v["versionId"]] = v["status"]
+        del watch.events[:]
+        states = sorted(seen.values())
+        if "activated" in states and not MOVING & set(states):
+            return True, time.time() - start, states
+        if time.time() - start > timeout:
+            return False, time.time() - start, states
+        watch.sleep(100)   # waits inside the blank tab, so the worker events keep arriving
+
+
 def reopen(chrome, url):
-    """Close the app tab and open the address again in a new tab (the phone: the app is closed, later opened)."""
+    """Close the app tab and open the address again in a new tab (the phone: the app is closed, later opened).
+    Between the two it waits for the real condition, not a fixed time: the waiting worker has taken over. A fixed pause
+    opened the page before the promotion on a loaded machine, and that page was then held by the old worker."""
     port = next(a.split("=")[1] for a in chrome.args if a.startswith("--remote-debugging-port="))
     base = f"http://127.0.0.1:{port}"
+    req = urllib.request.Request(f"{base}/json/new?about:blank", method="PUT")
+    blank = json.loads(urllib.request.urlopen(req, timeout=10).read())
+    watch = h.CDP(blank["webSocketDebuggerUrl"])
+    watch.call("ServiceWorker.enable")
     tabs = json.loads(urllib.request.urlopen(f"{base}/json/list", timeout=5).read())
     for t in tabs:
         if t.get("url", "").startswith(url):
             urllib.request.urlopen(f"{base}/json/close/{t['id']}", timeout=5).read()
-    time.sleep(3)   # no window is left: a waiting worker may take over now
+    settled, waited, states = worker_took_over(watch, url)   # no window is left: a waiting worker may take over now
+    print(f"info reopen: {'the worker took over' if settled else 'NO worker took over'} after {waited:.1f} s with no window open (worker states: {', '.join(states) or 'none seen'})")
     req = urllib.request.Request(f"{base}/json/new?{url}", method="PUT")
     target = json.loads(urllib.request.urlopen(req, timeout=10).read())
     cdp = h.CDP(target["webSocketDebuggerUrl"])
     cdp.call("Page.enable")
     cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=812, deviceScaleFactor=1, mobile=True)
+    watch.sock.close()
+    urllib.request.urlopen(f"{base}/json/close/{blank['id']}", timeout=5).read()
     return cdp
 
 

@@ -65,7 +65,7 @@ One slice at a time, top to bottom. An id from an older plan keeps its meaning.
 | 0 | DS-1A Today, first half | Plans on one sheet with a tick (done: PR 213 merged and live 2026-12-27; iPhone check open) | HR-3 in part |
 | 1 | OPS-2 Maintenance item (done) | Nothing | private notes |
 | 2 | ENG-1 Room in the start code (built 2026-12-27: 185,444 of 198,000 bytes) | Opens as fast or faster | budget debt |
-| 3 | ENG-3 Faster checks (moved up) | Changes arrive sooner | CI debt |
+| 3 | ENG-3 Faster checks (built 2026-12-27: four parts side by side; time in CI not yet measured) | Changes arrive sooner | CI debt |
 | 4 | ENG-2 Tests with their own clock, with LOOK-0 Picture guard (new) | Nothing; the look can no longer drift unseen | test debt |
 | 5 | SAFE-0 Safety net, with FAULT-1 Note a fault (new) | Settings says whether the data is kept, how much room it uses and when to export; one button to note what annoyed you | IDEAS backup reminder |
 | 6 | HEAD-1 Header and taps | Logo home everywhere, clear icons, the date grows into the calendar | IDEAS 1, HR-4 menu |
@@ -118,7 +118,7 @@ The owner checks the real iPhone once, when the plan is built: installed, offlin
 - **Proof (375 px):** quick add, Stocks and unit taps at 375 px, online and offline; start time before and after, five runs each.
 - **Note:** the style sheet is not urgent. It measures 142,147 of 158,000 since comments are dropped. From now on each design slice removes the old rules it replaces.
 
-### 3. ENG-3 Faster checks (moved up 2026-12-27)
+### 3. ENG-3 Faster checks (built 2026-12-27)
 - **Goal:** the `browser` job takes 10 minutes or less instead of about 26.
 - **Tools:** actionlint and zizmor TRUSTED; GitHub Actions matrix, built in.
 - **Model, effort:** Sonnet, medium.
