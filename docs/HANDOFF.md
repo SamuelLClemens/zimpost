@@ -32,5 +32,5 @@
 > 1. CI run 52025032733 failed one check (Next items 8 px under the tab bar; late clock plus wide fonts).
 > Fixed in 8d487cc with tighter phone spacing. Confirm PR 213 is merged and live; if CI is red again, fix it, never bypass.
 > Open: the late-clock state is not forced in CI. No real iPhone check yet.
-> 2. Planning brief `/Users/zim/HQ/briefs/planning-2026-12-26.md` (planning only, top 5 to the CEO chat).
-> CEO chat: line 1 of /Users/zim/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
+> 2. Planning brief `~/HQ/briefs/planning-2026-12-26.md` (planning only, top 5 to the CEO chat).
+> CEO chat: line 1 of ~/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.

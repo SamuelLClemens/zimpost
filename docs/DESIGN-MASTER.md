@@ -102,7 +102,7 @@ Standing method for every design slice (memory `design-loop-fresh-critic`, `desi
 
 **Library rule** (`reports/ui-libraries-lessons-2026-12-17.md`, one video, ESTIMATED): no library or outside UI gallery or MCP connector without the owner. Check last release, licence and weight first; try a native element (`<dialog>`, `<details>`, `popover`) or an in-house part first. The video's libraries target React or Tailwind and do not fit this vanilla, no-build app; the patterns do.
 
-**Almanac checklist as a lens** (`/Users/zim/Claude Code/docs/DESIGN-CHECKLIST.md`): contrast 4.5:1 and 3:1; computed spacing; body about 65 to 75 characters a line; one depth cue per surface; one purposeful motion; every state visible; themed selection, caret and focus ring; findings tagged P0 to P3. Habits to avoid: same-size card grids as the whole page, big-number hero blocks, gradient text, emoji as icons, modals where not needed.
+**Almanac checklist as a lens** (`~/Claude Code/docs/DESIGN-CHECKLIST.md`): contrast 4.5:1 and 3:1; computed spacing; body about 65 to 75 characters a line; one depth cue per surface; one purposeful motion; every state visible; themed selection, caret and focus ring; findings tagged P0 to P3. Habits to avoid: same-size card grids as the whole page, big-number hero blocks, gradient text, emoji as icons, modals where not needed.
 
 ## 4. Design decisions per screen and feature
 
@@ -316,7 +316,7 @@ Direction A is chosen, so the order above stands. Picks and the canvas link: `do
 - **C3 ZP-DESIGN2 timeline (direction B in the shared plan) versus ZP-TODAY-B.** The shared plan names the timeline "direction B" of its own three; the Today mock-ups named B "Focused". Treated as separate lettering; unresolved whether PR 173 replaces or extends the shipped Today.
 - **C4 Today versus Home naming.** Audit: Settings says "Home", the tab says "Today". Redesign: rename the first page "Home" everywhere, Today stays the Now, Next, Later part. Preferred: the redesign (newest); until RD1 ships, the mismatch stays open.
 - **C5 Tabs.** Look D: five tabs Today, News, Calendar, Lists, More. Redesign: "More" leaves the bar, Family joins it. Preferred: redesign when RD7 ships.
-- **C6 Checklist brand clash.** `/Users/zim/Claude Code/docs/DESIGN-CHECKLIST.md` is the Almanac's and says the dark retro cartographic look wins; for Zimpost the cream and ink logo palette wins. Method parts apply, brand parts do not. The audit of 2026-12-16 already used it by path.
+- **C6 Checklist brand clash.** `~/Claude Code/docs/DESIGN-CHECKLIST.md` is the Almanac's and says the dark retro cartographic look wins; for Zimpost the cream and ink logo palette wins. Method parts apply, brand parts do not. The audit of 2026-12-16 already used it by path.
 - **C7 News ending line.** Shipped "That is today's news" (D look); redesign "That is the news for now". Preferred: redesign, change at RD5.
 - **C8 News typeface.** `news-design.md` 8.2 says headlines in `ui-serif` 17 px; look D says one system font with 22 px lead. Audit 12-17: News has its own serif and boxes (a fault). Preferred: decide in RD5; ESTIMATED that one voice wins.
 - **C9 Floating add button.** Google Calendar has one; look D keeps the add action in place; ZP-CAL1 shipped a round add button that covers day 27 (audit). Preferred: audit fix, pad the grid or move the button.
@@ -329,7 +329,7 @@ Direction A is chosen, so the order above stands. Picks and the canvas link: `do
 
 ## 9. Source index
 
-Every file merged here stays in place. Paths are relative to `/Users/zim/Claude Code/MyDay` unless absolute.
+Every file merged here stays in place. Paths are relative to `~/Claude Code/MyDay` unless absolute.
 
 **Zimpost design documents (all read as stated in the head of this file)**
 - `docs/DESIGN-AUDIT-2026-12-16.md` (read in full)
@@ -350,12 +350,12 @@ Every file merged here stays in place. Paths are relative to `/Users/zim/Claude 
 - Referenced, not read: `docs/nightaroo-in-zimpost.md`, `docs/stocks-free-data.md`, `docs/sports-source.md`, `docs/what-leaves-your-phone.md`, `docs/MEASURE-2026-12-14.md`, `docs/PLAN-FABLE-2026-12-14.md`, `docs/PLAN-DONE.md` (local), `docs/audit-shots/`, `docs/proof/`
 - `site/css/tokens.css` (first 80 lines read, local `main`)
 
-**Shared files in `/Users/zim/Claude Code/`**
+**Shared files in `~/Claude Code/`**
 - `reports/design-upgrade-plan-2026-12-18.md` (general method, Zimpost brief, section 6 owner decisions read)
 - `reports/design-leaders-2026-12-10.md` (sections 3, 4 and part 2 header read)
 - `reports/ui-libraries-lessons-2026-12-17.md` (read in full)
 - `docs/DESIGN-CHECKLIST.md` (read in full; Almanac file, see C6)
 
-**Memory notes** in `/Users/zim/.claude/projects/-Users-zim-Claude-Code/memory/`: `design-model-best-designed-sites.md`, `design-loop-fresh-critic.md`, `design-brief-and-choiceful-libraries.md`.
+**Memory notes** in `~/.claude/projects/-Users-<user>-Claude-Code/memory/`: `design-model-best-designed-sites.md`, `design-loop-fresh-critic.md`, `design-brief-and-choiceful-libraries.md`.
 
 **Not merged (outside design):** `docs/ops.md`, `docs/launch-checklist.md`, `docs/update-delivery.md`, `docs/private-layers.md`, competitor and research notes, per-slice `MEASURE-*.md` files.

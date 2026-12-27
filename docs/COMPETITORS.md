@@ -260,7 +260,7 @@ Calendar has widgets).
 
 **What Mekonging already has** (file names only, contents not read): `budget-ui.js`,
 `currency.js`, `recap-spend.js`, `recap-charts.js`, `screens/budget.js`, `screens/exchange.js`
-in `/Users/zim/Claude Code/Mekong/js`. By name that is a budget screen, currency handling, an
+in `~/Claude Code/Mekong/js`. By name that is a budget screen, currency handling, an
 exchange screen and a spending recap with charts. PLAN widget 9 is a port in spirit: one-tap
 entry, minor units with an ISO currency, monthly category totals, CSV export. A later session
 that builds it should read those modules first.

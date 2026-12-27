@@ -1,7 +1,7 @@
 # Zimpost: plan
 
 Kickoff as "My Day": 2026-11-30 (Opus). Rewritten as a widget platform: 2026-12-02. Production
-address: `https://zimpost.com/`. Folder: `/Users/zim/Claude Code/MyDay`. Research behind this plan:
+address: `https://zimpost.com/`. Folder: `~/Claude Code/MyDay`. Research behind this plan:
 `docs/RESEARCH.md`. Items marked **DEFAULT** are recommended answers the owner has not yet
 confirmed; they hold until the owner says otherwise.
 
@@ -396,7 +396,7 @@ Moved word for word to the end of `docs/PLAN-FABLE-2026-12-14.md` (2026-12-23). 
 Audit 2026-12-04 (done) and the scores slice 2026-12-05 (headers): `docs/PLAN-history.md`.
 
 ### Audit 2026-12-08 (auditor's claims; shipped items moved to `docs/PLAN-DONE.md`, 2026-12-09)
-- Score 6.9 of 10. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
+- Score 6.9 of 10. Report: `~/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
 - ZP-P3 (PR 99): the damaged copy is scrubbed since ZP-B2 (PR 123, `docs/MEASURE-ZP-C13.md`); no IndexedDB means memory only with the bar.
 - ZP-WXPROXY open: "Save a copy" opens web.archive.org (user-initiated); free Open-Meteo is non-commercial and per-IP limited, so a paid key may be needed at scale.
 - ZP-P11 not covered: IndexedDB (`pieces.js`) failure, real iPhone Home Screen.
@@ -515,7 +515,7 @@ and the search box a place in the brief's build order.
 ### ZimplyTax link (owner, 2026-12-03)
 ZimplyTax is a separate app with its own repo, build and Cloudflare Pages project at
 `https://zimplytax.zimpost.com/` (zimplytax.com later). Its plan lives in that repo
-(`/Users/zim/Claude Code/ZimplyTax`). ZimPost only gets a "ZimplyTax" link, added by a small PR
+(`~/Claude Code/ZimplyTax`). ZimPost only gets a "ZimplyTax" link, added by a small PR
 during ZimplyTax slice T1. No tax code or tax data lives in this repo.
 
 Renumbering note (2026-12-02): `docs/PLAN-history.md`.
