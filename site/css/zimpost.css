@@ -1510,7 +1510,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   max-inline-size: 520px; margin-inline: auto; min-block-size: 64px; padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); color: var(--inv-text); background: var(--inv-bg); border: 0; border-radius: var(--r-ctl); font-size: var(--fs-ui); box-shadow: none; }
 .bar-card[hidden], body:has(.qz) .bar-card:not([data-bar="save"]) { display: none; } 
 .bar-card .btn-quiet { min-block-size: 44px; min-inline-size: 64px; flex: none; font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; }
-.backup-bar { flex-wrap: wrap; row-gap: 0; }
+.backup-bar { flex-wrap: wrap; row-gap: 0; padding-block-start: var(--sp-3); }
 .backup-acts { display: flex; margin-inline-start: auto; }
 .bar-card[data-bar="save"] { border-inline-start: 6px solid var(--inv-accent); }
 @media (min-width: 1024px) { .bar-card { inset-inline: var(--rail-w) 0; inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); max-inline-size: 600px; } }

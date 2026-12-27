@@ -16,8 +16,9 @@ const inField = () => {
   return !!el && (el.isContentEditable || el.matches("textarea, select, input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])"));
 };
 
+// Builds the reminder if it is due. Returns false when it is not, so a later return to the app can ask again.
 function reminder(unsaved) {
-  if (!due()) return;
+  if (!due()) return false;
   const bar = document.createElement("div");
   bar.className = "backup-bar";
   bar.setAttribute("role", "status");
@@ -41,6 +42,7 @@ function reminder(unsaved) {
   document.body.appendChild(bar);
 
   let claimed = false;
+  let stopped = false;
   let timer = 0;
   const quiet = () => !unsaved() && !inField();
   const put = (on) => {
@@ -49,13 +51,15 @@ function reminder(unsaved) {
     if (on) claim("backup", bar); else free("backup", bar);
   };
   const stop = () => {
+    stopped = true;
     clearInterval(timer);
     for (const type of EVENTS) document.removeEventListener(type, later, true);
     put(false);
     bar.remove();
   };
   // Put away while anything is typed and unsaved, and never left waiting behind another bar then.
-  const check = () => { if (!due()) stop(); else put(quiet()); };
+  // A click queues a check before the button's own handler runs, so a stopped reminder must ignore it.
+  const check = () => { if (stopped) return; if (!due()) stop(); else put(quiet()); };
   const later = () => setTimeout(check, 0);
   const EVENTS = ["input", "focusin", "focusout", "click", "keyup"];
   bar.addEventListener("bar:show", () => { if (!quiet()) later(); });
@@ -79,6 +83,7 @@ function reminder(unsaved) {
   for (const type of EVENTS) document.addEventListener(type, later, true);
   timer = setInterval(check, 1000);   // a save that ends without an event
   check();
+  return true;
 }
 
 const SCREENS = { "/": "shell.today", "/news": "shell.news", "/calendar": "shell.calendar", "/lists": "shell.lists", "/more": "shell.more", "/settings": "shell.settings", "/bin": "shell.bin", "/privacy": "shell.privacy", "/search": "shell.search", "/quiz": "settings.quiz" };
@@ -112,5 +117,7 @@ function faultNote(screen) {
 
 export function initSafety({ unsaved, screen }) {
   faultNote(screen);
-  reminder(unsaved);
+  // An installed app can stay in memory past the day the backup falls due. One reminder per opening, at most.
+  let made = reminder(unsaved);
+  document.addEventListener("visibilitychange", () => { if (!made && document.visibilityState === "visible") made = reminder(unsaved); });
 }

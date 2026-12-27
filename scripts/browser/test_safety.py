@@ -148,13 +148,31 @@ def main():
         cdp.value(TYPE % ("#city", ""))
         cdp.value("document.activeElement.blur(); true")
         bar_is(True, "it follows once the text is gone")
+        cdp.value("window.__bar = document.querySelector('.backup-bar'); true")
         tap("[data-due-no]")
         bar_is(False, "Not now dismisses it")
+        cdp.sleep(300)
+        c.ok(cdp.value("window.__bar.hidden === true"), "the dismissed reminder does not take the bar place again")
         go("#/")
         cdp.sleep(1500)
         c.ok(not cdp.value(BAR), "it does not come back in this opening")
         c.ok(cdp.value(LAST, wait=True) == "2020-01-01", "dismissing changes no stored day")
         shot("reminder-dismissed")
+
+        # The day falls due while the app stays in memory: it shows on the return to the app, and only once.
+        put(AGO)
+        open_app()
+        cdp.sleep(1500)
+        put("s.set('lastExport', '2020-01-01')")
+        c.ok(not cdp.value(BAR), "nothing shows until the app is returned to")
+        back = "document.dispatchEvent(new Event('visibilitychange')); true"
+        cdp.value(back)
+        bar_is(True, "it shows on the return to the app once due")
+        tap("[data-due-no]")
+        cdp.value(back)
+        cdp.sleep(1300)
+        c.ok(not cdp.value(BAR), "a later return does not bring a dismissed reminder back")
+        put("s.set('lastExport', '2020-01-01')")
 
         # "Back up now" leads to the backup card. A cancelled share records nothing; a saved file records today.
         open_app()
