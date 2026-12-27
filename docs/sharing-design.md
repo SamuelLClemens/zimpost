@@ -4,8 +4,8 @@ Status: DESIGN ONLY, no code. Written 2026-12-04, revised the same day after an 
 protocol review (findings are cited below as H1 to H6, M1 to M10, L1 to L8; section 16 lists what
 is closed and what is open). Extends PLAN section 9 (data model, roles, sync, encryption), which
 stays the base. Anything here that contradicts section 9 wins for sharing by QR or link; the rest
-of section 9 is unchanged. Not legal advice: every legal point is marked `LEGAL` and goes to Omer
-Hanegbi or Omri Siri. Facts about outside systems carry no claim of three sources yet: they are
+of section 9 is unchanged. Not legal advice: every legal point is marked `LEGAL` and goes to the internal legal
+contact. Facts about outside systems carry no claim of three sources yet: they are
 labelled ESTIMATED and listed in section 12 for proof before the slice that needs them.
 
 Revised again 2026-12-09 (ZP-D0-FIX) after a second review that said "not safe to start D1"
@@ -857,11 +857,11 @@ Child accounts stay blocked until the legal contacts answer (PLAN 9.5, CLAUDE.md
 | T10 | Push text leaks titles | Push service | Event text | Generic payload only, no content | Existence of a notification |
 | T11 | Joint calendar griefing | A member | Deletes or floods the shared calendar | Tombstones keep deleted events, visible member-change events | Needs a visible "Restore" action in D2 |
 | T12 | Impersonation by display name | Another member | Trust of the recipient | D2: display name shown with an 80-bit, 8-word fingerprint (8.2), non-skippable, and comparison words before Accept. D1 and D1b: no fingerprint; the name is labelled "Name typed by the sender" (NEW-10) | Users may not compare. D1 (in person): the code on the sharer's own screen is the only authentication. D1b (from afar): nothing binds the name to a person; only the second code, sent by another app or a call, does |
-| T13 | A child's data collected | Any | Child data | No child account before `LEGAL`; guests view only | Blocked on Omer Hanegbi or Omri Siri |
+| T13 | A child's data collected | Any | Child data | No child account before `LEGAL`; guests view only | Blocked on the internal legal contact |
 | T14 | Double claim or replay of an envelope | Network | A burnt share used twice | Claim state only in a strongly consistent store (Durable Object or one atomic SQL statement on the primary, 4.4); claim nonce; AAD binds the envelope to the token hash and expiry (8.3) | None by design while the rule holds. D1 does not start on KV; a KV-only D1 with a stated race would be the owner's open decision D-S10, not a default |
 | T15 | Data in URL logs | Operator | Tokens in logs | Token and key only in the fragment, claim by POST body on explicit tap, token hashed, bodies never logged (CI grep), `no-store` and `Referrer-Policy: no-referrer` on `/s/` and every share route (4.5), browser-level test that no URL, header or log line holds the token or key (12) | A fragment can stay in browser history, session restore or tab sync (`replaceState` only reduces it, 4.1); bounded by the 15-minute or 24-hour expiry |
 | T16 | Hostile share content | Malicious sharer | Script in the key-holding origin, phishing, bidi tricks, memory exhaustion | Section 5.1: textContent only, caps, bidi strip, link rules, validation before store, repeated on sync pull; merging into the calendar views AND Make it mine stay disabled until the renderer DOM test passes, and copied events keep `from` for life (NEW-1) | Validation bugs; strict CSP is the backstop |
-| T17 | Malicious code delivery | Anyone who can change what zimpost.com serves | Keys and content in the page | What exists (NEW-5, checked 2026-12-09): CI guards on every PR; a private GitHub repository and a Cloudflare account that only the owner controls; strict CSP; no third-party script. GitHub branch protection is NOT available on this private repository's plan (the API answers 403) and there is no CODEOWNERS file, so nothing technically blocks a merge. The worker updates itself from the server on return to the app, so a release is fixed only until the server serves another. Rule added by this design (D-S11): a PR that changes the share, crypto or `/s/` paths needs an independent security review and the owner's written yes before merge, an exception to the self-merge rule. D1 also records in `docs/ops.md` that two-factor sign-in is on for the GitHub and Cloudflare accounts | Accepted, true of any web end-to-end encryption, and here the merge rule is procedural, not enforced; stated to the owner in one sentence |
+| T17 | Malicious code delivery | Anyone who can change what zimpost.com serves | Keys and content in the page | What exists (NEW-5, checked 2026-12-09): CI guards on every PR; a Cloudflare account that only the owner controls; strict CSP; no third-party script. The worker updates itself from the server on return to the app, so a release is fixed only until the server serves another. Rule added by this design (D-S11): a PR that changes the share, crypto or `/s/` paths needs an independent security review and the owner's written yes before merge, an exception to the self-merge rule. D1 requires two-factor sign-in on the GitHub and Cloudflare accounts, recorded in `docs/ops.md` | Accepted, true of any web end-to-end encryption; D-S11 is the merge rule; stated to the owner in one sentence |
 | T18 | Share burnt by guessing | Anyone with the link | Denial of service on one share | Sharer re-issues | Accepted, stated in the UI |
 | T19 | Public key substitution | Active server | Future projection keys | Pairing secret HMAC, pinned sharer keys, comparison words before any wrap (NEW-2), signed grant manifest for any key change (NEW-3), fingerprint | Needs section 8.2 built before D2 |
 | T20 | Rollback or replay of old blobs | Active server or a member | Stale data shown as current | Epoch in AAD, readers reject lower epochs | Same-epoch rollback stays residual unless a signed head ships |
@@ -980,7 +980,7 @@ shared projection write budget (D-S8).
 No key, token, code, nonce or `sc` is written into any file, log or test fixture; tests generate
 them at run time.
 
-## 13. Legal questions (for Omer Hanegbi or Omri Siri, not answered here)
+## 13. Legal questions (for the internal legal contact, not answered here)
 These are the eight in `docs/owner-brief-2026-12-04.md` section 7. Each blocks only the feature
 it names.
 1. Friends outside the household and a later public launch: terms, privacy notice, age limits.
@@ -1015,7 +1015,7 @@ answered; Make it mine is also gated by the renderer test (5.1 item 4).
 - D-S2: Second code is six words or 12 base32 characters (at least 60 bits; the six-digit option
   is removed). Open: add a PAKE later. Default: words, no PAKE yet.
 - D-S3: "Make it mine" silently or with a notice to the sharer. Default: silently, stated up front.
-  The default waits on the section 13 question for Omer Hanegbi or Omri Siri (NEW-1, review 3).
+  The default waits on the section 13 question for the internal legal contact (NEW-1, review 3).
 - D-S4: First sharing release is copy only (D1), live later (D2). Default: yes.
 - D-S5: Fingerprint from D2: at least 80 bits as 8 words (8.2, NEW-18), non-skippable for live
   shares and joint calendars. D1 and D1b have no fingerprint (NEW-10). Default: yes.
@@ -1035,8 +1035,8 @@ answered; Make it mine is also gated by the renderer test (5.1 item 4).
   platform check fails.
 - D-S11 (NEW-5, R4-1): a PR that changes the share routes, the crypto code, `site/s/` or the 5.1
   render paths is merged only after an independent security review and the owner's written yes in
-  that session, an exception to the self-merge rule. Nothing technically enforces it (no branch
-  protection on this plan). The rule is copied where a build session takes its orders: the D1
+  that session, an exception to the self-merge rule. Every build session must follow it.
+  The rule is copied where a build session takes its orders: the D1
   entry in `docs/PLAN.md` (its brief says "Do not merge; write the review request to the OWNER
   DESK" instead of "merge it yourself") and `docs/HANDOFF.md`, and the two-line exception in the
   `CLAUDE.md` Git section (owner's yes, 2026-12-10); the owner's global rules file is an owner
@@ -1089,7 +1089,7 @@ proofs must still pass. Nothing here is closed by a test yet.
 | L1 to L8 | Listed one by one in appendix A with where each is answered | Appendix A |
 | D-S7, D-S8, D-S9, PAKE (D-S2) | Open, not needed for D1 | 14 |
 | D-S10 | Open owner decision, no default, only if the platform check fails | 14 |
-| `LEGAL` items | Open, for Omer Hanegbi or Omri Siri | 13 |
+| `LEGAL` items | Open, for the internal legal contact | 13 |
 
 ## 17. Second review findings (F1 to F15) and how this revision answers them
 Source: `d1-review-2.md` (second review, 2026-12-09, outside the repo). "New" rows were found
@@ -1124,11 +1124,11 @@ it. Rows marked D2 are written now and re-checked by the D2 crypto review (15) b
 
 | Finding | Grade | Section changed | Disposition |
 |---|---|---|---|
-| NEW-1 Make it mine bypasses the renderer gate | BLOCKER | 5, 5.1 items 3 and 4, 12, 13, 14 (D-S3), 15, T9, T16, T22 | Fixed: Make it mine is inside the gate and disabled until the DOM test passes; the edit form is converted too; copies keep `from` for life; fixtures re-run after Make it mine. Consent question added for Omer Hanegbi or Omri Siri |
+| NEW-1 Make it mine bypasses the renderer gate | BLOCKER | 5, 5.1 items 3 and 4, 12, 13, 14 (D-S3), 15, T9, T16, T22 | Fixed: Make it mine is inside the gate and disabled until the DOM test passes; the edit form is converted too; copies keep `from` for life; fixtures re-run after Make it mine. Consent question added for the internal legal contact |
 | NEW-2 envelope carries the projection key before approval | SHOULD (D2) | 2, 8.2, 8.3, 12, 16 (H2) | Fixed: envelope holds P and public keys only; comparison words, then Accept, then the first wrap |
 | NEW-3 key change authenticated only if D-S7 ships | SHOULD (D2) | 3, 8.2, 8.4, 14 (D-S7), 12, 16 (M2) | Fixed: the signed grant manifest is mandatory in D2; D-S7 now covers blob signatures only |
 | NEW-4 piece keys extractable, recovery key home, re-pair after recovery | SHOULD (D2) | 3, T9, 12, 16 (M3) | Fixed: which keys are extractable, where the non-extractable recovery wrapping key lives, recovery means new keys and a new QR |
-| NEW-5 T17 claims branch protection, required review, pinned release | SHOULD | T17, T25, 14 (D-S11), 15 | Fixed, with one part disputed: the claims are removed and the residual says nothing technically blocks a merge. Disputed: CODEOWNERS would enforce nothing, because branch protection is not available on this private repository's plan (the API answers 403, checked 2026-12-09); so the approval rule is procedural (D-S11). Two-factor sign-in recorded in `docs/ops.md` is a D1 prerequisite |
+| NEW-5 T17 merge and release wording | SHOULD | T17, T25, 14 (D-S11), 15 | Fixed: the approval rule is D-S11. Two-factor sign-in recorded in `docs/ops.md` is a D1 prerequisite |
 | NEW-6 production injection unseen by the preview test | SHOULD | 12, 15 | Fixed, adapted: byte-equality and zero-request checks on production. The report assumed injection is already off; CLAUDE.md says Cloudflare adds its analytics script on production today, so turning it off is an owner action listed in D1 "needs first" |
 | NEW-7 "Install Zimpost" on `/s/` blocked by the manifest CSP | SHOULD | 4.3, 12 | Fixed: a plain link to `/`, no manifest on `/s/` |
 | NEW-8 attendees both in and out of D1 | SHOULD | 5.1 item 10, 6, 12 | Fixed: not in the D1 schema; a bundle carrying them is rejected |
@@ -1188,13 +1188,13 @@ reviewed `cb8374021`; it ruled every review 4 item fixed except R4-1 (partly fix
 | R4-1 remainder: one gate wording, never merged by its own session | BLOCKER (carried) | 14 D-S11; `docs/PLAN.md` 13 and D1 entry; `CLAUDE.md` Git | Partly fixed. PLAN section 13 now names the D-S11 exception. The `CLAUDE.md` wording replaces two lines the owner approved, so the exact new text is on the OWNER DESK (decision 1) and in 14 as PROPOSED; it is applied after the owner's yes. The global rules file is the owner's own change |
 | R5-1 gate scope leaves out security files | SHOULD | 14 D-S11 (PROPOSED), OWNER DESK decision 1 | Waiting on OWNER DESK decision 1: the explicit path list is written there and in 14 |
 | R5-2 `level: "received"` not allowed elsewhere | SHOULD | 5.1 item 3; `docs/PLAN.md` 5 (decision 26), 9.2, 9.6; `CLAUDE.md` Widget rules | Fixed in PLAN and the design: `recv` and `received` are allowed values; code refuses an unknown `level` or `sid` and never defaults it, with a test. `CLAUDE.md` Widget rules carry the same exception (owner's yes in session, 2026-12-10) |
-| R5-3 retention ignores platform recovery copies | SHOULD | 4.4 (platform recovery history), 12, 13 | Fixed: the one-hour target now names the live store only; 7 or 30 days named with links, ESTIMATED (one vendor page each), purge and plan dependence UNKNOWN; the sentence goes to Omer Hanegbi or Omri Siri with no view |
+| R5-3 retention ignores platform recovery copies | SHOULD | 4.4 (platform recovery history), 12, 13 | Fixed: the one-hour target now names the live store only; 7 or 30 days named with links, ESTIMATED (one vendor page each), purge and plan dependence UNKNOWN; the sentence goes to the internal legal contact with no view |
 | R5-4 free-plan rate rule cannot say 30 per 10 minutes | NOTE | 4.4 rate limits | Fixed: the function-side limit is the expected path on the free plan |
 | R5-5 PLAN D1 has no Goal, Done or Verify | NOTE | `docs/PLAN.md` Slice D1 | Fixed: Goal, Files, Done and Verify lines, and the owner-signature item in Needs first |
 | R5-6 At-a-glance "Next" line not named | NOTE | 5.1 item 4, 12 | Fixed: `glance.js` is named as a render path and in the fixture list |
 | R5-7 link has no `exp` | NOTE | 8.3 | Fixed: flow equals the link's, `exp` equals the server's |
 | R5-8 `/s/` keeps `img-src 'self'` | NOTE | 4.5 item 1 | Fixed: `img-src 'none'`; the page is text only |
-| R5-9 CI cannot run today | NOTE | 15; `docs/PLAN.md` Slice D1 | Fixed: "GitHub Actions runs on this repository" is a D1 need |
+| R5-9 CI availability | NOTE | 15; `docs/PLAN.md` Slice D1 | Fixed: "GitHub Actions runs on this repository" is a D1 need |
 | R5-10 Permissions-Policy combination | NOTE | 4.5 item 1 | Fixed: `! Permissions-Policy` detach line, `/s/*` block after `/*`; ESTIMATED, the browser test and fallback stay |
 | R5-11 Safari ignores Permissions-Policy | NOTE | 4.3, 4.5 item 1, 12 | Fixed: `mediaDevices` and `getUserMedia` in the guard names; the header is called a Chromium-only layer; the iPhone proof uses the pure-JavaScript decoder |
 

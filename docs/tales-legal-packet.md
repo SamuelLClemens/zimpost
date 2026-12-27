@@ -4,7 +4,7 @@
 nothing about what the law requires or allows. The owner records each decision, with its date, in
 `docs/PLAN.md` (decisions list) and on the owner desk. Nobody has sent this document yet: the owner sends it.
 
-- To: Omer Hanegbi or Omri Siri (the legal contacts).
+- To: the internal legal contact.
 - From: the owner. Prepared 2026-12-09 by slice NR-6. Source design: `docs/nightaroo-in-zimpost.md`.
 - Name: "Nightaroo" is provisional. The product lives inside the Zimpost site at `zimpost.com/tales/` until a
   domain is bought.

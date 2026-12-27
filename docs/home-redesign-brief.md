@@ -53,11 +53,11 @@ Each at 07:00, 13:00, sunset and 02:00, in light and dark, at 375 px. Day 1 also
 ## Scores of the plan and the final model (blind pairs, mark 85)
 | Round | Design | Plan |
 |---|---|---|
-| Earlier | 68/75, 79/81, 78/80 | 87/88 at `b6b7957`, before the places were added |
-| Last | 80/79 at `6711a2f` | 83/78 at `2529cb3`, then 83/79 at `e6d5bf5` |
+| Earlier | [score kept private] | [score kept private] at `b6b7957`, before the places were added |
+| Last | [score kept private] at `6711a2f` | [score kept private] at `2529cb3`, then [score kept private] at `e6d5bf5` |
 
 Neither passed in its last round. The proven faults were corrected in `2529cb3` (design) and `8f536b3` (plan) and not scored again. Going on is the owner's decision.
-Lesson: each new pair found other points and the score stayed near 80. After two rounds, correct the proven faults and ask people.
+Lesson: each new pair found other points and the scores hardly moved [score kept private]. After two rounds, correct the proven faults and ask people.
 
 ## Known and left as taste
 Place lines above "Next"; the label "Temperature" beside the ring; the night picture with light on the horizon (a new one needs a download yes);

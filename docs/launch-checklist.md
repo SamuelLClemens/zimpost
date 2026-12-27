@@ -24,7 +24,7 @@ Audit files named here left this repository on 2026-12-23; the copy is in the ow
 
 ## 2. Deploy and live checks
 
-- [ ] Deploy path: Cloudflare Pages builds from the private repository, output directory `site`, no build command. Source: `CLAUDE.md`, "Stack"; `docs/ops.md` section 3 (Restore notes).
+- [ ] Deploy path: Cloudflare Pages builds from the GitHub repository, output directory `site`, no build command. Source: `CLAUDE.md`, "Stack"; `docs/ops.md` section 3 (Restore notes).
 - [ ] Cloudflare Pages project name and account owner: UNKNOWN in the repository. Owner records them in the password manager. Source: `docs/ops.md` section 3 ("Domain" line refers to the owner's accounts).
 - [ ] Daily live check runs and is not paused (GitHub Actions tab, workflow `uptime`, opened once a month). Source: `docs/ops.md` section 1; `.github/workflows/uptime.yml`.
 - [ ] A manual live check after the release: Actions, `uptime`, Run workflow. Source: `docs/ops.md` section 1 ("Run it by hand").
@@ -41,7 +41,7 @@ Audit files named here left this repository on 2026-12-23; the copy is in the ow
 ## 4. Owner steps before or at launch
 
 - [ ] ZP-OWN-CF: Cloudflare dashboard: Web Analytics off. Blocks the analytics line in cat 8. Source: `docs/AUDIT-2026-12-09.md` ZP-OWN-CF row (line 83); `docs/ops.md` section 4 (no analytics is added).
-- [ ] ZP-OWN-CF: Cloudflare dashboard: rate-limit rule on `/api/*`. Source: `docs/AUDIT-2026-12-09.md` ZP-OWN-CF row (line 83).
+- [ ] ZP-OWN-CF: Cloudflare dashboard: confirm the rate-limit rule on `/api/*`. Source: `docs/AUDIT-2026-12-09.md` ZP-OWN-CF row (line 83).
 - [ ] ZP-OWN-CF: Cloudflare DNS: `www` CNAME to `zimpost.com`, proxied. Blocks ZP-S3 (redirect of `www`). Source: `docs/AUDIT-2026-12-09.md` ZP-OWN-CF row (line 83); ZP-S3 row (line 73).
 - [ ] ZP-S3 after the `www` record: redirect `www` to the apex, HSTS `includeSubDomains`; preload only if every subdomain is HTTPS. Source: `docs/AUDIT-2026-12-09.md` ZP-S3 row (line 73).
 - [ ] ZP-OWN-KEY: Confirm `APP_KEY` and the Finnhub secret are set in Cloudflare Pages settings; type the key in Settings on the phone; report which cards show data. The values are never shown to Claude. Source: `docs/AUDIT-2026-12-09.md` ZP-OWN-KEY row (line 84); `docs/ops.md` section 3 (secret names and storage).
@@ -69,7 +69,7 @@ Audit files named here left this repository on 2026-12-23; the copy is in the ow
 - [ ] ZP-OWN-GIT: approve the deletion list written by ZP-GIT1 (branches and worktrees). Source: `docs/AUDIT-2026-12-09.md` ZP-OWN-GIT row (line 87).
 - [ ] ZP-OWN-DESIGN: approve the look chosen in ZP-DESIGN1. Blocks all ZP-UI slices. Source: `docs/AUDIT-2026-12-09.md` ZP-OWN-DESIGN row (line 88); ZP-DESIGN1 row (line 59).
 - [ ] ZP-OWN-LANG: choose a second language, or "English only". Source: `docs/AUDIT-2026-12-09.md` ZP-OWN-LANG row (line 89).
-- [ ] ZP-COUNSEL: Omer Hanegbi or Omri Siri to answer privacy wording, the news legal list, map wording for disputed lines, family and After Life questions, and child accounts. Source: `docs/AUDIT-2026-12-09.md` ZP-COUNSEL row (line 90); `CLAUDE.md`, "Owner" (legal and child-data questions); organisation referral rule.
+- [ ] ZP-COUNSEL: the internal legal contact to answer privacy wording, the news legal list, map wording for disputed lines, family and After Life questions, and child accounts. Source: `docs/AUDIT-2026-12-09.md` ZP-COUNSEL row (line 90); `CLAUDE.md`, "Owner" (legal and child-data questions); organisation referral rule.
 - [ ] Family and After Life feature gates: the exact gate list is UNKNOWN in this checklist; the slices marked legal or counsel in `docs/PLAN.md` wait for the owner. Source: `docs/AUDIT-2026-12-09.md` ZP-FEAT row (line 76); ZP-COUNSEL row (line 90).
 - [ ] Child accounts: no child account before the legal contacts have answered. Source: `CLAUDE.md`, "Sharing and sync rules".
 - [ ] Sharing and sync: off by default; enabling it is an owner decision. Source: `CLAUDE.md`, "Sharing and sync rules"; `docs/ops.md` section 3 (sync storage, after the owner enables sync).

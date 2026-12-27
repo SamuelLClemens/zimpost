@@ -13,7 +13,7 @@ Layers: Mood and notes, Habits, Cycle and symptoms, Intimacy and pregnancy. A pe
 ## Lock
 - PIN of 4 to 8 digits (six or more recommended). Key = PBKDF2-SHA256 (310000 rounds, random salt) of the PIN, then an HMAC
   with a random NON-EXTRACTABLE device key held in this browser profile; the result is the AES-GCM key.
-  Why the device key: a 4 digit PIN has only 10000 values, so the stored bytes alone must not be guessable offline.
+  Why the device key: the stored bytes alone must never be enough to guess a short PIN offline.
   An attacker needs this browser profile and the PIN.
 - Wrong tries are counted before each attempt. After 4 misses: a wait of 30 s, doubling, capped at 15 minutes.
 - The key and the decrypted data live in memory only. They are dropped on Lock, when the app has been hidden for 30 seconds,

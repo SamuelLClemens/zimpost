@@ -51,7 +51,7 @@ Work already in flight (news on `feat/9-news`, the rain strip) carries on beside
 | Accuracy | Accurate and current information everywhere. |
 | Build order | The owner chose: quick wins, then sharing, then new cards. Claude placed the calendar work and the daily helpers between quick wins and sharing, because sharing shares the calendar. The owner accepted this order on 2026-12-04. |
 
-One reading to confirm: the owner wrote "however google maps does it"; this brief reads it as
+One reading to confirm: the owner asked to follow Google Maps; this brief reads it as
 Google Calendar.
 
 ## 2. Honest limits, and what we do instead
@@ -137,7 +137,7 @@ designs D0 and reviews anything with keys. Ids are temporary until PLAN section 
 - Section 10: the slices above need numbers and a place among slices 4, 6, 7 and 9 to 20.
   PLAN.md is at 57 KB of its 60 KB limit, so the merged slices must be trimmed first.
 
-## 7. Questions for Omer Hanegbi or Omri Siri (not answered here)
+## 7. Questions for the internal legal contact (not answered here)
 
 1. Friends outside the household using Zimpost, and later a public launch: terms, privacy
    notice, age limits.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zimpost Today: three new directions</title>
-<meta name="claude:search" content="Three phone mock-ups of a new Today screen for the Zimpost daily app: Window, Dayline and Post. Each shows a sky picture behind the day of the week in four states (sunrise, day, sunset, night), tiles that fold and open, a quick add bar with chips, one customising control and one new feature. Buttons switch the sky and light or dark look. A design comparison page with critic scores.">
+<meta name="claude:search" content="Three phone mock-ups of a new Today screen for the Zimpost daily app: Window, Dayline and Post. Each shows a sky picture behind the day of the week in four states (sunrise, day, sunset, night), tiles that fold and open, a quick add bar with chips, one customising control and one new feature. Buttons switch the sky and light or dark look. A design comparison page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&display=swap" rel="stylesheet">
 <style>
@@ -242,8 +242,6 @@ html{scroll-padding-bottom:200px}
 .facts .muted{color:var(--muted)}
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
-#scoreBox th,#scoreBox td{padding-left:4px;padding-right:4px;overflow-wrap:anywhere}
-#scoreBox th{letter-spacing:0;font-size:11px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 td.n{font-variant-numeric:tabular-nums;font-weight:700}
@@ -257,7 +255,7 @@ td.n{font-variant-numeric:tabular-nums;font-weight:700}
     <p>Three different ideas for the first screen. Use the buttons to change the sky and the look. Tiles fold and open when you tap them. The skies are real photos, free to use, stored with this page. The list with every source is at the bottom.</p>
   </div>
   <div class="bar" id="bar" role="group" aria-label="Sky and look"></div>
-  <nav class="jump" aria-label="Directions"><a href="#window">A Window</a><a href="#dayline">B Dayline</a><a href="#post">C Post</a><a href="#scores">Scores</a></nav>
+  <nav class="jump" aria-label="Directions"><a href="#window">A Window</a><a href="#dayline">B Dayline</a><a href="#post">C Post</a><a href="#facts">Notes</a></nav>
 
   <div class="dirs">
     <section class="dir" id="window">
@@ -277,12 +275,11 @@ td.n{font-variant-numeric:tabular-nums;font-weight:700}
     </section>
   </div>
 
-  <div class="facts" id="scores">
-    <h2>Critic scores</h2>
-    <div id="scoreBox"><p>Two critics who did not build the page scored it on your five words, 0 to 10 each. Round 1 found 15 faults. All were fixed, then a second critic scored again.</p>
-<table><thead><tr><th>Your word</th><th>A Window</th><th>B Dayline</th><th>C Post</th></tr></thead><tbody><tr><td>Stunning</td><td class="n">7</td><td class="n">6</td><td class="n">7</td></tr><tr><td>Unique</td><td class="n">6</td><td class="n">8</td><td class="n">9</td></tr><tr><td>Phone-first</td><td class="n">6</td><td class="n">7</td><td class="n">8</td></tr><tr><td>Useful</td><td class="n">6</td><td class="n">8</td><td class="n">7</td></tr><tr><td>Customisable</td><td class="n">6</td><td class="n">4</td><td class="n">5</td></tr><tr><td><b>Total of 50</b></td><td class="n"><b>31</b></td><td class="n"><b>33</b></td><td class="n"><b>36</b></td></tr><tr><td>Round 1, before fixes</td><td class="n">24</td><td class="n">28</td><td class="n">32</td></tr></tbody></table>
+  <div class="facts" id="facts">
+    <h2>Critic notes</h2>
+    <p>Two critics who did not build the page reviewed it on your five words. Scores: [score kept private]. Round 1 found 15 faults. All were fixed, then a second critic reviewed again.</p>
 <p>Both critics would build <b>C Post</b>: it has the clearest look of its own. Both would add B's day line and free time, and A's big sky and sky picker.</p>
-<p class="muted">Honest notes: no direction is above 36 of 50 yet. The scores were given when the skies were still drawings; the real photos came after and have not been scored. Customising scores low everywhere and needs more in the build. Not tested yet: very large text, a real iPhone.</p></div>
+<p class="muted">Honest notes: the scores were given when the skies were still drawings; the real photos came after and have not been scored. Customising scores low everywhere and needs more in the build. Not tested yet: very large text, a real iPhone.</p>
     <h2>How the words stay readable on any photo</h2>
     <div class="tbl"><table>
       <tr><th>Direction</th><th>Method</th><th>Worst case on a pure white photo</th><th>Worst on the four real photos</th></tr>

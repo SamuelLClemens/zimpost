@@ -100,8 +100,8 @@ Decisions 1 to 15 come from the "My Day" plan and still hold unless a later entr
 29. Settled, full text in PLAN-DONE: the logo is the design guide (PR 13).
 30. Settled, full text in PLAN-DONE: build order and milestones.
 31 to 33. Settled, full text in PLAN-DONE: news design choices, news second round, expansion brief.
-34. **Phone Checkup: battery part removed** (owner, 2026-12-08: "remove the battery part if you cant see
-    the health or help the user with the battery. I think remove it"). A web page cannot read battery
+34. **Phone Checkup: battery part removed** (owner, 2026-12-08: remove the battery part if the page cannot show the
+    battery health or help the user with the battery). A web page cannot read battery
     health on an iPhone, so the part could not help. Slice ZP-BATTERY removed the battery inputs, steps
     and texts; the storage steps stay. Old saved battery values are left in storage, unread and unchanged.
 35. **Nightaroo as a section of Zimpost** (owner, 2026-12-09). Until a domain is bought and the name is final,
@@ -256,7 +256,7 @@ piece key can read content (9.5). Neither layer is trusted alone.
 - Visible to the server: ids, sizes, timestamps and grant lists (member ids and levels). Not
   visible: titles, text, amounts, names. This metadata leak is accepted and stated to the owner.
 - Child data: collecting data about children has legal weight (consent, retention, region). Ask
-  Omer Hanegbi or Omri Siri before any child account is created. Not answered here.
+  the internal legal contact before any child account is created. Not answered here.
 
 ### 9.6 Personal-first path (nothing above is needed to start)
 Until slice 16, every piece has `sid: "me"`, `level: "private"`, no `grants`, and no server calls
@@ -332,7 +332,7 @@ Verify terms, limits and response shape at the start of the slice that uses each
 | Web Speech (`speechSynthesis`) | Briefing read-aloud | https://caniuse.com/speech-synthesis | n/a | On the phone, free; needs a tap; Home Screen behaviour checked in slice 10b. |
 | MediaRecorder | Voice notes | https://webkit.org/blog/11353/mediarecorder-api/ | n/a | `audio/mp4` on iPhone; microphone re-asked each launch (WebKit bug 215884). |
 | Workers AI | Optional place note, optional briefing voice, translation (slice 9e, decision 32) | https://developers.cloudflare.com/workers-ai/platform/pricing/ | Binding | 10,000 free neurons a day; MeloTTS and Aura-1 voices only if the owner picks them. Cache notes. |
-| Stock quotes and ratings | Stocks (slices 11, 12) | https://finnhub.io/docs/api , https://finnhub.io/pricing | Pages secret `FINNHUB_KEY` | CHOSEN 2026-12-04, read on finnhub.io itself. Free: $0, "Personal Use. Terms apply", 60 calls/min. Free endpoints: Quote (c d dp h l o pc t, no volume), Basic Financials (52-week, 10-day volume), Recommendation Trends (counts per category). Candles and Price Target are Premium, so no provider history; the card draws a line from daily readings kept on the phone. Terms of service not read: legal item before any public release (Omer Hanegbi or Omri Siri). |
+| Stock quotes and ratings | Stocks (slices 11, 12) | https://finnhub.io/docs/api , https://finnhub.io/pricing | Pages secret `FINNHUB_KEY` | CHOSEN 2026-12-04, read on finnhub.io itself. Free: $0, "Personal Use. Terms apply", 60 calls/min. Free endpoints: Quote (c d dp h l o pc t, no volume), Basic Financials (52-week, 10-day volume), Recommendation Trends (counts per category). Candles and Price Target are Premium, so no provider history; the card draws a line from daily readings kept on the phone. Terms of service not read: legal item before any public release (the internal legal contact). |
 | Google and Outlook ICS | Calendar "Show only" | provider help pages | The link | Secret (decision 5). |
 | Google Calendar API, Microsoft Graph | Calendar "Connect" | https://developers.google.com/calendar/api , https://learn.microsoft.com/graph/api/resources/calendar | OAuth client | Verify scopes, consent screens and token limits at slice 13a. |
 | OSM tiles and Leaflet | Place sheet maps | https://operations.osmfoundation.org/policies/tiles/ | None | Light use, attribution, valid Referer, no bulk prefetch; vendored Leaflet. Esri keyless tiles are a legal item. |
@@ -345,15 +345,15 @@ Asked in one batched form with a "You decide" option. Defaults apply if unanswer
    sync, stocks data and sourced consensus only. (Decision 21 was settled by the owner, 2026-12-03.)
 2. Stripe meaning and hues (decision 23, fixed in slice 2) and whether to self-host Be Vietnam Pro.
 3. Should an admin parent be able to see a child's space (default: yes, shown plainly to the
-   child)? Legal and consent questions go to Omer Hanegbi or Omri Siri.
+   child)? Legal and consent questions go to the internal legal contact.
 4. Invite-code joining with no logins (decision 27) and the recovery-code step.
 5. The work calendar policy answer from IT (slice 13).
-6. The fifteen legal items in `docs/news-design.md` section 11 (for Omer Hanegbi or Omri Siri).
+6. The fifteen legal items in `docs/news-design.md` section 11 (for the internal legal contact).
    Each blocks only the feature it names. (Build order, milestones and the news choices were
    settled by the owner on 2026-12-03: decisions 30, 31 and 32. The news second round choices
    were settled on 2026-12-04, recorded in decision 32.)
 7. Decision 33 (build order accepted, 2026-12-04): number the slices, and send the eight legal questions in
-   `docs/owner-brief-2026-12-04.md` section 7 to Omer Hanegbi or Omri Siri.
+   `docs/owner-brief-2026-12-04.md` section 7 to the internal legal contact.
 
 ## 13. Accounts and owner steps
 - Cloudflare Pages and the custom domain `zimpost.com`: done in slice 1.

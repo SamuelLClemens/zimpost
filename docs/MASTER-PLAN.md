@@ -1,6 +1,6 @@
 # Zimpost: master plan and the only build order (2026-12-27)
 
-This file holds the one order. No other file orders work: `docs/PLAN.md` keeps goals, decisions and data design, `docs/BACKLOG.md` keeps every open item that is not scheduled, `docs/IDEAS.md` keeps the owner's requests as they were said.
+This file holds the one order. No other file orders work: `docs/PLAN.md` keeps goals, decisions and data design, `docs/BACKLOG.md` keeps every open item that is not scheduled, `docs/IDEAS.md` keeps the owner's requests.
 Status: written on the owner's order of 2026-12-26 (relayed). The owner approved this order on 2026-12-27 (relayed). It replaces the approved order of 2026-12-23.
 Parts A to I are new. Sections 1 to 11 below them come from the plan the owner approved on 2026-12-23; their numbers are unchanged, and what moved is named in place.
 
@@ -31,7 +31,7 @@ Relayed means that the CEO chat passed the answer on. Short form answers are quo
 |---|---|---|
 | 2026-12-26, relayed | "One design system first" | DS-1 on Today, then every screen, before new sections |
 | 2026-12-26, relayed | "Yes to all 14 (Recommended)" | The 14 changes in `docs/DESIGN.md` are settled |
-| 2026-12-26, relayed | "make the zimpost calendar in the taste or style of google calendar" | Calendar screens only (CAL-G) |
+| 2026-12-26, relayed | Calendar in the taste and style of Google Calendar | Calendar screens only (CAL-G) |
 | 2026-12-26, relayed | "Top screen (Recommended)" | HEAD-1, then the flat ring, come before the rest of Today |
 | 2026-12-26, relayed | "Park it (Recommended)" | Circle scoring and the 3D ring wait |
 | 2026-12-26, relayed, later the same day | "Design first (Recommended)" | The 3D trial comes after design work; its exact start is open (section G, 2) |
@@ -42,6 +42,8 @@ Relayed means that the CEO chat passed the answer on. Short form answers are quo
 | 2026-12-27, relayed | "Yes, build (Recommended)" | MP-7 is built; the merge still needs the security review and a written yes |
 | 2026-12-27, relayed | "No, keep building" | Stage 4 does not wait for one week of use |
 | 2026-12-27, relayed | Four additions: bank statement upload with a spending and earnings breakdown; voice or typed input for notes; phone photos as background, a featured photo perhaps later; comedy notes with parts of a comedy app | MP-13, MP-5, MP-6 |
+| 2026-12-27, relayed | Real content: screens are designed with realistic entries, not placeholder text. Sample entries are made up, never real personal data | Every design slice |
+| 2026-12-27, relayed | Faults from real use: the owner notes what annoys them while using the app, and it gets fixed. A one-hour human designer was not picked | Each note goes to `docs/BACKLOG.md` the same day |
 | 2026-12-23, form | Town-only weather, reminders with limits, sign-in stays | MP-4, MP-12, MP-8b, MP-8c unchanged |
 
 My reading of the interview of 2026-12-25: backup comes before new features, calendar editing comes later, and Claude tests alone until the product is ready for 3 to 5 real people. RAIN-1 and LAYER-1 come before the backup although they are new: they are the owner's own requests and store no new kind of data (my proposal, part of section G, 1). The owner also chose to build the whole plan, so no week of use blocks a later slice.
@@ -54,7 +56,7 @@ One slice at a time, top to bottom. An id from an older plan keeps its meaning.
 |---|---|---|---|
 | | **Stage 1: unblock, then the first screen** | | |
 | 0 | DS-1A Today, first half | Plans on one sheet with a tick (done: PR 213 merged and live 2026-12-27; iPhone check open) | HR-3 in part |
-| 1 | OPS-2 Maintenance item | Nothing | private notes |
+| 1 | OPS-2 Maintenance item (done) | Nothing | private notes |
 | 2 | ENG-1 Room in the start code | Opens as fast or faster | budget debt |
 | 3 | ENG-2 Tests with their own clock | Nothing; work is no longer blocked at night | test debt |
 | 4 | HEAD-1 Header and taps | Logo home everywhere, clear icons, the date opens the calendar | IDEAS 1, HR-4 menu |
@@ -94,12 +96,8 @@ Every slice reports its start code growth and stays under 1,500 bytes unless its
 - **Proof (375 px):** Today at 375 px on the live site.
 - **Note:** a rerun at another hour alone would turn green and hide the fault. That is not enough.
 
-### 1. OPS-2 Maintenance item
-- **Goal:** close one maintenance item; the details are in the owner's private notes.
-- **Tools:** `/security-review` READY; `checker` READY.
-- **Model, effort:** Sonnet, medium; an independent second reader.
-- **Done when:** the private note is answered point by point, a test guards the result, and every existing test passes unchanged.
-- **Proof (375 px):** one page of each family at 375 px on the live site, console clean.
+### 1. OPS-2 Maintenance item (done)
+- **Status:** done. The in-page policy tags and `scripts/browser/test_page_policies.py`, run in CI, cover it.
 
 ### 2. ENG-1 Room in the start code
 - **Goal:** free at least 12,000 bytes of start code without raising the limit (ESTIMATED reachable).
@@ -304,7 +302,7 @@ Upkeep that travels with the nearest slice: ZP-WXPROXY leftovers, ZP-UPD1, ZP-DA
 
 ## G. Open decisions for the owner
 
-Items 1, 2, 3 and 8 were answered on 2026-12-27 (part B); the numbers are kept.
+Items 1, 2, 3, 7 and 8 were answered on 2026-12-27 (part B); the numbers are kept.
 
 Each blocks only the slice it names. The work goes on until then.
 
@@ -313,7 +311,7 @@ Each blocks only the slice it names. The work goes on until then.
 | 4 | Publisher pictures in the news: you said yes on 2026-12-25 (relayed), and the plan keeps them off until sign-off | publisher pictures only | Keep them off; use open pictures. The internal legal contact answers the rights question |
 | 5 | Team logos in sports | logos only | Colours and short names until the internal legal contact answers |
 | 6 | The person test: exact wording and which 3 to 5 people | TEST-1 | Choose them when slice 20 is live |
-| 7 | Your own words in this public repository: an answer of 2026-12-25 asked to remove them, later documents quote you again | none | Keep short decisions only; move long quotes to a private file |
+| 7 | Owner words in this public repository | none | Answered 2026-12-27: short decisions only, long quotes private |
 | 9 | Confirm the rest of the "Do not build" list in part A (four additions were answered on 2026-12-27) | MP-16b | Yes |
 
 Older open choices stay in `docs/PLAN.md` section 12. Claude gives no legal advice.
@@ -328,7 +326,7 @@ Older open choices stay in `docs/PLAN.md` section 12. Claude gives no legal advi
 | Tests that failed once without a known cause | 5 files | ENG-4 |
 | Browser checks run one after another | about 26 minutes, limit 40 | ENG-3 |
 | Plan files at their limit | `docs/PLAN.md` was 54 bytes under its limit | solved here by `docs/BACKLOG.md`; guard in ENG-2 |
-| Your data lives on one phone only | plain export exists, no locked copy | MP-7 |
+| Data is kept on one phone | an encrypted backup copy is required | MP-7 |
 | Not proven on a device | iPhone, VoiceOver, 200 percent text | TEST-1; try each earlier when the phone is at hand |
 
 ## I. What was taken from the leaders

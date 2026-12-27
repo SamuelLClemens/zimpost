@@ -13,10 +13,10 @@
 Already picked by the owner on 2026-12-25 (forms in the CEO chat): this direction, without a straight line under the ring; the picture inside
 the ring; other places on the ring after a tap on "Places"; at most three places, each in its own colour; all six night and sunset pictures as choices. **The plan itself is not approved.**
 Built so far, before a yes: only the sums (HR-1), on a branch of their own; no page loads them, and they are dropped if you say no.
-Model: `docs/mockups/home-2026-12-25/mix-2.html`. Ideas and votes: `outside-ideas.md` and `blind-test.md` beside it. Owner's words: `docs/IDEAS.md`.
+Model: `docs/mockups/home-2026-12-25/mix-2.html`. Ideas and votes: `outside-ideas.md` and `blind-test.md` beside it. Requests: `docs/IDEAS.md`.
 
 ## 1. Verdict
-Build, on one condition: the five-second test (HR-0) passes first. In the blind test the ring got 78 of 100 and the pass mark is 85, because a
+Build, on one condition: the five-second test (HR-0) passes first. In the blind test the ring got [score kept private] and the pass mark is 85, because a
 circle takes longer to read than a list. So the next plan always stands in words above the ring, the list holds every plan, and "All hours"
 gives every hour in words. No fact lives only on the ring.
 

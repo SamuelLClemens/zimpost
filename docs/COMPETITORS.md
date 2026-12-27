@@ -3,7 +3,7 @@
 Research only. No code, no product decision. Written for the news and briefing design, so the
 news group is the longest. Plan context: `docs/PLAN.md` section 8 (widgets 1 to 9). Rules that
 bind every idea here: `CLAUDE.md` (no new data collection, stocks give no advice, AI text is
-labelled, legal questions go to Omer Hanegbi or Omri Siri).
+labelled, legal questions go to the internal legal contact).
 
 ## 0. How to read this file
 
@@ -18,7 +18,7 @@ labelled, legal questions go to Omer Hanegbi or Omri Siri).
   a paid plan or a licence?
 - Products that no longer exist are marked **SHUT DOWN**.
 - Licensing, copyright and terms questions are collected in section 9 as questions only, for
-  Omer Hanegbi or Omri Siri. Nothing here answers them.
+  the internal legal contact. Nothing here answers them.
 
 ## 1. The ten-line version (for the owner)
 
@@ -274,7 +274,7 @@ that builds it should read those modules first.
 | Envelope view (a limit per category, what is left) | Goodbudget, YNAB | A picture of "how much is left" | Medium | Free. Goes past PLAN widget 9, so an owner decision | https://goodbudget.com/subscribe-for-more/ (ESTIMATED) |
 | Monthly totals by category | All of them | The core view | High | Free. Already planned | https://www.ynab.com/pricing (ESTIMATED) |
 | CSV export | YNAB (web, one-way), Monarch, Copilot | The owner keeps their data | High | Free. Already planned | https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9 (ESTIMATED) |
-| Shared household budget | YNAB (up to 6 people on one subscription), Copilot (3), Goodbudget (device sync), Spendee (paid) | A free shared budget is uncommon | Medium | Matches slice 16 sharing. Child and household data duties go to Omer Hanegbi or Omri Siri | https://www.copilot.money/pricing (ESTIMATED) |
+| Shared household budget | YNAB (up to 6 people on one subscription), Copilot (3), Goodbudget (device sync), Spendee (paid) | A free shared budget is uncommon | Medium | Matches slice 16 sharing. Child and household data duties go to the internal legal contact | https://www.copilot.money/pricing (ESTIMATED) |
 | Goals and budget history | Cashew | Motivation | Low | Beyond PLAN. Park | https://github.com/jameskokoska/Cashew (ESTIMATED) |
 | Biometric lock | Cashew | Privacy on a shared phone | Low | A PWA has no native biometrics. Not feasible as is | https://github.com/jameskokoska/Cashew (ESTIMATED) |
 
@@ -311,7 +311,7 @@ Free allowances seen: Otter 300 minutes a month, 30 minutes a conversation (ESTI
 | "At close" and "delayed" stamp with the exchange | Yahoo Finance | Honest about timing. Required by CLAUDE.md | High | Free. Wording from the provider | https://help.yahoo.com/kb/SLN2310.html (ESTIMATED) |
 | Provider named on each data block | Simply Wall St ("provided by S&P Global Market Intelligence"), Yahoo | Matches the rule to name the provider | High | Free | https://simplywall.st/ (ESTIMATED) |
 | Analyst consensus block with the firm's name | Yahoo | Matches the allowed "third-party consensus" | Medium | Data source and display terms unknown. Wording must pass `check_advice.py`. The Yahoo page uses "Strong Buy to Sell" words, which the guard would block outside a quoted provider field | https://finance.yahoo.com/quote/AAPL/ (ESTIMATED) |
-| Disclaimer line ("general advice only") | Simply Wall St | Standard framing | High | Zimpost line is already fixed: "Information only, may be delayed". Wording review goes to Omer Hanegbi or Omri Siri | https://simplywall.st/ (ESTIMATED) |
+| Disclaimer line ("general advice only") | Simply Wall St | Standard framing | High | Zimpost line is already fixed: "Information only, may be delayed". Wording review goes to the internal legal contact | https://simplywall.st/ (ESTIMATED) |
 | News per ticker | Yahoo, Apple Stocks | Context | Low | Tickers must never go in a URL or log. A per-ticker news search leaks them. Park | https://apps.apple.com/us/app/id1069512882 (ESTIMATED) |
 | Custom columns and shared watchlists | Koyfin (free: 2 watchlists) | Power use | Low | Beyond a personal dashboard | https://www.koyfin.com/features/watchlists/ (ESTIMATED) |
 | Valuation graphics ("Snowflake", fair value) | Simply Wall St | Visual | Low | Reads as a recommendation. Conflicts with the no-advice rule | https://simplywall.st/ (ESTIMATED) |
@@ -374,7 +374,7 @@ app (lock screen widgets, Live Activities, biometrics).
 
 ## 9. Licensing, copyright and terms questions
 
-Questions only. None is answered here. All go to **Omer Hanegbi or Omri Siri**.
+Questions only. None is answered here. All go to **the internal legal contact**.
 
 News and audio
 1. May headlines, snippets or images from publisher RSS feeds be re-shown in a public static

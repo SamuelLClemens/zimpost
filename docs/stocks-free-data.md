@@ -2,11 +2,11 @@
 
 Status: research and plan only. Nothing was built, no account or key was created. This is a factual
 summary of provider pages, not financial or legal advice. Terms are quoted from each provider's own page;
-how a term applies to Zimpost is a legal question for Omer Hanegbi or Omri Siri.
+how a term applies to Zimpost is a legal question for the internal legal contact.
 
-Owner decision, 2026-12-08 (owner decision, not reviewed by a lawyer): "add as much as you can that is free
-and add a disclaimer if needed, it is for personal use and not instead of an official site. it is more like
-the sports chip if it for watching scores and seeing what ever else we can for free".
+Owner decision, 2026-12-08 (owner decision, not reviewed by a lawyer): add as much free content as possible, with a
+disclaimer if needed. It is for personal use and does not replace an official site. Like the sports chip for watching
+scores, show whatever else is available for free.
 
 Evidence rule used here: a fact about the world needs 3 independent sources. Provider limits and terms exist
 on one page only (the provider's own), so each is cited from that page and labelled "1 source (provider)".
@@ -149,8 +149,8 @@ This draft is wording only: it is not financial or legal advice and was not revi
 ## 5. The tips file
 
 `docs/stocks-tips-DRAFT.json` holds six short general-education tips (index fund, P/E ratio, market cap,
-diversification, delayed quotes, moving average). Status in the file: "WAITING FOR LEGAL REVIEW (Omer Hanegbi or
-Omri Siri)". It sits outside `site/` and no code reads it. HELD: it is not shipped by any slice here. If the owner
+diversification, delayed quotes, moving average). Status in the file: "WAITING FOR LEGAL REVIEW (the internal legal
+contact)". It sits outside `site/` and no code reads it. HELD: it is not shipped by any slice here. If the owner
 chooses to show it, that is a separate slice after the answer.
 
 ## 6. Build slices (ZP-ST1 onward; backlog copy in `docs/PLAN.md`)
@@ -169,7 +169,7 @@ the other open server and CI slices of the week merge. They are stacked, one at 
 | ZP-ST6 | Company facts and recent filings from SEC EDGAR (declared User-Agent, 24 h cache) | A US pick shows latest revenue and the last three filings with links | Sonnet, medium |
 | ZP-ST7 | Company news per pick (only if ST3 shows it free) | Three headlines with provider and time | Sonnet, medium |
 | ZP-ST8 | Optional crypto row from CoinGecko with the required attribution | Row shows "Powered by Coingecko"; calls stay under 100 a minute | Sonnet, medium |
-| ZP-ST9 | Show the tips file (HELD) | Only after Omer Hanegbi or Omri Siri answer in writing | Sonnet, medium |
+| ZP-ST9 | Show the tips file (HELD) | Only after the internal legal contact answers in writing | Sonnet, medium |
 
 ## 7. Choices for the owner
 
