@@ -1,5 +1,4 @@
 // Zimpost router (at most 300 lines). Screens live in js/screens/, helpers in js/lib/.
-import { initUpdates } from "./lib/update.js";
 import { initSaveBar } from "./lib/save-bar.js";
 import { claim } from "./lib/bar-slot.js";
 import { isPending, refresh as refreshSaveBar } from "./lib/save-state.js";
@@ -88,7 +87,25 @@ document.addEventListener("visibilitychange", () => {
 // most 4 s (a failed load answers at once, with readable words). A later answer from either draws the screen
 // again, unless something is being typed.
 let started = false;
-const start = () => { if (!started) { started = true; route(); } };
+// The update check is not needed to draw the first screen: it starts once that screen is in the page and the page
+// has painted (ENG-1, boot budget). A hidden page gets no frame, so a timer stands in; a file that did not come is
+// asked for again.
+let updates = null;
+const startUpdates = () => { updates ||= import("./lib/update.js").then((m) => m.initUpdates({
+  onVersion: (v) => { if (v) { shownVersion = v; versionLine.textContent = i18n.t("shell.version", { v }); } },
+  onReady: (reload) => { chip.hidden = false; chip.onclick = reload; claim("update", updateBar); },
+  isDirty: unsavedNow,
+}), () => { updates = null; setTimeout(startUpdates, 30000); }); };
+const start = () => {
+  if (started) return;
+  started = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (performance.getEntriesByType("paint").length) startUpdates();
+    else new PerformanceObserver(() => startUpdates()).observe({ type: "paint", buffered: true });
+  }));
+  setTimeout(startUpdates, 1000);
+  route();
+};
 const got = { secrets: false, strings: false };
 const capped = { secrets: false, strings: false };
 const maybe = () => { if (!started && (got.secrets || capped.secrets) && (got.strings || capped.strings)) start(); };
@@ -101,8 +118,3 @@ stringsReady.then(() => arrive("strings"));
 initSaveBar();
 const chip = document.getElementById("update-chip");
 const updateBar = chip.closest(".update-bar");
-initUpdates({
-  onVersion: (v) => { if (v) { shownVersion = v; versionLine.textContent = i18n.t("shell.version", { v }); } },
-  onReady: (reload) => { chip.hidden = false; chip.onclick = reload; claim("update", updateBar); },
-  isDirty: unsavedNow,
-});

@@ -6,7 +6,8 @@ import * as layout from "./layout.js";
 const HOLD_MS = 450;
 const SLOP = 10;
 
-export function enableDrag(stack) {
+// `first` (optional) is the press that brought this file in (cards.js, ENG-1): it is taken up as if heard here.
+export function enableDrag(stack, first) {
   let timer = null;
   let st = null;
 
@@ -46,7 +47,7 @@ export function enableDrag(stack) {
     st = null;
   }
 
-  stack.addEventListener("pointerdown", (e) => {
+  const down = (e) => {
     const head = e.target.closest(".wcard-head");
     if (!head || e.target.closest("button, a, input, select, textarea") || (e.pointerType === "mouse" && e.button !== 0)) return;
     const card = head.closest(".wcard");
@@ -78,7 +79,9 @@ export function enableDrag(stack) {
     head.addEventListener("pointerup", up);
     head.addEventListener("pointercancel", up);
     document.addEventListener("pointermove", move);
-  });
+  };
+  stack.addEventListener("pointerdown", down);
+  if (first) down(first);
 
   // Once the card is lifted the page must not scroll under the finger.
   stack.addEventListener("touchmove", (e) => { if (st) e.preventDefault(); }, { passive: false });

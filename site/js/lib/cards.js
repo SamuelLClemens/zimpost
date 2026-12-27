@@ -9,13 +9,11 @@ import { t } from "./i18n.js";
 import { icon } from "./icons.js";
 import { api } from "./api.js";
 import * as calendar from "./calendar-sources.js";
-import * as shopping from "./shopping-add.js";
 import * as places from "./places.js";
 import * as units from "./units.js";
 import { tapUnits } from "./wx-units-tap.js";
 import { tapFormats } from "./fmt-tap.js";
 import { makeBar } from "./fold-groups.js";
-import { enableDrag } from "./drag.js";
 import { inOrder } from "./steady.js";
 
 const GROUPS = ["today", "money", "world", "home", "me"];
@@ -74,7 +72,20 @@ export function renderStack(root, only, opts = {}) {
     drawing.push({ el, started, drawn: mount(el, card.cid, begun) });
   }
   if (!opts.tiles) inOrder(drawing);   // a tile keeps its height, so Today needs no order
-  if (!opts.single) enableDrag(stack);
+  if (!opts.single) stack.addEventListener("pointerdown", press);
+}
+
+// Long-press reorder (drag.js) is not needed to draw a stack: it comes with the first press on one, or when Today
+// is idle (ENG-1, boot budget). That first press is handed on, unless the finger has already left.
+const sortable = new WeakSet();
+function press(e) {
+  const stack = e.currentTarget;
+  let up = false;
+  const end = () => { up = true; };
+  for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, end, { once: true, capture: true });
+  import("./drag.js").then((m) => {
+    if (!sortable.has(stack)) { sortable.add(stack); stack.removeEventListener("pointerdown", press); m.enableDrag(stack, up ? null : e); }
+  }, () => {});
 }
 
 function shell(card, tile, single) {
@@ -175,7 +186,7 @@ function context(el, card, manifest, piece) {
     // The calendar capability, only for widgets that ask for it (manifest.needs).
     calendar: (manifest.needs || []).includes("calendar-sources") ? calendar.handle : null,
     // Add items to the Shopping list card, only for widgets that ask for it (manifest.needs).
-    shopping: (manifest.needs || []).includes("shopping") ? { add: shopping.add } : null,
+    shopping: (manifest.needs || []).includes("shopping") ? { add: (texts) => import("./shopping-add.js").then((m) => m.add(texts), () => ({ ok: false, reason: "save" })) } : null,
     // The names of the owner's places, only for widgets that ask for it (manifest.needs). Read-only: ids and
     // names, nothing else of a place (no coordinates), as a fresh frozen list each time.
     places: (manifest.needs || []).includes("places")

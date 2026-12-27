@@ -1,36 +1,60 @@
 #!/usr/bin/env python3
-"""Headless Chrome: the parts that left the start code still open on the first tap, online and offline (ENG-1).
+"""Headless Chrome: the code that left the start code is truly not asked for to draw Today, and still works on the
+first use, online and offline (ENG-1).
 
 Run: python3 -I scripts/browser/test_start_room.py   (needs Chrome; CHROME=path; SHOTS=dir for pictures)
 375 x 812. Stand-ins only: /api/stocks is a fetch stub with invented names and prices (test_stocks_page.py).
+The moved files: lib/quickadd-live.js (the working part of quick add), lib/quickadd-parse.js (its reader of words),
+lib/drag.js (long-press reorder), lib/shopping-add.js (add to the shopping list), lib/update.js (the update check).
 Checks:
-  1. With no Stocks card on the page, the two files that left the start code (lib/stocks-data.js, lib/skyline-calc.js)
-     are still asked for once the page is idle, so a first tap does not wait for them.
-  2. Online, with a Stocks card: the Stocks tile on Today shows its figures, quick add reads a line and saves it, a tap
-     on a shown time switches its form, and a tap on the tile opens the Stocks card.
-  3. Offline after that one visit (server closed, a new page load): the same four, from the release cache alone.
+  1. Files only: no moved file is reached from app.js through static imports (the counted start set of
+     scripts/check_budget.py), today.js lists the four it warms, and each is in the release list.
+  2. A cold load (no worker, no HTTP cache), once per look: no moved file is asked for before the first paint or
+     before Today is in the page; the four warmed files are not asked for within one second of the first paint,
+     and are asked for once the page has gone quiet.
+  3. Online, with a Stocks card: every moved file is in the worker's release cache; on a card page loaded anew, the
+     first long press brings drag.js and lifts the card; the Stocks tile shows its figures, quick add reads a line
+     and saves it, a tap on a shown time switches its form, and a tap on the tile opens the Stocks card.
+  4. Offline after that one visit (server closed, a new page load): the same, from the release cache alone.
 """
 import base64
+import json
 import os
+import re
 import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import check_budget as budget
 import harness as h
 import test_stocks_page as sp
 
-MOVED = ["js/lib/stocks-data.js", "js/lib/skyline-calc.js"]
-FETCHED = "(() => { const all = performance.getEntriesByType('resource').map((e) => e.name); return %r.every((f) => all.some((n) => n.split('?')[0].endsWith(f))); })()" % MOVED
-NO_STOCKS = """(async () => {
-  const st = await import('/js/lib/store.js');
-  st.set('quiz', {state: 'skipped', at: Date.now()});
-  const mk = (type) => ({cid: 'c-' + type, pieceId: null, type, collapsed: false, size: 'compact', span: 1, config: {}});
-  st.set('layout', {schema: 1, mode: 'stack', cards: [mk('todo'), mk('notes')]});
-  st.set('look', 'ring');
-  return true;
-})()"""
+WARMED = ["quickadd-live.js", "quickadd-parse.js", "drag.js", "shopping-add.js"]   # asked for when the page is quiet
+MOVED = WARMED + ["update.js"]                                                        # update.js starts after the paint
+LOOK = "(async (look) => { const st = await import('/js/lib/store.js'); st.set('look', look); return true; })"
+# Runs before the page's own code: the moment the first card of Today is in the page.
+MARK = """(() => { const o = new MutationObserver(() => { if (document.querySelector('.wcard')) { window.__drawn = performance.now(); o.disconnect(); } });
+  o.observe(document, {childList: true, subtree: true}); })()"""
+# When each moved file was asked for (ms from the page load, null when not yet), the first paint and the mark above.
+ASKED = """(() => { const all = performance.getEntriesByType('resource'); const out = {};
+  for (const f of %r) { const e = all.find((x) => x.name.split('?')[0].endsWith('/js/lib/' + f)); out[f] = e ? Math.round(e.startTime) : null; }
+  const p = performance.getEntriesByType('paint').find((x) => x.name === 'first-paint');
+  return {files: out, paint: p ? Math.round(p.startTime) : null, drawn: window.__drawn ? Math.round(window.__drawn) : null}; })()""" % MOVED
+CACHED = """(async () => { const out = {}; const names = (await caches.keys()).filter((n) => n.startsWith('myday-'));
+  for (const f of %r) { out[f] = false; for (const n of names) if (await (await caches.open(n)).match(new URL('js/lib/' + f, location.href).href)) out[f] = true; }
+  return out; })()""" % MOVED
+# A point on a card's title bar that is not a button (the long press starts there), on the page that is open.
+HEAD = """(() => { for (const e of document.querySelectorAll('.page:not([hidden]) .wcard .wcard-head')) {
+    e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect();
+    for (const x of [r.left + r.width / 2, r.left + 24, r.right - 24]) for (const y of [r.top + 4, r.top + r.height / 2]) {
+      const at = document.elementFromPoint(x, y);
+      if (at && e.contains(at) && !at.closest('button, a, input, select, textarea')) return {x, y, cid: e.closest('.wcard').dataset.cid};
+    } }
+  return null; })()"""
+HAS_DRAG = "performance.getEntriesByType('resource').some((e) => e.name.split('?')[0].endsWith('/js/lib/drag.js'))"
 TILE = """(() => { const e = document.querySelector('.page:not([hidden]) .tile-money'); if (!e || e.hidden) return null;
   return {num: e.querySelector('.tile-num').textContent, label: e.querySelector('.tile-label').textContent, fine: e.querySelector('.tile-fine').textContent}; })()"""
 TYPE = """((v) => { const i = document.querySelector('.page:not([hidden]) .qa-text'); i.focus(); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })"""
@@ -50,6 +74,21 @@ def main():
     def shot(name):
         if os.environ.get("SHOTS"):
             Path(os.environ["SHOTS"], f"start-room-{name}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+
+    def press(where):
+        """A fresh load of the More page (Today is not drawn, so nothing was warmed): the first long press lifts a card."""
+        cdp.call("Page.navigate", url=srv.url + f"?press={where}#/more")
+        head = h.wait_for(cdp, HEAD, timeout=20)
+        before = cdp.value(HAS_DRAG)
+        c.ok(bool(head) and not before, f"{where}: a card page is drawn without drag.js", str([head, before]))
+        if not head:
+            return
+        cdp.call("Input.dispatchMouseEvent", type="mouseMoved", x=head["x"], y=head["y"])
+        cdp.call("Input.dispatchMouseEvent", type="mousePressed", x=head["x"], y=head["y"], button="left", buttons=1, clickCount=1)
+        lifted = h.wait_for(cdp, "(() => { const e = document.querySelector('.wcard.is-lifted'); return e ? e.dataset.cid : null; })()", timeout=5, step=0.1)
+        cdp.call("Input.dispatchMouseEvent", type="mouseReleased", x=head["x"], y=head["y"], button="left", buttons=0, clickCount=1)
+        c.ok(lifted == head["cid"] and cdp.value(HAS_DRAG), f"{where}: the first long press on a card brings drag.js and lifts that card", str([head, lifted]))
+        c.ok(bool(h.wait_for(cdp, "!document.querySelector('.is-lifted') && !document.querySelector('.is-sorting')", timeout=5)), f"{where}: letting go puts the card down")
 
     def four(where, word):
         """The tile, quick add, a time tap and the Stocks tap, on a page that was just loaded."""
@@ -79,24 +118,55 @@ def main():
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
 
-        # 1. No Stocks card, the ring on top: nothing on the page needs the two files, the idle warm fetches them.
-        cdp.value(NO_STOCKS, wait=True)
-        cdp.call("Page.navigate", url=srv.url + "?warm=1#/")
-        h.wait_for(cdp, "document.querySelectorAll('.wcard').length >= 2")
-        c.ok(cdp.value("!document.querySelector('.tile-money')"), "no Stocks card: no Stocks tile on Today")
-        c.ok(bool(h.wait_for(cdp, FETCHED, timeout=15)), "the moved files are fetched when the page is idle", str(cdp.value("performance.getEntriesByType('resource').map((e) => e.name.split('/').pop()).filter((n) => /stocks|sky/.test(n))")))
+        # 1. Files only. The counted start set is the one scripts/check_budget.py adds up.
+        graph = {f.name for f in budget.boot_graph() if f.parent.name == "lib"}
+        c.ok(not graph & set(MOVED), "no moved file is in the counted start set (static imports from app.js)", str(sorted(graph & set(MOVED))))
+        listed = re.search(r"const LATER_FILES = (\[[^\]]*\]);", (h.ROOT / "site" / "js" / "screens" / "today.js").read_text())
+        c.ok(bool(listed) and sorted(json.loads(listed.group(1))) == sorted(WARMED), "today.js warms the four files that come with a first use", str(listed and listed.group(1)))
+        files = json.loads((Path(tmp) / "site" / "asset-manifest.json").read_text())["files"]
+        c.ok(all(f"js/lib/{f}" in files for f in MOVED), "every moved file is in the release list", str([f for f in MOVED if f"js/lib/{f}" not in files]))
 
-        # 2. Online, with a Stocks card.
+        # 2. A cold load per look: nothing of the moved code is asked for to draw Today.
         cdp.value(sp.SETUP, wait=True)
+        h.settle(cdp, 600, 8000)
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=MARK)
+        cdp.call("Network.setBypassServiceWorker", bypass=True)
+        cdp.call("Network.setCacheDisabled", cacheDisabled=True)
+        for look in ("ring", "line"):
+            cdp.value(sp.SETUP, wait=True)
+            cdp.value(LOOK + f"('{look}')", wait=True)
+            cdp.call("Page.navigate", url=srv.url + f"?cold={look}#/")
+            h.wait_for(cdp, "window.__drawn > 0 && performance.getEntriesByType('paint').length > 0 && performance.now() > performance.getEntriesByType('paint')[0].startTime + 1100", timeout=30, step=0.05)
+            m = cdp.value(ASKED)
+            c.ok(m["paint"] is not None and m["drawn"] is not None, f"{look}: the page painted and Today is in the page", str(m))
+            early = {} if m["paint"] is None or m["drawn"] is None else None
+            if early is None:
+                early = {f: at for f, at in m["files"].items() if at is not None and (at <= m["paint"] or at <= m["drawn"])}
+            c.ok(not early, f"{look}: no moved file is asked for before the first paint or before Today is in the page", str(m))
+            soon = {f: m["files"][f] for f in WARMED if m["files"][f] is not None}
+            c.ok(not soon, f"{look}: the warmed files are not asked for within one second of the first paint", str(m))
+            c.ok(bool(h.wait_for(cdp, "(() => { const m = %s; return Object.values(m.files).every((v) => v !== null); })()" % ASKED, timeout=20)), f"{look}: every moved file is asked for once the page has gone quiet", str(cdp.value(ASKED)))
+        cdp.call("Network.setCacheDisabled", cacheDisabled=False)
+        cdp.call("Network.setBypassServiceWorker", bypass=False)
+
+        # 3. Online, with a Stocks card, the ring on top.
+        cdp.value(sp.SETUP, wait=True)
+        cdp.value(LOOK + "('ring')", wait=True)
         h.settle(cdp, 600, 8000)
         cdp.value(sp.SETUP, wait=True)
         cdp.call("Page.navigate", url=srv.url + "?online=1#/")
+        h.wait_for(cdp, "navigator.serviceWorker.controller !== null", timeout=20)
+        cached = cdp.value(CACHED, wait=True)
+        c.ok(all(cached.values()), "every moved file is in the worker's release cache", str(cached))
+        press("online")
+        cdp.call("Page.navigate", url=srv.url + "?online=2#/")
         four("online", "Dentist")
 
-        # 3. Offline after that visit: the server is gone and the page is loaded anew.
+        # 4. Offline after that visit: the server is gone and the page is loaded anew.
         h.wait_for(cdp, "navigator.serviceWorker.controller !== null", timeout=20)
         srv.close()
         cdp.call("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=-1, uploadThroughput=-1)
+        press("offline")
         cdp.call("Page.navigate", url=srv.url + "?offline=1#/")
         four("offline", "Plumber")
     finally:
