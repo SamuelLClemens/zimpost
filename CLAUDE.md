@@ -146,5 +146,5 @@ Design only: no sync or sharing code exists (`docs/sharing-design.md`); these ru
   shipped files are stacked, not parallel.
 
 ## Sessions
-- One slice per session, in `/Users/zim/Claude Code/MyDay`. Sonnet for building, Opus for
+- One slice per session, in `~/Claude Code/MyDay`. Sonnet for building, Opus for
   design (slices 16 and the crypto reviews). Run `/slice`, finish with `/handoff`.

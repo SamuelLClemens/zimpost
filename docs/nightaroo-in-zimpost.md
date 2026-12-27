@@ -4,7 +4,7 @@ Design only. Nothing here is built. Not legal advice: every legal point is a que
 decides with Omer Hanegbi or Omri Siri. "Nightaroo" is a provisional name (owner, 2026-12-09).
 
 Owner decision, 2026-12-09: until a domain is bought and the name is final, Nightaroo is built as a section
-of Zimpost, in this repository. The standalone project in `/Users/zim/Claude Code/Nightaroo` (its own repo,
+of Zimpost, in this repository. The standalone project in `~/Claude Code/Nightaroo` (its own repo,
 kickoff branch `kickoff/plan`, not pushed) is paused, not deleted. Its plan is the product source; this file
 says how it fits Zimpost's rules and how it leaves again.
 
