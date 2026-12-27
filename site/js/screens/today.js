@@ -181,13 +181,14 @@ export function render(root) {
     hello.replaceChildren();
     hello.dataset.look = "ring";
     under?.remove(); // the ring has the weather in it
-    hello.style.setProperty("min-height", window.innerWidth < 900 ? "calc(min(100vw, 560px) + 22px)" : "min(100vh - 136px, 640px)");
+    hello.style.setProperty("min-height", window.innerWidth < 900 ? "calc(min(100vw, 560px) + 155px)" : "min(100vh - 136px, 640px)");
     // Whatever goes wrong with the ring, now or later, the Line takes its place; the person's choice stays as it is.
     // When it does not come in time the Line stands in, and the ring follows without moving anything in use.
-    const toLine = () => { if (wanted()) asLine(); };
+    const toLine = () => { if (wanted()) { asLine(); queueMicrotask(paint); } };
     const late = setTimeout(() => {
       if (!wanted()) return;
       asLine();
+      queueMicrotask(paint);
       const standIn = drawing;
       loadRing().then(() => {
         if (!alive() || standIn !== drawing) return;
@@ -200,7 +201,7 @@ export function render(root) {
       return wanted() && m.mount(hello, { alive: wanted, onFail: toLine }).then((ring) => { if (wanted()) { day = ring; day.update(last); } });
     }).catch(() => { clearTimeout(late); toLine(); });
   };
-  const drawTop = () => { waiting = false; shown = look.get(); if (shown === "ring") asRing(); else asLine(); };
+  const drawTop = () => { waiting = false; shown = look.get(); if (shown === "ring") asRing(); else asLine(); queueMicrotask(() => paint()); };
   // Runs after the shell has shown or hidden this page for the new address.
   const onRoute = () => {
     if (!alive()) window.removeEventListener("hashchange", onRoute);
@@ -229,7 +230,9 @@ export function render(root) {
     if (data) last = { ...data, loaded: true };
     const now = new Date();
     const today = log.ymd(now);
-    const p = plan({ tasks: last.tasks, events: last.events, today, hm: log.hhmm(now), snooze: tp.snoozeMap() });
+    // Today's timed events stand in the ring's sheet: not said twice.
+    const events = hello.dataset.look !== "ring" ? last.events : last.events.filter((e) => e.date !== today || e.allDay || !e.time);
+    const p = plan({ tasks: last.tasks, events, today, hm: log.hhmm(now), snooze: tp.snoozeMap() });
     const n = p.now;
     // With nothing for Now, the Now card says it; the Dayline does not say it a second time.
     last.clear = !n;
@@ -237,6 +240,7 @@ export function render(root) {
     // Nothing for now: if something is dated later (even past the week Later holds), say so instead of "A clear day".
     const ahead = n ? null : upcoming(last, today);
     nowEl.dataset.state = n ? n.kind : "clear";
+    nowEl.hidden = !n && events.length < last.events.length;
     const waits = !n && p.evening.length;
     nowEl.querySelector(".now-title").textContent = n ? n.title : t(waits ? "today.allEvening" : ahead ? "today.nothingToday" : "today.clearNow");
     nowEl.querySelector(".now-sub").textContent = n ? when(n, today) || t("today.event")
@@ -264,19 +268,22 @@ export function render(root) {
     // that took its place), else on the Now title, never on the page.
     if (held && !held.isConnected) (top.querySelector(`${acted}[data-id="${CSS.escape(held.dataset.id || "")}"]`) || fold?.querySelectorAll(acted)[nth] || nowEl.querySelector(".now-title")).focus({ preventScroll: true });
     if (acts) acts.refocus();
+    if (nowEl.hidden && nowEl.contains(document.activeElement)) hello.querySelector(".rg-rows h2")?.focus({ preventScroll: true });
   };
 
   // Done, Today, Later and Drop, on Now and on the rows (lib/today-day.js). The piece watch repaints.
   const ready = import("../lib/today-day.js").then((m) => {
     if (!alive()) return null;
-    acts = m.mount({ top, nowEl, paint, alive });
+    acts = m.mount({ top, hello, nowEl, paint, alive });
     paint();
     return acts;
   }, () => null);
-  top.addEventListener("click", (event) => {
+  const tap = (event) => {
     const btn = event.target.closest("button[data-act]");
-    if (btn && top.contains(btn)) ready.then((m) => m && m.click(btn));
-  });
+    if (btn) ready.then((m) => m && m.click(btn));
+  };
+  top.addEventListener("click", tap);
+  hello.addEventListener("click", tap); // the sheet's ticks
   later.querySelector("summary").addEventListener("click", (event) => { if (later.dataset.empty === "1") event.preventDefault(); });
 
   paint();

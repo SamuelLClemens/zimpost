@@ -26,7 +26,7 @@ function mark(key, id, day) {
   return store.set(key, next);
 }
 
-export function mount({ top, nowEl, paint, alive }) {
+export function mount({ top, hello, nowEl, paint, alive }) {
   let open = null; // { id, value }: the Later choices showing under one task (kept across repaints)
   let asked = "";  // the Next row whose answers are showing: they wait behind its button, so the day stays short
   let back = null; // after Undo: the item that came back, holding the keyboard while the list repaints
@@ -73,14 +73,15 @@ export function mount({ top, nowEl, paint, alive }) {
     const at = document.activeElement;
     if (!back || (at && at !== document.body && at !== back.el && !at.closest(".snack, .pm"))) return;
     const id = `[data-id="${CSS.escape(back.id)}"]`;
-    const el = top.querySelector(`button[data-act="${back.act}"]${id}`) || top.querySelector(`button[data-act]${id}`);
+    const scope = back.sheet ? hello : top; // the same task may stand in both: back to where the answer was given
+    const el = scope.querySelector(`button[data-act="${back.act}"]${id}`) || scope.querySelector(`button[data-act]${id}`);
     if (!el) return;
     back.el = el.closest("details:not([open])")?.querySelector("summary") || el;
     back.el.focus({ preventScroll: true });
   }
   // The stored list is read again after the Undo, so this holds for a moment, over more than one repaint.
-  function cameBack(it, act) {
-    const mine = back = { id: it.id, act: ["tomorrow", "tonight", "move"].includes(act) ? "later" : act };
+  function cameBack(it, act, sheet = false) {
+    const mine = back = { id: it.id, sheet, act: ["tomorrow", "tonight", "move"].includes(act) ? "later" : act };
     setTimeout(() => { if (back === mine) back = null; }, 1500);
     paint();
   }
@@ -110,7 +111,7 @@ export function mount({ top, nowEl, paint, alive }) {
   }
 
   const run = {
-    async done(it, title) {
+    async done(it, title, sheet) {
       await tp.complete(it);
       if (tp.isUnsaved(it)) {
         try { await tp.reopen(it); } catch (err) { /* still open in the list the person sees below */ }
@@ -120,8 +121,17 @@ export function mount({ top, nowEl, paint, alive }) {
       postmark.done({
         title, after: nowEl,
         undo: () => tp.reopen(it).then(() => { if (tp.isUnsaved(it)) throw new Error("not saved"); }),
-        onUndone: () => cameBack(it, "done"),
+        onUndone: () => cameBack(it, "done", sheet),
       });
+    },
+    // The struck through tick of the sheet: the task is open again. The tick is its own Undo.
+    async reopen(it) {
+      await tp.reopen(it);
+      if (tp.isUnsaved(it)) {
+        try { await tp.complete(it); } catch (err) { /* still done in the list the person sees */ }
+        throw new Error("not saved");
+      }
+      postmark.hide("done");
     },
     async keep(it, title) {
       const today = log.todayYmd();
@@ -155,8 +165,16 @@ export function mount({ top, nowEl, paint, alive }) {
   async function click(el) {
     const it = { id: el.dataset.id, pid: el.dataset.pid };
     const act = el.dataset.act;
-    const host = el.closest(".trow, .now");
-    const title = host ? host.querySelector(".trow-t b, .now-title").textContent : "";
+    const host = el.closest(".trow, .now, .rg-item");
+    const title = host ? host.querySelector(".trow-t b, .now-title, .rg-tt").textContent : "";
+    const sheet = el.classList.contains("rg-tick");
+    // Where the keyboard goes after a tick of the sheet, worked out before the rows are drawn anew: the next open tick,
+    // else the heading of this group. After a reopen it stays on the same task.
+    let after = "";
+    if (sheet) {
+      const ticks = [...hello.querySelectorAll('.rg-tick[data-act="done"]')];
+      after = act === "reopen" ? el.dataset.key : (ticks[ticks.indexOf(el) + 1] || el.closest("ul").previousElementSibling).dataset.key;
+    }
     const at = `[data-act="${act}"]`;
     const list = el.closest(".later-list, .nx, .now");
     const index = list ? [...list.querySelectorAll(at)].indexOf(el) : 0;
@@ -182,9 +200,14 @@ export function mount({ top, nowEl, paint, alive }) {
     }
     el.disabled = true;
     try {
-      if (act === "move") await moveTo(it, pick, title, "move"); else await run[act](it, title);
+      if (act === "move") await moveTo(it, pick, title, "move"); else await run[act](it, title, sheet);
       open = null;
       paint();
+      if (sheet) {
+        el.disabled = false; // until the rows are drawn anew this is still the button
+        (hello.querySelector(`.rg-rows [data-key="${CSS.escape(after)}"]`) || hello.querySelector(".rg-rows h2"))?.focus({ preventScroll: true });
+        return;
+      }
       // In a fold the person stays on the same answer of the row that took this place; else the Now title, which
       // later repaints leave alone.
       const same = list && list.matches(".later-list") ? list.querySelectorAll(at)[index] : null;
@@ -194,7 +217,8 @@ export function mount({ top, nowEl, paint, alive }) {
       open = null;
       paint();
       snack.hide();
-      postmark.fail(t("postmark.saveFailed", { title }), { after: nowEl });
+      postmark.fail(act === "reopen" ? t("postmark.undoFailed", { title }) : t("postmark.saveFailed", { title }), { after: nowEl });
+      if (sheet) el.focus({ preventScroll: true });
     }
   }
 

@@ -5,7 +5,8 @@ Run: python3 -I scripts/browser/test_ring.py   (needs Chrome; CHROME=path to ove
 FONT=wide draws with letters as wide as those of a Linux machine and without Didot, which a Mac and an iPhone have)
 Made-up plans, a made-up place and a stand-in weather answer; no network. Checks: the ring is what a person sees who
 never chose; every timed plan of the day is a piece of the ring and a line of words, also 31 plans and plans at the same
-time; a plan name with markup in it stays text; a tap and a moving finger name the plan; a finger that starts on the ring
+time; a plan name with markup in it stays text; the sheet's
+groups, ticks, lengths, Undo and focus, and no event said twice; a tap and a moving finger name the plan; a finger that starts on the ring
 still scrolls the page; the temperature is its own switch; words on each of the five pictures keep 4.5:1 (measured under
 and around the letters, the words hidden); an empty day, only all-day plans, no town, a failed calendar, polar day and night;
 offline with the pictures saved, in a store of their own; Ring or Line in Settings holds over a reload; when the ring's
@@ -59,6 +60,17 @@ SEE = """(() => { const r = document.querySelector('.rg'); if (!r) return null; 
     ring: [ring.left, ring.top, ring.width], mid, touch, spill, sw: document.documentElement.scrollWidth, W, out: words.filter((e) => R(e).left < -0.5 || R(e).right > W + 0.5).map((e) => e.className + ':' + e.textContent), meet,
     small: [...r.querySelectorAll('button, a')].filter((e) => R(e).width > 0 && (R(e).height < 44 || (e.matches('button') && R(e).width < 44)) && !e.closest('p')).map((e) => e.className + Math.round(R(e).width) + 'x' + Math.round(R(e).height)),
     clipped: [...r.querySelectorAll('.rg-centre p')].some((p) => p.scrollWidth > p.clientWidth + 1)}; })()"""
+# Write the to-dos of one day into the To-do card: [time or "", title].
+TODOS = """(async (date, list) => { const pieces = await import('/js/lib/pieces.js'), log = await import('/js/lib/cal-log.js'); let todo = log.emptyLog();
+  for (const [time, text] of list) todo = log.append(todo, {op: 'add', id: log.newId(), item: {text, due: date, time, done: false}});
+  await pieces.handle('p-c-todo', 'todo', 'log').write(todo); return true; })"""
+# The sheet: each group's heading and names; what each row ends with; the keyboard; what Now, Next and the folds say.
+SHEET = """(() => { const q = (s) => [...document.querySelectorAll(s)]; const a = document.activeElement;
+  return {groups: q('.rg-rows h2').map((h) => [h.querySelector('.rg-pill').textContent, h.querySelector('.rg-count').textContent, [...h.nextElementSibling.querySelectorAll('.rg-tt')].map((e) => e.textContent)]),
+    ends: q('.rg-item').map((li) => { const t = li.querySelector('.rg-tick'); return [li.querySelector('.rg-tt').textContent, li.dataset.kind, t ? t.dataset.act : li.querySelector('.rg-len')?.textContent ?? '']; }),
+    ticks: q('.rg-tick').map((b) => b.getAttribute('aria-label')), struck: q('.rg-item[data-s=done] .rg-tt').filter((e) => getComputedStyle(e).textDecorationLine === 'line-through').map((e) => e.textContent),
+    burst: q('.rg-tick[data-burst]').length, focus: a.getAttribute('aria-label') || a.dataset.key || a.className, postmark: !!document.querySelector('.pm'),
+    top: q('.today-top .now-title, .today-top .trow-t b').filter((e) => !e.closest('[hidden]')).map((e) => e.textContent), now: !document.querySelector('.now').getClientRects().length}; })()"""
 STORED = """(async () => { const st = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); st[k] = localStorage.getItem(k); }
   const log = await (await import('/js/lib/pieces.js')).handle('p-c-calendar', 'calendar', 'log').read(); return JSON.stringify([Object.keys(st).sort().map((k) => [k, st[k]]), log]); })()"""
 ERRORS = """window.__err = []; addEventListener('error', (e) => __err.push(String(e.message || (e.target && (e.target.src || e.target.href))))); addEventListener('unhandledrejection', (e) => __err.push('rejected: ' + e.reason));
@@ -207,6 +219,7 @@ def main():
         contrast("day")
         scheme("dark")
         shot("dark")
+        shot("dark-full", True)
         contrast("day, dark")
         scheme("light")
         after = cdp.value(STORED, wait=True)
@@ -296,6 +309,8 @@ def main():
         v = open_at(f"{DATE}T11:40:00Z")
         c.ok(v["centre"][0] == "Nothing planned" and "of light" in v["centre"][1] and not v["ev"] and "nothing planned" in v["say"] and any("Add something" in n for n in v["notes"]), "an empty day says so", f"{v['centre']} {v['notes']}")
         fits(v, "an empty day")
+        edge = cdp.value("getComputedStyle(document.querySelector('.rg-rows > :first-child')).borderBlockStartWidth")
+        c.ok(edge == "0px", "no line above the first words of an empty sheet", edge)
         shot("empty")
         plans([["Public holiday"]])
         v = open_at(f"{DATE}T11:40:00Z")
@@ -314,7 +329,7 @@ def main():
         v = open_at(f"{DATE}T12:03:00Z")
         c.ok(v["centre"][0] == "Until 14:05" and v["rows"] == ["14:00|Short call|now, to 14:05"], "a five minute plan while it is on", f"{v['centre']} {v['rows']}")
         v = open_at(f"{DATE}T12:08:00Z")
-        head = cdp.value("document.querySelector('.rg-rows h2')?.textContent ?? ''")
+        head = cdp.value("document.querySelector('.rg-rows h2 .rg-pill')?.textContent ?? ''")
         c.ok(v["centre"] == ["Nothing more planned"] and v["rows"] == ["14:00|Short call|to 14:05"] and head == "Earlier" and cdp.value("document.querySelector('.rg-over .rg-ev').dataset.s") == "gone", "and three minutes after it", f"{v['centre']} {v['rows']} {head}")
         cdp.value("document.querySelector('.rg-row').click(); true")
         v = cdp.value(SEE)
@@ -348,6 +363,105 @@ def main():
         v = cdp.value(SEE)
         c.ok(len(v["ev"]) == 7 and any("alendar" in n for n in v["notes"]), "a failed calendar is said and hides nothing", str(v["notes"]))
 
+        # 7b. The sheet: a group for each part of the day, a tick for a task, a length for an event; nothing said twice.
+        def todos(items):
+            cdp.value(TODOS + f"({json.dumps(DATE)}, {json.dumps(items)})", wait=True)
+
+        def sheet():
+            return cdp.value(SHEET)
+
+        def tap(label):
+            cdp.value(f"(() => {{ const b = [...document.querySelectorAll('.rg-tick')].find((x) => x.getAttribute('aria-label') === {json.dumps(label)}); b.focus(); b.click(); }})(); true")
+
+        def until(expr):
+            ok = h.wait_for(cdp, expr, timeout=8)
+            h.settle(cdp, 400, 6000)
+            return ok
+
+        events = {p[2] for p in USUAL if len(p) == 3}  # an all-day plan is not in the sheet's rows and stays
+        open_at(f"{DATE}T11:40:00Z")
+        v = sheet()
+        c.ok(not v["now"] and not events & set(v["top"]) and "Library books due" in v["top"], "an all-day plan stays in Now; today's timed events are not said twice", f"{v['now']} {v['top']}")
+        plans(USUAL[:-1])
+        open_at(f"{DATE}T11:40:00Z")
+        v = sheet()
+        c.ok(v["now"] and not v["top"], "only timed events today: no Now card", f"{v['now']} {v['top']}")
+        plans(USUAL)
+        todos([["08:00", "Feed the cat"], ["15:30", "Post the form"], ["18:00", "Water the plants"], ["", "Buy stamps"]])
+        open_at(f"{DATE}T11:40:00Z")
+        v = sheet()
+        c.ok([g[:2] for g in v["groups"]] == [["Afternoon", "3 plans"], ["Evening", "2 plans"], ["Earlier", "5 plans"]], "the groups and their counts", str([g[:2] for g in v["groups"]]))
+        ends = {e[0]: e[1:] for e in v["ends"]}
+        c.ok(ends["Post the form"] == ["task", "done"] and ends["Piano lesson"] == ["event", "1 h"] and ends["Collect the parcel"] == ["event", ""] and ends["Feed the cat"] == ["task", "done"], "a tick for a task, also one that is past; a length for an event with an end", str(ends))
+        c.ok("Buy stamps" in v["top"] and "Post the form" in v["top"] and not events & set(v["top"]) and not v["now"], "a task with no time is still there; events are not said twice", str(v["top"]))
+        fits(cdp.value(SEE), "tasks on the sheet")
+        shot("sheet")
+        shot("sheet-full", True)
+        scheme("dark")
+        shot("sheet-dark-full", True)
+        scheme("light")
+
+        tap("Done: Post the form")
+        until("!!document.querySelector('.rg-item[data-s=done]')")
+        v = sheet()
+        c.ok(v["struck"] == ["Post the form"] and "Not done: Post the form" in v["ticks"] and v["burst"] == 1 and v["postmark"], "a tick: the row is struck through under Earlier, one burst, the postmark with Undo", f"{v['struck']} {v['burst']} {v['postmark']}")
+        c.ok([g[:2] for g in v["groups"]][-1] == ["Earlier", "6 plans"] and v["focus"] == "Done: Water the plants", "the keyboard goes to the next tick of the sheet", f"{v['focus']} {v['groups']}")
+        shot("ticked")
+        shot("ticked-full", True)
+        cdp.value("document.querySelector('.pm button').focus(); document.querySelector('.pm button').click(); true")
+        until("!document.querySelector('.rg-item[data-s=done]')")
+        v = sheet()
+        c.ok(not v["struck"] and v["focus"] == "Done: Post the form", "Undo: open again, the keyboard on its tick in the sheet", f"{v['struck']} {v['focus']}")
+        tap("Done: Feed the cat")
+        until("!!document.querySelector('.rg-item[data-s=done]')")
+        v = sheet()
+        c.ok(v["focus"] == "h:earlier", "after the last tick of the sheet the keyboard is on its group's heading", v["focus"])
+        tap("Not done: Feed the cat")
+        until("!document.querySelector('.rg-item[data-s=done]')")
+        v = sheet()
+        c.ok(not v["struck"] and v["focus"] == "Done: Feed the cat" and not v["postmark"], "the struck tick opens the task again and no old Undo stays", f"{v['focus']} {v['postmark']}")
+        # A double tap: the sheet is drawn anew and another tick can come under the finger. It completes one task.
+        struck = "[...document.querySelectorAll('.rg-item[data-s=done] .rg-tt')].map((e) => e.textContent)"
+
+        later = iter(range(41, 60))
+
+        def fresh(items):
+            todos(items)
+            open_at(f"{DATE}T11:{next(later)}:00Z")  # a later minute each time: a tick is never older than the task it ticks
+            return cdp.value(f"(() => {{ const e = document.querySelector('[aria-label=\\'Done: {items[0][1]}\\']'); e.scrollIntoView({{block: 'center', behavior: 'instant'}}); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }})()")
+
+        def twice(at, gap):
+            for n in (0, 1):
+                mouse("mousePressed", at)
+                mouse("mouseReleased", at)
+                if not n:
+                    cdp.sleep(gap)
+            h.settle(cdp, 600, 6000)
+            return cdp.value(struck)
+
+        plans([])
+        three = [["15:00", "Task one"], ["15:30", "Task two"], ["16:00", "Task three"]]
+        for gap in (60, 150):
+            got = twice(fresh(three), gap)
+            c.ok(got == ["Task one"], f"a double tap {gap} ms apart completes exactly one task", str(got))
+        got = twice(fresh(three[:1]), 100)
+        c.ok(got == ["Task one"], "a double tap on the only task of its group does not open it again", str(got))
+        got = twice(fresh(three), 700)
+        c.ok(got == ["Task one", "Task two"], "two ticks a moment apart complete two tasks", str(got))
+        chips = cdp.value("(() => { const d = (s) => document.querySelector(s + ' .rg-chip path')?.getAttribute('d'); return [d('.rg-item[data-s=done]'), d('.rg-item:not([data-s=done])')]; })()")
+        c.ok(chips[0] != chips[1], "an open task does not wear the check of a done one", str(chips))
+
+        # A reopen that cannot be written says that the task is still done.
+        cdp.value("window.__real = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (...a) { if (a[1] === 'readwrite') throw new DOMException('test', 'QuotaExceededError'); return window.__real.apply(this, a); }; true")
+        tap("Not done: Task one")
+        h.wait_for(cdp, "!!document.querySelector('.pm[data-kind=fail] .pm-t')?.textContent", timeout=8)
+        got = [cdp.value("document.querySelector('.pm[data-kind=fail] .pm-t')?.textContent"), cdp.value(struck)]
+        c.ok("Task one is still marked done" in (got[0] or "") and "Task one" in got[1], "a failed reopen says the task is still done", str(got))
+        cdp.value("IDBDatabase.prototype.transaction = window.__real; true")
+        plans(USUAL)
+        todos([])
+        open_at(f"{DATE}T11:40:00Z")
+
         # 8. No errors so far on any page (the last one is asked; each page had the same listener).
         errors = cdp.value("window.__err")
         errors = [e for e in errors if "500" not in e]
@@ -361,6 +475,9 @@ def main():
         c.ok(left == 0, "after leaving Today no ring, timer or listener is left", str(left))
 
         # 10. Settings: Line, then Ring; each holds over a reload.
+        def sheet_top():
+            return cdp.value(SHEET.replace("q('.rg-rows h2')", "[]"))["top"]
+
         def choose(kind):
             cdp.call("Page.navigate", url=srv.url + f"?set={kind}{turn[0]}#/settings")
             h.wait_for(cdp, f"location.search.includes('set={kind}') && !!document.querySelector('#look [data-look-pick]')", timeout=20)
@@ -398,6 +515,8 @@ def main():
             got = cdp.value(f"[document.querySelectorAll('{other}').length, document.querySelector('.qa-text').value, document.querySelectorAll('.today-hello').length, document.querySelectorAll('.today-hello {sel}').length, document.querySelectorAll('.day-under > *').length, document.activeElement.id]")
             under = 1 if kind == "line" and width < 900 else 0
             c.ok(bool(came) and got[:5] == [0, "Half typed idea", 1, 1, under], f"typed words, then {kind} chosen: it shows on return and the words are kept", str(got))
+            said = "Dinner with Maya and Tom" in sheet_top()
+            c.ok(said == (kind == "line"), f"{kind}: today's events are in Now and Next only with the Line", str(sheet_top()))
             c.ok(got[5] == "page-title", "the focus is on the page's unseen title, as on a fresh visit", got[5])
             shot(f"typed-{kind}")
         # The same way out and back without a new look: no box round a heading, and Today is where it was.
@@ -510,9 +629,11 @@ def main():
             c.ok(bool(came) and cdp.value("!document.querySelector('.rg') && !document.querySelector('.today-hello').dataset.look"), f"the ring's {what} never answer: the Line shows", f"{took:.1f} s")
             shot(f"stall-{what}")
             cdp.sleep(2000)
+            c.ok("Dinner with Maya and Tom" in sheet_top(), f"the ring's {what} never answer: Now and Next have the events back", str(sheet_top()))
             c.ok(cdp.value("!document.querySelector('.rg') && !!document.querySelector('.day-range')") and store("st.get('look')") == "ring", f"{what} that never answer: the Line stays, the choice too")
             n = release()
             ring = h.wait_for(cdp, "!!document.querySelector('.rg-rows:not([hidden])') && !document.querySelector('.day-range')", timeout=15)
+            c.ok("Dinner with Maya and Tom" not in sheet_top(), f"{what} that come late: no plan said twice", str(sheet_top()))
             c.ok(n > 0 and bool(ring) and cdp.value("document.querySelectorAll('.rg').length") == 1, f"{what} that come late to an untouched page: the ring shows", str(n))
 
         # Late to a page where words were typed: nothing moves and nothing is lost; the ring is there on the next visit.
