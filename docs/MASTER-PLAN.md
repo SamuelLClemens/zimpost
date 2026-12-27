@@ -42,6 +42,8 @@ Relayed means that the CEO chat passed the answer on. Short form answers are quo
 | 2026-12-27, relayed | "Yes, build (Recommended)" | MP-7 is built; the merge still needs the security review and a written yes |
 | 2026-12-27, relayed | "No, keep building" | Stage 4 does not wait for one week of use |
 | 2026-12-27, relayed | Four additions: bank statement upload with a spending and earnings breakdown; voice or typed input for notes; phone photos as background, a featured photo perhaps later; comedy notes with parts of a comedy app | MP-13, MP-5, MP-6 |
+| 2026-12-27, relayed | Real content: screens are designed with realistic entries, not placeholder text. Sample entries are made up, never real personal data | Every design slice |
+| 2026-12-27, relayed | Faults from real use: the owner notes what annoys them while using the app, and it gets fixed. A one-hour human designer was not picked | Each note goes to `docs/BACKLOG.md` the same day |
 | 2026-12-23, form | Town-only weather, reminders with limits, sign-in stays | MP-4, MP-12, MP-8b, MP-8c unchanged |
 
 My reading of the interview of 2026-12-25: backup comes before new features, calendar editing comes later, and Claude tests alone until the product is ready for 3 to 5 real people. RAIN-1 and LAYER-1 come before the backup although they are new: they are the owner's own requests and store no new kind of data (my proposal, part of section G, 1). The owner also chose to build the whole plan, so no week of use blocks a later slice.
