@@ -40,6 +40,19 @@ function loadRing() {
     ...RING_FILES.map((file) => import(`../lib/${file}`)),
   ]).then((all) => all[0], (err) => { ringLoad = null; throw err; }));
 }
+// Code that Today draws without (the working part of quick add and its reader of words, long-press reorder, adding
+// to the shopping list) comes with its first use. It is also asked for once the page has gone quiet, so that the
+// first use does not wait (ENG-1; scripts/browser/test_start_room.py keeps the list).
+const LATER_FILES = ["quickadd-live.js", "quickadd-parse.js", "drag.js", "shopping-add.js"];
+const QUIET = 1500; // ms without a new file
+let warmed = false;
+function warm() {
+  if (warmed) return;
+  warmed = true;
+  const files = () => performance.getEntriesByType("resource").length;
+  const wait = (n) => setTimeout(() => { if (files() !== n) wait(files()); else for (const file of LATER_FILES) import(`../lib/${file}`).catch(() => {}); }, QUIET);
+  wait(files());
+}
 // The part of the day, a quiet word over the date (hours 5-10, 11-16, 17-22, else night).
 const DAY_PARTS = ["today.partMorning", "today.partAfternoon", "today.partEvening", "today.partNight"];
 const rank = (card) => { const i = ORDER.indexOf(card.type); return i < 0 ? ORDER.length : i; };
@@ -298,4 +311,5 @@ export function render(root) {
     cards.insertBefore(money, cardsHead);
     bindStocks({ tile: money, alive });
   }
+  warm();
 }

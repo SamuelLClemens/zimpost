@@ -6,6 +6,7 @@ import * as layout from "./layout.js";
 const HOLD_MS = 450;
 const SLOP = 10;
 
+// Returns its own press handler: cards.js hands it each press that came while this file was loading (ENG-1).
 export function enableDrag(stack) {
   let timer = null;
   let st = null;
@@ -46,7 +47,7 @@ export function enableDrag(stack) {
     st = null;
   }
 
-  stack.addEventListener("pointerdown", (e) => {
+  const down = (e) => {
     const head = e.target.closest(".wcard-head");
     if (!head || e.target.closest("button, a, input, select, textarea") || (e.pointerType === "mouse" && e.button !== 0)) return;
     const card = head.closest(".wcard");
@@ -78,9 +79,11 @@ export function enableDrag(stack) {
     head.addEventListener("pointerup", up);
     head.addEventListener("pointercancel", up);
     document.addEventListener("pointermove", move);
-  });
+  };
+  stack.addEventListener("pointerdown", down);
 
   // Once the card is lifted the page must not scroll under the finger.
   stack.addEventListener("touchmove", (e) => { if (st) e.preventDefault(); }, { passive: false });
   stack.addEventListener("contextmenu", (e) => { if (st || timer) e.preventDefault(); });
+  return down;
 }

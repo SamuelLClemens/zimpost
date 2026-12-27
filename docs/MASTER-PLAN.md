@@ -47,6 +47,8 @@ Relayed means that the CEO chat passed the answer on. Short form answers are quo
 | 2026-12-27, relayed | Faults from real use: the owner notes what annoys them while using the app, and it gets fixed. A one-hour human designer was not picked | Each note goes to `docs/BACKLOG.md` the same day |
 | 2026-12-27, relayed | "Yes, go (Recommended)": the new order, with the evening close early, the locked backup early and a shorter first screen | Part C; CLOSE-1, MP-7, DS-1B |
 | 2026-12-27, relayed | "Yes (Recommended)": one short iPhone check by the owner for each change to a screen | Part D, rule for every slice |
+| 2026-12-27, form | "one when we are done buildin the plan": one iPhone check by the owner when the plan is built. This replaces the row above | Part D, rule for every slice |
+| 2026-12-27, form | Yes to one "next step" button, to a short page of written promises and to a "safe to spend" figure; text size "Measure and show me"; calendar files "Everything at once"; Day types to the end of its stage; "Follow the approved order" | Part G, items 14 and 16 to 20 |
 | 2026-12-27, relayed | "Yes (Recommended)": one date is stored on the phone, the day of the last backup export | SAFE-0 |
 | 2026-12-27, relayed | "Newest first (Recommended)": a learned news order is off unless switched on | DS-2B, MP-14c |
 | 2026-12-23, form | Town-only weather, reminders with limits, sign-in stays | MP-4, MP-12, MP-8b, MP-8c unchanged |
@@ -62,7 +64,7 @@ One slice at a time, top to bottom. An id from an older plan keeps its meaning.
 | | **Stage 1: unblock, protect, then the first screen** | | |
 | 0 | DS-1A Today, first half | Plans on one sheet with a tick (done: PR 213 merged and live 2026-12-27; iPhone check open) | HR-3 in part |
 | 1 | OPS-2 Maintenance item (done) | Nothing | private notes |
-| 2 | ENG-1 Room in the start code | Opens as fast or faster | budget debt |
+| 2 | ENG-1 Room in the start code (built 2026-12-27: 185,444 of 198,000 bytes) | Opens as fast or faster | budget debt |
 | 3 | ENG-3 Faster checks (moved up) | Changes arrive sooner | CI debt |
 | 4 | ENG-2 Tests with their own clock, with LOOK-0 Picture guard (new) | Nothing; the look can no longer drift unseen | test debt |
 | 5 | SAFE-0 Safety net, with FAULT-1 Note a fault (new) | Settings says whether the data is kept, how much room it uses and when to export; one button to note what annoyed you | IDEAS backup reminder |
@@ -95,7 +97,7 @@ Tool status comes from the tool belt on 2026-12-27: TRUSTED (caught planted faul
 Every slice also has: `python3 scripts/check.py` green, both CI jobs green, a `checker` who did not build it (READY), and the live site checked after deploy.
 Every slice reports its start code growth and stays under 1,500 bytes unless its own block says otherwise or it first frees room.
 "Screen proof" means headless Chrome over CDP (READY) at 375 px and 1440 px, light and dark, with no sideways scroll.
-Every slice that changes a screen also gets one short check by the owner on the real iPhone: installed, offline and in airplane mode, one small step at a time (owner's yes of 2026-12-27, relayed). The result is written down.
+The owner checks the real iPhone once, when the plan is built: installed, offline and in airplane mode, one small step at a time (owner, form of 2026-12-27: "one when we are done buildin the plan"; this replaces one check per screen change). Until then every slice that changes a screen is proven at 375 px in a headless browser and its report says that the real iPhone is not checked.
 
 ### 0. DS-1A Today, first half (DONE 2026-12-27: PR 213, `2ac14bc`; the owner's iPhone check is open)
 - **Goal:** merge the built work without hiding why its one CI run failed.
@@ -108,7 +110,7 @@ Every slice that changes a screen also gets one short check by the owner on the 
 ### 1. OPS-2 Maintenance item (done)
 - **Status:** done. The in-page policy tags and `scripts/browser/test_page_policies.py`, run in CI, cover it.
 
-### 2. ENG-1 Room in the start code
+### 2. ENG-1 Room in the start code (built 2026-12-27)
 - **Goal:** free at least 12,000 bytes of start code without raising the limit (ESTIMATED reachable).
 - **Tools:** `scripts/check_budget.py`, built in; `web-perf` and Lighthouse READY.
 - **Model, effort:** Sonnet, medium.
@@ -356,13 +358,13 @@ Each blocks only the slice it names. The work goes on until then.
 | 11 | Any automatic place for the locked backup | that part of MP-7 only | Share sheet only until asked |
 | 12 | Install fontTools for a smaller font file | none | Not now; no measured need |
 | 13 | A cost for CI minutes, if the check finds one | ENG-3 | Ask before the first run |
-| 14 | One "next step" button on the now and next line | that part of DS-1B | Yes |
+| 14 | One "next step" button on the now and next line | that part of DS-1B | Answered 2026-12-27 (owner, form): yes, one button |
 | 15 | Motion wording: two signature motions (ring sweep, date into calendar) plus the approved sinking press; the postmark stays still | none | Yes |
-| 16 | Written promises: no reminder with the app closed is promised until it is proven on a real iPhone; "voice" means a recording kept on the phone or the dictation key; the plan names which server fetches news and weather and what it sees | MP-12, MP-5, MP-14 | Yes |
-| 17 | ICS-1 starts with single events and simple repeats | ICS-1 | Yes |
-| 18 | DAY-1 moves to the end of stage 4 | DAY-1 | Yes |
-| 19 | Smallest text: measure 13 px against 15 px on the real phone | DS-1B | Measure first |
-| 20 | One "safe to spend" figure with a two-tap entry, before the statement reader | MP-13 | Decide with MP-13 |
+| 16 | Written promises: no reminder with the app closed is promised until it is proven on a real iPhone; "voice" means a recording kept on the phone or the dictation key; the plan names which server fetches news and weather and what it sees | MP-12, MP-5, MP-14 | Answered 2026-12-27 (owner, form): yes, as a short page in the app; the owner approves the words before it ships |
+| 17 | ICS-1: simple repeats first, or every repeat rule at once | ICS-1 | Answered 2026-12-27 (owner, form): "Everything at once": all repeat rules in the first version |
+| 18 | DAY-1 moves to the end of stage 4 | DAY-1 | Answered 2026-12-27 (owner, form): yes, to the end |
+| 19 | Smallest text: measure 13 px against 15 px on the real phone | DS-1B | Answered 2026-12-27 (owner, form): measure, then show the owner both pictures; nothing changes before the owner chooses |
+| 20 | One "safe to spend" figure with a two-tap entry, before the statement reader | MP-13 | Answered 2026-12-27 (owner, form): yes, add it; a new stored field is still asked with MP-13 |
 | 21 | Rules written before any sync or sharing design: status always visible, recovery tests, no conflict dropped silently, no watching of household members, no notification nobody asked for | MP-18, MP-19 | Yes |
 
 Kept as they are unless the owner says otherwise: no made-up sample day on first run ("never sample figures", 2026-12-23), one writer per project, no count of days opened kept by the app, the comedy set list inside Notes.
@@ -380,7 +382,7 @@ Older open choices stay in `docs/PLAN.md` section 12. Claude gives no legal advi
 | Browser checks run one after another | about 26 minutes, limit 40 | ENG-3 (now second) |
 | Plan files at their limit | `docs/PLAN.md` was 54 bytes under its limit | solved here by `docs/BACKLOG.md`; guard in ENG-2 |
 | Data is kept on one phone | an encrypted backup copy is required | SAFE-0 first, then MP-7 |
-| Not proven on a device | iPhone, VoiceOver, 200 percent text | one owner check per screen change; HEAD-1; TEST-1 |
+| Not proven on a device | iPhone, VoiceOver, 200 percent text | one owner check when the plan is built; HEAD-1; TEST-1 |
 
 ## I. What was taken from the leaders
 

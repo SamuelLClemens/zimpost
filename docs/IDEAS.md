@@ -458,3 +458,9 @@ Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earni
 - "Newest first (Recommended)": a learned news order is off unless switched on.
 - The comedy set list stays as asked before. New fields, any automatic backup place, installs and any cost are asked with their slice.
 - New ideas now scheduled: now and next line, ring sweep, rain mark on a plan, safety net, note a fault, evening close, search everything, type it like you say it, Fits the gap, Park for later, One thing, Day types, calendar files.
+
+## Owner answers, form of 2026-12-27 (project manager chat)
+- The iPhone check: "one when we are done buildin the plan". This replaces one check per screen change.
+- Calendar files: "Everything at once" (all repeat rules in the first version).
+- Yes to: one "next step" button on the first screen; a short page of written promises (the owner approves the words); a "safe to spend" figure; Day types at the end of its stage.
+- Text size 13 px or 15 px: "Measure and show me". The order after ENG-1: "Follow the approved order".
