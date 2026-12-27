@@ -1,5 +1,5 @@
 {
- "version": "a485ce3d88",
+ "version": "96ccb34883",
  "files": {
   "index.html": "b0d932054715",
   "sw.js": "4be8185d6140",
@@ -48,7 +48,7 @@
   "js/lib/calm-data.js": "bff22699931d",
   "js/lib/calm-run.js": "07d93ca48365",
   "js/lib/card-pages.js": "7f27f66625d6",
-  "js/lib/cards.js": "fc2cf4027cbb",
+  "js/lib/cards.js": "be320db9030f",
   "js/lib/checkup-rules.js": "b689551d73a7",
   "js/lib/daily.js": "9c0672dd0fac",
   "js/lib/day-log.js": "0913a9c4bb83",
@@ -59,7 +59,7 @@
   "js/lib/daywx.js": "00eff6b3d4e2",
   "js/lib/dom.js": "25d83840430e",
   "js/lib/download.js": "442dc1901a98",
-  "js/lib/drag.js": "e5b3b4a60f10",
+  "js/lib/drag.js": "973eea8f28a4",
   "js/lib/export.js": "6ebb0bdf2f6c",
   "js/lib/field-error.js": "4c03e5fcc951",
   "js/lib/fmt-tap.js": "456b03e3394e",
@@ -108,7 +108,7 @@
   "js/lib/private-vault.js": "2515e255d674",
   "js/lib/quickadd-live.js": "3e788e338663",
   "js/lib/quickadd-parse.js": "574d4b8d2da7",
-  "js/lib/quickadd.js": "20f9f227c451",
+  "js/lib/quickadd.js": "f0f5841ab7a3",
   "js/lib/quiz-plan.js": "e22a3cd8eab8",
   "js/lib/recorder.js": "26db2a859aec",
   "js/lib/registry.js": "4812de8dd676",

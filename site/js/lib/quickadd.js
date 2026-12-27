@@ -44,12 +44,16 @@ export function mount(root, { alive = () => true } = {}) {
   root.prepend(form);
   const text = form.querySelector(".qa-text");
   const preview = form.querySelector(".qa-preview");
-  // A kept draft shows at once as it was typed, with its room; the reading of its words follows with the working part.
+  const pick = form.querySelector(".qa-list");
+  // Until the working part is here the line shows as it was typed, with no day and its list: never a guess.
+  const typed = () => {
+    const title = text.value.replace(/\s+/g, " ").trim();
+    if (title) preview.innerHTML = `<span class="qa-title" dir="auto">${esc(title)}</span><span class="qa-chips">${chip("calendar", t("quickadd.noDay"))}${chip("list", choices[Number(pick.value)].name)}</span>`;
+    else preview.textContent = t("quickadd.hint");
+    preview.classList.toggle("is-read", Boolean(title));
+  };
   text.value = String(store.get(DRAFT, "") || "");
-  if (text.value) {
-    preview.innerHTML = `<span class="qa-title" dir="auto">${esc(text.value.replace(/\s+/g, " ").trim())}</span><span class="qa-chips">${chip("calendar", t("quickadd.noDay"))}${chip("list", choices[0].name)}</span>`;
-    preview.classList.add("is-read");
-  }
+  if (text.value) typed();
   let live = null;
   let wired = false;
   const load = () => (live ||= import("./quickadd-live.js").then((m) => { m.wire(form, choices, { alive }); wired = true; }, (err) => { live = null; throw err; }));
@@ -60,6 +64,7 @@ export function mount(root, { alive = () => true } = {}) {
     if (wired) return;
     store.set(DRAFT, text.value.trim() ? text.value : "");
     if (text.value.trim()) form.dataset.dirty = "1"; else delete form.dataset.dirty;
+    typed();
     touch();
   });
   // An Add or a dragged hour that comes first waits for the working part, then goes to it. Nothing is ever sent as a page form.

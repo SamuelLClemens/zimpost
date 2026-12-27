@@ -76,15 +76,16 @@ export function renderStack(root, only, opts = {}) {
 }
 
 // Long-press reorder (drag.js) is not needed to draw a stack: it comes with the first press on one, or when Today
-// is idle (ENG-1, boot budget). That first press is handed on, unless the finger has already left.
-const sortable = new WeakSet();
+// is idle (ENG-1, boot budget). Each press that came before it is handed on, unless its finger has already left.
+const sortable = new WeakMap();
 function press(e) {
   const stack = e.currentTarget;
   let up = false;
   const end = () => { up = true; };
   for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, end, { once: true, capture: true });
   import("./drag.js").then((m) => {
-    if (!sortable.has(stack)) { sortable.add(stack); stack.removeEventListener("pointerdown", press); m.enableDrag(stack, up ? null : e); }
+    if (!sortable.has(stack)) { stack.removeEventListener("pointerdown", press); sortable.set(stack, m.enableDrag(stack)); }
+    if (!up) sortable.get(stack)(e);
   }, () => {});
 }
 

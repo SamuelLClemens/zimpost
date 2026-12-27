@@ -11,7 +11,8 @@ Checks:
      scripts/check_budget.py), today.js lists the four it warms, and each is in the release list.
   2. A cold load (no worker, no HTTP cache), once per look: no moved file is asked for before the first paint or
      before Today is in the page; the four warmed files are not asked for within one second of the first paint,
-     and are asked for once the page has gone quiet.
+     and are asked for once the page has gone quiet. A line typed before the working part of quick add is wired
+     shows as typed and counts as unsaved at once.
   3. Online, with a Stocks card: every moved file is in the worker's release cache; on a card page loaded anew, the
      first long press brings drag.js and lifts the card; the Stocks tile shows its figures, quick add reads a line
      and saves it, a tap on a shown time switches its form, and a tap on the tile opens the Stocks card.
@@ -55,6 +56,11 @@ HEAD = """(() => { for (const e of document.querySelectorAll('.page:not([hidden]
     } }
   return null; })()"""
 HAS_DRAG = "performance.getEntriesByType('resource').some((e) => e.name.split('?')[0].endsWith('/js/lib/drag.js'))"
+TYPED = """(() => { const f = document.querySelector('.page:not([hidden]) .qa'); const i = f.querySelector('.qa-text');
+  i.value = 'Water  the plants'; i.dispatchEvent(new Event('input', {bubbles: true}));
+  const out = [f.querySelector('.qa-title') ? f.querySelector('.qa-title').textContent : null, f.querySelectorAll('.qa-chip').length, f.dataset.dirty === '1'];
+  setTimeout(() => { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); }, 300);
+  return out; })()"""
 TILE = """(() => { const e = document.querySelector('.page:not([hidden]) .tile-money'); if (!e || e.hidden) return null;
   return {num: e.querySelector('.tile-num').textContent, label: e.querySelector('.tile-label').textContent, fine: e.querySelector('.tile-fine').textContent}; })()"""
 TYPE = """((v) => { const i = document.querySelector('.page:not([hidden]) .qa-text'); i.focus(); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })"""
@@ -146,6 +152,10 @@ def main():
             soon = {f: m["files"][f] for f in WARMED if m["files"][f] is not None}
             c.ok(not soon, f"{look}: the warmed files are not asked for within one second of the first paint", str(m))
             c.ok(bool(h.wait_for(cdp, "(() => { const m = %s; return Object.values(m.files).every((v) => v !== null); })()" % ASKED, timeout=20)), f"{look}: every moved file is asked for once the page has gone quiet", str(cdp.value(ASKED)))
+            # The bar is not wired yet (nothing touched it): typed words show as typed and count as unsaved in the same turn.
+            typed = cdp.value(TYPED)
+            c.ok(typed == ["Water the plants", 2, True], f"{look}: before the working part is wired, a typed line shows as typed and counts as unsaved", str(typed))
+            c.ok(bool(h.wait_for(cdp, "document.querySelector('.qa-text').value === '' && !document.querySelector('[data-dirty]')", timeout=5)), f"{look}: emptying the line clears the unsaved mark")
         cdp.call("Network.setCacheDisabled", cacheDisabled=False)
         cdp.call("Network.setBypassServiceWorker", bypass=False)
 

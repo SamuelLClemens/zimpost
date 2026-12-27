@@ -6,8 +6,8 @@ import * as layout from "./layout.js";
 const HOLD_MS = 450;
 const SLOP = 10;
 
-// `first` (optional) is the press that brought this file in (cards.js, ENG-1): it is taken up as if heard here.
-export function enableDrag(stack, first) {
+// Returns its own press handler: cards.js hands it each press that came while this file was loading (ENG-1).
+export function enableDrag(stack) {
   let timer = null;
   let st = null;
 
@@ -81,9 +81,9 @@ export function enableDrag(stack, first) {
     document.addEventListener("pointermove", move);
   };
   stack.addEventListener("pointerdown", down);
-  if (first) down(first);
 
   // Once the card is lifted the page must not scroll under the finger.
   stack.addEventListener("touchmove", (e) => { if (st) e.preventDefault(); }, { passive: false });
   stack.addEventListener("contextmenu", (e) => { if (st || timer) e.preventDefault(); });
+  return down;
 }
