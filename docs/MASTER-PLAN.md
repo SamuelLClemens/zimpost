@@ -1,7 +1,7 @@
 # Zimpost: master plan and the only build order (2026-12-27)
 
 This file holds the one order. No other file orders work: `docs/PLAN.md` keeps goals, decisions and data design, `docs/BACKLOG.md` keeps every open item that is not scheduled, `docs/IDEAS.md` keeps the owner's requests as they were said.
-Status: written on the owner's order of 2026-12-26 (relayed): a new plan that uses the tools now available. The owner has not yet said yes to this order (section G, 1). It replaces the approved order of 2026-12-23 only when he does. Do not merge this file into `main` before that yes.
+Status: written on the owner's order of 2026-12-26 (relayed): a new plan that uses the tools now available. The owner has not yet said yes to this order (section G, 1). It replaces the approved order of 2026-12-23 only when that yes is given. Do not merge this file into `main` before that yes.
 Parts A to I are new. Sections 1 to 11 below them come from the plan the owner approved on 2026-12-23; their numbers are unchanged, and what moved is named in place.
 
 ## A. The verdict: CHANGE
@@ -39,7 +39,7 @@ Relayed means that the CEO chat passed the answer on. Short form answers are quo
 | 2026-12-26, relayed | "Recovery code (Recommended)" | Private calendar recovery |
 | 2026-12-23, form | Town-only weather, reminders with limits, sign-in stays | MP-4, MP-12, MP-8b, MP-8c unchanged |
 
-My reading of the interview of 2026-12-25: backup comes before new features, calendar editing comes later, and Claude tests alone until the product is ready for 3 to 5 real people. RAIN-1 and LAYER-1 come before the backup although they are new: they are the owner's own requests and store no new kind of data (my proposal, part of section G, 1). He also chose to build the whole plan, which ended the stop after MP-4. The gate at TEST-1 brings a stop back; that is my proposal, not his decision (section G, 8).
+My reading of the interview of 2026-12-25: backup comes before new features, calendar editing comes later, and Claude tests alone until the product is ready for 3 to 5 real people. RAIN-1 and LAYER-1 come before the backup although they are new: they are the owner's own requests and store no new kind of data (my proposal, part of section G, 1). The owner also chose to build the whole plan, which ended the stop after MP-4. The gate at TEST-1 brings a stop back; that is my proposal, not the owner's decision (section G, 8).
 
 ## C. The one order
 
@@ -85,9 +85,9 @@ Every slice reports its start code growth and stays under 1,500 bytes unless its
 - **Goal:** merge the built work without hiding why its one CI run failed.
 - **Tools:** headless Chrome over CDP READY; `checker` READY.
 - **Model, effort:** Sonnet, medium.
-- **Done when:** the fixture in `scripts/browser/today_fixture.py` uses a fixed clock; a second case at 23:40 runs on purpose; it is written down whether the two Next items really pass below the tab bar late in the evening (measured 721 against a limit of 713), and if so the page is fixed, not the test; CI is green; merged and live.
-- **Proof (375 px):** both cases at 375 px, one at midday and one at 23:40.
-- **Note:** a rerun at another hour would turn green and hide the fault. That is not enough.
+- **Done when:** the late-evening layout fix is in (the two Next items stay above the tab bar; measured 721 against a limit of 713 before the fix); CI is green; merged and live. The fixed-clock test case at 23:40 moves to ENG-2.
+- **Proof (375 px):** Today at 375 px on the live site.
+- **Note:** a rerun at another hour alone would turn green and hide the fault. That is not enough.
 
 ### 1. OPS-2 Maintenance item
 - **Goal:** close one maintenance item; the details are in the owner's private notes.
@@ -108,7 +108,7 @@ Every slice reports its start code growth and stays under 1,500 bytes unless its
 - **Goal:** no browser test depends on the hour at which it runs.
 - **Tools:** headless Chrome over CDP READY; the fixed clock in `test_rtl.py` is the pattern (built in).
 - **Model, effort:** Sonnet, medium.
-- **Done when:** `harness.py` sets one fixed clock for every test; the 28 files that read the real clock are changed or listed with a reason; a guard refuses a new unpinned clock; the full suite passes at 00:10, 12:00 and 23:50. The same slice adds `docs/BACKLOG.md` to the byte limits in `check.py` and to the ids that `scripts/measure/plan_share.py` counts.
+- **Done when:** `harness.py` sets one fixed clock for every test; the 28 files that read the real clock are changed or listed with a reason; a guard refuses a new unpinned clock; the full suite passes at 00:10, 12:00 and 23:50; `test_today.py` gets a second case at 23:40 that checks both Next items are above the tab bar. The same slice adds `docs/BACKLOG.md` to the byte limits in `check.py` and to the ids that `scripts/measure/plan_share.py` counts.
 - **Proof (375 px):** Today at 375 px at the three times. Every difference is a wanted one, or becomes a listed fault.
 
 ### 4. HEAD-1 Header and taps
