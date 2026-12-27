@@ -502,3 +502,8 @@ The order and the "done when" of each are in `docs/MASTER-PLAN.md` parts C, D an
 
 Asked with their slice (owner, 2026-12-27, relayed): new fields on the phone, any automatic backup place, any install, any cost. Open proposals: `docs/MASTER-PLAN.md` part G, items 14 to 21.
 Not scheduled, kept as ideas: a daily local snapshot beside "undo to yesterday" (MP-7); the test suite on a second browser engine; a last-updated time on cached weather (FRESH-1 covers it); a postmark with Undo as a still mark on a finished task.
+
+Found while building ENG-1 (2026-12-27), not fixed there:
+- `test_past_installs.py` reopens the page after a fixed pause of 3 s. Under load the page can open before the browser has promoted the waiting worker, and the scenario `past-checkup-shell` then fails with the old page still shown. The same state appears on `main` with no pause. Replace the fixed pause with a wait for the worker (with ENG-3).
+- Quick add: two Enters before the reader file arrives save the task twice (also on `main` before ENG-1).
+- A long press that follows a short tap while `drag.js` is still loading lifted nothing in one check; a fix is in, not proven.

@@ -31,5 +31,5 @@
 > 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.
 > 2. The plan is written: `docs/MASTER-PLAN.md`. Its part C is the only order; part D has each slice.
 >    The owner approved it on 2026-12-27 (relayed). The order changed on 2026-12-27 (owner approved, relayed): see part J. OPS-2 is done.
->    Next: ENG-1, then ENG-3, ENG-2 with LOOK-0, SAFE-0 with FAULT-1, HEAD-1. Each screen change gets one owner iPhone check.
+>    ENG-1 is built (start code 185,444 of 198,000 bytes; quick add typing, drag, add to shopping and the update check load after the first paint; `test_start_room.py` guards it). Next: ENG-3, then ENG-2 with LOOK-0, SAFE-0 with FAULT-1, HEAD-1. The owner checks the real iPhone once, when the plan is built.
 > CEO chat: line 1 of ~/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.

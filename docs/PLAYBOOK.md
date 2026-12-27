@@ -67,7 +67,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - Backlog: `docs/BACKLOG.md` (items with an id) and `docs/IDEAS.md` (new wishes). Every idea or feature the owner mentions is written there in the same
   turn. An entry leaves only when it ships (note the PR) or the owner drops it in words.
 - Decisions (date, decision):
-  - 2026-12-23 (owner, form): `docs/MASTER-PLAN.md` is the plan and the order (MP-1 to MP-19); one week of real use after MP-4. New order written 2026-12-27, parts A to I of the same file; approved 2026-12-27 (relayed); no week of use blocks a later slice. Newest order the same day (part J): faster checks second, safety net, evening close and locked backup early; one owner iPhone check per screen change.
+  - 2026-12-23 (owner, form): `docs/MASTER-PLAN.md` is the plan and the order (MP-1 to MP-19); one week of real use after MP-4. New order written 2026-12-27, parts A to I of the same file; approved 2026-12-27 (relayed); no week of use blocks a later slice. Newest order the same day (part J): faster checks second, safety net, evening close and locked backup early; one owner iPhone check when the plan is built (owner, form, same day).
   - 2026-12-23 (owner): calendars stay, with Gmail and Outlook sign-in, and people stay signed in across updates where possible (MP-8b, MP-8c). This overrules the council.
   - 2026-12-23 (owner): weather without a key may send the town, never the exact location, through our server (MP-4).
   - 2026-12-23 (owner): closed-phone reminders may store the phone's notification address and times, never the text; deleted when switched off (MP-12).
