@@ -26,6 +26,13 @@
   one unexplained single failure each in `test_dayline` and `test_ring` (FONT=wide), both passed on rerun.
 - Not verified: a real iPhone, screen reader, 200 percent text. PR, CI and live proof: see the PR.
 
+## ENG-3 Faster checks (branch `feat/eng-3-faster-checks`, built 2026-12-27, not pushed)
+- The browser tests run in four jobs side by side (`browser-1` to `browser-4`); the last job `browser` fails unless all four pass.
+  Same 38 test files and 59 commands as before. Measured before: 27 to 29 minutes. ESTIMATED after: about 8 minutes; unknown until the first run.
+- Guard `ci-parts` (`scripts/check_ci_parts.py`): every test file is in exactly one part. A new test goes into the part with the most room.
+- Open: five test files ran in no job before and still do not (`NOT_IN_CI` in the guard): owner decision. The planted-fault run and the clean run in CI are still to do.
+- `test_past_installs.py` waits for the worker, not for 3 s.
+
 ## Next session prompt
 > Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
 > 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.
