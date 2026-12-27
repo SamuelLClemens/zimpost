@@ -272,7 +272,13 @@ class Server:
             def log_message(self, *a):
                 pass
 
-        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        class Httpd(http.server.ThreadingHTTPServer):
+            # One page load is a burst of about a hundred requests, each on its own connection
+            # (HTTP/1.0). The default listen queue of 5 overflows under load and the system
+            # resets a connection: one module fails to load and the app never starts.
+            request_queue_size = 128
+
+        self.httpd = Httpd(("127.0.0.1", 0), Handler)
         self.port = self.httpd.server_address[1]
         self.url = f"http://127.0.0.1:{self.port}/"
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()

@@ -5,13 +5,23 @@ Run: python3 -I scripts/browser/test_look.py   (needs Chrome; CHROME=path to ove
 Env: MAKE=1 writes the pictures of this machine's kind new (a wanted change of the look: the new pictures go into the
      same pull request, and the owner approves them); RUNS=20 with MEASURE=1 takes that many clean runs and writes the
      largest difference seen into look.json as the allowed difference; PLANT=3 shifts the page by 3 px before the
-     picture is taken (the run must turn red); SHOTS=dir saves the pictures taken.
+     picture is taken (the run must turn red); SHOTS=dir saves the pictures taken; SPREAD=20 takes that many captures
+     and prints the largest difference between them (see below; 0 switches it off).
 Data: the made-up fixture of the Today tests only (today_fixture.py, today_data.py, the news stand-in). No network, no
 personal data. The clock starts at 12:00 on the harness day and the picture is taken inside that first minute.
 Pictures: scripts/fixtures/look/today-375-<light|dark>-<screen|page>.<kind>.png. `screen` is the first screen of a
 phone (375 x 812 with its insets and the tab bar); `page` is the whole page from top to bottom, with the tab bar
 taken out so that it covers nothing. <kind> is the operating system the picture was drawn on (darwin, linux): letters
-are drawn differently on each, so a picture is only compared with one of its own kind. A kind with no stored picture is NOT compared with a reference; the run says so in a line that starts NOTE.
+are drawn differently on each, so a picture is only compared with one of its own kind. A kind with no stored picture
+FAILS: nothing passes without a compare. The same holds for a kind with no allowed difference in look.json.
+Candidates: whenever a picture has no stored one of its kind, or differs from it by more than the allowed number, the
+picture just taken is written to the candidates folder under the name of the stored one ($RUNNER_TEMP/zp-look-candidates
+in CI, the same name in the temporary folder elsewhere; the run prints the path). They are what a person looks at, and
+what is copied into scripts/fixtures/look/ when the change is wanted.
+Spread: in CI (the variable CI is set), while this kind has no stored picture or no allowed difference from 20 runs,
+the same run takes 20 captures in all, each in a new Chrome, compares every one with the first and prints the largest
+difference per picture; it also writes them as look.<kind>.json into the candidates folder. That is the entry for this
+kind in look.json: the allowed difference comes from 20 clean runs on the machine that compares.
 Checks, per picture: the page is the size of the stored picture and at most `allowed` pixels differ (look.json, from 20
 clean runs); a second picture of the same page is inside the same limit; a planted shift of 3 px is far outside it, so
 the compare is known to see a shift on this machine too. The compare runs in a blank Chrome tab (canvas pixels): no
@@ -38,6 +48,8 @@ THEMES = ("light", "dark")
 PARTS = ("screen", "page")
 NAMES = [f"{t}-{p}" for t in THEMES for p in PARTS]
 SHIFT = 3   # px, the planted shift of the self-proof
+SPREAD = 20  # captures behind an allowed difference
+CANDIDATES = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "zp-look-candidates"
 
 # Counts the pixels that differ at all between two PNG pictures, the largest step of one colour channel and the box
 # that holds the differences. Different sizes are reported as such.
@@ -100,7 +112,9 @@ def take(srv, theme, plant=0):
         cdp.value(data.SEED, wait=True)
         cdp.call("Page.navigate", url=srv.url + "?look=1#/")
         h.wait_for(cdp, "document.querySelector('.later-cnt') && document.querySelector('.later-cnt').textContent.length > 0", timeout=20)
-        h.wait_for(cdp, "document.querySelector('.now-title') && document.querySelector('.now-title').textContent === 'Team call with the Geneva office'", timeout=20)
+        # The diary answers after the tasks. In the ring look its event is drawn in the ring and the list, not in the
+        # Now title (the wait for that title never came true and cost 20 s a capture).
+        h.wait_for(cdp, "document.querySelector('.page:not([hidden])').innerText.includes('Team call with the Geneva office')", timeout=20)
         h.wait_for(cdp, READY, timeout=20)
         h.settle(cdp, 1500, 12000)
         cdp.value(CALM)
@@ -142,6 +156,18 @@ def main():
     srv = h.Server(Path(tmp) / "site")
     judge_chrome, judge_profile, judge = h.start_chrome(400, 300)   # a blank tab that only counts pixels
     seen = {n: {"pixels": 0, "step": 0} for n in NAMES}
+    base = {}   # the first picture of each name in this run: what the spread compares with
+    making = bool(os.environ.get("MAKE"))
+    missing = [n for n in NAMES if not (FOLDER / f"today-375-{n}.{KIND}.png").exists()]
+    measured = mine.get("runs", 0) >= SPREAD and all(n in mine for n in NAMES)
+    spread = int(os.environ["SPREAD"]) if os.environ.get("SPREAD") else SPREAD if os.environ.get("CI") and (missing or not measured) else 0
+
+    def candidate(name, picture):
+        CANDIDATES.mkdir(parents=True, exist_ok=True)
+        out = CANDIDATES / f"today-375-{name}.{KIND}.png"
+        out.write_bytes(base64.b64decode(picture))
+        print(f"info look-375: {name}: the picture taken is {out}")
+
     try:
         def compare(a, b):
             return judge.value(COMPARE + f"({json.dumps(a)}, {json.dumps(b)})", wait=True)
@@ -154,6 +180,7 @@ def main():
                     name = f"{theme}-{part}"
                     ref = FOLDER / f"today-375-{name}.{KIND}.png"
                     first, again, shifted = taken[part]
+                    base.setdefault(name, first)
                     if shots:
                         Path(shots, f"today-375-{name}.{KIND}.run{run}.png").write_bytes(base64.b64decode(first))
                     if os.environ.get("MAKE"):
@@ -164,6 +191,8 @@ def main():
                     allowed = mine.get(name, {}).get("pixels", 0)
                     if ref.exists():
                         d = compare(base64.b64encode(ref.read_bytes()).decode(), first)
+                        if d.get("sizes") or d["pixels"] > allowed:
+                            candidate(name, first)
                         if d.get("sizes"):
                             c.ok(False, f"{name}: the picture is the size of the stored one", str(d["sizes"]))
                         else:
@@ -173,13 +202,35 @@ def main():
                             if not os.environ.get("MEASURE"):
                                 c.ok(d["pixels"] <= allowed, f"{name}: Today at 375 px matches the stored picture", f"{d['pixels']} pixels differ, allowed {allowed}, box {d['box']}")
                     else:
-                        print(f"NOTE look-375: no stored picture for {KIND} ({name}): Today was NOT compared with a reference on this kind of machine")
+                        candidate(name, first)
+                        c.ok(False, f"{name}: a stored picture for {KIND} exists", f"none at {ref.relative_to(h.ROOT)}: Today was NOT compared with a reference on this kind of machine")
                     if os.environ.get("MEASURE"):
                         continue
                     same = compare(first, again)
                     c.ok(not same.get("sizes") and same["pixels"] <= allowed, f"{name}: a second picture of the same page is inside the limit", str(same))
                     moved = compare(first, shifted)
                     c.ok(bool(moved.get("sizes")) or moved["pixels"] > max(100, 10 * limit), f"{name}: a planted shift of {SHIFT} px is seen", str(moved)[:200])
+        if not making and not os.environ.get("MEASURE"):
+            c.ok(measured, f"an allowed difference from {SPREAD} runs is stored for {KIND}", f"look.json has {mine.get('runs', 'no entry') if mine else 'no entry'} for {KIND}")
+        if spread > 1 and not making:
+            wide = {n: {"pixels": 0, "step": 0} for n in NAMES}
+            for run in range(1, spread):
+                for theme in THEMES:
+                    taken = take_sure(srv, theme, plant)
+                    for part in PARTS:
+                        name = f"{theme}-{part}"
+                        d = compare(base[name], taken[part][0])
+                        if d.get("sizes"):
+                            c.ok(False, f"{name}: capture {run + 1} of the spread is the size of the first", str(d["sizes"]))
+                            continue
+                        wide[name]["pixels"] = max(wide[name]["pixels"], d["pixels"])
+                        wide[name]["step"] = max(wide[name]["step"], d["step"])
+            for name in NAMES:
+                print(f"info look-375: spread of {spread} captures on {KIND}, {name}: at most {wide[name]['pixels']} pixels differ from the first capture (largest step {wide[name]['step']})")
+            print(f"info look-375: spread of {spread} captures on {KIND}: the largest pixel difference is {max(v['pixels'] for v in wide.values())}")
+            CANDIDATES.mkdir(parents=True, exist_ok=True)
+            (CANDIDATES / f"look.{KIND}.json").write_text(json.dumps({KIND: {"runs": spread, **wide}}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            print(f"info look-375: wrote {CANDIDATES / f'look.{KIND}.json'}: the entry for {KIND} in scripts/fixtures/look/look.json")
         if os.environ.get("MEASURE") and not os.environ.get("MAKE"):
             facts[KIND] = {"runs": runs, **seen}
             FACTS.write_text(json.dumps(facts, indent=1, sort_keys=True) + "\n", encoding="utf-8")
