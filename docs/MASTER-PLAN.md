@@ -1,9 +1,345 @@
-# Zimpost: one new plan for everything (approved by the owner, 2026-12-23)
+# Zimpost: master plan and the only build order (2026-12-27)
 
-Compared: the Gemini plan, the GPT plan, what is on `main` at 2a4ff02, and every open item in `docs/PLAN.md`.
-Method: 60 ideas, shuffled, with no names on them, were judged by a council of five. The names were matched after the vote.
-Status: APPROVED by the owner on 2026-12-23 (form). It completes and widens slice ZP-RD2-COMPARE and replaces the build order of RD2: own photo moves to MP-6, the low quick add to MP-5, the evening close to MP-9.
-The first part of MP-1, the sky header (ZP-RD2-1), is merged (PR 192).
+This file holds the one order. No other file orders work: `docs/PLAN.md` keeps goals, decisions and data design, `docs/BACKLOG.md` keeps every open item that is not scheduled, `docs/IDEAS.md` keeps the owner's requests as they were said.
+Status: written on the owner's order of 2026-12-26 (relayed). The owner approved this order on 2026-12-27 (relayed). It replaces the approved order of 2026-12-23.
+Parts A to I are new. Sections 1 to 11 below them come from the plan the owner approved on 2026-12-23; their numbers are unchanged, and what moved is named in place.
+
+## A. The verdict: CHANGE
+
+Keep building, but change what comes first: finish one calm, reliable product before any new section.
+
+**Why build on.** One daily picture, no account, no advertisements, works offline, data stays on the phone. No competitor in `docs/COMPETITORS.md` and `docs/COMPETITORS-2.md` offers all of these together (ESTIMATED: no new market search was made for this plan).
+
+**Why change.** The app has many sections and only one of them, Today, is moving to the approved design. The start code has 15 bytes free of 198,000, so no new feature fits. The tests can block a good change for the wrong reason. A real iPhone, a screen reader and 200 percent text are not proven.
+
+**Where others are stronger, said plainly.**
+- Apple Calendar, Reminders and Notes: built into the phone, reminders with the app closed, sharing, transcription. A web app cannot match this depth.
+- Google Calendar: reliable sync, sharing, and editing events everywhere. Zimpost shows outside calendars and cannot change them yet.
+- Cozi and TimeTree: live family sharing today. Zimpost has only a design.
+- Tiimo and Structured: a visual day that is already polished on real phones.
+- Google News: far more sources, faster, with pictures that Zimpost may not show.
+
+**Do not build (my recommendation; the owner has not confirmed these).** A bank connection (settled: "Import a file (Recommended)"). Home cameras and home device control; they were asked for on 2026-12-23, so 16b still gets its written verdict. A feed that never ends or ranks by behaviour. Streaks or activity rings. A separate comedy app (comedy notes grow inside Notes). Publisher pictures or team logos without a written answer. Any second design style.
+
+**Use check.** After TEST-1, report on how many of 7 days the owner opened the app by choice. Under 5 days, propose fixes to Today. It is a measurement and does not stop stage 4 (the owner chose to keep building, 2026-12-27). "6 mornings of 7" in section 8 stays the target.
+
+## B. Owner decisions this plan follows
+
+Relayed means that the CEO chat passed the answer on. Short form answers are quoted; the rest is my reading.
+
+| Date | Words | How it is used here |
+|---|---|---|
+| 2026-12-26, relayed | "One design system first" | DS-1 on Today, then every screen, before new sections |
+| 2026-12-26, relayed | "Yes to all 14 (Recommended)" | The 14 changes in `docs/DESIGN.md` are settled |
+| 2026-12-26, relayed | "make the zimpost calendar in the taste or style of google calendar" | Calendar screens only (CAL-G) |
+| 2026-12-26, relayed | "Top screen (Recommended)" | HEAD-1, then the flat ring, come before the rest of Today |
+| 2026-12-26, relayed | "Park it (Recommended)" | Circle scoring and the 3D ring wait |
+| 2026-12-26, relayed, later the same day | "Design first (Recommended)" | The 3D trial comes after design work; its exact start is open (section G, 2) |
+| 2026-12-26, relayed | "Import a file (Recommended)" | Budget reads a file; no bank connection |
+| 2026-12-26, relayed | "Recovery code (Recommended)" | Private calendar recovery |
+| 2026-12-27, relayed | Order approved; calendar modelled on the best calendar apps, mainly Google Calendar | Parts C and D; CAL-G |
+| 2026-12-27, relayed | "After the backup (Recommended)" | RING-2 stays after MP-7 |
+| 2026-12-27, relayed | "Yes, build (Recommended)" | MP-7 is built; the merge still needs the security review and a written yes |
+| 2026-12-27, relayed | "No, keep building" | Stage 4 does not wait for one week of use |
+| 2026-12-27, relayed | Four additions: bank statement upload with a spending and earnings breakdown; voice or typed input for notes; phone photos as background, a featured photo perhaps later; comedy notes with parts of a comedy app | MP-13, MP-5, MP-6 |
+| 2026-12-23, form | Town-only weather, reminders with limits, sign-in stays | MP-4, MP-12, MP-8b, MP-8c unchanged |
+
+My reading of the interview of 2026-12-25: backup comes before new features, calendar editing comes later, and Claude tests alone until the product is ready for 3 to 5 real people. RAIN-1 and LAYER-1 come before the backup although they are new: they are the owner's own requests and store no new kind of data (my proposal, part of section G, 1). The owner also chose to build the whole plan, so no week of use blocks a later slice.
+
+## C. The one order
+
+One slice at a time, top to bottom. An id from an older plan keeps its meaning.
+
+| No. | Slice | What the owner notices | Older ids it carries |
+|---|---|---|---|
+| | **Stage 1: unblock, then the first screen** | | |
+| 0 | DS-1A Today, first half | Plans on one sheet with a tick (done: PR 213 merged and live 2026-12-27; iPhone check open) | HR-3 in part |
+| 1 | OPS-2 Maintenance item | Nothing | private notes |
+| 2 | ENG-1 Room in the start code | Opens as fast or faster | budget debt |
+| 3 | ENG-2 Tests with their own clock | Nothing; work is no longer blocked at night | test debt |
+| 4 | HEAD-1 Header and taps | Logo home everywhere, clear icons, the date opens the calendar | IDEAS 1, HR-4 menu |
+| 5 | ENG-3 Faster checks | Changes arrive sooner | CI debt |
+| 6 | RING-1 Calendar colours on the flat ring | Each mark has the colour of its calendar | IDEAS 3 |
+| 7 | DS-1B Today, second half | Tiles, sky card, buttons that sink | IDEAS 2, HR-3 rest |
+| 8 | RAIN-1 Rain cloud | Rain you can see beside the temperature | IDEAS 5 |
+| 9 | ENG-4 Tests that fail without a reason | Nothing; fewer false alarms | ZP-FLAKE1 leftovers |
+| | **Stage 2: one design on every screen (DS-2)** | | |
+| 10 | CAL-G Calendar screens | Month, week and day in the taste of Google Calendar | DS-2, ZP-CAL-WIDE, CAL1, CAL3, CAL4 looks |
+| 11 | LAYER-1 Calendar layers | Switch any calendar on or off in one tap | IDEAS 7 |
+| 12 | DS-2A Lists | Lists look like Today | DS-2 |
+| 13 | DS-2B News | News looks like Today, with allowed pictures | DS-2, IDEAS 9 look |
+| 14 | DS-2C Stocks, Sports, Tools | One price line, team colours, tidy tools | DS-2, IDEAS 10 |
+| 15 | DS-2D More, Settings, card pages | The last screens match | DS-2 |
+| | **Stage 3: safe, true, ready for people** | | |
+| 16 | MP-4 A true first day | A useful page without a key | ZP-FIRSTRUN, ZP-KEY |
+| 17 | MP-7 Nothing gets lost | A backup only you can open | IDEAS backup, PLAN 9.4 |
+| 18 | FRESH-1 Fresh data | News, weather and stocks say how old they are, and renew | IDEAS 8 |
+| 19 | RING-2 The 3D ring trial | Three pictures of a real-looking ring to choose from | IDEAS 4 |
+| 20 | RING-3 Ring extras | Places in colours, temperature and time around it, switches | HR-2b, IDEAS 4 |
+| 21 | TEST-1 Real use | One week of your own use, then 3 to 5 people | HR-0, HR-5, stop after MP-4 |
+| | **Stage 4: new things (section E)** | Approved with the order, 2026-12-27 | |
+
+## D. The slices, ready to build
+
+Tool status comes from the tool belt on 2026-12-27: TRUSTED (caught planted faults), READY (works here), CANDIDATE (not tried), GAP (nothing fits). "Built in" means a part of the browser or of GitHub, or a test in this repository, with no belt entry of its own. No slice depends on a CANDIDATE alone.
+Every slice also has: `python3 scripts/check.py` green, both CI jobs green, a `checker` who did not build it (READY), and the live site checked after deploy.
+Every slice reports its start code growth and stays under 1,500 bytes unless its own block says otherwise or it first frees room.
+"Screen proof" means headless Chrome over CDP (READY) at 375 px and 1440 px, light and dark, with no sideways scroll.
+
+### 0. DS-1A Today, first half (DONE 2026-12-27: PR 213, `2ac14bc`; the owner's iPhone check is open)
+- **Goal:** merge the built work without hiding why its one CI run failed.
+- **Tools:** headless Chrome over CDP READY; `checker` READY.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** the late-evening layout fix is in (the two Next items stay above the tab bar; measured 721 against a limit of 713 before the fix); CI is green; merged and live. The fixed-clock test case at 23:40 moves to ENG-2.
+- **Proof (375 px):** Today at 375 px on the live site.
+- **Note:** a rerun at another hour alone would turn green and hide the fault. That is not enough.
+
+### 1. OPS-2 Maintenance item
+- **Goal:** close one maintenance item; the details are in the owner's private notes.
+- **Tools:** `/security-review` READY; `checker` READY.
+- **Model, effort:** Sonnet, medium; an independent second reader.
+- **Done when:** the private note is answered point by point, a test guards the result, and every existing test passes unchanged.
+- **Proof (375 px):** one page of each family at 375 px on the live site, console clean.
+
+### 2. ENG-1 Room in the start code
+- **Goal:** free at least 12,000 bytes of start code without raising the limit (ESTIMATED reachable).
+- **Tools:** `scripts/check_budget.py`, built in; `web-perf` and Lighthouse READY.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** the budget guard shows 186,000 or less of 198,000; the limit is unchanged; each part that moved behind `import()` opens on the first tap, also offline after one visit. Look first at `quickadd.js` (10,160), `secrets.js` (8,625), `stocks-data.js` (8,208), `skyline-calc.js` (5,504) and `fmt-tap.js` (5,884); measure before choosing.
+- **Proof (375 px):** quick add, Stocks and unit taps at 375 px, online and offline; start time before and after, five runs each.
+- **Note:** the style sheet is not urgent. It measures 142,147 of 158,000 since comments are dropped. From now on each design slice removes the old rules it replaces.
+
+### 3. ENG-2 Tests with their own clock
+- **Goal:** no browser test depends on the hour at which it runs.
+- **Tools:** headless Chrome over CDP READY; the fixed clock in `test_rtl.py` is the pattern (built in).
+- **Model, effort:** Sonnet, medium.
+- **Done when:** `harness.py` sets one fixed clock for every test; the 28 files that read the real clock are changed or listed with a reason; a guard refuses a new unpinned clock; the full suite passes at 00:10, 12:00 and 23:50; `test_today.py` gets a second case at 23:40 that checks both Next items are above the tab bar. The same slice adds `docs/BACKLOG.md` to the byte limits in `check.py` and to the ids that `scripts/measure/plan_share.py` counts.
+- **Proof (375 px):** Today at 375 px at the three times. Every difference is a wanted one, or becomes a listed fault.
+
+### 4. HEAD-1 Header and taps
+- **Goal:** the same top on every page, and each thing you see leads where you expect.
+- **Tools:** three directions plus a fresh critic READY; `docs/DESIGN.md`; axe-core with `target-size` READY; our own small drawn icons. Lucide (CANDIDATE) is not used.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** the logo goes home from every page; search and settings are icons with names for a screen reader; the Today tab shows the date; the date opens Calendar and the weather icon opens Weather; every target is at least 44 px; start code grows by less than 2,000 bytes; the owner has checked Today once on the iPhone Home Screen, with VoiceOver and 200 percent text, and each result is written down.
+- **Proof (375 px):** every route at 375 px, also in Hebrew and with large text.
+
+### 5. ENG-3 Faster checks
+- **Goal:** the `browser` job takes 10 minutes or less instead of about 26.
+- **Tools:** actionlint and zizmor TRUSTED; GitHub Actions matrix, built in.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** the tests run in 3 or 4 parallel parts balanced by measured time (Ring 5:02, Steady 2:59, Dayline 2:33, Settings 2:18 are the longest); every test stays its own step; a last job still named `browser` fails when any part fails or is skipped, because `main` requires that name; a guard proves that every test file is in exactly one part. Confirm the free minutes for a public repository before the first run.
+- **Proof:** one run with a fault planted on purpose is red, one clean run is green. The tests inside keep their 375 px checks.
+
+### 6. RING-1 Calendar colours on the flat ring
+- **Goal:** the marks around the circle carry the colour of their calendar.
+- **Tools:** `dataviz` colour check READY; headless Chrome over CDP READY.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** colour matches the calendar everywhere, and a word or shape says the same; overlaps stay readable; the overlap bars match the approved picture; the ring still appears on a slow load or says why not; the moon never covers the sun; a decision is written on hold-to-add.
+- **Proof (375 px):** no plans, 3, 12 and overlapping plans, plus one over midnight, light and dark.
+
+### 7. DS-1B Today, second half
+- **Goal:** the approved page is complete on Today: tiles, sky card, small count, sinking buttons.
+- **Tools:** strict critic with scored examples READY; Apple-principles audit READY; `frontend-design` skill CANDIDATE, for a second opinion only.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** changes 1 to 9 of `docs/DESIGN.md` are on Today; exactly one item on the first screen uses the largest type size; no fact is cut off at 375 px; an overnight plan stands under the right part of the day; old styles are removed; a fresh critic passes it.
+- **Proof (375 px):** morning, evening, empty and full day at 375 px beside the approved picture.
+
+### 8. RAIN-1 Rain cloud
+- **Goal:** rain is seen, not read: the word in a cloud, drops on the temperature.
+- **Why before the backup:** it stores nothing.
+- **Tools:** plain CSS and SVG, built in; webstatus.dev check READY; transitions.dev CANDIDATE, for reading only.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** it shows only when the forecast says rain; it stands still when the phone asks for less motion; the number stays readable; less than 1,500 bytes of start code.
+- **Proof (375 px):** rain, no rain, old data and less motion.
+
+### 9. ENG-4 Tests that fail without a reason
+- **Goal:** find the cause of the single failures in `test_dayline`, `test_ring` (wide font), `test_font`, `test_targets` and `test_a11y`.
+- **Tools:** the debugging method of the belt READY; headless Chrome over CDP READY.
+- **Model, effort:** Opus, high (unknown cause).
+- **Done when:** each failure is reproduced and explained, or 20 runs in a row pass after ENG-2 and that is recorded as "not reproduced"; no blind retry and no longer wait is added.
+- **Proof:** the 20-run log; 375 px remains the first size in each of these tests.
+
+### 10. CAL-G Calendar screens
+- **Goal:** month, week and day with the best of the leading calendar apps, Google Calendar as the main model, inside our own colours.
+- **Tools:** study of several leading calendar apps first (`docs/design-leaders-zimpost.md`); three directions plus a fresh critic READY; `Intl` READY; the belt time zone method READY.
+- **Model, effort:** Opus, high for the page design; Sonnet, medium for the build.
+- **Done when:** the owner approves one page on phone pictures; changes 10 to 14 of `docs/DESIGN.md` are in; no plan name is cut at 375 px in month or week; an event of three days or more shows on every day.
+- **Proof (375 px):** month, week and day at 375 px with 0, 5 and 40 plans, and in Hebrew.
+- **Limit:** Google's taste, not its logo, icons or fonts. Editing events stays in MP-8b.
+
+### 11. LAYER-1 Calendar layers
+- **Goal:** one row of chips switches calendars, holidays, moon and habits on and off.
+- **Why before the backup:** it stores only on and off choices, no new kind of personal data.
+- **Tools:** the layer chip of `docs/DESIGN.md`, built in; axe-core READY.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** the choice survives an update and an export; hidden is never deleted; the ring and the calendar follow the same choice; private layers keep `docs/private-layers.md`.
+- **Proof (375 px):** all off, one on, all on; reload; old saved data.
+
+### 12. DS-2A Lists
+- **Goal:** tasks, shopping and notes use the plan rows and ticks of Today.
+- **Tools:** strict critic READY; axe-core READY; GOV.UK form patterns READY for reading.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** one main thing leads, empty lists say what to do, undo works, old styles are gone.
+- **Proof (375 px):** empty, 5 and 100 rows, long words, Hebrew.
+
+### 13. DS-2B News
+- **Goal:** the news list and reader in the same design, with a picture on each story where the licence allows.
+- **Tools:** strict critic READY; WebP through headless Chrome READY.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** each story has an allowed photo with its credit, or our own drawn picture; publisher pictures stay off (section G, 4); the "Needs attention" card says what to do; the list ends.
+- **Proof (375 px):** 0, 10 and 60 stories, offline, slow pictures; nothing jumps while loading.
+
+### 14. DS-2C Stocks, Sports, Tools
+- **Goal:** one clear price line, team colours, and tools that look made by one hand.
+- **Tools:** `dataviz` READY with our own SVG. uPlot stays parked.
+- **Model, effort:** Sonnet, medium. Two pull requests if the change passes 600 lines.
+- **Done when:** the graph shows source, date and range and gives no advice wording; sports use colours and short names, no logos; each tool has one main action.
+- **Proof (375 px):** each screen at 375 px with fresh, old and missing data.
+
+### 15. DS-2D More, Settings, card pages
+- **Goal:** the last screens match, and the old look is gone.
+- **Tools:** strict critic READY; html-validate 11.30.0 READY (sample pages); axe-core READY.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** every route in `docs/PLAYBOOK.md` uses the seven parts of `docs/DESIGN.md`; unused style rules are removed; every shown unit is its own switch.
+- **Proof (375 px):** one picture sheet of all routes at 375 px, light and dark, shown to the owner.
+
+### 16. MP-4 A true first day
+- **Goal:** a new person has a useful page in two minutes, without a key.
+- **Tools:** headless Chrome over CDP READY; `measure_network.py`, built in; `/security-review` READY.
+- **Model, effort:** Opus, high for the server part; Sonnet, medium for the screens.
+- **Done when:** town weather works without a key through our server, town only (yes of 2026-12-23); each refusal says why; the page "what leaves your phone" matches the measured network calls; old layouts are unchanged.
+- **Proof (375 px):** a clean profile at 375 px from first tap to useful page, timed; also offline and with a refused permission.
+
+### 17. MP-7 Nothing gets lost
+- **Goal:** a backup that only the owner can open, and "undo to yesterday".
+- **Tools:** Web Crypto, built in; `/security-review` and two blind reviewers READY; `test_backup.py`, built in.
+- **Model, effort:** Opus, high for the design; Sonnet, medium for the build.
+- **Done when:** a restore on a clean phone works, a wrong passphrase is refused, an old file still opens, a full phone keeps the old copy; the independent review has no open finding; the owner's written yes is recorded before merge.
+- **Proof (375 px):** back up, clear, restore and compare every item; the same on a real iPhone by cable (READY, not tried).
+- **Rule:** no slice that stores a new kind of data starts before this one is live.
+
+### 18. FRESH-1 Fresh data
+- **Goal:** news, weather and stocks renew when the app comes back, as often as each source allows.
+- **Tools:** `measure_network.py`, built in; headless Chrome over CDP READY.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** each source has a written limit from `docs/sources-register.md`; old data shows its age; no source is called more often than its limit; no reload while something is being typed.
+- **Proof (375 px):** return after 5 minutes, 1 hour and 1 day; provider down; offline.
+
+### 19. RING-2 The 3D ring trial
+- **Goal:** find out whether a realistic ring is better than the flat one, before building it.
+- **Tools:** Blender 4.5 without a window READY; oxipng READY; WebP through headless Chrome READY; fresh critic READY. Own local picture generation is a GAP on this Mac.
+- **Model, effort:** Opus, high for the trial; Sonnet, medium for the build after a yes.
+- **Done when:** three directions exist as phone pictures with the day still drawn by code on top; all pictures together stay under 150 KB (proposal); a fresh critic prefers one to the flat ring for reading the day, not only for beauty; the owner picks one or keeps the flat ring. A missing picture falls back to the flat ring. After three failed tries, get better tools before a fourth. The parked circle scoring resumes here, with the same critic.
+- **Proof (375 px):** the three beside the flat ring at 375 px, noon and night, with the same plans.
+
+### 20. RING-3 Ring extras
+- **Goal:** true sun and moon positions and phase, temperature and time around the ring, and up to three places in colours.
+- **Tools:** the sums of HR-1, built in; the belt time zone method READY; `Intl` READY.
+- **Model, effort:** Sonnet, medium.
+- **Done when:** each extra has its own switch and is off at first; sun and moon times agree with three sources for five cities; the next plan is still on the first screen with no extra tap.
+- **Proof (375 px):** all off and all on, a polar day, a clock change, places on both sides of the date line.
+
+### 21. TEST-1 Real use
+- **Goal:** the truth from real people. It does not block stage 4.
+- **Tools:** real iPhone by cable with Safari READY, not tried; VoiceOver by hand; `docs/home-test.md`.
+- **Model, effort:** Sonnet, medium; the owner holds the phone, one small step at a time.
+- **Done when:** the owner used it for one week and says on how many days by choice; 3 to 5 people did the five-second test (8 of 9 right for three people, the same share for more); iPhone, VoiceOver and 200 percent text each have a written result; faults are ordered; the result is reported to the owner.
+- **Proof (375 px):** real phones, plus every reported fault repeated at 375 px. No tracking in the app; people tell us.
+
+## E. Stage 4, in this order
+
+Not active. Each row gets the six lines of part D when it is next. "Done when" is the row with the same MP number in `docs/BACKLOG.md` part 2, section 4, unless it is written here. All need screen proof at 375 px.
+
+| No. | Slice | Goal | Tools and status | Model, effort |
+|---|---|---|---|---|
+| 22 | MP-5 One add box and fun notes | Task, shopping, note, spending and event from one box; list icons; notes with labels, "idea, working, ready" and export. The voice notes that exist stay. Add words by voice or by typing: first check whether the dictation key of the phone keyboard is enough, and whether a browser speech interface sends audio off the phone; ask the owner before using one that does. Comedy notes gain parts of a comedy app (tags, set list) inside Notes | Fresh study of note apps; critic READY | Opus high, Sonnet medium |
+| 23 | MP-13 Lists and money, with BUDGET-1 | Usual shop, a plain budget, and upload of bank statements with a breakdown of spending and earnings, read on the phone and never sent; any data leaving the phone needs the owner's yes first; tests use synthetic files only. Open: which statement formats. Done when a wrong or changed file is refused with a reason and nothing is counted twice | `dataviz` READY; `/security-review` READY | Opus high, Sonnet medium |
+| 24 | MP-6 Make it yours, with HR-6 | Sky or own photo from the phone, kept on the device, as background; sizes, order, colour, text. A featured photo is a later item in the backlog | WebP by canvas READY | Sonnet medium |
+| 25 | MP-6b Me and Family pages | Everything has one home | Three directions and critic READY | Opus high, Sonnet medium |
+| 26 | MP-8 Calendar and leave-by | "Leave at 07:50", "Ring me" | Real iPhone READY, not tried | Sonnet medium |
+| 27 | MP-8b Gmail sign-in | See, add and change events | `/security-review` READY | Opus high, Sonnet medium |
+| 28 | MP-8c Outlook sign-in | The same for Outlook | `/security-review` READY | Opus high, Sonnet medium |
+| 29 | MP-8d Private calendar lock and sleep | Face ID or password, with a recovery code, on the phone only | Passkeys, built in; SimpleWebAuthn is listed in the belt, not tried here (CANDIDATE); fallback: passphrase with Web Crypto, built in | Opus high, security review |
+| 30 | MP-7b After Life and the vault | One locked place for the family | As 29 | Opus high, security review |
+| 31 | SHARE-0 Sharing by round QR, options on paper | Compare a snapshot in the code with a live copy that needs a server; prove that a normal camera reads a round code. Done when the owner picks one | A round code library, for example qr-code-styling, is not on the belt: check it with `tool-radar` first (GAP until then). Fallback: a plain square code | Opus high |
+| 32 | MP-9 Put the day away | A calm end | critic READY | Sonnet medium |
+| 33 | MP-10 The day thinks ahead | Six hints, each with a reason | tests in this repository, built in | Sonnet medium |
+| 34 | MP-11 Paste anything | A message becomes dates to tick | tests in this repository, built in | Sonnet medium |
+| 35 | MP-12 Closed-phone reminders | Reminders with the app closed | Real iPhone READY, not tried | Opus high, Sonnet medium |
+| 36 | MP-14 News and paper | News that ends, read aloud, printable week | phone voice, built in; critic READY | Sonnet medium |
+| 37 | MP-14b Stocks section | History, facts, news | `dataviz` READY | Sonnet medium |
+| 38 | MP-14c News that knows you | Threads, compared sources, map | `docs/news-design.md` | Opus high, Sonnet medium |
+| 39 | MP-15 Your days as skies | A gallery of days | critic READY | Sonnet medium |
+| 40 | MP-16 Wide screen and home wall | A real desktop page | headless Chrome READY | Sonnet medium |
+| 41 | MP-16b Home devices | A written verdict first; my recommendation is no cameras | none needed | Opus high |
+| 42 | MP-17 Languages | Seven languages | key check of the Almanac READY; `test_rtl.py`, built in; a native reader is a GAP | Haiku low, Sonnet medium |
+| 43 | MP-18 Your second device | Phone and computer agree | two blind reviewers READY | Opus high, security review |
+| 44 | MP-19 The household, with D1 | Shared lists; calendar by QR as SHARE-0 decided | two blind reviewers READY | Opus high, security review |
+
+MP-7, 7b, 8d, 18 and 19, and any other slice that touches crypto or sharing, merge only after an independent security review and the owner's written yes. No slice may remove a calendar, its link, its colour or a sign-in.
+
+## F. Where every older item went
+
+| Older item | Place now |
+|---|---|
+| MP-1, 1b, 1c, 2, 3; HR-1, HR-2; DS-1 tokens; GAMES-LINK | Shipped (git log; PR 192 to 212). Leftovers of MP-1c: DS-1B and CAL-G |
+| HR-0, HR-5 | TEST-1 |
+| HR-2b | RING-3 |
+| HR-3 | DS-1A and DS-1B. Where `docs/home-plan.md` and `docs/DESIGN.md` differ, `docs/DESIGN.md` wins (my reading of "One design system first") |
+| HR-4 | HEAD-1 (menu), MP-5 (add line), DS-1B (look) |
+| HR-6 | MP-6 |
+| MP-4 to MP-19, with 6b, 7b, 8b, 8c, 8d, 14b, 14c, 16b | Same ids in parts D and E |
+| DS-2 | CAL-G, DS-2A, DS-2B, DS-2C, DS-2D |
+| IDEAS table of 2026-12-26: 1, 2, 3, 4, 5 | HEAD-1, DS-1B, RING-1, RING-2 with RING-3, RAIN-1 |
+| 6, 7, 8 | MP-5, LAYER-1, FRESH-1 |
+| 9 | DS-2B for the look, MP-14 and MP-14c for the rest |
+| 10 | DS-2C |
+| 11 Games section | The link is live. Landing page and levels belong to Gravitiest |
+| 12, 15 | MP-13 with BUDGET-1 |
+| 13 | MP-8d |
+| 14 | SHARE-0, then MP-19 |
+| Everything else that is open | `docs/BACKLOG.md`, with ids and text unchanged |
+
+Upkeep that travels with the nearest slice: ZP-WXPROXY leftovers, ZP-UPD1, ZP-DATA1, ZP-SEO1, ZP-OPS1, ZP-P11, the Hebrew "!" on the Now card, loose documents on old branches. Old branches are listed in `docs/IDEAS.md`; none is deleted without the owner's yes.
+
+## G. Open decisions for the owner
+
+Items 1, 2, 3 and 8 were answered on 2026-12-27 (part B); the numbers are kept.
+
+Each blocks only the slice it names. The work goes on until then.
+
+| No. | Question | Blocks | Recommended |
+|---|---|---|---|
+| 4 | Publisher pictures in the news: you said yes on 2026-12-25 (relayed), and the plan keeps them off until sign-off | publisher pictures only | Keep them off; use open pictures. The internal legal contact answers the rights question |
+| 5 | Team logos in sports | logos only | Colours and short names until the internal legal contact answers |
+| 6 | The person test: exact wording and which 3 to 5 people | TEST-1 | Choose them when slice 20 is live |
+| 7 | Your own words in this public repository: an answer of 2026-12-25 asked to remove them, later documents quote you again | none | Keep short decisions only; move long quotes to a private file |
+| 9 | Confirm the rest of the "Do not build" list in part A (four additions were answered on 2026-12-27) | MP-16b | Yes |
+
+Older open choices stay in `docs/PLAN.md` section 12. Claude gives no legal advice.
+
+## H. Engineering debts, measured 2026-12-27
+
+| Debt | Measured | Slice |
+|---|---|---|
+| Start code nearly full | 197,985 of 198,000 bytes | ENG-1 |
+| Style sheet | 142,147 of 158,000 bytes; it was fuller before comments were dropped | each DS slice removes what it replaces |
+| Tests that read the real clock | 28 files; one CI failure happens only in the last 25 minutes of a day | DS-1A, ENG-2 |
+| Tests that failed once without a known cause | 5 files | ENG-4 |
+| Browser checks run one after another | about 26 minutes, limit 40 | ENG-3 |
+| Plan files at their limit | `docs/PLAN.md` was 54 bytes under its limit | solved here by `docs/BACKLOG.md`; guard in ENG-2 |
+| Your data lives on one phone only | plain export exists, no locked copy | MP-7 |
+| Not proven on a device | iPhone, VoiceOver, 200 percent text | TEST-1; try each earlier when the phone is at hand |
+
+## I. What was taken from the leaders
+
+One part each, as an idea, never their pictures or names: one sentence that sums up the day (Apple Health), tiles of mixed size (Apple Fitness, without its rings), fewer layers (Shopify), a button that sinks (Duolingo), one big figure (Opal), the day in sections (Tiimo), the sun's curve (Lumy), events on a round clock (Sectograph). Not taken: streaks, confetti, blends outside the sky and the ring.
+
+---
+
+# Kept from the plan of 2026-12-23
+
+In sections 1 to 11 a plain slice number is an MP number: 7 means MP-7. Where they differ from parts A to I, parts A to I win.
 
 ### The owner's decisions (form, 2026-12-23)
 1. This plan and this order: yes.
@@ -20,118 +356,13 @@ The first part of MP-1, the sky header (ZP-RD2-1), is merged (PR 192).
 What it will not be: a wall of equal boxes, a chat robot, an endless feed, a game with streaks, a bank app or a social network.
 
 ## 2. The verdict
-
-| Area | Today | Verdict |
-|---|---|---|
-| Privacy, safe updates, tests | Strong | KEEP |
-| Look of Today | Tidy, not yet special | CHANGE first |
-| First day for a new person | Needs a key before weather and news work | CHANGE early |
-| Adding things | Quick add makes tasks only | CHANGE early |
-| Lists, Calendar, More, News | Work, but do not look like one product | CHANGE |
-| Calendars | Secret links work, read only; Gmail sign-in is only a test button, Outlook sign-in does not exist | KEEP the links, BUILD the sign-in |
-| Reminders | Only while the app is open | BUILD, approved with limits |
-| Family sharing | Designed, not built | BUILD last, after a security review |
-| More specialist cards | Many planned, few improve the daily page | They live on Me and Family, so Today stays short |
-
-"100 times better" is the direction. Section 8 holds targets that can be measured.
+Moved word for word to `docs/BACKLOG.md` part 2. Replaced by part A.
 
 ## 3. What the council decided
-
-41 of 60 ideas were voted to build, 14 to wait, 5 to stop. This section shows the votes as they fell; the owner's decisions above come first. "BUILD, changed" means that more members wanted a change or a merge than wanted the idea as it stood.
-
-| Whose idea | Ideas | Build | Later | Stop | Average mark |
-|---|---|---|---|---|---|
-| Gemini | 23 | 16 | 6 | 1 | 5.9 |
-| GPT | 21 | 15 | 5 | 1 | 6.2 |
-| Zimpost before | 28 | 16 | 8 | 4 | 5.7 |
-| Claude | 5 | 5 | 0 | 0 | 8.4 |
-
-An idea can come from more than one plan, so the rows add up to more than 60.
-Claude's group is small and was written last, after both other plans were read. Its higher average is therefore not proof of better ideas.
-The five members are all Claude models and may share a taste. The names were hidden, but that taste cannot be ruled out.
-
-### Where the members agreed
-- The first job is the look and the daily page. All five put the look and the day line near the top.
-- The day line needs a plain list under it. All five: the list idea (55) is not a rival, it is the other half.
-- "One thing" and "three priorities" are one feature: one large, up to two small.
-- Hints are the engine, and the umbrella is the first hint.
-- Four of five would stop the habits month grid, because empty squares show missed days.
-
-### Where they disagreed (not hidden)
-- **Month of skies:** marks from 4 to 9. The skeptic would wait: a lovely demo, and gaps feel like guilt. Kept, moved late, and changed so that no gap is ever shown.
-- **Home wall:** marks from 3 to 8. Three would wait for sharing. Kept as a later slice on one device.
-- **Locked backup:** the security member wants it first. The others want the look first. Middle way: safety copies in slice 7, and its review starts early.
-- **The day line:** the highest mark, but the skeptic warns that people may admire it and never drag it, and the architect that dragging is a hidden action. If one week of use shows that, the list leads and the line follows.
-
-### New ideas from the council, not in any plan
-| Idea | From | Place |
-|---|---|---|
-| Leave-by: type the travel minutes once; the line shows "leave at 07:50" as a shrinking block. No location | architect, user | 8 |
-| "Ring me": send one item to the phone's own calendar with an alarm, no server | skeptic, cost | 8 |
-| Works in the first minute without a key, after choosing a town | skeptic, architect | 4, approved: town only |
-| Welcome back: after days away, only what still matters | user | 9 |
-| Undo everywhere and a 30-day bin | cost | 5 |
-| Undo to yesterday: dated safety copies on the phone | security | 7 |
+Moved word for word to `docs/BACKLOG.md` part 2. Background.
 
 ## 4. The order of work
-
-One slice at a time. "Ideas" are the numbers in section 5. After slice 4 the owner uses the site for a week, then confirms the rest.
-
-| No. | Slice | What the owner notices | Done when | Ideas and old items |
-|---|---|---|---|---|
-| 1 | MP-1 The sky and the shapes | The page opens on the real sky; no two neighbouring cards look alike | Real screen at 375 px and wide, day, night, no city; text readable on every sky | 25, 29, 60; RD2-1 (unfinished work exists), RD2-3, ZP-TODAY-CARDS, loading shapes |
-| 1b | MP-1b Weather as a picture (new; built after the day line) | The day's weather as one curve that moves with the day line | Rain, heat and sunset times read in 5 seconds; the words match the picture; no city, old data and offline each say so | section 4c |
-| 2 | MP-2 The day line | Slide through the day, tap a gap to fill it, plain list below | "What is next, when am I free" answered in 5 seconds, with and without dragging | 43, 55; RD2-2 |
-| 2b | HR-0 to HR-5 The ring (new, WAITS for the owner's yes; `docs/home-plan.md`) | The day as one 24-hour ring: plans, sun, moon, weather, a picture inside | First the five-second test with three people: 8 of 9 right, else it is not built; then section 9 of the plan | owner, 2026-12-25; replaces the held start screen of PR 202 |
-| 3 | MP-3 A short Today | One large thing, two small ones, then an end | No cut line at 375 px; what is folded shows a count; critic 40 of 50 | 3, 5, 9, 12, 42, 56; This Evening |
-| 4 | MP-4 A true first day | A useful page in two minutes | A test person without a key has a working day; the privacy table matches the real network calls | 33, 36, 47, no-key start; ZP-FIRSTRUN, ZP-KEY |
-| | **Stop: one week of real use** | | The owner confirms or changes the rest | |
-| 5 | MP-5 Capture anything | One box for a task, shopping, a note, spending, an event | Five kinds saved, nothing guessed silently, "every Monday" works, everything can be undone for 30 days | 4, 17, 27, 31, 48, bin |
-| 6 | MP-6 Make it yours | Sky or own photo, sizes, order, colour, text, in one place | Ten changes without help; all survive an update | 6, 23, 49; RD2-4, RD2-5 |
-| 6b | MP-6b Me and Family pages (new) | Everything has one clear home | A test person finds sports, sleep, shopping and the family page in 5 seconds each; no card lost its data or place without being told | section 4b; design check first |
-| 7 | MP-7 Nothing gets lost | "Undo to yesterday", and a backup only you can open | Restore on a clean phone works, the private vault too if the person chooses it; wrong passphrase refused; independent review and written yes | 20, safety copies; PLAN 9.4, D-S11 |
-| 7b | MP-7b After Life and the vault (new) | One locked place for what the family will need | See section 4b | AL1 to AL8, AL12, AL13; secure unlock |
-| 8 | MP-8 Calendar and leave-by | Events loudest, moons quiet; "leave at 07:50"; "Ring me" | Month readable at 375 px; leave = start minus travel, get ready = leave minus preparation; the alarm rings on the owner's iPhone | 50, leave-by, ring me; ZP-CAL-WIDE, CAL1, CAL3, CAL4 leftovers |
-| 8b | MP-8b Gmail sign-in | Sign in once; see, add and change events; the links keep working | An event added here appears in Google Calendar; still signed in after 8 days and after an update; signing out removes the token | 14; slice 13b |
-| 8c | MP-8c Outlook sign-in | The same for Outlook; a refused work account falls back to the link | An event added here appears in Outlook; still signed in after an update; signing out removes the token | 14; slice 13c |
-| 8d | MP-8d Private calendar and sleep (new) | Your own private layers, richer and still locked | See section 4b | private layers, sleep |
-| 9 | MP-9 Put the day away | A calm end, routines without score, a kind return | Close, move, let go, undo; a week away shows no pile; streak removed | 7, 45, welcome back; RD2-6 |
-| 10 | MP-10 The day thinks ahead | "Take a coat", "This fits before lunch" | Six rules, each with a reason, a test and an off switch; at most two at once | 13, 38 |
-| 11 | MP-11 Paste anything | A school message becomes dates to tick | 20 sample messages, no date saved without a tick, pasted text discarded | 16, 46 |
-| 12 | MP-12 Closed-phone reminders | Reminders arrive with the app closed | 10 of 10 arrive on the owner's iPhone; switching off deletes the stored address and times | 53; approved with limits |
-| 13 | MP-13 Lists and money | Usual shop in two taps; three money numbers | Usual shop in 20 seconds; the age of the numbers is shown | 19, 35, 37, 51, 52; left per day, swipe actions |
-| 14 | MP-14 News and paper | News that ends, can be read aloud; a sheet for the fridge | "Caught up" shown; private cards never print unless chosen | 8, 40, 44; ZP-MORE, ZP-ONEVOICE, ZP-N2b, ZP-N3, printable week |
-| 14b | MP-14b Stocks section (new) | Your picks with history, facts and news | Every figure shows source and time; no advice wording | 30; ST1 to ST8 |
-| 14c | MP-14c News that knows you (new) | Threads, places, compared sources, situation map | Every map layer has a source and a date; "why this" on every story | 24; N4, N6 to N11 |
-| 15 | MP-15 Your days as skies | A gallery of your own days | 60 test days survive backup; no gap, count or day number on the tiles | 15; a year ago, month look-back |
-| 16 | MP-16 Wide screen and home wall | A real desktop page; the family tablet | Private cards are never loaded in wall mode; readable from 2 metres | 1, 2, 10; FAM1, FAM3, FAM4, FAM5 |
-| 16b | MP-16b Home devices and cameras (new) | Your devices from one page | The verdict is written and approved before any code | section 4b |
-| 17 | MP-17 Languages | Seven languages, right-to-left | Every screen in all seven, Arabic and Hebrew checked by eye | 11; ZP-I18N2, ZP-RTL1 leftovers |
-| 18 | MP-18 Your second device | Phone and computer agree | Two offline edits both survive; a lost device can be removed | 22, 59; slices 16 to 18 |
-| 19 | MP-19 The household | Shared lists, lanes, picture chores, guest view | A removed member sees nothing new | 18, 26, 34, 41, 54; slices 19 and 20, D1 |
-
-**Calendars, in every slice:** no update may remove a calendar, its link, its colour or a sign-in. If a sign-in ends for a reason we cannot prevent, the card says so and offers "Sign in again"; events already on the phone stay visible. Design: `docs/calendar-design.md`. Opus reviews how sign-in tokens are handled. The owner makes the Google and Microsoft registrations, one step at a time.
-
-Slices 7, 7b, 8d, 18 and 19, and any other that touches crypto or sharing, merge only after an independent security review and the owner's written yes.
-ZP-MEASURE-2 runs after slices 4, 10 and 17.
-
-### Edge cases to settle in each slice's spec
-- 1 and 2: no city, no events, all-day events, two at once, midnight, polar day, clock change, less motion, screen reader, large text.
-- 4: refused permission, offline, town not found, provider down.
-- 5 and 11: 03/04 dates, no year, several dates, past dates, other languages, very long text, offline.
-- 7: lost passphrase, full storage, old backup file, faulty update.
-- 8: travel over midnight, changed event, alarm already exported.
-- 8b and 8c: refused or cancelled sign-in, sign-in ended by the provider, work account blocked, offline, the same calendar by link and by sign-in (shown once), several accounts, wrong clock.
-- 6b: a card on two pages, old layouts, an empty Family page, one person using the app alone.
-- 7b: lost kit, forgotten passphrase, a changed password that was not updated, someone forcing the phone open, old plain copies in backups.
-- 8d: irregular or missing entries, end of a pregnancy (kind words, no more counting), sleep over midnight, clock change, forgotten PIN.
-- 14b and 14c: provider down, old figures, markets closed, disputed borders, wrong story match.
-- 16b: hub offline, a command sent twice, a guest holding the phone.
-- 9 and 15: closing after midnight, twice, or not at all; changed city; deleted line.
-- 10: old forecast, missing times, wrong hint, deleted event.
-- 12: refused permission, new phone, deleted task, server down, two devices, time zone.
-- 16: someone taps out of wall mode; tablet left open overnight.
-- 18 and 19: two edits at once, removed person, clock wrong on one device.
+Moved word for word to `docs/BACKLOG.md` part 2. Replaced by part C. Its rows still hold the "done when" of MP-5 to MP-19, and its list of edge cases.
 
 ## 4b. Every feature the owner asked for, and where it lives (owner request, 2026-12-23)
 
@@ -147,7 +378,7 @@ Owner decision, 2026-12-23: Today, Calendar, Me, Family, News. Lists live on Me 
 | Sports scores | Card with teams and scores | A place on Me, the next game on the day line | 6b (new), 2 |
 | Stocks | Card, search by name, consensus with source | Source and "as of" on every figure, history line, currencies, company facts, company news | 14b (new; was parked) |
 | News that knows the person | Sections, learned ranking with "Why am I seeing this?", country maps, credited place photos, saved stories, search | A large lead picture and calm sections in the manner of the BBC, read aloud, place sheet, threads, compared sources, foreign news, situation map | 14, then 14c (new; was Later) |
-| Notes | Folders, text and voice | Capture box, old notes fold away | 5, 13 |
+| Notes | Folders, text and voice, words by dictation | Capture box, old notes fold away | 5, 13 |
 | Voice memos | Recorder inside a note | One tap to record from anywhere | 5 |
 | Comedy writing | A ready folder | One tap for a joke, tags such as new, working, done; a set list with a running time | 13 |
 | Shopping list | Card, quick add | Usual shop, shared list | 13, 19 |
@@ -160,7 +391,7 @@ Owner decision, 2026-12-23: Today, Calendar, Me, Family, News. Lists live on Me 
 | Personal page with all check-ins | None as one page | Sports, stocks, money, sleep, habits, private calendar, devices, notes | 6b (new) |
 | Home devices controlled from the phone | None | See "Home devices and cameras" | 16b (new) |
 | Security cameras | None | See "Home devices and cameras" | 16b (new) |
-| What to do in case of death: will, wishes, who to call | A private notes folder, not yet encrypted | After Life: sections, what is missing, a printed recovery kit, a reading view for the chosen person | 7b (new; was Later) |
+| What to do in case of death: will, wishes, who to call | A private notes folder | After Life: sections, what is missing, a printed recovery kit, a reading view for the chosen person | 7b (new; was Later) |
 | Passwords and digital wallets, for the family | None | See "The vault" | 7b (new) |
 | The tools a phone has | Calculator-type tools, timer, converter, weather, people, reminders | Everything above, found from one search | 13 |
 | More ideas to come | `docs/IDEAS.md` | Each new idea is written there the same day and gets a place here | always |
@@ -177,7 +408,7 @@ Source to port from, read only: the Mekonging personal calendar and the Movin (G
 - Order inside: encrypted store first (AL2), then sections (AL1, 3, 4, 5), the printed recovery kit and locked export (AL6), passwords and wallets (AL7), Face ID (AL8), yearly review (AL12), guards (AL13). AL9, 10, 11 and 14 need sharing or a server copy and follow MP-19.
 - Owner decision, 2026-12-23: passwords stay in a proper password manager with emergency access, and the vault says which one and how to get in. Recovery words of a wallet are never typed into the app; the vault says where they are kept.
 - How the family gets in: the printed kit, kept where the owner chooses, opens the locked copy on another phone. No server is needed.
-- **What the security can truly promise.** With a long passphrase, today's encryption cannot in practice be broken by guessing, by people or by AI. A short PIN can. An unlocked phone, a found kit, or harmful code served from the site can still give access. So nobody can honestly promise "impossible". The design makes each of these harder and says what is left.
+- **What the security can truly promise.** With a long passphrase, today's encryption cannot in practice be broken by guessing, by people or by AI. An unlocked phone, a found kit, or harmful code served from the site can still give access. So nobody can honestly promise "impossible". The design makes each of these harder and says what is left.
 - The will: the app keeps wishes and says where the signed paper is. It gives no legal advice and does not replace the paper. The owner decides the wording.
 - Gate: Opus design, independent security review, the owner's written yes.
 - Done when: a clean phone opens the vault with the kit only; a wrong passphrase shows nothing; no plain copy is left on the phone.
@@ -224,74 +455,7 @@ The owner likes the top of the picture page best: the real sky, the bar for the 
 For each picture: a person who has not seen it answers its question in 5 seconds; it is shown on the real screen at 375 px and wide, by day and night, with much data, little data, none, and offline; and the plain sentence matches the picture.
 
 ## 5. All 60 ideas, by the council's mark
-
-Votes are keep / change / wait / stop. Place is the slice number.
-
-| Mark | Idea | From | Result | Votes | Range | Place |
-|---|---|---|---|---|---|---|
-| 9.8 | 43 Day line | Gemini, GPT, Zimpost before | BUILD | 4/1/0/0 | 9 to 10 | 2, with a plain list under it |
-| 9.4 | 48 One capture box | Gemini, GPT | BUILD | 5/0/0/0 | 9 to 10 | 5 |
-| 9.2 | 29 Every card has its own form | Claude | BUILD | 5/0/0/0 | 9 to 10 | 1 |
-| 9.0 | 53 Reminders with the app closed | Claude, Zimpost before | BUILD | 4/1/0/0 | 8 to 10 | 12, approved with limits |
-| 8.8 | 38 Hints between cards | Claude | BUILD | 5/0/0/0 | 8 to 9 | 10 |
-| 8.6 | 25 Sky look, logo colours, Fraunces | Zimpost before | BUILD | 4/1/0/0 | 8 to 9 | 1 |
-| 8.6 | 33 First run that tells the truth | Zimpost before | BUILD | 5/0/0/0 | 8 to 9 | 4 |
-| 8.4 | 16 Paste a message, get the dates | Claude | BUILD | 5/0/0/0 | 8 to 9 | 11 |
-| 8.2 | 12 Limit on how much Today shows | GPT | BUILD | 5/0/0/0 | 7 to 9 | 3 |
-| 8.2 | 20 Locked backup | Gemini, GPT, Zimpost before | BUILD | 4/1/0/0 | 7 to 10 | 7 |
-| 8.2 | 31 Repeats such as every Monday | Zimpost before | BUILD | 5/0/0/0 | 8 to 9 | 5 |
-| 8.2 | 50 Calendar as a full page | Zimpost before | BUILD | 5/0/0/0 | 8 to 9 | 8 |
-| 8.0 | 7 Evening close | Gemini, GPT, Zimpost before | BUILD | 5/0/0/0 | 7 to 9 | 9 |
-| 7.6 | 45 Routines without streaks | GPT | BUILD | 5/0/0/0 | 7 to 8 | 9 |
-| 7.4 | 47 What leaves your phone | Zimpost before | BUILD | 5/0/0/0 | 7 to 9 | 4 |
-| 7.2 | 5 Just one thing, large | Zimpost before | BUILD, changed | 2/3/0/0 | 6 to 8 | 3 |
-| 7.2 | 19 Used recently in shopping | Gemini | BUILD | 5/0/0/0 | 7 to 8 | 13 |
-| 7.2 | 23 Make it yours, one place | Zimpost before | BUILD | 3/2/0/0 | 6 to 8 | 6 |
-| 7.2 | 54 Household sharing | Gemini, GPT, Zimpost before | LATER | 0/0/5/0 | 5 to 8 | 19 |
-| 7.0 | 3 Up to three priorities | GPT | BUILD, changed | 1/4/0/0 | 6 to 8 | 3, joined with 5 |
-| 6.8 | 15 Month of skies | Claude | BUILD | 2/2/1/0 | 4 to 9 | 15, changed: no gaps shown |
-| 6.8 | 42 Visible end of the page | Gemini | BUILD | 4/1/0/0 | 6 to 7 | 3 |
-| 6.6 | 52 Money in three numbers | Gemini, GPT | BUILD | 4/1/0/0 | 5 to 7 | 13 |
-| 6.6 | 60 Drawings and short motion | GPT | BUILD | 5/0/0/0 | 6 to 7 | 1 |
-| 6.4 | 44 Three headlines, then caught up | Gemini | BUILD | 5/0/0/0 | 6 to 7 | 14 |
-| 6.2 | 13 Umbrella cue | Gemini | BUILD, changed | 1/4/0/0 | 6 to 7 | 10, as the first hint |
-| 6.2 | 37 Swipe a row | Zimpost before | BUILD | 5/0/0/0 | 5 to 7 | 13, with undo and buttons |
-| 6.2 | 55 Morning spine list | Gemini | BUILD, changed | 0/5/0/0 | 5 to 7 | 2, as the list form of the day line |
-| 6.0 | 17 Sort later | GPT | BUILD, changed | 1/4/0/0 | 4 to 7 | 5, inside the box |
-| 6.0 | 22 Second device | Zimpost before | LATER | 0/0/5/0 | 5 to 7 | 18 |
-| 6.0 | 27 Note becomes a task | GPT | BUILD | 5/0/0/0 | 5 to 7 | 5 |
-| 6.0 | 56 Calm / Full switch | Zimpost before | BUILD, changed | 0/5/0/0 | 5 to 7 | 3 |
-| 5.8 | 2 Home wall on a tablet | GPT, Zimpost before | LATER | 1/1/3/0 | 3 to 8 | 16 |
-| 5.6 | 9 This Evening pocket | Gemini | BUILD | 3/2/0/0 | 4 to 7 | 3, with a visible count |
-| 5.4 | 8 Print for the fridge | Gemini, Zimpost before | BUILD | 5/0/0/0 | 5 to 6 | 14 |
-| 5.2 | 46 Import a calendar file | Gemini | BUILD | 5/0/0/0 | 4 to 6 | 11 |
-| 5.0 | 6 Three card sizes | Gemini, GPT | BUILD, changed | 1/4/0/0 | 4 to 6 | 6 |
-| 5.0 | 10 Family noticeboard | GPT | LATER | 0/2/3/0 | 4 to 6 | 16, one device first |
-| 5.0 | 51 Smart lists | GPT | BUILD, changed | 2/3/0/0 | 4 to 6 | 13, two or three views |
-| 4.8 | 18 Children's picture chores | Gemini | LATER | 1/0/4/0 | 3 to 7 | 19 |
-| 4.8 | 36 Example day | Gemini | BUILD, changed | 0/5/0/0 | 3 to 6 | 4, as an optional preview |
-| 4.6 | 1 Wide screen in three zones | GPT | BUILD, changed | 1/2/2/0 | 3 to 6 | 16 |
-| 4.6 | 41 Family lanes | Gemini | LATER | 0/0/5/0 | 3 to 6 | 19 |
-| 4.6 | 49 Real sky photos | Zimpost before | BUILD, changed | 0/4/1/0 | 4 to 6 | 6, a few, optional |
-| 4.2 | 4 Quick action icons | GPT | BUILD, changed | 1/4/0/0 | 4 to 5 | 5, as four words under the box |
-| 4.2 | 11 Seven languages | Gemini, Zimpost before | LATER | 0/1/4/0 | 4 to 5 | 17; layout is ready for right-to-left from slice 1 |
-| 4.2 | 59 Compare two versions | GPT | LATER | 0/0/5/0 | 3 to 5 | 18 |
-| 4.0 | 57 Face ID for private cards | Zimpost before | LATER | 0/0/5/0 | 3 to 6 | 7b, only with real encryption |
-| 3.8 | 26 Guest view for a sitter | Gemini, GPT | LATER | 0/0/5/0 | 3 to 4 | 19 |
-| 3.8 | 32 After Life | Zimpost before | LATER | 0/0/5/0 | 2 to 5 | 7b, owner's request |
-| 3.8 | 34 Me / Shared / Kid switch | Gemini | LATER | 0/0/5/0 | 3 to 4 | 19 |
-| 3.8 | 40 Listen to the news | Zimpost before | BUILD | 3/0/2/0 | 3 to 5 | 14 |
-| 3.6 | 35 Old notes fold away | Gemini | BUILD, changed | 1/4/0/0 | 3 to 5 | 13, only offered |
-| 3.2 | 24 More news depth | Zimpost before | LATER | 0/1/4/0 | 3 to 4 | 14c |
-| 3.0 | 28 Paper and sage look | Gemini, GPT | STOP | 0/0/0/5 | 3 to 3 | parked |
-| 2.6 | 21 Children's tales | Zimpost before | LATER | 0/0/5/0 | 2 to 3 | paused by the owner |
-| 2.4 | 14 Gmail and Outlook sign-in | Zimpost before | STOP | 0/0/0/5 | 2 to 3 | 8b and 8c, kept by the owner |
-| 2.4 | 58 Habits month grid | Zimpost before | STOP | 0/1/0/4 | 2 to 3 | parked |
-| 1.8 | 30 Stocks extension | Zimpost before | STOP | 0/0/0/5 | 1 to 2 | 14b, owner's request |
-| 1.0 | 39 Stamp and postcard | Zimpost before | STOP | 0/0/0/5 | 1 to 1 | parked |
-
-LATER ideas that have a slice number wait for that slice. Ideas 24, 30, 32 and 57 were LATER or STOP and are placed by the owner's request of 2026-12-23. STOP is the council's vote, not a deletion: idea 14 is built by the owner's decision, so is idea 30; the others are parked.
-Also taken from the two plans: 48 px targets for main actions (GPT), the five-second test (GPT), the seven ownership questions before MP-18 (GPT), and right-to-left tests from the start (Gemini). Already built: offline use, reorder, weather, chosen news.
+Moved word for word to `docs/BACKLOG.md` part 2. The marks of the 60 ideas.
 
 ## 6. What keeps it from being slop
 
@@ -307,42 +471,7 @@ Also taken from the two plans: 48 px targets for main actions (GPT), the five-se
 Replaced when the slices ship: the postmark on Today, pill-shaped fields and tabs, "system fonts only", the Habits streak.
 
 ## 7. Every open item we already had
-
-| Item | Place |
-|---|---|
-| ZP-RD2-COMPARE | This document completes it |
-| ZP-RD2-1 to RD2-6 | MP-1, 2, 1, 6, 6, 9 |
-| ZP-FIRSTRUN, ZP-KEY | MP-4 |
-| ZP-TODAY-CARDS, loading shapes | MP-1 |
-| ZP-CAL-WIDE, CAL1, CAL3 and CAL4 leftovers | MP-8 (first check what already shipped) |
-| Swipe row actions, left per day | MP-13 |
-| ZP-MORE, ZP-ONEVOICE, ZP-N2b, ZP-N3 (listen), printable week | MP-14 |
-| ZP-I18N2, ZP-RTL1 leftovers | MP-17 |
-| ZP-MEASURE-2, ZP-A11Y1 owner runs, Lighthouse, re-score of the 19 angles | After MP-4, MP-10, MP-17 |
-| ZP-BAR1 | Shipped 2026-12-20; correct the list |
-| ZP-PRIVACY-LINES | Stays held; the owner decides on the wording |
-| "What leaves your device" table | MP-4 |
-| This Evening | MP-3 |
-| A year ago, this month against last | MP-15 |
-| Slices 16 to 20, D1 calendar QR | MP-18, MP-19 |
-| ZP-FAM1, FAM3, FAM4, FAM5 | MP-16 |
-| ZP-FAM2, FAM6 to FAM22 | With and after MP-19; the Family page itself starts in MP-6b |
-| Secure unlock | MP-7b |
-| ZP-N4, N6 to N11 | MP-14c |
-| ZP-AL1 to AL8, AL12, AL13 After Life | MP-7b |
-| ZP-AL9, AL10, AL11, AL14 | After MP-19 |
-| Nightaroo NR-4 to NR-17 | Paused by the owner; correct the line in PLAN that says to start NR-5 |
-| Where is this?, New since your last visit, wrong-fact button | Later |
-| 13b and 13c Gmail and Outlook | MP-8b and MP-8c, kept by the owner |
-| ZP-ST1 to ST8 stocks | MP-14b; ST9 stays held |
-| Habit month grid | Parked; routines come first |
-| Today's stamp, Sunday postcard | Parked; not in the owner's redesign pick |
-| uPlot or Chart.js | Parked; our own small drawings are enough for now |
-| ZP-WXPROXY leftovers, ZP-UPD1 phone check, ZP-DATA1, ZP-SEO1, ZP-OPS1 | Upkeep, with the nearest slice |
-| ZP-FLAKE1 leftovers (check first), ZP-P11 storage failure on a real iPhone, live network log | Upkeep, with the nearest slice |
-| Open the exact search result | MP-13 |
-| ZP-SCOPE | Answered by section 4 |
-| ZP-ARCH1, `www` redirect, `api-flood` rule, ZP-PHONE | Owner steps, unchanged |
+Moved word for word to `docs/BACKLOG.md` part 2. The older map; the newer one is part F.
 
 ## 8. How we know it is better
 
@@ -356,7 +485,7 @@ Replaced when the slices ship: the postmark on Today, pill-shaped fields and tab
 | Overall audit score | kept outside this repository | 8 after slice 10, 9 at the end |
 | Owner opens it by choice | not measured | 6 mornings of 7, told by the owner, no tracking |
 
-If slices 1 to 3 do not reach 40 of 50, the design changes before more is built on it.
+If DS-1B (slice 7) does not reach 40 of 50 with a fresh critic, the design changes before more is built on it.
 
 ## 9. Tools
 
@@ -375,7 +504,10 @@ The present approach (plain code, no build step) stays.
 - A sign-in can end from the provider's side (access removed, or six months without use, `docs/calendar-design.md` 2.3). Limit: a clear "Sign in again", and the link as a second way.
 - One place for everything can become a crowded place. Limit: Today stays short; the rest lives one tap away on Me and Family.
 - A vault raises the cost of any mistake. Limit: it ships only after an independent review, and never on the wall.
-- The plan is long. Limit: four slices, one week of use, then confirm.
+- The plan is long. Limit: each slice ships alone; TEST-1 (slice 21) reports real use to the owner.
+- A bad release reaches installed phones. Limit: roll back by `docs/ops.md`; done when the steps are tried once before MP-7, the first slice that changes stored data.
+- iOS can clear stored data. Limit: until MP-7, the existing export; MP-7 is done only with a restore on a clean phone.
+- The weather proxy of MP-4 can be abused or cost money. Limit: done only when it has the same rate limit as the other `/api` routes, proven by a test.
 - "Unique" and all sizes are ESTIMATED. No new market search was made; the competitor notes in the repository were used.
 - "Ring me" is ESTIMATED until it is tried on the owner's iPhone. So is reading stored words when a push wakes the phone.
 

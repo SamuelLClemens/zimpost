@@ -261,6 +261,7 @@ Status key: SHIPPED with PR number, OPEN, HELD (owner or legal), NOT STARTED. Mo
 | ZP-SKYLINE | Sunrise to sunset line with now, moon at night | SHIPPED PR 172 |
 
 ### 7.2 Next, in order (PLAN build order of 2026-12-17 and `redesign-2026-12.md` section 10)
+History: the only order is `docs/MASTER-PLAN.md` part C.
 | Order | Id | Done when | Status |
 |---|---|---|---|
 | 0 | ZP-DESIGN2 (Today page via design loop) | Timeline direction shipped after two small fixes (one time format, full-height side menu); card-grid rework a later slice; 85 target stays open | OPEN: PR 173 per shared plan, not verified |

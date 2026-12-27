@@ -251,7 +251,7 @@ Used: plain SVG, CSS colour bands and masks, our own sun and moon sums. Looked a
 (battery), a new font, SunCalc 2 (ours passes), Rive and Lottie (large). Checking: our own Chrome tests.
 
 ## 9. Slices
-All on `feat/home-ring`, in this order, one merge to `main` after HR-5, so nobody gets a half-changed page. The first step of HR-2 merges
+(History: the only order is `docs/MASTER-PLAN.md` part C.) All on `feat/home-ring`, in this order, one merge to `main` after HR-5, so nobody gets a half-changed page. The first step of HR-2 merges
 `main` (with this plan, the model and the six pictures) into it. HR-1, sums and tests that no page loads, was written before the owner's yes; nothing else is built before it. HR-2 needs the yes and HR-0.
 
 | Slice | What | Done when |
