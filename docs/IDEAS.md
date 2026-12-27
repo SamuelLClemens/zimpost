@@ -449,3 +449,4 @@ Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earni
 ## Added 2026-12-27 (from the video review chat, relayed; nothing built)
 - Add one transitions.dev transition at the next design slice the owner approves (owner choice of 2026-12-26: "At next design slice").
 - Try the Claude Code Setup method at the next slice (a recommendation, not an owner decision).
+- Improve Zimpost with the methods from the video review (owner request of 2026-12-27, relayed): design critic on screenshots, one transition, then the 3D ring in the plan order (suggested approach, not an owner decision). Place in the build order not yet set.
