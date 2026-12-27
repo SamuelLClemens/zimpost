@@ -48,7 +48,7 @@ One slice at a time, top to bottom. An id from an older plan keeps its meaning.
 | No. | Slice | What the owner notices | Older ids it carries |
 |---|---|---|---|
 | | **Stage 1: unblock, then the first screen** | | |
-| 0 | DS-1A Today, first half | Plans on one sheet with a tick (built, PR 213) | HR-3 in part |
+| 0 | DS-1A Today, first half | Plans on one sheet with a tick (done: PR 213 merged and live 2026-12-27; iPhone check open) | HR-3 in part |
 | 1 | OPS-2 Maintenance item | Nothing | private notes |
 | 2 | ENG-1 Room in the start code | Opens as fast or faster | budget debt |
 | 3 | ENG-2 Tests with their own clock | Nothing; work is no longer blocked at night | test debt |
@@ -81,7 +81,7 @@ Every slice also has: `python3 scripts/check.py` green, both CI jobs green, a `c
 Every slice reports its start code growth and stays under 1,500 bytes unless its own block says otherwise or it first frees room.
 "Screen proof" means headless Chrome over CDP (READY) at 375 px and 1440 px, light and dark, with no sideways scroll.
 
-### 0. DS-1A Today, first half (PR 213; the session that owns the branch finishes it)
+### 0. DS-1A Today, first half (DONE 2026-12-27: PR 213, `2ac14bc`; the owner's iPhone check is open)
 - **Goal:** merge the built work without hiding why its one CI run failed.
 - **Tools:** headless Chrome over CDP READY; `checker` READY.
 - **Model, effort:** Sonnet, medium.
