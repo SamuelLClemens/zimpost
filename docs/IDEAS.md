@@ -376,6 +376,8 @@ Word for word:
 ### Proposed slices, in order (my reading; the owner has not approved this order)
 History since 2026-12-27: the only order is `docs/MASTER-PLAN.md` part C; its part F shows where each row went.
 
+Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earnings breakdown (MP-13); (2) notes by voice or typing (MP-5); (3) phone photos as background, a featured photo perhaps later (MP-6); (4) comedy notes gain parts of a comedy app (MP-5).
+
 | Order | Slice | Items | Model, effort |
 |---|---|---|---|
 | now | DS-1 Today A | plan rows on one sheet, tick, larger day name | Sonnet, medium |

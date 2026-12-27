@@ -63,7 +63,7 @@ Every slice also ends with guards green and a check on the live site. Publisher 
 - **ZP-RD2 (owner pick, 2026-12-23):** Dayline base, mixed with the best of the other two, most customisable, no postcard, no chips; scores A, B, C [kept private]. Owner, 2026-12-23: build now, real photos in the real site. Built: ZP-RD2-1 (sky header, `docs/sky-photos.md`), ZP-RD2-2 (Dayline); next 3 to 6: tiles, "Make it yours", more photos, evening. ZP-RD2-COMPARE (`docs/zp-rd2-outside-prompt.md`) no longer blocks: mixed in when the owner brings the answers. All in `docs/zp-rd2-build.md`; wishes in `docs/IDEAS.md`.
 - **6.** Re-score all 19 angles (`docs/AUDIT-2026-12-17.md`), then one slice each: Today's stamp, Where is this?, A year ago (`docs/IDEAS.md` 2, 4, 5); then ZP-I18N2 (7 languages).
 - After that, in the audit's order: ZP-CAL-WIDE (calendar is the page, moons quiet and right way round in light mode), ZP-MORE, ZP-ONEVOICE, ZP-MEASURE-2 (axe-core, Lighthouse, live network log, iPhone), the fun list in `docs/IDEAS.md`.
-- **ZP-PRIVACY-LINES (held, do not build now).** Remove the six "stay on this phone" lines; prepared on a branch, not merged and not live until the owner confirms. Wording from Omer Hanegbi or Omri Siri.
+- **ZP-PRIVACY-LINES (held, do not build now).** Remove the six "stay on this phone" lines; prepared on a branch, not merged and not live until the owner confirms. Wording from the internal legal contact.
 
 ### Build order from the Fable plan (2026-12-14)
 
@@ -74,7 +74,7 @@ Moved word for word to the end of `docs/PLAN-FABLE-2026-12-14.md` (2026-12-23). 
 ### Slice D1: calendar share by QR, with Stop and Resume (owner request 2026-12-14; design `docs/sharing-design.md` 15; NOT started)
 - Goal: the owner shows a round QR on one phone, a second person scans it and sees chosen calendars; the owner can Stop sharing and Resume sharing per person at any time. Live view (not a one-time copy) needs the stop switch to work: Stop makes the share unreadable; Resume re-enables it without a new scan.
 - Gate D-S11 (CLAUDE.md Git): never self-merge; write the review request to the OWNER DESK.
-- Needs first (design 15): design review PASS, 2FA on GitHub and Cloudflare, Cloudflare injection off, section 12 proofs, `camera=(self)`, the owner signs the plain-words lines.
+- Needs first (design 15): design review PASS, the owner's account and hosting security steps (private notes), section 12 proofs, `camera=(self)`, the owner signs the plain-words lines.
 - Done: second phone sees the calendar by QR at 375 px; Stop hides it, Resume shows it again; hostile fixtures create no element.
 
 ### Slice 16: sharing design spike (design PART shipped, D0 PR 69; crypto prototype open; Opus)
@@ -123,7 +123,7 @@ Moved word for word to the end of `docs/PLAN-FABLE-2026-12-14.md` (2026-12-23). 
 Audit 2026-12-04 (done) and the scores slice 2026-12-05 (headers): `docs/PLAN-history.md`.
 
 ### Audit 2026-12-08 (auditor's claims; shipped items moved to `docs/PLAN-DONE.md`, 2026-12-09)
-- Score [kept private]. Report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimpost.md` (outside the repo), 15 slices in its "Plan to 10".
+- Score [kept private]. Report: kept outside the repo, 15 slices in its "Plan to 10".
 - ZP-P3 (PR 99): the damaged copy is scrubbed since ZP-B2 (PR 123, `docs/MEASURE-ZP-C13.md`); no IndexedDB means memory only with the bar.
 - ZP-WXPROXY open: "Save a copy" opens web.archive.org (user-initiated); free Open-Meteo is non-commercial and per-IP limited, so a paid key may be needed at scale.
 - ZP-P11 not covered: IndexedDB (`pieces.js`) failure, real iPhone Home Screen.
@@ -232,9 +232,10 @@ Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE
 - ZP-A11Y1 (built 2026-12-12, `test_a11y.py`, proof in `docs/proof/`): still open are the owner's VoiceOver and Lighthouse runs (owner desk) and a real iPhone pass.
 
 ### Later (unnumbered; each needs its own plan entry first)
+Featured photo from the phone's pictures, kept on the device (owner, 2026-12-27, after MP-6).
 Learn one thing (Wikimedia featured feed), kitchen-wall presence mode (now ZP-FAM above), push notifications, a
 public release (needs the lawyer), one search box across widgets (a `search(query)` hook),
-on-device Whisper transcription, a cron Worker for news grouping (only if slice 9b is too slow),
+on-device Whisper transcription (only if the phone keyboard dictation is not enough; see MP-5), a cron Worker for news grouping (only if slice 9b is too slow),
 on-device translation (Bergamot WASM on the phone, or the Chrome Translator API on desktop),
 an AI framing note in Compare (declined for now, 2026-12-04). Decision 33 gives push, wall mode
 and the search box a place in the brief's build order.
@@ -481,4 +482,4 @@ Also taken from the two plans: 48 px targets for main actions (GPT), the five-se
 | ZP-FLAKE1 leftovers (check first), ZP-P11 storage failure on a real iPhone, live network log | Upkeep, with the nearest slice |
 | Open the exact search result | MP-13 |
 | ZP-SCOPE | Answered by section 4 |
-| ZP-ARCH1, `www` redirect, `api-flood` rule, ZP-PHONE | Owner steps, unchanged |
+| ZP-ARCH1, `www` redirect, hosting rules, ZP-PHONE | Owner steps, unchanged |

@@ -31,5 +31,5 @@
 > Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
 > 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.
 > 2. The plan is written: `docs/MASTER-PLAN.md`. Its part C is the only order; part D has each slice.
->    It waits for the owner's yes (part G, 1).
+>    The owner approved it on 2026-12-27 (relayed). Next: slice 1, then 2 and on.
 > CEO chat: line 1 of /Users/zim/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
