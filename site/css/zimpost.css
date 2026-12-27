@@ -153,6 +153,9 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .chip { font: inherit; font-size: var(--fs-s); font-weight: 700; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 var(--sp-4); min-height: 44px; cursor: pointer; }
 .chip[hidden] { display: none; }
 .update-bar .chip { min-block-size: 44px; font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; padding: 0 var(--sp-2); cursor: pointer; }
+.foot-btn { font: inherit; font-weight: 700; background: transparent; border: 0; cursor: pointer; }
+.fault-text { inline-size: 100%; font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); padding: var(--sp-2); }
+.fault-text[hidden] { display: none; }
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; }
 .foot-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); color: var(--text); font-weight: 700; }
 .skeleton { color: var(--muted); }
@@ -1507,6 +1510,8 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
   max-inline-size: 520px; margin-inline: auto; min-block-size: 64px; padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); color: var(--inv-text); background: var(--inv-bg); border: 0; border-radius: var(--r-ctl); font-size: var(--fs-ui); box-shadow: none; }
 .bar-card[hidden], body:has(.qz) .bar-card:not([data-bar="save"]) { display: none; } 
 .bar-card .btn-quiet { min-block-size: 44px; min-inline-size: 64px; flex: none; font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; }
+.backup-bar { flex-wrap: wrap; row-gap: 0; }
+.backup-acts { display: flex; margin-inline-start: auto; }
 .bar-card[data-bar="save"] { border-inline-start: 6px solid var(--inv-accent); }
 @media (min-width: 1024px) { .bar-card { inset-inline: var(--rail-w) 0; inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); max-inline-size: 600px; } }
 .bar-why { display: block; font-size: var(--fs-s); opacity: 0.85; margin-block-start: 2px; }

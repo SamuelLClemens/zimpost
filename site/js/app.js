@@ -96,14 +96,18 @@ const startUpdates = () => { updates ||= import("./lib/update.js").then((m) => m
   onReady: (reload) => { chip.hidden = false; chip.onclick = reload; claim("update", updateBar); },
   isDirty: unsavedNow,
 }), () => { updates = null; setTimeout(startUpdates, 30000); }); };
+// The backup reminder and "Note a fault" (SAFE-0) also wait for the first paint.
+let safety = null;
+const startSafety = () => { safety ||= import("./lib/safety.js").then((m) => m.initSafety({ unsaved: unsavedNow, screen: current }), () => { safety = null; setTimeout(startSafety, 30000); }); };
+const startLate = () => { startUpdates(); startSafety(); };
 const start = () => {
   if (started) return;
   started = true;
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (performance.getEntriesByType("paint").length) startUpdates();
-    else new PerformanceObserver(() => startUpdates()).observe({ type: "paint", buffered: true });
+    if (performance.getEntriesByType("paint").length) startLate();
+    else new PerformanceObserver(() => startLate()).observe({ type: "paint", buffered: true });
   }));
-  setTimeout(startUpdates, 1000);
+  setTimeout(startLate, 1000);
   route();
 };
 const got = { secrets: false, strings: false };

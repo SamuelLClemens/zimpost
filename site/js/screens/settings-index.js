@@ -12,6 +12,7 @@ import { esc } from "../lib/dom.js";
 import { icon } from "../lib/icons.js";
 import { t } from "../lib/i18n.js";
 import { lookName } from "./settings-look.js";
+import { watchKept } from "../lib/storage-card.js";
 
 // id: the section the row opens. group picks the chip colour. value() is read at draw time.
 const ROWS = [
@@ -106,9 +107,6 @@ export function bindIndex(root) {
   }
   try { secrets.ready().then(paintAll, () => {}); } catch (err) { /* the rows keep what they show */ }
   const known = (text) => { persisted = text; paintAll(); };
-  try {
-    if (navigator.storage && navigator.storage.persisted) {
-      navigator.storage.persisted().then((yes) => known(t(yes ? "settings.vKept" : "settings.vNotKept")), () => known(t("settings.vUnknown")));
-    } else known(t("settings.vUnknown"));
-  } catch (err) { known(t("settings.vUnknown")); }
+  const VALUES = { yes: "settings.vKept", no: "settings.vNotKept", unknown: "settings.vUnknown" };
+  watchKept((a) => known(t(VALUES[a])));
 }
