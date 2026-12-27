@@ -12,7 +12,7 @@ import os
 import shutil
 import sys
 import tempfile
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -59,8 +59,8 @@ def main():
     h.build_release(Path(tmp) / "site")
     srv = h.Server(Path(tmp) / "site")
     chrome, profile, cdp = h.start_chrome(width, 812)
-    soon = date.today() + timedelta(days=3)
-    later = date.today() + timedelta(days=40)
+    soon = h.today() + timedelta(days=3)     # the page's own day (the test clock), not the machine's
+    later = h.today() + timedelta(days=40)
     try:
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")

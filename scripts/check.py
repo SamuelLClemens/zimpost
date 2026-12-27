@@ -18,6 +18,8 @@ Each check exists because the failure it catches actually shipped in an earlier 
   - tests:     20 unit test files existed but nothing ran them (audit 2026-12-04), so a red test could merge.
   - ci-parts:  the browser tests run in parallel CI parts (ENG-3); five test files were found that no job ran, so
                a test file in no part, or a last job that does not wait for a part, fails (scripts/check_ci_parts.py).
+  - clock:     28 browser test files read the clock of the machine and one failed only in the last 25 minutes of a
+               day (ENG-2); a test that reads that clock, or opens a tab without the test clock, fails (scripts/check_clock.py).
 Add a new check only when a real failure ships; document it here.
 """
 import importlib.util, json, os, re, shutil, subprocess, sys
@@ -34,6 +36,7 @@ DOC_LIMITS = {                    # project documents, in bytes
     "docs/PLAN-DONE.md": 20_000,
     "docs/PLAN-history.md": 10_000,
     "docs/HANDOFF.md": 6_000,
+    "docs/BACKLOG.md": 60_000,        # ids waiting for a slice (ENG-2: PLAN.md came within 54 bytes of its limit; 46,025 when the limit was set)
 }
 CLAUDE_MAX_LINES = 150
 SIZE_EXEMPT = {"site/js/vendor"}  # third-party code
@@ -228,6 +231,10 @@ def check_ci_parts():
     """ENG-3: every browser test file is in exactly one CI part and the job `browser` waits for all (scripts/check_ci_parts.py)."""
     return _load("scripts/check_ci_parts.py", "check_ci_parts").check_ci_parts()
 
+def check_clock():
+    """ENG-2: every browser test runs on the test clock of the harness (scripts/check_clock.py)."""
+    return _load("scripts/check_clock.py", "check_clock").check_clock()
+
 def _load(path, name):
     spec = importlib.util.spec_from_file_location(name, ROOT / path)
     mod = importlib.util.module_from_spec(spec)
@@ -366,7 +373,7 @@ def check_tests():
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing), ("dead-code", check_dead_code), ("notes", check_notes), ("budget", check_budget),
-          ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("ci-parts", check_ci_parts), ("tests", check_tests)]
+          ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("ci-parts", check_ci_parts), ("clock", check_clock), ("tests", check_tests)]
 
 def main():
     failed = 0

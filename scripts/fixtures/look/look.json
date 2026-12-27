@@ -1,0 +1,21 @@
+{
+ "darwin": {
+  "dark-page": {
+   "pixels": 0,
+   "step": 0
+  },
+  "dark-screen": {
+   "pixels": 0,
+   "step": 0
+  },
+  "light-page": {
+   "pixels": 0,
+   "step": 0
+  },
+  "light-screen": {
+   "pixels": 0,
+   "step": 0
+  },
+  "runs": 20
+ }
+}

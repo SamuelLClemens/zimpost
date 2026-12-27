@@ -66,7 +66,7 @@ One slice at a time, top to bottom. An id from an older plan keeps its meaning.
 | 1 | OPS-2 Maintenance item (done) | Nothing | private notes |
 | 2 | ENG-1 Room in the start code (built 2026-12-27: 185,444 of 198,000 bytes) | Opens as fast or faster | budget debt |
 | 3 | ENG-3 Faster checks (built 2026-12-27: four parts side by side; time in CI not yet measured) | Changes arrive sooner | CI debt |
-| 4 | ENG-2 Tests with their own clock, with LOOK-0 Picture guard (new) | Nothing; the look can no longer drift unseen | test debt |
+| 4 | ENG-2 Tests with their own clock, with LOOK-0 Picture guard (built 2026-12-27: one fixed clock in the harness; pictures made on a Mac, not yet approved, not yet compared in CI) | Nothing; the look can no longer drift unseen | test debt |
 | 5 | SAFE-0 Safety net, with FAULT-1 Note a fault (new) | Settings says whether the data is kept, how much room it uses and when to export; one button to note what annoyed you | IDEAS backup reminder |
 | 6 | HEAD-1 Header and taps | Logo home everywhere, clear icons, the date grows into the calendar | IDEAS 1, HR-4 menu |
 | 7 | RING-1 Calendar colours on the flat ring | Each mark has the colour of its calendar; free time stays open | IDEAS 3 |
@@ -126,7 +126,7 @@ The owner checks the real iPhone once, when the plan is built: installed, offlin
 - **Why second:** every later slice waits on a check of about 26 minutes.
 - **Proof:** one run with a fault planted on purpose is red, one clean run is green. The tests inside keep their 375 px checks.
 
-### 4. ENG-2 Tests with their own clock, with LOOK-0 Picture guard
+### 4. ENG-2 Tests with their own clock, with LOOK-0 Picture guard (built 2026-12-27)
 - **Goal:** no browser test depends on the hour at which it runs.
 - **Tools:** headless Chrome over CDP READY; the fixed clock in `test_rtl.py` is the pattern (built in).
 - **Model, effort:** Sonnet, medium.

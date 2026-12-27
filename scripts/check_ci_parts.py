@@ -27,11 +27,11 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "guards.yml"
 LIST = ROOT / "scripts" / "ci_parts.json"
 TESTS = ROOT / "scripts" / "browser"
-FILES, COMMANDS = 38, 59   # test files and test commands in the list; change them together with scripts/ci_parts.json
-# Browser test files that no CI job ran before ENG-3 (found 2026-12-27). ENG-3 changed the structure only, so they
-# are listed, not silently added. A file leaves this list when it joins a part; nothing new may be added here
-# without the owner's decision.
-NOT_IN_CI = {"test_backup_empty.py", "test_card_pages.py", "test_daywx.py", "test_mp3.py", "test_shell.py"}
+FILES, COMMANDS = 43, 64   # test files and test commands in the list; change them together with scripts/ci_parts.json
+# Browser test files that no CI job runs. ENG-3 found five (2026-12-27); ENG-2 ran each and gave four their own step.
+# test_mp3.py stays here: it failed 2 of 10 local runs on the ENG-2 branch (one check, cause not found), and a test
+# that fails is not added. Nothing new may be added here without the owner's decision.
+NOT_IN_CI = {"test_mp3.py"}
 COMMAND = re.compile(r"^(?:(?:WIDTH=[0-9]+|RTL=1|FONT=wide) )?python3 -I scripts/browser/(test_[a-z0-9_]+\.py)$")
 NAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9 ,.;()=/-]|:(?=[0-9]))*$")   # a plain one-line YAML scalar: a colon only inside a number such as 4.5:1
 

@@ -16,7 +16,6 @@ import os
 import shutil
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,7 +24,9 @@ import test_news_screen as news
 import today_fixture as fx
 
 # Today at 10:00, running on: one offset for the whole run, so a reload never steps back (the log orders by time).
-OFFSET = int((datetime.datetime.now().replace(hour=10, minute=0, second=0).timestamp() - time.time()) * 1000)
+# The offset is counted from the test clock of the harness (ENG-2), which this clock sits on top of.
+_NOW = h.now()
+OFFSET = int((_NOW.replace(hour=10, minute=0, second=0, microsecond=0) - _NOW).total_seconds() * 1000)
 CLOCK = """(() => {
   const Real = Date;
   window.__off = %d;
@@ -121,7 +122,7 @@ PARTS = """(() => [...document.querySelectorAll('.nx .trow')].map((row) => {
     size: parseFloat(getComputedStyle(row.querySelector('.trow-m')).fontSize)};
 }))()"""
 # A long day name and month (Wed, Sep 30), the widest the short date gets.
-WIDE = (datetime.date(2026, 9, 30) - datetime.date.today()).days
+WIDE = (datetime.date(2026, 9, 30) - h.today()).days
 
 
 def main():

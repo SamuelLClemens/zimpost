@@ -26,6 +26,8 @@ jobs:
   # Each test is its own step with `if: always()`, so one failure never hides another.
   # scripts/check_ci_parts.py (guard `ci-parts`) fails when a test file is in no part or in two, or when the last
   # job `browser` does not wait for every part. A new test goes into the part with the most room.
+  # ENG-2 added five steps (four of the five tests no job ran, and the picture guard LOOK-0), each to the part that was lightest
+  # by the time measured on a Mac; the time of each part in CI is not yet measured again.
   browser-1:
     name: browser part 1 (the ring, taps and lists)
     runs-on: ubuntu-latest
@@ -59,6 +61,12 @@ jobs:
       - name: Loading shapes and pressed state (ZP-C12b, 375 px)
         if: always()
         run: python3 -I scripts/browser/test_c12b.py
+      - name: The weather of the day on Today (ZP-MP-1b, 375 px, fixed clock and zone)
+        if: always()
+        run: python3 -I scripts/browser/test_daywx.py
+      - name: Back up, then restore on an emptied phone (MP-3, a second new profile)
+        if: always()
+        run: python3 -I scripts/browser/test_backup_empty.py
   browser-2:
     name: browser part 2 (steady pages, the dayline and Today)
     runs-on: ubuntu-latest
@@ -88,6 +96,12 @@ jobs:
         run: |
           python3 -I scripts/browser/test_today_tiles.py
           WIDTH=1440 python3 -I scripts/browser/test_today_tiles.py
+      - name: Card pages and the way home (ZP-RD1, 375, 820, 1180 and 1440 px)
+        if: always()
+        run: python3 -I scripts/browser/test_card_pages.py
+      - name: Picture guard (LOOK-0, Today at 375 px, light and dark, first screen and whole page against the stored pictures, planted shift of 3 px seen)
+        if: always()
+        run: python3 -I scripts/browser/test_look.py
   browser-3:
     name: browser part 3 (settings, accessibility and news)
     runs-on: ubuntu-latest
@@ -215,6 +229,9 @@ jobs:
       - name: Typeface (self-hosted Fraunces really draws the date, no outside request, offline, fits with and without the file)
         if: always()
         run: python3 -I scripts/browser/test_font.py
+      - name: The look D shell (ZP-UI2, five tabs, side rail, routes, insets, focus, contrast, 375 px)
+        if: always()
+        run: python3 -I scripts/browser/test_shell.py
   # The name `browser` is the check that `main` requires. It passes only when every part ended in success:
   # a failed, cancelled or skipped part fails it, and it runs even then (`always()`), so it is never skipped itself.
   browser:

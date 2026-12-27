@@ -15,7 +15,6 @@ import json
 import shutil
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -146,13 +145,6 @@ def tales_scenario(tmp, name, dirty):
     return c
 
 
-def port_of(chrome):
-    for a in chrome.args:
-        if a.startswith("--remote-debugging-port="):
-            return int(a.split("=", 1)[1])
-    raise RuntimeError("no debugging port")
-
-
 def zimpost_scenario(tmp):
     c = h.Checks("zimpost-not-held-by-tales")
     za, ta = build(Path(tmp) / "a")
@@ -164,11 +156,7 @@ def zimpost_scenario(tmp):
     try:
         c.ok(boot(cdp, srv.url, za, "myday-"), "Zimpost window installed and controlled")
         h.wait_for(cdp, f"document.getElementById('version').textContent.includes('{za}')")
-        req = urllib.request.Request(f"http://127.0.0.1:{port_of(chrome)}/json/new?about:blank", method="PUT")
-        with urllib.request.urlopen(req, timeout=10) as r:
-            target = json.loads(r.read())
-        cdp2 = h.CDP(target["webSocketDebuggerUrl"])
-        cdp2.call("Page.enable")
+        cdp2 = h.open_tab(chrome)
         c.ok(boot(cdp2, srv.url + "tales/", ta, "tales-rel-"), "tales window installed and controlled")
         c.ok(h.wait_for(cdp2, TYPE, timeout=20) is True, "tales window holds typed text (unsaved)")
         cdp.value("window.__zpMarker = 'still-here'")
