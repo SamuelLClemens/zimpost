@@ -12,7 +12,7 @@ tool: follow it, and add to it. Max 100 lines; move detail into a `docs/` file a
 ## 1. Start of session
 1. Model and effort question first (global rule 2). Sonnet builds; Opus for design (slice 16, crypto reviews).
 2. Read plan limits. Weekly use above 70 percent: say so in one line.
-3. Read `docs/HANDOFF.md` and only the slice row in `docs/MASTER-PLAN.md` (order in force) with the `docs/PLAN.md` entry it names. Never read the whole repo.
+3. Read `docs/HANDOFF.md` and only the slice's own block in `docs/MASTER-PLAN.md` part D (the only order) with the `docs/BACKLOG.md` entry it names. Never read the whole repo.
 4. `git fetch`, `git branch --show-current`, `git status`. Branch `feat/<n>-<name>`, never `main`.
 
 ## 2. Read map (read only this, skip the rest)
@@ -64,10 +64,10 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
 - The owner decides everything. Legal, HR or contract points: Claude gives no advice, presents neutral options, and the decision is recorded with its date (section 9).
 
 ## 9. Keep list (never lose anything)
-- Backlog file: `docs/PLAN.md`. Every idea or feature the owner mentions is written there in the same
+- Backlog: `docs/BACKLOG.md` (items with an id) and `docs/IDEAS.md` (new wishes). Every idea or feature the owner mentions is written there in the same
   turn. An entry leaves only when it ships (note the PR) or the owner drops it in words.
 - Decisions (date, decision):
-  - 2026-12-23 (owner, form): `docs/MASTER-PLAN.md` is the plan and the order (MP-1 to MP-19); one week of real use after MP-4.
+  - 2026-12-23 (owner, form): `docs/MASTER-PLAN.md` is the plan and the order (MP-1 to MP-19); one week of real use after MP-4. New order written 2026-12-27, parts A to I of the same file; owner's yes pending.
   - 2026-12-23 (owner): calendars stay, with Gmail and Outlook sign-in, and people stay signed in across updates where possible (MP-8b, MP-8c). This overrules the council.
   - 2026-12-23 (owner): weather without a key may send the town, never the exact location, through our server (MP-4).
   - 2026-12-23 (owner): closed-phone reminders may store the phone's notification address and times, never the text; deleted when switched off (MP-12).

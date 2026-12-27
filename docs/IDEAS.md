@@ -374,6 +374,8 @@ Word for word:
 > I want to use the new tools and tips and tricks and really boost the site
 
 ### Proposed slices, in order (my reading; the owner has not approved this order)
+History since 2026-12-27: the only order is `docs/MASTER-PLAN.md` part C; its part F shows where each row went.
+
 | Order | Slice | Items | Model, effort |
 |---|---|---|---|
 | now | DS-1 Today A | plan rows on one sheet, tick, larger day name | Sonnet, medium |

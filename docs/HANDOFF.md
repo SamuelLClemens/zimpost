@@ -12,7 +12,7 @@
 - Gravitiest link: shipped in PR 212 (plain link to the games site, no data passed).
 - Browser tests `test_font` and `test_targets` failed once locally and passed on rerun.
 - Older: Hebrew "!" on Now card; week and month cells clip names at 375 px; News card "Needs attention";
-  encoded-path headers (workspace `reports/zimpost-open-items-2026-12-26.md`).
+  one maintenance item (OPS-2, private notes).
 
 ## Playbook changes
 - Section 7: CSS bundle and font-test lessons. Section 9: games link request.
@@ -28,9 +28,8 @@
 - Not verified: a real iPhone, screen reader, 200 percent text. PR, CI and live proof: see the PR.
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Zimpost. PR 213 (`feat/ds1-today`). Read CLAUDE.md, this file.
-> 1. CI run 52025032733 failed one check (Next items 8 px under the tab bar; late clock plus wide fonts).
-> Fixed in 8d487cc with tighter phone spacing. Confirm PR 213 is merged and live; if CI is red again, fix it, never bypass.
-> Open: the late-clock state is not forced in CI. No real iPhone check yet.
-> 2. Planning brief `/Users/zim/HQ/briefs/planning-2026-12-26.md` (planning only, top 5 to the CEO chat).
+> Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
+> 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.
+> 2. The plan is written: `docs/MASTER-PLAN.md`. Its part C is the only order; part D has each slice.
+>    It waits for the owner's yes (part G, 1).
 > CEO chat: line 1 of /Users/zim/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.

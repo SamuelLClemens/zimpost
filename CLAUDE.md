@@ -5,7 +5,7 @@ be minimized, moved and edited. Personal first; later the household shares piece
 Formerly "My Day"; the folder and repo history keep that name.
 
 Milestones: M1 daily use (slice 13), M2 personal complete (15), M3 household (20).
-Build order in force: `docs/MASTER-PLAN.md` (MP-1 to MP-19). Details: `docs/PLAN.md` (open work); merged history: `docs/PLAN-DONE.md`. Research: `docs/RESEARCH.md`. Last session and next
+Only build order: `docs/MASTER-PLAN.md` part C. Decisions: `docs/PLAN.md`; backlog: `docs/BACKLOG.md`; merged: `docs/PLAN-DONE.md`. Research: `docs/RESEARCH.md`. Last session and next
 prompt: `docs/HANDOFF.md`. Start each session from this file, the handoff and the files the
 slice names. Never read the whole repo.
 Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/workflows/uptime.yml`.
@@ -97,7 +97,7 @@ Design only: no sync or sharing code exists (`docs/sharing-design.md`); these ru
 
 ## ZimplyTax (separate app)
 - Lives in its own repo at `https://zimplytax.zimpost.com/`; ZimPost only links to it. No tax
-  code or tax data in this repo (`docs/PLAN.md`, "ZimplyTax link").
+  code or tax data in this repo (`docs/BACKLOG.md`, "ZimplyTax link").
 
 ## Update delivery (global rule 9)
 - `sw.js` reads `asset-manifest.json`; its `version` names the cache. Never bump by hand:
@@ -117,7 +117,7 @@ Design only: no sync or sharing code exists (`docs/sharing-design.md`); these ru
 ## Guards (`python3 scripts/check.py`, run before every commit; CI runs it on every PR)
 - parse: every JS file in `site/js/`, `site/oauth/` and `functions/` parses (`jsc -m` locally, `node --check` in CI).
 - size: source files at most 1,500 lines and 100 KB. Split by feature before adding more. budget: boot JS (static imports from `app.js`) and `css/zimpost.css` stay under their byte budgets in `scripts/check_budget.py`; Today and the card pages load with the app, every other screen through `import()`.
-- bytes: `CLAUDE.md` 12 KB and 150 lines, `docs/PLAN.md` 50 KB (open work only), `docs/PLAN-DONE.md` 20 KB, `docs/PLAN-history.md` 10 KB, `docs/HANDOFF.md` 6 KB.
+- bytes: `CLAUDE.md` 12 KB and 150 lines, `docs/PLAN.md` 50 KB (decisions), `docs/PLAN-DONE.md` 20 KB, `docs/PLAN-history.md` 10 KB, `docs/HANDOFF.md` 6 KB.
 - manifest: `site/asset-manifest.json` equals a fresh rebuild.
 - secrets: no key, token or private calendar link patterns in tracked text files.
 - csp: the `/*` policy in `site/_headers` stays strict; no `style=`, `on...=` or `<style` in shipped code
