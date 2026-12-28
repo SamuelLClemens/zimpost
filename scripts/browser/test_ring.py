@@ -211,18 +211,23 @@ def main():
         c.ok(v["centre"] == ["Next, in 1 h 20 min", "15:00", "Collect the parcel"], "the middle says what is next", str(v["centre"]))
         c.ok("°C" in v["unit"] and "Rain at 16:00" in v["unit"], "the temperature and the rain in words", v["unit"])
         rain = cdp.value("""(() => { const c = document.querySelector('.rg-c2'), rows = [...document.querySelectorAll('.rg-rows .rg-item')];
-          return { cloud: c.hasAttribute('data-rain'), drops: getComputedStyle(c.querySelector('.rg-unit'), '::after').width,
+          return { cloud: c.hasAttribute('data-rain'), drops: getComputedStyle(c.querySelector('.wxs-drop')).display,
             marked: rows.filter((r) => r.querySelector('.rg-drop')).length, rows: rows.length,
             said: document.querySelector('.rg-drop')?.getAttribute('aria-label') || '' }; })()""")
-        c.ok(rain["cloud"] and rain["drops"] == "7px" and 0 < rain["marked"] < rain["rows"] and rain["said"] == "rain expected", "rain is seen: cloud, drops, and a mark on the plans in rainy hours only", str(rain))
+        c.ok(rain["cloud"] and rain["drops"] == "inline" and 0 < rain["marked"] < rain["rows"] and rain["said"] == "rain expected", "rain is seen: cloud, drops, and a mark on the plans in rainy hours only", str(rain))
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
-        still = cdp.value("getComputedStyle(document.querySelector('.rg-unit'), '::after').animationName")
+        still = cdp.value("getComputedStyle(document.querySelector('.wxs-drop')).animationName")
         cdp.call("Emulation.setEmulatedMedia", features=[])
         c.ok(still == "none", "the drops stand still under less motion", still)
         c.ok("07:5" in v["c3"] and "18:4" in v["c3"] and ":" in v["c4"], "sunrise, sunset and the moon in words", f"{v['c3']} | {v['c4']}")
         c.ok(any("Library books due" in n for n in v["notes"]) and v["light"] == "day" and v["pic"], "the all-day plan is written; the day picture is in", f"{v['notes']} {v['light']}")
         c.ok("13:40" in v["say"] and "7 plans" in v["say"], "one sentence for a screen reader", v["say"])
         fits(v, "a usual day")
+        # TEMP-1: the figure stands inside the sky shape, also below zero and past a hundred, and stays its own switch.
+        inside = cdp.value("""(() => { const u = document.querySelector('.rg-unit'), s = document.querySelector('.rg-wx svg').getBoundingClientRect(), was = u.innerHTML;
+          const out = ['-12<small>°C</small>', '104<small>°F</small>', was].map((w) => { u.innerHTML = w; const g = document.createRange(); g.selectNodeContents(u); const b = g.getBoundingClientRect(); return [b.left >= s.left, b.right <= s.right, b.top >= s.top - 4, b.bottom <= s.bottom]; });
+          const b = u.getBoundingClientRect(); return [out.every((x) => x.every(Boolean)), b.width >= 44 && b.height >= 44, document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('.rg-unit') === u, JSON.stringify(out)]; })()""")
+        c.ok(inside[:3] == [True, True, True], "the temperature stands inside the sky shape and is still the unit switch", str(inside))
         shot("light")
         shot("light-full", True)
         contrast("day")

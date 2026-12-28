@@ -17,7 +17,7 @@ import { weatherKey, sourceHour, asOfNow, describe } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
-import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own, calendarOf } from "./day-source.js";
+import { savedPlace, weatherPid, weatherHref, readingOf, clockWords, duration, zoneGap, own, calendarOf } from "./day-source.js";
 import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
@@ -40,7 +40,7 @@ export const active = () => live;
 const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
     <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
     <a class="rg-c rg-c1" href="#/calendar" data-grow></a>
-    <div class="rg-c rg-c2" hidden><a class="rg-wx"></a><button class="rg-unit" type="button"></button><span></span></div>
+    <div class="rg-c rg-c2" hidden><a class="rg-wx"><i></i><span></span></a><button class="rg-unit" type="button"></button></div>
     <p class="sr-only rg-say"></p><p class="sr-only rg-picked" role="status"></p>
     <div class="rg-ring" dir="ltr" aria-hidden="true"><svg class="rg-under" focusable="false"></svg><div class="rg-band"></div><div class="rg-pic" hidden></div><svg class="rg-over" focusable="false"></svg></div>
     <div class="rg-centre"></div>
@@ -125,9 +125,12 @@ export async function mount(hello, { alive, onFail }) {
     }
     const current = asOfNow(rec)?.current;
     // The icon is what the sky does now, never what comes later: falling now, else this hour's cloud, else the source's code.
+    const said = describe(current?.code, current?.isDay !== false).icon;
+    if (!icon && (said === "fog" || said === "storm")) icon = said;
     if (!icon) {
       const c = between(cover(hours), now);
-      icon = c === null ? describe(current?.code, current?.isDay !== false).icon : c >= 25 ? "cloud" : sunAlt(nowMs, place.lat, place.lon) > 0 ? "sun" : "moon";
+      const up = () => sunAlt(nowMs, place.lat, place.lon) > 0;
+      icon = c === null ? said : c >= 70 ? "cloud" : c >= 25 ? (up() ? "partly" : "cloud") : up() ? "sun" : "moon";
     }
     return { rec, temps, wet: rainHours(hours), rain: mm, cloud: cover(hours), word, icon, temp: finite(current?.temp) ? current.temp : between(temps, now) };
   };
@@ -159,7 +162,7 @@ export async function mount(hello, { alive, onFail }) {
     put("c1", `<b>${esc(day)}</b><span>${esc(month)}</span>`, q(".rg-c1"));
     q(".rg-c1").setAttribute("aria-label", t("today.dateLink", { date: `${day} ${month}` }));
     q(".rg-c2").hidden = !wx?.temps;
-    // The word in a cloud and drops under the figure, only while rain is still to come or falling.
+    // Drops under the sky shape, only while rain is still to come or falling.
     q(".rg-c2").toggleAttribute("data-rain", Boolean(wx?.wet?.some((w, h) => w && h * 60 + 60 > now)));
     if (wx?.temps) {
       const fmt = makeFmt(units.get());
@@ -168,7 +171,7 @@ export async function mount(hello, { alive, onFail }) {
       btn.setAttribute("aria-label", `${fmt.temp(wx.temp)}, ${t("ring.unit", { unit: fmt.imperial ? "°C" : "°F" })}`);
       q(".rg-c2 span").textContent = wx.word;
       const go = q(".rg-wx");
-      put("wx", skyIcon(wx.icon), go);
+      put("wx", art.skyShape(wx.icon), go.firstChild);
       go.setAttribute("href", weatherHref(place));
       go.setAttribute("aria-label", wx.word ? t("today.weatherLink", { what: wx.word }) : t("today.openWeather"));
     }
@@ -205,7 +208,7 @@ export async function mount(hello, { alive, onFail }) {
         if (!el.offsetWidth) continue;
         const words = document.createRange();
         words.selectNodeContents(el);
-        const b = el.matches("svg, [data-rain] > span") ? el.getBoundingClientRect() : words.getBoundingClientRect();
+        const b = el.matches("svg") ? el.getBoundingClientRect() : words.getBoundingClientRect();
         const dx = Math.max(b.left - x, x - b.right, 0);
         if (dx < reach) short = Math.max(short, Math.sqrt(reach ** 2 - dx ** 2) - (above ? y - b.bottom : b.top - y));
       }

@@ -169,3 +169,20 @@ export function dial(a, b) {
   const end = Math.min(a + DAY - 1, Math.max(b, a + 50));
   return `<svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><circle class="rg-dial" r="9"/><path class="rg-arc" d="M${p(a)}A9 9 0 ${end - a > DAY / 2 ? 1 : 0} 1 ${p(end)}"/></svg>`;
 }
+
+// TEMP-1: the sky as a filled shape with room inside for the temperature (css/ring.css draws the colours). The drops are
+// in every shape and show for rain that falls now or is still to come.
+const PUFF = "M24 62C11 62 3 54 3 44c0-10 8-17 17-17C22 15 33 6 47 6c13 0 23 7 27 18 13-1 23 8 23 19 0 11-9 19-21 19z";
+const drops = [28, 50, 72].map((x) => `<path class="wxs-drop" d="M${x} 66c3 4 5 7 5 9a5 5 0 0 1-10 0c0-2 2-5 5-9z"/>`).join("");
+const cloud = (under = "") => `<path class="wxs-cloud" d="${PUFF}"/>${under}`;
+const SHAPES = {
+  sun: '<path class="wxs-ray" d="M50 1v5M50 78v5M9 42h5M86 42h5M21 13l4 4M75 67l4 4M21 71l4-4M75 17l4-4"/><circle class="wxs-sun" cx="50" cy="42" r="33"/>',
+  moon: '<circle class="wxs-moon" cx="50" cy="42" r="34"/><path class="wxs-lit" d="M64 11a34 34 0 0 1 0 62 39 39 0 0 0 0-62z"/><path class="wxs-lit" d="M10 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM91 62l1.5 3.500 3.500 1.500-3.500 1.500-1.500 3.500-1.500-3.500-3.500-1.500 3.500-1.500z"/>',
+  cloud: cloud(),
+  partly: `<circle class="wxs-sun" cx="80" cy="18" r="14"/>${cloud()}`,
+  fog: cloud('<path class="wxs-line" d="M14 68h62M26 75h62M18 82h52"/>'),
+  rain: cloud(),
+  snow: cloud('<path class="wxs-line" d="M26 66v12M21 69l10 6M31 69l-10 6M50 72v12M45 75l10 6M55 75l-10 6M74 66v12M69 69l10 6M79 69l-10 6"/>'),
+  storm: cloud('<path class="wxs-bolt" d="M52 58l-14 16h9l-5 12 20-18h-10l7-10z"/>'),
+};
+export const skyShape = (name) => `<svg class="wxs" data-sky="${SHAPES[name] ? name : "cloud"}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${SHAPES[name] || SHAPES.cloud}${name === "snow" || name === "storm" || name === "fog" ? "" : drops}</svg>`;

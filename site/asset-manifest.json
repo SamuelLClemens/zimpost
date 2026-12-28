@@ -1,5 +1,5 @@
 {
- "version": "490f00002d",
+ "version": "555968e830",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -23,7 +23,7 @@
   "css/postmark.css": "c5c4c058f243",
   "css/quickadd.css": "56fe153813b1",
   "css/quiz.css": "ccbe1d9234de",
-  "css/ring.css": "68e1ec767b16",
+  "css/ring.css": "4e31d38336fd",
   "css/settings.css": "84e705453864",
   "css/sports.css": "2aea483f6124",
   "css/stocks.css": "90f4774a929a",
@@ -116,8 +116,8 @@
   "js/lib/registry.js": "4812de8dd676",
   "js/lib/reminders.js": "9b54225125bf",
   "js/lib/ring-calc.js": "7e0ecd9caee3",
-  "js/lib/ring-draw.js": "863c5750edd0",
-  "js/lib/ring.js": "1f83ca532399",
+  "js/lib/ring-draw.js": "ccc6d105bae5",
+  "js/lib/ring.js": "d0ca3602fc96",
   "js/lib/safety.js": "0b93a1da2ee3",
   "js/lib/save-bar.js": "f8693337ed85",
   "js/lib/save-state.js": "9509188e14be",

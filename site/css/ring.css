@@ -66,10 +66,11 @@
 .rg-c b { display: block; color: var(--text); font-weight: 700; }
 .rg-c > span { display: block; }
 .rg-c1 { inset-block-start: 4px; inset-inline-start: var(--sp-4); z-index: 1; display: block; inline-size: fit-content; min-block-size: 44px; min-inline-size: 44px; text-decoration: none; pointer-events: auto; }
-.rg-c2 { inset-block-start: 0; inset-inline-end: var(--sp-4); z-index: 1; display: grid; grid-template-columns: auto auto; justify-content: end; align-items: start; text-align: end; }
-.rg-c2 > span { grid-column: 1 / -1; }
-.rg-wx { display: flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; margin-block-end: -14px; color: var(--text); pointer-events: auto; }
-.rg-c .rg-wx svg { inline-size: 24px; block-size: 24px; margin: 0; }
+.rg-c2 { inset-block-start: 0; inset-inline-end: var(--sp-4); z-index: 1; display: grid; justify-items: end; font-size: 28px; text-align: end; }
+.rg-wx { display: flex; flex-direction: column; align-items: center; color: var(--text); text-decoration: none; pointer-events: auto; }
+.rg-wx i { display: block; }
+.rg-wx span { font-size: var(--fs-small); }
+.rg-c .rg-wx svg { display: block; inline-size: 3.9em; block-size: auto; aspect-ratio: 1; margin: 0; }
 .rg-c3 { inset-block-end: 0; inset-inline-start: var(--sp-4); }
 .rg-c4 { inset-block-end: 0; inset-inline-end: var(--sp-4); text-align: end; }
 .rg-c1 b { font: 650 var(--fs-title)/1.15 var(--font-display); }
@@ -78,7 +79,7 @@
 .rg-c4 svg { margin-inline-start: auto; }
 .rg[data-tall] :is(.rg-c1, .rg-c2) { max-inline-size: calc(100% - 2 * var(--sp-4)); }
 .rg[data-tall] .rg-c2 { inset-block-start: var(--rg-head); inset-inline: var(--sp-4) auto; justify-content: start; text-align: start; }
-.rg-unit { display: block; min-inline-size: 44px; min-block-size: 44px; margin: 0 0 -14px; margin-inline-start: auto; padding: 0 0 12px; border: 0; background: none; color: var(--text); font: 400 28px/1 var(--rg-show); text-align: end; white-space: nowrap; cursor: pointer; pointer-events: auto; }
+.rg-unit { position: absolute; inset-block-start: calc(1.64em - 22px); inset-inline-end: 0; inline-size: 3.9em; min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: 400 1em/1 var(--rg-show); text-align: center; white-space: nowrap; cursor: pointer; pointer-events: auto; }
 .rg-unit small { font: 600 0.5em var(--font); vertical-align: 0.55em; text-decoration: underline; text-underline-offset: 0.2em; }
 .rg :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
@@ -123,16 +124,22 @@
 .rg-pair::before { content: ""; position: absolute; inset-inline-start: -8px; inline-size: 3px; inset-block: 0; background: var(--text); }
 .rg-pair[data-at="first"]::before { inset-block-start: 11px; }
 .rg-pair[data-at="last"]::before { inset-block-end: 11px; }
-/* RAIN-1: rain is seen: the word in a cloud, drops under the temperature, a drop on a plan in a rainy hour. */
-.rg-c2[data-rain] > span { position: relative; justify-self: end; margin-block-start: 28px; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-pill); --rain-cloud: color-mix(in srgb, var(--cal-sky) 26%, var(--bg)); background: var(--rain-cloud); color: var(--text); isolation: isolate; }
-.rg-c2[data-rain] > span::before { content: ""; position: absolute; z-index: -1; inset-block-start: -13px; inset-inline-start: 36%; inline-size: 30px; block-size: 30px; border-radius: 50%; background: inherit; box-shadow: -22px 8px 0 -6px var(--rain-cloud), 22px 7px 0 -5px var(--rain-cloud); }
-.rg-c2[data-rain] .rg-unit { position: relative; }
-.rg-c2[data-rain] .rg-unit::after, .rg-drop { content: ""; inline-size: 7px; block-size: 7px; border-radius: 0 50% 50% 50%; background: var(--cal-sky); rotate: 30deg; }
-.rg-c2[data-rain] .rg-unit::after { position: absolute; inset-block-start: 34px; inset-inline-end: 16px; box-shadow: -11px -2px 0 -1px var(--cal-sky), -18px 12px 0 var(--cal-sky); }
-.rg-drop { display: inline-block; margin-inline-start: var(--sp-1); }
-.rg[data-flow] .rg-c2[data-rain] > span { justify-self: start; }
+/* RAIN-1 and TEMP-1: the sky is a filled shape with the temperature inside; drops under it while rain falls or is to come,
+   and a drop on a plan in a rainy hour. */
+.rg .wxs-cloud { fill: color-mix(in srgb, var(--cal-sky) 20%, var(--bg)); stroke: var(--cal-sky); stroke-width: 2.5; }
+.rg .wxs-sun { fill: color-mix(in srgb, #FFC83D 34%, var(--bg)); stroke: var(--stripe-today); stroke-width: 2.5; }
+.rg .wxs-ray { stroke: var(--stripe-today); stroke-width: 4; stroke-linecap: round; }
+.rg .wxs-moon { fill: color-mix(in srgb, #6473B8 24%, var(--bg)); stroke: var(--border-strong); stroke-width: 2.5; }
+.rg .wxs-lit { fill: var(--muted); }
+.rg .wxs-line { stroke: var(--cal-sky); stroke-width: 4; stroke-linecap: round; }
+.rg .wxs-bolt { fill: var(--stripe-today); }
+.rg .wxs-drop { fill: var(--cal-sky); display: none; }
+.rg-c2[data-rain] .wxs-drop, .wxs[data-sky="rain"] .wxs-drop { display: inline; }
+/* under a sun or a moon the drops start below the disc */
+.wxs:is([data-sky="sun"], [data-sky="moon"]) .wxs-drop { transform: translateY(18px); }
+.rg-drop { display: inline-block; inline-size: 7px; block-size: 7px; margin-inline-start: var(--sp-1); border-radius: 0 50% 50% 50%; background: var(--cal-sky); rotate: 30deg; }
 @media (prefers-reduced-motion: no-preference) {
-  .rg-c2[data-rain] .rg-unit::after { animation: rg-rain-fall 0.9s ease-in 3; }
+  .rg .wxs-drop { animation: rg-rain-fall 0.9s ease-in 3; }
   @keyframes rg-rain-fall { from { translate: 0 -4px; opacity: 0; } }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -147,9 +154,9 @@
 .rg[data-flow] .rg-stage { display: flex; flex-direction: column; padding: 0 var(--sp-4); }
 .rg[data-flow] .rg-c { position: static; text-align: start; margin-block-end: var(--sp-2); }
 .rg[data-flow] .rg-c svg { margin-inline-start: 0; }
-.rg[data-flow] .rg-unit { margin-inline-start: 0; text-align: start; }
 .rg[data-flow] .rg-c1 { order: -2; }
-.rg[data-flow] .rg-c2 { justify-content: start; }
+.rg[data-flow] .rg-c2 { position: relative; justify-items: start; }
+.rg[data-flow] .rg-c2 .rg-unit { inset-inline: 0 auto; }
 .rg[data-flow] .rg-centre { position: static; align-items: flex-start; text-align: start; order: -1; margin-block-end: var(--sp-4); }
 .rg[data-flow] .rg-centre p { max-inline-size: 100%; }
 .rg[data-flow] .rg-what { -webkit-line-clamp: none; display: block; }
@@ -165,7 +172,7 @@
   .rg-c1, .rg-c3 { inset-inline-start: 0; }
   .rg-c2, .rg-c4 { inset-inline-end: 0; }
   .rg-c svg { inline-size: 20px; block-size: 20px; }
-  .rg-unit { font-size: 40px; }
+  .rg-c2 { font-size: 40px; }
   .rg-num { font-size: 15px; }
   .rg-when { font-size: calc(18px * var(--ws, 1)); }
   .rg-rows { margin-inline: 0; border-radius: var(--r-card); }
