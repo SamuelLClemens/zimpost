@@ -37,7 +37,7 @@ let live = 0; // rings drawn and not yet gone; the browser test reads it to prov
 export const active = () => live;
 
 // The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
-const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
+const markup = () => `<div class="rg-line"><p></p><span></span></div><section class="rg-stage" aria-labelledby="rg-h">
     <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
     <a class="rg-c rg-c1" href="#/calendar" data-grow></a>
     <div class="rg-c rg-c2" hidden><a class="rg-wx"></a><button class="rg-unit" type="button"></button><span></span></div>
@@ -302,6 +302,30 @@ export async function mount(hello, { alive, onFail }) {
     if (cut) size(...cut);
   };
 
+  // Now and next in words above the ring, with one button for the thing named first: a task is ticked, a plan opens.
+  const drawLine = (now, today) => {
+    if (!data.loaded || !ready) return;
+    const on = plans.find((p) => p.start <= now && p.end !== null && p.end > now) || null;
+    const next = nextUp(now);
+    const at = (p) => clockWords(startOf(p));
+    const words = [];
+    if (on) words.push(t("ring.lineNow", { title: on.title, time: clockWords(on.end) }));
+    else if (next) words.push(t("ring.lineFree", { time: at(next) }));
+    // "Free until" already says when the next plan starts, so the time is not said twice.
+    if (next) words.push(t(on ? "ring.lineNext" : "ring.lineThen", { title: next.title, time: at(next) }));
+    if (!words.length) words.push(t(plans.length || doneToday(today).length ? "ring.lineDone" : "ring.lineNone"));
+    const text = words.join(" ");
+    const x = on || next;
+    const step = !x ? "" : x.task
+      ? `<button type="button" class="rg-step" data-act="done" data-id="${esc(x.task.id)}" data-pid="${esc(x.task.pid)}" data-key="step">${line("check")}${esc(t("today.done"))}</button>`
+      : `<a class="rg-step" href="#/calendar" data-key="step">${line("calendar")}${esc(t("today.openCalendar"))}</a>`;
+    const el = q(".rg-line");
+    if (drawn.say !== text) { drawn.say = text; el.firstChild.textContent = text; el.firstChild.dir = "auto"; }
+    put("step", step, el.lastChild);
+    const btn = el.querySelector("button.rg-step");
+    if (btn) btn.setAttribute("aria-label", t("today.markDone", { title: x.title }));
+  };
+
   // A ticked task leaves the ring (dayItems skips it) and stays in the sheet, struck through.
   const doneToday = (today) => (Array.isArray(data.tasks) ? data.tasks : [])
     .filter((x) => x && x.done && x.due === today && typeof x.text === "string" && x.text && toMin(x.time) !== null)
@@ -336,7 +360,8 @@ export async function mount(hello, { alive, onFail }) {
     const all = [...plans, ...done];
     const shown = []; // the items in the order of their rows
     const group = ([part, words, icon]) => {
-      const list = all.filter((x) => (x.done || x.over ? "earlier" : partOf(x.start)) === part).sort((a, b) => a.start - b.start);
+      // What began yesterday and still runs stands under the part of the day it is now.
+      const list = all.filter((x) => (x.done || x.over ? "earlier" : partOf(x.from === undefined ? x.start : now)) === part).sort((a, b) => a.start - b.start);
       if (!list.length) return "";
       shown.push(...list);
       return `<h2 tabindex="-1" data-key="h:${part}"><span class="rg-pill" data-part="${part}">${line(icon)}${esc(t(words))}</span> <span class="rg-count">${esc(t("ring.count", { n: list.length }))}</span></h2><ul>${list.map(item).join("")}</ul>`;
@@ -387,6 +412,17 @@ export async function mount(hello, { alive, onFail }) {
     for (const b of rows.querySelectorAll(".rg-row")) b.setAttribute("aria-pressed", String(b.dataset.key === picked));
   };
 
+  // The hand runs from midnight to the hour once, as Today opens (css/ring.css; still under reduced motion).
+  let swept = false;
+  const sweep = (now) => {
+    if (swept || !data.loaded || !ready) return;
+    swept = true;
+    const over = q(".rg-over");
+    over.style.setProperty("--sweep", `${-now / 4}deg`);
+    over.setAttribute("data-sweep", "");
+    setTimeout(() => over.removeAttribute("data-sweep"), 500);
+  };
+
   const redraw = () => {
     const width = ring.clientWidth;
     if (!width) return;
@@ -416,13 +452,15 @@ export async function mount(hello, { alive, onFail }) {
     const hourText = (h) => (clock === "24" ? String(h) : h % 12 ? String(h % 12) : timeText(h, 0, clock).replace(":00", ""));
     const fmt = makeFmt(units.get());
     put("over", art.past(geo, now) + (hues ? art.horizons(geo, hues.sun) : "") + art.blocks(geo, plans, star, Boolean(mine), now)
-      + art.inside(geo, { temps: wx?.temps || [], rain: wx?.rain || [], now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.hand(geo, now), q(".rg-over"));
+      + art.inside(geo, { temps: wx?.temps || [], rain: wx?.rain || [], now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + `<g class="rg-handg">${art.hand(geo, now)}</g>`, q(".rg-over"));
 
     drawFacts(date, wx, hues, now);
     clear();
     drawPicture(nowMs, wx, now);
     drawCentre(star, now, hues);
     drawRows(now, wx, nowMs, today, allDay);
+    drawLine(now, today);
+    sweep(now);
     const time = clockWords(now);
     q(".rg-say").textContent = !data.loaded || !ready ? "" : plans.length ? t("ring.say", { time, n: plans.length }) : t("ring.sayNone", { time });
   };
@@ -511,11 +549,11 @@ export async function mount(hello, { alive, onFail }) {
   });
   ring.addEventListener("pointercancel", (e) => { if (hold && e.pointerId === hold.id) { const { was } = hold; hold = null; pick(was, false); } });
   let last = null; // the last tick that counted
-  rows.addEventListener("click", (e) => {
+  root.addEventListener("click", (e) => {
     // A double tap: the rows are drawn anew between its two taps and another tick can be under the finger. A click that
     // soon at that place does nothing, and Today (which listens further out) never hears of it.
     if (last && e.timeStamp - last.timeStamp < 400 && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 30) { e.stopPropagation(); return; }
-    if (e.target.closest(".rg-tick")) last = e;
+    if (e.target.closest(".rg-tick, button.rg-step")) last = e;
     const tick = e.target.closest('.rg-tick[data-act="done"]');
     if (tick) ticked = tick.dataset.id; // the write itself is Today's (lib/today-day.js)
     const b = e.target.closest(".rg-row");

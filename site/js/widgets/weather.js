@@ -280,7 +280,9 @@ export async function render(host, ctx) {
     const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
     const stale = data.rec.fetchedAt && Date.now() - data.rec.fetchedAt > 3600000 ? `, ${wxAgo(data.rec.fetchedAt)}` : "";
     const sky = `${describe(c.code, c.isDay !== false).label}${stale}`;
-    ctx.summary(`${fmt.temp(c.temp)}, ${sky}`, true, false, { as: "big", parts: [["b", fmt.temp(c.temp)], ["span", sky]] });
+    const today0 = v.daily[0];
+    const range = today0 && today0.tmax != null && today0.tmin != null ? `High ${fmt.temp(today0.tmax)}, low ${fmt.temp(today0.tmin)}` : "";
+    ctx.summary(`${fmt.temp(c.temp)}, ${sky}`, true, false, { as: "sky", parts: [["b", fmt.temp(c.temp)], ["span", sky], ...(range ? [["em", range]] : [])] });
     if (!state.full) {
       // Look D (ZP-UI3): the temperature, the sky and today's high and low first; the ring opens under "Next 24 hours".
       const [skyLabel, skyEmoji] = wmo(c.code);

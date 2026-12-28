@@ -331,6 +331,8 @@ def main():
         c.ok(v["centre"] == ["Until 02:00", "22:00", "Night shift"] and v["rows"] == ["22:00|Night shift|now, to 02:00"], "the same plan after midnight keeps its real start", f"{v['centre']} {v['rows']}")
         cdp.value("document.querySelector('.rg-row').click(); true")
         c.ok(cdp.value(SEE)["centre"][1] == "22:00", "also when it is picked", str(cdp.value(SEE)["centre"]))
+        part = cdp.value("[...document.querySelectorAll('.rg-rows h2 .rg-pill')].map((e) => e.textContent)")
+        c.ok(part == ["Morning"], "after midnight the overnight plan stands under the part of the day it is now", str(part))
         shot("overnight")
 
         # A plan shorter than its piece of the ring: the middle, the words and the piece all say it is over.
@@ -467,6 +469,60 @@ def main():
         got = [cdp.value("document.querySelector('.pm[data-kind=fail] .pm-t')?.textContent"), cdp.value(struck)]
         c.ok("Task one is still marked done" in (got[0] or "") and "Task one" in got[1], "a failed reopen says the task is still done", str(got))
         cdp.value("IDBDatabase.prototype.transaction = window.__real; true")
+        plans(USUAL)
+        todos([])
+        open_at(f"{DATE}T11:40:00Z")
+
+        # 7c. Above the ring: what is on and next in one sentence, and one next step.
+        LINE = """(() => { const l = document.querySelector('.rg-line'), b = [...document.querySelectorAll('.rg-step')];
+          return [l.querySelector('p').textContent, b.map((x) => x.tagName + ':' + x.textContent + ':' + (x.getAttribute('aria-label') || x.getAttribute('href')))]; })()"""
+        v = cdp.value(LINE)
+        c.ok(v == ["Free until 15:00. Next: Collect the parcel.", ["A:Open calendar:#/calendar"]], "between plans: free until the next one, its time said once", str(v))
+        open_at(f"{DATE}T14:40:00Z")
+        v = cdp.value(LINE)
+        c.ok(isinstance(v, list) and v[0] == "Now: Piano lesson to 17:30. Next: Dinner with Maya and Tom 19:00.", "during a plan: what is on and what is next", str(v))
+        plans([])
+        todos([["17:00", "Post the form"]])
+        open_at(f"{DATE}T14:42:00Z")  # a tick is never older than the task it ticks
+        v = cdp.value(LINE)
+        c.ok(v == ["Free until 17:00. Next: Post the form.", ["BUTTON:Done:Mark done: Post the form"]], "a task next: the step ticks it", str(v))
+        big = cdp.value("(() => { const b = document.querySelector('.rg-step').getBoundingClientRect(); return [b.width, b.height]; })()")
+        c.ok(big[0] >= 44 and big[1] >= 44, "the step is a 44 px target", str(big))
+        cdp.value("document.querySelector('.rg-step').click(); true")
+        until("!!document.querySelector('.rg-item[data-s=done]')")
+        v = cdp.value(LINE)
+        c.ok(sheet()["struck"] == ["Post the form"] and v == ["Nothing more today.", []], "the step marks the task done; nothing more, no step", str(v))
+        todos([])
+        open_at(f"{DATE}T11:42:00Z")
+        v = cdp.value(LINE)
+        c.ok(v == ["Nothing planned today.", []], "an empty day in words", str(v))
+
+        # The hand sweeps to the hour once, and stands still under less motion.
+        plans(USUAL)
+        SWEEP = "(() => { const g = document.querySelector('.rg-handg'); return [getComputedStyle(g).animationName, parseFloat(getComputedStyle(g).animationDuration)]; })()"
+        cdp.call("Page.navigate", url=srv.url + f"?at={DATE}T11:40:00Z&off=7200&r=sweep#/")
+        h.wait_for(cdp, "location.search.endsWith('&r=sweep') && !!document.querySelector('.rg-over[data-sweep] .rg-handg')", timeout=25)
+        v = cdp.value(SWEEP)
+        c.ok(v[0] == "rg-sweep" and v[1] <= 0.5, "the hand sweeps to now in under half a second", str(v))
+        c.ok(bool(h.wait_for(cdp, "!document.querySelector('.rg-over[data-sweep]')", timeout=5)), "and only once")
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
+        cdp.call("Page.navigate", url=srv.url + f"?at={DATE}T11:40:00Z&off=7200&r=still#/")
+        h.wait_for(cdp, "location.search.endsWith('&r=still') && !!document.querySelector('.rg-over[data-sweep] .rg-handg')", timeout=25)
+        v = cdp.value(SWEEP)
+        c.ok(v[0] == "none", "under less motion the hand stands still", str(v))
+        cdp.call("Emulation.setEmulatedMedia", features=[])
+
+        if width == 375:
+            # The smallest phone in use: the sentence and the first plan are seen without scrolling.
+            cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=667, deviceScaleFactor=2, mobile=True)
+            open_at(f"{DATE}T11:40:00Z")
+            v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const nav = R('.tabbar, nav.tabs, nav'); return [R('.rg-line').bottom, R('.rg-item').top, R('.rg-item').bottom, Math.min(nav.top, innerHeight)]; })()")
+            c.ok(v[0] < v[3] and v[2] <= v[3], "375 x 667: the line and the first plan row without scrolling", str(v))
+            shot("short")
+            # One thing on the first screen is in the largest type.
+            v = cdp.value("""(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 1 && b.top < innerHeight && b.bottom > 0 && !e.closest('.sr-only, svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); });
+              const sizes = all.map((e) => parseFloat(getComputedStyle(e).fontSize)), top = Math.max(...sizes); return [top, all.filter((e, i) => sizes[i] === top).map((e) => e.className)]; })()""")
+            c.ok(len(v[1]) == 1, "one item on the first screen uses the largest type size", str(v))
         plans(USUAL)
         todos([])
         open_at(f"{DATE}T11:40:00Z")
