@@ -1514,7 +1514,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .bar-card .btn-quiet:focus-visible { outline: 2px solid var(--inv-accent); }
 .backup-bar { flex-wrap: wrap; row-gap: 0; padding-block-start: var(--sp-2); line-height: 1.3; }
 .backup-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto; }
-.backup-acts .btn-quiet { padding-inline: var(--sp-1); }
+.backup-acts .btn-quiet { min-inline-size: 44px; padding-inline: var(--sp-1); }
 .bar-card[data-bar="save"] { border-inline-start: 6px solid var(--inv-accent); }
 @media (min-width: 1024px) { .bar-card { inset-inline: var(--rail-w) 0; inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); max-inline-size: 600px; } }
 .bar-why { display: block; font-size: var(--fs-s); opacity: 0.85; margin-block-start: 2px; }
