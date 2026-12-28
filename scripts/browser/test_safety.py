@@ -121,7 +121,8 @@ def main():
             c.ok(cdp.value("window.__asked") == 1, "the browser was asked to keep the data, once")
             c.ok(h.wait_for(cdp, "document.getElementById('persist-space').textContent === 'Space used: about 2.5 MB, including the app itself.'", timeout=5), "the used space is shown")
             row = "[...document.querySelectorAll('.set-li')].find((l) => l.textContent.includes('Storage on this phone')).querySelector('.set-value').textContent"
-            c.ok(cdp.value(row) == ("Kept" if kept == "yes" else "Not guaranteed"), "the overview row agrees", cdp.value(row))
+            want = "Kept" if kept == "yes" else "Not guaranteed"
+            c.ok(h.wait_for(cdp, f"{row} === {want!r}", timeout=10), "the overview row agrees", cdp.value(row))
             narrow(f"Settings, {kept}")
             shot(f"settings-kept-{kept}", "#persist-card")
         c.ok("Anybody who holds it can read it." in cdp.value("document.getElementById('backup').textContent"), "the backup card says the file can be read")
@@ -275,7 +276,13 @@ def main():
         version = cdp.value("document.getElementById('version').textContent")
         stored = cdp.value("JSON.stringify(Object.entries(localStorage).sort())")
         cdp.call("Network.enable")
-        cdp.sleep(500)
+        # Count from a quiet second, so a late load of the screen is not taken for the button's.
+        for _ in range(10):
+            cdp.events.clear()
+            cdp.sleep(1000)
+            cdp.value("1")
+            if not any(e.get("method") == "Network.requestWillBeSent" for e in cdp.events):
+                break
         cdp.events.clear()
         tap("#fault-btn")
         copied = h.wait_for(cdp, "window.__copied", timeout=8)
