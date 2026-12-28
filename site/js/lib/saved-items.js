@@ -20,7 +20,7 @@ const HAS = {
 const holds = (rec) => {
   const d = rec && rec.data;
   if (!d || typeof d !== "object") return false;
-  if (Array.isArray(d.ops)) return fold(d).length > 0;
+  if (Array.isArray(d.ops)) return fold(d).some((i) => i.kind !== "tick"); // a tick outlives its removed habit
   return Object.hasOwn(HAS, rec.type) && HAS[rec.type](d);
 };
 

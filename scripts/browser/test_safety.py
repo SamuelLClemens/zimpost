@@ -133,7 +133,7 @@ def main():
         open_app()
         bar_is(True, "reminder shows with a saved item and no backup day")
         words = cdp.value("document.querySelector('.backup-bar').textContent")
-        c.ok("No backup yet." in words and "Anyone with the file can read it." in words, "it says there is no backup yet", words)
+        c.ok("No backup yet." in words and "The file you save is not locked." in words, "it says there is no backup yet", words)
         c.ok(cdp.value(LAST, wait=True) is None, "showing it writes no day")
         tap("[data-due-no]")
         cdp.value("document.dispatchEvent(new Event('visibilitychange')); true")

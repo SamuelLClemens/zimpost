@@ -31,6 +31,7 @@ eq(hasSaved([], [], [{ id: "c" }]), true, "a calendar");
 none([rec("todo", null), rec("notes", null), rec("weather", null)], "empty records");
 none([rec("weather", { at: 1, rows: [1] }), rec("glance", { key: "k", rec: {} })], "cached data only");
 none([rec("todo", { schema: 1, ops: [] })], "empty log");
+none([rec("habits", { schema: 1, ops: [op(1, { item: { kind: "tick", habit: "gone", date: "2026-01-01" } })] })], "a tick left by a removed habit");
 none([rec("todo", { schema: 1, ops: [op(1), { op: "del", id: "a", at: 2 }] })], "deleted item only");
 for (const type of ["todo", "shopping", "habits", "budget", "mycal", "calendar"]) one([rec(type, { schema: 1, ops: [op(1)] })], type + " item");
 none([rec("notes", { schema: 1, notes: [{ id: "n", text: "  " }, { id: "m", text: "x", deleted: true }] })], "blank and deleted notes");
