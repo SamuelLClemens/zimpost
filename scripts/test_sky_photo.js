@@ -43,7 +43,7 @@ store.set("skyPick", { night: "a-later-release", sunset: "sky-sunset" });
 eq("a name this release does not know shows the usual picture", [names()[4], names()[2], names()[3]], ["night-tatra.jpg", "sky-sunset.jpg", "sunset-lake.jpg"]);
 choice.set("sunset", "");
 eq("back to usual; the unknown name is kept", store.get("skyPick"), { night: "a-later-release" });
-for (const [light, all] of Object.entries(choice.CHOICES)) eq(`${light}: four pictures`, all.length, 4);
+for (const [light, all] of Object.entries(choice.CHOICES)) eq(`${light}: the pictures offered`, all.length, light === "night" ? 3 : 4);
 store.set("skyPick", { night: "sky-night" });
 
 // The store: only complete pictures go in, nothing twice, and a picture that left the app is removed.
