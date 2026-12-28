@@ -288,7 +288,7 @@
  "search.label": "Search notes, events, tasks, cards and settings",
  "search.loading": "Reading this phone...",
  "search.local": "Searched on this phone only. Nothing is sent anywhere.",
- "search.none": "Nothing matches. Check the spelling or try fewer words.",
+ "search.none": "Nothing matches. Check the spelling or try fewer words. To keep something new, add it in Calendar or Lists.",
  "backup.due": "No backup for a month. Anyone with the file can read it.",
  "backup.dueGo": "Back up",
  "backup.dueNever": "No backup yet. The file you save is not locked.",
