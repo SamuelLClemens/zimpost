@@ -3,7 +3,7 @@
 
 Run: python3 -I scripts/browser/test_search.py   (needs Chrome; about 25 s). Synthetic data only; SHOTS=dir saves screens.
 Real taps and typed text. One search at 375 px finds a note and an event (and a task), the hit words are marked,
-accents and capitals do not matter, a miss says so, a result opens the page that holds it, the typed words survive a
+accents and capitals do not matter, a miss says so, a result opens its own item, the typed words survive a
 visit to another tab, Clear and Escape reset the box, long groups fold behind "Show all", a setting is found by its
 label, nothing leaves the phone (no fetch, no request to another origin), no sideways scroll, every control 44 x 44.
 Every wait is asserted: wait_for returns quietly on a timeout.
@@ -147,15 +147,15 @@ def main():
         c.ok(small == [], "every row, button and the box are at least 44 x 44", str(small))
         c.ok(cdp.value("parseFloat(getComputedStyle(document.querySelector('#sr-q')).fontSize) >= 16"), "the box is 16 px or larger (no zoom on iPhone)")
 
-        # A result opens its page; the typed words survive the visit.
+        # A result opens its item; the typed words survive the visit.
         type_into_box(cdp, "lisbon")
         need("!!document.querySelector('.sr-group[data-k=event] .sr-row')", "lisbon again lists the events")
         c.ok(tap(cdp, "document.querySelector('.sr-group[data-k=event] .sr-row')"), "the first event is tapped")
-        need("location.hash === '#/calendar' && !!document.querySelector('.page:not([hidden]) [data-cid=c-calendar]')", "an event opens the Calendar page")
+        need("location.hash === '#/c/c-calendar' && !!document.querySelector('.page:not([hidden]) .find-hit')", "an event opens on the Calendar card, marked")
         cdp.value("location.hash = '#/search'; true")
         need("document.querySelector('#sr-q') && document.querySelector('#sr-q').value === 'lisbon' && document.querySelectorAll('.sr-row').length >= 3", "coming back, the typed words and the results are still there")
         c.ok(tap(cdp, "document.querySelector('.sr-group[data-k=note] .sr-row')"), "the note is tapped")
-        need("location.hash === '#/lists' && !!document.querySelector('.page:not([hidden]) [data-cid=c-notes]')", "a note opens the Lists page that holds Notes")
+        need("location.hash === '#/c/c-notes' && !!document.querySelector('.page:not([hidden]) .nts-ed textarea')", "a note opens in the Notes editor")
         cdp.value("location.hash = '#/search'; true")
         need("document.querySelector('#sr-q') && document.querySelector('#sr-q').value === 'lisbon'", "the search page is back with its words")
 

@@ -26,7 +26,9 @@ export function open(target) {
     if (Date.now() - start > 6000 || (shown && Date.now() - start > 3000)) { clearInterval(timer); return; }
     const host = document.querySelector(`.page[data-path="/c/${CSS.escape(cid)}"]:not([hidden])`);
     if (!host) return;
-    const el = host.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    // The list row wins over another place that shows the same thing (the calendar's time grid).
+    const at = `[data-id="${CSS.escape(id)}"]`;
+    const el = host.querySelector(`li${at}, li ${at}`) || host.querySelector(at);
     if (kind === "note" && !card) {
       if (el && el.classList.contains("nts-item")) { el.click(); clearInterval(timer); return; }
       // Another note is open (saved and closed with its own Done), or the list is short or in a folder.

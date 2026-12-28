@@ -1,5 +1,5 @@
 {
- "version": "69e89aafd7",
+ "version": "b252c59593",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -98,7 +98,7 @@
   "js/lib/news-ui.js": "4a14515df2dd",
   "js/lib/note-doc.js": "aa692a82505a",
   "js/lib/oauth-start.js": "88157099e0d3",
-  "js/lib/open-item.js": "3341b52ddf10",
+  "js/lib/open-item.js": "3cbe1f03a4b1",
   "js/lib/persist-request.js": "ec60421bc65b",
   "js/lib/pieces.js": "70d06094ae86",
   "js/lib/places-time.js": "a59efed8cf32",
