@@ -64,10 +64,11 @@ Three of them are from the six the owner chose on 2026-12-25; the licence is wha
 - A person's own photo (slice ZP-RD2-4) comes from the phone's photo picker, stays on the device, and never
   enters this folder or the repository.
 
-## Three more pictures, chosen by the owner on 2026-12-25 (not in the app yet)
-The owner allowed six downloads and wants all of them offered in Settings. Three are in the ring (above). The others wait in
-`docs/mockups/home-2026-12-25/sky-choices/` and move to `site/img/sky/` with slice HR-2. The licence is what each page said on 2026-12-25.
-Each original matched the checksum Wikimedia lists. Then: longest side 1,000 px, JPEG quality 60, camera details removed. No other edit.
+## Three more pictures, chosen by the owner on 2026-12-25 (offered in Settings since HR-2)
+The owner allowed six downloads and wants all of them offered in Settings. Three are in the ring (above). The other three are
+now in `site/img/sky/` too, copied from `docs/mockups/home-2026-12-25/sky-choices/` (no new download). The licence is what each
+page said on 2026-12-25. Each original matched the checksum Wikimedia lists. Then: longest side 1,000 px, JPEG quality 60,
+camera details removed. No other edit.
 
 | File | What it shows (looked at) | Source page | Author | Licence on the page | Bytes |
 |---|---|---|---|---|---|
@@ -78,3 +79,11 @@ Each original matched the checksum Wikimedia lists. Then: longest side 1,000 px,
 - First choice when nothing is chosen: `night-tatra.jpg` and `sunset-denali.jpg`, measured inside the ring. In
   `night-joshua.jpg` the tree stands where the reading is written.
 - The two present pictures (night and sunset) stay as choices too, so nothing is taken away.
+
+## Choosing (HR-2, Settings, "Sky pictures")
+- Sunset: `sunset-denali`, `sky-sunset`, `sunset-lake`, `sunset-valley`. Night: `night-tatra`, `sky-night`, `night-joshua`,
+  `night-joshua-wide` is in the repository but not offered: its page is marked "review needed" (held 2026-12-28 for the owner). Sunrise and day have one picture each.
+- "Usual" (nothing chosen) keeps each look's own: the ring Denali and Tatra, the sky header `sky-sunset` and `sky-night`.
+  A choice shows in both. With the lake chosen for sunset, the ring's dawn takes the valley.
+- The choice stays on the device (`site/js/lib/sky-choice.js`) and goes into the backup file.
+

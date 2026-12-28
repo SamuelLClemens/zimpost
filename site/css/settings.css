@@ -40,3 +40,15 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .find-hit { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r-ctl); }
 .sr-more { min-height: 44px; margin-top: var(--sp-2); }
 #bk-last + .wl-tools { margin-block-start: var(--sp-3); }
+
+/* Sky pictures (HR-2): the usual one as a wide button, then four pictures with their names under them. The choice
+   shows as a thick edge and a tick, never by colour alone. */
+.sky-h { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--fs-ui); font-weight: 700; }
+.sky-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.sky-opt { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; min-height: 44px; box-sizing: border-box; padding: var(--sp-1); font: inherit; font-size: var(--fs-ui); font-weight: 600; color: var(--text); background: var(--surface); border: 3px solid var(--line); border-radius: var(--r-ctl); cursor: pointer; }
+.sky-opt[data-sky-pick=""] { grid-column: 1 / -1; justify-content: center; align-items: center; }
+.sky-opt img { inline-size: 100%; block-size: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: var(--r-chip); background: var(--surface-2); }
+.sky-opt span { align-self: center; overflow-wrap: anywhere; }
+.sky-opt[aria-pressed="true"] { border-color: var(--text); }
+.sky-opt[aria-pressed="true"] span::before { content: "\2713\00a0"; }
+@media (min-width: 700px) { .sky-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
