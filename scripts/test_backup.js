@@ -66,6 +66,16 @@ const again = await backup.build({ store: s2, pieces: p2 });
 eq(JSON.parse(again).pieces, JSON.parse(text).pieces, "second backup has the same pieces");
 eq(JSON.parse(again).layout, JSON.parse(text).layout, "second backup has the same layout");
 
+// ---------- the chosen sky pictures go with the backup; a value of another shape is left out
+{
+  const pick = { night: "night-joshua", sunset: "sunset-lake" };
+  const made = JSON.parse(await backup.build({ store: mkStore({ ...seed, skyPick: pick }), pieces: mkPieces([]) }));
+  eq(made.settings.skyPick, pick, "the sky pictures are in the file");
+  const withPick = (v) => { const f = JSON.parse(JSON.stringify(made)); f.settings.skyPick = v; return backup.parse(JSON.stringify(f)); };
+  eq(withPick(pick).data.settings.skyPick, pick, "the sky pictures are read back");
+  for (const v of ["night-joshua", 1, null, ["a"], { night: "../x" }, { night: 4 }]) { const p = withPick(v); eq([p.ok, p.data.settings.skyPick], [true, undefined], "no such picture choice is left out: " + JSON.stringify(v)); }
+}
+
 // ---------- the look of Today (Ring or Line) goes with the backup; what is no such choice is left out
 {
   const withLook = (v) => { const f = JSON.parse(text); if (v === undefined) delete f.settings.look; else f.settings.look = v; return backup.parse(JSON.stringify(f)); };

@@ -26,7 +26,7 @@ const COLOURS = new Set(["sky", "navy", "purple", "green", "teal", "pink", "slat
 const BAD_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 // What the person chose. Keys are only ever added: an older app skips the ones it does not know, and a file without
 // them still restores. A value of a new key with the wrong shape is skipped, never a reason to refuse the file.
-const SETTING_KEYS = ["units", "fmt", "quiz", "foldN", "lang", "wxUnits", "newsTextOnly", "foldS", "look"];
+const SETTING_KEYS = ["units", "fmt", "quiz", "foldN", "lang", "wxUnits", "newsTextOnly", "foldS", "look", "skyPick"];
 const flat = (v, ok) => isObj(v) && Object.values(v).every(ok);
 const SHAPE = {
   lang: (v) => typeof v === "string" && v.length <= 10,
@@ -34,6 +34,7 @@ const SHAPE = {
   newsTextOnly: (v) => typeof v === "boolean",
   foldS: (v) => flat(v, (x) => x === 0 || x === 1),
   look: (v) => v === "ring" || v === "line",
+  skyPick: (v) => flat(v, (x) => typeof x === "string" && /^[a-z-]{1,30}$/.test(x)), // lib/sky-choice.js shows only names it knows
 };
 const MAX = { cards: 60, pieces: 2000, places: 40, calendars: 40 };
 const NOT_BACKUP = "That file is not a Zimpost backup. Nothing was changed.";
