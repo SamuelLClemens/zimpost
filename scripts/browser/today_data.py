@@ -3,6 +3,7 @@ Made-up words only. `cards12` swaps the fixture layout for 12 cards, the number 
 
 # Tasks: one due today (Now), one tomorrow, nine more over the week and a few undated (Later). Events: one tomorrow 17:00.
 SEED = """(async () => {
+  (await import('/js/lib/store.js')).set('lastExport', (await import('/js/lib/download.js')).stamp());   // no backup reminder here (test_safety.py covers it)
   const log = await import('/js/lib/cal-log.js'), pieces = await import('/js/lib/pieces.js');
   const add = (lg, item) => log.append(lg, {op: 'add', id: log.newId(), item});
   let todo = log.emptyLog();
