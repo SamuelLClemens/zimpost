@@ -40,8 +40,9 @@ export function dayItems({ tasks, events, today }) {
       const total = days * 1440 + endMin;
       if (earlier ? last >= today && total > 0 : total > start) end = total;
     }
-    if (e.date === today) { timed.push({ start, end, title: e.title }); continue; }
-    if (end !== null) timed.push({ start: 0, end, title: e.title, from: start }); // began earlier
+    const from = e.source ? { source: e.source } : {}; // the diary it came from: its colour and name on the ring
+    if (e.date === today) { timed.push({ start, end, title: e.title, ...from }); continue; }
+    if (end !== null) timed.push({ start: 0, end, title: e.title, from: start, ...from }); // began earlier
   }
   timed.sort((a, b) => a.start - b.start || (b.end || b.start) - (a.end || a.start) || (a.title < b.title ? -1 : 1));
   return { timed, allDay };

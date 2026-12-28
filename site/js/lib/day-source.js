@@ -3,6 +3,7 @@
 import * as places from "./places.js";
 import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
+import * as calList from "./cal-list.js";
 import { t } from "./i18n.js";
 import { timeText, prefs } from "./fmt-tap.js";
 
@@ -46,6 +47,15 @@ export function duration(min) {
 
 // Minutes the town's clock is ahead of this phone's (below 0: behind).
 export const zoneGap = (utcOffset, nowMs) => (finite(utcOffset) ? Math.round((utcOffset + new Date(nowMs).getTimezoneOffset() * 60) / 60) : 0);
+
+// The calendar of a plan, as the Calendar screen colours it: a diary by its entry in the list, the person's own events
+// ("Mine") and tasks in sunflower. `name` is typed by a person for a diary: it goes into the page as text only.
+export function calendarOf(x) {
+  if (x.task) return { colour: "sun", name: t("ring.tasks") };
+  if (!x.source) return { colour: "sun", name: t("ring.mine") };
+  const c = calList.get(x.source);
+  return { colour: c ? c.colour : "slate", name: c ? c.name : "" };
+}
 
 // A title typed in a right-to-left language keeps its own direction inside the English words around it.
 export const own = (text) => String.fromCharCode(0x2068) + text + String.fromCharCode(0x2069);

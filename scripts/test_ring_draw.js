@@ -40,5 +40,23 @@ const none = draw.inside(g, { temps: [], rain: [], now: 600, em: 16, large: fals
 ok((none.match(/<text/g) || []).length === 4 && !/rg-temp|rg-rain/.test(none), "no reading: the four hours and nothing invented");
 const holes = draw.inside(g, { temps: Array.from({ length: 24 }, (_, h) => (h < 8 ? null : h)), rain: Array(24).fill(null), now: 600, em: 16, large: false, tempText: String, hourText: String });
 ok(!/NaN|null/.test(holes), "hours without a reading leave a gap");
+// The moon never covers the sun, whatever their places and heights, also either side of midnight.
+for (const w of [288, 375, 640]) {
+  const g2 = draw.geometry(w, true, true);
+  for (let now = 0; now < 1440; now += 45) for (const offset of [-60, -8, 0, 8, 60]) for (const [ha, hb] of [[70, 70], [0, 0], [70, 30], [20, 25]]) {
+    const body = (alt) => ({ rises: [], sets: [], allUp: true, alt: () => alt });
+    const moon = { rises: [(now + offset + 1440) % 1440], sets: [], allUp: false, alt: () => hb };
+    for (const m of [body(hb), moon]) {
+      const out = draw.sky(g2, { sun: body(ha), moon: m, now, phase: { lit: 0.5, waxing: true } });
+      const sun = out.match(/class="rg-sun" cx="([\d.]+)" cy="([\d.]+)"/);
+      const face = out.match(/translate\(([\d.-]+) ([\d.-]+)\)/);
+      if (!sun || !face) continue;
+      const apart = Math.hypot(sun[1] - face[1], sun[2] - face[2]);
+      ok(apart >= 2 * g2.disc + 2, `${w}: moon clear of the sun at ${now}, offset ${offset}, heights ${ha}/${hb} (${apart.toFixed(1)})`);
+    }
+  }
+}
+const inked = draw.blocks(g, plansOnRing([{ start: 600, end: 660, title: "Secret", colour: "teal" }]), null, false, 0);
+ok(inked.includes('data-c="teal"') && !inked.includes("Secret"), "a piece carries its calendar colour and no name");
 if (bad) { print(`${bad} FAILED`); throw new Error("test_ring_draw failed"); }
 print("ring draw ok");

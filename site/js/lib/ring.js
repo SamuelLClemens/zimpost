@@ -17,7 +17,7 @@ import { weatherKey, sourceHour, asOfNow, describe } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
-import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
+import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own, calendarOf } from "./day-source.js";
 import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
@@ -141,6 +141,7 @@ export async function mount(hello, { alive, onFail }) {
       seen.set(id, (seen.get(id) || 0) + 1);
       p.key = `${id}#${seen.get(id)}`;
       p.over = isOver(p, now);
+      Object.assign(p, calendarOf(p));
       if (p.a >= end) { group = []; end = -1; }
       p.group = group;
       group.push(p);
@@ -302,7 +303,7 @@ export async function mount(hello, { alive, onFail }) {
   // A ticked task leaves the ring (dayItems skips it) and stays in the sheet, struck through.
   const doneToday = (today) => (Array.isArray(data.tasks) ? data.tasks : [])
     .filter((x) => x && x.done && x.due === today && typeof x.text === "string" && x.text && toMin(x.time) !== null)
-    .map((x) => ({ task: x, title: x.text, start: toMin(x.time), done: true }));
+    .map((x) => ({ task: x, title: x.text, start: toMin(x.time), done: true, ...calendarOf({ task: x }) }));
 
   const drawRows = (now, wx, nowMs, today, allDay) => {
     if (!data.loaded || !ready) return;
@@ -312,16 +313,22 @@ export async function mount(hello, { alive, onFail }) {
     // What a person typed (a title) is never part of this markup: it goes in as text once the rows are there.
     const tick = (x) => `<button type="button" class="rg-tick" data-act="${x.done ? "reopen" : "done"}" data-id="${esc(x.task.id)}" data-pid="${esc(x.task.pid)}" data-key="tick:${esc(x.task.id)}"><span>${x.done ? line("check") : ""}</span></button>`;
     const chip = (x) => `<span class="rg-chip">${line(x.done ? "check" : x.task ? "list" : "calendar")}</span>`;
-    const item = (x) => {
-      const pair = x.group?.length > 1;
-      const near = pair ? (x.group[0] === x ? ' data-at="first"' : x.group.at(-1) === x ? ' data-at="last"' : "") : "";
-      const open = `<li class="rg-item${pair ? " rg-pair" : ""}"${near} data-kind="${x.task ? "task" : "event"}" data-s="${x.done ? "done" : x === up ? "next" : x.over ? "gone" : ""}">`;
+    // With a diary among them the rows say which calendar each is from; with none, the chip's sign tells a task from a plan.
+    const named = plans.some((p) => p.source);
+    const said = named ? `<span class="rg-cal" dir="auto"></span>` : "";
+    // The bar joins rows that stand next to each other in one group and are on the ring at the same time.
+    const item = (x, i, list) => {
+      const before = x.group && list[i - 1]?.group === x.group;
+      const after = x.group && list[i + 1]?.group === x.group;
+      const pair = before || after;
+      const near = pair ? (!before ? ' data-at="first"' : !after ? ' data-at="last"' : "") : "";
+      const open = `<li class="rg-item${pair ? " rg-pair" : ""}"${near} data-kind="${x.task ? "task" : "event"}" data-c="${x.colour}" data-s="${x.done ? "done" : x === up ? "next" : x.over ? "gone" : ""}">`;
       const time = `<time>${esc(clockWords(startOf(x)))}</time>`;
-      if (x.done) return `${open}<div class="rg-done">${chip(x)}<span class="rg-tt" dir="auto"></span>${time}</div>${tick(x)}</li>`;
+      if (x.done) return `${open}<div class="rg-done">${chip(x)}<span class="rg-tt" dir="auto"></span>${time}${said}</div>${tick(x)}</li>`;
       const until = x.end === null || long(x, now) ? "" : t(x.start <= now && !x.over ? "ring.nowTo" : "ring.to", { time: clockWords(x.end) });
       // No length for a task, a point, or what began on an earlier day: none would be true.
       const length = x.end !== null && x.from === undefined && x.end - x.start < DAY ? `<span class="rg-len">${esc(duration(x.end - x.start))}</span>` : "";
-      return `${open}<button type="button" class="rg-row" data-n="${plans.indexOf(x)}" data-s="${x === up ? "next" : x.over ? "gone" : ""}" aria-pressed="false">${chip(x)}<span class="rg-tt" dir="auto"></span>${time}<small>${esc(until)}</small></button>${x.task ? tick(x) : length}</li>`;
+      return `${open}<button type="button" class="rg-row" data-n="${plans.indexOf(x)}" data-s="${x === up ? "next" : x.over ? "gone" : ""}" aria-pressed="false">${chip(x)}<span class="rg-tt" dir="auto"></span>${time}<small>${esc(until)}</small>${said}</button>${x.task ? tick(x) : length}</li>`;
     };
     const all = [...plans, ...done];
     const shown = []; // the items in the order of their rows
@@ -354,7 +361,7 @@ export async function mount(hello, { alive, onFail }) {
       if (words.length) note(words.join(" "));
     }
     html += notes.join("");
-    const key = JSON.stringify([html, shown.map((x) => x.key ?? x.title)]);
+    const key = JSON.stringify([html, shown.map((x) => [x.key ?? x.title, x.name])]);
     if (drawn.rows !== key) {
       const held = rows.contains(document.activeElement) ? document.activeElement.dataset.key : undefined;
       drawn.rows = key;
@@ -362,6 +369,8 @@ export async function mount(hello, { alive, onFail }) {
       rows.querySelectorAll(".rg-item").forEach((li, i) => {
         const x = shown[i];
         li.querySelector(".rg-tt").textContent = x.title; // a name a person typed is text, never markup
+        const cal = li.querySelector(".rg-cal");
+        if (cal) cal.textContent = x.name; // a diary's name is typed too
         const row = li.querySelector(".rg-row");
         if (row) row.dataset.key = x.key;
         const box = li.querySelector(".rg-tick");
@@ -457,7 +466,7 @@ export async function mount(hello, { alive, onFail }) {
     picked = key;
     draw();
     const p = plans.find((x) => x.key === key);
-    if (say) q(".rg-picked").textContent = p ? `${clockWords(startOf(p))}, ${own(p.title)}` : "";
+    if (say) q(".rg-picked").textContent = p ? `${clockWords(startOf(p))}, ${own(p.title)}${p.source ? `, ${own(p.name)}` : ""}` : "";
   };
   // The plans at a point of the ring, the nearest first: those that hold the minute, else the nearest within a finger.
   const plansAt = (x, y) => {
