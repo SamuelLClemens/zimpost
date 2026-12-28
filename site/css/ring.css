@@ -123,6 +123,18 @@
 .rg-pair::before { content: ""; position: absolute; inset-inline-start: -8px; inline-size: 3px; inset-block: 0; background: var(--text); }
 .rg-pair[data-at="first"]::before { inset-block-start: 11px; }
 .rg-pair[data-at="last"]::before { inset-block-end: 11px; }
+/* RAIN-1: rain is seen: the word in a cloud, drops under the temperature, a drop on a plan in a rainy hour. */
+.rg-c2[data-rain] > span { position: relative; justify-self: end; margin-block-start: 28px; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-pill); --rain-cloud: color-mix(in srgb, var(--cal-sky) 26%, var(--bg)); background: var(--rain-cloud); color: var(--text); isolation: isolate; }
+.rg-c2[data-rain] > span::before { content: ""; position: absolute; z-index: -1; inset-block-start: -13px; inset-inline-start: 36%; inline-size: 30px; block-size: 30px; border-radius: 50%; background: inherit; box-shadow: -22px 8px 0 -6px var(--rain-cloud), 22px 7px 0 -5px var(--rain-cloud); }
+.rg-c2[data-rain] .rg-unit { position: relative; }
+.rg-c2[data-rain] .rg-unit::after, .rg-drop { content: ""; inline-size: 7px; block-size: 7px; border-radius: 0 50% 50% 50%; background: var(--cal-sky); rotate: 30deg; }
+.rg-c2[data-rain] .rg-unit::after { position: absolute; inset-block-start: 34px; inset-inline-end: 16px; box-shadow: -11px -2px 0 -1px var(--cal-sky), -18px 12px 0 var(--cal-sky); }
+.rg-drop { display: inline-block; margin-inline-start: var(--sp-1); }
+.rg[data-flow] .rg-c2[data-rain] > span { justify-self: start; }
+@media (prefers-reduced-motion: no-preference) {
+  .rg-c2[data-rain] .rg-unit::after { animation: rg-rain-fall 0.9s ease-in 3; }
+  @keyframes rg-rain-fall { from { translate: 0 -4px; opacity: 0; } }
+}
 @media (prefers-reduced-motion: no-preference) {
   .rg-tick[data-burst] span { animation: rg-burst 420ms ease-out; }
   @keyframes rg-burst { 0% { transform: scale(0.6); box-shadow: 0 0 0 0 var(--up); } 60% { transform: scale(1.15); } 100% { transform: none; box-shadow: 0 0 0 10px transparent; } }

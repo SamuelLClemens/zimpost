@@ -159,6 +159,17 @@ export function nextRain(hours, now) {
   return { run: { from: real[a].min, to: real[b].min + 60 }, unknown };
 }
 
+// Which of the 24 hours bring rain: at least WET_MM of water that is not mostly snow. Unknown is not rain.
+export function rainHours(hours) {
+  const snow = values(hours, "snow");
+  return values(hours, "rain").map((mm, i) => finite(mm) && mm >= WET_MM && !(snow[i] > 0 && (snow[i] * 10) / 7 >= mm / 2));
+}
+// Whether rain falls while a plan runs, by its real times cut to today; a plan without an end is its start minute.
+export function rainDuring(wet, start, end) {
+  const to = Math.min(DAY, end === null ? start + 1 : Math.max(end, start + 1));
+  return wet.some((w, h) => w && h * 60 < to && h * 60 + 60 > start);
+}
+
 // ---- Plans -----------------------------------------------------------------------
 // Over at its own end, not at the end of its piece (a short plan is drawn longer than it is); a plan without an end is
 // over when its piece is.

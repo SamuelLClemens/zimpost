@@ -482,6 +482,7 @@
  "ring.wetAt": "{what} at {time}",
  "ring.wetUntil": "{what} until {time}",
  "ring.clear": "Clear",
+ "ring.rainPlan": "rain expected",
  "ring.someCloud": "Some cloud",
  "ring.cloudy": "Cloudy",
  "ring.unit": "switch to {unit}",

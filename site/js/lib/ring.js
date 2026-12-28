@@ -18,7 +18,7 @@ import { makeFmt } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
 import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own, calendarOf } from "./day-source.js";
-import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver } from "./ring-calc.js";
+import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
 import { lightAt, addressOf, keepPictures } from "./sky-photo.js";
@@ -129,7 +129,7 @@ export async function mount(hello, { alive, onFail }) {
       const c = between(cover(hours), now);
       icon = c === null ? describe(current?.code, current?.isDay !== false).icon : c >= 25 ? "cloud" : sunAlt(nowMs, place.lat, place.lon) > 0 ? "sun" : "moon";
     }
-    return { rec, temps, rain: mm, cloud: cover(hours), word, icon, temp: finite(current?.temp) ? current.temp : between(temps, now) };
+    return { rec, temps, wet: rainHours(hours), rain: mm, cloud: cover(hours), word, icon, temp: finite(current?.temp) ? current.temp : between(temps, now) };
   };
   const readPlans = (timed, now) => {
     const seen = new Map();
@@ -153,12 +153,14 @@ export async function mount(hello, { alive, onFail }) {
   const long = (p, now) => p.end !== null && p.end - now >= DAY; // ends on another day: a time alone would mislead
 
   // ---- The parts -------------------------------------------------------------------
-  const drawFacts = (date, wx, hues) => {
+  const drawFacts = (date, wx, hues, now) => {
     const day = d(date, { weekday: "long" });
     const month = d(date, { day: "numeric", month: "long" });
     put("c1", `<b>${esc(day)}</b><span>${esc(month)}</span>`, q(".rg-c1"));
     q(".rg-c1").setAttribute("aria-label", t("today.dateLink", { date: `${day} ${month}` }));
     q(".rg-c2").hidden = !wx?.temps;
+    // The word in a cloud and drops under the figure, only while rain is still to come or falling.
+    q(".rg-c2").toggleAttribute("data-rain", Boolean(wx?.wet?.some((w, h) => w && h * 60 + 60 > now)));
     if (wx?.temps) {
       const fmt = makeFmt(units.get());
       const btn = q(".rg-unit");
@@ -203,7 +205,7 @@ export async function mount(hello, { alive, onFail }) {
         if (!el.offsetWidth) continue;
         const words = document.createRange();
         words.selectNodeContents(el);
-        const b = el.matches("svg") ? el.getBoundingClientRect() : words.getBoundingClientRect();
+        const b = el.matches("svg, [data-rain] > span") ? el.getBoundingClientRect() : words.getBoundingClientRect();
         const dx = Math.max(b.left - x, x - b.right, 0);
         if (dx < reach) short = Math.max(short, Math.sqrt(reach ** 2 - dx ** 2) - (above ? y - b.bottom : b.top - y));
       }
@@ -316,6 +318,7 @@ export async function mount(hello, { alive, onFail }) {
     // With a diary among them the rows say which calendar each is from; with none, the chip's sign tells a task from a plan.
     const named = plans.some((p) => p.source);
     const said = named ? `<span class="rg-cal" dir="auto"></span>` : "";
+    const drop = (x) => (!x.over && wx?.wet && rainDuring(wx.wet, x.start, x.end) ? ` <i class="rg-drop" role="img" aria-label="${esc(t("ring.rainPlan"))}"></i>` : "");
     // The bar joins rows that stand next to each other in one group and are on the ring at the same time.
     const item = (x, i, list) => {
       const before = x.group && list[i - 1]?.group === x.group;
@@ -328,7 +331,7 @@ export async function mount(hello, { alive, onFail }) {
       const until = x.end === null || long(x, now) ? "" : t(x.start <= now && !x.over ? "ring.nowTo" : "ring.to", { time: clockWords(x.end) });
       // No length for a task, a point, or what began on an earlier day: none would be true.
       const length = x.end !== null && x.from === undefined && x.end - x.start < DAY ? `<span class="rg-len">${esc(duration(x.end - x.start))}</span>` : "";
-      return `${open}<button type="button" class="rg-row" data-n="${plans.indexOf(x)}" data-s="${x === up ? "next" : x.over ? "gone" : ""}" aria-pressed="false">${chip(x)}<span class="rg-tt" dir="auto"></span>${time}<small>${esc(until)}</small>${said}</button>${x.task ? tick(x) : length}</li>`;
+      return `${open}<button type="button" class="rg-row" data-n="${plans.indexOf(x)}" data-s="${x === up ? "next" : x.over ? "gone" : ""}" aria-pressed="false">${chip(x)}<span class="rg-tt" dir="auto"></span>${time}<small>${esc(until)}${drop(x)}</small>${said}</button>${x.task ? tick(x) : length}</li>`;
     };
     const all = [...plans, ...done];
     const shown = []; // the items in the order of their rows
@@ -415,7 +418,7 @@ export async function mount(hello, { alive, onFail }) {
     put("over", art.past(geo, now) + (hues ? art.horizons(geo, hues.sun) : "") + art.blocks(geo, plans, star, Boolean(mine), now)
       + art.inside(geo, { temps: wx?.temps || [], rain: wx?.rain || [], now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.hand(geo, now), q(".rg-over"));
 
-    drawFacts(date, wx, hues);
+    drawFacts(date, wx, hues, now);
     clear();
     drawPicture(nowMs, wx, now);
     drawCentre(star, now, hues);
