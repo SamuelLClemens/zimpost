@@ -185,7 +185,14 @@ export async function mount(hello, { alive, onFail }) {
   const clear = () => {
     stage.style.removeProperty("--rg-top");
     stage.style.removeProperty("--rg-foot");
+    root.removeAttribute("data-tall");
     if (root.hasAttribute("data-flow")) return;
+    // A day name wider than its corner (large text on a small phone): the right corner moves under the left one.
+    const day = q(".rg-c1 b");
+    if (day && day.scrollWidth > day.clientWidth + 1) {
+      root.setAttribute("data-tall", "");
+      stage.style.setProperty("--rg-head", `${q(".rg-c1").offsetTop + q(".rg-c1").offsetHeight}px`);
+    }
     const m = ring.getBoundingClientRect();
     const [x, y] = [m.left + m.width / 2, m.top + m.height / 2];
     const reach = geo.R + (root.hasAttribute("data-plain") ? 8 * geo.k : geo.lift + geo.disc) + 2; // the hand, or the sun and the moon
@@ -433,9 +440,10 @@ export async function mount(hello, { alive, onFail }) {
   document.addEventListener("visibilitychange", onShow);
   for (const name of WINDOW_EVENTS) window.addEventListener(name, draw);
   const timer = setInterval(draw, MIN);
-  let width = 0;
-  const watch = new ResizeObserver(() => { if (ring.clientWidth !== width) { width = ring.clientWidth; draw(); } });
+  let width = "";
+  const watch = new ResizeObserver(() => { const next = `${ring.clientWidth} ${q(".rg-c1").offsetHeight}`; if (next !== width) { width = next; draw(); } });
   watch.observe(ring);
+  watch.observe(q(".rg-c1")); // its height follows the text size
   document.fonts?.ready.then(() => { drawn.fonts = 1; draw(); }, () => {});
   if (pid) {
     const reread = () => readingOf(pid).then((s) => { stored = s; ready = true; draw(); });

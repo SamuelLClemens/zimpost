@@ -15,7 +15,7 @@ a { color: var(--accent); }
 .brand { margin: 0; line-height: 0; }
 .brand-home { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-inline-start: -6px; border-radius: var(--r-pill); }
 /* The icon file has a wide dark margin: only its round mark is shown, about 32 px. */
-.brand-home img { display: block; width: 52px; height: 52px; margin: -4px; clip-path: circle(31%); }
+.brand-home::before { content: ""; flex: none; width: 52px; height: 52px; margin: -4px; background: url("../icons/icon-192.png") center / contain no-repeat; clip-path: circle(31%); }
 /* Four-stripe band under the page header: today, money, world, home (PLAN section 7). */
 .band { height: var(--stripe-h); background: var(--stripes); }
 /* Header links of the pages that still use a nav in the top bar (Checkup, 404). */
@@ -43,11 +43,15 @@ html[data-grow] .tabbar { view-transition-name: zp-tabs; }
 .more-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pill); text-decoration: none; }
 /* Tab bar (look D): five tabs, 64 px tall, a pill behind the icon of the open tab, clear of the home indicator.
    At 1024 px and wider it becomes a side rail on the start side (the right in Hebrew). */
-.tabbar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
+.tabbar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   padding-block-end: env(safe-area-inset-bottom); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   background: var(--surface); border-block-start: 1px solid var(--line); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-block-size: var(--tab-h); min-inline-size: 44px;
   color: var(--muted); font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
+/* Large text: a long tab word breaks inside its tab and never widens the page. */
+.tab-label { max-inline-size: 100%; text-align: center; overflow-wrap: anywhere; }
+/* The date stays on one line: with large text it stops growing where the tab ends. */
+.tab [data-i18n="shell.today"] { white-space: nowrap; font-size: min(1em, 4.8vw); }
 .tab-ic { display: inline-flex; box-sizing: content-box; padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); }
 .tab-ic svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tab[aria-current="page"] { color: var(--text); font-weight: 700; }

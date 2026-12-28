@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness as h
 import test_news_screen as news
+from test_ring import widen
 import today_fixture as fx
 
 ROUTES = ["/", "/news", "/calendar", "/lists", "/more", "/settings", "/search", "/bin", "/privacy"]
@@ -42,6 +43,18 @@ FLOW = """(() => { const a = [...document.querySelectorAll('header.top a')].map(
   return {sw: document.documentElement.scrollWidth, W, over, inside: a.every((r) => r.left >= -6 && r.right <= W + 1),
     date: ((e) => e.getBoundingClientRect().width <= e.parentElement.clientWidth + 1)(document.querySelector('.tabbar .tab-label')),
     wide: [...document.querySelectorAll('.tab-label')].filter((e) => e.getBoundingClientRect().width > e.parentElement.clientWidth + 1).map((e) => e.textContent)}; })()"""
+# The words of the two top corners of the ring do not touch or leave the screen; the date of the tab is one line.
+HEAD = """(() => { const rects = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth).flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return e.matches('svg') ? [e.getBoundingClientRect()] : [...r.getClientRects()]; });
+  const a = rects('.rg-c1 > *'), b = rects('.rg-c2 > span, .rg-unit, .rg-wx svg'), W = document.documentElement.clientWidth;
+  const hit = a.some((p) => b.some((q) => p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1));
+  const t = document.querySelector('.tabbar [data-i18n="shell.today"]'), h = t.getBoundingClientRect().height;
+  return {clear: a.length > 0 && b.length > 0 && !hit && a.concat(b).every((r) => r.left >= -1 && r.right <= W + 1), line: h < parseFloat(getComputedStyle(t).fontSize) * 1.8, h}; })()"""
+LEVEL = """(() => { const p = document.querySelector('.day-wx-say'), i = p.querySelector('.day-wx-go svg').getBoundingClientRect(); const r = document.createRange();
+  r.selectNode([...p.childNodes].find((n) => n.nodeType === 3)); const l = r.getClientRects()[0]; return Math.round((i.top + i.bottom) / 2 - (l.top + l.bottom) / 2); })()"""
+# The logo is a CSS background: its file has to load.
+LOGO = """(async () => { const a = document.querySelector('.brand-home'); if (a.querySelector('img')) return false;
+  const m = getComputedStyle(a, '::before').backgroundImage.match(/url\("(.+)"\)/); if (!m) return false;
+  const i = new Image(); i.src = m[1]; await i.decode(); return i.naturalWidth > 0; })()"""
 BIG = "(() => { for (const [k, v] of [['small', 13], ['ui', 15], ['body', 17], ['title', 22], ['display', 28], ['hero', 48]]) document.documentElement.style.setProperty('--fs-' + k, v * 2 + 'px'); window.dispatchEvent(new Event('resize')); return true; })()"
 
 
@@ -80,6 +93,8 @@ def main():
     tmp = tempfile.mkdtemp(prefix="zp-header-")
     c = h.Checks("header-375")
     h.build_release(Path(tmp) / "site")
+    if os.environ.get("FONT") == "wide":
+        widen(Path(tmp) / "site")
     srv = h.Server(Path(tmp) / "site")
     chrome, profile, cdp = h.start_chrome(375, 812)
     day = f"{h.today():%b} {h.today().day}"
@@ -103,7 +118,7 @@ def main():
         names = cdp.value(NAMES)
         c.ok([n[0] for n in names] == ["Zimpost, home", "Search", "Settings"] and all(not n[1] for n in names), "the header has the logo, Search and Settings as named pictures, no words", str(names))
         c.ok(all(n[2] >= 44 and n[3] >= 44 for n in names), "each is at least 44 x 44", str(names))
-        c.ok(cdp.value("document.querySelector('.brand-home img').naturalWidth > 0"), "the logo picture is drawn")
+        c.ok(cdp.value(LOGO, wait=True) is True, "the logo picture is drawn, and it is not a page picture (text-only News has none)")
         tab = cdp.value("(() => { const a = document.querySelector('.tabbar .tab[data-nav=\"/\"]'); return [a.textContent.trim(), a.getAttribute('aria-label')]; })()")
         c.ok(tab == [day, f"Today, {day}"], "the Today tab shows the date and keeps the word in its name", str(tab))
         cdp.value("document.querySelector('.tabbar .tab-label').textContent = 'old'; document.dispatchEvent(new Event('visibilitychange')); true")
@@ -185,6 +200,9 @@ def main():
         line = "!!document.querySelector('a.today-when .today-date') && !!document.querySelector('.day-wx-go svg')"
         go(cdp, srv.url + "?l=1#/", line)
         h.settle(cdp, 800, 8000)
+        shoot(cdp, "line")
+        off = cdp.value(LEVEL)
+        c.ok(abs(off) <= 4, "the weather icon of the Line is level with its sentence", str(off))
         v = tap_on(cdp, c, ".day-wx-go", "the weather icon of the Line")
         c.ok(v.get("href") == "#/c/c-weather" and v.get("label") == "Open weather", "it is named and points at the card of that town", str(v))
         need(cdp, c, "document.body.dataset.route === '/c/c-weather'", "a tap on it opens the weather card")
@@ -206,9 +224,12 @@ def main():
             h.settle(cdp, 600, 8000)
             f = cdp.value(FLOW)
             if size:
-                px = cdp.value("parseFloat(getComputedStyle(document.querySelector('.tab-label')).fontSize)")
-                c.ok(px >= 26, f"{label}: the large text is in force", str(px))
-            c.ok(f["sw"] <= f["W"] and not f["over"] and f["inside"] and f["date"], f"{label}: header and date tab fit, nothing overlaps, no sideways scroll", str(f))
+                px = cdp.value("parseFloat(getComputedStyle(document.querySelector('.rg-c1 b')).fontSize)")
+                c.ok(px >= 40, f"{label}: the large text is in force", str(px))
+            c.ok(f["sw"] <= f["W"] and not f["over"] and f["inside"] and f["date"] and not f["wide"], f"{label}: header and tabs fit, nothing overlaps, no sideways scroll", str(f))
+            head = cdp.value(HEAD)
+            c.ok(head["clear"] and head["line"], f"{label}: the day and the weather stay apart, the date tab is one line", str(head))
+            shoot(cdp, f"reflow-{width}-{'rtl' if rtl else 'ltr'}-{size or 'x1'}")
             if rtl:
                 left = cdp.value("[document.querySelector('.brand-home').getBoundingClientRect().left, document.querySelector('.top-link').getBoundingClientRect().left]")
                 c.ok(left[0] > left[1], f"{label}: the logo stands at the right", str(left))
@@ -216,7 +237,8 @@ def main():
 
         # The two plain pages have the logo too.
         for page in ("checkup/", "404.html"):
-            go(cdp, srv.url + page, "!!document.querySelector('.brand-home img') && document.querySelector('.brand-home img').naturalWidth > 0")
+            go(cdp, srv.url + page, "document.readyState === 'complete' && !!document.querySelector('.brand-home')")
+            c.ok(cdp.value(LOGO, wait=True) is True, f"the logo is drawn on {page}")
             tap_on(cdp, c, ".brand-home", f"the logo on {page}")
             need(cdp, c, "location.pathname === '/' && !!document.querySelector('.tabbar')", f"a tap on it on {page} goes home")
 

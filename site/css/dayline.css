@@ -38,7 +38,8 @@
 .day-wx { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 .day-wx p { margin: 0; overflow-wrap: anywhere; }
 .day-wx-say { display: flow-root; color: var(--text); }
-.day-wx-go { float: inline-start; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-inline-end: var(--sp-2); color: var(--text); }
+.day-wx-say:has(.day-wx-go) { padding-block-start: calc(22px - 0.75em); }
+.day-wx-go { margin-block-start: calc(0.75em - 22px); float: inline-start; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-inline-end: var(--sp-2); color: var(--text); }
 .day-wx-pic { margin-inline: 15px; cursor: pointer; touch-action: manipulation; }
 .wx-svg, .wx-curve { display: block; overflow: visible; }
 .wx-night { fill: var(--surface-2); }
