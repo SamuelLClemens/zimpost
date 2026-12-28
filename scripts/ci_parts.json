@@ -11,7 +11,11 @@
   {"name": "Stock page and tile (look D, 48 px price, arrow and sign, range switch with no request, no red, standing line, News card bar)",
    "run": ["python3 -I scripts/browser/test_stocks_page.py"]},
   {"name": "Loading shapes and pressed state (ZP-C12b, 375 px)",
-   "run": ["python3 -I scripts/browser/test_c12b.py"]}
+   "run": ["python3 -I scripts/browser/test_c12b.py"]},
+  {"name": "The weather of the day on Today (ZP-MP-1b, 375 px, fixed clock and zone)",
+   "run": ["python3 -I scripts/browser/test_daywx.py"]},
+  {"name": "Back up, then restore on an emptied phone (MP-3, a second new profile)",
+   "run": ["python3 -I scripts/browser/test_backup_empty.py"]}
  ]},
  {"title": "steady pages, the dayline and Today", "steps": [
   {"name": "Pages do not jump while they load (six screens, fast and slow files, 375 and 1440 px)",
@@ -21,7 +25,11 @@
   {"name": "Today (look D, 375 x 812 with insets and 1440 px, fold, order, labels, font sizes)",
    "run": ["python3 -I scripts/browser/test_today.py", "WIDTH=1440 python3 -I scripts/browser/test_today.py"]},
   {"name": "Today tiles say something true (title lines, Not set up yet row, layout shift, 375 and 1440 px)",
-   "run": ["python3 -I scripts/browser/test_today_tiles.py", "WIDTH=1440 python3 -I scripts/browser/test_today_tiles.py"]}
+   "run": ["python3 -I scripts/browser/test_today_tiles.py", "WIDTH=1440 python3 -I scripts/browser/test_today_tiles.py"]},
+  {"name": "Card pages and the way home (ZP-RD1, 375, 820, 1180 and 1440 px)",
+   "run": ["python3 -I scripts/browser/test_card_pages.py"]},
+  {"name": "Picture guard (LOOK-0, Today at 375 px, light and dark, first screen and whole page against the stored pictures, planted shift of 3 px seen)",
+   "run": ["python3 -I scripts/browser/test_look.py"]}
  ]},
  {"title": "settings, accessibility and news", "steps": [
   {"name": "Settings, Tools and Checkup (look D, 375 and 1440 px, light, dark, right to left, 44 px targets, 4.5:1, More links, search by label only, secret rows Set or Not set)",
@@ -81,6 +89,8 @@
   {"name": "First run (look D, four steps, Add all, Skip for now on every step, calendar link never leaves the page, 375 and 1440 px, light, dark, right to left)",
    "run": ["python3 -I scripts/browser/test_first_run.py"]},
   {"name": "Typeface (self-hosted Fraunces really draws the date, no outside request, offline, fits with and without the file)",
-   "run": ["python3 -I scripts/browser/test_font.py"]}
+   "run": ["python3 -I scripts/browser/test_font.py"]},
+  {"name": "The look D shell (ZP-UI2, five tabs, side rail, routes, insets, focus, contrast, 375 px)",
+   "run": ["python3 -I scripts/browser/test_shell.py"]}
  ]}
 ]

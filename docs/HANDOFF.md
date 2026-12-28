@@ -33,6 +33,12 @@
 - Open: five test files ran in no job before and still do not (`NOT_IN_CI` in the guard): owner decision. The planted-fault run and the clean run in CI are still to do.
 - `test_past_installs.py` waits for the worker, not for 3 s.
 
+## ENG-2 with LOOK-0 (branch `feat/eng-2-own-clock`, built 2026-12-27, not pushed)
+- `harness.py` gives every tab one clock (2026-12-16 12:00 UTC, running on) and the zone UTC; `ZP_CLOCK=HH:MM` moves it. Python code uses `h.now()`. Guard `clock` (`scripts/check_clock.py`) refuses the machine's clock and a tab opened by hand. No test is left on the real clock.
+- `test_today.py` has the 23:40 case. Four of the five tests no job ran, and `test_look.py`, are steps now (43 files, 64 commands). `test_mp3.py` is not: it failed 2 of 10 local runs (very long title, no Next rows; cause not found). `test_steady.py` failed 3 of 16 (the app did not start after a load; cause not found, not seen in 3 runs on main).
+- LOOK-0: `test_look.py` compares Today at 375 px, light and dark (first screen and whole page), with `scripts/fixtures/look/*.darwin.png`; allowed difference 0 pixels, from 20 clean runs on a Mac. `MAKE=1` writes new pictures.
+- The owner approved the Linux pictures (2026-12-28); they were made in CI and are stored with the Mac ones. A failed picture guard keeps its pictures as the artifact `look-candidates` (3 days). `BACKLOG.md` has a byte limit (60,000).
+
 ## Next session prompt
 > Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
 > 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.

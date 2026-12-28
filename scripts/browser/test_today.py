@@ -8,6 +8,8 @@ Checks: Now above the fold with the right task; Next holds two rows; the folded 
 card, two columns on a phone; a tap opens a tile at full width and writes nothing to the layout; Done, This evening and Add
 write through the real pieces; no control under 44 px; no sideways scroll; layout shift of four loads (median under 0.1);
 reduced motion stops the animations; a moved card keeps the person's own order; Calendar, Lists and More still draw cards.
+Second case (ENG-2), 375 px only: the same page opened at 23:40, when the diary event of 25 minutes later falls on the
+next day; both Next items stay above the tab bar (721 against a limit of 713 before the DS-1A fix).
 """
 import base64
 import json
@@ -48,6 +50,43 @@ MEASURE = """(() => {
     h2: [...page.querySelectorAll('h2, h3')].map((e) => e.tagName).join(''),
   };
 })()"""
+
+
+def late_evening(c, srv, dark):
+    """Today at 23:40 on a phone: the event 25 minutes on is tomorrow's, so the task is Now and both Next items show."""
+    chrome, profile, cdp = h.start_chrome(375, 812, clock="23:40")
+    try:
+        cdp.call("Emulation.setFocusEmulationEnabled", enabled=True)
+        cdp.call("Emulation.setSafeAreaInsetsOverride", insets={"top": 47, "bottom": 34, "left": 0, "right": 0})
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=news.STUB)
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=fx.STUB)
+        cdp.call("Page.navigate", url=srv.url)
+        h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
+        cdp.value(fx.SETUP, wait=True)
+        h.settle(cdp, 600, 8000)
+        cdp.value(fx.SETUP, wait=True)
+        cdp.value(data.SEED, wait=True)
+        cdp.value(fx.LINE, wait=True)
+        cdp.call("Page.navigate", url=srv.url + "?late=1#/")
+        h.wait_for(cdp, "document.querySelectorAll('.wcard').length >= 6")
+        h.wait_for(cdp, "document.querySelector('.later-cnt') && document.querySelector('.later-cnt').textContent.length > 0", timeout=20)
+        clock = cdp.value("(() => { const d = new Date(), s = new Date(Date.now() + 25 * 60000); return [d.getHours(), d.getMinutes(), s.getDate() !== d.getDate()]; })()")
+        c.ok(clock[0] == 23 and 40 <= clock[1] <= 59 and clock[2] is True, "23:40: the page clock says late evening and 25 minutes on is the next day", str(clock))
+        h.wait_for(cdp, "document.querySelector('.now-title').textContent === 'Call the dentist'", timeout=20)
+        cdp.value("document.activeElement.blur(); window.scrollTo(0, 0); true")
+        h.settle(cdp, 600, 8000)
+        m = cdp.value(MEASURE)
+        nx_end = cdp.value("Math.round(document.querySelector('.tl .nx').getBoundingClientRect().bottom + scrollY)")
+        c.ok(m["nowTitle"] == "Call the dentist", "23:40: the task due today is Now", m["nowTitle"])
+        c.ok(m["nextRows"] == 2, "23:40: Next holds two rows", str(m["nextRows"]))
+        c.ok(m["barTop"] < m["H"] and nx_end <= m["barTop"], "23:40: both Next items are above the tab bar", f"{nx_end} of {m['barTop']}")
+        if os.environ.get("LIST"):
+            print("   23:40 next ends", nx_end, "of", m["barTop"], clock)
+        if os.environ.get("SHOTS"):
+            Path(os.environ["SHOTS"], f"today-2340{'-dark' if dark else ''}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+    finally:
+        h.stop_chrome(chrome, profile)
 
 
 def main():
@@ -198,6 +237,10 @@ def main():
             c.ok(cdp.value(f"!!document.querySelector('.page:not([hidden]) [data-cid={want}]')"), f"{route} still shows {want}")
     finally:
         h.stop_chrome(chrome, profile)
+    try:
+        if width == 375:
+            late_evening(c, srv, dark)
+    finally:
         srv.close()
         shutil.rmtree(tmp, ignore_errors=True)
     c.finish()

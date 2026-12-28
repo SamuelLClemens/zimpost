@@ -6,6 +6,7 @@ Provides: a DevTools client, a Chrome launcher, a static server whose served fol
 rebuilds asset-manifest.json with scripts/build-manifest.py's own compute().
 """
 import base64
+import datetime
 import http.server
 import importlib.util
 import json
@@ -21,6 +22,74 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+
+# One fixed clock for every test (ENG-2): no test depends on the hour or the day at which it runs.
+# Every page starts on CLOCK_DAY (a Wednesday in the middle of a month) at CLOCK_TIME in CLOCK_ZONE and runs on from
+# there, with one offset for the whole run, so a reload or a second Chrome never steps back in time.
+# ZP_CLOCK=HH:MM moves the start for a run of the suite at another hour (00:10 and 23:50 are the proof runs).
+# A test that needs another moment passes clock="HH:MM" or a full "YYYY-MM-DDTHH:MM:SSZ" to start_chrome, or layers
+# its own clock on top (test_rtl.py, test_dayline.py): such a clock offsets from this one and lands on its own instant.
+# The guard scripts/check_clock.py refuses a test that reads the clock of the machine.
+CLOCK_DAY = "2026-12-16"
+CLOCK_TIME = "12:00"
+CLOCK_ZONE = "UTC"
+REAL_CLOCK = "real"   # start_chrome(clock=REAL_CLOCK): only for a test listed with its reason in scripts/check_clock.py
+_STARTED = time.time()
+UTC = datetime.timezone.utc
+
+
+def _clock_instant(clock=None):
+    """The moment a clock starts at, as a datetime in UTC. None: ZP_CLOCK or CLOCK_TIME on CLOCK_DAY."""
+    clock = clock or os.environ.get("ZP_CLOCK") or CLOCK_TIME
+    if len(clock) == 5:
+        clock = f"{CLOCK_DAY}T{clock}:00Z"
+    if not clock.endswith("Z"):
+        raise SystemExit(f"FAIL clock {clock!r}: use HH:MM or YYYY-MM-DDTHH:MM:SSZ")
+    return datetime.datetime.strptime(clock, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+
+
+def clock_offset_ms(clock=None, fresh=False):
+    """Milliseconds from the machine's clock to the test clock. One value per run: the clock started when this module
+    loaded. fresh=True starts it at this call instead (a picture that must be taken inside the first minute)."""
+    return int((_clock_instant(clock).timestamp() - (time.time() if fresh else _STARTED)) * 1000)
+
+
+def now(clock=None):
+    """The test clock for Python code: what `new Date()` says in a page right now (datetime in CLOCK_ZONE, UTC)."""
+    return datetime.datetime.fromtimestamp(time.time() + clock_offset_ms(clock) / 1000, UTC)
+
+
+def today(clock=None):
+    return now(clock).date()
+
+
+# `new Date()`, `Date()`, `Date.now()` and a formatter called with no date give the test clock; everything else is the
+# real Date (same prototype, so instanceof and stored dates behave). Installed before any page script runs.
+CLOCK_JS = """(() => {
+  if (window.__zpClock !== undefined) return;
+  const Real = Date, off = %d, tick = () => Real.now() + off;
+  const Pinned = new Proxy(Real, {
+    construct(target, args, newTarget) { return Reflect.construct(target, args.length ? args : [tick()], newTarget === Pinned ? target : newTarget); },
+    apply() { return new Real(tick()).toString(); },
+    get(target, key) { return key === 'now' ? tick : Reflect.get(target, key); },
+  });
+  const F = Intl.DateTimeFormat.prototype, format = Object.getOwnPropertyDescriptor(F, 'format').get;
+  Object.defineProperty(F, 'format', {configurable: true, get() { const f = format.call(this); return (d) => f(d === undefined ? tick() : d); }});
+  for (const name of ['formatToParts']) { const real = F[name]; F[name] = function (d) { return real.call(this, d === undefined ? tick() : d); }; }
+  window.Date = Pinned; window.__zpClock = off;
+})()"""
+
+
+def pin_clock(cdp, clock=None, fresh=False):
+    """Give one tab the test clock and zone: every document it loads from now on, and the one it shows now."""
+    if clock == REAL_CLOCK:
+        return
+    source = CLOCK_JS % clock_offset_ms(clock, fresh)
+    cdp.call("Emulation.setTimezoneOverride", timezoneId=CLOCK_ZONE)
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source=source)
+    cdp.value(source)
+
+
 MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -134,8 +203,31 @@ def wait_http(url, timeout=30):
     raise TimeoutError(url)
 
 
-def start_chrome(width=1280, height=800, profile=None):
-    """A given `profile` reopens the same device storage (a close and reopen of the app)."""
+def port_of(chrome):
+    return next(a.split("=")[1] for a in chrome.args if a.startswith("--remote-debugging-port="))
+
+
+def open_tab(chrome, clock=None):
+    """One more tab of a running Chrome, blank, with the test clock. The only way a test opens a tab (guard `clock`).
+    `cdp.target_id` closes it again: close_tab(chrome, cdp)."""
+    req = urllib.request.Request(f"http://127.0.0.1:{port_of(chrome)}/json/new?about:blank", method="PUT")
+    with urllib.request.urlopen(req, timeout=10) as r:
+        target = json.loads(r.read())
+    cdp = CDP(target["webSocketDebuggerUrl"])
+    cdp.target_id = target["id"]
+    cdp.call("Page.enable")
+    pin_clock(cdp, clock)
+    return cdp
+
+
+def close_tab(chrome, cdp):
+    cdp.sock.close()
+    urllib.request.urlopen(f"http://127.0.0.1:{port_of(chrome)}/json/close/{cdp.target_id}", timeout=5).read()
+
+
+def start_chrome(width=1280, height=800, profile=None, clock=None, fresh=False):
+    """A given `profile` reopens the same device storage (a close and reopen of the app).
+    The page gets the test clock (see CLOCK_DAY above); `clock` starts it at another moment."""
     port = free_port()
     profile = profile or tempfile.mkdtemp(prefix="zp-prof-")
     args = [find_chrome(), "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
@@ -149,6 +241,7 @@ def start_chrome(width=1280, height=800, profile=None):
     cdp = CDP(target["webSocketDebuggerUrl"])
     cdp.call("Page.enable")
     cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=1, mobile=width < 500)
+    pin_clock(cdp, clock, fresh)
     return chrome, profile, cdp
 
 
@@ -179,7 +272,13 @@ class Server:
             def log_message(self, *a):
                 pass
 
-        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        class Httpd(http.server.ThreadingHTTPServer):
+            # One page load is a burst of about a hundred requests, each on its own connection
+            # (HTTP/1.0). The default listen queue of 5 overflows under load and the system
+            # resets a connection: one module fails to load and the app never starts.
+            request_queue_size = 128
+
+        self.httpd = Httpd(("127.0.0.1", 0), Handler)
         self.port = self.httpd.server_address[1]
         self.url = f"http://127.0.0.1:{self.port}/"
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
@@ -250,13 +349,13 @@ def open_tiles(cdp):
 
 
 SETTLE_JS = """new Promise((resolve) => {
-  const quiet = %d, limit = Date.now() + %d;
-  let last = Date.now();
-  const mo = new MutationObserver(() => { last = Date.now(); });
+  const quiet = %d, limit = performance.now() + %d;
+  let last = performance.now();
+  const mo = new MutationObserver(() => { last = performance.now(); });
   mo.observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
   const tick = () => {
-    const done = Date.now() - last >= quiet;
-    if (done || Date.now() > limit) { mo.disconnect(); resolve(done); } else setTimeout(tick, 50);
+    const done = performance.now() - last >= quiet;
+    if (done || performance.now() > limit) { mo.disconnect(); resolve(done); } else setTimeout(tick, 50);
   };
   tick();
 })"""

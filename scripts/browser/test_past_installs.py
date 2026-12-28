@@ -155,11 +155,8 @@ def reopen(chrome, url):
     """Close the app tab and open the address again in a new tab (the phone: the app is closed, later opened).
     Between the two it waits for the real condition, not a fixed time: the waiting worker has taken over. A fixed pause
     opened the page before the promotion on a loaded machine, and that page was then held by the old worker."""
-    port = next(a.split("=")[1] for a in chrome.args if a.startswith("--remote-debugging-port="))
-    base = f"http://127.0.0.1:{port}"
-    req = urllib.request.Request(f"{base}/json/new?about:blank", method="PUT")
-    blank = json.loads(urllib.request.urlopen(req, timeout=10).read())
-    watch = h.CDP(blank["webSocketDebuggerUrl"])
+    base = f"http://127.0.0.1:{h.port_of(chrome)}"
+    watch = h.open_tab(chrome)
     watch.call("ServiceWorker.enable")
     tabs = json.loads(urllib.request.urlopen(f"{base}/json/list", timeout=5).read())
     for t in tabs:
@@ -167,13 +164,10 @@ def reopen(chrome, url):
             urllib.request.urlopen(f"{base}/json/close/{t['id']}", timeout=5).read()
     settled, waited, states = worker_took_over(watch, url)   # no window is left: a waiting worker may take over now
     print(f"info reopen: {'the worker took over' if settled else 'NO worker took over'} after {waited:.1f} s with no window open (worker states: {', '.join(states) or 'none seen'})")
-    req = urllib.request.Request(f"{base}/json/new?{url}", method="PUT")
-    target = json.loads(urllib.request.urlopen(req, timeout=10).read())
-    cdp = h.CDP(target["webSocketDebuggerUrl"])
-    cdp.call("Page.enable")
+    cdp = h.open_tab(chrome)   # a new tab with the test clock set before the address loads (ENG-2), then the address
     cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=812, deviceScaleFactor=1, mobile=True)
-    watch.sock.close()
-    urllib.request.urlopen(f"{base}/json/close/{blank['id']}", timeout=5).read()
+    cdp.call("Page.navigate", url=url)
+    h.close_tab(chrome, watch)
     return cdp
 
 
