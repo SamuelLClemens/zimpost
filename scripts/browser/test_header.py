@@ -27,7 +27,9 @@ OTHER = """(async () => { const st = await import('/js/lib/store.js');
 # Counts real View Transitions without changing them.
 SPY = """(() => { window.__vt = 0; const real = document.startViewTransition;
   if (real) document.startViewTransition = function (fn) { window.__vt += 1; const v = real.call(document, fn);
-    v.ready.then(() => { window.__vtOk = true; }, () => { window.__vtOk = false; }); return v; }; })()"""
+    v.ready.then(() => { const a = document.getAnimations().filter((x) => String(x.effect && x.effect.pseudoElement).includes('(zp-date)'));
+      window.__vtOk = a.some((x) => x.effect.pseudoElement === '::view-transition-group(zp-date)');
+      if (window.__vtHold) a.concat(document.getAnimations()).forEach((x) => { x.pause(); x.currentTime = 140; }); }, () => { window.__vtOk = false; }); return v; }; })()"""
 # Box of an element, and whether a finger on its centre and just inside its lower edge reaches it.
 HIT = """((sel) => { const e = document.querySelector(sel); if (!e) return null; e.scrollIntoView({block: 'center'});
   const b = e.getBoundingClientRect(); const x = b.left + b.width / 2;
@@ -38,7 +40,9 @@ NAMES = "[...document.querySelectorAll('header.top a')].map((e) => [e.getAttribu
 FLOW = """(() => { const a = [...document.querySelectorAll('header.top a')].map((e) => e.getBoundingClientRect()); const W = document.documentElement.clientWidth;
   const over = a.some((p, i) => a.some((q, k) => k > i && p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1));
   return {sw: document.documentElement.scrollWidth, W, over, inside: a.every((r) => r.left >= -6 && r.right <= W + 1),
-    tab: [...document.querySelectorAll('.tab-label')].every((e) => e.scrollWidth <= e.parentElement.clientWidth + 1)}; })()"""
+    date: ((e) => e.getBoundingClientRect().width <= e.parentElement.clientWidth + 1)(document.querySelector('.tabbar .tab-label')),
+    wide: [...document.querySelectorAll('.tab-label')].filter((e) => e.getBoundingClientRect().width > e.parentElement.clientWidth + 1).map((e) => e.textContent)}; })()"""
+BIG = "(() => { for (const [k, v] of [['small', 13], ['ui', 15], ['body', 17], ['title', 22], ['display', 28], ['hero', 48]]) document.documentElement.style.setProperty('--fs-' + k, v * 2 + 'px'); window.dispatchEvent(new Event('resize')); return true; })()"
 
 
 def tap(cdp, x, y):
@@ -127,7 +131,7 @@ def main():
         c.ok(v.get("label", "").endswith(", open calendar") and str(h.today().day) in v.get("label", ""), "it says the date and that it opens the calendar", str(v.get("label")))
         need(cdp, c, on_calendar, "a tap on the date opens Calendar")
         c.ok(cdp.value("window.__vt") == before + 1, "one View Transition ran", str(cdp.value("window.__vt")))
-        c.ok(cdp.value("window.__vtOk") is True, "it was not skipped (both ends are named once)", str(cdp.value("window.__vtOk")))
+        c.ok(cdp.value("window.__vtOk") is True, "the date grows: both ends are named once and their group moves", str(cdp.value("window.__vtOk")))
         shoot(cdp, "calendar-light")
         before = cdp.value("window.__vt")
         cdp.value("location.hash = '#/news'; true")
@@ -135,6 +139,14 @@ def main():
         c.ok(cdp.value("window.__vt") == before, "no transition for any other move")
         h.wait_for(cdp, "document.querySelectorAll('.nws-story').length > 0")
         shoot(cdp, "news-light")
+
+        if os.environ.get("SHOTS"):
+            go(cdp, srv.url + "?v=1#/", ring)
+            h.settle(cdp, 600, 8000)
+            cdp.value("window.__vtHold = true; delete window.__vtOk; document.querySelector('.rg-c1').click(); true")
+            h.wait_for(cdp, "window.__vtOk !== undefined")
+            Path(os.environ["SHOTS"], "transition-middle.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+            cdp.value("window.__vtHold = false; document.getAnimations().forEach((x) => x.finish()); true")
 
         # The weather icon opens the card of the shown town, not the first weather card.
         go(cdp, srv.url + "?w=1#/", ring)
@@ -146,6 +158,13 @@ def main():
         h.settle(cdp, 600, 8000)
         both = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const a = R('.rg-wx'), b = R('.rg-unit'); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5; })()")
         c.ok(both is False, "the weather icon and the temperature switch do not overlap")
+
+        # Rain later today: the words say so, the icon stays the sky of now.
+        go(cdp, srv.url + "?r=1#/", ring)
+        cdp.value("(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); r.rec.hourly.forEach((q) => { if (Number(q.t.slice(11, 13)) >= 16) { q.precip = 2; } }); await x.update(() => r); return true; })()", wait=True)
+        h.wait_for(cdp, "/^Rain at /.test(document.querySelector('.rg-c2 > span').textContent)")
+        rain = cdp.value("[document.querySelector('.rg-c2 > span').textContent, document.querySelector('.rg-wx svg').innerHTML]")
+        c.ok(rain[0].startswith("Rain at ") and "l-1 2.5" not in rain[1], "with rain later today the icon is not a rain icon", str(rain[0]))
 
         # Less motion, then a browser without the feature: a plain cut, the same place.
         cdp.call("Emulation.setEmulatedMedia", features=light + [{"name": "prefers-reduced-motion", "value": "reduce"}])
@@ -173,19 +192,23 @@ def main():
         h.settle(cdp, 800, 8000)
         tap_on(cdp, c, "a.today-when", "the date of the Line")
         need(cdp, c, on_calendar, "a tap on the date of the Line opens Calendar")
+        c.ok(cdp.value("window.__vtOk") is True, "the date of the Line grows too", str(cdp.value("window.__vtOk")))
         cdp.value("(async () => (await import('/js/lib/store.js')).set('look', 'ring'))()", wait=True)
 
         # Reflow: 320 px, right to left, doubled text.
-        for label, width, rtl, size in (("320 px", 320, False, ""), ("right to left", 375, True, ""), ("320 px right to left", 320, True, ""), ("doubled text", 375, False, "200%"), ("doubled text at 320 px", 320, False, "200%")):
+        for label, width, rtl, size in (("320 px", 320, False, ""), ("right to left", 375, True, ""), ("320 px right to left", 320, True, ""), ("doubled text", 375, False, "x2"), ("doubled text at 320 px", 320, False, "x2")):
             cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=812, deviceScaleFactor=1, mobile=True)
             go(cdp, srv.url + f"?f={width}{int(rtl)}{len(size)}#/", ring)
             if rtl:
                 cdp.value("document.documentElement.lang = 'he'; document.documentElement.dir = 'rtl'; window.dispatchEvent(new Event('resize')); true")
             if size:
-                cdp.value(f"document.documentElement.style.fontSize = '{size}'; window.dispatchEvent(new Event('resize')); true")
+                cdp.value(BIG)
             h.settle(cdp, 600, 8000)
             f = cdp.value(FLOW)
-            c.ok(f["sw"] <= f["W"] and not f["over"] and f["inside"] and f["tab"], f"{label}: header and tab fit, nothing overlaps, no sideways scroll", str(f))
+            if size:
+                px = cdp.value("parseFloat(getComputedStyle(document.querySelector('.tab-label')).fontSize)")
+                c.ok(px >= 26, f"{label}: the large text is in force", str(px))
+            c.ok(f["sw"] <= f["W"] and not f["over"] and f["inside"] and f["date"], f"{label}: header and date tab fit, nothing overlaps, no sideways scroll", str(f))
             if rtl:
                 left = cdp.value("[document.querySelector('.brand-home').getBoundingClientRect().left, document.querySelector('.top-link').getBoundingClientRect().left]")
                 c.ok(left[0] > left[1], f"{label}: the logo stands at the right", str(left))

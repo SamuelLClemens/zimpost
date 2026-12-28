@@ -91,6 +91,7 @@ a { color: var(--accent); }
 .top { display: flex; flex-wrap: wrap; column-gap: var(--sp-2); justify-content: space-between; align-items: center; padding-top: var(--sp-4); padding-bottom: var(--sp-3); }
 .brand { margin: 0; line-height: 0; }
 .brand-home { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-inline-start: -6px; border-radius: var(--r-pill); }
+.brand-home img { display: block; width: 52px; height: 52px; margin: -4px; clip-path: circle(31%); }
 .band { height: var(--stripe-h); background: var(--stripes); }
 nav:not(.tabbar) { display: flex; gap: var(--sp-2); }
 nav:not(.tabbar) a { display: inline-flex; align-items: center; text-decoration: none; color: var(--muted); font-size: var(--fs-m); font-weight: 600; padding: 0 var(--sp-4); border-radius: 999px; min-height: 44px; border: 1px solid transparent; }
@@ -104,7 +105,11 @@ html[data-grow="from"] a[data-grow], html[data-grow="to"] .page[data-path="/cale
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }
 ::view-transition-group(zp-date) { animation-duration: 0.28s; }
-::view-transition-old(zp-date), ::view-transition-new(zp-date) { block-size: 100%; object-fit: cover; object-position: top; overflow: clip; }
+::view-transition-old(zp-date) { display: none; }
+::view-transition-new(zp-date) { block-size: 100%; object-fit: cover; object-position: top; overflow: clip; }
+html[data-grow] .tabbar { view-transition-name: zp-tabs; }
+::view-transition-old(zp-tabs) { display: none; }
+::view-transition-new(zp-tabs) { animation: none; }
 .more-links { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
 .more-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pill); text-decoration: none; }
 .tabbar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);

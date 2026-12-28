@@ -13,7 +13,7 @@ import { t, d } from "./i18n.js";
 import { ymd } from "./cal-log.js";
 import { timeText, prefs } from "./fmt-tap.js";
 import { moonOn } from "./lunar.js";
-import { weatherKey, sourceHour, asOfNow } from "./weather.js";
+import { weatherKey, sourceHour, asOfNow, describe } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
@@ -112,20 +112,24 @@ export async function mount(hello, { alive, onFail }) {
     const mm = values(hours, "rain");
     const { run } = nextRain(hours, now);
     let word = "";
-    let icon = "cloud";
+    let icon = "";
     if (run) {
       const wet = hours.map((h, i) => i).filter((i) => i * 60 >= run.from && i * 60 < run.to && mm[i] !== null);
       const white = wet.filter((i) => snow[i] > 0 && (snow[i] * 10) / 7 >= mm[i] / 2); // the rule of lib/daywx-calc.js
-      icon = !white.length ? "rain" : "snow";
+      if (run.from <= now) icon = !white.length ? "rain" : "snow";
       const what = t(!white.length ? "daywx.rain" : white.length === wet.length ? "daywx.snow" : "daywx.mix");
       word = run.from > now ? t("ring.wetAt", { what, time: hourWords(run.from) }) : t("ring.wetUntil", { what, time: run.to >= DAY ? t("daywx.midnight") : hourWords(run.to) });
     } else {
       const c = between(cover(hours), now);
       word = c === null ? "" : t(c < 25 ? "ring.clear" : c < 70 ? "ring.someCloud" : "ring.cloudy");
-      if (c !== null && c < 25) icon = sunAlt(nowMs, place.lat, place.lon) > 0 ? "sun" : "moon";
     }
-    const fresh = asOfNow(rec)?.current?.temp;
-    return { rec, temps, rain: mm, cloud: cover(hours), word, icon, temp: finite(fresh) ? fresh : between(temps, now) };
+    const current = asOfNow(rec)?.current;
+    // The icon is what the sky does now, never what comes later: falling now, else this hour's cloud, else the source's code.
+    if (!icon) {
+      const c = between(cover(hours), now);
+      icon = c === null ? describe(current?.code, current?.isDay !== false).icon : c >= 25 ? "cloud" : sunAlt(nowMs, place.lat, place.lon) > 0 ? "sun" : "moon";
+    }
+    return { rec, temps, rain: mm, cloud: cover(hours), word, icon, temp: finite(current?.temp) ? current.temp : between(temps, now) };
   };
   const readPlans = (timed, now) => {
     const seen = new Map();
