@@ -11,6 +11,28 @@ function top() {
   return best;
 }
 
+// The page keeps room under its end as tall as the bar on show (app.css reads --bar-room), so the last
+// things on every screen can still be scrolled clear of it.
+let watched = null;
+const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(() => room()) : null;
+
+function room() {
+  const style = typeof document === "object" && document.documentElement && document.documentElement.style;
+  if (!style) return;
+  const h = watched ? watched.offsetHeight : 0;
+  if (h) style.setProperty("--bar-room", `calc(${h}px + var(--sp-3))`);
+  else style.removeProperty("--bar-room");
+}
+
+function watch(el) {
+  if (el !== watched && sizes) {
+    sizes.disconnect();
+    if (el) sizes.observe(el);
+  }
+  watched = el;
+  room();
+}
+
 function sync() {
   const shown = top();
   for (const [id, el] of bars) {
@@ -19,6 +41,7 @@ function sync() {
     el.hidden = hide;
     el.dispatchEvent(new CustomEvent(hide ? "bar:hold" : "bar:show"));
   }
+  watch(shown ? bars.get(shown) : null);
 }
 
 // Claims the place for `el` under `id` (one of save, fail, done, update, due, backup). A second claim under the same id

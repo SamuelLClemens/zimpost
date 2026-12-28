@@ -38,3 +38,4 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .sr-sub, .sr-snip { overflow-wrap: anywhere; }
 .sr-row mark { background: var(--surface-2); color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; border-radius: 3px; }
 .sr-more { min-height: 44px; margin-top: var(--sp-2); }
+#bk-last + .wl-tools { margin-block-start: var(--sp-3); }

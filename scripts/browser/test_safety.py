@@ -34,6 +34,13 @@ BAR = "(() => { const b = document.querySelector('.backup-bar'); return !!b && b
 SET = "(async () => { const s = await import('/js/lib/store.js'); s.set('quiz', {state: 'skipped'}); %s; return true; })()"
 AGO = "const d = new Date(); d.setDate(d.getDate() - 10); const stamp = (await import('/js/lib/download.js')).stamp; s.set('lastExport', stamp(d))"
 LAST = "(async () => (await import('/js/lib/store.js')).get('lastExport'))()"
+ITEM = "(async () => { const p = await import('/js/lib/pieces.js'); const l = await import('/js/lib/cal-log.js'); await p.handle('p-c-todo', 'todo', 'log').update((c) => l.append(c || l.emptyLog(), %s)); return true; })()"
+ADD = ITEM % "{op: 'add', id: 't1', item: {kind: 'todo', date: '', title: 'made up'}}"
+DEL = ITEM % "{op: 'del', id: 't1'}"
+# What a person can see and tap at the middle of the element, after scrolling to the end of the page.
+CLEAR = "(() => { window.scrollTo(0, document.documentElement.scrollHeight); return ['#fault-btn', '#version'].map((q) => { const e = document.querySelector(q); const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); const bar = document.querySelector('.backup-bar'); return e.contains(hit) && (!bar || bar.hidden || r.bottom <= bar.getBoundingClientRect().top + 0.5); }); })()"
+ROOM = "document.documentElement.style.getPropertyValue('--bar-room')"
+FOCUS = "(() => { const a = document.activeElement; return a === document.body ? 'BODY' : a.id || [...a.attributes].map((x) => x.name).find((n) => n.startsWith('data-due')) || a.textContent.trim(); })()"
 TODAY = "(async () => (await import('/js/lib/download.js')).stamp())()"
 TYPE = "(() => { const f = document.querySelector(%r); f.focus(); f.value = %r; f.dispatchEvent(new Event('input', {bubbles: true})); return true; })()"
 SIZES = "(() => [...document.querySelectorAll(%r)].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }))()"
@@ -79,6 +86,16 @@ def main():
     def tap(sel):
         cdp.value(f"document.querySelector({sel!r}).click(); true")
 
+    def key(name, code, text=None):
+        down = {"type": "keyDown", "key": name, "code": name, "windowsVirtualKeyCode": code}
+        if text:
+            down["text"] = text
+        cdp.call("Input.dispatchKeyEvent", **down)
+        cdp.call("Input.dispatchKeyEvent", type="keyUp", key=name, code=name, windowsVirtualKeyCode=code)
+
+    def height(h_px):
+        cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=h_px, deviceScaleFactor=1, mobile=False)
+
     def bar_is(want, label):
         got = h.wait_for(cdp, BAR if want else "!" + BAR, timeout=6)
         c.ok(bool(got), label)
@@ -110,6 +127,26 @@ def main():
         c.ok("Anybody who holds it can read it." in cdp.value("document.getElementById('backup').textContent"), "the backup card says the file can be read")
         c.ok("No backup is recorded" in cdp.value("document.getElementById('bk-last').textContent"), "the backup card says no backup is recorded")
 
+        # No backup day at all, and the person has a saved item: reminded, in its own words. Deleted: not.
+        cdp.value(ADD, wait=True)
+        open_app()
+        bar_is(True, "reminder shows with a saved item and no backup day")
+        words = cdp.value("document.querySelector('.backup-bar').textContent")
+        c.ok("No backup saved yet." in words and "Anybody holding the file can read it." in words, "it says there is no backup yet", words)
+        c.ok(cdp.value(LAST, wait=True) is None, "showing it writes no day")
+        tap("[data-due-no]")
+        cdp.value("document.dispatchEvent(new Event('visibilitychange')); true")
+        cdp.sleep(1000)
+        c.ok(not cdp.value(BAR), "once per opening with no backup day")
+        cdp.value(DEL, wait=True)
+        open_app()
+        cdp.sleep(1500)
+        c.ok(not cdp.value(BAR), "a deleted item only: no reminder")
+        put("s.set('places', [{id: 'pl-t', name: 'Testville', lat: 1, lon: 1}])")
+        open_app()
+        bar_is(True, "a saved weather place counts as a saved item")
+        put("s.set('places', [])")
+
         # Not yet a month: no reminder.
         put(AGO)
         open_app()
@@ -121,7 +158,7 @@ def main():
         open_app()
         bar_is(True, "reminder shows over a month after the last backup")
         words = cdp.value("document.querySelector('.backup-bar').textContent")
-        c.ok("Anybody who holds the backup file can read it." in words, "the reminder says the file can be read")
+        c.ok("Anybody holding the file can read it." in words, "the reminder says the file can be read")
         sizes = cdp.value(SIZES % ".backup-bar button")
         c.ok(all(w >= 44 and ht >= 44 for w, ht in sizes), "reminder buttons are 44 px", str(sizes))
         narrow("reminder")
@@ -159,6 +196,34 @@ def main():
         c.ok(cdp.value(LAST, wait=True) == "2020-01-01", "dismissing changes no stored day")
         shot("reminder-dismissed")
 
+        # Room under the end of every screen while the reminder is up, at a short phone size.
+        height(667)
+        for path in ("#/", "#/news", "#/calendar", "#/lists", "#/more", "#/settings"):
+            open_app(path)
+            bar_is(True, f"reminder shows on {path}")
+            got = cdp.value(CLEAR)
+            c.ok(got == [True, True], f"Note a fault and the version are clear of the reminder: {path}", str(got))
+        tap("[data-due-no]")
+        c.ok(h.wait_for(cdp, ROOM + " === ''", timeout=5), "the room goes when the reminder goes", cdp.value(ROOM))
+
+        # Keyboard: Tab from the header reaches the buttons; "Not now" gives the focus back, never to the page body.
+        open_app()
+        bar_is(True, "reminder for the keyboard walk")
+        cdp.value("document.querySelector('.top-link[data-nav=\\'/settings\\']').focus(); true")
+        key("Tab", 9)
+        c.ok(cdp.value(FOCUS) == "data-due-go", "Tab after the header reaches Back up now", cdp.value(FOCUS))
+        key("Tab", 9)
+        c.ok(cdp.value(FOCUS) == "data-due-no", "then Not now", cdp.value(FOCUS))
+        key("Enter", 13, "\r")
+        bar_is(False, "Enter on Not now dismisses it")
+        c.ok(cdp.value(FOCUS) == "Settings", "focus returns where it came from", cdp.value(FOCUS))
+        open_app()
+        bar_is(True, "reminder again")
+        cdp.value("document.activeElement.blur(); document.querySelector('[data-due-no]').focus(); true")
+        key("Enter", 13, "\r")
+        c.ok(cdp.value(FOCUS) == "page-title", "with nowhere to return to, focus goes to the page title", cdp.value(FOCUS))
+        height(812)
+
         # The day falls due while the app stays in memory: it shows on the return to the app, and only once.
         put(AGO)
         open_app()
@@ -183,7 +248,18 @@ def main():
         tap("[data-bk-save]")
         c.ok(h.wait_for(cdp, "/^Cancelled/.test(document.getElementById('bk-status').textContent)", timeout=10), "share cancelled")
         c.ok(cdp.value(LAST, wait=True) == "2020-01-01", "a cancelled export records nothing")
-        cdp.value("navigator.canShare = undefined; true")
+        cdp.value("navigator.share = async () => { throw Object.assign(new Error('x'), {name: 'NotAllowedError'}); }; true")
+        tap("[data-bk-save]")
+        c.ok(h.wait_for(cdp, "/^The share sheet did not open/.test(document.getElementById('bk-status').textContent)", timeout=10), "a failed share is said in words")
+        c.ok(cdp.value(LAST, wait=True) == "2020-01-01", "a failed share records nothing")
+        gap = cdp.value("document.querySelector('[data-bk-save]').getBoundingClientRect().top - document.getElementById('bk-last').getBoundingClientRect().bottom")
+        c.ok(gap >= 8, "there is a gap between the backup line and the button", str(gap))
+        cdp.value("navigator.share = async () => {}; true")
+        tap("[data-bk-save]")
+        c.ok(h.wait_for(cdp, "/^Backup file ready/.test(document.getElementById('bk-status').textContent)", timeout=10), "shared")
+        c.ok(cdp.value(LAST, wait=True) == cdp.value(TODAY, wait=True), "a completed share records today")
+        put("s.set('lastExport', '2020-01-01')")
+        cdp.value("navigator.canShare = undefined; document.getElementById('bk-status').textContent = ''; true")
         tap("[data-bk-save]")
         c.ok(h.wait_for(cdp, "/^Backup file ready/.test(document.getElementById('bk-status').textContent)", timeout=10), "export done")
         today = cdp.value(TODAY, wait=True)
@@ -235,6 +311,22 @@ def main():
         sizes = cdp.value(SIZES % ".backup-bar button")
         c.ok(all(w >= 44 and ht >= 44 for w, ht in sizes), "reminder buttons stay 44 px with large text", str(sizes))
         shot("large-reminder")
+        # Doubled text on a short phone: the reminder stays a small part of the screen.
+        cdp.value(big.replace("v * 1.5", "v * 2"))
+        height(667)
+        h.settle(cdp, 400, 8000)
+        tall = cdp.value("document.querySelector('.backup-bar').offsetHeight")
+        c.ok(tall <= 210, "at doubled text the reminder is at most 210 of 667 px", str(tall))
+        sizes = cdp.value(SIZES % ".backup-bar button")
+        c.ok(all(w >= 44 and ht >= 44 for w, ht in sizes), "buttons are 44 px at doubled text", str(sizes))
+        right = cdp.value("Math.max(...[...document.querySelectorAll('.backup-bar *')].map((e) => e.getBoundingClientRect().right)) - document.querySelector('.backup-bar').getBoundingClientRect().right")
+        c.ok(right <= 0, "nothing sticks out of the reminder at doubled text", str(right))
+        got = cdp.value(CLEAR)
+        c.ok(got == [True, True], "footer clear of the reminder at doubled text", str(got))
+        shot("double-reminder")
+        height(812)
+        cdp.value(big)
+        h.settle(cdp, 400, 8000)
         tap("[data-due-no]")
         shot("large-settings", "#persist-card")
         narrow("large text, storage card")

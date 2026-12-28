@@ -49,11 +49,12 @@ export function bindBackup(root) {
     say("Preparing the file...");
     try {
       const out = await saveText(`zimpost-backup-${stamp()}.json`, await backup.build(), "application/json");
-      if (out !== "cancelled") {
+      if (out === "shared" || out === "downloaded") {
         store.set("lastExport", stamp());
         sec.querySelector("#bk-last").innerHTML = lastHtml();
       }
-      say(out === "cancelled" ? "Cancelled. No file was saved." : "Backup file ready. Keep it somewhere safe; it holds everything you typed.");
+      if (out === "unshared") say(t("backup.notShared"));
+      else say(out === "cancelled" ? "Cancelled. No file was saved." : "Backup file ready. Keep it somewhere safe; it holds everything you typed.");
     } catch (err) {
       say("Could not make the backup file.");
     }

@@ -5,7 +5,7 @@ body {
   display: flex; flex-direction: column;
   background: var(--bg); color: var(--text);
   font: var(--fs-m) / 1.4 var(--font);
-  padding: env(safe-area-inset-top) 0 calc(var(--tab-h) + env(safe-area-inset-bottom));
+  padding: env(safe-area-inset-top) 0 calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--bar-room, 0px));
 }
 a { color: var(--accent); }
 :root { --tab-h: 64px; --rail-w: 232px; }
@@ -38,9 +38,9 @@ nav:not(.tabbar) a[aria-current="page"] { background: var(--text); color: var(--
 .tab[aria-current="page"] .tab-ic { background: var(--surface-2); color: var(--accent); }
 .tab:focus-visible { outline-offset: -3px; }
 body[data-route="/quiz"] .tabbar { display: none; }
-body[data-route="/quiz"] { padding-block-end: env(safe-area-inset-bottom); }
+body[data-route="/quiz"] { padding-block-end: calc(env(safe-area-inset-bottom) + var(--bar-room, 0px)); }
 @media (min-width: 1024px) {
-  body { padding-block-end: env(safe-area-inset-bottom); padding-inline-start: var(--rail-w); }
+  body { padding-block-end: calc(env(safe-area-inset-bottom) + var(--bar-room, 0px)); padding-inline-start: var(--rail-w); }
   .tabbar { inset-block: 0; inset-inline: auto; inset-inline-start: 0; inline-size: var(--rail-w); display: flex; flex-direction: column; justify-content: flex-start; gap: var(--sp-1);
     padding: calc(var(--sp-5) + env(safe-area-inset-top)) var(--sp-3) var(--sp-3); border-block-start: 0; border-inline-end: 1px solid var(--line); background: var(--surface); }
   .tab { flex-direction: row; justify-content: flex-start; gap: var(--sp-3); min-block-size: 48px; padding-inline: var(--sp-2); border-radius: var(--r-pill); font-size: var(--fs-ui); }
