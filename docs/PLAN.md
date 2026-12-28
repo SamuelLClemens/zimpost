@@ -325,6 +325,7 @@ want to move it to a website". Asked again because the game is already public at
 - Files: `site/js/lib/games.js` (new), `site/js/screens/games.js` (new), `screens/pages.js`, the router, `en.json`, one test.
 - Done when: More, Games, Gravitiest opens the game at 375 px and desktop, shown on the real screen and live.
 - Model, effort: Sonnet, medium.
+- Shipped 2026-12-28: PR 228 (GAMES-1). RAIN-1 (rain cloud on the ring) follows in its own PR.
 
 ## 11. Sources
 Verify terms, limits and response shape at the start of the slice that uses each one.
