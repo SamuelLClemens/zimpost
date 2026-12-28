@@ -63,6 +63,9 @@ export function render(root) {
   const find = root.querySelector(".set-find");
   const open = new Set();
   let items = null;
+  let drawn = "";
+  // Rows are replaced only when they differ, so a tap during the re-read on return is not lost.
+  const draw = (html) => { if (html !== drawn) out.innerHTML = drawn = html; };
 
   const paint = () => {
     const q = box.value;
@@ -70,9 +73,9 @@ export function render(root) {
     clear.hidden = !box.value;
     if (box.value.trim()) find.dataset.dirty = "1"; else delete find.dataset.dirty;
     if (items === null) return;
-    if (!ws.length) { out.innerHTML = ""; status.textContent = t("search.empty"); return; }
+    if (!ws.length) { draw(""); status.textContent = t("search.empty"); return; }
     const hits = rank(items, q);
-    if (!hits.length) { out.innerHTML = ""; status.textContent = t("search.none"); return; }
+    if (!hits.length) { draw(""); status.textContent = t("search.none"); return; }
     // Events keep the calendar's order (upcoming first); the other kinds keep the best match first.
     const html = KINDS.map((k) => {
       const all = hits.filter((x) => x.kind === k);
@@ -84,7 +87,7 @@ export function render(root) {
         <ul class="sr-list">${list.map((it) => rowHtml(it, ws)).join("")}</ul>
         ${more ? `<button type="button" class="btn-quiet sr-more" data-k="${k}">${esc(open.has(k) ? t("search.fewer") : t("search.all", { n: all.length }))}</button>` : ""}</section>`;
     }).join("");
-    out.innerHTML = html;
+    draw(html);
     status.textContent = t("search.count", { n: hits.length });
   };
 

@@ -49,6 +49,9 @@ export function open(target) {
     row.scrollIntoView({ block: "center" });
     const focus = row.querySelector("input, button") || el;
     focus.focus({ preventScroll: true });
+    // The first tap or key after that belongs to the person: never take the focus back.
+    if (!shown) for (const type of ["pointerdown", "keydown"]) addEventListener(type, () => clearInterval(mine), { once: true, capture: true });
     shown = row;
   }, 80);
+  const mine = timer;
 }

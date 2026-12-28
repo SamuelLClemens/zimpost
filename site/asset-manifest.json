@@ -1,5 +1,5 @@
 {
- "version": "b252c59593",
+ "version": "97c72ba716",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -98,7 +98,7 @@
   "js/lib/news-ui.js": "4a14515df2dd",
   "js/lib/note-doc.js": "aa692a82505a",
   "js/lib/oauth-start.js": "88157099e0d3",
-  "js/lib/open-item.js": "3cbe1f03a4b1",
+  "js/lib/open-item.js": "1f8b26516bfd",
   "js/lib/persist-request.js": "ec60421bc65b",
   "js/lib/pieces.js": "70d06094ae86",
   "js/lib/places-time.js": "a59efed8cf32",
@@ -164,7 +164,7 @@
   "js/screens/pages.js": "3e8c760d6df1",
   "js/screens/privacy.js": "63669ffbff5e",
   "js/screens/quiz.js": "c29c8ec1c1b5",
-  "js/screens/search.js": "86d59820f536",
+  "js/screens/search.js": "41e987af08bd",
   "js/screens/settings-backup.js": "5542758f9479",
   "js/screens/settings-calendars.js": "ec554d801474",
   "js/screens/settings-index.js": "1b95315bf3ef",
