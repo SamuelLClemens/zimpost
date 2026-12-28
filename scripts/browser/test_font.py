@@ -12,7 +12,6 @@ import os
 import shutil
 import sys
 import tempfile
-import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -30,14 +29,19 @@ READY = "!!document.querySelector('.today-date') && document.querySelector('.tod
 SKIP_QUIZ = "import('/js/lib/store.js').then((st) => { st.set('quiz', {state: 'skipped', at: Date.now()}); st.set('look', 'line'); return true; })"
 SEEN = """(() => { const d = document.querySelector('.today-date'); const de = document.documentElement;
   return {text: d.textContent, fits: d.scrollWidth <= d.clientWidth + 1, sw: de.scrollWidth, W: de.clientWidth, status: [...document.fonts].filter((f) => f.family.includes('Fraunces')).map((f) => f.status).join()}; })()"""
+# A font file is asked for by the first layout that needs it: before that layout `fonts.ready` is true at once and says nothing.
+FONTS_IN = "document.body.getBoundingClientRect(), document.fonts.ready.then(() => true)"
 
 
 def families(cdp, selector):
-    """The font files Chrome actually used to draw the element, by family name."""
+    """The font files Chrome actually used to draw the element, by family name.
+    Chrome answers from the last layout: asked between a change of the page and the next layout it says "no font"
+    (ENG-4: 173 of 200 times right after a text change, 0 of 200 once the layout is up to date). So lay out first."""
     root = cdp.call("DOM.getDocument", depth=-1)["root"]["nodeId"]
     node = cdp.call("DOM.querySelector", nodeId=root, selector=selector)["nodeId"]
     if not node:
         raise RuntimeError(f"no element {selector}: {cdp.value('location.href + document.body.innerHTML.slice(0, 600)')}")
+    cdp.value(f"(() => {{ const e = document.querySelector({selector!r}); return e ? e.getBoundingClientRect().width : 0; }})()")
     return [f["familyName"] for f in cdp.call("CSS.getPlatformFontsForNode", nodeId=node)["fonts"]]
 
 
@@ -52,7 +56,7 @@ def open_app(cdp, url):
     cdp.value(SKIP_QUIZ, wait=True)
     cdp.call("Page.navigate", url=url + "?again=1#/")
     h.wait_for(cdp, READY, timeout=25)
-    cdp.value("document.fonts.ready.then(() => true)", wait=True)
+    cdp.value(FONTS_IN, wait=True)
     h.settle(cdp, 700, 8000)
 
 
@@ -85,12 +89,7 @@ def run(c, width, scheme, missing):
             return
         # Letters outside the file (a typed title) must come whole from the fallback, never as letter plus loose accent.
         cdp.value("document.querySelector('.now-title').textContent = '\\u1ec7\\u1ee3'; true")
-        # Chrome reports no font until the new text is painted: wait for one, at most 5 s.
-        for _ in range(50):
-            other = families(cdp, ".now-title")
-            if other:
-                break
-            time.sleep(0.1)
+        other = families(cdp, ".now-title")
         c.ok(other and "Fraunces" not in "".join(other), f"{label}: accented letters outside the files come from one system font", str(other))
         cdp.value("document.querySelector('.now-title').textContent = 'Z\\u00fcrich, \\u0141\\u00f3d\\u017a'; true")
         cdp.value("document.fonts.load('600 26px Fraunces', document.querySelector('.now-title').textContent).then(() => true)", wait=True)
@@ -116,7 +115,7 @@ def run(c, width, scheme, missing):
         cdp.call("Page.reload")
         cdp.sleep(500)
         h.wait_for(cdp, READY, timeout=25)
-        cdp.value("document.fonts.ready.then(() => true)", wait=True)
+        cdp.value(FONTS_IN, wait=True)
         h.settle(cdp, 700, 8000)
         c.ok("Fraunces" in "".join(families(cdp, ".today-date")), f"{label}: offline, the date is still drawn with Fraunces")
     finally:
