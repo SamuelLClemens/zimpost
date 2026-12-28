@@ -138,7 +138,7 @@ The owner checks the real iPhone once, when the plan is built: installed, offlin
 - **Goal:** lower the risk of one phone holding the only copy before the locked backup exists; give the owner one place to note a fault.
 - **Tools:** the browser storage interface, built in, support ESTIMATED until the webstatus check (READY); `measure_network.py`, built in; axe-core READY.
 - **Model, effort:** Sonnet, medium.
-- **Done when:** the app asks the browser to keep its data, and Settings says the answer in plain words with the used space; a reminder to export shows once when the last export is over a month old, never while something is typed; until MP-7 is live the reminder says in plain words that the export file can be read by anybody who holds it; Note a fault copies the text with the screen name and the version for the owner to paste, and stores nothing; the measured network calls are unchanged.
+- **Done when:** the app asks the browser to keep its data, and Settings says the answer in plain words with the used space; a reminder to export shows once per app opening, until a backup is saved, when the last one is over a month old or when saved items exist and no backup day is stored (owner, 2026-12-28, relayed), never while something is typed; until MP-7 is live the reminder says in plain words that the export file can be read by anybody who holds it; Note a fault copies the text with the screen name and the version for the owner to paste, and stores nothing; the measured network calls are unchanged.
 - **Proof (375 px):** Settings, light and dark, with both answers of the browser, the reminder shown and dismissed, and large text.
 - **Stores:** one date, the day of the last export (owner's yes of 2026-12-27, relayed).
 

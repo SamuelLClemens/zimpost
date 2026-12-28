@@ -29,7 +29,7 @@ SCREEN_FILES = [
 
 # Not covered on purpose (listed so nobody assumes they are): the widgets and the libraries only they use
 # (ZP-I18N2), Settings and the quiz (ZP-I18N2), the tap wrappers fmt-tap.js and wx-units-tap.js (they only
-# ever touch widget text), the News card libraries (news-ui, news-saved*, news-rank, news-persist), and
+# ever touch widget text), the News card libraries (news-ui, news-saved*, news-rank), and
 # catalogue data that is not interface wording (news-sources.js outlet names, owners and topics; place
 # names in data/*.json). Widgets: `site/js/widgets/*`.
 

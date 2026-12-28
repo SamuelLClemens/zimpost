@@ -5,7 +5,7 @@ body {
   display: flex; flex-direction: column;
   background: var(--bg); color: var(--text);
   font: var(--fs-m) / 1.4 var(--font);
-  padding: env(safe-area-inset-top) 0 calc(var(--tab-h) + env(safe-area-inset-bottom));
+  padding: env(safe-area-inset-top) 0 calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--bar-room, 0px));
 }
 a { color: var(--accent); }
 :root { --tab-h: 64px; --rail-w: 232px; }
@@ -38,9 +38,9 @@ nav:not(.tabbar) a[aria-current="page"] { background: var(--text); color: var(--
 .tab[aria-current="page"] .tab-ic { background: var(--surface-2); color: var(--accent); }
 .tab:focus-visible { outline-offset: -3px; }
 body[data-route="/quiz"] .tabbar { display: none; }
-body[data-route="/quiz"] { padding-block-end: env(safe-area-inset-bottom); }
+body[data-route="/quiz"] { padding-block-end: calc(env(safe-area-inset-bottom) + var(--bar-room, 0px)); }
 @media (min-width: 1024px) {
-  body { padding-block-end: env(safe-area-inset-bottom); padding-inline-start: var(--rail-w); }
+  body { padding-block-end: calc(env(safe-area-inset-bottom) + var(--bar-room, 0px)); padding-inline-start: var(--rail-w); }
   .tabbar { inset-block: 0; inset-inline: auto; inset-inline-start: 0; inline-size: var(--rail-w); display: flex; flex-direction: column; justify-content: flex-start; gap: var(--sp-1);
     padding: calc(var(--sp-5) + env(safe-area-inset-top)) var(--sp-3) var(--sp-3); border-block-start: 0; border-inline-end: 1px solid var(--line); background: var(--surface); }
   .tab { flex-direction: row; justify-content: flex-start; gap: var(--sp-3); min-block-size: 48px; padding-inline: var(--sp-2); border-radius: var(--r-pill); font-size: var(--fs-ui); }
@@ -87,7 +87,11 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 /* The update notice (ZP2-1): a calm bar at the top that stays in view while scrolling, so it is seen without hunting for the footer. */
 /* The update notice is a bar in the one bar place (bar-slot.js, postmark.css .bar-card). */
 .update-bar .chip { min-block-size: 44px; font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; padding: 0 var(--sp-2); cursor: pointer; }
-/* The two footer links sit side by side, so the footer is two lines tall and fixed in height. */
+/* Note a fault is a button that reads as one of the footer links. */
+.foot-btn { font: inherit; font-weight: 700; background: transparent; border: 0; cursor: pointer; }
+.fault-text { inline-size: 100%; font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); padding: var(--sp-2); }
+.fault-text[hidden] { display: none; }
+/* The footer links sit side by side and wrap on a narrow phone; the footer starts below the fold. */
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; }
 /* Link to the separate ZimplyTax app (PLAN "ZimplyTax link"). */
 .foot-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); color: var(--text); font-weight: 700; }

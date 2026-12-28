@@ -9,7 +9,7 @@ import { homeListHtml, bindHomeList } from "../lib/home-list.js";
 import { quizSettingsHtml } from "./quiz.js";
 import { backupHtml, bindBackup } from "./settings-backup.js";
 import { indexHtml, bindIndex } from "./settings-index.js";
-import { persistCardHtml, showPersist } from "../lib/news-persist.js";
+import { persistCardHtml, showPersist } from "../lib/storage-card.js";
 import { lookHtml, bindLook } from "./settings-look.js";
 
 // Weather places (2026-12-03): type a place, add it, and Home gets a weather card named after it.

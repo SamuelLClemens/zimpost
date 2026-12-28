@@ -4,13 +4,24 @@
 import * as backup from "../lib/backup.js";
 import { saveText, stamp } from "../lib/download.js";
 import { esc } from "../lib/dom.js";
+import * as store from "../lib/store.js";
+import { isDay } from "../lib/export-due.js";
+import { t } from "../lib/i18n.js";
 
 const ROWS = [["pieces", "Pieces (notes, lists, budget and more)"], ["cards", "Cards on Home"], ["places", "Weather places"], ["calendars", "Calendars in your list"], ["settings", "Settings"]];
+
+// The day of the last export: the one value the backup reminder counts from (lib/safety.js).
+function lastHtml() {
+  const day = store.get("lastExport");
+  return esc(isDay(day) ? t("backup.last", { day }) : t("backup.never"));
+}
 
 export function backupHtml() {
   return `<section class="card" id="backup">
     <h2 class="pl-h">Back up everything</h2>
     <p class="hint">One file with your cards, notes, lists, places, calendar list and settings. It stays on this phone unless you send it on. It does not hold the app key, the secret calendar links or your sign-ins.</p>
+    <p class="hint">${esc(t("backup.readable"))}</p>
+    <p class="hint" id="bk-last">${lastHtml()}</p>
     <div class="wl-tools">
       <button type="button" class="btn" data-bk-save>Save backup file</button>
       <label class="btn-quiet wl-file">Restore from a file<input type="file" accept="application/json,.json" data-bk-file class="sr-only"></label>
@@ -38,7 +49,12 @@ export function bindBackup(root) {
     say("Preparing the file...");
     try {
       const out = await saveText(`zimpost-backup-${stamp()}.json`, await backup.build(), "application/json");
-      say(out === "cancelled" ? "Cancelled. No file was saved." : "Backup file ready. Keep it somewhere safe; it holds everything you typed.");
+      if (out === "shared" || out === "downloaded") {
+        store.set("lastExport", stamp());
+        sec.querySelector("#bk-last").innerHTML = lastHtml();
+      }
+      if (out === "unshared") say(t("backup.notShared"));
+      else say(out === "cancelled" ? "Cancelled. No file was saved." : "Backup file ready. Keep it somewhere safe; it holds everything you typed.");
     } catch (err) {
       say("Could not make the backup file.");
     }

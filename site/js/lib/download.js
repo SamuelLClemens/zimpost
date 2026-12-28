@@ -1,10 +1,14 @@
 // Hands a text file to the person: the share sheet where the phone offers one (iPhone: Save to Files,
 // Notes, Mail), otherwise a normal download. Nothing leaves the device unless the person sends it on.
+// Answers "shared", "cancelled", "downloaded", or "unshared": the share sheet failed and a download was
+// only tried, so a caller must not count the file as saved.
 export async function saveText(filename, text, type = "text/markdown") {
   const blob = new Blob([text], { type });
+  let failed = false;
   try {
     const file = new File([blob], filename, { type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      failed = true;
       await navigator.share({ files: [file], title: filename });
       return "shared";
     }
@@ -20,7 +24,7 @@ export async function saveText(filename, text, type = "text/markdown") {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-  return "downloaded";
+  return failed ? "unshared" : "downloaded";
 }
 
 // "2026-12-03" for file names, in local time.

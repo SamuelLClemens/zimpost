@@ -41,6 +41,7 @@ STUB = """(() => {
 
 # Layout as the "My day" preset stores it: glance first, then weather, calendar, to-do, news, calm.
 SETUP = """(async () => {
+  (await import('/js/lib/store.js')).set('lastExport', (await import('/js/lib/download.js')).stamp());   // no backup reminder here (test_safety.py covers it)
   const secrets = await import('/js/lib/secrets.js');
   await secrets.ready();
   await secrets.setAppKey('k-test');

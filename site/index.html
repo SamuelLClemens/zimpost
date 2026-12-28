@@ -30,7 +30,10 @@
 <main id="screen"><h2 id="page-title" class="sr-only" tabindex="-1"></h2></main>
 <footer class="foot">
   <span class="foot-links"><a class="foot-link" href="checkup/" data-i18n="shell.phoneCheckup">Phone Checkup</a>
-  <a class="foot-link" href="https://zimplytax.zimpost.com/">ZimplyTax</a></span>
+  <a class="foot-link" href="https://zimplytax.zimpost.com/">ZimplyTax</a>
+  <button id="fault-btn" class="foot-link foot-btn" type="button" data-i18n="fault.button">Note a fault</button></span>
+  <span id="fault-status" role="status"></span>
+  <textarea id="fault-text" class="fault-text" rows="4" readonly hidden aria-label="Fault note" data-i18n-attr="aria-label:fault.label"></textarea>
   <span id="version" data-i18n="shell.versionLoading">Version ...</span>
 </footer>
 <nav class="tabbar" aria-label="Main" data-i18n-attr="aria-label:shell.mainNav">
