@@ -3,8 +3,9 @@
 // nothing is sent and the query is kept nowhere but the field (it marks the page as holding unsaved
 // text, so an update waits). Taken from the leaders: Google Calendar's search lists events by date with
 // the upcoming ones first; Apple Notes marks the matching words in a short snippet under each title and
-// keeps one box with a Clear button. Each result opens the page that holds the thing.
+// keeps one box with a Clear button. Each result opens its card's own page at the thing itself (FIND-1).
 import { collect } from "../lib/search-index.js";
+import { open as openItem } from "../lib/open-item.js";
 import { rank, words, snippet } from "../lib/search-match.js";
 import { dateOf } from "../lib/cal-log.js";
 import { esc } from "../lib/dom.js";
@@ -36,7 +37,9 @@ function rowHtml(it, ws) {
   const sub = subOf(it);
   // A body hit shows its context; a note's title is its first line, so the snippet starts after it.
   const body = it.body && ws.length ? snippet(it.kind === "note" ? it.body.split("\n").slice(1).join(" ") || it.body : it.body, ws) : [];
-  return `<li><a class="sr-row" href="#${esc(it.page)}" data-kind="${esc(it.kind)}">
+  const href = it.cid ? `/c/${it.cid}` : it.page;
+  const at = it.id ? ` data-cid="${esc(it.cid)}" data-id="${esc(it.id)}" data-card="${esc(it.card || "")}" data-date="${esc(it.date || "")}"` : "";
+  return `<li><a class="sr-row" href="#${esc(href)}" data-kind="${esc(it.kind)}"${at}>
     <span class="sr-title" dir="auto">${marked(snippet(it.title, ws, 90))}</span>
     ${sub ? `<span class="sr-sub hint" dir="auto">${esc(sub)}</span>` : ""}
     ${body.length ? `<span class="sr-snip hint" dir="auto">${marked(body)}</span>` : ""}</a></li>`;
@@ -89,6 +92,8 @@ export function render(root) {
   box.addEventListener("keydown", (e) => { if (e.key === "Escape" && box.value) { e.preventDefault(); box.value = ""; paint(); } });
   clear.addEventListener("click", () => { box.value = ""; paint(); box.focus(); });
   out.addEventListener("click", (e) => {
+    const row = e.target.closest(".sr-row[data-id]");
+    if (row) openItem({ ...row.dataset });
     const b = e.target.closest(".sr-more");
     if (!b) return;
     if (open.has(b.dataset.k)) open.delete(b.dataset.k); else open.add(b.dataset.k);
@@ -96,6 +101,13 @@ export function render(root) {
     const again = out.querySelector(`.sr-more[data-k="${b.dataset.k}"]`);
     if (again) again.focus({ preventScroll: true });
   });
-  status.textContent = t("search.loading");
-  return collect().then((all) => { items = all; status.textContent = t("search.empty"); paint(); }, () => { items = []; status.textContent = t("search.none"); });
+  const load = () => collect().then((all) => { items = all; paint(); }, () => { items = []; paint(); });
+  // A page holding typed words is kept while another tab is open: read the phone again on the way back, so a
+  // deleted or newly private thing is not listed from memory.
+  const back = () => {
+    if (!root.isConnected) removeEventListener("hashchange", back);
+    else if (location.hash === "#/search") load();
+  };
+  addEventListener("hashchange", back);
+  return load();
 }

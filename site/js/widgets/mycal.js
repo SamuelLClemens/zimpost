@@ -6,6 +6,7 @@ import * as cal from "../lib/cal-log.js";
 import * as dl from "../lib/day-log.js";
 import { build } from "../lib/ics.js";
 import { saveText, stamp } from "../lib/download.js";
+import { takeDay } from "../lib/open-item.js";
 
 export const manifest = {
   id: "mycal",
@@ -35,6 +36,9 @@ export async function render(host, ctx) {
     habit: "", confirm: null, note: "",
   };
   if (saved && saved.date) { st.sel = saved.date; st.y = Number(saved.date.slice(0, 4)); st.m = Number(saved.date.slice(5, 7)) - 1; }
+  // A search result asked for a day (FIND-1). A half-typed note keeps its own day.
+  const jump = takeDay("mycal");
+  if (jump && !st.draft && !st.editId) { st.sel = jump; st.y = Number(jump.slice(0, 4)); st.m = Number(jump.slice(5, 7)) - 1; }
 
   host.innerHTML = '<div class="myc"></div>';
   const root = host.firstChild;
