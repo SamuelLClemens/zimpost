@@ -1,11 +1,11 @@
 /* The ring (lib/ring.js): the top of Today as one 24 hour dial, loaded only while it is chosen. Design: ring K of
    docs/mockups/home-2026-12-25/c.html, with a sky picture in the middle. Every colour that carries meaning is also told
    by place, shape or words. */
-.rg { --rg-void: var(--line); --rg-show: Didot, "Bodoni 72", var(--font-display); grid-column: 1 / -1; min-inline-size: 0; color: var(--text); line-height: 1.35; }
+.rg { --rg-wx: 70px; --rg-mid: calc(var(--rg-wx) * 0.43); --rg-void: var(--line); --rg-show: Didot, "Bodoni 72", var(--font-display); grid-column: 1 / -1; min-inline-size: 0; color: var(--text); line-height: 1.35; }
 .rg [hidden] { display: none; }
 .today-hello[data-look="ring"] { margin-block-end: var(--sp-4); }
 .now[hidden] { display: none; } /* only today's events, and the sheet has them */
-.rg-stage { position: relative; margin-inline: calc(-1 * var(--sp-4)); padding-block: calc(22px + var(--rg-top, 0px)) var(--rg-foot, 0px); }
+.rg-stage { position: relative; margin-inline: calc(-1 * var(--sp-4)); padding-block-start: calc(22px + var(--rg-top, 0px)); }
 .rg-ring { position: relative; inline-size: 100%; aspect-ratio: 1; touch-action: pan-y pinch-zoom; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .rg-ring > svg, .rg-band { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
 .rg-ring > svg { overflow: visible; }
@@ -48,7 +48,7 @@
 .rg-hand { stroke: var(--text); stroke-linecap: round; }
 
 /* The words in the middle. */
-.rg-centre { position: absolute; inset: calc(22px + var(--rg-top, 0px)) 0 var(--rg-foot, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.rg-centre { position: absolute; inset-block-start: calc(22px + var(--rg-top, 0px)); inset-inline: 0; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
 .rg[data-pic]:not([data-flow]) .rg-centre { color: #FFFFFF; }
 .rg-centre p { margin: 0; max-inline-size: var(--cw, 176px); }
 .rg-centre .rg-clock { max-inline-size: none; }
@@ -61,26 +61,42 @@
 /* The app's own words: never narrower than their longest word, also when another font comes in after they were fitted. */
 .rg:not([data-flow]) .rg-what[data-big] { display: block; min-inline-size: min-content; }
 
-/* The four corners of the dial. */
+/* Around the dial: the date with the weather in words under it, the temperature in its sky shape across from the
+   weekday, and the sun and the moon below. */
 .rg-c { position: absolute; margin: 0; max-inline-size: 45%; font-size: 13px; line-height: 1.3; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
 .rg-c b { display: block; color: var(--text); font-weight: 700; }
 .rg-c > span { display: block; }
-.rg-c1 { inset-block-start: 4px; inset-inline-start: var(--sp-4); z-index: 1; display: block; inline-size: fit-content; min-block-size: 44px; min-inline-size: 44px; text-decoration: none; pointer-events: auto; }
-.rg-c2 { inset-block-start: 0; inset-inline-end: var(--sp-4); z-index: 1; display: grid; justify-items: end; font-size: 28px; text-align: end; }
-.rg-wx { display: flex; flex-direction: column; align-items: center; color: var(--text); text-decoration: none; pointer-events: auto; }
-.rg-wx i { display: block; }
-.rg-wx span { font-size: var(--fs-small); }
-.rg-c .rg-wx svg { display: block; inline-size: 3.9em; block-size: auto; aspect-ratio: 1; margin: 0; }
-.rg-c3 { inset-block-end: 0; inset-inline-start: var(--sp-4); }
-.rg-c4 { inset-block-end: 0; inset-inline-end: var(--sp-4); text-align: end; }
+.rg-left { position: absolute; z-index: 1; inset-block-start: max(4px, calc(var(--rg-mid) - var(--fs-title) * 0.575)); inset-inline-start: var(--sp-4); display: flex; flex-direction: column; align-items: flex-start; max-inline-size: 45%; color: var(--muted); font-size: var(--fs-small); font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; pointer-events: none; }
+.rg-c1 { position: static; display: block; inline-size: fit-content; max-inline-size: 100%; min-block-size: 44px; min-inline-size: 44px; text-decoration: none; pointer-events: auto; }
 .rg-c1 b { font: 650 var(--fs-title)/1.15 var(--font-display); }
 .rg-c1 span { font-size: var(--fs-small); }
-.rg-c svg { display: block; inline-size: 16px; block-size: 16px; margin-block-end: 2px; }
-.rg-c4 svg { margin-inline-start: auto; }
-.rg[data-tall] :is(.rg-c1, .rg-c2) { max-inline-size: calc(100% - 2 * var(--sp-4)); }
-.rg[data-tall] .rg-c2 { inset-block-start: var(--rg-head); inset-inline: var(--sp-4) auto; justify-content: start; text-align: start; }
-.rg-unit { position: absolute; inset-block-start: calc(1.64em - 22px); inset-inline-end: 0; inline-size: 3.9em; min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: 400 1em/1 var(--rg-show); text-align: center; white-space: nowrap; cursor: pointer; pointer-events: auto; }
+.rg-word { margin: 0; }
+.rg-line { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-block-size: 44px; min-inline-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: 600 var(--fs-small)/1.3 var(--font); font-variant-numeric: tabular-nums; text-align: start; cursor: pointer; pointer-events: auto; }
+.rg-line:disabled { color: var(--muted); cursor: default; }
+.rg-line em { font-style: normal; text-decoration: underline; text-underline-offset: 0.2em; }
+.rg-left[data-wait] > :not(a) { visibility: hidden; }
+/* The shape is the way to the weather card: it reaches on under the temperature switch, which covers its middle. */
+.rg-c2 { inset-block-start: 0; inset-inline-end: var(--sp-4); z-index: 1; inline-size: var(--rg-wx); font-size: 26px; }
+.rg-c2[data-wait] { visibility: hidden; }
+.rg-c2[data-wait] :is(a, button) { pointer-events: none; }
+.rg-wx { display: block; block-size: calc(var(--rg-mid) + 66px); color: var(--text); text-decoration: none; pointer-events: auto; }
+.rg-wx i { display: block; }
+.rg-c .rg-wx svg { display: block; inline-size: var(--rg-wx); block-size: var(--rg-wx); }
+.rg-unit { position: absolute; inset-block-start: calc(var(--rg-mid) - 22px); inset-inline: 0; inline-size: 100%; min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: 400 1em/1 var(--rg-show); text-align: center; white-space: nowrap; cursor: pointer; pointer-events: auto; }
 .rg-unit small { font: 600 0.5em var(--font); vertical-align: 0.55em; text-decoration: underline; text-underline-offset: 0.2em; }
+.rg[data-tall] .rg-left { max-inline-size: calc(100% - 2 * var(--sp-4)); }
+.rg[data-tall] .rg-c2 { inset-block-start: var(--rg-head); inset-inline: var(--sp-4) auto; }
+.rg-bodies { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; margin-block-start: calc(-1 * var(--rg-tuck, 0px)); padding-inline: var(--sp-4); pointer-events: none; }
+.rg-bodies .rg-c { position: static; }
+.rg-c4 { margin-inline-start: auto; text-align: end; }
+.rg-body { display: grid; place-items: center; inline-size: 56px; block-size: 56px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.rg-c4 .rg-body { margin-inline-start: auto; }
+.rg-body svg { display: block; inline-size: 38px; block-size: 38px; overflow: visible; }
+/* At this size the pale side of the moon needs an edge and a silver of its own, or a crescent is lost on the cream page. */
+.rg .rg-body path.rg-lit { fill: #CDD3E6; }
+.rg-body .rg-rim { stroke: var(--muted); }
+.rg-times { margin: 0; }
+.rg-times span { display: block; }
 .rg :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
 /* The plans in words: one sheet, to the edges of a phone. A group for each part of the day, a row for each plan:
@@ -153,11 +169,11 @@
 /* Large text: the words leave the ring and stand above it. */
 .rg[data-flow] .rg-stage { display: flex; flex-direction: column; padding: 0 var(--sp-4); }
 .rg[data-flow] .rg-c { position: static; text-align: start; margin-block-end: var(--sp-2); }
-.rg[data-flow] .rg-c svg { margin-inline-start: 0; }
-.rg[data-flow] .rg-c1 { order: -2; }
-.rg[data-flow] .rg-c2 { position: relative; justify-items: start; }
-.rg[data-flow] .rg-c2 .rg-unit { inset-inline: 0 auto; }
-.rg[data-flow] .rg-centre { position: static; align-items: flex-start; text-align: start; order: -1; margin-block-end: var(--sp-4); }
+.rg[data-flow] .rg-left { position: static; order: -2; max-inline-size: 100%; margin-block-end: var(--sp-2); }
+.rg[data-flow] .rg-c2 { position: relative; align-self: flex-start; }
+.rg[data-flow] .rg-bodies { margin-block-start: 0; padding: 0; }
+.rg[data-flow] .rg-body { margin-inline: 0; }
+.rg[data-flow] .rg-centre { aspect-ratio: auto; position: static; align-items: flex-start; text-align: start; order: -1; margin-block-end: var(--sp-4); }
 .rg[data-flow] .rg-centre p { max-inline-size: 100%; }
 .rg[data-flow] .rg-what { -webkit-line-clamp: none; display: block; }
 .rg[data-flow] .rg-ring { inline-size: calc(100% + 2 * var(--sp-4)); margin-inline: calc(-1 * var(--sp-4)); }
@@ -168,11 +184,11 @@
 @media (min-width: 900px) {
   .rg { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(min(320px, 42vw), 1fr); gap: min(56px, 5vw); align-items: start; }
   .rg-stage { inline-size: min(100%, calc(100vh - 136px), 640px); margin-inline: auto; }
-  .rg-c { font-size: 16px; }
-  .rg-c1, .rg-c3 { inset-inline-start: 0; }
-  .rg-c2, .rg-c4 { inset-inline-end: 0; }
-  .rg-c svg { inline-size: 20px; block-size: 20px; }
-  .rg-c2 { font-size: 40px; }
+  .rg { --rg-wx: 100px; }
+  .rg-c, .rg-left, .rg-line { font-size: 16px; }
+  .rg-left { inset-inline-start: 0; }
+  .rg-c2 { inset-inline-end: 0; font-size: 36px; }
+  .rg-bodies { padding-inline: 0; }
   .rg-num { font-size: 15px; }
   .rg-when { font-size: calc(18px * var(--ws, 1)); }
   .rg-rows { margin-inline: 0; border-radius: var(--r-card); }

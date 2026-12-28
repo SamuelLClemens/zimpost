@@ -46,15 +46,15 @@ PLANS = """(async (date, list) => { const pieces = await import('/js/lib/pieces.
   await pieces.handle('p-c-calendar', 'calendar', 'log').write(cal); return true; })"""
 SEE = """(() => { const r = document.querySelector('.rg'); if (!r) return null; const R = (e) => e.getBoundingClientRect(); const q = (s) => r.querySelector(s); const W = document.documentElement.clientWidth;
   const over = q('.rg-over'), ring = R(q('.rg-ring')); const mid = [ring.left + ring.width / 2, ring.top + ring.height / 2];
-  const words = [...r.querySelectorAll('.rg-c, .rg-c span, .rg-c b, .rg-centre p, .rg-rows time, .rg-rows small, .rg-tt, .rg-note, .rg-rows h2')].filter((e) => R(e).width > 1 && !e.closest('.sr-only'));
+  const words = [...r.querySelectorAll('.rg-c, .rg-c span, .rg-c b, .rg-word, .rg-line span, .rg-centre p, .rg-rows time, .rg-rows small, .rg-tt, .rg-note, .rg-rows h2')].filter((e) => R(e).width > 1 && !e.closest('.sr-only'));
   const corners = [...r.querySelectorAll('.rg-c')].filter((e) => !e.hidden).map((e) => R(e));
   const reach = Math.max(...[...over.querySelectorAll('.rg-ev, .rg-hand'), ...r.querySelectorAll('.rg-under circle, .rg-under path')].map((e) => { const b = R(e); return Math.max(b.right - mid[0], mid[0] - b.left, b.bottom - mid[1], mid[1] - b.top); }));
-  const bits = [...r.querySelectorAll('.rg-c > *, .rg-unit small')].filter((e) => R(e).width > 1 && !e.closest('.sr-only')).map((e) => { let b = R(e); if (!e.matches('svg')) { const g = document.createRange(); g.selectNodeContents(e); b = g.getBoundingClientRect(); } return Math.hypot(Math.max(b.left - mid[0], mid[0] - b.right, 0), Math.max(b.top - mid[1], mid[1] - b.bottom, 0)); });
+  const bits = [...r.querySelectorAll('.rg-c > *, .rg-unit small, .rg-word, .rg-line')].filter((e) => R(e).width > 1 && !e.closest('.sr-only')).map((e) => { let b = R(e); if (!e.matches('svg')) { const g = document.createRange(); g.selectNodeContents(e); b = g.getBoundingClientRect(); } return Math.hypot(Math.max(b.left - mid[0], mid[0] - b.right, 0), Math.max(b.top - mid[1], mid[1] - b.bottom, 0)); });
   const touch = Math.round(Math.min(...bits) - reach);
   const disc = q('.rg-pic').hidden ? null : R(q('.rg-pic')); const spill = disc && !r.hasAttribute('data-flow') ? Math.round(Math.max(0, ...[...r.querySelectorAll('.rg-centre p')].flatMap((p) => { const g = document.createRange(); g.selectNodeContents(p); return [...g.getClientRects()].flatMap((b) => [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([x, y]) => Math.hypot(x - mid[0], y - mid[1]) - disc.width / 2)); }))) : 0;
   const meet = corners.some((a, i) => corners.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
   return {ev: [...over.querySelectorAll('.rg-ev')].map((g) => g.dataset.n), rows: [...r.querySelectorAll('.rg-row')].map((b) => b.querySelector('time').textContent + '|' + b.querySelector('.rg-tt').textContent + '|' + b.querySelector('small').textContent),
-    centre: [...r.querySelectorAll('.rg-centre p')].map((p) => p.textContent), say: q('.rg-say').textContent, picked: q('.rg-picked').textContent, unit: q('.rg-c2').hidden ? '' : q('.rg-c2').innerText.replace(/\\s+/g, ' '),
+    centre: [...r.querySelectorAll('.rg-centre p')].map((p) => p.textContent), say: q('.rg-say').textContent, picked: q('.rg-picked').textContent, unit: q('.rg-c2').hidden ? '' : q('.rg-c2').innerText.replace(/\\s+/g, ' '), word: q('.rg-word').textContent,
     c1: q('.rg-c1').innerText, c3: q('.rg-c3').hidden ? '' : q('.rg-c3').innerText.replace(/\\s+/g, ' '), c4: q('.rg-c4').hidden ? '' : q('.rg-c4').innerText.replace(/\\s+/g, ' '), notes: [...r.querySelectorAll('.rg-note')].map((p) => p.textContent),
     plain: r.hasAttribute('data-plain'), flow: r.hasAttribute('data-flow'), light: q('.rg-pic').hidden ? '' : q('.rg-pic').dataset.light || 'none', pic: !!q('.rg-pic img[data-on]'),
     ring: [ring.left, ring.top, ring.width], mid, touch, spill, sw: document.documentElement.scrollWidth, W, out: words.filter((e) => R(e).left < -0.5 || R(e).right > W + 0.5).map((e) => e.className + ':' + e.textContent), meet,
@@ -209,7 +209,7 @@ def main():
         c.ok(store("st.get('look', 'unset')") == "unset" and v is not None and not cdp.value("!!document.querySelector('.skyhead, .day')"), "no choice made: the ring shows, not the Line")
         all_shown(v, USUAL, "a usual day")
         c.ok(v["centre"] == ["Next, in 1 h 20 min", "15:00", "Collect the parcel"], "the middle says what is next", str(v["centre"]))
-        c.ok("°C" in v["unit"] and "Rain at 16:00" in v["unit"], "the temperature and the rain in words", v["unit"])
+        c.ok("°C" in v["unit"] and v["word"] == "Rain at 16:00", "the temperature and the rain in words", f"{v['unit']} {v['word']}")
         rain = cdp.value("""(() => { const c = document.querySelector('.rg-c2'), rows = [...document.querySelectorAll('.rg-rows .rg-item')];
           return { cloud: c.hasAttribute('data-rain'), drops: getComputedStyle(c.querySelector('.wxs-drop')).display,
             marked: rows.filter((r) => r.querySelector('.rg-drop')).length, rows: rows.length,
@@ -286,6 +286,50 @@ def main():
         cdp.value("document.querySelector('.rg-unit').click(); true")
         c.ok("°C" in cdp.value(SEE)["unit"], "and back to °C")
 
+        # RING-LAYOUT: the temperature on the weekday's line; under the date the sky, the amount and the wind, one each; the
+        # ring centred on a phone; the sun and the moon as buttons that show their times.
+        lay = cdp.value("""(() => { const R = (e) => e.getBoundingClientRect(); const q = (s) => document.querySelector(s); const line = (s) => { const g = document.createRange(); g.selectNodeContents(q(s)); const b = g.getClientRects()[0]; return b.top + b.height / 2; };
+          const ring = R(q('.rg-ring')), mid = (R(q('header.top')).bottom + R(q('.tabbar')).top) / 2;
+          const tops = ['.rg-c1 b', '.rg-c1 span', '.rg-word', '.rg-fall', '.rg-wind'].map((s) => R(q(s)).top);
+          return {day: line('.rg-c1 b'), temp: line('.rg-unit'), shape: R(q('.rg-wx svg')).width, down: tops.every((t, i) => !i || t > tops[i - 1]),
+            dx: ring.left + ring.width / 2 - document.documentElement.clientWidth / 2, dy: ring.top + ring.height / 2 - mid,
+            fall: q('.rg-fall').textContent, wind: q('.rg-wind').textContent}; })()""")
+        c.ok(abs(lay["day"] - lay["temp"]) <= 3, "the temperature stands on the line of the weekday", str(lay))
+        c.ok(lay["shape"] == (100 if width >= 900 else 70), "the sky shape around it is small", str(lay["shape"]))
+        c.ok(lay["down"], "date, sky word, amount and wind stand one under another", str(lay))
+        c.ok(lay["fall"] == "Rain 2.4 mm" and lay["wind"].startswith("Wind ") and "km/h" in lay["wind"], "today's amount and the wind", f"{lay['fall']} | {lay['wind']}")
+        if width < 600:
+            c.ok(abs(lay["dx"]) <= 0.5 and abs(lay["dy"]) <= 16, "the ring is centred between the header and the tab bar", f"dx {lay['dx']:.1f} dy {lay['dy']:.1f}")
+        if width < 600:
+            gap = "parseFloat(document.querySelector('.rg-stage').style.getPropertyValue('--rg-top')) || 0"
+            near = cdp.value(gap)
+            cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=1600, deviceScaleFactor=1, mobile=True)
+            cdp.sleep(400)
+            tall = cdp.value(gap)
+            cdp.call("Emulation.clearDeviceMetricsOverride")
+            cdp.sleep(400)
+            c.ok(tall <= near, "a tall window gets no centring gap above the ring", f"{near} then {tall}")
+        for sel, was, now in ((".rg-fall", "mm", "in"), (".rg-wind", "km/h", "mph")):
+            read = f"[document.querySelector('{sel}').textContent, document.querySelector('{sel}').getAttribute('aria-label')]"
+            cdp.value(f"document.querySelector('{sel}').click(); true")
+            got = cdp.value(read)
+            c.ok(now in got[0] and got[1].endswith(f"switch to {was}") and "°C" in cdp.value(SEE)["unit"], f"a tap switches {was} to {now}, only that", str(got))
+            cdp.value(f"document.querySelector('{sel}').click(); true")
+            c.ok(was in cdp.value(read)[0], f"and back to {was}", str(cdp.value(read)))
+        for n, word, name in ((3, "Sunrise", "Sun, rise"), (4, "Moonrise", "Moon ")):
+            read = f"""(() => {{ const b = document.querySelector('.rg-c{n} .rg-body'), p = b.nextElementSibling, r = b.getBoundingClientRect();
+              return {{open: b.getAttribute('aria-expanded'), seen: p.getBoundingClientRect().height > 2, said: p.textContent, label: b.getAttribute('aria-label'), size: [r.width, r.height], icon: b.querySelector('svg').getBoundingClientRect().width,
+                top: Math.round(r.top), lit: !!b.querySelector('.rg-lit'), hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') === b}}; }})()"""
+            a = cdp.value(read)
+            c.ok(a["open"] == "false" and not a["seen"] and word in a["said"] and a["label"].startswith(name) and min(a["size"]) >= 44 and a["icon"] >= 34 and a["hit"], f"the {name.split()[0]} is a big button, its times unseen but there for a screen reader", str(a))
+            cdp.value(f"document.querySelector('.rg-c{n} .rg-body').click(); true")
+            b = cdp.value(read)
+            c.ok(b["open"] == "true" and b["seen"] and b["top"] == a["top"], f"a tap shows the {name.split()[0]}'s times and the button stays put", str(b))
+            fits(cdp.value(SEE), f"{name.split()[0]} times open")
+            cdp.value(f"document.querySelector('.rg-c{n} .rg-body').click(); true")
+            c.ok(cdp.value(read)["seen"] is False, "a second tap hides them")
+        c.ok(cdp.value("!!document.querySelector('.rg-c4 .rg-body .rg-lit')"), "the moon shows its phase")
+
         # 4. 31 plans with overlaps, and a name that looks like markup.
         plans(MANY)
         v = open_at(f"{DATE}T07:10:00Z")
@@ -326,6 +370,17 @@ def main():
         edge = cdp.value("getComputedStyle(document.querySelector('.rg-rows > :first-child')).borderBlockStartWidth")
         c.ok(edge == "0px", "no line above the first words of an empty sheet", edge)
         shot("empty")
+        # A dry day says so; a reading without the amounts says nothing about them.
+        read = "(() => { const e = document.querySelector('.rg-fall'); return [e.hidden, e.textContent]; })()"
+        rewrite = "(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); const was = JSON.stringify(r); r.rec.hourly.forEach((q) => { q.precip = %s; q.snow = %s; }); await x.update(() => r); return was; })()"
+        was = cdp.value(rewrite % (0, 0), wait=True)
+        open_at(f"{DATE}T11:40:00Z")
+        c.ok(cdp.value(read) == [False, "No rain today"], "a dry day", str(cdp.value(read)))
+        cdp.value(rewrite % ("null", "null"), wait=True)
+        open_at(f"{DATE}T11:40:00Z")
+        c.ok(cdp.value(read)[0] is True, "unknown rain is not called none", str(cdp.value(read)))
+        cdp.value(f"(async () => {{ const p = await import('/js/lib/pieces.js'); await p.handle('p-c-weather', 'weather', 'doc').update(() => JSON.parse({json.dumps(was)})); return true; }})()", wait=True)
+
         plans([["Public holiday"]])
         v = open_at(f"{DATE}T11:40:00Z")
         c.ok(v["centre"][0] == "Nothing at a set time" and any("Public holiday" in n for n in v["notes"]), "a day with only an all-day plan", f"{v['centre']} {v['notes']}")

@@ -32,10 +32,11 @@ SPY = """(() => { window.__vt = 0; const real = document.startViewTransition;
       window.__vtOk = a.some((x) => x.effect.pseudoElement === '::view-transition-group(zp-date)');
       if (window.__vtHold) a.concat(document.getAnimations()).forEach((x) => { x.pause(); x.currentTime = 140; }); }, () => { window.__vtOk = false; }); return v; }; })()"""
 # Box of an element, and whether a finger on its centre and just inside its lower edge reaches it.
-HIT = """((sel) => { const e = document.querySelector(sel); if (!e) return null; e.scrollIntoView({block: 'center'});
+HIT = """((sel, at) => { const e = document.querySelector(sel); if (!e) return null; e.scrollIntoView({block: 'center'});
   const b = e.getBoundingClientRect(); const x = b.left + b.width / 2;
-  return {w: Math.round(b.width), h: Math.round(b.height), x, y: b.top + b.height / 2, label: e.getAttribute('aria-label'), href: e.getAttribute('href'), text: e.textContent.trim(),
-    hit: [b.top + b.height / 2, b.bottom - 4].every((y) => e.contains(document.elementFromPoint(x, y)))}; })"""
+  const ys = at ? [b.top + b.height * at] : [b.top + b.height / 2, b.bottom - 4];
+  return {w: Math.round(b.width), h: Math.round(b.height), x, y: ys[0], label: e.getAttribute('aria-label'), href: e.getAttribute('href'), text: e.textContent.trim(),
+    hit: ys.every((y) => e.contains(document.elementFromPoint(x, y)))}; })"""
 NAMES = "[...document.querySelectorAll('header.top a')].map((e) => [e.getAttribute('aria-label'), e.textContent.trim(), Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)])"
 # No sideways scroll, and no two things of the header on top of each other.
 FLOW = """(() => { const a = [...document.querySelectorAll('header.top a')].map((e) => e.getBoundingClientRect()); const W = document.documentElement.clientWidth;
@@ -45,7 +46,7 @@ FLOW = """(() => { const a = [...document.querySelectorAll('header.top a')].map(
     wide: [...document.querySelectorAll('.tab-label')].filter((e) => e.getBoundingClientRect().width > e.parentElement.clientWidth + 1).map((e) => e.textContent)}; })()"""
 # The words of the two top corners of the ring do not touch or leave the screen; the date of the tab is one line.
 HEAD = """(() => { const rects = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth).flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return e.matches('svg') ? [e.getBoundingClientRect()] : [...r.getClientRects()]; });
-  const a = rects('.rg-c1 > *'), b = rects('.rg-c2 > span, .rg-unit, .rg-wx svg'), W = document.documentElement.clientWidth;
+  const a = rects('.rg-c1 > *, .rg-word, .rg-line span'), b = rects('.rg-unit, .rg-wx svg'), W = document.documentElement.clientWidth;
   const hit = a.some((p) => b.some((q) => p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1));
   const t = document.querySelector('.tabbar [data-i18n="shell.today"]'), h = t.getBoundingClientRect().height;
   return {clear: a.length > 0 && b.length > 0 && !hit && a.concat(b).every((r) => r.left >= -1 && r.right <= W + 1), line: h < parseFloat(getComputedStyle(t).fontSize) * 1.8, h}; })()"""
@@ -63,8 +64,8 @@ def tap(cdp, x, y):
         cdp.call("Input.dispatchMouseEvent", type=kind, x=x, y=y, button="left", clickCount=1)
 
 
-def tap_on(cdp, c, sel, what):
-    v = cdp.value(f"{HIT}({sel!r})")
+def tap_on(cdp, c, sel, what, at=0):
+    v = cdp.value(f"{HIT}({sel!r}, {at})")
     c.ok(bool(v) and v["w"] >= 44 and v["h"] >= 44 and v["hit"], f"{what}: at least 44 x 44 and reachable", str(v))
     if v:
         tap(cdp, v["x"], v["y"])
@@ -166,19 +167,20 @@ def main():
         # The weather icon opens the card of the shown town, not the first weather card.
         go(cdp, srv.url + "?w=1#/", ring)
         h.settle(cdp, 600, 8000)
-        v = tap_on(cdp, c, ".rg-wx", "the weather icon of the ring")
+        v = tap_on(cdp, c, ".rg-wx", "the weather icon of the ring", at=0.8)  # below the temperature inside it
         c.ok(v.get("href") == "#/c/c-weather" and v.get("label", "").endswith("open weather"), "it is named and points at the card of that town", str(v))
         need(cdp, c, "document.body.dataset.route === '/c/c-weather' && !!document.querySelector('.page:not([hidden]) .wcard')", "a tap on it opens the weather card")
         go(cdp, srv.url + "?u=1#/", ring)
         h.settle(cdp, 600, 8000)
-        both = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const a = R('.rg-wx'), b = R('.rg-unit'); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5; })()")
-        c.ok(both is False, "the weather icon and the temperature switch do not overlap")
+        # TEMP-1: the switch stands inside the sky shape and covers its middle; the way to the card reaches on below it.
+        both = cdp.value("(() => { const a = document.querySelector('.rg-wx').getBoundingClientRect(), b = document.querySelector('.rg-unit').getBoundingClientRect(); const low = document.elementFromPoint(a.left + a.width / 2, b.bottom + 22); const mid = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [!!low?.closest('.rg-wx'), !!mid?.closest('.rg-unit'), Math.round(a.bottom - b.bottom), Math.round(b.width), Math.round(b.height)]; })()")
+        c.ok(both[0] and both[1] and min(both[2:]) >= 44, "the temperature switch and the way to the weather card each have 44 px", str(both))
 
         # Rain later today: the words say so, the icon stays the sky of now.
         go(cdp, srv.url + "?r=1#/", ring)
         cdp.value("(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); r.rec.hourly.forEach((q) => { if (Number(q.t.slice(11, 13)) >= 16) { q.precip = 2; } }); await x.update(() => r); return true; })()", wait=True)
-        h.wait_for(cdp, "/^Rain at /.test(document.querySelector('.rg-c2 > span').textContent)")
-        rain = cdp.value("[document.querySelector('.rg-c2 > span').textContent, document.querySelector('.rg-wx svg').innerHTML]")
+        h.wait_for(cdp, "/^Rain at /.test(document.querySelector('.rg-word').textContent)")
+        rain = cdp.value("[document.querySelector('.rg-word').textContent, document.querySelector('.rg-wx svg').innerHTML]")
         c.ok(rain[0].startswith("Rain at ") and "l-1 2.5" not in rain[1], "with rain later today the icon is not a rain icon", str(rain[0]))
 
         # Less motion, then a browser without the feature: a plain cut, the same place.

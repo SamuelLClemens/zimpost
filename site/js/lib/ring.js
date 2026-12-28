@@ -14,11 +14,11 @@ import { ymd } from "./cal-log.js";
 import { timeText, prefs } from "./fmt-tap.js";
 import { moonOn } from "./lunar.js";
 import { weatherKey, sourceHour, asOfNow, describe } from "./weather.js";
-import { makeFmt } from "./wx-ui.js";
+import { makeFmt, compass } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
 import { savedPlace, weatherPid, weatherHref, readingOf, clockWords, duration, zoneGap, own, calendarOf } from "./day-source.js";
-import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring } from "./ring-calc.js";
+import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring, fallToday } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
 import { lightAt, addressOf, keepPictures } from "./sky-photo.js";
@@ -39,12 +39,12 @@ export const active = () => live;
 // The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
 const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
     <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
-    <a class="rg-c rg-c1" href="#/calendar" data-grow></a>
-    <div class="rg-c rg-c2" hidden><a class="rg-wx"><i></i><span></span></a><button class="rg-unit" type="button"></button></div>
+    <div class="rg-left"><a class="rg-c rg-c1" href="#/calendar" data-grow></a><p class="rg-word" hidden></p><button class="rg-line rg-fall" type="button" hidden></button><button class="rg-line rg-wind" type="button" hidden></button></div>
+    <div class="rg-c rg-c2" hidden><a class="rg-wx"><i></i></a><button class="rg-unit" type="button"></button></div>
     <p class="sr-only rg-say"></p><p class="sr-only rg-picked" role="status"></p>
     <div class="rg-ring" dir="ltr" aria-hidden="true"><svg class="rg-under" focusable="false"></svg><div class="rg-band"></div><div class="rg-pic" hidden></div><svg class="rg-over" focusable="false"></svg></div>
     <div class="rg-centre"></div>
-    <p class="rg-c rg-c3" hidden></p><p class="rg-c rg-c4" hidden></p>
+    <div class="rg-bodies">${["sun", "moon"].map((n, i) => `<div class="rg-c rg-c${i + 3}" hidden><button class="rg-body" type="button" aria-expanded="false" aria-controls="rg-${n}-times"></button><p class="rg-times sr-only" id="rg-${n}-times"></p></div>`).join("")}</div>
   </section><section class="rg-rows" aria-label="${esc(t("ring.plans"))}" hidden></section>`;
 
 // "2:05 PM" in two sizes, "14:05" in one.
@@ -132,7 +132,7 @@ export async function mount(hello, { alive, onFail }) {
       const up = () => sunAlt(nowMs, place.lat, place.lon) > 0;
       icon = c === null ? said : c >= 70 ? "cloud" : c >= 25 ? (up() ? "partly" : "cloud") : up() ? "sun" : "moon";
     }
-    return { rec, temps, wet: rainHours(hours), rain: mm, cloud: cover(hours), word, icon, temp: finite(current?.temp) ? current.temp : between(temps, now) };
+    return { rec, temps, wet: rainHours(hours), fall: fallToday(hours), blow: current, rain: mm, cloud: cover(hours), word, icon, temp: finite(current?.temp) ? current.temp : between(temps, now) };
   };
   const readPlans = (timed, now) => {
     const seen = new Map();
@@ -161,7 +161,15 @@ export async function mount(hello, { alive, onFail }) {
     const month = d(date, { day: "numeric", month: "long" });
     put("c1", `<b>${esc(day)}</b><span>${esc(month)}</span>`, q(".rg-c1"));
     q(".rg-c1").setAttribute("aria-label", t("today.dateLink", { date: `${day} ${month}` }));
-    q(".rg-c2").hidden = !wx?.temps;
+    // With a weather card for the town, the shape holds its room (unseen) until the reading is in, so the ring does not move.
+    const wait = !wx?.temps && Boolean(place && pid);
+    q(".rg-c2").hidden = !wx?.temps && !wait;
+    q(".rg-c2").toggleAttribute("data-wait", wait);
+    if (wait) {
+      put("c2", "0<small>°C</small>", q(".rg-unit"));
+      put("wx", art.skyShape("cloud"), q(".rg-wx").firstChild);
+    }
+    drawLines(wx, wait);
     // Drops under the sky shape, only while rain is still to come or falling.
     q(".rg-c2").toggleAttribute("data-rain", Boolean(wx?.wet?.some((w, h) => w && h * 60 + 60 > now)));
     if (wx?.temps) {
@@ -169,7 +177,6 @@ export async function mount(hello, { alive, onFail }) {
       const btn = q(".rg-unit");
       put("c2", `${fmt.num(wx.temp)}<small>${esc(fmt.deg)}</small>`, btn);
       btn.setAttribute("aria-label", `${fmt.temp(wx.temp)}, ${t("ring.unit", { unit: fmt.imperial ? "°C" : "°F" })}`);
-      q(".rg-c2 span").textContent = wx.word;
       const go = q(".rg-wx");
       put("wx", art.skyShape(wx.icon), go.firstChild);
       go.setAttribute("href", weatherHref(place));
@@ -178,42 +185,101 @@ export async function mount(hello, { alive, onFail }) {
     q(".rg-c3").hidden = q(".rg-c4").hidden = !hues;
     if (hues) drawSkyFacts(date, hues);
   };
-  const drawSkyFacts = (date, hues) => {
-    const lines = (body, up, down) => {
-      const all = [...body.rises.map((m) => [m, up, "↑"]), ...body.sets.map((m) => [m, down, "↓"])].sort((a, b) => a[0] - b[0]);
-      if (!all.length) return `<span>${esc(t(body.allUp ? "ring.upAllDay" : "ring.notUp"))}</span>`;
-      return all.map(([m, name, arrow]) => `<span><span class="sr-only">${esc(name)} </span><span aria-hidden="true">${arrow} </span>${esc(clockWords(m))}</span>`).join("");
+  // Under the date, one each: the sky in words, what falls today, the wind now. Each unit is its own switch. While the
+  // reading is on the way they hold their room unseen.
+  const drawLines = (wx, wait) => {
+    const word = q(".rg-word");
+    const fall = q(".rg-fall");
+    const wind = q(".rg-wind");
+    q(".rg-left").toggleAttribute("data-wait", wait);
+    const u = units.get();
+    const fmt = makeFmt(u);
+    // The number as written, its unit underlined like the temperature's.
+    const words = (key, name, value) => {
+      const cut = value.lastIndexOf(" ");
+      return esc(t(key, { [name]: "\u0001", from: "\u0002" })).replace("\u0001", `${esc(value.slice(0, cut))} <em>${esc(value.slice(cut + 1))}</em>`);
     };
-    put("c3", `<svg viewBox="-10 -10 20 20" aria-hidden="true" focusable="false"><circle class="rg-sun" r="8.5"/></svg>${lines(hues.sun, t("ring.sunrise"), t("ring.sunset"))}`, q(".rg-c3"));
-    put("c4", `<svg viewBox="-10 -10 20 20" aria-hidden="true" focusable="false">${art.moonFace(8.5, phaseOf(date))}</svg>${lines(hues.moon, t("ring.moonrise"), t("ring.moonset"))}`, q(".rg-c4"));
+    const set = (el, name, html, label) => {
+      el.hidden = !html;
+      put(name, html, el);
+      if (label) el.setAttribute("aria-label", `${el.textContent}, ${t("ring.unit", { unit: label })}`);
+      else el.removeAttribute("aria-label");
+      el.disabled = !label;
+    };
+    const got = wx?.temps ? wx : null;
+    const sky = wait ? "\u00a0" : got?.word || "";
+    word.hidden = !sky;
+    word.textContent = sky;
+    const { rain, snow, dry } = got?.fall || {};
+    const falls = [rain ? words("ring.rainToday", "amount", fmt.precip(rain)) : "", snow ? words("ring.snowToday", "amount", fmt.snow(snow)) : ""].filter(Boolean);
+    const amounts = falls.map((x) => `<span>${x}</span>`).join("");
+    const other = u.len === "imp" ? (rain ? "mm" : "cm") : "in";
+    set(fall, "fall", wait || dry ? `<span>${esc(wait ? "0" : t("ring.dry"))}</span>` : amounts, falls.length ? other : "");
+    const speed = got?.blow?.wind;
+    const from = finite(got?.blow?.windDir) ? compass(got.blow.windDir) : "";
+    const blows = finite(speed) ? words("ring.wind", "speed", fmt.wind(speed)).replace("\u0002", esc(from)).trim() : "";
+    set(wind, "wind", wait ? "<span>0</span>" : blows && `<span>${blows}</span>`, blows ? (u.wind === "mph" ? "km/h" : "mph") : "");
   };
-  // The corners keep clear of the ring: long words ask for more room above or below it, never a place on it.
+  const drawSkyFacts = (date, hues) => {
+    const times = (body, up, down) => {
+      const all = [...body.rises.map((m) => [m, up]), ...body.sets.map((m) => [m, down])].sort((a, b) => a[0] - b[0]);
+      if (!all.length) return `<span>${esc(t(body.allUp ? "ring.upAllDay" : "ring.notUp"))}</span>`;
+      return all.map(([m, name]) => `<span>${esc(name)} ${esc(clockWords(m))}</span>`).join("");
+    };
+    const icon = (shape) => `<svg viewBox="-10 -10 20 20" aria-hidden="true" focusable="false">${shape}</svg>`;
+    const phase = phaseOf(date);
+    put("sun", icon('<circle class="rg-sun" r="8.5"/>'), q(".rg-c3 .rg-body"));
+    put("moon", icon(art.moonFace(8.5, phase)), q(".rg-c4 .rg-body"));
+    put("c3", times(hues.sun, t("ring.sunrise"), t("ring.sunset")), q(".rg-c3 .rg-times"));
+    put("c4", times(hues.moon, t("ring.moonrise"), t("ring.moonset")), q(".rg-c4 .rg-times"));
+    q(".rg-c3 .rg-body").setAttribute("aria-label", t("ring.sunTimes"));
+    q(".rg-c4 .rg-body").setAttribute("aria-label", t("ring.moonTimes", { pct: Math.round(phase.lit * 100) }));
+  };
+  // On a phone the ring's middle stands in the middle of what is seen between the header and the tab bar, as far as
+  // the words above it allow.
+  const centring = () => {
+    const head = document.querySelector("header.top");
+    const bar = document.querySelector(".tabbar");
+    // Only at a phone's size: on a tablet or a tall window the same rule would open a wide gap above the ring.
+    if (window.innerWidth >= 600 || window.innerHeight > 1000 || !head || !bar?.offsetHeight) return 0;
+    const mid = (head.getBoundingClientRect().bottom + window.scrollY + bar.getBoundingClientRect().top) / 2;
+    return mid - (stage.getBoundingClientRect().top + window.scrollY) - 22 - ring.offsetHeight / 2;
+  };
+  // The corners keep clear of the ring: long words ask for more room above it, never a place on it.
   const clear = () => {
     stage.style.removeProperty("--rg-top");
-    stage.style.removeProperty("--rg-foot");
+    stage.style.removeProperty("--rg-tuck");
     root.removeAttribute("data-tall");
     if (root.hasAttribute("data-flow")) return;
     // A day name wider than its corner (large text on a small phone): the right corner moves under the left one.
     const day = q(".rg-c1 b");
     if (day && day.scrollWidth > day.clientWidth + 1) {
       root.setAttribute("data-tall", "");
-      stage.style.setProperty("--rg-head", `${q(".rg-c1").offsetTop + q(".rg-c1").offsetHeight}px`);
+      stage.style.setProperty("--rg-head", `${q(".rg-left").offsetTop + q(".rg-left").offsetHeight}px`);
     }
-    const m = ring.getBoundingClientRect();
-    const [x, y] = [m.left + m.width / 2, m.top + m.height / 2];
+    const middle = () => { const m = ring.getBoundingClientRect(); return [m.left + m.width / 2, m.top + m.height / 2, m.bottom]; };
     const reach = geo.R + (root.hasAttribute("data-plain") ? 8 * geo.k : geo.lift + geo.disc) + 2; // the hand, or the sun and the moon
-    for (const [name, sel, above] of [["--rg-top", ".rg-c1 > *, .rg-c2 > *", true], ["--rg-foot", ".rg-c3 > *, .rg-c4 > *", false]]) {
-      let short = 0;
-      for (const el of root.querySelectorAll(sel)) {
-        if (!el.offsetWidth) continue;
-        const words = document.createRange();
-        words.selectNodeContents(el);
-        const b = el.matches("svg") ? el.getBoundingClientRect() : words.getBoundingClientRect();
-        const dx = Math.max(b.left - x, x - b.right, 0);
-        if (dx < reach) short = Math.max(short, Math.sqrt(reach ** 2 - dx ** 2) - (above ? y - b.bottom : b.top - y));
-      }
-      if (short > 0) stage.style.setProperty(name, `${Math.ceil(short)}px`);
+    // How far the circle goes above or below its middle at the nearest side of a box.
+    const arc = (b, x) => { const dx = Math.max(b.left - x, x - b.right, 0); return dx < reach ? Math.sqrt(reach ** 2 - dx ** 2) : 0; };
+    let [x, y] = middle();
+    let short = centring();
+    for (const el of root.querySelectorAll(".rg-c1 > *, .rg-word, .rg-line, .rg-c2 > *")) {
+      if (!el.offsetWidth) continue;
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      const b = words.getBoundingClientRect();
+      const up = arc(b, x);
+      if (up) short = Math.max(short, up - (y - b.bottom));
     }
+    if (short > 0) stage.style.setProperty("--rg-top", `${Math.ceil(short)}px`);
+    // The sun and the moon below move up into the empty corners of the ring's square, as far as the circle lets them.
+    let tuck = Infinity;
+    let low = 0;
+    [x, y, low] = middle();
+    for (const el of root.querySelectorAll(".rg-body")) {
+      if (el.offsetWidth) tuck = Math.min(tuck, low - (y + arc(el.getBoundingClientRect(), x) + 4));
+    }
+    if (tuck > 0 && tuck < Infinity) stage.style.setProperty("--rg-tuck", `${Math.floor(tuck)}px`);
   };
   const phaseOf = (date) => { const m = moonOn(ymd(date)); return { lit: m.lit, waxing: m.fraction < 0.5 }; };
 
@@ -448,7 +514,7 @@ export async function mount(hello, { alive, onFail }) {
     try { redraw(); } catch (err) { fail(err); }
   };
   const onShow = () => { if (document.visibilityState === "visible") draw(); };
-  const WINDOW_EVENTS = ["online", "offline", "zim:units"];
+  const WINDOW_EVENTS = ["online", "offline", "resize", "zim:units"];
   hello.replaceChildren(root);
   hello.style.removeProperty("min-height");
   live += 1;
@@ -524,7 +590,17 @@ export async function mount(hello, { alive, onFail }) {
     const b = e.target.closest(".rg-row");
     if (b) pick(b.dataset.key === picked ? "" : b.dataset.key, false);
   });
-  q(".rg-unit").addEventListener("click", () => { units.toggle("temp"); window.dispatchEvent(new CustomEvent("zim:units")); });
+  for (const [sel, fam] of [[".rg-unit", "temp"], [".rg-fall", "len"], [".rg-wind", "wind"]]) {
+    q(sel).addEventListener("click", () => { units.toggle(fam); window.dispatchEvent(new CustomEvent("zim:units")); });
+  }
+  // A tap on the sun or the moon shows its times, another hides them. A screen reader has them either way.
+  for (const b of root.querySelectorAll(".rg-body")) {
+    b.addEventListener("click", () => {
+      const on = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(on));
+      b.nextElementSibling.classList.toggle("sr-only", !on);
+    });
+  }
 
   // The pictures are saved for offline once the page is still: never while it opens, never on the way to being drawn.
   const keep = () => {

@@ -516,3 +516,10 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 ## Correction 2026-12-28
 
 - HR-2 (choose the sky picture in Settings, `docs/IDEAS.md`) is **not built**, although `docs/MASTER-PLAN.md` part C lists it as shipped. Open work.
+
+## Today ring layout (owner, 2026-12-28)
+
+- RING-LAYOUT (built in PR 232): a smaller weather shape around the temperature, on the line of the weekday; under the date the sky word, today's rain or snow amount and the wind; the ring centred on a phone; bigger sun and moon buttons that show rise and set times, the moon with its phase.
+- Later, with the 3D work: animated 3D sun and moon.
+
+- RAIN-LINES (owner request, not approved to build): one chance line per time mark on the ring, as often as the source reports. 2026-12-29 check: the source gives rain chance hourly only; 15-minute data exists for amounts, native only in parts of Central Europe and North America and interpolated elsewhere without a flag. So the lines stay hourly; no new address, request size or caching change.
