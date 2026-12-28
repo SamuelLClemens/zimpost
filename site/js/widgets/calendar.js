@@ -20,6 +20,7 @@ import { wireDrag } from "../lib/cal-drag.js";
 import { createPrivate } from "../lib/cal-private.js";
 import { timeText, prefs as fmtPrefs } from "../lib/fmt-tap.js";
 import { t as tr } from "../lib/i18n.js";
+import { takeDay } from "../lib/open-item.js";
 
 const DEFAULT_SETS = { usa: true, israel: true, jewish: true, christian: true, muslim: true, parsha: true, shabbat: true };
 
@@ -67,6 +68,9 @@ export async function render(host, ctx) {
     sel: today, y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1,
     log: null, own: [], remote: [], days: [], notices: [], token: 0, dayToken: 0,
   };
+  // A search result asked for a day (FIND-1): shown for this visit only, the saved view is not changed.
+  const jump = takeDay("calendar");
+  if (jump) { st.sel = jump; st.y = Number(jump.slice(0, 4)); st.m = Number(jump.slice(5, 7)) - 1; if (st.view === "list") st.view = "month"; }
   const sources = ctx.calendar ? ctx.calendar.sources() : [];
   // My days entries (slice 14), read only, when a My days card is on this device.
   const daysApi = ctx.calendar && ctx.calendar.days ? ctx.calendar.days : null;

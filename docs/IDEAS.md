@@ -468,3 +468,22 @@ Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earni
 - Calendar files: "Everything at once" (all repeat rules in the first version).
 - Yes to: one "next step" button on the first screen; a short page of written promises (the owner approves the words); a "safe to spend" figure; Day types at the end of its stage.
 - Text size 13 px or 15 px: "Measure and show me". The order after ENG-1: "Follow the approved order".
+
+## Added 2026-12-28 (owner, a chat in the workspace folder, not the manager chat; nothing built, nothing approved for build)
+- The owner asked for design proposals that help with focus and attention, and asked to save them here.
+- Everything below is Claude's proposal, a design judgement (ESTIMATED: no three sources, no medical claim). Before any
+  of it is built: study the planners built for focus (Tiimo, Structured, Goblin Tools, Amazing Marvin), then a verdict of
+  build, change or stop, then the owner's yes. The order of `docs/MASTER-PLAN.md` part C stays until the owner changes it.
+- Already in the plan and fitting: FOCUS-1 One thing (34), the "next step" button, GAP-1 Fits the gap (29), Park for
+  later (MP-9, 28), CLOSE-1 Evening close (10), no streaks, news that ends with quiet hours (MP-14, 43).
+- FOCUSAID-ORDER (a question for the owner, not a change): "Ring me" (MP-8, row 32, no server) and closed-phone reminders
+  (MP-12, row 42) come late; a reminder that works only while the app is open does not help when the app stays closed. The add box (MP-5, row 25) is the second candidate to come earlier.
+- FOCUSAID-1 Start: a Start tap on the one thing begins a visible countdown. Belongs in FOCUS-1; the Tools timer exists.
+- FOCUSAID-2 Pick for me: when no task has a length, GAP-1 offers nothing; propose one task anyway. Check GAP-1 first.
+- FOCUSAID-3 First tiny step: a task may hold one small first step, shown in place of its title until it is ticked. A new
+  field: ask the owner with the slice.
+- FOCUSAID-4 Time left: the now and next line says the minutes left ("42 minutes until the dentist"), not only clock times.
+  Check what DS-1B already shows.
+- FOCUSAID-5 Where was I: on return to the app, the thing last started is shown first.
+- FOCUSAID-KEEP: news, stocks, sports and GAMES-LINK stay off Today (Me page); no red count of overdue things. The small
+  burst on a tick and the count such as 2 of 5 (DS-1, approved 2026-12-26) stand.
