@@ -40,16 +40,27 @@ const stringsReady = i18n.load(lang).then((ok) => {
   // Only a real load rewrites the fixed words of index.html (they already hold the same English); a failed one leaves them alone.
   if (ok) {
     i18n.applyStatic(document);
+    stampDate();
     if (shownVersion) versionLine.textContent = i18n.t("shell.version", { v: shownVersion });
   }
   refreshSaveBar();
   return ok;
 });
 
+// The Today tab is named by today's date (HEAD-1); its spoken name keeps the word.
+const todayTab = document.querySelector('.tabbar .tab[data-nav="/"]');
+const stampDate = () => {
+  const date = i18n.d(new Date(), { month: "short", day: "numeric" });
+  todayTab.querySelector(".tab-label").textContent = date;
+  todayTab.setAttribute("aria-label", i18n.t("shell.todayTab", { date }));
+};
+setInterval(stampDate, 60000);
+
 // An unknown or malformed hash is Today; the address bar is left as it is.
 const current = () => nav.validPath(location.hash, KNOWN);
 
 function route(moveFocus) {
+  stampDate();
   const path = current();
   // A fresh install runs the quiz once (store.quiz.state is "pending" until it is finished or skipped). Only the start
   // page sends a new install there: a link to another page opens that page, and a recorded skip is never overridden.
@@ -78,8 +89,23 @@ function route(moveFocus) {
 
 const unsavedNow = () => isPending() || document.querySelector("[data-dirty='1']") !== null || nav.anyUnsaved();
 const clean = () => !unsavedNow();
-window.addEventListener("hashchange", () => route(true));
+// A tap on a date on Today grows it into the Calendar: one View Transition (css/app.css names both ends), and a
+// plain cut without the feature or when the phone asks for less motion.
+let grow = false;
+document.addEventListener("click", (e) => { grow = !(e.metaKey || e.ctrlKey || e.shiftKey) && !!e.target.closest("a[data-grow]"); }, true);
+window.addEventListener("hashchange", () => {
+  const tapped = grow;
+  grow = false;
+  if (!tapped || current() !== "/calendar" || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { route(true); return; }
+  const html = document.documentElement;
+  html.dataset.grow = "from";
+  const vt = document.startViewTransition(() => { html.dataset.grow = "to"; route(true); });
+  const done = () => { delete html.dataset.grow; };
+  vt.ready.catch(() => {});
+  vt.finished.then(done, done);
+});
 document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") stampDate();
   // Never re-render under unsaved input (an open note, a half-typed item).
   if (document.visibilityState === "visible" && current() === "/" && clean()) route();
 });

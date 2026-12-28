@@ -14,13 +14,13 @@ import { ymd } from "./cal-log.js";
 import { timeText, prefs } from "./fmt-tap.js";
 import { model, words } from "./skyline-calc.js";
 import { sunTimes } from "./sun.js";
-import { weatherKey, sourceHour } from "./weather.js";
+import { weatherKey, sourceHour, asOfNow, describe } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
 import * as units from "./units.js";
 import { appKey } from "./secrets.js";
 import { dayWeather } from "./daywx-calc.js";
 import { picture, sentence, readout, share, xPct } from "./daywx.js";
-import { savedPlace, weatherPid, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
+import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
 import { dayItems, firstMinute, at, toHm, STEP, LAST } from "./dayline-calc.js";
 
 const MIN = 60 * 1000;
@@ -159,9 +159,12 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
       }
     }
     pic.hidden = !wx;
-    if (line_.dataset.text !== text) {
-      line_.dataset.text = text;
-      line_.innerHTML = `${esc(text)}${link ? ` <a href="#/settings">${esc(t("daywx.choosePlace"))}</a>` : ""}`;
+    // With a reading, the weather icon leads the sentence and opens the weather card's page (HEAD-1).
+    const now_ = wx ? asOfNow(reading)?.current : null;
+    const icon = wx ? `<a class="day-wx-go" href="${esc(weatherHref(place))}" aria-label="${esc(t("today.openWeather"))}">${skyIcon(describe(now_?.code, now_?.isDay !== false).icon)}</a>` : "";
+    if (line_.dataset.text !== icon + text) {
+      line_.dataset.text = icon + text;
+      line_.innerHTML = `${icon}${esc(text)}${link ? ` <a href="#/settings">${esc(t("daywx.choosePlace"))}</a>` : ""}`;
     }
     note.hidden = !notes.length;
     note.textContent = notes.join(" ");

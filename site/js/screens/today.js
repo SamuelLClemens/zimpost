@@ -169,7 +169,7 @@ export function render(root) {
     under?.replaceChildren();
     delete hello.dataset.look;
     hello.style.removeProperty("min-height");
-    hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><div class="today-when"><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p></div></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>`;
+    hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><a class="today-when" href="#/calendar" data-grow><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p><span class="sr-only">${esc(t("today.openCalendar"))}</span></a></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>`;
     fitDate(hello.querySelector(".today-date"), now0, alive);
     if (under && !under.isConnected) top.querySelector(".sec").after(under);
     // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.

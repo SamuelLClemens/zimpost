@@ -91,8 +91,9 @@ def main():
         need("document.querySelectorAll('.wcard').length >= 3", "Today shows the three seeded cards", 40)
         if rtl:
             cdp.value("document.documentElement.dir = 'rtl'; true")
-        link = cdp.value("(() => { const a = document.querySelector('.top-link[href=\"#/search\"]'); if (!a) return null; const q = a.getBoundingClientRect(); return [q.width, q.height, a.textContent]; })()")
+        link = cdp.value("(() => { const a = document.querySelector('.top-link[href=\"#/search\"]'); if (!a) return null; const q = a.getBoundingClientRect(); return [q.width, q.height, a.getAttribute('aria-label')]; })()")
         c.ok(link is not None and link[0] >= 44 and link[1] >= 44, "the header has a Search link of at least 44 x 44", str(link))
+        c.ok(link is not None and link[2] == "Search", "the icon is named Search", str(link))
         c.ok(tap(cdp, "document.querySelector('.top-link[href=\"#/search\"]')"), "Search is tapped")
         need("location.hash === '#/search' && !!document.querySelector('#sr-q')", "the Search page opens with its box")
         need("/Type to search/.test(document.querySelector('.sr-status').textContent)", "an empty box asks for words and says nothing is listed")

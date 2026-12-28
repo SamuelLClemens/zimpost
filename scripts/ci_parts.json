@@ -93,6 +93,8 @@
   {"name": "Typeface (self-hosted Fraunces really draws the date, no outside request, offline, fits with and without the file)",
    "run": ["python3 -I scripts/browser/test_font.py"]},
   {"name": "The look D shell (ZP-UI2, five tabs, side rail, routes, insets, focus, contrast, 375 px)",
-   "run": ["python3 -I scripts/browser/test_shell.py"]}
+   "run": ["python3 -I scripts/browser/test_shell.py"]},
+  {"name": "Header and taps (HEAD-1, logo home on every page, icon links, date to Calendar with one transition and a plain cut, weather icon, 320 px, right to left, doubled text)",
+   "run": ["python3 -I scripts/browser/test_header.py"]}
  ]}
 ]

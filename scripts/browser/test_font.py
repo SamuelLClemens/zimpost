@@ -74,11 +74,11 @@ def run(c, width, scheme, missing):
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": scheme}])
         open_app(cdp, srv.url)
         v = cdp.value(SEEN)
-        date, brand = families(cdp, ".today-date"), families(cdp, ".brand")
+        date, brand = families(cdp, ".today-date"), families(cdp, ".now-title")
         if missing:
-            c.ok(date and "Fraunces" not in "".join(date + brand), f"{label}: a system font draws the date and the name", f"{date} {brand}")
+            c.ok(date and "Fraunces" not in "".join(date + brand), f"{label}: a system font draws the date and the Now title", f"{date} {brand}")
         else:
-            c.ok(all("Fraunces" in f for f in date + brand) and date and brand, f"{label}: Chrome draws the date and the name with Fraunces", f"{date} {brand} {v['status']}")
+            c.ok(all("Fraunces" in f for f in date + brand) and date and brand, f"{label}: Chrome draws the date and the Now title with Fraunces", f"{date} {brand} {v['status']}")
         c.ok(v["fits"] and v["sw"] <= v["W"], f"{label}: the longest date fits on one line, no sideways scroll", str(v))
         shot(cdp, f"{width}-{scheme}{'-missing' if missing else ''}")
         if missing:
