@@ -1,5 +1,5 @@
 {
- "version": "cefafa3322",
+ "version": "d33c9ad947",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -23,7 +23,7 @@
   "css/postmark.css": "c5c4c058f243",
   "css/quickadd.css": "56fe153813b1",
   "css/quiz.css": "ccbe1d9234de",
-  "css/ring.css": "02ceb70e4907",
+  "css/ring.css": "11c54dae36e3",
   "css/settings.css": "33ee8b2c6319",
   "css/sports.css": "2aea483f6124",
   "css/stocks.css": "90f4774a929a",

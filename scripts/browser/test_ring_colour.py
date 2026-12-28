@@ -37,7 +37,7 @@ SEE = """(() => { const r = document.querySelector('.rg'); if (!r) return null; 
   const rgb = (v) => { const e = document.createElement('i'); e.setAttribute('data-css', ''); e.style.color = v; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
   const token = (k) => rgb(root.getPropertyValue('--cal-' + k).trim());
   const marks = [...r.querySelectorAll('.rg-over .rg-ev')].map((g) => ({n: Number(g.dataset.n), c: g.dataset.c, fill: getComputedStyle(g.querySelector('.rg-bone')).fill, want: token(g.dataset.c)}));
-  const rows = [...r.querySelectorAll('.rg-row')].map((b) => ({n: Number(b.dataset.n), title: b.querySelector('.rg-tt').textContent, cal: b.querySelector('.rg-cal')?.textContent ?? null, chip: getComputedStyle(b.querySelector('.rg-chip')).backgroundColor}));
+  const rows = [...r.querySelectorAll('.rg-row')].map((b) => ({n: Number(b.dataset.n), title: b.querySelector('.rg-tt').textContent, cal: b.querySelector('.rg-cal')?.textContent ?? null, chip: getComputedStyle(b.querySelector('.rg-chip')).color}));
   const bars = [...r.querySelectorAll('.rg-pair')].map((li) => { const s = getComputedStyle(li, '::before'); return [li.querySelector('.rg-tt').textContent, li.dataset.at || '', s.width, s.backgroundColor === rgb(root.getPropertyValue('--text').trim())]; });
   const sun = r.querySelector('.rg-under .rg-sun'), moon = r.querySelector('.rg-under g');
   let apart = null; if (sun && moon) { const m = moon.getAttribute('transform').match(/translate\\(([\\d.-]+) ([\\d.-]+)\\)/); apart = [Math.hypot(sun.getAttribute('cx') - m[1], sun.getAttribute('cy') - m[2]), 2 * sun.getAttribute('r')]; }

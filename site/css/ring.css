@@ -101,7 +101,7 @@
 .rg-item + .rg-item { border-block-start: 1px solid var(--line); }
 .rg-row, .rg-done { flex: 1; display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: var(--sp-1); align-content: center; align-items: center; min-inline-size: 0; min-block-size: 64px; margin: 0; padding: var(--sp-2) 0; border: 0; background: none; color: var(--text); font: 500 var(--fs-small)/1.35 var(--font); text-align: start; }
 .rg-row { cursor: pointer; }
-.rg-chip { grid-column: 1; grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-end: var(--sp-2); border-radius: 50%; background: var(--ev, var(--cal-slate)); color: var(--on-stripe); }
+.rg-chip { grid-column: 1; grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-end: var(--sp-2); border-radius: 50%; background: var(--surface-2); background: color-mix(in srgb, var(--ev, var(--cal-slate)) 14%, var(--surface)); color: var(--ev, var(--cal-slate)); }
 .rg-chip svg { inline-size: 20px; block-size: 20px; }
 .rg-tt { grid-column: 2 / -1; justify-self: start; font-size: var(--fs-body); font-weight: 600; overflow-wrap: anywhere; }
 .rg-row time, .rg-done time, .rg-row small { font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
