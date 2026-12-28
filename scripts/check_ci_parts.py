@@ -58,6 +58,17 @@ PART_HEAD = """  browser-%d:
       - name: Chrome version
         run: google-chrome --version
 """
+# The one step that is not a test: it keeps the pictures of a failed picture guard, to be looked at and stored. It
+# stands right after the step that runs test_look.py, exactly in this text; the action is GitHub's own, pinned by commit.
+KEEP = {"python3 -I scripts/browser/test_look.py": """      - name: Keep the pictures of a failed picture guard
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: look-candidates
+          path: ${{ runner.temp }}/zp-look-candidates
+          if-no-files-found: ignore
+          retention-days: 3
+"""}
 GATE = """  browser:
     needs: [%s]
     if: ${{ always() }}
@@ -92,6 +103,7 @@ def render(parts):
                 out += f"        run: {step['run'][0]}\n"
             else:
                 out += "        run: |\n" + "".join(f"          {c}\n" for c in step["run"])
+            out += "".join(KEEP.get(c, "") for c in step["run"])
     return out + GATE % (", ".join(f"browser-{i}" for i in range(1, len(parts) + 1)), len(parts))
 
 

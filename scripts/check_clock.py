@@ -26,7 +26,10 @@ HARNESS = "harness.py"
 # A new entry is a decision, not a convenience: write why the hour of the machine is the thing under test.
 REAL = {}
 PY_CLOCK = re.compile(r"\b(?:datetime\.(?:now|today|utcnow|fromtimestamp)|date\.today|time\.(?:localtime|gmtime|strftime|ctime|asctime))\s*\(")
-OWN_TAB = re.compile(r"\bCDP\s*\(|json/new|\bPopen\b|remote-debugging-port")
+OWN_TAB = re.compile(r"\bCDP\s*\(|json/new|\bPopen\b|remote-debugging-port|Target\.createTarget")
+# The same clock under another name would slip past PY_CLOCK.
+PY_ALIAS = re.compile(r"\bfrom\s+time\s+import\b[^#]*\b(?:localtime|gmtime|strftime|ctime|asctime)\b|\b(?:datetime|date)\s+as\s+\w+")
+REAL_VALUE = re.compile(r"""\bclock\s*=\s*['"]real['"]""")
 SWITCH = re.compile(r"\bREAL_CLOCK\b")
 
 
@@ -39,10 +42,13 @@ def file_problems(name, text):
         m = PY_CLOCK.search(line)
         if m:
             errs.append(f"{where}: `{m.group(0)}` reads the clock of the machine: use h.now() or h.today() (the test clock)")
+        m = PY_ALIAS.search(line)
+        if m:
+            errs.append(f"{where}: `{m.group(0)}` hides the clock of the machine under another name: import datetime plainly and use h.now()")
         m = OWN_TAB.search(line)
         if m:
             errs.append(f"{where}: `{m.group(0)}` opens a tab or a Chrome without the test clock: use h.start_chrome() or h.open_tab()")
-        if SWITCH.search(line) and name not in REAL:
+        if (SWITCH.search(line) or REAL_VALUE.search(line)) and name not in REAL:
             errs.append(f"{where}: REAL_CLOCK switches the test clock off; the file is not listed with a reason in REAL (scripts/check_clock.py)")
     return errs
 
@@ -50,7 +56,7 @@ def file_problems(name, text):
 def body(text, name):
     """The source of one top-level function."""
     m = re.search(rf"(?ms)^def {name}\(.*?(?=^\S)", text + "\nEND")
-    return m.group(0) if m else ""
+    return "\n".join(l for l in m.group(0).splitlines() if not l.lstrip().startswith("#")) if m else ""
 
 
 def harness_problems(text):
@@ -97,6 +103,11 @@ def self_test(files):
         "a new tab by address": {"test_zz.py": "req = f'http://127.0.0.1:{port}/json/new?about:blank'\n"},
         "a Chrome started by hand": {"test_zz.py": "chrome = subprocess.Popen([path, '--headless=new'])\n"},
         "the clock switched off": {"test_zz.py": "chrome, profile, cdp = h.start_chrome(375, 812, clock=h.REAL_CLOCK)\n"},
+        "time imported by name": {"test_zz.py": "from time import localtime\n"},
+        "datetime under another name": {"test_zz.py": "from datetime import datetime as dt\n"},
+        "the real clock by its value": {"test_zz.py": "h.start_chrome(375, 812, clock='real')\n"},
+        "a target created by hand": {"test_zz.py": "cdp.call('Target.createTarget', url='about:blank')\n"},
+        "the clock call commented out": {HARNESS: harness.replace("    pin_clock(cdp, clock)\n    return cdp", "    # pin_clock(cdp, clock)\n    return cdp", 1)},
         "start_chrome without the clock": {HARNESS: harness.replace("    pin_clock(cdp, clock, fresh)\n    return chrome, profile, cdp", "    return chrome, profile, cdp", 1)},
         "open_tab without the clock": {HARNESS: harness.replace("    pin_clock(cdp, clock)\n    return cdp", "    return cdp", 1)},
         "pin_clock without the zone": {HARNESS: harness.replace('    cdp.call("Emulation.setTimezoneOverride", timezoneId=CLOCK_ZONE)\n', "", 1)},
