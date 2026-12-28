@@ -295,7 +295,8 @@ Model: `docs/mockups/home-2026-12-25/mix-2.html`. Plan: `docs/home-plan.md`.
 ## Owner request, 2026-12-25: choose the picture, or use my own photos (none leaves this list until it ships or the owner drops it)
 Request: offer all the options in Settings, including one that uses or cycles through the photos
 on the owner's phone, or finds the best matches among them and uses those.
-1. All night and sunset pictures as choices in Settings (six new, two present). Slice HR-2.
+1. All night and sunset pictures as choices in Settings (six new, two present). Slice HR-2. Built on `feat/hr-2-sky-choice`
+   (2026-12-28, not merged yet): Settings, "Sky pictures", for the ring and the sky header.
 2. My own photos, one after another. Slice HR-6.
 3. My own photos, the best match for the light and weather. Slice HR-6.
 Photos stay on the phone and are never uploaded. A web app sees only the photos the person picks. Spec: `docs/home-plan.md` section 7.
