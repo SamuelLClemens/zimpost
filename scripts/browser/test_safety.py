@@ -217,7 +217,7 @@ def main():
         c.ok(cdp.value(FOCUS) == "data-due-no", "then Not now", cdp.value(FOCUS))
         key("Enter", 13, "\r")
         bar_is(False, "Enter on Not now dismisses it")
-        c.ok(cdp.value(FOCUS) == "Settings", "focus returns where it came from", cdp.value(FOCUS))
+        c.ok(cdp.value("document.activeElement.getAttribute('data-nav')") == "/settings", "focus returns where it came from", cdp.value(FOCUS))
         open_app()
         bar_is(True, "reminder again")
         cdp.value("document.activeElement.blur(); document.querySelector('[data-due-no]').focus(); true")

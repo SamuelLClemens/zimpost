@@ -11,10 +11,27 @@ const finite = (x) => typeof x === "number" && Number.isFinite(x);
 // The saved place is the first place the person typed in Settings (places.js). Its time zone is the one its weather card
 // last read; without a reading the phone's own zone is used.
 export const savedPlace = () => places.list().find((x) => x && finite(x.lat) && finite(x.lon)) || null;
+const weatherCard = (place) => layout.cards().find((c) => c && c.type === "weather" && !c.removed && c.config && c.config.placeId === place.id);
 export function weatherPid(place) {
-  const card = layout.cards().find((c) => c && c.type === "weather" && !c.removed && c.config && c.config.placeId === place.id);
+  const card = weatherCard(place);
   return card ? card.pieceId || `p-${card.cid}` : null;
 }
+// The page of that card: where a tap on the weather icon goes (HEAD-1). "" without a card.
+export function weatherHref(place) {
+  const card = weatherCard(place);
+  return card ? `#/c/${card.cid}` : "";
+}
+const CLOUD = '<path d="M7 16a4 4 0 0 1-.5-8A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 9z"/>';
+const SKY = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+  cloud: CLOUD,
+  rain: `${CLOUD}<path d="M8 19l-1 2.5M13 19l-1 2.5M18 19l-1 2.5"/>`,
+  snow: `${CLOUD}<path d="M8 20h.01M12 22h.01M16 20h.01"/>`,
+  storm: `${CLOUD}<path d="M13 16l-3 4h3l-2 3"/>`,
+};
+// The weather icon by the names of weather.js describe(); partly cloudy and fog are drawn as a cloud.
+export const skyIcon = (name) => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${SKY[name] || CLOUD}</svg>`;
 export async function readingOf(pid) {
   try { return await pieces.handle(pid, "weather", "doc").read(); } catch (err) { return null; }
 }

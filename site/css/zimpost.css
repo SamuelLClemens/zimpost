@@ -89,14 +89,22 @@ a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .top, main, .foot { padding-left: var(--sp-4); padding-right: var(--sp-4); width: 100%; max-width: 560px; margin: 0 auto; }
 .top { display: flex; flex-wrap: wrap; column-gap: var(--sp-2); justify-content: space-between; align-items: center; padding-top: var(--sp-4); padding-bottom: var(--sp-3); }
-.brand { margin: 0; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; letter-spacing: 0; text-transform: none; min-width: 0; overflow-wrap: anywhere; }
+.brand { margin: 0; line-height: 0; }
+.brand-home { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-inline-start: -6px; border-radius: var(--r-pill); }
 .band { height: var(--stripe-h); background: var(--stripes); }
 nav:not(.tabbar) { display: flex; gap: var(--sp-2); }
 nav:not(.tabbar) a { display: inline-flex; align-items: center; text-decoration: none; color: var(--muted); font-size: var(--fs-m); font-weight: 600; padding: 0 var(--sp-4); border-radius: 999px; min-height: 44px; border: 1px solid transparent; }
 nav:not(.tabbar) a[aria-current="page"] { background: var(--text); color: var(--bg); }
-.top-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pill); color: var(--muted); font-size: var(--fs-ui); font-weight: 600; text-decoration: none; }
+.top-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: var(--r-pill); color: var(--muted); }
+.top-link svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .top-link[aria-current="page"] { background: var(--surface-2); color: var(--text); }
 .page[hidden] { display: none; }
+html[data-grow="from"] a[data-grow], html[data-grow="to"] .page[data-path="/calendar"] { view-transition-name: zp-date; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-group(zp-date) { animation-duration: 0.28s; }
+::view-transition-old(zp-date), ::view-transition-new(zp-date) { block-size: 100%; object-fit: cover; object-position: top; overflow: clip; }
 .more-links { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
 .more-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pill); text-decoration: none; }
 .tabbar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
@@ -1289,7 +1297,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .li-lit { fill: currentColor; }
 .cal-badge .li, .wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
 .today-hello { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin: 0 0 var(--sp-4); }
-.today-when { min-width: 0; }
+.today-when { min-width: 0; display: block; color: inherit; text-decoration: none; }
+.skyhead .today-when:focus-visible { outline-offset: -3px; }
 .today-kick { margin: 0 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .today-hello .today-date { font-size: 30px; letter-spacing: -0.01em; }
 .today-hello .day { margin-block-start: 0; }
@@ -1556,7 +1565,8 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .day-add { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .day-wx { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 .day-wx p { margin: 0; overflow-wrap: anywhere; }
-.day-wx-say { color: var(--text); }
+.day-wx-say { display: flow-root; color: var(--text); }
+.day-wx-go { float: inline-start; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-inline-end: var(--sp-2); color: var(--text); }
 .day-wx-pic { margin-inline: 15px; cursor: pointer; touch-action: manipulation; }
 .wx-svg, .wx-curve { display: block; overflow: visible; }
 .wx-night { fill: var(--surface-2); }

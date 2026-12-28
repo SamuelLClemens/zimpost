@@ -17,7 +17,7 @@ import { weatherKey, sourceHour, asOfNow } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
-import { savedPlace, weatherPid, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
+import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
 import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
@@ -39,8 +39,8 @@ export const active = () => live;
 // The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
 const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
     <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
-    <p class="rg-c rg-c1"></p>
-    <div class="rg-c rg-c2" hidden><button class="rg-unit" type="button"></button><span></span></div>
+    <a class="rg-c rg-c1" href="#/calendar" data-grow></a>
+    <div class="rg-c rg-c2" hidden><a class="rg-wx"></a><button class="rg-unit" type="button"></button><span></span></div>
     <p class="sr-only rg-say"></p><p class="sr-only rg-picked" role="status"></p>
     <div class="rg-ring" dir="ltr" aria-hidden="true"><svg class="rg-under" focusable="false"></svg><div class="rg-band"></div><div class="rg-pic" hidden></div><svg class="rg-over" focusable="false"></svg></div>
     <div class="rg-centre"></div>
@@ -112,17 +112,20 @@ export async function mount(hello, { alive, onFail }) {
     const mm = values(hours, "rain");
     const { run } = nextRain(hours, now);
     let word = "";
+    let icon = "cloud";
     if (run) {
       const wet = hours.map((h, i) => i).filter((i) => i * 60 >= run.from && i * 60 < run.to && mm[i] !== null);
       const white = wet.filter((i) => snow[i] > 0 && (snow[i] * 10) / 7 >= mm[i] / 2); // the rule of lib/daywx-calc.js
+      icon = !white.length ? "rain" : "snow";
       const what = t(!white.length ? "daywx.rain" : white.length === wet.length ? "daywx.snow" : "daywx.mix");
       word = run.from > now ? t("ring.wetAt", { what, time: hourWords(run.from) }) : t("ring.wetUntil", { what, time: run.to >= DAY ? t("daywx.midnight") : hourWords(run.to) });
     } else {
       const c = between(cover(hours), now);
       word = c === null ? "" : t(c < 25 ? "ring.clear" : c < 70 ? "ring.someCloud" : "ring.cloudy");
+      if (c !== null && c < 25) icon = sunAlt(nowMs, place.lat, place.lon) > 0 ? "sun" : "moon";
     }
     const fresh = asOfNow(rec)?.current?.temp;
-    return { rec, temps, rain: mm, cloud: cover(hours), word, temp: finite(fresh) ? fresh : between(temps, now) };
+    return { rec, temps, rain: mm, cloud: cover(hours), word, icon, temp: finite(fresh) ? fresh : between(temps, now) };
   };
   const readPlans = (timed, now) => {
     const seen = new Map();
@@ -146,7 +149,10 @@ export async function mount(hello, { alive, onFail }) {
 
   // ---- The parts -------------------------------------------------------------------
   const drawFacts = (date, wx, hues) => {
-    put("c1", `<b>${esc(d(date, { weekday: "long" }))}</b><span>${esc(d(date, { day: "numeric", month: "long" }))}</span>`, q(".rg-c1"));
+    const day = d(date, { weekday: "long" });
+    const month = d(date, { day: "numeric", month: "long" });
+    put("c1", `<b>${esc(day)}</b><span>${esc(month)}</span>`, q(".rg-c1"));
+    q(".rg-c1").setAttribute("aria-label", t("today.dateLink", { date: `${day} ${month}` }));
     q(".rg-c2").hidden = !wx?.temps;
     if (wx?.temps) {
       const fmt = makeFmt(units.get());
@@ -154,6 +160,10 @@ export async function mount(hello, { alive, onFail }) {
       put("c2", `${fmt.num(wx.temp)}<small>${esc(fmt.deg)}</small>`, btn);
       btn.setAttribute("aria-label", `${fmt.temp(wx.temp)}, ${t("ring.unit", { unit: fmt.imperial ? "°C" : "°F" })}`);
       q(".rg-c2 span").textContent = wx.word;
+      const go = q(".rg-wx");
+      put("wx", skyIcon(wx.icon), go);
+      go.setAttribute("href", weatherHref(place));
+      go.setAttribute("aria-label", wx.word ? t("today.weatherLink", { what: wx.word }) : t("today.openWeather"));
     }
     q(".rg-c3").hidden = q(".rg-c4").hidden = !hues;
     if (hues) drawSkyFacts(date, hues);
