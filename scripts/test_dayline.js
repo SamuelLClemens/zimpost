@@ -54,4 +54,6 @@ s = at(point, 13 * 60);
 eq("a point is on at its time, with no end claimed", [s.on[0].title, s.until, s.next.title, s.free], ["Parcel", null, "Piano", 240]);
 eq("and over five minutes later", at(point, 13 * 60 + 5).on, []);
 eq("nothing after the last thing", [at(point, 20 * 60).next, at(point, 20 * 60).free], [null, null]);
+const mine = dayItems({ tasks: [], today: T, events: [{ ...ev("Own", "09:00", "10:00"), source: "c-ab" }, { ...ev("Night", "23:00", "01:00", Y), source: "c-cd", endDate: T }] }).timed;
+eq("a diary plan keeps its source, also when it began yesterday", mine.map((x) => [x.title, x.source]).sort(), [["Night", "c-cd"], ["Own", "c-ab"]]);
 if (failed) throw new Error(`${failed} dayline checks failed`);

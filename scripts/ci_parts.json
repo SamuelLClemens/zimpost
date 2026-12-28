@@ -6,6 +6,8 @@
    "run": ["python3 -I scripts/browser/test_taps.py", "WIDTH=1440 python3 -I scripts/browser/test_taps.py"]},
   {"name": "Calendar and Lists (look D, week strip, Now line, round ticks, ... menu, Undo bar, bin, typed text kept)",
    "run": ["python3 -I scripts/browser/test_lists.py"]},
+  {"name": "Calendar colours on the ring (RING-1, 375 px, light, dark, none, 3, 12, overlapping and over-midnight plans, moon clear of the sun, why the Line stands in)",
+   "run": ["python3 -I scripts/browser/test_ring_colour.py"]},
   {"name": "Half-typed text survives a close and reopen, past tasks show a plain date",
    "run": ["python3 -I scripts/browser/test_draft.py"]},
   {"name": "Stock page and tile (look D, 48 px price, arrow and sign, range switch with no request, no red, standing line, News card bar)",

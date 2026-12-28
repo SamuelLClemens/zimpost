@@ -29,14 +29,17 @@
 .rg-rim { fill: none; stroke: #5B6685; }
 .rg-gold { stroke: #FFE9B0; }
 .rg path.rg-past { fill: var(--bg); opacity: 0.12; }
-.rg path.rg-edge { fill: #0B1230; opacity: 0.6; }
-.rg path.rg-bone { fill: #FFFFFF; stroke: #FFFFFF; stroke-linejoin: round; }
-.rg[data-plain] path.rg-edge { fill: var(--bg); }
-.rg[data-plain] path.rg-bone { fill: var(--text); stroke: var(--text); }
-.rg-ev { opacity: 0.88; transition: opacity 0.2s; }
+/* A mark has the colour of its calendar, inside an edge in the ink that reads on every one of them (--on-stripe, checked
+   by scripts/check_contrast.py): on any sky the edge or the colour stands out. */
+.rg [data-c="sun"] { --ev: var(--cal-sun); } .rg [data-c="navy"] { --ev: var(--cal-navy); } .rg [data-c="sky"] { --ev: var(--cal-sky); }
+.rg [data-c="purple"] { --ev: var(--cal-purple); } .rg [data-c="green"] { --ev: var(--cal-green); } .rg [data-c="teal"] { --ev: var(--cal-teal); }
+.rg [data-c="pink"] { --ev: var(--cal-pink); } .rg [data-c="slate"] { --ev: var(--cal-slate); }
+.rg path.rg-edge { fill: var(--on-stripe); }
+.rg path.rg-bone { fill: var(--ev, var(--cal-slate)); stroke: var(--ev, var(--cal-slate)); stroke-linejoin: round; }
+.rg-ev { opacity: 0.94; transition: opacity 0.2s; }
 .rg-ev[data-s="star"] { opacity: 1; }
 .rg-ev[data-s="dim"] { opacity: 0.38; }
-.rg-ev[data-s="gone"] { opacity: 0.5; }
+.rg-ev[data-s="gone"] { opacity: 0.55; }
 .rg-rain { stroke: var(--stripe-world); stroke-linecap: round; }
 .rg-temp { stroke: var(--muted); stroke-linecap: round; stroke-linejoin: round; }
 .rg-num { font: 600 12px var(--font); fill: var(--muted); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
@@ -98,16 +101,16 @@
 .rg-item + .rg-item { border-block-start: 1px solid var(--line); }
 .rg-row, .rg-done { flex: 1; display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: var(--sp-1); align-content: center; align-items: center; min-inline-size: 0; min-block-size: 64px; margin: 0; padding: var(--sp-2) 0; border: 0; background: none; color: var(--text); font: 500 var(--fs-small)/1.35 var(--font); text-align: start; }
 .rg-row { cursor: pointer; }
-.rg-chip { grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-end: var(--sp-2); border-radius: 50%; background: var(--tint-today); color: var(--cal-sun); }
-.rg-item[data-kind="event"] .rg-chip { background: var(--tint-world); color: var(--cal-sky); }
+.rg-chip { grid-column: 1; grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-end: var(--sp-2); border-radius: 50%; background: var(--surface-2); background: color-mix(in srgb, var(--ev, var(--cal-slate)) 14%, var(--surface)); color: var(--ev, var(--cal-slate)); }
 .rg-chip svg { inline-size: 20px; block-size: 20px; }
 .rg-tt { grid-column: 2 / -1; justify-self: start; font-size: var(--fs-body); font-weight: 600; overflow-wrap: anywhere; }
 .rg-row time, .rg-done time, .rg-row small { font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rg-row time, .rg-done time { grid-column: 2; }
+.rg-cal { grid-column: 2 / -1; font-size: var(--fs-small); color: var(--muted); overflow-wrap: anywhere; }
 .rg-row small { grid-column: 3; white-space: normal; } /* large text: the end time wraps, the page does not scroll sideways */
 .rg-row[data-s="next"] .rg-tt { font-weight: 700; }
 .rg-item[data-s="gone"] .rg-tt, .rg-item[data-s="done"] .rg-tt { color: var(--muted); font-weight: 500; }
-.rg-item[data-s="gone"] .rg-chip, .rg-item[data-s="done"] .rg-chip { background: var(--surface-2); color: var(--muted); }
+.rg-item[data-s="done"] .rg-chip { background: var(--surface-2); color: var(--muted); }
 .rg-item[data-s="done"] .rg-tt { text-decoration: line-through; }
 .rg-row[aria-pressed="true"] .rg-tt { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 .rg-len { flex: none; color: var(--muted); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -141,7 +144,7 @@
 .rg[data-flow] .rg-ring { inline-size: calc(100% + 2 * var(--sp-4)); margin-inline: calc(-1 * var(--sp-4)); }
 .rg[data-flow] .rg-item { flex-wrap: wrap; justify-content: flex-end; }
 .rg[data-flow] .rg-row, .rg[data-flow] .rg-done { flex-basis: 100%; grid-template-columns: minmax(0, 1fr); }
-.rg[data-flow] .rg-item :is(.rg-chip, .rg-tt, time, small) { grid-column: 1; grid-row: auto; }
+.rg[data-flow] .rg-item :is(.rg-chip, .rg-tt, time, small, .rg-cal) { grid-column: 1; grid-row: auto; }
 
 @media (min-width: 900px) {
   .rg { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(min(320px, 42vw), 1fr); gap: min(56px, 5vw); align-items: start; }

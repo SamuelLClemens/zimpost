@@ -438,6 +438,9 @@ Owner, 2026-12-27 (relayed): (1) upload bank statements for a spending and earni
 
 ## Open items carried from older chats (2026-12-26, consolidation record; not all re-checked in git; no new build task)
 - Ring, live: falls back to Line on a slow load; no hold-to-add; the moon can cover the sun. Owner acceptance not recorded.
+  RING-1: the Line now says why it stands in, and the moon keeps clear of the sun. Hold-to-add, builder's proposal that
+  awaits the owner (not an owner decision): not on the ring, because a press and move there already picks plans and a
+  vertical movement scrolls the page; adding stays in the add field, and the Line keeps its hold.
 - Not proven on a real device or by hand: phone drag, VoiceOver, keyboard, weather curve (MP-1c).
 - Home page plan (PR 206, docs only): no owner yes recorded. PR 202 is closed: keep `feat/sky-start`.
 - Unshipped branches to compare with `main` and never delete without the owner's yes: `feat/games-gravitiest`,
