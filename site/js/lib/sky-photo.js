@@ -2,11 +2,18 @@
 // files of the app (docs/sky-photos.md): public domain, from our own address. Their store is apart from the release
 // cache, so an update does not throw them away; a changed picture gets a new file name.
 import { sunAlt, sunDay } from "./moon-calc.js";
+import { picked } from "./sky-choice.js";
 
 const STORE = "zimpost-sky";
 const MIN = 60000;
 const PICTURES = { day: "sky-day.jpg", sunrise: "sky-sunrise.jpg", sunset: "sunset-denali.jpg", dawn: "sunset-lake.jpg", night: "night-tatra.jpg" };
-export const addressOf = (light) => `${location.origin}/img/sky/${PICTURES[light]}`;
+// Sunset and night can be chosen (lib/sky-choice.js). With the lake chosen for sunset, dawn takes the valley, so that
+// morning and evening never look the same (docs/home-plan.md section 2).
+const fileOf = (light) => {
+  if (light === "dawn" && picked("sunset") === "sunset-lake") return "sunset-valley.jpg";
+  return picked(light) ? `${picked(light)}.jpg` : PICTURES[light];
+};
+export const addressOf = (light) => `${location.origin}/img/sky/${fileOf(light)}`;
 
 // "dawn" for the 30 minutes before sunrise, "sunrise" to 45 after it, "sunset" from 45 before to 30 after, else "day"
 // or "night". Where two of them meet (a very short day or night) the nearer event counts.

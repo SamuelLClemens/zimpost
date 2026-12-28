@@ -1,5 +1,5 @@
 {
- "version": "94d5270caa",
+ "version": "5f0eaad31a",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -126,8 +126,9 @@
   "js/lib/secrets.js": "c0cf7ea8ced4",
   "js/lib/sheet.js": "a5b1b2e0de83",
   "js/lib/shopping-add.js": "8fcf41b49e11",
-  "js/lib/sky-head.js": "8f9e832d681e",
-  "js/lib/sky-photo.js": "1fbef7eca1ef",
+  "js/lib/sky-choice.js": "8a449b07bf9e",
+  "js/lib/sky-head.js": "222c9f44984f",
+  "js/lib/sky-photo.js": "b7c9dcce0f00",
   "js/lib/skyline-calc.js": "dea5209fc482",
   "js/lib/snack.js": "4101f05919b7",
   "js/lib/sports-data.js": "4898d32fc41b",
@@ -170,7 +171,7 @@
   "js/screens/settings-look.js": "4c2bb61c4662",
   "js/screens/settings-secrets.js": "385db108fa74",
   "js/screens/settings.js": "4414f3cc30d1",
-  "js/screens/today.js": "e6c5177e67ca",
+  "js/screens/today.js": "c6a6647d9f3f",
   "js/widgets/budget.js": "9d58be945506",
   "js/widgets/calendar.js": "5b748ee605ac",
   "js/widgets/calm.js": "828f765cc5b7",

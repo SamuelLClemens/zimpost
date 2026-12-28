@@ -16,6 +16,7 @@ import { mount as mountMore } from "../lib/today-more.js";
 import { mount as mountSkyHead } from "../lib/sky-head.js";
 import * as shape from "../lib/today-shape.js";
 import * as look from "../lib/look.js";
+import { stamp as skyStamp } from "../lib/sky-choice.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { whenText } from "../lib/when-text.js";
@@ -160,6 +161,7 @@ export function render(root) {
   let day = null;
   let drawing = 0;
   let shown = "";
+  let pictures = ""; // the sky pictures chosen when the slot was drawn
   let waiting = false; // the ring came late: it is drawn on the next visit
   const asLine = () => {
     if (!alive()) return;
@@ -190,6 +192,7 @@ export function render(root) {
   const asRing = () => {
     const mine = ++drawing;
     const wanted = () => alive() && mine === drawing;
+    day?.stop?.(); // a ring drawn anew: the old one goes at once
     day = null;
     hello.replaceChildren();
     hello.dataset.look = "ring";
@@ -214,11 +217,11 @@ export function render(root) {
       return wanted() && m.mount(hello, { alive: wanted, onFail: toLine }).then((ring) => { if (wanted()) { day = ring; day.update(last); } });
     }).catch(() => { clearTimeout(late); toLine(); });
   };
-  const drawTop = () => { waiting = false; shown = look.get(); if (shown === "ring") asRing(); else asLine(); queueMicrotask(() => paint()); };
+  const drawTop = () => { waiting = false; shown = look.get(); pictures = skyStamp(); if (shown === "ring") asRing(); else asLine(); queueMicrotask(() => paint()); };
   // Runs after the shell has shown or hidden this page for the new address.
   const onRoute = () => {
     if (!alive()) window.removeEventListener("hashchange", onRoute);
-    else if (!root.hidden && (waiting || look.get() !== shown)) {
+    else if (!root.hidden && (waiting || look.get() !== shown || skyStamp() !== pictures)) {
       drawTop();
       document.getElementById("page-title")?.focus({ preventScroll: true }); // as on a fresh visit: the slot took the heading with it
     }
