@@ -11,6 +11,7 @@ import { backupHtml, bindBackup } from "./settings-backup.js";
 import { indexHtml, bindIndex } from "./settings-index.js";
 import { persistCardHtml, showPersist } from "../lib/storage-card.js";
 import { lookHtml, bindLook } from "./settings-look.js";
+import { skyHtml, bindSky } from "./settings-sky.js";
 
 // Weather places (2026-12-03): type a place, add it, and Home gets a weather card named after it.
 function placeRows() {
@@ -45,6 +46,7 @@ export function render(root) {
       <p class="hint" id="status" role="status"></p>
     </form>
     ${lookHtml()}
+    ${skyHtml()}
     ${homeListHtml()}
     ${quizSettingsHtml()}
     ${persistCardHtml()}
@@ -53,6 +55,7 @@ export function render(root) {
   showPersist(root);
   bindSecrets(root);
   bindLook(root);
+  bindSky(root);
   bindHomeList(root);
   bindBackup(root);
   bindIndex(root);
