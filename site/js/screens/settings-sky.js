@@ -8,7 +8,7 @@ import { t } from "../lib/i18n.js";
 const LIGHTS = { sunset: "settings.skySunset", night: "settings.skyNight" };
 const NAMES = {
   "sunset-denali": "settings.picDenali", "sky-sunset": "settings.picHarbour", "sunset-lake": "settings.picLake", "sunset-valley": "settings.picValley",
-  "night-tatra": "settings.picTatra", "sky-night": "settings.picDesert", "night-joshua": "settings.picJoshua", "night-joshua-wide": "settings.picJoshuaWide",
+  "night-tatra": "settings.picTatra", "sky-night": "settings.picDesert", "night-joshua": "settings.picJoshua",
 };
 export const skyName = () => t(choice.stamp().trim() ? "settings.skyOwn" : "settings.skyUsual");
 

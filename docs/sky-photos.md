@@ -82,7 +82,7 @@ camera details removed. No other edit.
 
 ## Choosing (HR-2, Settings, "Sky pictures")
 - Sunset: `sunset-denali`, `sky-sunset`, `sunset-lake`, `sunset-valley`. Night: `night-tatra`, `sky-night`, `night-joshua`,
-  `night-joshua-wide`. Sunrise and day have one picture each.
+  `night-joshua-wide` is in the repository but not offered: its page is marked "review needed" (held 2026-12-28 for the owner). Sunrise and day have one picture each.
 - "Usual" (nothing chosen) keeps each look's own: the ring Denali and Tatra, the sky header `sky-sunset` and `sky-night`.
   A choice shows in both. With the lake chosen for sunset, the ring's dawn takes the valley.
 - The choice stays on the device (`site/js/lib/sky-choice.js`) and goes into the backup file.

@@ -6,7 +6,7 @@ import * as store from "./store.js";
 
 export const CHOICES = {
   sunset: ["sunset-denali", "sky-sunset", "sunset-lake", "sunset-valley"],
-  night: ["night-tatra", "sky-night", "night-joshua", "night-joshua-wide"],
+  night: ["night-tatra", "sky-night", "night-joshua"],
 };
 const stored = () => { const v = store.get("skyPick"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
 

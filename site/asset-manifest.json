@@ -1,5 +1,5 @@
 {
- "version": "c70c8350ef",
+ "version": "a9a0764704",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -126,7 +126,7 @@
   "js/lib/secrets.js": "c0cf7ea8ced4",
   "js/lib/sheet.js": "a5b1b2e0de83",
   "js/lib/shopping-add.js": "8fcf41b49e11",
-  "js/lib/sky-choice.js": "8a449b07bf9e",
+  "js/lib/sky-choice.js": "f77fd9d02abf",
   "js/lib/sky-head.js": "222c9f44984f",
   "js/lib/sky-photo.js": "b7c9dcce0f00",
   "js/lib/skyline-calc.js": "dea5209fc482",
@@ -170,7 +170,7 @@
   "js/screens/settings-index.js": "e6fd5646d5e7",
   "js/screens/settings-look.js": "4c2bb61c4662",
   "js/screens/settings-secrets.js": "385db108fa74",
-  "js/screens/settings-sky.js": "37fd60236686",
+  "js/screens/settings-sky.js": "03ee183c5824",
   "js/screens/settings.js": "90c2c0175d9a",
   "js/screens/today.js": "c6a6647d9f3f",
   "js/widgets/budget.js": "9d58be945506",
@@ -430,7 +430,7 @@
   "fonts/OFL.txt": "bdf4c22802ea",
   "fonts/fraunces-latin-ext.woff2": "5a2abd49b2fa",
   "fonts/fraunces-latin.woff2": "a13be4a47809",
-  "strings/en.json": "81f04968104f",
+  "strings/en.json": "1d0327cb1476",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",

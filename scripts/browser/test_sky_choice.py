@@ -25,7 +25,7 @@ import today_fixture as fx
 
 DATE = "2026-10-15"
 DAWN, SUNSET, NIGHT = f"{DATE}T05:35:00Z", f"{DATE}T16:40:00Z", f"{DATE}T20:30:00Z"   # Geneva, made-up place
-CHOICES = {"sunset": ["sunset-denali", "sky-sunset", "sunset-lake", "sunset-valley"], "night": ["night-tatra", "sky-night", "night-joshua", "night-joshua-wide"]}
+CHOICES = {"sunset": ["sunset-denali", "sky-sunset", "sunset-lake", "sunset-valley"], "night": ["night-tatra", "sky-night", "night-joshua"]}
 KEPT = "caches.open('zimpost-sky').then((s) => s.keys()).then((k) => k.map((r) => new URL(r.url).pathname.split('/').pop()).sort().join(' '))"
 CARD = """(() => { const card = document.querySelector('#skypic'); const b = [...card.querySelectorAll('.sky-opt')];
   return {pressed: b.filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.dataset.skyLight + ':' + (e.dataset.skyPick || 'usual')), n: b.length,
@@ -117,7 +117,7 @@ def main():
         # 2. Settings.
         go("#/settings")
         v = card()
-        c.ok(v["n"] == 10 and v["pressed"] == ["sunset:usual", "night:usual"] and v["row"] == "Usual", "Settings: the usual one and four pictures for each, the usual one chosen", str(v))
+        c.ok(v["n"] == 9 and v["pressed"] == ["sunset:usual", "night:usual"] and v["row"] == "Usual", "Settings: the usual one and the pictures for each, the usual one chosen", str(v))
         c.ok(v["small"] == 0 and v["unnamed"] == 0 and v["broken"] == 0 and v["sw"] <= v["W"], "every choice has a name, its picture and 44 px; no sideways scroll", str(v))
         cdp.value("document.querySelector('#skypic').scrollIntoView(); true")
         cdp.sleep(300)
@@ -151,7 +151,7 @@ def main():
                         shot(f"{look}-{name}")
 
         # 5. A Today kept for typed words is drawn again with the new picture.
-        for look, was, new in (("ring", "night-tatra", "night-joshua-wide"), ("line", "sky-night", "night-tatra")):
+        for look, was, new in (("ring", "night-tatra", "night-joshua"), ("line", "sky-night", "night-tatra")):
             store("(st.set('skyPick', {}), true)")
             today(NIGHT, look, was)
             h.wait_for(cdp, "!!document.querySelector('.qa-text')", timeout=15)
