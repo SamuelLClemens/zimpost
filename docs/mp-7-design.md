@@ -245,3 +245,13 @@ does "Delete for good" really reach both copies.
 
 **Unknown today:** derivation time and memory limit on the iPhone, file types its share sheet and picker accept, typical
 size of recordings, and whether a rollback was ever tried once (`docs/MASTER-PLAN.md` asks for that before MP-7).
+
+## Owner answers (2026-12-29, form in the CEO chat, relayed)
+
+All seven decisions took the recommended option.
+
+- D1: a small separate fix for missing voice recordings and restore overwrite comes first; reproduce before fixing.
+- D2: both, app-made code first. D3: new backups are locked only; old plain files still open.
+- D4: private layers: a switch, off each time, app code only, built last. D5: two safety copies (yesterday, before).
+- D6: a plain download stays where there is no share sheet; with D3 this means a download of the locked file.
+- D7: the fields `yesterday`, `before`, `restoring` and `lastCheck` are allowed.
