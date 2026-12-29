@@ -1,5 +1,5 @@
 {
- "version": "490f00002d",
+ "version": "77454a5a7c",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -40,6 +40,7 @@
   "js/lib/budget-data.js": "9700d6bbf985",
   "js/lib/cal-drag.js": "2ed8a3c6baf7",
   "js/lib/cal-form.js": "2ae3bdb597f5",
+  "js/lib/cal-layout.js": "3648bf89f397",
   "js/lib/cal-list.js": "5c48ce62d8f3",
   "js/lib/cal-log.js": "ae97efb0fb79",
   "js/lib/cal-private.js": "e81b23fb2371",
