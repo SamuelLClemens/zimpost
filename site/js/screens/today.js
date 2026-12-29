@@ -16,6 +16,7 @@ import { mount as mountMore } from "../lib/today-more.js";
 import { mount as mountSkyHead } from "../lib/sky-head.js";
 import * as shape from "../lib/today-shape.js";
 import * as look from "../lib/look.js";
+import { stamp as skyStamp } from "../lib/sky-choice.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
 import { whenText } from "../lib/when-text.js";
@@ -160,8 +161,10 @@ export function render(root) {
   let day = null;
   let drawing = 0;
   let shown = "";
+  let pictures = ""; // the sky pictures chosen when the slot was drawn
   let waiting = false; // the ring came late: it is drawn on the next visit
-  const asLine = () => {
+  // `why` is the key of one line that says why the Line stands where the ring was chosen.
+  const asLine = (why) => {
     if (!alive()) return;
     const mine = ++drawing;
     day?.stop?.(); // a ring goes at once; the Line sees by itself that it was taken away
@@ -169,7 +172,7 @@ export function render(root) {
     under?.replaceChildren();
     delete hello.dataset.look;
     hello.style.removeProperty("min-height");
-    hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><a class="today-when" href="#/calendar" data-grow><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p><span class="sr-only">${esc(t("today.openCalendar"))}</span></a></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>`;
+    hello.innerHTML = `<div class="skyhead" data-skystate="wait"><div class="skyhead-pic" aria-hidden="true"></div><a class="today-when" href="#/calendar" data-grow><p class="today-kick">${esc(t(kick))}</p><p class="today-date" data-no-units></p><span class="sr-only">${esc(t("today.openCalendar"))}</span></a></div><div class="day" data-day${places.list().some((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon)) ? "" : " data-notown"}></div>${why ? `<p class="nx-hint rg-why" role="status">${esc(t(why))}</p>` : ""}`;
     fitDate(hello.querySelector(".today-date"), now0, alive);
     if (under && !under.isConnected) top.querySelector(".sec").after(under);
     // The photo follows the Dayline's own sky sums; with no saved place there are none and the phone's clock decides.
@@ -190,6 +193,7 @@ export function render(root) {
   const asRing = () => {
     const mine = ++drawing;
     const wanted = () => alive() && mine === drawing;
+    day?.stop?.(); // a ring drawn anew: the old one goes at once
     day = null;
     hello.replaceChildren();
     hello.dataset.look = "ring";
@@ -197,10 +201,10 @@ export function render(root) {
     hello.style.setProperty("min-height", window.innerWidth < 900 ? "calc(min(100vw, 560px) + 155px)" : "min(100vh - 136px, 640px)");
     // Whatever goes wrong with the ring, now or later, the Line takes its place; the person's choice stays as it is.
     // When it does not come in time the Line stands in, and the ring follows without moving anything in use.
-    const toLine = () => { if (wanted()) { asLine(); queueMicrotask(paint); } };
+    const toLine = () => { if (wanted()) { asLine("ring.failed"); queueMicrotask(paint); } };
     const late = setTimeout(() => {
       if (!wanted()) return;
-      asLine();
+      asLine("ring.slow");
       queueMicrotask(paint);
       const standIn = drawing;
       loadRing().then(() => {
@@ -214,11 +218,11 @@ export function render(root) {
       return wanted() && m.mount(hello, { alive: wanted, onFail: toLine }).then((ring) => { if (wanted()) { day = ring; day.update(last); } });
     }).catch(() => { clearTimeout(late); toLine(); });
   };
-  const drawTop = () => { waiting = false; shown = look.get(); if (shown === "ring") asRing(); else asLine(); queueMicrotask(() => paint()); };
+  const drawTop = () => { waiting = false; shown = look.get(); pictures = skyStamp(); if (shown === "ring") asRing(); else asLine(); queueMicrotask(() => paint()); };
   // Runs after the shell has shown or hidden this page for the new address.
   const onRoute = () => {
     if (!alive()) window.removeEventListener("hashchange", onRoute);
-    else if (!root.hidden && (waiting || look.get() !== shown)) {
+    else if (!root.hidden && (waiting || look.get() !== shown || skyStamp() !== pictures)) {
       drawTop();
       document.getElementById("page-title")?.focus({ preventScroll: true }); // as on a fresh visit: the slot took the heading with it
     }

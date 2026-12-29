@@ -210,6 +210,15 @@ def main():
         all_shown(v, USUAL, "a usual day")
         c.ok(v["centre"] == ["Next, in 1 h 20 min", "15:00", "Collect the parcel"], "the middle says what is next", str(v["centre"]))
         c.ok("°C" in v["unit"] and "Rain at 16:00" in v["unit"], "the temperature and the rain in words", v["unit"])
+        rain = cdp.value("""(() => { const c = document.querySelector('.rg-c2'), rows = [...document.querySelectorAll('.rg-rows .rg-item')];
+          return { cloud: c.hasAttribute('data-rain'), drops: getComputedStyle(c.querySelector('.rg-unit'), '::after').width,
+            marked: rows.filter((r) => r.querySelector('.rg-drop')).length, rows: rows.length,
+            said: document.querySelector('.rg-drop')?.getAttribute('aria-label') || '' }; })()""")
+        c.ok(rain["cloud"] and rain["drops"] == "7px" and 0 < rain["marked"] < rain["rows"] and rain["said"] == "rain expected", "rain is seen: cloud, drops, and a mark on the plans in rainy hours only", str(rain))
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
+        still = cdp.value("getComputedStyle(document.querySelector('.rg-unit'), '::after').animationName")
+        cdp.call("Emulation.setEmulatedMedia", features=[])
+        c.ok(still == "none", "the drops stand still under less motion", still)
         c.ok("07:5" in v["c3"] and "18:4" in v["c3"] and ":" in v["c4"], "sunrise, sunset and the moon in words", f"{v['c3']} | {v['c4']}")
         c.ok(any("Library books due" in n for n in v["notes"]) and v["light"] == "day" and v["pic"], "the all-day plan is written; the day picture is in", f"{v['notes']} {v['light']}")
         c.ok("13:40" in v["say"] and "7 plans" in v["say"], "one sentence for a screen reader", v["say"])

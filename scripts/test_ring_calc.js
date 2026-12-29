@@ -1,6 +1,6 @@
 // Runs with: jsc -m scripts/test_ring_calc.js. The sums of the ring: made-up days, zones written out, no network.
 import {
-  pointAt, minuteAt, minuteOn, skyMarks, skyColour, skyBand, hoursOf, values, cover, between, nextRain, plansOnRing, isOver,
+  pointAt, minuteAt, minuteOn, skyMarks, skyColour, skyBand, hoursOf, values, cover, between, nextRain, rainHours, rainDuring, plansOnRing, isOver,
 } from "../site/js/lib/ring-calc.js";
 import { dayItems } from "../site/js/lib/dayline-calc.js";
 import { instantOf, shiftDate } from "../site/js/lib/places-time.js";
@@ -119,4 +119,9 @@ eq("a plan past midnight is not over today", isOver(late, 1439), false);
 eq("an all-day plan is not on the ring", plans([ev("Holiday", "")]), []);
 eq("nothing planned", plansOnRing([]), []);
 eq("the spring day still has its start", instantOf("2027-03-28", 0, PARIS), at("2027-03-27T23:00"));
+// stamped 01:00 to 06:00, so the hours from 00:00 to 05:00
+const falls = [{ precip: 0 }, { precip: 0.2 }, { precip: 0.19 }, { precip: 1, snow: 0.7 }, { precip: 1, snow: 0.1 }, { precip: null }];
+const flags = rainHours(hoursOf({ hourly: day(D, (h) => falls[h - 1] || {}), utcOffset: 3600, date: D, zone: PARIS }));
+eq("rain is 0.2 mm and up, not mostly snow, and never unknown", flags.slice(0, 6), [false, true, false, false, true, false]);
+eq("a plan meets rain only by its real times", [[0, 60], [59, 61], [60, null], [120, 180], [-600, 90], [1430, 2000]].map(([a, b]) => rainDuring(flags, a, b)), [false, true, true, false, true, false]);
 if (failed) throw new Error(failed + " failed");

@@ -14,7 +14,7 @@ import { markWide } from "./lib/steady.js";
 // Today and the three card pages are in the first load; every other screen is fetched when its route is first opened
 // (the service worker holds all of them, so this also works offline). A failed fetch shows the same retry card as a failed render.
 const lazy = (file) => (host) => import(file).then((m) => m.render(host));
-const routes = { "/": today, "/settings": lazy("./screens/settings.js"), "/bin": lazy("./screens/bin.js"), "/privacy": lazy("./screens/privacy.js"), "/search": lazy("./screens/search.js"), "/quiz": lazy("./screens/quiz.js"), "/news": lazy("./screens/news.js"), "/calendar": calendar, "/lists": lists, "/more": more, "/missing": lazy("./screens/not-found.js") };
+const routes = { "/": today, "/settings": lazy("./screens/settings.js"), "/bin": lazy("./screens/bin.js"), "/privacy": lazy("./screens/privacy.js"), "/search": lazy("./screens/search.js"), "/quiz": lazy("./screens/quiz.js"), "/news": lazy("./screens/news.js"), "/games": lazy("./screens/games.js"), "/calendar": calendar, "/lists": lists, "/more": more, "/missing": lazy("./screens/not-found.js") };
 const KNOWN = Object.keys(routes);
 // "#/c/<card id>" is one card on its own page (ZP-RD1); the id is checked in nav.cardId and by the screen.
 const screenFor = (path) => (nav.cardId(path) ? (host) => import("./screens/card-page.js").then((m) => m.render(host, path)) : routes[path]);

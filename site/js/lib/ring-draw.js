@@ -65,14 +65,23 @@ export function moonFace(q, { lit, waxing }) {
   return `<circle class="rg-dark" r="${f(q)}"/><path class="rg-lit" d="M0 ${f(-q)}A${f(q)} ${f(q)} 0 0 ${side} 0 ${f(q)}A${x} ${f(q)} 0 0 ${lit > 0.5 ? side : 1 - side} 0 ${f(-q)}Z"/><circle class="rg-rim" r="${f(q)}"/>`;
 }
 
+// The moon never covers the sun: where the two would touch, the moon moves along the circle, away from the sun, until
+// the discs and their rims are clear. It keeps its height: there is no room further out. s and m are [minute, radius].
+function clearOfSun(g, [sm, sr], [mm, mr]) {
+  const need = 2 * g.disc + 2.5;
+  const gap = ((((mm - sm) % DAY) + DAY * 1.5) % DAY) - DAY / 2;
+  const least = (Math.acos(Math.max(-1, Math.min(1, (sr * sr + mr * mr - need * need) / (2 * sr * mr)))) / (2 * Math.PI)) * DAY;
+  return Math.abs(gap) >= least ? mm : sm + (gap < 0 ? -least : least);
+}
+
 // Under the band, so a body at the horizon is half hidden: { sun, moon } with rises, sets, allUp and alt(min).
 export function sky(g, { sun, moon, now, phase }) {
   let out = path(g, moon, "rg-moonline", 2 * g.k) + path(g, sun, "rg-sunline", 1.4 * g.k);
   const s = place(g, sun, now);
   const m = place(g, moon, now);
-  if (s && m && Math.abs(m[0] - s[0]) < 40 && Math.abs(m[1] - s[1]) < g.disc * 2) m[1] = Math.min(g.R + g.lift, s[1] + g.disc * 1.6);
-  if (s) { const [x, y] = at(g, ...s).split(" "); out += `<circle class="rg-sun" cx="${x}" cy="${y}" r="${f(g.disc)}"/>`; }
+  if (s && m) m[0] = clearOfSun(g, s, m);
   if (m) out += `<g transform="translate(${at(g, ...m)})">${moonFace(g.disc, phase)}</g>`;
+  if (s) { const [x, y] = at(g, ...s).split(" "); out += `<circle class="rg-sun" cx="${x}" cy="${y}" r="${f(g.disc)}"/>`; }
   return out;
 }
 
@@ -95,7 +104,7 @@ export function laneOf(g, plan, big) {
 // Every plan of the day, one piece each, whatever their number. The one the words speak of comes last, so it is on top,
 // and is never thinner than a line that can be seen.
 export function blocks(g, plans, star, picked, now) {
-  const piece = (p, i) => {
+  const piece = (p, i) => { // p.colour is a key of the calendar palette, never a name
     const big = p === star;
     let [lo, hi, gap] = laneOf(g, p, big);
     const least = 6 * g.k;
@@ -104,7 +113,7 @@ export function blocks(g, plans, star, picked, now) {
     const turn = (q / ((lo + hi) / 2)) * (DAY / (2 * Math.PI));
     const edge = p.of > 1 && !big ? Math.min(0.7, gap / 2) : 0.7;
     const state = big ? "star" : picked ? "dim" : isOver(p, now) ? "gone" : "";
-    return `<g class="rg-ev" data-n="${i}" data-s="${state}"><path class="rg-edge" d="${sector(g, p.a, p.b, lo - edge, hi + edge)}"/><path class="rg-bone" d="${sector(g, p.a + turn, Math.max(p.a + turn + 0.1, p.b - turn), lo + q, hi - q)}" stroke-width="${f(q * 2)}"/></g>`;
+    return `<g class="rg-ev" data-n="${i}" data-s="${state}"${p.colour ? ` data-c="${p.colour}"` : ""}><path class="rg-edge" d="${sector(g, p.a, p.b, lo - edge, hi + edge)}"/><path class="rg-bone" d="${sector(g, p.a + turn, Math.max(p.a + turn + 0.1, p.b - turn), lo + q, hi - q)}" stroke-width="${f(q * 2)}"/></g>`;
   };
   const all = plans.map((p, i) => [p, piece(p, i)]);
   return [...all.filter(([p]) => p !== star), ...all.filter(([p]) => p === star)].map(([, html]) => html).join("");
