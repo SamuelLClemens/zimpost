@@ -14,7 +14,8 @@ function versionOf(worker) {
   return worker ? new URL(worker.scriptURL).searchParams.get("v") : null;
 }
 
-export function initUpdates({ onVersion, onReady, isDirty }) {
+// isHeld: a restore is previewed or being written. Then nothing reloads the page, not even a tap on the chip.
+export function initUpdates({ onVersion, onReady, isDirty, isHeld = () => false }) {
   if (!("serviceWorker" in navigator)) {
     latestVersion().then(onVersion).catch(() => {});
     return;
@@ -28,8 +29,8 @@ export function initUpdates({ onVersion, onReady, isDirty }) {
   function offer(force) {
     const waiting = registration && registration.waiting;
     if (!waiting || !sw.controller) return;   // a first install activates by itself
-    if (!force && isDirty()) {
-      onReady(() => { asked = true; offer(true); });
+    if (isHeld() || (!force && isDirty())) {
+      onReady(() => { if (isHeld()) return; asked = true; offer(true); });
       return;
     }
     waiting.postMessage({ type: "zp-activate", dirty: isDirty(), force: Boolean(force) });
@@ -71,8 +72,8 @@ export function initUpdates({ onVersion, onReady, isDirty }) {
       return;
     }
     // Normally only reached after this page (and every other window) answered "clean".
-    if (asked || !isDirty()) location.reload();
-    else onReady(() => location.reload());
+    if (!isHeld() && (asked || !isDirty())) location.reload();
+    else onReady(() => { if (!isHeld()) location.reload(); });
   });
 
   document.addEventListener("visibilitychange", () => {

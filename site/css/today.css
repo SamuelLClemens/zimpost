@@ -227,3 +227,22 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 
 .page-empty .btn { margin-block-start: var(--sp-3); }
 .stack[data-single] .wcard { box-shadow: var(--shadow-card); }
+/* Evening close (lib/today-close.js). The offer keeps its room from 18:00, so nothing moves when it arrives. */
+.close-day { display: grid; justify-items: start; align-content: start; gap: var(--sp-2); min-block-size: 76px; }
+.close-day[hidden] { display: none; }
+/* Day closed: one still picture on night ink, and nothing under it. */
+[data-screen="today"][data-closed] > :not(.day-closed) { display: none; }
+body[data-route="/"]:has([data-screen="today"][data-closed]:not([hidden])) main { min-height: 0; }
+.day-closed { display: grid; justify-items: center; gap: var(--sp-2); max-inline-size: 560px; margin-inline: auto; padding: var(--sp-5) var(--sp-4); border-radius: var(--r-hero); background: var(--sky-ink); color: var(--sky-on); text-align: center; overflow-wrap: anywhere; }
+.day-closed p { margin: 0; }
+.day-closed p:empty, .day-closed [hidden] { display: none; }
+.day-closed h2 { margin: var(--sp-2) 0 0; font-size: var(--fs-title); line-height: var(--lh-tight); }
+.day-closed h2:focus { outline: none; }
+.dc-btn:focus-visible { outline: 3px solid var(--sky-on); outline-offset: 2px; }
+.dc-ring { position: relative; inline-size: min(48vw, 208px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 10px solid rgb(255 255 255 / 0.14); box-sizing: border-box; }
+.dc-ring img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; opacity: 0.55; }
+.day-closed .dc-lab { font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-block-start: var(--sp-3); }
+.dc-next b { font-size: var(--fs-title); line-height: var(--lh-snug); }
+.dc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-block-start: var(--sp-3); }
+.dc-btn { min-block-size: 44px; min-inline-size: 44px; padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 700; color: var(--sky-on); background: transparent; border: 1px solid rgb(255 255 255 / 0.7); border-radius: var(--r-pill); cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) { .day-closed { animation: dc-dim 1.2s ease; } @keyframes dc-dim { from { opacity: 0.2; filter: brightness(2); } } }

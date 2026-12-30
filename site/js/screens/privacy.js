@@ -5,7 +5,7 @@
 import { esc } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
 
-const DEVICE = ["privacy.dev1", "privacy.dev2", "privacy.dev3", "privacy.dev4"];
+const DEVICE = ["privacy.dev1", "privacy.dev2", "privacy.dev3", "privacy.dev4", "privacy.dev5"];
 const SERVER = ["privacy.srv1", "privacy.srv2", "privacy.srv3", "privacy.srv4", "privacy.srv5"];
 const NOT = ["privacy.not1", "privacy.not2", "privacy.not3"];
 const OPEN = ["privacy.open1", "privacy.open2", "privacy.open3", "privacy.open4"];

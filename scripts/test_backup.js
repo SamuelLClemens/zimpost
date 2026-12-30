@@ -46,6 +46,9 @@ const mkPieces = (recs) => {
   return { get all() { return all; }, allRecords: async () => JSON.parse(JSON.stringify(all)), replaceAll: async (r) => { all = JSON.parse(JSON.stringify(r)); return true; } };
 };
 
+// The safety copies (lib/safety-copy.js) in memory: no database is opened here.
+const mkCopies = () => { const all = new Map(); return { all, keys: async () => [...all.keys()], get: async (id) => all.get(id) || null, put: async (r) => { all.set(r.id, r); }, del: async (id) => { all.delete(id); }, promote: async () => { all.set("before", { ...all.get("next"), id: "before" }); all.delete("next"); } }; };
+
 // ---------- round trip
 const s1 = mkStore(seed), p1 = mkPieces(seedPieces);
 const text = await backup.build({ store: s1, pieces: p1 }, new Date("2026-12-10T10:00:00Z"));
@@ -53,7 +56,7 @@ const parsed = backup.parse(text);
 ok(parsed.ok, "the file parses");
 eq(parsed.counts, { cards: 3, pieces: 3, places: 1, calendars: 1, settings: 3 }, "counts");
 const s2 = mkStore({ schema: 14, layout: { schema: 1, mode: "stack", cards: [card("c-old", "notes")] }, places: [], units: "c", extra: "kept-by-restore" }), p2 = mkPieces([rec("p-old", "notes", { text: "old" })]);
-const res = await backup.restore(parsed.data, { store: s2, pieces: p2 });
+const res = await backup.restore(parsed.data, { store: s2, pieces: p2, copies: mkCopies() });
 ok(res.ok, "restore ok");
 eq(p2.all, seedPieces, "every piece row restored exactly (100 percent)");
 eq(s2.d.layout, seed.layout, "layout restored");
@@ -84,7 +87,7 @@ eq(JSON.parse(again).layout, JSON.parse(text).layout, "second backup has the sam
   for (const v of ["ring", "line"]) eq(withLook(v).data.settings.look, v, "look " + v + " is read");
   for (const v of ["<b>", 1, null, {}, "RING"]) { const p = withLook(v); eq([p.ok, p.data.settings.look], [true, undefined], "no such look is left out: " + JSON.stringify(v)); }
   const phone = mkStore({ ...seed, look: "line" });
-  ok((await backup.restore(withLook(undefined).data, { store: phone, pieces: mkPieces([]) })).ok, "an older file restores");
+  ok((await backup.restore(withLook(undefined).data, { store: phone, pieces: mkPieces([]), copies: mkCopies() })).ok, "an older file restores");
   eq(phone.d.look, "line", "an older file without a look keeps the choice made here");
 }
 
@@ -112,7 +115,7 @@ refuse(tweak((b) => { b.pieces[1].pid = b.pieces[0].pid; }), "duplicate piece id
 refuse(tweak((b) => { b.places[0].lat = "10"; }), "text latitude");
 refuse(tweak((b) => { b.places = {}; }), "places not a list");
 refuse(tweak((b) => { b.calendars[0].kind = "script"; }), "unknown calendar kind");
-refuse(tweak((b) => { b.pieces = new Array(2001).fill(0).map((_, i) => rec("p" + i, "notes", null)); }), "too many pieces");
+refuse(tweak((b) => { b.pieces = new Array(10001).fill(0).map((_, i) => rec("p" + i, "notes", null)); }), "too many pieces");
 refuse(text.replace('"text": "Buy', '"__proto__": {"x": 1}, "text": "Buy'), "a __proto__ key");
 refuse("x".repeat(backup.MAX_BYTES + 1), "too large");
 // Forced personal values and trimmed calendar fields
@@ -127,12 +130,12 @@ const fs = mkStore({ ...seed, foldN: folds });
 const withFolds = backup.parse(await backup.build({ store: fs, pieces: mkPieces([]) }));
 eq(withFolds.data.settings.foldN, folds, "folded headings are in the file and read back");
 const s5 = mkStore(seed);
-ok((await backup.restore(withFolds.data, { store: s5, pieces: mkPieces([]) })).ok, "restore with folds ok");
+ok((await backup.restore(withFolds.data, { store: s5, pieces: mkPieces([]), copies: mkCopies() })).ok, "restore with folds ok");
 eq(s5.d.foldN, folds, "folded headings restored");
 const s6 = mkStore({ ...seed, foldN: folds });
-ok((await backup.restore(parsed.data, { store: s6, pieces: mkPieces([]) })).ok, "an older backup without folds restores");
+ok((await backup.restore(parsed.data, { store: s6, pieces: mkPieces([]), copies: mkCopies() })).ok, "an older backup without folds restores");
 eq(s6.d.foldN, folds, "an older backup leaves the device's folds alone");
-for (const [v, n] of [[[], "a list"], [{ news: "x" }, "text for a list"], [{ news: [1] }, "a number as id"], [{ sports: ["x".repeat(121)] }, "a very long id"], [{ news: new Array(501).fill("a") }, "too many ids"]]) {
+for (const [v, n] of [[[], "a list"], [{ news: "x" }, "text for a list"], [{ news: [1] }, "a number as id"], [{ sports: ["x".repeat(121)] }, "a very long id"], [{ news: new Array(2001).fill("a") }, "too many ids"]]) {
   refuse(tweak((b) => { b.settings.foldN = v; }), "folds as " + n);
 }
 
@@ -141,7 +144,7 @@ const chosen = { lang: "en", wxUnits: { wind: "kmh", len: "imp" }, newsTextOnly:
 const sc = mkStore({ ...seed, ...chosen, layout: { ...seed.layout, ordered: true } });
 const mine = backup.parse(await backup.build({ store: sc, pieces: mkPieces([]) }));
 const s7 = mkStore({});
-ok((await backup.restore(mine.data, { store: s7, pieces: mkPieces([]) })).ok, "restore with every choice ok");
+ok((await backup.restore(mine.data, { store: s7, pieces: mkPieces([]), copies: mkCopies() })).ok, "restore with every choice ok");
 eq([s7.d.lang, s7.d.wxUnits, s7.d.newsTextOnly, s7.d.foldS], [chosen.lang, chosen.wxUnits, chosen.newsTextOnly, chosen.foldS], "language, units, text-only news and folded settings restored");
 eq(s7.d.layout.ordered, true, "the person's own card order is kept");
 const odd = backup.parse(tweak((b) => { b.settings.wxUnits = [1]; b.settings.newsTextOnly = "yes"; b.settings.foldS = { a: 7 }; b.settings.lang = 5; b.settings.notYetKnown = { x: 1 }; }));
@@ -155,12 +158,12 @@ const s3 = mkStore({ schema: 14, layout: { schema: 1, mode: "stack", cards: [car
 const p3 = mkPieces([rec("p-old", "notes", { text: "old" })]);
 const snapshot = JSON.stringify([s3.d, p3.all]);
 s3.failWrites("places");
-const r3 = await backup.restore(parsed.data, { store: s3, pieces: p3 });
+const r3 = await backup.restore(parsed.data, { store: s3, pieces: p3, copies: mkCopies() });
 ok(!r3.ok && /current data was kept/.test(r3.why), "a failed config write is reported");
 eq(JSON.stringify([s3.d, p3.all]), snapshot, "old config and pieces are back after a failed write");
 const p4 = mkPieces([rec("p-old", "notes", { text: "old" })]);
 p4.replaceAll = async () => false;
-const r4 = await backup.restore(parsed.data, { store: mkStore(seed), pieces: p4 });
+const r4 = await backup.restore(parsed.data, { store: mkStore(seed), pieces: p4, copies: mkCopies() });
 ok(!r4.ok, "a refused pieces write stops the restore");
 eq(p4.all.length, 1, "old pieces stay when the pieces write is refused");
 

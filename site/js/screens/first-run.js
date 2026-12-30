@@ -74,11 +74,28 @@ export function renderFirstRun(root) {
     go("#/");
   }
 
+  // MP-7 (design 3.6): a clean phone with a backup goes straight to the backup card in Settings.
+  function restoreFirst() {
+    skip();
+    go("#/settings");
+    let tries = 0;
+    const show = () => {
+      const input = document.querySelector("#backup [data-bk-file]");
+      if (!input) { if (++tries < 40) setTimeout(show, 100); return; }
+      input.closest("#backup").scrollIntoView({ block: "start" });
+      input.focus({ preventScroll: true });
+    };
+    setTimeout(show, 0);
+  }
+
   const chip = (tile) => `<span class="fr-chip" data-group="${esc(tile.group)}" aria-hidden="true">${icon(tile.icon)}</span>`;
 
   function welcome() {
     step = 1;
-    frame(t("firstrun.welcome.title"), t("firstrun.welcome.body"), `<p class="hint">${esc(t("firstrun.welcome.hint"))}</p>`, t("firstrun.welcome.start"));
+    frame(t("firstrun.welcome.title"), t("firstrun.welcome.body"), `<p class="hint">${esc(t("firstrun.welcome.hint"))}</p>
+      <p class="hint">${esc(t("firstrun.haveHint"))}</p>
+      <p><button type="button" class="btn-quiet" data-have>${esc(t("firstrun.have"))}</button></p>`, t("firstrun.welcome.start"));
+    root.querySelector("[data-have]").addEventListener("click", restoreFirst);
     root.querySelector("[data-main]").addEventListener("click", pick);
   }
 

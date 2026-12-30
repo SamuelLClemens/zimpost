@@ -104,6 +104,11 @@ jobs:
         run: |
           python3 -I scripts/browser/test_today_tiles.py
           WIDTH=1440 python3 -I scripts/browser/test_today_tiles.py
+      - name: Evening close (CLOSE-1, 0, 2 and 8 unfinished plans, light and dark, Undo, failed write, the next morning, 375 and 1440 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_close.py
+          WIDTH=1440 python3 -I scripts/browser/test_close.py
       - name: Card pages and the way home (ZP-RD1, 375, 820, 1180 and 1440 px)
         if: always()
         run: python3 -I scripts/browser/test_card_pages.py
@@ -188,6 +193,12 @@ jobs:
       - name: Voice recordings in backup and restore (made-up audio, old files, failed write, 375 px)
         if: always()
         run: python3 -I scripts/browser/test_backup_voice.py
+      - name: Locked backup (code and phrase, check, restore, undo, crash repair, a new phone, 375 px, light, dark, large text)
+        if: always()
+        run: python3 -I scripts/browser/test_backup_lock.py
+      - name: Backup review fixes (failed restore, Try again page, delete for good, damaged start, unlocked file, 375 px)
+        if: always()
+        run: python3 -I scripts/browser/test_backup_review.py
       - name: Safety net (storage answer and used space, backup reminder shown once and never over typing, Note a fault, 375 px, large text)
         if: always()
         run: python3 -I scripts/browser/test_safety.py

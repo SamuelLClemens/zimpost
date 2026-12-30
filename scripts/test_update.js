@@ -147,6 +147,34 @@ function page({ controller = true, dirty = false, waiting = null } = {}) {
 }
 const { initUpdates } = await import("../site/js/lib/update.js");
 
+// A restore preview or a running restore holds the update, even against a tap on the chip.
+{
+  let held = true;
+  const h = page({ dirty: true });
+  initUpdates({ ...h.opts, isHeld: () => held });
+  await tick();
+  h.installed();
+  h.ready();
+  eq(h.posted, [], "a tap while held asks nothing");
+  h.controllerchange();
+  eq(h.reloads, 0, "a take-over while held never reloads");
+  h.ready();
+  eq(h.reloads, 0, "nor does the chip after it");
+  held = false;
+  h.ready();
+  eq(h.reloads, 1, "once released the chip reloads");
+}
+
+// MP-7: a repair that asks for a reload never answers, so startup does not go on with stale data.
+{
+  const safety = await import("../site/js/lib/safety-copy.js");
+  let reloads = 0, answered = false;
+  globalThis.location = { reload: () => { reloads++; } };
+  safety.repair({ store: { get: () => ({ at: 1 }), onDisk: () => false }, pieces: {}, copies: {} }).then(() => { answered = true; });
+  for (let i = 0; i < 5; i++) await tick();
+  eq([reloads, answered], [1, false], "repair waits for the reload");
+}
+
 // (1) Typed text survives a new release: no take-over request, no reload, the chip instead.
 let p = page({ dirty: true });
 initUpdates(p.opts);
@@ -216,3 +244,6 @@ eq(p.reloads, 0, "first install does not reload");
 eq(p.versions.slice(-1), ["B"], "first install shows its version");
 
 print(bad ? bad + " FAILED" : "update delivery: all ok");
+if (bad) throw new Error("test_update failed");
+// The repair check loads pieces.js, whose BroadcastChannel keeps Node alive (as in test_backup.js).
+quit(0);

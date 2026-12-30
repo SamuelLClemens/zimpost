@@ -69,3 +69,6 @@
 .bk-table th, .bk-table td { text-align: left; padding: var(--sp-2) var(--sp-2); border-bottom: 1px solid var(--line); vertical-align: top; }
 .bk-table thead th { font-weight: 600; }
 .bk-table td { font-variant-numeric: tabular-nums; }
+.bk-code { font-family: ui-monospace, monospace; font-size: 1.25rem; text-align: center; overflow-wrap: anywhere; user-select: text; }
+.bk-show { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; }
+#bk-undo .wl-tools { margin-block: var(--sp-3); }
