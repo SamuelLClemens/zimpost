@@ -520,3 +520,11 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 - ENG-4 20-run proof (open, 2026-12-30): the browser tests once reported flaky are not yet shown to pass 20 times in a row.
 - Voice backup limits (2026-12-30): a file is capped at 100 MB (iPhone memory use unmeasured); an export can still be partial without saying so if the database cannot be read.
 - Voice backup follow-ups (2026-12-30): measure 20, 50 and 90 MB files on a real iPhone; after a restore a kept recording can sit in a second Notes card that the file's layout does not show; the unlocked file holds audio of deleted and private notes (MP-7 locks it).
+
+## Today ring layout (owner, 2026-12-28)
+
+- RING-LAYOUT (built in PR 232): a smaller weather shape around the temperature, on the line of the weekday; under the date the sky word, today's rain or snow amount and the wind; the ring centred on a phone; bigger sun and moon buttons that show rise and set times, the moon with its phase.
+- Later, with the 3D work: animated 3D sun and moon.
+
+- RAIN-LINES (approved by the owner 2026-12-29): one line per hour mark in blue, its length is that hour's chance of rain or snow; no track, no line at 0 or unknown; snow hours dashed. Hourly only, never interpolated: the source gives rain chance hourly (15-minute data exists for amounts only). No new address, request size or caching change.
+- RING-LAYOUT round 2 (owner, 2026-12-29, built): the circle and the inner picture as large as possible; the circle higher up, right under the date and temperature; the wind between the sun and the moon at the bottom; the amount on the sky word's line in the same font; a tap anywhere on the circle shows all information for that time.

@@ -9,7 +9,7 @@ const day = (n, start, end) => Array.from({ length: n }, (_, i) => ({ start: sta
 
 for (const [w, name] of [[288, "320"], [375, "375"], [640, "1440"]]) for (const inside of [true, false]) {
   const g = draw.geometry(w, inside, inside);
-  ok(g.inner <= g.r && g.r < g.R && g.R + (inside ? g.lift + g.disc : 0) <= w / 2, `${name}: picture, band and sun line lie in each other and in the box`);
+  ok(g.inner <= g.r && g.r < g.R && g.R + (inside ? g.disc : 0) <= w / 2, `${name}: picture, band and sun line lie in each other and in the box`);
   for (const [what, plans] of [
     ["31 in a row", day(31, (i) => i * 45, (i) => i * 45 + 45)],
     ["12 at once", day(12, () => 600, () => 660)],
@@ -36,9 +36,9 @@ for (const [w, name] of [[288, "320"], [375, "375"], [640, "1440"]]) for (const 
   }
 }
 const g = draw.geometry(375, true, true);
-const none = draw.inside(g, { temps: [], rain: [], now: 600, em: 16, large: false, tempText: String, hourText: String });
+const none = draw.inside(g, { temps: [], wet: [], now: 600, em: 16, large: false, tempText: String, hourText: String });
 ok((none.match(/<text/g) || []).length === 4 && !/rg-temp|rg-rain/.test(none), "no reading: the four hours and nothing invented");
-const holes = draw.inside(g, { temps: Array.from({ length: 24 }, (_, h) => (h < 8 ? null : h)), rain: Array(24).fill(null), now: 600, em: 16, large: false, tempText: String, hourText: String });
+const holes = draw.inside(g, { temps: Array.from({ length: 24 }, (_, h) => (h < 8 ? null : h)), wet: [], now: 600, em: 16, large: false, tempText: String, hourText: String });
 ok(!/NaN|null/.test(holes), "hours without a reading leave a gap");
 // The moon never covers the sun, whatever their places and heights, also either side of midnight.
 for (const w of [288, 375, 640]) {
@@ -50,12 +50,23 @@ for (const w of [288, 375, 640]) {
       const out = draw.sky(g2, { sun: body(ha), moon: m, now, phase: { lit: 0.5, waxing: true } });
       const sun = out.match(/class="rg-sun" cx="([\d.]+)" cy="([\d.]+)"/);
       const face = out.match(/translate\(([\d.-]+) ([\d.-]+)\)/);
+      // Above the ring a body may rise; past a side of the box it never stands.
+      for (const x of [sun?.[1], face?.[1]]) if (x !== undefined) ok(x - g2.disc >= 0 && +x + g2.disc <= w, `${w}: sun and moon inside the sides at ${now}, offset ${offset} (${x})`);
       if (!sun || !face) continue;
       const apart = Math.hypot(sun[1] - face[1], sun[2] - face[2]);
       ok(apart >= 2 * g2.disc + 2, `${w}: moon clear of the sun at ${now}, offset ${offset}, heights ${ha}/${hb} (${apart.toFixed(1)})`);
     }
   }
 }
+// The chance lines: the length is the figure, none at 0 or unknown, snow told apart.
+const list = Array(24).fill(null);
+list[10] = { p: 100, snow: false }; list[14] = { p: 70, snow: false }; list[15] = { p: 0, snow: false }; list[16] = { p: 30, snow: true };
+const lines = draw.chances(g, list, 660);
+const long = [...lines.matchAll(/d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/g)].map((m) => Math.hypot(m[3] - m[1], m[4] - m[2]));
+ok(long.length === 3 && Math.abs(long[1] / long[0] - 0.7) < 0.01 && Math.abs(long[2] / long[0] - 0.3) < 0.01, `lengths follow the chance (${long})`);
+ok(long[0] <= g.r - g.inner && long[0] >= g.r - g.inner - 5 * g.k, "100 % fills the room inside the band");
+ok((lines.match(/data-snow/g) || []).length === 1 && (lines.match(/data-past/g) || []).length === 1, "snow and past hours are marked");
+
 const inked = draw.blocks(g, plansOnRing([{ start: 600, end: 660, title: "Secret", colour: "teal" }]), null, false, 0);
 ok(inked.includes('data-c="teal"') && !inked.includes("Secret"), "a piece carries its calendar colour and no name");
 if (bad) { print(`${bad} FAILED`); throw new Error("test_ring_draw failed"); }
