@@ -53,7 +53,9 @@ function perDay(ev, source) {
   if (ev.allDay) {
     const out = [];
     for (let d = ev.start, n = 0; d < ev.end && n < 62; d = addDays(d, 1), n++) out.push({ ...base, date: d, time: "", end: "" });
-    return out;
+    // In memory only: a range that starts or ends inside the event still knows where it really starts and ends.
+    const last = addDays(ev.end, -1);
+    return out.length > 1 ? out.map((o) => ({ ...o, first: ev.start, last })) : out;
   }
   const s = new Date(ev.start);
   const e = new Date(ev.end);
