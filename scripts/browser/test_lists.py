@@ -74,7 +74,7 @@ CAL = """(() => {
   const strip = [...p.querySelectorAll('.cal-strip .cal-sd')];
   const panel = p.querySelector('.cal-day-panel'), grid = p.querySelector('.cw');
   const items = [...p.querySelectorAll('.cal-day-panel .cal-list > li')].map((l) => l.className.split(' ')[0]);
-  const hrs = [...p.querySelectorAll('.cw-hr')].filter((e) => e.textContent.trim());
+  const hrs = [...p.querySelectorAll('.cw-hr, .cw-nowt')].filter((e) => e.textContent.trim()).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
   const gut = p.querySelector('.cw-hours').getBoundingClientRect();
   const lh = (e) => parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.2;
   const rects = hrs.map((e) => e.getBoundingClientRect());
@@ -265,7 +265,7 @@ def main():
         c.ok(m["sheetAfter"], "the day sheet comes under the hour grid (CAL-G)")
         c.ok(m["items"] == ["cal-item", "cal-now", "cal-item"], "the Now line sits between the two events", str(m["items"]))
         c.ok(bool(m["nowText"]) and m["nowText"].startswith("Now ") and m["nowColor"] >= 4.5, "the Now line reads Now and keeps 4.5:1", f"{m['nowText']} {m['nowColor']}")
-        c.ok(m["hrCount"] == 23 and m["hrWrapped"] == 0 and m["hrOutside"] == 0 and m["hrOverlap"] == 0, "hour labels: 23, none wrapped, none outside the hour column, none overlapping", str(m))
+        c.ok(m["hrCount"] == 23 and m["hrWrapped"] == 0 and m["hrOutside"] == 0 and m["hrOverlap"] == 0, "hour column: 23 labels counting the time now (it stands in for the hour it covers), none wrapped, none outside the hour column, none overlapping", str(m))
         c.ok(set(m["gridSizes"]) <= {"13px", "15px"} and m["hrSize"] == "13px", "all text in the week grid uses token sizes (13 px; 15 px only for the day numbers)", str(m["gridSizes"]))
         c.ok(m["scrollW"] <= m["W"], "no sideways scroll on Calendar", f"{m['scrollW']} > {m['W']}")
         shoot(cdp, shots, f"{tag}-calendar")

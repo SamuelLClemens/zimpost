@@ -435,8 +435,9 @@ export async function render(host, ctx) {
     frame = requestAnimationFrame(() => {
       if (!root.isConnected) { watch.disconnect(); window.removeEventListener("resize", refit); return; }
       if (drawn.startsWith(`${root.clientWidth}|${window.innerHeight}|`)) return;
-      // A new width that changes the overlap columns needs the grid made again, not only measured.
-      if (cols && root.clientWidth && !main.hidden && !typing() && fitCols(cols.n) !== cols.max) paint();
+      // A new width that changes the overlap columns needs the grid made again, not only measured. Not while
+      // a control has the focus: a new grid would take it away.
+      if (cols && root.clientWidth && !main.hidden && !typing() && !main.contains(document.activeElement) && fitCols(cols.n) !== cols.max) paint();
       else fit();
     });
   };

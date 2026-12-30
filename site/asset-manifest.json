@@ -1,5 +1,5 @@
 {
- "version": "225a87a2a3",
+ "version": "0ee783c8e7",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -46,7 +46,7 @@
   "js/lib/cal-log.js": "ae97efb0fb79",
   "js/lib/cal-private.js": "e81b23fb2371",
   "js/lib/cal-view.js": "7211024b9e94",
-  "js/lib/cal-week.js": "314839f6c519",
+  "js/lib/cal-week.js": "bb7f2e168184",
   "js/lib/calendar-sources.js": "73adf71281b3",
   "js/lib/calm-data.js": "bff22699931d",
   "js/lib/calm-run.js": "07d93ca48365",
@@ -182,7 +182,7 @@
   "js/screens/settings.js": "90c2c0175d9a",
   "js/screens/today.js": "f900c81db05d",
   "js/widgets/budget.js": "9d58be945506",
-  "js/widgets/calendar.js": "a71780d7d408",
+  "js/widgets/calendar.js": "3315870d2424",
   "js/widgets/calm.js": "828f765cc5b7",
   "js/widgets/glance.js": "13cd95222805",
   "js/widgets/habits.js": "d1dd10d9fddf",

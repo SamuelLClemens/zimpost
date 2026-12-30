@@ -74,6 +74,7 @@ checks.push(
   ["one column: everything that overlaps is counted", one.length === 1 && one[0].more.length === 4],
   ["the counted block picks the day", /cw-more"[^>]*data-act="pick" data-day="2026-12-03"[^>]*>.*\+3</.test(crowded)],
   ["a phone week has two columns, never under 44 px wide", maxCols(343, 3) === 2 && maxCols(288, 3) === 1 && (343 - 44) / 3 / maxCols(343, 3) >= 46],
+  ["a phone day has wider columns: its block text is larger and padded", maxCols(341, 1) === 4 && (341 - 44) / maxCols(341, 1) >= 62],
   ["the grid opens with a whole hour label at the top", [0, 30, 600, 725, 1430].every((m) => [200, 360, 480, 713].every((h) => seen(startScroll(m, h))))],
   ["late in the day the now line is still on screen", startScroll(1430, 360) + 360 > (1430 / 60) * ROW],
   ["typed names and ticks survive a repaint", after.list[0].value === "Home" && after.list[0].dataset.dirty === "1" && after.list[1].checked === true],

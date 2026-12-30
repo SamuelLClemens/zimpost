@@ -7,12 +7,13 @@ import { weekBars, daySegments } from "./cal-layout.js";
 export const ROW = 44;
 export const MIN_LEN = 60; // shortest block, in minutes: 44 px, a full tap target with room for a name
 const MIN_COL = 46;        // narrowest overlap column, px (44 px block and its 2 px gap)
+const MIN_DAY_COL = 62;    // the same in a one day grid: its larger, padded text still fits the start time
 const LABEL_HALF = 9;      // half an hour label, px
 
 export const toMin = (hhmm) => { const [h, m] = String(hhmm || "0:0").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
 
 // Overlap columns that fit in one day of a grid `width` px wide with `days` days (gutter as in calendar.css).
-export const maxCols = (width, days) => Math.max(1, Math.floor((width - (width >= 440 ? 48 : 44)) / days / MIN_COL));
+export const maxCols = (width, days) => Math.max(1, Math.floor((width - (width >= 440 ? 48 : 44)) / days / (days === 1 ? MIN_DAY_COL : MIN_COL)));
 
 // Places the timed events of one day. Returns [{ it, top, height, col, cols }] in px and columns. With more
 // than `limit` columns, the last one holds { more: [events] } blocks that count the rest.
