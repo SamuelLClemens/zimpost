@@ -1,48 +1,63 @@
-# Handoff: 2026-12-26 (DS-1 tokens live; earlier in git)
+# Handoff: 2026-12-30 (Zimpost project manager)
+
+Old chat: `local_72c41a5f-4d94-41ea-8fab-d8a1a94c7bc4`. CEO chat: line 1 of `~/HQ/CEO-NOW.md`.
+Shared notes: `~/Library/Application Support/Claude/side-session-notes/local_20d056c9-0650-4884-a642-e06f64d69392/`.
+
+## Standing order (owner, 2026-12-30, relayed by the CEO chat)
+"build all of zimpost and merge and make it live and then we will edit after". Build every planned slice in order, merge
+on green, pick the recommended option and list it for later editing. Unchanged: green CI, a separate checker at 375 px
+and desktop, upgrade proof, nothing lost on update, security review for saved data; owner yes for money, accounts,
+live database, DNS, hosting settings, new data collection, publishing to people, permanent deletion.
+Form answers (relayed): MP-7, 7b, 8d, 18, 19 go live only if the security review passes. New on-phone fields: yes.
+MP-8b/8c: ask when reached. MP-12/18/19 Cloudflare store: ask at each step.
 
 ## Shipped
-- DS-1 slice 1: approved tokens, design page `docs/DESIGN.md`, card corner 24. PR 211, `5266436`. Live, version `6b8d65f376`.
-- The CSS bundle drops comments (158 KB budget: about 16 KB free). Font test waits for the painted font.
+- Voice recordings in backup; restore never removes one | PR 233 | `43eb35d` | live, version `7afe9e66e0`.
 
 ## Verified
-- CI green; a checker who did not build it compared old and new at 375 and 1440 px, light and dark: only the corners differ.
-- Live 375 px, Settings: corner 24, no sideways scroll.
+- PR 233: separate checker on the live site, 375 and 1440 px: PASS. Upgrade proof 5 of 5.
+
+## Open work, in this order
+1. PR 232 (TEMP-1, `ea8d8ba`, worktree zp-temp1): CI running; look pictures updated, upgrade proof passed. Merge on green, then live check.
+2. PR 234 (CAL-G, `8fe4fc7`, zp-calg): CI running. Run the upgrade proof, merge on green, live check. Merge main first if 232 changed the manifest.
+3. MP-7: two security reviews FAILED (data-loss paths). The builder of the old chat is fixing the second list in zp-mp7-fix
+   (`feat/mp-7-review-fixes`, from `964ff41`); check `git log` there, then a new Opus review. No merge before PASS.
+   Proofs: the old chat's scratchpad `mp7sec/` (temporary). Findings: rollback must merge; a marker matching "before"
+   means finished; never delete or overwrite a copy that may be the only one; repair page needs updates and a way out;
+   daily copies continue while "damaged"; restore must accept every recording blob.
+4. CLOSE-1: builder of the old chat works in zp-close1 (`feat/close-1`), commits locally. Review, push, PR, checker.
+5. PR 231 (DS-1B, zp-ds1b, local WIP `2a3f799`): browser part 2 fails; finish the ring test, update look pictures.
+6. Then MASTER-PLAN part C: ENG-4, LAYER-1, DS-2A to D, MP-4, FRESH-1, RING-2, RING-3, MP-5, MP-13, MP-6, MP-9, GAP-1,
+   MP-6b, ICS-1, MP-8, DAY-1, FOCUS-1, MP-8b, 8c, 8d, 7b, SHARE-0, MP-10 to 19, 14b, 14c, 16b.
+
+## Unbuilt ideas
+- chat: local_72c41a5f-4d94-41ea-8fab-d8a1a94c7bc4
+- The "No backup yet" toast covers "Replace with this file" and Cancel on the restore screen at 375 px.
+- MP-7: the private layers switch (D4) is not built.
+- CAL-G: orange "now" label in the hour column; check a 375 x 667 screen and real Hebrew text.
+- From the CEO (add to BACKLOG if missing): rain and snow amount; chance line per time on the ring; rain lines as
+  often as data allows; wind speed and direction; new Today layout (pictures first); bigger sun and moon, times on
+  tap, moon phase; later 3D sun and moon; UNDO-COVER (backup reminder covers Undo); ENG-4 20-run proof.
+  Several of these are in the BACKLOG lines of PR 232 and PR 231.
 
 ## Not done / known issues
-- Gravitiest link: shipped in PR 212 (plain link to the games site, no data passed).
-- Browser tests `test_font` and `test_targets` failed once locally and passed on rerun.
-- Older: Hebrew "!" on Now card; week and month cells clip names at 375 px; News card "Needs attention".
+- zp-mp7 holds a half-finished merge (7 changed files). A hook blocked discarding it: needs the owner's yes. All work is on the new branch.
+- Intermittent single failures seen: `test_ring` lines 440/447, `test_a11y` settings screen, `test_safety` under load.
+- Nothing above was checked on an iPhone.
+- Browser runs: one at a time. Match real Chrome only (`pgrep -f "^/Applications/Google Chrome.app/.*--headless"`),
+  a broader pattern matches waiting shells and deadlocks.
+- Upgrade proof: put main's `site/` in `<workdir>/prev/site`, then `python3 -I "<workspace>/reports/zimpost-upgrade-proof/upgrade.py" <worktree> <workdir>`.
 
 ## Playbook changes
-- Section 7: CSS bundle and font-test lessons. Section 9: games link request.
+- Section 9: owner ship order and form answers (lands with PR 232; the file then exceeds its 100 lines by a few, trim it).
 
 ## Open decisions (need the owner)
-- None.
-
-## DS-1 Today A (branch `feat/ds1-today`)
-- Checked: check.py, browser tests, an independent checker at 375 and 1440 px, light and dark. Its faults
-  (double tap ticked two tasks, wrong message on failed reopen, stray line, check icon) fixed in `1faa107`.
-- Open: boot JS nearly full; an ongoing overnight event sits under Morning; overlap bars differ from the picture;
-  one unexplained single failure each in `test_dayline` and `test_ring` (FONT=wide), both passed on rerun.
-- Not verified: a real iPhone, screen reader, 200 percent text. PR, CI and live proof: see the PR.
-
-## ENG-3 Faster checks (branch `feat/eng-3-faster-checks`, built 2026-12-27, not pushed)
-- The browser tests run in four jobs side by side (`browser-1` to `browser-4`); the last job `browser` fails unless all four pass.
-  Same 38 test files and 59 commands as before. Measured before: 27 to 29 minutes. ESTIMATED after: about 8 minutes; unknown until the first run.
-- Guard `ci-parts` (`scripts/check_ci_parts.py`): every test file is in exactly one part. A new test goes into the part with the most room.
-- Open: five test files ran in no job before and still do not (`NOT_IN_CI` in the guard): owner decision. The planted-fault run and the clean run in CI are still to do.
-- `test_past_installs.py` waits for the worker, not for 3 s.
-
-## ENG-2 with LOOK-0 (branch `feat/eng-2-own-clock`, built 2026-12-27, not pushed)
-- `harness.py` gives every tab one clock (2026-12-16 12:00 UTC, running on) and the zone UTC; `ZP_CLOCK=HH:MM` moves it. Python code uses `h.now()`. Guard `clock` (`scripts/check_clock.py`) refuses the machine's clock and a tab opened by hand. No test is left on the real clock.
-- `test_today.py` has the 23:40 case. Four of the five tests no job ran, and `test_look.py`, are steps now (43 files, 64 commands). `test_mp3.py` is not: it failed 2 of 10 local runs (very long title, no Next rows; cause not found). `test_steady.py` failed 3 of 16 (the app did not start after a load; cause not found, not seen in 3 runs on main).
-- LOOK-0: `test_look.py` compares Today at 375 px, light and dark (first screen and whole page), with `scripts/fixtures/look/*.darwin.png`; allowed difference 0 pixels, from 20 clean runs on a Mac. `MAKE=1` writes new pictures.
-- The owner approved the Linux pictures (2026-12-28); they were made in CI and are stored with the Mac ones. A failed picture guard keeps its pictures as the artifact `look-candidates` (3 days). `BACKLOG.md` has a byte limit (60,000).
+1. Abort the unfinished merge in zp-mp7? | recommended: yes (the work is saved on `feat/mp-7-review-fixes`).
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
-> 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.
-> 2. The plan is written: `docs/MASTER-PLAN.md`. Its part C is the only order; part D has each slice.
->    The owner approved it on 2026-12-27 (relayed). The order changed on 2026-12-27 (owner approved, relayed): see part J. OPS-2 is done.
->    ENG-1 is built (start code 185,444 of 198,000 bytes; quick add typing, drag, add to shopping and the update check load after the first paint; `test_start_room.py` guards it). Next: ENG-3, then ENG-2 with LOOK-0, SAFE-0 with FAULT-1, HEAD-1. The owner checks the real iPhone once, when the plan is built.
-> CEO chat: line 1 of ~/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
+> Model: Sonnet. Effort: medium.
+> Open in: /Users/zim/Claude Code/MyDay.
+> You are the Zimpost project manager. Read CLAUDE.md, docs/PLAYBOOK.md and docs/HANDOFF.md (branch
+> `docs/handoff-2026-12-30b` until merged). Do "Open work" in order, then the next slice of MASTER-PLAN part C.
+> Done when: each slice is merged, checked live at 375 px and desktop by someone who did not build it, and reported
+> to the CEO chat. Out of scope: anything needing the owner's yes until they give it. Up to 3 helpers, one Chrome.
