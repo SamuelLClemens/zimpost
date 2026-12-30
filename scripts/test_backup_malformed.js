@@ -32,7 +32,7 @@ const polluted = () => ({}).polluted !== undefined || [].polluted !== undefined 
 ok(attempt(text(good()), "good file") && backup.parse(text(good())).ok, "control: a good file parses");
 
 // ---- wrong schema version and format
-refused(text({ ...good(), version: 2 }), "version 2");
+refused(text({ ...good(), version: 3 }), "version 3");
 refused(text({ ...good(), version: "1" }), "version as text");
 refused(text({ ...good(), version: 0 }), "version 0");
 const noVersion = good(); delete noVersion.version;
