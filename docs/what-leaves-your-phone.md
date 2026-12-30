@@ -38,3 +38,10 @@ it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `
 `scripts/check_notes.py` (guard `notes` in `scripts/check.py`) fails when a route in `functions/api/` or a `/api/<name>`
 call in `site/js`, `site/oauth` or `site/tales` is not named in this file, or when this file names an `/api/<name>` that
 no longer exists. The wording of a user-facing privacy page stays with the internal legal contact; none exists yet.
+
+## The backup file (MP-7, 2026-12-30)
+Making, checking or restoring a backup calls no server. The file leaves the phone only through the share sheet or a
+download that the person starts. It is locked with AES-256-GCM under a key made from the person's code or phrase
+(PBKDF2, SHA-256, 600,000 rounds). Without the code a reader still sees the size, the time the file system gives it,
+the number of parts (one more than the number of voice recordings), the size of each part (so the size of each voice
+note) and that it is a Zimpost backup.

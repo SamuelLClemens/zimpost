@@ -31,3 +31,7 @@ key: it would look secure and not be.
 Layer switches, "Hide private layers" (hides marks and the day panel at once, stays unlocked), Lock, and Delete all (two
 taps; removes the database, the key and the memory copy). Marks are small purple dots in the month, week and day views,
 with no text on a phone (layer names show only in wide month cells).
+
+## Backups and safety copies (MP-7, 2026-12-30)
+Private layers are in no backup file and in neither safety copy: the switch of the design (D4) is not built yet.
+`backup.js` and `safety-copy.js` do not open the vault stores.

@@ -1,6 +1,6 @@
 // SAFE-0 safety net, loaded after the first paint: the reminder to save a backup, and "Note a fault".
 // Neither sends anything. The reminder reads the day of the last export (settings-backup.js writes it) and,
-// when there is none, whether the person has saved items; this file writes nothing. "Not now" is held in memory, so the reminder shows once per opening.
+// when there is none, whether the person has saved items; this file writes only to drop the rolled-back notice. "Not now" is held in memory, so the reminder shows once per opening.
 import * as store from "./store.js";
 import * as nav from "./nav.js";
 import * as pieces from "./pieces.js";
@@ -133,7 +133,31 @@ function faultNote(screen) {
   addEventListener("hashchange", () => { status.textContent = ""; box.hidden = true; });
 }
 
+// The last start put an unfinished restore back (MP-7): say so until the person has seen it.
+function rolledBack() {
+  if (!store.get("rolledBack")) return;
+  const bar = document.createElement("div");
+  bar.className = "backup-bar";
+  bar.setAttribute("role", "status");
+  bar.setAttribute("data-rolled", "");
+  const words = document.createElement("span");
+  words.textContent = t("backup.rolledBack");
+  const seen = document.createElement("button");
+  seen.type = "button";
+  seen.className = "btn-quiet";
+  seen.textContent = t("backup.rolledBackOk");
+  const acts = document.createElement("span");
+  acts.className = "backup-acts";
+  acts.append(seen);
+  bar.append(words, acts);
+  bar.hidden = true;
+  document.getElementById("screen").before(bar);
+  seen.addEventListener("click", () => { store.remove("rolledBack"); free("rolled", bar); bar.remove(); document.getElementById("page-title").focus({ preventScroll: true }); });
+  claim("rolled", bar);
+}
+
 export function initSafety({ unsaved, screen }) {
+  rolledBack();
   faultNote(screen);
   // An installed app can stay in memory past the day the backup falls due. One reminder per opening, at most.
   let made = false;
