@@ -23,7 +23,9 @@ MP-8b/8c: ask when reached. MP-12/18/19 Cloudflare store: ask at each step.
 3. MP-7: two security reviews FAILED; the second list is fixed in zp-mp7-fix (`feat/mp-7-review-fixes`, `7cc4110`,
    local, not pushed). Builder reports check.py and backup tests passing; `start_room`, `targets`, `a11y`, `steady`
    not rerun. Next: a third Opus security review and /security-review. No merge before PASS.
-4. CLOSE-1: builder of the old chat works in zp-close1 (`feat/close-1`), commits locally. Review, push, PR, checker.
+4. CLOSE-1: built, `6749cd4` on `feat/close-1` (zp-close1), local, not pushed. Builder reports test_close 95/95 at 375
+   and 1440 px. `test_look` fails 9 of 13 on this Mac, on its base `43eb35d` too: find out why before trusting the
+   Mac pictures. Stack on PR 232, push, PR, checker, live check. BACKLOG and MASTER-PLAN not yet updated.
 5. PR 231 (DS-1B, zp-ds1b, local WIP `2a3f799`): browser part 2 fails; finish the ring test, update look pictures.
 6. Then MASTER-PLAN part C: ENG-4, LAYER-1, DS-2A to D, MP-4, FRESH-1, RING-2, RING-3, MP-5, MP-13, MP-6, MP-9, GAP-1,
    MP-6b, ICS-1, MP-8, DAY-1, FOCUS-1, MP-8b, 8c, 8d, 7b, SHARE-0, MP-10 to 19, 14b, 14c, 16b.
