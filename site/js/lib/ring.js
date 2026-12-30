@@ -2,6 +2,7 @@
 // The band has the colours of the sky at each hour, the timed plans of today are pieces of it, a hand shows the time,
 // and the sun, the moon, the temperature and the rain stand around and inside it. The middle says what is next, over a
 // picture that fits the light. Under it every plan stands in words: nothing is left out, however many there are.
+// A tap anywhere on the circle shows everything about that hour in a sheet over the page.
 // It reads what the Line reads (lib/day-source.js): no network call of its own but the app's own pictures, no location
 // request, nothing stored but those pictures (lib/sky-photo.js). Times follow this phone's clock.
 // If anything here fails, mount() rejects or calls onFail, and Today shows the Line (screens/today.js, which also loads
@@ -36,15 +37,20 @@ const partOf = (start) => (start < 12 * 60 ? "morning" : start < 18 * 60 ? "afte
 let live = 0; // rings drawn and not yet gone; the browser test reads it to prove no timer is left behind
 export const active = () => live;
 
+const body = (n, i) => `<div class="rg-c rg-c${i}" hidden><button class="rg-body" type="button" aria-expanded="false" aria-controls="rg-${n}-times"></button><p class="rg-times sr-only" id="rg-${n}-times"></p></div>`;
+const SKY = { sun: "ring.clear", moon: "ring.clear", partly: "ring.someCloud", cloud: "ring.cloudy", fog: "ring.fog", rain: "daywx.rain", snow: "daywx.snow", storm: "ring.storm" };
+const isSnow = (mm, cm) => cm > 0 && (!finite(mm) || (cm * 10) / 7 >= mm / 2); // the rule of lib/daywx-calc.js
+
 // The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
 const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
     <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
-    <div class="rg-left"><a class="rg-c rg-c1" href="#/calendar" data-grow></a><p class="rg-word" hidden></p><button class="rg-line rg-fall" type="button" hidden></button><button class="rg-line rg-wind" type="button" hidden></button></div>
+    <div class="rg-left"><a class="rg-c rg-c1" href="#/calendar" data-grow></a><button class="rg-line rg-fall" type="button" hidden></button></div>
     <div class="rg-c rg-c2" hidden><a class="rg-wx"><i></i></a><button class="rg-unit" type="button"></button></div>
-    <p class="sr-only rg-say"></p><p class="sr-only rg-picked" role="status"></p>
+    <p class="sr-only rg-say"></p><p class="sr-only rg-chances"></p><p class="sr-only rg-picked" role="status"></p>
     <div class="rg-ring" dir="ltr" aria-hidden="true"><svg class="rg-under" focusable="false"></svg><div class="rg-band"></div><div class="rg-pic" hidden></div><svg class="rg-over" focusable="false"></svg></div>
     <div class="rg-centre"></div>
-    <div class="rg-bodies">${["sun", "moon"].map((n, i) => `<div class="rg-c rg-c${i + 3}" hidden><button class="rg-body" type="button" aria-expanded="false" aria-controls="rg-${n}-times"></button><p class="rg-times sr-only" id="rg-${n}-times"></p></div>`).join("")}</div>
+    <div class="rg-bodies">${body("sun", 3)}<div class="rg-mid"><button class="rg-line rg-wind" type="button" hidden></button><button class="rg-open" type="button" aria-haspopup="dialog">${esc(t("ring.infoOpen"))}</button></div>${body("moon", 4)}</div>
+    <div class="rg-info" role="dialog" aria-labelledby="rg-info-h" hidden></div>
   </section><section class="rg-rows" aria-label="${esc(t("ring.plans"))}" hidden></section>`;
 
 // "2:05 PM" in two sizes, "14:05" in one.
@@ -88,6 +94,8 @@ export async function mount(hello, { alive, onFail }) {
   let sky = null;        // { key, sun, moon }: worked out once a day
   let geo = null;
   let gone = false;
+  let view = null;       // what the last drawing was made from, for the hour's sheet
+  let info = null;       // the hour the sheet shows, or null
   let unwatch = null;
   let saved = false;
   const drawn = {};      // what each part shows now: a part is written only when it changes
@@ -132,7 +140,9 @@ export async function mount(hello, { alive, onFail }) {
       const up = () => sunAlt(nowMs, place.lat, place.lon) > 0;
       icon = c === null ? said : c >= 70 ? "cloud" : c >= 25 ? (up() ? "partly" : "cloud") : up() ? "sun" : "moon";
     }
-    return { rec, temps, wet: rainHours(hours), fall: fallToday(hours), blow: current, rain: mm, cloud: cover(hours), word, icon, temp: finite(current?.temp) ? current.temp : between(temps, now) };
+    // The chance is the source's own figure for that hour: never spread over minutes, never filled in.
+    const chance = hours.map((h, i) => (finite(h.over?.pp) ? { p: Math.round(h.over.pp), snow: isSnow(mm[i], snow[i]) } : null));
+    return { rec, hours, temps, chance, run: Boolean(run), wet: rainHours(hours), fall: fallToday(hours), blow: current, cloud: cover(hours), word, icon, temp: finite(current?.temp) ? current.temp : between(temps, now) };
   };
   const readPlans = (timed, now) => {
     const seen = new Map();
@@ -185,20 +195,18 @@ export async function mount(hello, { alive, onFail }) {
     q(".rg-c3").hidden = q(".rg-c4").hidden = !hues;
     if (hues) drawSkyFacts(date, hues);
   };
-  // Under the date, one each: the sky in words, what falls today, the wind now. Each unit is its own switch. While the
-  // reading is on the way they hold their room unseen.
+  // Under the date: the sky in words with what falls today on one line, and the wind between the sun and the moon. Each
+  // unit is its own switch. While the reading is on the way they hold their room unseen.
   const drawLines = (wx, wait) => {
-    const word = q(".rg-word");
     const fall = q(".rg-fall");
     const wind = q(".rg-wind");
     q(".rg-left").toggleAttribute("data-wait", wait);
+    wind.toggleAttribute("data-wait", wait);
     const u = units.get();
     const fmt = makeFmt(u);
     // The number as written, its unit underlined like the temperature's.
-    const words = (key, name, value) => {
-      const cut = value.lastIndexOf(" ");
-      return esc(t(key, { [name]: "\u0001", from: "\u0002" })).replace("\u0001", `${esc(value.slice(0, cut))} <em>${esc(value.slice(cut + 1))}</em>`);
-    };
+    const unit = (value) => { const cut = value.lastIndexOf(" "); return `${esc(value.slice(0, cut))} <em>${esc(value.slice(cut + 1))}</em>`; };
+    const words = (key, name, value) => esc(t(key, { [name]: "\u0001", from: "\u0002" })).replace("\u0001", unit(value));
     const set = (el, name, html, label) => {
       el.hidden = !html;
       put(name, html, el);
@@ -208,13 +216,15 @@ export async function mount(hello, { alive, onFail }) {
     };
     const got = wx?.temps ? wx : null;
     const sky = wait ? "\u00a0" : got?.word || "";
-    word.hidden = !sky;
-    word.textContent = sky;
-    const { rain, snow, dry } = got?.fall || {};
-    const falls = [rain ? words("ring.rainToday", "amount", fmt.precip(rain)) : "", snow ? words("ring.snowToday", "amount", fmt.snow(snow)) : ""].filter(Boolean);
-    const amounts = falls.map((x) => `<span>${x}</span>`).join("");
+    const { rain, snow } = got?.fall || {};
+    // Where the words name the rain to come, the amount stands alone; beside "Cloudy" it says what it is.
+    const falls = [
+      rain ? (got.run ? unit(fmt.precip(rain)) : words("ring.rainToday", "amount", fmt.precip(rain))) : "",
+      snow ? (got.run && !rain ? unit(fmt.snow(snow)) : words("ring.snowToday", "amount", fmt.snow(snow))) : "",
+    ].filter(Boolean);
+    const amounts = falls.map((x) => `<span class="rg-amount">· ${x}</span>`).join(" ");
     const other = u.len === "imp" ? (rain ? "mm" : "cm") : "in";
-    set(fall, "fall", wait || dry ? `<span>${esc(wait ? "0" : t("ring.dry"))}</span>` : amounts, falls.length ? other : "");
+    set(fall, "fall", sky ? `<span class="rg-word">${esc(sky)}</span> ${amounts}` : "", falls.length ? other : "");
     const speed = got?.blow?.wind;
     const from = finite(got?.blow?.windDir) ? compass(got.blow.windDir) : "";
     const blows = finite(speed) ? words("ring.wind", "speed", fmt.wind(speed)).replace("\u0002", esc(from)).trim() : "";
@@ -235,20 +245,10 @@ export async function mount(hello, { alive, onFail }) {
     q(".rg-c3 .rg-body").setAttribute("aria-label", t("ring.sunTimes"));
     q(".rg-c4 .rg-body").setAttribute("aria-label", t("ring.moonTimes", { pct: Math.round(phase.lit * 100) }));
   };
-  // On a phone the ring's middle stands in the middle of what is seen between the header and the tab bar, as far as
-  // the words above it allow.
-  const centring = () => {
-    const head = document.querySelector("header.top");
-    const bar = document.querySelector(".tabbar");
-    // Only at a phone's size: on a tablet or a tall window the same rule would open a wide gap above the ring.
-    if (window.innerWidth >= 600 || window.innerHeight > 1000 || !head || !bar?.offsetHeight) return 0;
-    const mid = (head.getBoundingClientRect().bottom + window.scrollY + bar.getBoundingClientRect().top) / 2;
-    return mid - (stage.getBoundingClientRect().top + window.scrollY) - 22 - ring.offsetHeight / 2;
-  };
-  // The corners keep clear of the ring: long words ask for more room above it, never a place on it.
+  // The ring starts right under the words and the weather, and keeps clear of them: it is as high as the circle's own
+  // curve allows. The wind stands under it, and the sun and the moon move up into the empty corners.
   const clear = () => {
-    stage.style.removeProperty("--rg-top");
-    stage.style.removeProperty("--rg-tuck");
+    for (const name of ["--rg-top", "--rg-tuck", "--rg-dip"]) stage.style.removeProperty(name);
     root.removeAttribute("data-tall");
     if (root.hasAttribute("data-flow")) return;
     // A day name wider than its corner (large text on a small phone): the right corner moves under the left one.
@@ -261,25 +261,26 @@ export async function mount(hello, { alive, onFail }) {
     const reach = geo.R + (root.hasAttribute("data-plain") ? 8 * geo.k : geo.lift + geo.disc) + 2; // the hand, or the sun and the moon
     // How far the circle goes above or below its middle at the nearest side of a box.
     const arc = (b, x) => { const dx = Math.max(b.left - x, x - b.right, 0); return dx < reach ? Math.sqrt(reach ** 2 - dx ** 2) : 0; };
-    let [x, y] = middle();
-    let short = centring();
-    for (const el of root.querySelectorAll(".rg-c1 > *, .rg-word, .rg-line, .rg-c2 > *")) {
+    const inked = (el) => { const words = document.createRange(); words.selectNodeContents(el); return words.getBoundingClientRect(); };
+    stage.style.setProperty("--rg-top", "0px");
+    let [x, y, low] = middle();
+    let top = Math.max(0, reach - geo.C);
+    for (const el of root.querySelectorAll(".rg-c1 > *, .rg-fall > *, .rg-c2 > *")) {
       if (!el.offsetWidth) continue;
-      const words = document.createRange();
-      words.selectNodeContents(el);
-      const b = words.getBoundingClientRect();
-      const up = arc(b, x);
-      if (up) short = Math.max(short, up - (y - b.bottom));
+      const b = inked(el);
+      // While the reading is on the way its words are not known: the ring holds the room of the longest.
+      const up = el.closest("[data-wait] .rg-fall") ? reach : arc(b, x);
+      if (up) top = Math.max(top, up - (y - b.bottom));
     }
-    if (short > 0) stage.style.setProperty("--rg-top", `${Math.ceil(short)}px`);
-    // The sun and the moon below move up into the empty corners of the ring's square, as far as the circle lets them.
-    let tuck = Infinity;
-    let low = 0;
+    stage.style.setProperty("--rg-top", `${Math.ceil(top)}px`);
     [x, y, low] = middle();
+    let tuck = Infinity;
     for (const el of root.querySelectorAll(".rg-body")) {
       if (el.offsetWidth) tuck = Math.min(tuck, low - (y + arc(el.getBoundingClientRect(), x) + 4));
     }
     if (tuck > 0 && tuck < Infinity) stage.style.setProperty("--rg-tuck", `${Math.floor(tuck)}px`);
+    const wind = q(".rg-wind");
+    if (wind.offsetWidth) stage.style.setProperty("--rg-dip", `${Math.ceil(y + reach - inked(wind.firstElementChild || wind).top)}px`);
   };
   const phaseOf = (date) => { const m = moonOn(ymd(date)); return { lit: m.lit, waxing: m.fraction < 0.5 }; };
 
@@ -485,16 +486,93 @@ export async function mount(hello, { alive, onFail }) {
     const hourText = (h) => (clock === "24" ? String(h) : h % 12 ? String(h % 12) : timeText(h, 0, clock).replace(":00", ""));
     const fmt = makeFmt(units.get());
     put("over", art.past(geo, now) + (hues ? art.horizons(geo, hues.sun) : "") + art.blocks(geo, plans, star, Boolean(mine), now)
-      + art.inside(geo, { temps: wx?.temps || [], rain: wx?.rain || [], now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.hand(geo, now), q(".rg-over"));
+      + art.inside(geo, { temps: wx?.temps || [], wet: (wx?.chance || []).map((x) => x?.p > 0), now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.chances(geo, wx?.chance || [], now) + art.hand(geo, now), q(".rg-over"));
+    // The lines in words, for a screen reader: one entry for each hour that has a line.
+    const likely = (wx?.chance || []).map((x, h) => (x?.p > 0 ? t(x.snow ? "ring.chanceSnow" : "ring.chanceRain", { time: clockWords(h * 60), pct: x.p }) : "")).filter(Boolean);
+    q(".rg-chances").textContent = likely.length ? t("ring.chances", { list: likely.join(", ") }) : "";
 
     drawFacts(date, wx, hues, now);
     clear();
     drawPicture(nowMs, wx, now);
     drawCentre(star, now, hues);
     drawRows(now, wx, nowMs, today, allDay);
+    view = { wx, hues, today, allDay, now, star };
+    drawInfo();
     const time = clockWords(now);
     q(".rg-say").textContent = !data.loaded || !ready ? "" : plans.length ? t("ring.say", { time, n: plans.length }) : t("ring.sayNone", { time });
   };
+
+  // ---- The hour's sheet ------------------------------------------------------------
+  // Everything known about one hour: what is unknown is left out, never shown as nothing.
+  const sheet = q(".rg-info");
+  const opener = q(".rg-open");
+  const overlaps = (x, h) => x.start < h * 60 + 60 && Math.max(x.end ?? 0, x.start + 1) > h * 60;
+  const drawInfo = () => {
+    if (info === null || !view) return;
+    const { wx, hues, today, allDay } = view;
+    const h = info;
+    const fmt = makeFmt(units.get());
+    const at = wx?.hours?.[h]?.at;
+    const over = wx?.hours?.[h]?.over;
+    const facts = [];
+    const add = (key, value) => { if (value) facts.push(`<div><dt>${esc(t(key))}</dt><dd>${esc(value)}</dd></div>`); };
+    if (finite(at?.code)) add("ring.sky", t(SKY[describe(at.code, true).icon]));
+    add("ring.temp", finite(at?.temp) ? fmt.temp(at.temp) : "");
+    add("ring.feels", finite(at?.app) ? fmt.temp(at.app) : "");
+    add("ring.chance", finite(over?.pp) ? `${Math.round(over.pp)}%` : "");
+    const cm = finite(over?.snow) ? over.snow : 0;
+    const mm = finite(over?.precip) ? Math.round(Math.max(0, over.precip - (cm * 10) / 7) * 10) / 10 : null;
+    add("daywx.rain", mm > 0 || (mm === 0 && !cm) ? fmt.precip(mm) : "");
+    add("daywx.snow", cm > 0 ? fmt.snow(cm) : "");
+    add("ring.windSpeed", finite(at?.wind) ? `${fmt.wind(at.wind)}${finite(at.wdir) ? ` ${compass(at.wdir)}` : ""}` : "");
+    add("ring.gusts", finite(at?.gust) ? fmt.wind(at.gust) : "");
+    for (const [sky, up, down] of hues ? [[hues.sun, "ring.sunrise", "ring.sunset"], [hues.moon, "ring.moonrise", "ring.moonset"]] : []) {
+      for (const [list, key] of [[sky.rises, up], [sky.sets, down]]) for (const m of list) if (Math.floor(m / 60) === h) add(key, clockWords(m));
+    }
+    const there = data.loaded ? [...plans, ...doneToday(today)].filter((x) => overlaps(x, h)).sort((a, b) => a.start - b.start) : [];
+    const whole = data.loaded ? allDay.map((title) => ({ title })) : [];
+    const list = [...there, ...whole];
+    const when = (x) => (x.start === undefined ? t("ring.allDay") : `${clockWords(startOf(x))}${x.end === null || x.done || long(x, view.now) ? "" : ` ${t("ring.to", { time: clockWords(x.end) })}`}`);
+    const items = list.map((x) => `<li${x.done ? " data-done" : ""}><time>${esc(when(x))}</time> <span dir="auto"></span></li>`).join("");
+    const step = (by, key, sign) => `<button type="button" data-step="${by}" aria-label="${esc(t(key))}"${h + by < 0 || h + by > 23 ? " disabled" : ""}>${sign}</button>`;
+    const html = `<div class="rg-info-head">${step(-1, "ring.hourBefore", "‹")}<h2 id="rg-info-h" tabindex="-1">${esc(t("ring.hour", { from: clockWords(h * 60), to: clockWords(((h + 1) % 24) * 60) }))}</h2>${step(1, "ring.hourAfter", "›")}<button type="button" data-close aria-label="${esc(t("ring.close"))}">×</button></div>${facts.length ? `<dl>${facts.join("")}</dl>` : ""}${items ? `<ul>${items}</ul>` : data.loaded ? `<p>${esc(t("ring.noneThen"))}</p>` : ""}`;
+    const key = JSON.stringify([html, list.map((x) => x.title)]);
+    if (drawn.info === key) return;
+    drawn.info = key;
+    const held = sheet.contains(document.activeElement) ? document.activeElement.dataset.step ?? "h" : null;
+    sheet.innerHTML = html;
+    sheet.querySelectorAll("li span").forEach((el, i) => { el.textContent = list[i].title; }); // typed words are text
+    if (held !== null) (sheet.querySelector(`[data-step="${held}"]:not([disabled])`) || sheet.querySelector("h2")).focus({ preventScroll: true });
+  };
+  let back = null; // where the focus was when the sheet opened
+  const showInfo = (h) => {
+    const opening = info === null;
+    if (opening) back = document.activeElement;
+    info = h;
+    // Over the page, above the tab bar: the ring does not move.
+    const bar = document.querySelector(".tabbar")?.getBoundingClientRect();
+    sheet.style.setProperty("--rg-bar", `${bar && bar.top > window.innerHeight / 2 ? Math.round(window.innerHeight - bar.top) : 0}px`);
+    sheet.hidden = false;
+    drawInfo();
+    if (opening || !sheet.contains(document.activeElement)) sheet.querySelector("h2").focus({ preventScroll: true }); // a step keeps the arrow
+  };
+  const hideInfo = () => {
+    if (info === null) return;
+    const inside = sheet.contains(document.activeElement);
+    info = null;
+    drawn.info = undefined;
+    sheet.hidden = true;
+    sheet.replaceChildren();
+    if (inside && back?.isConnected) back.focus({ preventScroll: true });
+  };
+  sheet.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b?.dataset.step) showInfo(info + Number(b.dataset.step));
+    else if (b) hideInfo();
+  });
+  opener.addEventListener("click", () => showInfo(Math.floor((view?.now ?? 0) / 60)));
+  const onKey = (e) => { if (e.key === "Escape" && info !== null) { e.preventDefault(); hideInfo(); } };
+  const onOutside = (e) => { if (info !== null && !sheet.contains(e.target) && !ring.contains(e.target)) hideInfo(); };
 
   // ---- Life ------------------------------------------------------------------------
   const end = () => {
@@ -504,6 +582,9 @@ export async function mount(hello, { alive, onFail }) {
     unwatch?.();
     watch.disconnect();
     document.removeEventListener("visibilitychange", onShow);
+    document.removeEventListener("keydown", onKey);
+    document.removeEventListener("pointerdown", onOutside);
+    window.removeEventListener("hashchange", hideInfo);
     for (const name of WINDOW_EVENTS) window.removeEventListener(name, draw);
   };
   // One way out: any fault takes the ring away whole and hands Today to the Line.
@@ -519,6 +600,9 @@ export async function mount(hello, { alive, onFail }) {
   hello.style.removeProperty("min-height");
   live += 1;
   document.addEventListener("visibilitychange", onShow);
+  document.addEventListener("keydown", onKey);
+  document.addEventListener("pointerdown", onOutside);
+  window.addEventListener("hashchange", hideInfo);
   for (const name of WINDOW_EVENTS) window.addEventListener(name, draw);
   const timer = setInterval(draw, MIN);
   let width = "";
@@ -555,6 +639,26 @@ export async function mount(hello, { alive, onFail }) {
     const away = (p) => (min < p.a ? p.a - min : min - p.b);
     return plans.filter((p) => away(p) <= finger).sort((p, o) => away(p) - away(o)).slice(0, 1);
   };
+  // Where a point is on the circle: in the middle, on the band and its numbers (with the minute there), or outside.
+  const spot = (x, y) => {
+    const b = ring.getBoundingClientRect();
+    const dx = x - b.left - b.width / 2;
+    const dy = y - b.top - b.height / 2;
+    const far = Math.hypot(dx, dy);
+    if (!geo || far > geo.R + geo.lift + geo.disc) return null;
+    return { centre: far < geo.inner, min: minuteAt(dx, dy, 1) };
+  };
+  // A tap anywhere on the circle shows that time; on the same time again, with nothing further to name there, it closes.
+  const tapped = (x, y, key) => {
+    const s = spot(x, y);
+    if (!s) return hideInfo();
+    const named = plans.find((p) => p.key === key);
+    const star = view?.star;
+    const h = s.centre ? Math.floor((star ? star.a : view?.now ?? 0) / 60)
+      : named && !overlaps(named, Math.floor(s.min / 60)) ? Math.floor(named.a / 60) : Math.floor(s.min / 60);
+    if (info === h && (s.centre || !key)) return hideInfo();
+    showInfo(h);
+  };
   // A tap names the plan under it, a second tap at the same place the next one there; a finger moved along the band names
   // each plan it meets. The browser keeps the up and down movement for the page: then it cancels this, and the pick goes back.
   let hold = null;
@@ -573,10 +677,13 @@ export async function mount(hello, { alive, onFail }) {
     if (!hold || e.pointerId !== hold.id) return;
     const { moved } = hold;
     hold = null;
-    if (moved) { const key = picked; picked = ""; pick(key, true); return; }
+    if (moved) { const key = picked; picked = ""; pick(key, true); if (spot(e.clientX, e.clientY)) { showInfo(Math.floor(spot(e.clientX, e.clientY).min / 60)); } return; }
+    if (spot(e.clientX, e.clientY)?.centre) return tapped(e.clientX, e.clientY, picked); // the words in the middle stay as they are
     const here = plansAt(e.clientX, e.clientY);
     const i = here.findIndex((p) => p.key === picked);
-    pick(!here.length || (i === 0 && here.length === 1) ? "" : here[(i + 1) % here.length].key, true);
+    const key = !here.length || (i === 0 && here.length === 1) ? "" : here[(i + 1) % here.length].key;
+    pick(key, true);
+    tapped(e.clientX, e.clientY, key);
   });
   ring.addEventListener("pointercancel", (e) => { if (hold && e.pointerId === hold.id) { const { was } = hold; hold = null; pick(was, false); } });
   let last = null; // the last tick that counted

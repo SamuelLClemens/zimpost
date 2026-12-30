@@ -7,10 +7,11 @@ const f = (v) => v.toFixed(2);
 // All sizes from the width of the ring (375 is the drawing's own width). Without a sky there is no room for sun and moon.
 export function geometry(w, sky, inside) {
   const k = Math.min(1.7, w / 375);
-  const disc = 9 * k, lift = 18 * k, thick = 32 * k;
-  const R = sky ? w / 2 - 5 - disc - lift : w / 2 - 16 * k;
+  const disc = 8 * k, lift = 10 * k, thick = 26 * k;
+  // As wide as the screen allows: beside the ring there is only room for a sun or a moon at the horizon (limit() below).
+  const R = sky ? w / 2 - 3 - disc : w / 2 - 5 * k;
   const r = R - thick;
-  return { C: w / 2, k, disc, lift, thick, R, r, inner: r - (inside ? 27 : 19) * k };
+  return { C: w / 2, k, disc, lift, thick, R, r, inner: r - (inside ? 25 : 14) * k };
 }
 
 const at = (g, min, d) => { const [x, y] = pointAt(min, d); return `${f(g.C + x)} ${f(g.C + y)}`; };
@@ -39,11 +40,13 @@ export function upTimes({ rises, sets, allUp }) {
   if (from !== null) out.push([from, DAY]);
   return out;
 }
-const high = (g, alt) => g.R + g.lift * (Math.max(0, alt) / 70) ** 0.6;
+// The furthest a body may stand from the middle at a minute: it rises above the ring at the top, never past the sides.
+const limit = (g, m) => { const x = Math.abs(pointAt(m, 1)[0]); return x > 0.001 ? (g.C - g.disc - 1) / x : Infinity; };
+const high = (g, alt, m) => Math.min(limit(g, m), g.R + g.lift * (Math.max(0, alt) / 70) ** 0.6);
 
 function path(g, body, cls, width) {
   const edge = new Set([...body.rises, ...body.sets]);
-  const point = (m) => at(g, m, edge.has(m) ? g.R : high(g, body.alt(m)));
+  const point = (m) => at(g, m, edge.has(m) ? g.R : high(g, body.alt(m), m));
   const lines = upTimes(body).map(([a, b]) => {
     const p = [point(a)];
     for (let m = Math.ceil((a + 1) / 15) * 15; m < b; m += 15) p.push(point(m));
@@ -54,7 +57,7 @@ function path(g, body, cls, width) {
 }
 // Where the body stands: on its path while it is up, else at its next rise, else where it set. null: not up today.
 function place(g, body, now) {
-  if (upTimes(body).some(([a, b]) => now >= a && now < b)) return [now, high(g, body.alt(now))];
+  if (upTimes(body).some(([a, b]) => now >= a && now < b)) return [now, high(g, body.alt(now), now)];
   const next = body.rises.find((m) => m > now) ?? body.sets.filter((m) => m <= now).pop();
   return next === undefined ? null : [next, g.R];
 }
@@ -79,7 +82,8 @@ export function sky(g, { sun, moon, now, phase }) {
   let out = path(g, moon, "rg-moonline", 2 * g.k) + path(g, sun, "rg-sunline", 1.4 * g.k);
   const s = place(g, sun, now);
   const m = place(g, moon, now);
-  if (s && m) m[0] = clearOfSun(g, s, m);
+  // Twice: a body moved toward a side may have to come in, and then needs a little more room along the circle.
+  if (s && m) for (let i = 0; i < 2; i++) { m[0] = clearOfSun(g, s, m); m[1] = Math.min(m[1], limit(g, m[0])); }
   if (m) out += `<g transform="translate(${at(g, ...m)})">${moonFace(g.disc, phase)}</g>`;
   if (s) { const [x, y] = at(g, ...s).split(" "); out += `<circle class="rg-sun" cx="${x}" cy="${y}" r="${f(g.disc)}"/>`; }
   return out;
@@ -93,7 +97,7 @@ export const horizons = (g, sun) => [...sun.rises, ...sun.sets].map((m) => spoke
 // Where the pieces of a plan stand across the band: [inner radius, outer radius].
 export function laneOf(g, plan, big) {
   const { k, thick, R } = g;
-  const pad = (plan.of > 1 ? 5 : big ? 1 : 8.5) * k;
+  const pad = (plan.of > 1 ? 3 : big ? 1 : 6) * k;
   const full = thick - pad * 2;
   const gap = plan.of > 1 ? Math.min(2 * k, full / (plan.of * 3)) : 0;
   const each = (full - gap * (plan.of - 1)) / plan.of;
@@ -119,14 +123,27 @@ export function blocks(g, plans, star, picked, now) {
   return [...all.filter(([p]) => p !== star), ...all.filter(([p]) => p === star)].map(([, html]) => html).join("");
 }
 
-// ---- Inside the band: hours, temperature, rain -------------------------------------
+// ---- Inside the band: hours, temperature, chance of rain ------------------------
 const HOURS = [0, 6, 12, 18];
 const label = (g, min, d, text, cls) => { const [x, y] = at(g, min, d).split(" "); return `<text class="${cls}" x="${x}" y="${y}">${text}</text>`; };
 
-// temps and rain: 24 numbers or null. `tempText` and `hourText` give the short labels, `em` is the page's text size.
-export function inside(g, { temps, rain, now, em, large, tempText, hourText }) {
+// One line for each hour with a chance of rain or snow, from the band inward: its length is the chance, 100 % reaches
+// the picture. chances: 24 times { p, snow } or null. It stands in the middle of its hour, clear of the numbers.
+export function chances(g, list, now) {
+  const from = g.r - 2 * g.k;
+  const full = from - g.inner - 2 * g.k;
+  return list.map((x, h) => {
+    if (!x || !(x.p > 0)) return "";
+    const to = from - (full * Math.min(100, x.p)) / 100;
+    return `<g class="rg-ch" data-h="${h}"${h * 60 + 60 <= now ? ' data-past=""' : ""}${x.snow ? ' data-snow=""' : ""}>${spoke(g, h * 60 + 30, from, to, "rg-chance", 4 * g.k)}</g>`;
+  }).join("");
+}
+
+// temps: 24 numbers or null. `wet` says which hours carry a chance line: the temperature line stops there. `tempText`
+// and `hourText` give the short labels, `em` is the page's text size.
+export function inside(g, { temps, wet, now, em, large, tempText, hourText }) {
   const { k, r } = g;
-  const nr = r - 12 * k - (large ? em * 0.3 : 0);
+  const nr = r - 13 * k - (large ? em * 0.3 : 0);
   const gaps = HOURS.map((h) => h * 60);
   const known = temps.filter((v) => v !== null);
   let out = "";
@@ -149,11 +166,11 @@ export function inside(g, { temps, rain, now, em, large, tempText, hourText }) {
     const near = (m) => gaps.some((x) => Math.min(Math.abs(x - m), DAY - Math.abs(x - m)) < clear);
     let line = "", pen = false;
     for (let m = 0; m <= DAY; m += 5) {
-      const hide = between(temps, Math.min(DAY - 1, m)) === null || near(m) || (near(m - 25) && near(m + 25));
-      if (!hide) line += (pen ? "L" : "M") + at(g, m, r - 24 * k + (18 * k * (even(m) - lo)) / Math.max(4, hi - lo));
+      const h = Math.floor(m / 60);
+      const hide = between(temps, Math.min(DAY - 1, m)) === null || near(m) || (near(m - 25) && near(m + 25)) || (wet[h] && Math.abs(m - h * 60 - 30) <= 10);
+      if (!hide) line += (pen ? "L" : "M") + at(g, m, r - 21 * k + (14 * k * (even(m) - lo)) / Math.max(4, hi - lo));
       pen = !hide;
     }
-    rain.forEach((mm, h) => { if (mm > 0) for (const q of [10, 25, 40, 55]) out += spoke(g, h * 60 + q, r - 3 * k, r - (near(h * 60 + q) ? 5 : 6 + 7 * Math.min(1, mm / 2)) * k, "rg-rain", 2 * k); }); // short beside a number
     if (line) out += `<path class="rg-temp" d="${line}" stroke-width="${f(1.3 * k)}"/>`;
     out += marks.map((h) => label(g, h * 60, nr, tempText(temps[h]), "rg-num rg-num-t")).join("");
   }
