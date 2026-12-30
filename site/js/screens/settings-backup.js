@@ -19,7 +19,7 @@ function lastHtml() {
 export function backupHtml() {
   return `<section class="card" id="backup">
     <h2 class="pl-h">Back up everything</h2>
-    <p class="hint">One file with your cards, notes, lists, places, calendar list and settings. It stays on this phone unless you send it on. It does not hold the app key, the secret calendar links or your sign-ins.</p>
+    <p class="hint">One file with your cards, notes, lists, voice notes, places, calendar list and settings. It stays on this phone unless you send it on. It does not hold the app key, the secret calendar links or your sign-ins.</p>
     <p class="hint">${esc(t("backup.readable"))}</p>
     <p class="hint" id="bk-last">${lastHtml()}</p>
     <div class="wl-tools">
@@ -48,15 +48,20 @@ export function bindBackup(root) {
   sec.querySelector("[data-bk-save]").addEventListener("click", async () => {
     say("Preparing the file...");
     try {
-      const out = await saveText(`zimpost-backup-${stamp()}.json`, await backup.build(), "application/json");
-      if (out === "shared" || out === "downloaded") {
+      const report = {};
+      const out = await saveText(`zimpost-backup-${stamp()}.json`, await backup.build({}, new Date(), report), "application/json");
+      const all = !report.unread && !report.leftOut;
+      if (all && (out === "shared" || out === "downloaded")) {
         store.set("lastExport", stamp());
         sec.querySelector("#bk-last").innerHTML = lastHtml();
       }
       if (out === "unshared") say(t("backup.notShared"));
-      else say(out === "cancelled" ? "Cancelled. No file was saved." : "Backup file ready. Keep it somewhere safe; it holds everything you typed.");
+      else if (out === "cancelled") say("Cancelled. No file was saved.");
+      else if (report.unread) say("File ready, but it may be incomplete: your saved data could not be read. Close Zimpost, open it and back up again.");
+      else if (report.leftOut) say(`File ready, without your ${report.leftOut} voice notes: with them it would be too large. They stay on this phone.`);
+      else say("Backup file ready. Keep it somewhere safe; it holds everything you typed.");
     } catch (err) {
-      say("Could not make the backup file.");
+      say(err.why || "Could not make the backup file.");
     }
   });
 
@@ -72,7 +77,7 @@ export function bindBackup(root) {
     if (!res.ok) { say(res.why); return; }
     pending = res.data;
     const now = await backup.currentCounts();
-    box.innerHTML = `<p class="hint" role="alert">Replace everything on this phone with this file? This cannot be undone. Save a backup of the current data first if unsure.</p>${table(now, res.counts)}
+    box.innerHTML = `<p class="hint" role="alert">Replace everything on this phone with this file? This cannot be undone. Save a backup of the current data first if unsure. Voice notes already on this phone are kept.</p>${table(now, res.counts)}
       <p class="cal-form-actions"><button type="button" class="btn" data-bk-go>Replace with this file</button> <button type="button" class="btn-quiet" data-bk-no>Cancel</button></p>`;
     say("Nothing has been changed yet.");
     box.querySelector("[data-bk-no]").focus();
@@ -85,7 +90,8 @@ export function bindBackup(root) {
     if (!b.hasAttribute("data-bk-go") || !pending) return;
     b.disabled = true;
     say("Restoring...");
-    const res = await backup.restore(pending);
+    let res;
+    try { res = await backup.restore(pending); } catch (err) { res = { ok: false, why: "That file could not be restored. Nothing was changed." }; }
     pending = null;
     box.innerHTML = "";
     say(res.ok ? "Restored. If you use them, enter the app key and the secret calendar links again, and sign in to your calendars again." : res.why);

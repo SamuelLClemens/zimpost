@@ -198,7 +198,7 @@ export function render(root) {
     hello.replaceChildren();
     hello.dataset.look = "ring";
     under?.remove(); // the ring has the weather in it
-    hello.style.setProperty("min-height", window.innerWidth >= 900 ? "min(100vh - 136px, 640px)" : window.innerHeight <= 700 ? "505px" : "calc(min(100vw, 560px) + 217px)");
+    hello.style.setProperty("min-height", window.innerWidth >= 900 ? "min(100vh - 136px, 640px)" : window.innerHeight <= 700 ? "505px" : "calc(min(100vw, 560px) + 202px)");
     // Whatever goes wrong with the ring, now or later, the Line takes its place; the person's choice stays as it is.
     // When it does not come in time the Line stands in, and the ring follows without moving anything in use.
     const toLine = () => { if (wanted()) { asLine("ring.failed"); queueMicrotask(paint); } };

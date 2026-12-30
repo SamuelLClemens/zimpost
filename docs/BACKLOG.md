@@ -224,6 +224,7 @@ Shipped: NR-2 (PR 115), NR-3 (PR 120) and NR-6 (PR 113), rows in `docs/PLAN-DONE
 - ZP-FLAKE1 (queued): CI-only misses (the Tab walk in `test_targets.py`, fixed waits in browser tests); idea: press Tab until focus wraps.
 - ZP-RTL1 (queued): on the Saturday 10:00 UTC content RTL adds 17 home text overlaps vs 12 at 03:30 UTC (Shabbat times, Israel schedule, Parshat Hashavua rows); look at the screen. `test_rtl.py` now pins the clock to 03:30 UTC.
 - ZP-UI4b (shipped, this PR; open: owner phone check and the retention question on the desk): leaders Google Keep and Gmail (trash with Restore and "Delete forever" behind a confirm), Apple Notes (Recently Deleted). Data: no new store; the bin IS the stored log (`cal-log.js`): an item whose last op is `del` is in the bin. Additive ops: `restore` (brings the item back at its first position) and a permanent delete that erases every op of that id in one atomic update. Old logs fold exactly as before; backups carry the bin because they carry the pieces.
+- Voice recordings in backup (2026-12-30, `fix/backup-voice`, WIP): export lost them (600,000 audio bytes gave a 3,423 byte file). Fix written; open: browser proof after the fix, `guards.yml` part for `test_backup_voice.py`, strict read on export.
   (a) Screen `#/bin` (link on More, title "Bin"): one list of deleted To-do, Shopping and Calendar items, newest first, each with Restore and "Delete for good"; "Empty the bin" at the top. Restore puts the item back where it was; permanent delete and Empty ask first (inline, focus on Keep) and say "cannot be undone". No automatic purge; retention is an owner question (OWNER DESK). Empty bin text when nothing is in it.
   (b) Undo and Restore return an item to its first position (before: Undo put it at the end of an undated list). Done: shopping list of 5, delete item 2, Undo, item is 2nd again (before: 5th).
   (c) The Undo bar survives a tab switch for its 10 seconds (moved out of the page that is dropped); the item is in the bin either way. Done: delete, switch to Today, the bar is still shown and Undo restores (before: bar gone with the page, no way back but a backup).
@@ -516,6 +517,17 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 ## Correction 2026-12-28
 
 - HR-2 (choose the sky picture in Settings, `docs/IDEAS.md`) is **not built**, although `docs/MASTER-PLAN.md` part C lists it as shipped. Open work.
+- ENG-4 20-run proof (open, 2026-12-30): the browser tests once reported flaky are not yet shown to pass 20 times in a row.
+- Voice backup limits (2026-12-30): a file is capped at 100 MB (iPhone memory use unmeasured); an export can still be partial without saying so if the database cannot be read.
+- Voice backup follow-ups (2026-12-30): measure 20, 50 and 90 MB files on a real iPhone; after a restore a kept recording can sit in a second Notes card that the file's layout does not show; the unlocked file holds audio of deleted and private notes (MP-7 locks it).
+
+## Today ring layout (owner, 2026-12-28)
+
+- RING-LAYOUT (built in PR 232): a smaller weather shape around the temperature, on the line of the weekday; under the date the sky word, today's rain or snow amount and the wind; the ring centred on a phone; bigger sun and moon buttons that show rise and set times, the moon with its phase.
+- Later, with the 3D work: animated 3D sun and moon.
+
+- RAIN-LINES (approved by the owner 2026-12-29): one line per hour mark in blue, its length is that hour's chance of rain or snow; no track, no line at 0 or unknown; snow hours dashed. Hourly only, never interpolated: the source gives rain chance hourly (15-minute data exists for amounts only). No new address, request size or caching change.
+- RING-LAYOUT round 2 (owner, 2026-12-29, built): the circle and the inner picture as large as possible; the circle higher up, right under the date and temperature; the wind between the sun and the moon at the bottom; the amount on the sky word's line in the same font; a tap anywhere on the circle shows all information for that time.
 
 ## Found 2026-12-28 (kept here until shipped)
 - TEMP-1 (owner request, relayed by the CEO chat): the temperature stands inside every weather icon on the Today ring. Branch `feat/temp-1-in-icon`; pictures wait for the owner.
