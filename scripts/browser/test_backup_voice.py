@@ -53,14 +53,24 @@ FULL = """(() => { const put = IDBObjectStore.prototype.put;
   return true; })()"""
 
 
-def restore(cdp, c, text, label, full=False):
+# The next put throws at once (not a transaction abort).
+THROWS = """(() => { const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function () { IDBObjectStore.prototype.put = put; throw new Error('put refused'); };
+  return true; })()"""
+
+BUILD = """(async () => { const b = await import('/js/lib/backup.js'); const report = {};
+  const f = JSON.parse(await b.build(%s, new Date(), report));
+  return {report, audio: f.pieces.flatMap((p) => (p.data.notes || []).flatMap((n) => n.audio || [])).length}; })()"""
+
+
+def restore(cdp, c, text, label, full=False, want=None):
     cdp.value("document.querySelector('#bk-status').textContent = ''; true")
     cdp.value(PICK + "(" + json.dumps(text) + ")", wait=True)
     c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-go]')", timeout=10), label + ": preview shows")
     if full:
         cdp.value(FULL)
     cdp.value("document.querySelector('[data-bk-go]').click(); true")
-    want = "Nothing was changed" if full else "^Restored"
+    want = want or ("Nothing was changed" if full else "^Restored")
     c.ok(h.wait_for(cdp, "/%s/.test(document.querySelector('#bk-status').textContent)" % want, timeout=15), label + ": status")
 
 
@@ -111,6 +121,17 @@ def main():
         restore(cdp, c, saved, "full phone", full=True)
         after = cdp.value(SNAP, wait=True)
         c.ok(after == before, "full phone: the old recordings survive", str(after))
+
+        cdp.value(SEED, wait=True)
+        cdp.value(THROWS)
+        restore(cdp, c, saved, "put throws", full=False, want="Nothing was changed")
+        after = cdp.value(SNAP, wait=True)
+        c.ok(after == before, "put throws: the old recordings survive", str(after))
+
+        r = cdp.value(BUILD % "{max: 1000000 / 2}", wait=True)
+        c.ok(r["report"] == {"leftOut": 2} and r["audio"] == 0, "over the size limit: saved without recordings and says so", str(r))
+        r = cdp.value(BUILD % "{pieces: {allRecords: async (o) => { if (o && o.strict) throw new Error('x'); return []; }}}", wait=True)
+        c.ok(r["report"] == {"unread": True}, "unreadable database: the file is marked incomplete", str(r))
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

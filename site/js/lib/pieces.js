@@ -274,11 +274,11 @@ export async function replaceAll(records) {
   const r = await withDb((db) => new Promise((resolve, reject) => {
     const t = db.transaction(STORE, "readwrite");
     const s = t.objectStore(STORE);
-    s.clear();
-    for (const rec of records) s.put(rec);
     t.oncomplete = () => resolve(true);
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
+    // a put that throws at once does not abort by itself, and the clear would then be committed alone
+    try { s.clear(); for (const rec of records) s.put(rec); } catch (err) { t.abort(); reject(err); }
   }));
   if (!r.ok) return false;
   const before = new Set(memory.keys());

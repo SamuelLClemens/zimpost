@@ -112,8 +112,8 @@ function keepRecordings(filePieces, devicePieces) {
       const j = notes.findIndex((n) => n && n.id === mine.id);
       if (j < 0) {
         notes.push(mine);
-        const f = (dev.data.folders || []).find((x) => x.id === mine.folder);
-        if (f && !folders.some((x) => x.id === f.id)) folders = [...folders, f];
+        const f = (dev.data.folders || []).find((x) => x && x.id === mine.folder);
+        if (f && !folders.some((x) => x && x.id === f.id)) folders = [...folders, f];
         continue;
       }
       const left = new Map(recorded(mine).map((c) => [c.id, c]));
@@ -192,15 +192,18 @@ function listOf(v, max, one) {
 }
 
 // Builds the file text from what is on this device now. Throws when a recording cannot be read, or when
-// the file would be too large to restore (err.why then says so).
-export async function build(deps = {}, now = new Date()) {
+// even without recordings the file would be too large to restore (err.why then says so). `report` is
+// told when the file does not hold everything: `unread` (the database could not be read, so only what
+// is in memory is in it) and `leftOut` (recordings dropped to stay under the size limit).
+export async function build(deps = {}, now = new Date(), report = {}) {
   const store = deps.store || realStore;
   const pieces = deps.pieces || realPieces;
+  const max = deps.max || MAX_BYTES;
   const layout = store.get("layout");
   const settings = {};
   for (const k of SETTING_KEYS) { const v = store.get(k); if (v !== null && v !== undefined) settings[k] = v; }
-  const records = [];
-  for (const rec of await pieces.allRecords()) records.push(await packClips(rec));
+  let records;
+  try { records = await pieces.allRecords({ strict: true }); } catch (err) { report.unread = true; records = await pieces.allRecords(); }
   const file = {
     format: FORMAT, version: 1, created: now.toISOString(),
     layout: layout && Array.isArray(layout.cards) ? layout : { schema: 1, mode: "stack", cards: [] },
@@ -209,10 +212,22 @@ export async function build(deps = {}, now = new Date()) {
     calendars: (Array.isArray(store.get("calendars")) ? store.get("calendars") : []).filter(isObj).map((c) => ({ id: c.id, name: c.name, colour: c.colour, kind: c.kind, enabled: c.enabled !== false })),
     settings,
   };
-  const out = JSON.stringify(file, null, 2);
-  if ((typeof Blob === "function" ? new Blob([out]).size : out.length) > MAX_BYTES) {
-    throw Object.assign(bad("too large"), { why: "Your data is too large for one backup file, mostly voice recordings. No file was saved. Delete some recordings and try again." });
+  const tooLarge = () => Object.assign(bad("too large"), { why: "Your data is too large for one backup file. No file was saved." });
+  const size = (out) => (typeof Blob === "function" ? new Blob([out]).size : out.length);
+  const clips = records.flatMap((rec) => notesOf(rec).flatMap(recorded));
+  if (clips.reduce((sum, c) => sum + c.blob.size * 4 / 3, 0) < max) {
+    // version 2 marks a file with recordings, so that an older app refuses it instead of storing them unusable
+    if (clips.length) file.version = 2;
+    for (const rec of records) await packClips(rec);   // records are copies
+    const out = JSON.stringify(file, null, 2);
+    if (size(out) <= max) return out;
+    if (!clips.length) throw tooLarge();
   }
+  for (const rec of records) for (const n of notesOf(rec)) if (clipsOf(n).length) n.audio = clipsOf(n).filter((c) => !clips.includes(c));
+  report.leftOut = clips.length;
+  file.version = 1;
+  const out = JSON.stringify(file, null, 2);
+  if (size(out) > max) throw tooLarge();
   return out;
 }
 
@@ -221,7 +236,7 @@ export function parse(raw) {
   if (typeof raw !== "string" || raw.length > MAX_BYTES) return { ok: false, why: "That file is too large to be a Zimpost backup. Nothing was changed." };
   let top;
   try { top = JSON.parse(raw); } catch (err) { return { ok: false, why: NOT_BACKUP }; }
-  if (!isObj(top) || top.format !== FORMAT || top.version !== 1) return { ok: false, why: NOT_BACKUP };
+  if (!isObj(top) || top.format !== FORMAT || (top.version !== 1 && top.version !== 2)) return { ok: false, why: NOT_BACKUP };
   try {
     const data = {
       layout: cleanLayout(top.layout),
@@ -263,8 +278,8 @@ export async function currentCounts(deps = {}) {
   };
 }
 
-// Writes a checked backup. Pieces go first in one all-or-nothing step, then the config values; if any
-// config write fails, every earlier change is put back. Returns { ok: true } or { ok: false, why }.
+// Writes a checked backup. The config values go first, because each can be put back; the pieces go last,
+// in one all-or-nothing step, so a failure never has to rewrite them. Returns { ok: true } or { ok: false, why }.
 export async function restore(data, deps = {}) {
   const store = deps.store || realStore;
   const pieces = deps.pieces || realPieces;
@@ -273,14 +288,21 @@ export async function restore(data, deps = {}) {
   for (const k of keys) before[k] = store.get(k);
   let oldPieces;
   try { oldPieces = await pieces.allRecords({ strict: true }); } catch (err) { return { ok: false, why: "Your current data could not be read, so it was not replaced. Nothing was changed." }; }
-  if (!(await pieces.replaceAll(keepRecordings(data.pieces, oldPieces)))) return { ok: false, why: "This browser cannot save your pieces right now. Nothing was changed." };
+  // An app from before recordings were carried may have stored a new file's recordings as text.
+  for (const rec of oldPieces) { try { unpackClips(rec); } catch (err) { /* left as it is */ } }
+  const next = keepRecordings(data.pieces, oldPieces);
   const writes = [["layout", data.layout], ["places", data.places], ["calendars", data.calendars]];
   for (const k of SETTING_KEYS) if (k in data.settings) writes.push([k, data.settings[k]]);
   let done = true;
   for (const [k, v] of writes) if (store.set(k, v) === false) { done = false; break; }
   if (done) done = (data.places.length ? store.set("place", data.places[0]) : store.remove("place")) !== false;
-  if (done) return { ok: true };
-  for (const k of keys) { if (before[k] === null || before[k] === undefined) store.remove(k); else store.set(k, before[k]); }
-  await pieces.replaceAll(oldPieces);
-  return { ok: false, why: "Could not save everything, so your current data was kept. Nothing was changed." };
+  if (done && await pieces.replaceAll(next)) return { ok: true };
+  let back = true;
+  for (const k of keys) {
+    if (JSON.stringify(store.get(k)) === JSON.stringify(before[k])) continue;   // never changed
+    const res = before[k] === null || before[k] === undefined ? store.remove(k) : store.set(k, before[k]);
+    if (res === false) back = false;
+  }
+  return { ok: false, why: back ? "Could not save everything, so your current data was kept. Nothing was changed."
+    : "Could not save everything. Your notes and lists were not replaced, but some settings may have changed. Free some space and restore again." };
 }

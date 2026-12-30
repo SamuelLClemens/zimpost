@@ -48,13 +48,18 @@ export function bindBackup(root) {
   sec.querySelector("[data-bk-save]").addEventListener("click", async () => {
     say("Preparing the file...");
     try {
-      const out = await saveText(`zimpost-backup-${stamp()}.json`, await backup.build(), "application/json");
-      if (out === "shared" || out === "downloaded") {
+      const report = {};
+      const out = await saveText(`zimpost-backup-${stamp()}.json`, await backup.build({}, new Date(), report), "application/json");
+      const all = !report.unread && !report.leftOut;
+      if (all && (out === "shared" || out === "downloaded")) {
         store.set("lastExport", stamp());
         sec.querySelector("#bk-last").innerHTML = lastHtml();
       }
       if (out === "unshared") say(t("backup.notShared"));
-      else say(out === "cancelled" ? "Cancelled. No file was saved." : "Backup file ready. Keep it somewhere safe; it holds everything you typed.");
+      else if (out === "cancelled") say("Cancelled. No file was saved.");
+      else if (report.unread) say("File ready, but it may be incomplete: your saved data could not be read. Close Zimpost, open it and back up again.");
+      else if (report.leftOut) say(`File ready, without your ${report.leftOut} voice notes: with them it would be too large. They stay on this phone.`);
+      else say("Backup file ready. Keep it somewhere safe; it holds everything you typed.");
     } catch (err) {
       say(err.why || "Could not make the backup file.");
     }
@@ -85,7 +90,8 @@ export function bindBackup(root) {
     if (!b.hasAttribute("data-bk-go") || !pending) return;
     b.disabled = true;
     say("Restoring...");
-    const res = await backup.restore(pending);
+    let res;
+    try { res = await backup.restore(pending); } catch (err) { res = { ok: false, why: "That file could not be restored. Nothing was changed." }; }
     pending = null;
     box.innerHTML = "";
     say(res.ok ? "Restored. If you use them, enter the app key and the secret calendar links again, and sign in to your calendars again." : res.why);
