@@ -45,7 +45,8 @@ HOOK = """(() => {
   IDBFactory.prototype.open = function (name, v) { window.__opened.push(name); return o.call(this, name, v); };
   window.__saved = null;
   const c = URL.createObjectURL;
-  URL.createObjectURL = function (b) { b.text().then((t) => { window.__saved = t; }); return c.call(this, b); };
+  URL.createObjectURL = function (b) {   // the saved file, as base64 (a locked file is not text)
+    const r = new FileReader(); r.onload = () => { window.__saved = r.result.slice(r.result.indexOf(',') + 1); }; r.readAsDataURL(b); return c.call(this, b); };
   Object.defineProperty(navigator, 'canShare', {value: undefined, configurable: true});
   HTMLAnchorElement.prototype.click = function () {};
   return true;
@@ -67,6 +68,45 @@ PICK = """(async (text) => {
 })"""
 
 
+PICK_BYTES = """(async (b64, to) => {
+  const f = new File([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))], 'b.zplock');
+  const dt = new DataTransfer(); dt.items.add(f);
+  const i = document.querySelector(to); i.files = dt.files;
+  i.dispatchEvent(new Event('change', {bubbles: true}));
+  return true;
+})"""
+
+
+def click(cdp, selector):
+    return cdp.value("document.querySelector(%s).click(); true" % json.dumps(selector))
+
+
+def fill(cdp, selector, text):
+    return cdp.value("document.querySelector(%s).value = %s; true" % (json.dumps(selector), json.dumps(text)))
+
+
+def save_locked(cdp):
+    """Make a locked backup with a new code through the Settings card. Returns (file as base64, code)."""
+    cdp.value("window.__saved = null; true")
+    click(cdp, "[data-bk-save]")
+    code = h.wait_for(cdp, "(document.querySelector('[data-bk-code]') || {}).textContent", timeout=10)
+    click(cdp, "[data-bk-stored]")
+    fill(cdp, "[data-bk-a]", code)
+    click(cdp, "[data-bk-lock]")
+    h.wait_for(cdp, "!!document.querySelector('[data-bk-share]')", timeout=60)
+    click(cdp, "[data-bk-share]")
+    return h.wait_for(cdp, "window.__saved", timeout=15), code
+
+
+def open_locked(cdp, saved, code, to="[data-bk-file]"):
+    """Pick a locked file and type its code."""
+    cdp.value("document.querySelector('#bk-status').textContent = ''; true")
+    cdp.value(PICK_BYTES + "(%s, %s)" % (json.dumps(saved), json.dumps(to)), wait=True)
+    h.wait_for(cdp, "!!document.querySelector('[data-bk-pass]')", timeout=10)
+    fill(cdp, "[data-bk-pass]", code)
+    click(cdp, "[data-bk-open]")
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="zp-bk-")
     c = h.Checks("backup")
@@ -83,16 +123,13 @@ def main():
         c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-save]')", timeout=15), "the Back up everything card shows in Settings")
         cdp.value(HOOK)
 
-        cdp.value("document.querySelector('[data-bk-save]').click(); true")
-        saved = h.wait_for(cdp, "window.__saved", timeout=10)
+        saved, code = save_locked(cdp)
         c.ok(bool(saved), "a backup file was produced")
-        file = json.loads(saved)
-        c.ok(file["format"] == "zimpost-backup" and len(file["pieces"]) == 12, "the file has all 12 pieces")
-        c.ok(FAKE_KEY not in saved and "zimpost-secrets" not in saved and '"keys"' not in saved and "app-key" not in saved, "no key value or secret store name in the file")
+        raw = base64.b64decode(saved)
+        c.ok(raw.startswith(b"ZPLOCK01"), "the file is locked")
+        c.ok(all(w not in raw for w in (b"Seed", b"Testville", b"Family", FAKE_KEY.encode(), code.encode())), "nothing saved, and not the code, can be read in the file")
         opened = cdp.value("window.__opened")
         c.ok("zimpost-secrets" not in opened, "the secret store was not opened during the backup", str(opened))
-        c.ok(file["layout"]["cards"][0]["cid"] == "c-notes" and file["places"][0]["name"] == "Testville" and file["calendars"][0]["name"] == "Family", "layout, places and calendar list are in the file")
-
         # Change the data, then restore.
         cdp.value("""(async () => { const p = await import('/js/lib/pieces.js'); const s = await import('/js/lib/store.js');
           await p.replaceAll([{pid: 'p-other', type: 'notes', sid: 'me', owner: 'me', schema: 1, rev: 1, level: 'private', grants: [], kind: 'doc', updated: 1, data: {text: 'other'}}]);
@@ -105,9 +142,13 @@ def main():
         c.ok(h.wait_for(cdp, "/not a Zimpost backup/.test(document.querySelector('#bk-status').textContent)", timeout=5), "a wrong file is refused in plain words")
         c.ok(cdp.value(SNAP, wait=True) == changed, "the refused file changed nothing")
 
+        open_locked(cdp, saved, "not the code of this file")
+        c.ok(h.wait_for(cdp, "/does not open this file/.test(document.querySelector('#bk-status').textContent)", timeout=20), "a wrong code is refused in plain words")
+        c.ok(cdp.value(SNAP, wait=True) == changed, "the wrong code changed nothing")
+
         # A good file shows the preview first.
-        cdp.value(PICK + "(" + json.dumps(saved) + ")", wait=True)
-        c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-go]')", timeout=5), "the preview and confirm button show")
+        open_locked(cdp, saved, code)
+        c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-go]')", timeout=30), "the preview and confirm button show")
         rows = cdp.value("[...document.querySelectorAll('.bk-table tbody tr')].map((r) => [...r.children].map((x) => x.textContent))")
         c.ok(rows and rows[0][1:] == ["1", "12"], "the preview shows current and file counts for pieces", str(rows))
         c.ok(cdp.value(SNAP, wait=True) == changed, "nothing changed before the confirm")

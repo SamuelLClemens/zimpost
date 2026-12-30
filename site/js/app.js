@@ -125,7 +125,11 @@ const startUpdates = () => { updates ||= import("./lib/update.js").then((m) => m
 // The backup reminder and "Note a fault" (SAFE-0) also wait for the first paint.
 let safety = null;
 const startSafety = () => { safety ||= import("./lib/safety.js").then((m) => m.initSafety({ unsaved: unsavedNow, screen: current }), () => { safety = null; setTimeout(startSafety, 30000); }); };
-const startLate = () => { startUpdates(); startSafety(); };
+// The safety copy of the day (MP-7) is made before anything is changed, and again when the app is opened on a new day.
+let copies = null;
+const startCopies = () => { (copies ||= import("./lib/safety-copy.js")).then((m) => { m.listen(unsavedNow); return m.ensureDaily(); }, () => { copies = null; }); };
+document.addEventListener("visibilitychange", () => { if (copies && document.visibilityState === "visible") startCopies(); });
+const startLate = () => { startUpdates(); startSafety(); startCopies(); };
 const start = () => {
   if (started) return;
   started = true;
@@ -138,7 +142,13 @@ const start = () => {
 };
 const got = { secrets: false, strings: false };
 const capped = { secrets: false, strings: false };
-const maybe = () => { if (!started && (got.secrets || capped.secrets) && (got.strings || capped.strings)) start(); };
+// MP-7: a restore that did not finish is put right before anything is drawn or written.
+let repaired = !store.get("restoring");
+const maybe = () => { if (!started && repaired && (got.secrets || capped.secrets) && (got.strings || capped.strings)) start(); };
+if (!repaired) {
+  const go = () => { repaired = true; maybe(); };
+  import("./lib/safety-copy.js").then((m) => m.repair()).then(go, go);
+}
 setTimeout(() => { capped.secrets = true; maybe(); }, 1500);
 setTimeout(() => { capped.strings = true; maybe(); }, 4000);
 const arrive = (k) => { got[k] = true; if (started) { if (clean()) route(); } else maybe(); };

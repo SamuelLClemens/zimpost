@@ -17,6 +17,8 @@
 // never removes a recording that is already on this device.
 import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
+import * as safety from "./safety-copy.js";
+import * as lock from "./backup-lock.js";
 
 export const FORMAT = "zimpost-backup";
 export const MAX_BYTES = 100 * 1024 * 1024;   // about 70 MB of recordings
@@ -118,7 +120,8 @@ function keepRecordings(filePieces, devicePieces) {
       }
       const left = new Map(recorded(mine).map((c) => [c.id, c]));
       const audio = clipsOf(notes[j]).map((c) => { const d = c && left.get(c.id); if (d) left.delete(c.id); return d || c; });
-      notes[j] = { ...notes[j], audio: [...audio, ...left.values()], deleted: notes[j].deleted === true && mine.deleted === true };
+      const flagged = "deleted" in notes[j] || "deleted" in mine;
+      notes[j] = { ...notes[j], audio: [...audio, ...left.values()], ...(flagged ? { deleted: notes[j].deleted === true && mine.deleted === true } : {}) };
     }
     out[i] = { ...out[i], data: { ...data, schema: 1, notes, ...(folders.length ? { folders } : {}) } };
   }
@@ -195,16 +198,11 @@ function listOf(v, max, one) {
 // even without recordings the file would be too large to restore (err.why then says so). `report` is
 // told when the file does not hold everything: `unread` (the database could not be read, so only what
 // is in memory is in it) and `leftOut` (recordings dropped to stay under the size limit).
-export async function build(deps = {}, now = new Date(), report = {}) {
-  const store = deps.store || realStore;
-  const pieces = deps.pieces || realPieces;
-  const max = deps.max || MAX_BYTES;
+function gather(store, records, now) {
   const layout = store.get("layout");
   const settings = {};
   for (const k of SETTING_KEYS) { const v = store.get(k); if (v !== null && v !== undefined) settings[k] = v; }
-  let records;
-  try { records = await pieces.allRecords({ strict: true }); } catch (err) { report.unread = true; records = await pieces.allRecords(); }
-  const file = {
+  return {
     format: FORMAT, version: 1, created: now.toISOString(),
     layout: layout && Array.isArray(layout.cards) ? layout : { schema: 1, mode: "stack", cards: [] },
     pieces: records,
@@ -212,7 +210,19 @@ export async function build(deps = {}, now = new Date(), report = {}) {
     calendars: (Array.isArray(store.get("calendars")) ? store.get("calendars") : []).filter(isObj).map((c) => ({ id: c.id, name: c.name, colour: c.colour, kind: c.kind, enabled: c.enabled !== false })),
     settings,
   };
-  const tooLarge = () => Object.assign(bad("too large"), { why: "Your data is too large for one backup file. No file was saved." });
+}
+
+const stop = (why) => Object.assign(bad(why), { why });
+const tooLarge = () => stop("Your data is too large for one backup file. No file was saved.");
+
+// The readable form. The app no longer saves it (MP-7, locked files only); tests use it to make old files.
+export async function build(deps = {}, now = new Date(), report = {}) {
+  const store = deps.store || realStore;
+  const pieces = deps.pieces || realPieces;
+  const max = deps.max || MAX_BYTES;
+  let records;
+  try { records = await pieces.allRecords({ strict: true }); } catch (err) { report.unread = true; records = await pieces.allRecords(); }
+  const file = gather(store, records, now);
   const size = (out) => (typeof Blob === "function" ? new Blob([out]).size : out.length);
   const clips = records.flatMap((rec) => notesOf(rec).flatMap(recorded));
   if (clips.reduce((sum, c) => sum + c.blob.size * 4 / 3, 0) < max) {
@@ -278,31 +288,174 @@ export async function currentCounts(deps = {}) {
   };
 }
 
-// Writes a checked backup. The config values go first, because each can be put back; the pieces go last,
-// in one all-or-nothing step, so a failure never has to rewrite them. Returns { ok: true } or { ok: false, why }.
+// Private calendar links never go into a file (threat 6). Returns the name of the card or piece that holds one.
+const PRIVATE_LINK = [/calendar\.google\.com\/calendar\/ical\/[^\s"'\\]*private-/i, /outlook\.(office365|live)\.com\/owa\/calendar\//i, /\/private-[0-9a-f]{16,}\//i];
+const CARD_LINK = /(webcal:\/\/|https?:\/\/[^\s"'\\]+\.ics\b)/i;
+
+function linkHolder(file) {
+  const holds = (v, more) => { const s = JSON.stringify(v) || ""; return [...PRIVATE_LINK, ...more].some((re) => re.test(s)); };
+  const card = file.layout.cards.find((c) => holds(c, [CARD_LINK]));
+  if (card) return `${card.type} card`;
+  const piece = file.pieces.find((p) => holds(p, []));
+  if (piece) return `${piece.type} card`;
+  if (holds([file.places, file.calendars], [CARD_LINK])) return "places or calendar list";
+  return holds(file.settings, [CARD_LINK]) ? "settings" : "";
+}
+
+const MAX_CLIPS = 400;   // the header lists every part and is at most 4,096 bytes
+const AUDIO = /^(audio\/[\w.+-]+|video\/(mp4|webm))?(;.*)?$/;
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+// Makes a locked file from what is on this phone and opens it again with `second` (the passphrase as typed the
+// second time), comparing item by item. Returns { bytes, counts, leftOut }. Throws { why } when it cannot.
+export async function buildLocked(passphrase, second, deps = {}, now = new Date(), app = "") {
+  const store = deps.store || realStore;
+  const pieces = deps.pieces || realPieces;
+  const max = deps.max || MAX_BYTES;
+  let records;
+  try { records = await pieces.allRecords({ strict: true }); } catch (err) { throw stop("Your saved data could not be read, so no file was made. Close Zimpost, open it and try again."); }
+  const file = gather(store, records, now);
+  file.version = 2;
+  file.app = app;
+  const holder = linkHolder(file);
+  if (holder) throw stop(`A private calendar link is written in your ${holder}. Remove it, then save again. No file was saved.`);
+
+  const clips = records.flatMap((rec) => notesOf(rec).flatMap(recorded));
+  const bytes = clips.reduce((sum, c) => sum + c.blob.size, 0);
+  const leftOut = clips.length > MAX_CLIPS || bytes > max - 1024 * 1024 ? clips.length : 0;
+  const blobs = [];
+  file.recordings = [];
+  for (const rec of records) {
+    for (const n of notesOf(rec)) {
+      if (leftOut) { if (clipsOf(n).length) n.audio = clipsOf(n).filter((c) => !clips.includes(c)); continue; }
+      for (const c of recorded(n)) {
+        const data = new Uint8Array(await c.blob.arrayBuffer());
+        const part = blobs.push(data);
+        file.recordings.push({ id: c.id, type: c.blob.type, length: data.length, part });
+        c.blob = { $part: part };
+      }
+    }
+  }
+  const main = JSON.stringify(file);
+  const size = new Blob([main]).size;
+  if (size + (leftOut ? 0 : bytes) > max) throw tooLarge();
+  // The same checks a restore makes: a file that could never be restored is not saved.
+  if (!parse(main).ok) throw stop("Something saved on this phone is too large or cannot be read back, so no file was made.");
+  const made = await lock.lock(main, blobs, passphrase);
+  let again = null;
+  try { again = await lock.open(made, second); } catch (err) { again = null; }
+  if (!again || again.main !== main || again.recordings.length !== blobs.length || !blobs.every((b, i) => same(b, again.recordings[i]))) {
+    throw stop("The finished file did not open with what you typed, so it was thrown away. Try again.");
+  }
+  return { bytes: made, leftOut, counts: countsOf(parse(main).data) };
+}
+
+const WHY = {
+  damaged: "This file is damaged. Nothing was changed.",
+  newer: "This backup needs a newer Zimpost. Nothing was changed.",
+  wrong: "This passphrase does not open this file. Nothing was changed.",
+};
+
+// Puts each recording back on its clip. Every part is named once; anything else refuses the file.
+function attach(data, list, parts) {
+  if (!Array.isArray(list) || list.length !== parts.length) throw bad("recordings");
+  const byPart = new Map(list.map((r) => [r && r.part, r]));
+  let used = 0;
+  for (const rec of data.pieces) {
+    for (const n of notesOf(rec)) {
+      for (const c of clipsOf(n)) {
+        const m = c && c.blob;
+        if (!isObj(m) || m.$part === undefined) continue;
+        const info = byPart.get(m.$part);
+        byPart.delete(m.$part);
+        const got = parts[m.$part - 1];
+        if (!info || !got || info.id !== c.id || info.length !== got.length || typeof info.type !== "string" || !AUDIO.test(info.type)) throw bad("recording");
+        c.blob = new Blob([got], { type: info.type });
+        used += 1;
+      }
+    }
+  }
+  if (used !== parts.length) throw bad("recordings");
+}
+
+const countClips = (records) => records.flatMap((rec) => notesOf(rec).flatMap(recorded)).length;
+
+// Reads a picked file's bytes. Returns { needsPassphrase: true } for a locked file without one, else what parse
+// returns, plus `locked`, `created` and `recordings`. Writes nothing.
+export async function readFile(bytes, passphrase = null) {
+  const sealed = lock.lockedBytes(bytes);
+  if (!sealed) {
+    const text = new TextDecoder().decode(bytes);
+    const res = parse(text);
+    if (!res.ok) return res;
+    let created = "";
+    try { created = String(JSON.parse(text).created || ""); } catch (err) { created = ""; }
+    return { ...res, locked: false, created, recordings: countClips(res.data.pieces) };
+  }
+  if (passphrase === null) return { ok: false, needsPassphrase: true };
+  let got;
+  try { got = await lock.open(sealed, passphrase); } catch (err) { return { ok: false, why: WHY[err.code] || WHY.damaged }; }
+  const res = parse(got.main);
+  if (!res.ok) return res;
+  try {
+    const top = JSON.parse(got.main);
+    attach(res.data, top.recordings || [], got.recordings);
+    return { ...res, locked: true, created: String(top.created || ""), recordings: got.recordings.length };
+  } catch (err) {
+    return { ok: false, why: "The backup file has something that cannot be read. Nothing was changed." };
+  }
+}
+
+// How many recordings an old file lists as empty that this phone does not have either.
+export function emptyRecordings(data, devicePieces) {
+  const here = new Set(devicePieces.flatMap((rec) => notesOf(rec).flatMap((n) => recorded(n).map((c) => c.id))));
+  return data.pieces.flatMap((rec) => notesOf(rec).flatMap(clipsOf)).filter((c) => c && !isBlob(c.blob) && !here.has(c.id)).length;
+}
+
+const UNREAD = "Your current data could not be read, so it was not replaced. Nothing was changed.";
+
+// What is on this phone now, recordings stored as text by an older app turned back into recordings.
+async function present(store, pieces) {
+  const records = await pieces.allRecords({ strict: true });
+  for (const rec of records) { try { unpackClips(rec); } catch (err) { /* left as it is */ } }
+  return { config: safety.configOf(store), pieces: records };
+}
+
+// Writes a checked backup over what is on this phone, keeping it first as the "before" copy (safety-copy.js).
+// Returns { ok: true } or { ok: false, why }.
 export async function restore(data, deps = {}) {
   const store = deps.store || realStore;
   const pieces = deps.pieces || realPieces;
-  const keys = ["layout", "places", "place", "calendars", ...SETTING_KEYS];
-  const before = {};
-  for (const k of keys) before[k] = store.get(k);
-  let oldPieces;
-  try { oldPieces = await pieces.allRecords({ strict: true }); } catch (err) { return { ok: false, why: "Your current data could not be read, so it was not replaced. Nothing was changed." }; }
-  // An app from before recordings were carried may have stored a new file's recordings as text.
-  for (const rec of oldPieces) { try { unpackClips(rec); } catch (err) { /* left as it is */ } }
-  const next = keepRecordings(data.pieces, oldPieces);
-  const writes = [["layout", data.layout], ["places", data.places], ["calendars", data.calendars]];
-  for (const k of SETTING_KEYS) if (k in data.settings) writes.push([k, data.settings[k]]);
-  let done = true;
-  for (const [k, v] of writes) if (store.set(k, v) === false) { done = false; break; }
-  if (done) done = (data.places.length ? store.set("place", data.places[0]) : store.remove("place")) !== false;
-  if (done && await pieces.replaceAll(next)) return { ok: true };
-  let back = true;
-  for (const k of keys) {
-    if (JSON.stringify(store.get(k)) === JSON.stringify(before[k])) continue;   // never changed
-    const res = before[k] === null || before[k] === undefined ? store.remove(k) : store.set(k, before[k]);
-    if (res === false) back = false;
-  }
-  return { ok: false, why: back ? "Could not save everything, so your current data was kept. Nothing was changed."
-    : "Could not save everything. Your notes and lists were not replaced, but some settings may have changed. Free some space and restore again." };
+  await safety.ensureDaily(deps);
+  return safety.locked(async () => {
+    let current;
+    try { current = await present(store, pieces); } catch (err) { return { ok: false, why: UNREAD }; }
+    const writes = { layout: data.layout, places: data.places, place: data.places.length ? data.places[0] : undefined, calendars: data.calendars };
+    for (const k of SETTING_KEYS) if (k in data.settings) writes[k] = data.settings[k];
+    return safety.apply(keepRecordings(data.pieces, current.pieces), writes, current, deps);
+  });
+}
+
+// Puts a safety copy ("yesterday" or "before") back. Recordings on the phone are never removed.
+export async function undo(id, deps = {}) {
+  const store = deps.store || realStore;
+  const pieces = deps.pieces || realPieces;
+  await safety.ensureDaily(deps);
+  return safety.locked(async () => {
+    const copy = await safety.read(id, deps);
+    if (!copy) return { ok: false, why: "That safety copy is not there any more. Nothing was changed." };
+    let current;
+    try { current = await present(store, pieces); } catch (err) { return { ok: false, why: UNREAD }; }
+    const writes = Object.fromEntries(safety.CONFIG_KEYS.map((k) => [k, copy.config[k]]));
+    return safety.apply(keepRecordings(copy.pieces, current.pieces), writes, current, deps);
+  });
+}
+
+export function copyCounts(copy) {
+  const layout = copy.config.layout;
+  const n = (v) => (Array.isArray(v) ? v.length : 0);
+  return {
+    cards: layout ? n(layout.cards) : 0, pieces: copy.pieces.length, places: n(copy.config.places), calendars: n(copy.config.calendars),
+    settings: SETTING_KEYS.filter((k) => k in copy.config).length,
+  };
 }

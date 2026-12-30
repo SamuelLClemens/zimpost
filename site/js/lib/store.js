@@ -4,12 +4,16 @@ import { markFailed, markOk, reasonOf } from "./save-state.js";
 const KEY = "myday.store";
 const SCHEMA = 14;
 
+// True when the stored text could not be read at this start: what is in memory is not the person's data.
+export let damaged = false;
+
 function load() {
   let raw = null;
   try {
     raw = localStorage.getItem(KEY);
     return migratePlaces(migrate(raw ? JSON.parse(raw) : {}));
   } catch (err) {
+    damaged = Boolean(raw);
     // A damaged store starts fresh, but the old text is kept beside it so nothing typed is lost
     // for good (it never leaves this device).
     try { if (raw) localStorage.setItem(KEY + ".damaged", scrubDamaged(raw)); } catch (err2) { /* storage full or blocked */ }
@@ -232,6 +236,18 @@ function migratePlaces(data) {
 
 let data = load();
 scrubOldDamaged();
+// The store as this page found it, for the safety copy (lib/safety-copy.js): taken before any change.
+export const opening = JSON.stringify(data);
+
+// MP-7: once another window starts a restore, this one holds its older copy and must not write it back.
+let held = false;
+export const isHeld = () => held;
+export const onDisk = (key) => {
+  try { return key in JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (err) { return false; }
+};
+if (typeof addEventListener === "function") {
+  addEventListener("storage", (e) => { if (e.key === KEY && e.newValue && e.newValue.includes('"restoring":')) held = true; });
+}
 
 export function get(key, fallback = null) {
   return key in data ? data[key] : fallback;
@@ -240,6 +256,10 @@ export function get(key, fallback = null) {
 // Writes the whole store. On failure the data stays in `data` (memory), the "Not saved" bar shows,
 // and the write is retried until it works. Returns true when saved.
 function persist() {
+  if (held) {
+    markFailed("store", async () => false, "storage blocked");
+    return false;
+  }
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
     markOk("store");

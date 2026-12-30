@@ -10,6 +10,11 @@ import { t, d } from "../lib/i18n.js";
 
 const TYPES = ["todo", "shopping", "calendar"];
 const piece = (c) => pieces.handle(c.pieceId || `p-${c.cid}`, c.type, "log");
+// "Delete for good" reaches the safety copies too (MP-7). A failure is said, like any other.
+async function fromCopies(c, ids) {
+  const copies = await import("../lib/safety-copy.js");
+  if (!(await copies.forget(c.pieceId || `p-${c.cid}`, ids))) throw new Error("copies");
+}
 
 async function collect() {
   const out = [];
@@ -77,11 +82,15 @@ export async function render(root) {
         say = t("bin.restored", { name: nameOf(e) });
       } else if (act === "yes-one" && e) {
         await piece(e.c).update((cur) => log.purge(cur || log.emptyLog(), [e.id]));
+        await fromCopies(e.c, [e.id]);
         say = t("bin.gone");
       } else if (act === "yes-all") {
         const byCard = new Map();
         for (const r of rows) byCard.set(r.c.cid, { c: r.c, ids: [...(byCard.get(r.c.cid) ? byCard.get(r.c.cid).ids : []), r.id] });
-        for (const { c, ids } of byCard.values()) await piece(c).update((cur) => log.purge(cur || log.emptyLog(), ids));
+        for (const { c, ids } of byCard.values()) {
+          await piece(c).update((cur) => log.purge(cur || log.emptyLog(), ids));
+          await fromCopies(c, ids);
+        }
         say = t("bin.goneAll");
       } else return;
     } catch (err) {

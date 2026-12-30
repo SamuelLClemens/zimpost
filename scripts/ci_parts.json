@@ -68,6 +68,8 @@
    "run": ["python3 -I scripts/browser/test_backup.py"]},
   {"name": "Voice recordings in backup and restore (made-up audio, old files, failed write, 375 px)",
    "run": ["python3 -I scripts/browser/test_backup_voice.py"]},
+  {"name": "Locked backup (code and phrase, check, restore, undo, crash repair, a new phone, 375 px, light, dark, large text)",
+   "run": ["python3 -I scripts/browser/test_backup_lock.py"]},
   {"name": "Safety net (storage answer and used space, backup reminder shown once and never over typing, Note a fault, 375 px, large text)",
    "run": ["python3 -I scripts/browser/test_safety.py"]},
   {"name": "Right to left (Hebrew dates and calendar under dir=rtl at 375 px, no sideways scroll, nothing added over left to right)",

@@ -182,6 +182,21 @@ async function updateRecord(pid, type, kind, fn) {
   return out;
 }
 
+// MP-7: the first change of a day waits for the safety copy, 2 seconds at most. A page that is being left
+// does not wait: what was typed goes to disk first.
+let gate = null;
+let gateDay = "";
+function firstWrite() {
+  if (typeof document === "undefined" || document.visibilityState === "hidden") return null;
+  const day = new Date().toDateString();
+  if (day !== gateDay) {
+    gateDay = day;
+    gate = Promise.race([import("./safety-copy.js").then((m) => m.ensureDaily()), new Promise((done) => setTimeout(done, 2000))])
+      .catch(() => {}).then(() => { gate = null; });
+  }
+  return gate;
+}
+
 // The handle a widget gets as ctx.piece. It never sees other pieces.
 export function handle(pid, type, kind) {
   return {
@@ -190,6 +205,8 @@ export function handle(pid, type, kind) {
       return rec ? rec.data : null;
     },
     async write(value) {
+      const wait = firstWrite();
+      if (wait) await wait;
       const rec = (await getRecord(pid)) || newRecord(pid, type, kind);
       rec.data = value;
       rec.rev += 1;
@@ -199,6 +216,8 @@ export function handle(pid, type, kind) {
     },
     // Atomic change; returns the data as saved. Use it for anything two tabs may change at once.
     async update(fn) {
+      const wait = firstWrite();
+      if (wait) await wait;
       const data = await updateRecord(pid, type, kind, fn);
       announce(pid);
       return data;

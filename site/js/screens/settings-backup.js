@@ -1,99 +1,314 @@
-// Settings > Back up everything (ZP-B1). Save one file with all your data, or restore from one.
-// The file stays on this phone: it goes to the share sheet or a download, and restore reads a file
-// you pick. The app key and the secret calendar links are not in it (lib/backup.js).
+// Settings > Back up everything (ZP-B1, MP-7). A locked file only you can open, a way to check that it opens,
+// restore, and "undo to yesterday" from the safety copies on this phone. The file goes to the share sheet, or to
+// a download where there is none; nothing is sent anywhere. A code or phrase is never stored or logged: it lives
+// in a field, or (a new code) in memory, until the step ends, the page is left, or the app is hidden too long.
 import * as backup from "../lib/backup.js";
+import * as lock from "../lib/backup-lock.js";
+import * as safety from "../lib/safety-copy.js";
 import { saveText, stamp } from "../lib/download.js";
 import { esc } from "../lib/dom.js";
 import * as store from "../lib/store.js";
+import { isPending } from "../lib/save-state.js";
 import { isDay } from "../lib/export-due.js";
-import { t } from "../lib/i18n.js";
+import { t, d } from "../lib/i18n.js";
 
-const ROWS = [["pieces", "Pieces (notes, lists, budget and more)"], ["cards", "Cards on Home"], ["places", "Weather places"], ["calendars", "Calendars in your list"], ["settings", "Settings"]];
+const ROWS = [["pieces", "backup.row.pieces"], ["cards", "backup.row.cards"], ["places", "backup.row.places"], ["calendars", "backup.row.calendars"], ["settings", "backup.row.settings"]];
+const BINARY = "application/octet-stream";
+const AWAY_MS = 30000;
+const MAX_FILE = backup.MAX_BYTES * 1.5;   // the .json form of a locked file is a third larger
 
-// The day of the last export: the one value the backup reminder counts from (lib/safety.js).
-function lastHtml() {
-  const day = store.get("lastExport");
-  return esc(isDay(day) ? t("backup.last", { day }) : t("backup.never"));
-}
+const dayLine = (key, field, none) => {
+  const day = store.get(field);
+  return esc(isDay(day) ? t(key, { day }) : t(none));
+};
+const lastHtml = () => dayLine("backup.last", "lastExport", "backup.never");
+const checkedHtml = () => dayLine("backup.checked", "lastCheck", "backup.notChecked");
+const when = (v) => {
+  const date = new Date(v);
+  return Number.isNaN(date.getTime()) ? "" : d(date, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+};
 
 export function backupHtml() {
   return `<section class="card" id="backup">
     <h2 class="pl-h">Back up everything</h2>
-    <p class="hint">One file with your cards, notes, lists, voice notes, places, calendar list and settings. It stays on this phone unless you send it on. It does not hold the app key, the secret calendar links or your sign-ins.</p>
-    <p class="hint">${esc(t("backup.readable"))}</p>
+    <p class="hint">${esc(t("backup.intro"))}</p>
     <p class="hint" id="bk-last">${lastHtml()}</p>
+    <p class="hint" id="bk-checked">${checkedHtml()}</p>
     <div class="wl-tools">
-      <button type="button" class="btn" data-bk-save>Save backup file</button>
-      <label class="btn-quiet wl-file">Restore from a file<input type="file" accept="application/json,.json" data-bk-file class="sr-only"></label>
+      <button type="button" class="btn" data-bk-save>${esc(t("backup.make"))}</button>
+      <label class="btn-quiet wl-file">${esc(t("backup.check"))}<input type="file" data-bk-check class="sr-only"></label>
+      <label class="btn-quiet wl-file">${esc(t("backup.restore"))}<input type="file" data-bk-file class="sr-only"></label>
     </div>
+    <div id="bk-flow"></div>
     <div id="bk-preview"></div>
     <p class="hint" id="bk-status" role="status"></p>
+    <div id="bk-undo"></div>
+    <p class="hint">${esc(t("backup.copyNote"))}</p>
   </section>`;
 }
 
-function table(now, next) {
-  return `<table class="bk-table"><thead><tr><th scope="col">What</th><th scope="col">Now</th><th scope="col">In the file</th></tr></thead><tbody>${ROWS.map(([k, label]) =>
-    `<tr><th scope="row">${esc(label)}</th><td>${now[k]}</td><td>${next[k]}</td></tr>`).join("")}</tbody></table>`;
+function table(columns) {
+  return `<table class="bk-table"><thead><tr><th scope="col">${esc(t("backup.what"))}</th>${columns.map(([head]) => `<th scope="col">${esc(head)}</th>`).join("")}</tr></thead><tbody>${ROWS.map(([k, label]) =>
+    `<tr><th scope="row">${esc(t(label))}</th>${columns.map(([, counts]) => `<td>${counts[k]}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+const button = (label, attr, main) => `<button type="button" class="${main ? "btn" : "btn-quiet"}" ${attr}>${esc(label)}</button>`;
+const actions = (...buttons) => `<p class="cal-form-actions">${buttons.join(" ")}</p>`;
+const field = (attr, label, auto) => `<div class="field"><label>${esc(label)}<input type="password" ${attr} autocomplete="${auto}" autocapitalize="none" spellcheck="false"></label></div>`;
+const reveal = () => `<label class="bk-show"><input type="checkbox" data-bk-reveal> ${esc(t("backup.show"))}</label>`;
+
+// Text typed and not saved anywhere on a screen, this card's own steps and the Settings search aside.
+function typing() {
+  if (isPending()) return true;
+  return [...document.querySelectorAll("#screen [data-dirty='1'], #screen textarea, #screen input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=file])")]
+    .some((el) => !el.closest("#backup, .set-find") && (el.dataset.dirty === "1" || (el.value !== undefined && el.value !== el.defaultValue)));
+}
+
+// Leaving the page, or 30 seconds away, empties what was typed (and, on leaving, ends the step).
+let current = null;
+let hiddenAt = 0;
+let away = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("hashchange", () => { if (current && location.hash !== "#/settings") current.reset(); });
+  document.addEventListener("visibilitychange", () => {
+    clearTimeout(away);
+    if (document.hidden) { hiddenAt = Date.now(); away = setTimeout(() => current && current.empty(), AWAY_MS); return; }
+    if (current && hiddenAt && Date.now() - hiddenAt > AWAY_MS) current.empty();
+    hiddenAt = 0;
+  });
 }
 
 export function bindBackup(root) {
   const sec = root.querySelector("#backup");
   if (!sec) return;
-  const box = sec.querySelector("#bk-preview");
-  const status = sec.querySelector("#bk-status");
-  const input = sec.querySelector("[data-bk-file]");
-  let pending = null;
-  const say = (t) => { status.textContent = t; };
+  const el = (q) => sec.querySelector(q);
+  const flow = el("#bk-flow");
+  const box = el("#bk-preview");
+  const status = el("#bk-status");
+  const say = (text) => { status.textContent = text; };
+  let code = "";          // a new code, until the file is made or the step ends
+  let ready = null;       // { bytes, name, type } waiting for the share tap
+  let picked = null;      // { bytes, check } a picked file that waits for its passphrase
+  let pending = null;     // checked data waiting for the confirm tap
+  let undoId = "";
 
-  sec.querySelector("[data-bk-save]").addEventListener("click", async () => {
-    say("Preparing the file...");
-    try {
-      const report = {};
-      const out = await saveText(`zimpost-backup-${stamp()}.json`, await backup.build({}, new Date(), report), "application/json");
-      const all = !report.unread && !report.leftOut;
-      if (all && (out === "shared" || out === "downloaded")) {
-        store.set("lastExport", stamp());
-        sec.querySelector("#bk-last").innerHTML = lastHtml();
-      }
-      if (out === "unshared") say(t("backup.notShared"));
-      else if (out === "cancelled") say("Cancelled. No file was saved.");
-      else if (report.unread) say("File ready, but it may be incomplete: your saved data could not be read. Close Zimpost, open it and back up again.");
-      else if (report.leftOut) say(`File ready, without your ${report.leftOut} voice notes: with them it would be too large. They stay on this phone.`);
-      else say("Backup file ready. Keep it somewhere safe; it holds everything you typed.");
-    } catch (err) {
-      say(err.why || "Could not make the backup file.");
+  const showLines = () => { el("#bk-last").innerHTML = lastHtml(); el("#bk-checked").innerHTML = checkedHtml(); };
+  const endFlow = () => { code = ""; ready = null; flow.innerHTML = ""; delete flow.dataset.dirty; };
+  const endPick = () => { picked = null; pending = null; undoId = ""; box.innerHTML = ""; };
+  const empty = () => sec.querySelectorAll("input[data-bk-a], input[data-bk-b], input[data-bk-pass]").forEach((i) => { i.value = ""; });
+  current = { empty, reset: () => { empty(); endFlow(); endPick(); say(""); } };
+
+  const step = (html) => {
+    flow.innerHTML = html;
+    flow.dataset.dirty = "1";   // an update waits while a code is shown or a file is not yet handed over
+    const first = flow.querySelector("input[type=password], button");
+    if (first) first.focus();
+  };
+  const cancel = () => button(t("backup.cancel"), "data-bk-stop");
+
+  function showCode() {
+    if (!code) code = lock.newCode();
+    step(`<p class="hint">${esc(t("backup.codeHow"))}</p><p class="bk-code" data-bk-code dir="ltr">${esc(code)}</p>
+      <p class="hint">${esc(t("backup.lost"))}</p>
+      ${actions(button(t("backup.stored"), "data-bk-stored", true), button(t("backup.ownPhrase"), "data-bk-own"), cancel())}`);
+  }
+  const typeBack = () => step(`${field("data-bk-a", t("backup.typeCode"), "current-password")}${reveal()}
+    ${actions(button(t("backup.lockIt"), "data-bk-lock", true), button(t("backup.seeCode"), "data-bk-again"), cancel())}`);
+  const ownPhrase = () => step(`<p class="hint">${esc(t("backup.phraseHow"))}</p>
+    ${field("data-bk-a", t("backup.phrase"), "new-password")}${field("data-bk-b", t("backup.phraseAgain"), "new-password")}${reveal()}
+    <p class="hint">${esc(t("backup.lost"))}</p>
+    ${actions(button(t("backup.lockIt"), "data-bk-lock", true), button(t("backup.useCode"), "data-bk-code-back"), cancel())}`);
+
+  async function makeFile(b) {
+    const a = flow.querySelector("[data-bk-a]").value;
+    const again = flow.querySelector("[data-bk-b]");
+    const first = again ? a : code;
+    const second = again ? again.value : a;
+    if (again) {
+      const problem = lock.phraseProblem(a);
+      if (problem) { say(t(problem === "short" ? "backup.phraseShort" : "backup.phraseRepeated")); return; }
     }
-  });
+    if (lock.prepare(first) !== lock.prepare(second)) { say(t(again ? "backup.phraseDiffers" : "backup.codeDiffers")); return; }
+    b.disabled = true;
+    say(t("backup.locking"));
+    try {
+      const version = (document.getElementById("version") || {}).textContent || "";
+      const made = await backup.buildLocked(first, second, {}, new Date(), version);
+      if (!flow.contains(b)) return;   // cancelled or left while it was working
+      let out = { bytes: made.bytes, name: `zimpost-backup-${stamp()}.zplock`, type: BINARY };
+      // A share sheet that refuses a binary file gets the same bytes as text in a .json file.
+      const takes = (name, type) => navigator.canShare({ files: [new File(["x"], name, { type })] });
+      if (navigator.canShare && !takes(out.name, out.type)) {
+        const name = `zimpost-backup-${stamp()}.json`;
+        if (takes(name, "application/json")) out = { bytes: lock.asText(made.bytes), name, type: "application/json" };
+      }
+      code = "";
+      ready = { ...out, leftOut: made.leftOut };
+      step(`<p class="hint">${esc(made.leftOut ? t("backup.leftOut", { n: made.leftOut }) : t("backup.ready"))}</p>${actions(button(t("backup.share"), "data-bk-share", true), cancel())}`);
+      say("");
+    } catch (err) {
+      b.disabled = false;
+      say(err.why || t("backup.failed"));
+    }
+  }
 
-  input.addEventListener("change", async () => {
+  async function share() {
+    const file = ready;
+    if (!file) return;
+    let out;
+    try { out = await saveText(file.name, file.bytes, file.type); } catch (err) { say(t("backup.failed")); return; }
+    if (out === "cancelled") { say(t("backup.cancelled")); return; }
+    if (out === "unshared") { say(t("backup.notShared")); return; }
+    // A file without the voice notes is not recorded as a backup.
+    if (!file.leftOut) store.set("lastExport", stamp());
+    showLines();
+    endFlow();
+    say(file.leftOut ? t("backup.handedPartly", { n: file.leftOut }) : t("backup.handed"));
+  }
+
+  const askPass = () => {
+    box.innerHTML = `${field("data-bk-pass", t("backup.pass"), "current-password")}${reveal()}
+      ${actions(button(t("backup.open"), "data-bk-open", true), button(t("backup.cancel"), "data-bk-no"))}`;
+    box.querySelector("[data-bk-pass]").focus();
+  };
+
+  async function read(passphrase) {
+    const job = picked;
+    let res;
+    try { res = await backup.readFile(job.bytes, passphrase); } catch (err) { res = { ok: false, why: t("backup.unreadable") }; }
+    if (picked !== job) return;
+    if (res.needsPassphrase) { askPass(); say(t("backup.locked")); return; }
+    if (!res.ok) { say(res.why); return; }   // the field keeps its text, so a typing slip can be fixed
+    picked = null;
+    if (job.check) { showCheck(res); return; }
+    await showRestore(res);
+  }
+
+  const fileFacts = (res) => `<p class="hint">${esc(t("backup.fileMade", { when: when(res.created) || t("backup.unknownDay"), n: res.recordings }))}</p>`;
+
+  function showCheck(res) {
+    box.innerHTML = `${fileFacts(res)}${table([[t("backup.inFile"), res.counts]])}<p class="hint">${esc(t("backup.noPrivate"))}</p>
+      <p class="hint">${esc(res.locked ? t("backup.deleteOld") : t("backup.notLocked"))}</p>`;
+    if (res.locked) { store.set("lastCheck", stamp()); showLines(); }
+    say(t("backup.opens"));
+  }
+
+  async function showRestore(res) {
+    let now, records, before;
+    try {
+      records = await (await import("../lib/pieces.js")).allRecords({ strict: true });
+      now = await backup.currentCounts();
+      before = await safety.read("before");
+    } catch (err) { say(t("backup.phoneUnread")); return; }
+    const missing = backup.emptyRecordings(res.data, records);
+    const made = Date.parse(res.created);
+    const older = records.some((r) => Number.isFinite(made) && r.updated > made);
+    pending = { data: res.data, missing };
+    box.innerHTML = `<p class="hint" role="alert">${esc(t("backup.replaceAsk"))}</p>${fileFacts(res)}
+      ${older ? `<p class="hint" data-bk-older>${esc(t("backup.older"))}</p>` : ""}
+      ${missing ? `<p class="hint">${esc(t("backup.emptyClips", { n: missing }))}</p>` : ""}
+      ${before ? `<p class="hint">${esc(t("backup.dropsBefore"))}</p>` : ""}
+      ${table([[t("backup.now"), now], [t("backup.inFile"), res.counts]])}
+      ${actions(button(t("backup.replace"), "data-bk-go", true), button(t("backup.cancel"), "data-bk-no"))}`;
+    say(t("backup.nothingYet"));
+    box.querySelector("[data-bk-no]").focus();
+  }
+
+  async function replace(b) {
+    const job = pending;
+    const id = undoId;
+    if (!job && !id) return;
+    if (typing()) { say(t("backup.typing")); return; }
+    b.disabled = true;
+    say(t("backup.working"));
+    if (await safety.othersDirty()) { b.disabled = false; say(t("backup.otherWindow")); return; }
+    let res;
+    try { res = id ? await backup.undo(id) : await backup.restore(job.data); } catch (err) { res = { ok: false, why: t("backup.restoreFailed") }; }
+    endPick();
+    if (!res.ok) { say(res.why); await paintUndo(); return; }
+    if (res.same) say(t(id ? "backup.undoSame" : "backup.restoredSame"));
+    else say(id ? t("backup.undone") : [t("backup.restored"), job.missing ? t("backup.emptyClips", { n: job.missing }) : ""].join(" ").trim());
+    box.innerHTML = actions(button(t("backup.reload"), "data-bk-reload", true));
+    showLines();
+    await paintUndo();
+  }
+
+  // The two safety copies, named by the time each was made.
+  async function paintUndo() {
+    const [yesterday, before] = await Promise.all([safety.read("yesterday"), safety.read("before")]);
+    const rows = [
+      yesterday ? button(t("backup.undoDay", { when: when(yesterday.at) }), 'data-bk-undo="yesterday"') : "",
+      before ? button(t("backup.undoBefore", { when: when(before.at) }), 'data-bk-undo="before"') : "",
+    ].filter(Boolean);
+    el("#bk-undo").innerHTML = [
+      store.get("restoring") ? `<p class="hint" role="alert">${esc(t("backup.half"))}</p>` : "",
+      safety.trouble.failed ? `<p class="hint" role="alert">${esc(t("backup.noCopy", { day: safety.trouble.keptDay || t("backup.unknownDay") }))}</p>` : "",
+      rows.length ? `<div class="wl-tools">${rows.join("")}</div>` : "",
+    ].join("");
+  }
+
+  async function askUndo(id) {
+    endFlow();
+    endPick();
+    const [copy, before] = await Promise.all([safety.read(id), safety.read("before")]);
+    if (!copy) { await paintUndo(); return; }
+    let now;
+    try { now = await backup.currentCounts(); } catch (err) { say(t("backup.phoneUnread")); return; }
+    undoId = id;
+    box.innerHTML = `<p class="hint" role="alert">${esc(t("backup.undoAsk", { when: when(copy.at) }))}</p>
+      ${before && id !== "before" ? `<p class="hint">${esc(t("backup.dropsBefore"))}</p>` : ""}
+      ${table([[t("backup.now"), now], [t("backup.inCopy"), backup.copyCounts(copy)]])}
+      ${actions(button(t("backup.goBack"), "data-bk-go", true), button(t("backup.cancel"), "data-bk-no"))}`;
+    say(t("backup.nothingYet"));
+    box.querySelector("[data-bk-no]").focus();
+  }
+
+  el("[data-bk-save]").addEventListener("click", () => { endPick(); endFlow(); say(""); showCode(); });
+
+  const choose = (input, check) => input.addEventListener("change", async () => {
     const file = input.files && input.files[0];
     input.value = "";
-    pending = null;
-    box.innerHTML = "";
+    endFlow();
+    endPick();
     if (!file) return;
-    if (file.size > backup.MAX_BYTES) { say("That file is too large to be a Zimpost backup. Nothing was changed."); return; }
-    let res;
-    try { res = backup.parse(await file.text()); } catch (err) { res = { ok: false, why: "That file could not be read. Nothing was changed." }; }
-    if (!res.ok) { say(res.why); return; }
-    pending = res.data;
-    const now = await backup.currentCounts();
-    box.innerHTML = `<p class="hint" role="alert">Replace everything on this phone with this file? This cannot be undone. Save a backup of the current data first if unsure. Voice notes already on this phone are kept.</p>${table(now, res.counts)}
-      <p class="cal-form-actions"><button type="button" class="btn" data-bk-go>Replace with this file</button> <button type="button" class="btn-quiet" data-bk-no>Cancel</button></p>`;
-    say("Nothing has been changed yet.");
-    box.querySelector("[data-bk-no]").focus();
+    if (file.size > MAX_FILE) { say(t("backup.tooLarge")); return; }
+    try { picked = { bytes: new Uint8Array(await file.arrayBuffer()), check }; } catch (err) { say(t("backup.unreadable")); return; }
+    await read(null);
+  });
+  choose(el("[data-bk-file]"), false);
+  choose(el("[data-bk-check]"), true);
+
+  sec.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b || !sec.contains(b)) return;
+    const has = (name) => b.hasAttribute(name);
+    if (has("data-bk-stop")) { endFlow(); say(t("backup.stopped")); }
+    else if (has("data-bk-stored")) { say(""); typeBack(); }
+    else if (has("data-bk-again") || has("data-bk-code-back")) { say(""); showCode(); }
+    else if (has("data-bk-own")) { code = ""; say(""); ownPhrase(); }
+    else if (has("data-bk-lock")) await makeFile(b);
+    else if (has("data-bk-share")) await share();
+    else if (has("data-bk-open") && picked) {
+      b.disabled = true;
+      say(t("backup.opening"));
+      await read(box.querySelector("[data-bk-pass]").value);
+      b.disabled = false;
+    } else if (has("data-bk-no")) { endPick(); say(t("backup.stopped")); }
+    else if (has("data-bk-go")) await replace(b);
+    else if (has("data-bk-reload")) location.reload();
+    else if (has("data-bk-undo")) await askUndo(b.getAttribute("data-bk-undo"));
+  });
+  sec.addEventListener("change", (e) => {
+    if (!e.target.matches("[data-bk-reveal]")) return;
+    const type = e.target.checked ? "text" : "password";
+    (flow.contains(e.target) ? flow : box).querySelectorAll("input[data-bk-a], input[data-bk-b], input[data-bk-pass]").forEach((i) => { i.type = type; });
+  });
+  sec.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !e.target.matches("input[data-bk-a], input[data-bk-b], input[data-bk-pass]")) return;
+    e.preventDefault();
+    const main = e.target.closest("#bk-flow, #bk-preview").querySelector("button.btn");
+    if (main && !main.disabled) main.click();
   });
 
-  box.addEventListener("click", async (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    if (b.hasAttribute("data-bk-no")) { pending = null; box.innerHTML = ""; say("Cancelled. Nothing was changed."); return; }
-    if (!b.hasAttribute("data-bk-go") || !pending) return;
-    b.disabled = true;
-    say("Restoring...");
-    let res;
-    try { res = await backup.restore(pending); } catch (err) { res = { ok: false, why: "That file could not be restored. Nothing was changed." }; }
-    pending = null;
-    box.innerHTML = "";
-    say(res.ok ? "Restored. If you use them, enter the app key and the secret calendar links again, and sign in to your calendars again." : res.why);
-  });
+  paintUndo().catch(() => {});
 }

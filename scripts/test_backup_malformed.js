@@ -20,13 +20,16 @@ const good = () => ({
 });
 const text = (o) => JSON.stringify(o);
 
+// Every refused text is kept and tried again inside a locked file (MP-7, threat 13).
+const refusedTexts = [];
+
 // Never throws, and says "Nothing was changed" when it refuses.
 const attempt = (raw, name) => {
   let r;
   try { r = backup.parse(raw); } catch (e) { bad++; print("FAIL " + name + ": threw " + e.message); return null; }
   return r;
 };
-const refused = (raw, name) => { const r = attempt(raw, name); ok(r && r.ok === false && /Nothing was changed/.test(r.why), "refused: " + name); };
+const refused = (raw, name) => { if (typeof raw === "string" && raw.length < 7 * 1024 * 1024) refusedTexts.push([raw, name]); const r = attempt(raw, name); ok(r && r.ok === false && /Nothing was changed/.test(r.why), "refused: " + name); };
 const polluted = () => ({}).polluted !== undefined || [].polluted !== undefined || Object.getOwnPropertyNames(Object.prototype).sort().join() !== globalThisProtoBefore;
 
 ok(attempt(text(good()), "good file") && backup.parse(text(good())).ok, "control: a good file parses");
@@ -118,6 +121,21 @@ extra.settings.notASetting = "x";
 const er = attempt(text(extra), "extras");
 ok(er && er.ok && er.data.pieces[0].sid === "me" && er.data.pieces[0].level === "private" && er.data.pieces[0].owner === "me", "sharing fields forced to personal values");
 ok(er && er.ok && !("injected" in er.data) && !("notASetting" in er.data.settings), "unknown top-level and setting keys are dropped");
+
+// ---- the same bad content, locked with a made-up phrase: still refused (Node only: jsc has no Web Crypto)
+if (globalThis.crypto && globalThis.crypto.subtle) {
+  const lock = await import("../site/js/lib/backup-lock.js");
+  const phrase = "made up test phrase only";
+  // The slow key work is done once per use: this checks what is inside a file, not the key (test_backup_lock does).
+  const derive = crypto.subtle.deriveKey.bind(crypto.subtle);
+  const kept = {};
+  crypto.subtle.deriveKey = (...args) => (kept[args[4][0]] ||= derive(...args));
+  for (const [raw, name] of refusedTexts) {
+    const r = await backup.readFile(await lock.lock(raw, [], phrase), phrase);
+    ok(r.ok === false && /Nothing was changed/.test(r.why), "refused inside a locked file: " + name);
+  }
+  ok(!polluted(), "prototypes are untouched after the locked cases");
+}
 
 print(bad === 0 ? "test_backup_malformed: all passed (" + n + " checks)" : bad + " FAILED");
 if (bad) throw new Error("test_backup_malformed failed");
