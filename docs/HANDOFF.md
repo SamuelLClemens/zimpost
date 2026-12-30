@@ -20,11 +20,9 @@ MP-8b/8c: ask when reached. MP-12/18/19 Cloudflare store: ask at each step.
 ## Open work, in this order
 1. PR 232 (TEMP-1, `ea8d8ba`, worktree zp-temp1): CI running; look pictures updated, upgrade proof passed. Merge on green, then live check.
 2. PR 234 (CAL-G, `8fe4fc7`, zp-calg): CI running. Run the upgrade proof, merge on green, live check. Merge main first if 232 changed the manifest.
-3. MP-7: two security reviews FAILED (data-loss paths). The builder of the old chat is fixing the second list in zp-mp7-fix
-   (`feat/mp-7-review-fixes`, from `964ff41`); check `git log` there, then a new Opus review. No merge before PASS.
-   Proofs: the old chat's scratchpad `mp7sec/` (temporary). Findings: rollback must merge; a marker matching "before"
-   means finished; never delete or overwrite a copy that may be the only one; repair page needs updates and a way out;
-   daily copies continue while "damaged"; restore must accept every recording blob.
+3. MP-7: two security reviews FAILED; the second list is fixed in zp-mp7-fix (`feat/mp-7-review-fixes`, `7cc4110`,
+   local, not pushed). Builder reports check.py and backup tests passing; `start_room`, `targets`, `a11y`, `steady`
+   not rerun. Next: a third Opus security review and /security-review. No merge before PASS.
 4. CLOSE-1: builder of the old chat works in zp-close1 (`feat/close-1`), commits locally. Review, push, PR, checker.
 5. PR 231 (DS-1B, zp-ds1b, local WIP `2a3f799`): browser part 2 fails; finish the ring test, update look pictures.
 6. Then MASTER-PLAN part C: ENG-4, LAYER-1, DS-2A to D, MP-4, FRESH-1, RING-2, RING-3, MP-5, MP-13, MP-6, MP-9, GAP-1,
