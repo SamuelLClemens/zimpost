@@ -271,6 +271,13 @@ def main():
         c.ok(h.wait_for(cdp, free, timeout=20), "S1: and releases them when done")
         c.ok(settings(cdp, srv, "g2"), "Settings opens again")
 
+        # S1: an undo preview whose page is left while it is still reading takes no hold afterwards.
+        c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-undo]')", timeout=20), "S1: there is a copy to go back to")
+        cdp.value("document.querySelector('[data-bk-undo]').click(); location.hash = '#/more'; 1")
+        cdp.value("new Promise((r) => setTimeout(() => r(1), 1500))", wait=True)
+        c.ok(cdp.value(free), "S1: leaving while a preview is read leaves updates free")
+        c.ok(settings(cdp, srv, "g2b"), "Settings opens again after a left preview")
+
         # F10: recordings left out are said at restore.
         partly = cdp.value("""(async () => { const b = await import('/js/lib/backup.js'), p = await import('/js/lib/pieces.js');
           const all = await p.allRecords();

@@ -1,5 +1,5 @@
 {
- "version": "c1ec25ebbf",
+ "version": "bc9131afe3",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -173,7 +173,7 @@
   "js/screens/privacy.js": "b504937f3977",
   "js/screens/quiz.js": "c29c8ec1c1b5",
   "js/screens/search.js": "41e987af08bd",
-  "js/screens/settings-backup.js": "dd829f017639",
+  "js/screens/settings-backup.js": "cf2776e9dc37",
   "js/screens/settings-calendars.js": "ec554d801474",
   "js/screens/settings-index.js": "e6fd5646d5e7",
   "js/screens/settings-look.js": "4c2bb61c4662",

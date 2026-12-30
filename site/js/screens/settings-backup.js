@@ -105,9 +105,10 @@ export function bindBackup(root) {
   let undoId = "";
   let dropId = "";        // a kept copy that waits for the confirm tap
 
+  let turn = 0;           // goes up when a step ends, so a preview that was still reading stops there
   const showLines = () => { el("#bk-last").innerHTML = lastHtml(); el("#bk-checked").innerHTML = checkedHtml(); };
   const endFlow = () => { code = ""; ready = null; flow.innerHTML = ""; delete flow.dataset.dirty; };
-  const endPick = () => { picked = null; pending = null; undoId = ""; dropId = ""; box.innerHTML = ""; holdUpdate(false); };
+  const endPick = () => { turn += 1; picked = null; pending = null; undoId = ""; dropId = ""; box.innerHTML = ""; holdUpdate(false); };
   const empty = () => sec.querySelectorAll("input[data-bk-a], input[data-bk-b], input[data-bk-pass]").forEach((i) => { i.value = ""; });
   current = { empty, reset: () => { empty(); endFlow(); endPick(); say(""); } };
 
@@ -211,11 +212,13 @@ export function bindBackup(root) {
 
   async function showRestore(res) {
     let now, records, before;
+    const at = turn;
     try {
       records = await (await import("../lib/pieces.js")).allRecords({ strict: true });
       now = await backup.currentCounts();
       before = await safety.read("before");
     } catch (err) { say(t("backup.phoneUnread")); return; }
+    if (at !== turn) return;
     const missing = backup.emptyRecordings(res.data, records);
     const made = Date.parse(res.created);
     const older = records.some((r) => Number.isFinite(made) && r.updated > made);
@@ -290,10 +293,12 @@ export function bindBackup(root) {
   async function askUndo(id) {
     endFlow();
     endPick();
+    const at = turn;
     const [copy, before] = await Promise.all([safety.read(id), safety.read("before")]);
     if (!copy) { await paintUndo(); return; }
     let now;
     try { now = await backup.currentCounts(); } catch (err) { say(t("backup.phoneUnread")); return; }
+    if (at !== turn) return;
     undoId = id;
     holdUpdate(true);
     box.innerHTML = `<p class="hint" role="alert">${esc(t("backup.undoAsk", { when: when(copy.at) }))}</p>
