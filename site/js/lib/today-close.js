@@ -7,7 +7,7 @@ import * as store from "./store.js";
 import * as pieces from "./pieces.js";
 import * as log from "./cal-log.js";
 import * as postmark from "./postmark.js";
-import { unfinished, merge, moveLog, undoLog, firstOf } from "./close-plan.js";
+import { unfinished, merge, standing, moveLog, undoLog, firstOf } from "./close-plan.js";
 import { whenText } from "./when-text.js";
 import { addressOf } from "./sky-photo.js";
 import { esc } from "./dom.js";
@@ -92,7 +92,7 @@ export function mount({ root, host, alive, paint }) {
     const to = log.addDays(today, 1);
     const items = unfinished(data.tasks, today).map((x) => ({ ...x, to }));
     const before = store.get(KEY);
-    const earlier = record(today)?.items || [];
+    const earlier = standing(data.tasks, record(today)?.items || []);
     const done = [];
     const moved = [];
     try {

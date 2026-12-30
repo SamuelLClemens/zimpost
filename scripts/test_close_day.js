@@ -1,6 +1,6 @@
 // Runs with: jsc -m scripts/test_close_day.js. Evening close (CLOSE-1): which plans move, the move and its Undo, and
 // tomorrow's first plan. Pure: no storage and no clock. A move is an edit of the same task: never a new one.
-import { unfinished, merge, moveLog, undoLog, firstOf } from "../site/js/lib/close-plan.js";
+import { unfinished, merge, standing, moveLog, undoLog, firstOf } from "../site/js/lib/close-plan.js";
 import { emptyLog, append, fold } from "../site/js/lib/cal-log.js";
 
 let failed = 0;
@@ -46,4 +46,12 @@ eq("tomorrow's first plan is the earliest timed one", firstOf([t2("Post", N), t2
 eq("with no time, an all-day event comes before a task", firstOf([t2("Post", N)], [ev("Holiday", N, "", true)], N), { title: "Holiday", time: "" });
 eq("then a task without a time", firstOf([t2("Post", N)], [ev("Old", T, "07:00")], N), { title: "Post", time: "" });
 eq("nothing tomorrow", firstOf([t2("x", T)], [], N), null);
+const span = (title, date, endDate, time = "", end = "") => ({ title, date, endDate, time, end, allDay: !time });
+eq("an all-day event that began earlier and runs on is planned for tomorrow", firstOf([], [span("Festival", "2026-12-15", "2026-12-19")], N), { title: "Festival", time: "" });
+eq("so is one that ends tomorrow", firstOf([], [span("Festival", "2026-12-15", N)], N), { title: "Festival", time: "" });
+eq("one that ended before tomorrow is not", firstOf([], [span("Festival", "2026-12-15", T)], N), null);
+eq("a timed event that runs on has no start time tomorrow", firstOf([], [span("Trip", T, "2026-12-18", "09:00", "10:00")], N), { title: "Trip", time: "" });
+eq("a timed event that stops at midnight does not reach tomorrow", firstOf([], [span("Late", T, N, "20:00", "00:00")], N), null);
+const after = [{ ...task("open", N) }, { ...task("ticked", N, true) }, { ...task("shifted", "2026-12-26") }, { ...task("open", T, false, "p2") }];
+eq("only the moves whose task is still open on that day are kept", standing(after, ["open", "ticked", "shifted", "gone"].map((id) => ({ id, pid: "p1", was: T, to: N }))).map((x) => x.id), ["open"]);
 if (failed) { print(failed + " failed"); throw new Error("close day tests failed"); }

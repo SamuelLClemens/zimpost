@@ -20,6 +20,13 @@ export function merge(old, fresh) {
   return [...old.filter((x) => !again.has(key(x))), ...fresh];
 }
 
+// The earlier moves that still hold: the task is open and stands on the day the close gave it. One that was done or
+// given another day since is no longer counted as moved.
+export function standing(tasks, items) {
+  const open = new Set((Array.isArray(tasks) ? tasks : []).filter((x) => x && !x.done).map((x) => `${key(x)} ${x.due}`));
+  return items.filter((x) => open.has(`${key(x)} ${x.to}`));
+}
+
 // A new log with each listed task on `to`; one that is done, gone or on another day by now is left as it is.
 export function moveLog(log, items, to) {
   const live = new Map(fold(log).map((x) => [x.id, x]));
@@ -44,10 +51,17 @@ export function undoLog(log, items) {
   return { log: next, kept };
 }
 
-// The first plan of `day`: the earliest with a time, else an all-day event, else a task. { title, time } or null.
+// An event that began before `day` and still runs on it; one that stops at midnight does not reach it.
+const runsOn = (e, day) => e.date < day && e.endDate >= day && !(e.endDate === day && !e.allDay && e.end === "00:00");
+
+// The first plan of `day`: the earliest with a time, else an all-day or running event, else a task. { title, time }
+// or null.
 export function firstOf(tasks, events, day) {
   const all = [];
-  for (const e of Array.isArray(events) ? events : []) if (e && e.title && e.date === day) all.push({ title: e.title, time: !e.allDay && HM.test(e.time || "") ? e.time : "", rank: 0 });
+  for (const e of Array.isArray(events) ? events : []) {
+    if (!e || !e.title || !(e.date === day || runsOn(e, day))) continue;
+    all.push({ title: e.title, time: e.date === day && !e.allDay && HM.test(e.time || "") ? e.time : "", rank: 0 });
+  }
   for (const x of Array.isArray(tasks) ? tasks : []) if (x && !x.done && x.text && x.due === day) all.push({ title: x.text, time: HM.test(x.time || "") ? x.time : "", rank: 1 });
   const order = (x) => `${x.time || "99:99"} ${x.rank} ${x.title}`;
   all.sort((a, b) => (order(a) < order(b) ? -1 : order(a) > order(b) ? 1 : 0));
