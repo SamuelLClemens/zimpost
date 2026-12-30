@@ -44,13 +44,14 @@ const RUNS = ["abcdefghijklmnopqrstuvwxyz", "01234567890", "qwertyuiop", "asdfgh
   .flatMap((run) => [run, [...run].reverse().join("")]);
 
 // Why an own phrase is not enough: "short", "repeated" (one pattern, with up to 3 characters after it), "few"
-// (under 5 different characters), "sequence" (most characters follow their neighbour, as in 123456) or null.
+// (under 5 different characters), "common" (one word of up to 14 letters with only digits or signs around it), "sequence" (most characters follow their neighbour, as in 123456) or null.
 export function phraseProblem(text) {
   const s = String(text || "").normalize("NFKC").trim();
   const chars = [...s.toLowerCase()];
   if ([...s].length < MIN_PHRASE) return "short";
   if (/^([\s\S]+?)\1+[\s\S]{0,3}$/.test(s.toLowerCase())) return "repeated";
   if (new Set(chars.filter((c) => c.trim())).size < 5) return "few";
+  if (/^[^\p{L}]*\p{L}{1,14}[^\p{L}]*$/u.test(s)) return "common";
   const steps = chars.slice(1).filter((c, i) => RUNS.some((run) => run.includes(chars[i] + c))).length;
   return steps >= (chars.length - 1) * 0.7 ? "sequence" : null;
 }

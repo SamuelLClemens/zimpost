@@ -57,6 +57,8 @@ const snapshot = async (store, pieces) => JSON.stringify([safety.fingerprint(pie
 const code = async (fn) => { try { await fn(); return "no error"; } catch (e) { return e.code || e.why || e.message; } };
 
 // ---------- T2: codes and phrases
+for (const p of ["Password12345678", "12345678password", "Sunshine!2024!2024", "my-1234-5678-9012".replace("my-", "welcome")]) eq(lock.phraseProblem(p), "common", "one word with digits refused: " + p);
+for (const p of ["made up test phrase only", "kettle harbour violin 7", "correcthorsebatterystaple2024"]) eq(lock.phraseProblem(p), null, "a long phrase stays accepted: " + p);
 const codes = new Set(Array.from({ length: 10000 }, () => lock.newCode()));
 eq(codes.size, 10000, "T2 10,000 codes hold no repeat");
 ok([...codes].every((c) => /^[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){3}$/.test(c)), "T2 code shape");

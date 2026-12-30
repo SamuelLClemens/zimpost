@@ -16,7 +16,7 @@ import { t, d } from "../lib/i18n.js";
 
 const ROWS = [["pieces", "backup.row.pieces"], ["cards", "backup.row.cards"], ["places", "backup.row.places"], ["calendars", "backup.row.calendars"], ["settings", "backup.row.settings"]];
 const BINARY = "application/octet-stream";
-const PHRASE_WHY = { short: "backup.phraseShort", repeated: "backup.phraseRepeated", sequence: "backup.phraseSequence", few: "backup.phraseFew" };
+const PHRASE_WHY = { common: "backup.phraseCommon", short: "backup.phraseShort", repeated: "backup.phraseRepeated", sequence: "backup.phraseSequence", few: "backup.phraseFew" };
 const AWAY_MS = 30000;
 const MAX_FILE = backup.MAX_BYTES * 1.5;   // the .json form of a locked file is a third larger
 
@@ -67,6 +67,15 @@ function typing() {
     .some((el) => !el.closest("#backup, .set-find") && (el.dataset.dirty === "1" || (el.value !== undefined && el.value !== el.defaultValue)));
 }
 
+// A waiting app update is held from the restore or undo preview until the restore is over: it counts as unsaved
+// input, and a tap on "Update ready" does nothing meanwhile (lib/update.js). Leaving the page does not drop the
+// hold while the restore is being written.
+let writing = false;
+const holdUpdate = (on) => {
+  if (on) Object.assign(document.body.dataset, { dirty: "1", hold: "1" });
+  else if (!writing) { delete document.body.dataset.dirty; delete document.body.dataset.hold; }
+};
+
 // Leaving the page, or 30 seconds away, empties what was typed (and, on leaving, ends the step).
 let current = null;
 let hiddenAt = 0;
@@ -98,7 +107,7 @@ export function bindBackup(root) {
 
   const showLines = () => { el("#bk-last").innerHTML = lastHtml(); el("#bk-checked").innerHTML = checkedHtml(); };
   const endFlow = () => { code = ""; ready = null; flow.innerHTML = ""; delete flow.dataset.dirty; };
-  const endPick = () => { picked = null; pending = null; undoId = ""; dropId = ""; box.innerHTML = ""; };
+  const endPick = () => { picked = null; pending = null; undoId = ""; dropId = ""; box.innerHTML = ""; holdUpdate(false); };
   const empty = () => sec.querySelectorAll("input[data-bk-a], input[data-bk-b], input[data-bk-pass]").forEach((i) => { i.value = ""; });
   current = { empty, reset: () => { empty(); endFlow(); endPick(); say(""); } };
 
@@ -211,6 +220,7 @@ export function bindBackup(root) {
     const made = Date.parse(res.created);
     const older = records.some((r) => Number.isFinite(made) && r.updated > made);
     pending = { data: res.data, missing, omitted: res.omitted };
+    holdUpdate(true);
     box.innerHTML = `<p class="hint" role="alert">${esc(t("backup.replaceAsk"))}</p>${fileFacts(res)}
       ${res.locked ? "" : `<p class="hint" data-bk-unlocked>${esc(t("backup.restoreNotLocked"))}</p>`}
       ${older ? `<p class="hint" data-bk-older>${esc(t("backup.older"))}</p>` : ""}
@@ -229,9 +239,22 @@ export function bindBackup(root) {
     if (typing()) { say(t("backup.typing")); return; }
     b.disabled = true;
     say(t("backup.working"));
-    if (await safety.othersDirty()) { b.disabled = false; say(t("backup.otherWindow")); return; }
-    let res;
-    try { res = id ? await backup.undo(id) : await backup.restore(job.data); } catch (err) { res = { ok: false, why: t("backup.restoreFailed") }; }
+    holdUpdate(true);
+    writing = true;
+    let res = null;
+    try {
+      if (!(await safety.othersDirty())) res = id ? await backup.undo(id) : await backup.restore(job.data);
+    } catch (err) {
+      res = { ok: false, why: t("backup.restoreFailed") };
+    } finally {
+      writing = false;
+    }
+    if (!res) {
+      b.disabled = false;
+      say(t("backup.otherWindow"));
+      if (!box.contains(b)) holdUpdate(false);   // the preview was left while the other windows were asked
+      return;
+    }
     endPick();
     if (!res.ok) { say(res.why); await paintUndo(); return; }
     const missed = job ? [omittedLine(job.omitted), job.missing ? t("backup.emptyClips", { n: job.missing }) : ""] : [];
@@ -272,6 +295,7 @@ export function bindBackup(root) {
     let now;
     try { now = await backup.currentCounts(); } catch (err) { say(t("backup.phoneUnread")); return; }
     undoId = id;
+    holdUpdate(true);
     box.innerHTML = `<p class="hint" role="alert">${esc(t("backup.undoAsk", { when: when(copy.at) }))}</p>
       ${before && id !== "before" ? `<p class="hint">${esc(t("backup.dropsBefore"))}</p>` : ""}
       ${table([[t("backup.now"), now], [t("backup.inCopy"), backup.copyCounts(copy)]])}

@@ -131,6 +131,11 @@ def main():
         cdp.value("sessionStorage.removeItem('zpBreak'); document.querySelector('[data-repair-again]').click(); true")
         c.ok(h.wait_for(cdp, "!(%s).restoring && !!document.querySelector('#screen .wcard')" % STORE, timeout=25), "F2: Try again puts the data back and starts the app")
         c.ok(cdp.value(TEXTS, wait=True) == "p-r1=BEFORE", "F2: the copy is back")
+        c.ok(h.wait_for(cdp, "!!document.querySelector('[data-rolled]:not([hidden])')", timeout=15), "S1: the start says the restore was rolled back")
+        shot(cdp, "18-rolled-back", "[data-rolled]")
+        if cdp.value("!!document.querySelector('[data-rolled] button')"):
+            tb.click(cdp, "[data-rolled] button")
+        c.ok(cdp.value("!document.querySelector('[data-rolled]') && !(%s).rolledBack" % STORE), "S1: and stops saying it once seen")
 
         # R5: a second failure in a row offers to keep what is here, with a warning, and every copy stays.
         seed(cdp, "STUCK")
@@ -194,6 +199,29 @@ def main():
         c.ok(cdp.value("!document.querySelector('[data-act=yes-all]')"), "F8: so is Empty the bin")
         cdp.value("(async () => { const s = await import('/js/lib/store.js'); s.remove('restoring'); return true; })()", wait=True)
 
+        # S4: a failed clean-up of the safety copies leaves the item in the bin, to try again.
+        cdp.value("""(() => { const put = IDBObjectStore.prototype.put, del = IDBObjectStore.prototype.delete; window.__breakCopies = true;
+          IDBObjectStore.prototype.put = function (...a) { if (this.name === 'copies' && window.__breakCopies) throw new DOMException('full', 'QuotaExceededError'); return put.apply(this, a); };
+          IDBObjectStore.prototype.delete = function (...a) { if (this.name === 'copies' && window.__breakCopies) throw new DOMException('x', 'UnknownError'); return del.apply(this, a); }; return true; })()""")
+        cdp.value(PUT_COPY.replace("t.objectStore('copies').put(", "window.__breakCopies = false; t.objectStore('copies').put(") + "('before', Date.now())", wait=True)
+        cdp.value("""(async () => { const s = await import('/js/lib/safety-copy.js'); const p = await import('/js/lib/pieces.js');
+          const all = await p.allRecords(); const bin = all.find((x) => x.pid === 'p-bin');
+          await new Promise((res) => { const r = indexedDB.open('zimpost-safety', 1); r.onsuccess = () => { const t = r.result.transaction('copies', 'readwrite'); t.objectStore('copies').put({id: 'before', at: Date.now(), day: 'x', config: {}, pieces: [bin]}); t.oncomplete = () => { r.result.close(); res(true); }; }; });
+          window.__breakCopies = true; return true; })()""", wait=True)
+        tb.click(cdp, "[data-act=ask-one]")
+        h.wait_for(cdp, "!!document.querySelector('[data-act=yes-one]')", timeout=10)
+        tb.click(cdp, "[data-act=yes-one]")
+        c.ok(h.wait_for(cdp, "/Not saved/.test(document.querySelector('[data-bin-say]').textContent)", timeout=10), "S4: the failure is said")
+        c.ok(cdp.value("!!document.querySelector('[data-act=ask-one]')"), "S4: the item is still there to try again")
+        cdp.value("window.__breakCopies = false; true")
+        if cdp.value("!!document.querySelector('[data-act=ask-one]')"):
+            tb.click(cdp, "[data-act=ask-one]")
+            h.wait_for(cdp, "!!document.querySelector('[data-act=yes-one]')", timeout=10)
+            tb.click(cdp, "[data-act=yes-one]")
+        c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bin-empty]')", timeout=10), "S4: the second try deletes it")
+        left = [row for row in cdp.value(COPIES, wait=True) if "binned item" in row[2]]
+        c.ok(not left, "S4: and no safety copy holds it", str([row[0] for row in left]))
+
         # F7: the damaged flag stays across starts, keeps yesterday, and the person can dismiss it.
         cdp.value(PUT_COPY + "('yesterday', 1000)", wait=True)
         cdp.value("localStorage.setItem('myday.store', '{damaged text'); true")
@@ -212,7 +240,7 @@ def main():
         tb.click(cdp, "[data-bk-save]")
         h.wait_for(cdp, "!!document.querySelector('[data-bk-own]')", timeout=10)
         tb.click(cdp, "[data-bk-own]")
-        for phrase, want in (("1234567890123456", "simple run"), ("aabbaaabbbaabbab", "very few different")):
+        for phrase, want in (("Password12345678", "easy to guess"), ("1234567890123456", "simple run"), ("aabbaaabbbaabbab", "very few different")):
             tb.fill(cdp, "[data-bk-a]", phrase)
             tb.fill(cdp, "[data-bk-b]", phrase)
             tb.click(cdp, "[data-bk-lock]")
@@ -223,9 +251,25 @@ def main():
         plain = cdp.value("(async () => (await import('/js/lib/backup.js')).build())()", wait=True)
         cdp.value(tb.PICK + "(" + json.dumps(plain) + ")", wait=True)
         c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-go]')", timeout=20), "an old plain file reaches the confirm step")
+        held = "document.body.dataset.hold === '1' && document.body.dataset.dirty === '1'"
+        free = "!document.body.dataset.hold && !document.body.dataset.dirty"
+        c.ok(cdp.value(held), "S1: the preview holds app updates")
         c.ok(cdp.value("(document.querySelector('[data-bk-unlocked]') || {}).textContent") == "This file is not locked. Zimpost cannot tell whether someone changed it.", "F9: it says the file is not locked")
         shot(cdp, "15-restore-unlocked", "#bk-preview")
         tb.click(cdp, "[data-bk-no]")
+        c.ok(cdp.value(free), "S1: cancel releases them")
+
+        # S2: this window's own answer is not "another window".
+        mine = cdp.value("(async () => { const s = await import('/js/lib/safety-copy.js'); document.body.dataset.dirty = '1'; const r = await s.othersDirty(); delete document.body.dataset.dirty; return r; })()", wait=True)
+        c.ok(mine is False, "S2: a window does not answer its own question", str(mine))
+
+        # S1: leaving the page while the restore is written does not release the hold.
+        cdp.value(tb.PICK + "(" + json.dumps(plain) + ")", wait=True)
+        h.wait_for(cdp, "!!document.querySelector('[data-bk-go]')", timeout=20)
+        during = cdp.value("(() => { document.querySelector('[data-bk-go]').click(); location.hash = '#/more'; return new Promise((r) => setTimeout(() => r(%s), 100)); })()" % held, wait=True)
+        c.ok(during is True, "S1: a restore that is running still holds updates after the page is left")
+        c.ok(h.wait_for(cdp, free, timeout=20), "S1: and releases them when done")
+        c.ok(settings(cdp, srv, "g2"), "Settings opens again")
 
         # F10: recordings left out are said at restore.
         partly = cdp.value("""(async () => { const b = await import('/js/lib/backup.js'), p = await import('/js/lib/pieces.js');

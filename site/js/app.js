@@ -122,6 +122,7 @@ const startUpdates = () => { updates ||= import("./lib/update.js").then((m) => m
   onVersion: (v) => { if (v) { shownVersion = v; versionLine.textContent = i18n.t("shell.version", { v }); } },
   onReady: (reload) => { chip.hidden = false; chip.onclick = reload; claim("update", updateBar); },
   isDirty: unsavedNow,
+  isHeld: () => document.body.dataset.hold === "1",
 }), () => { updates = null; setTimeout(startUpdates, 30000); }); };
 // The backup reminder and "Note a fault" (SAFE-0) also wait for the first paint.
 let safety = null;

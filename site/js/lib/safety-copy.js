@@ -340,7 +340,7 @@ export async function apply(records, writes, current, deps = {}) {
   if (done) {
     try { await promote(copies, result); } catch (err) { done = false; }
   }
-  if (done) { store.remove("restoring"); return { ok: true }; }
+  if (done) { store.remove("restoring"); store.remove("rolledBack"); return { ok: true }; }
   const old = Object.fromEntries(Object.keys(writes).map((k) => [k, current.config[k]]));
   const back = writeConfig(store, old);
   let restored = false;
@@ -357,7 +357,7 @@ export function repair(deps = {}) {
     const marker = store.get("restoring");
     if (!marker) return true;
     // Another window may have finished while this one waited for the lock: its data is then stale.
-    if (store.onDisk && !store.onDisk("restoring")) { location.reload(); return true; }
+    if (store.onDisk && !store.onDisk("restoring")) { location.reload(); return new Promise(() => {}); }   // nothing runs on stale data
     try {
       const next = await copies.get("next");
       const unfinished = next && next.at === marker.at;
@@ -374,7 +374,8 @@ export function repair(deps = {}) {
       if (!writeConfig(store, writes)) return false;
       if (store.remove("restoring") === false) { store.set("restoring", marker); return false; }
       // "before" is not touched. A "next" that holds what the phone does not is kept under its own name.
-      if (unfinished) { try { await retireNext({ store, pieces, copies }); } catch (err) { /* at a later start */ } }
+      // Said once the app is drawn (lib/safety.js).
+      if (unfinished) { store.set("rolledBack", true); try { await retireNext({ store, pieces, copies }); } catch (err) { /* at a later start */ } }
       return true;
     } catch (err) {
       return false;
@@ -424,12 +425,15 @@ export function forget(pid, ids, deps = {}) {
 const channel = () => (typeof BroadcastChannel === "function" && typeof document !== "undefined" ? new BroadcastChannel("zimpost-restore") : null);
 let listening = false;
 
+// A window hears its own question on its second channel object: it must not answer it.
+const SELF = `${Date.now()}-${Math.random()}`;
+
 // Answers "do you hold unsaved text" and reloads this window after another one restored.
 export function listen(isDirty) {
   if (listening) return;
   listening = true;
   const ch = channel();
-  if (ch) ch.onmessage = (e) => { if (e.data && e.data.ask) ch.postMessage({ answer: e.data.ask, dirty: isDirty() }); };
+  if (ch) ch.onmessage = (e) => { if (e.data && e.data.ask && e.data.from !== SELF) ch.postMessage({ answer: e.data.ask, dirty: isDirty() }); };
   addEventListener("storage", () => { if (realStore.isHeld() && !realStore.onDisk("restoring") && !isDirty()) location.reload(); });
 }
 
@@ -442,7 +446,7 @@ export function othersDirty() {
   return new Promise((resolve) => {
     let dirty = false;
     ch.onmessage = (e) => { if (e.data && e.data.answer === ask && e.data.dirty) dirty = true; };
-    ch.postMessage({ ask });
+    ch.postMessage({ ask, from: SELF });
     setTimeout(() => { ch.close(); resolve(dirty); }, WAIT_MS);
   });
 }
