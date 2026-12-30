@@ -496,6 +496,22 @@ def main():
         open_at(f"{DATE}T11:42:00Z")
         v = cdp.value(LINE)
         c.ok(v == ["Nothing planned today.", []], "an empty day in words", str(v))
+        # A plan with no end runs now; an unticked task whose time passed stays the thing to do; a task with no time counts.
+        plans([["15:00", "", "Doctor"]])
+        open_at(f"{DATE}T13:05:00Z")
+        v = cdp.value(LINE)
+        c.ok(isinstance(v, list) and v[0] == "Now: Doctor.", "a plan with no end is on now", str(v))
+        plans([])
+        todos([["09:00", "Water the plants"]])
+        open_at(f"{DATE}T14:44:00Z")
+        v = cdp.value(LINE)
+        c.ok(v == ["Still open: Water the plants.", ["BUTTON:Done:Mark done: Water the plants"]], "a passed task is not 'nothing more'", str(v))
+        title = cdp.value("document.querySelector('.rg-step').dataset.title")
+        c.ok(title == "Water the plants", "the step carries its title for the Done message", str(title))
+        todos([["", "Call home"]])
+        open_at(f"{DATE}T11:44:00Z")
+        v = cdp.value(LINE)
+        c.ok(v == ["Nothing at a set time today.", []], "a task with no time is not 'nothing planned'", str(v))
 
         # The hand sweeps to the hour once, and stands still under less motion.
         plans(USUAL)

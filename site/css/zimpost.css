@@ -1406,7 +1406,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-tiles] .wcard[data-collapsed="1"][data-group="money"] { background: var(--tint-money); }
 .stack[data-tiles] .wcard[data-collapsed="1"][data-group="world"] { background: var(--tint-world); }
 .stack[data-tiles] .wcard[data-collapsed="1"]:is([data-group="home"], [data-group="me"]) { background: var(--tint-home); }
-.stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { background: linear-gradient(170deg, var(--sky-day-a), var(--sky-end)); border-color: var(--line); max-block-size: 11rem; overflow: hidden; }
+.stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { background: linear-gradient(170deg, var(--sky-day-a), var(--sky-end)); border-color: var(--line); }
 [data-face="sky"] .wcard-sum b { display: block; color: var(--text); font: 600 var(--fs-hero)/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 [data-face="sky"] .wcard-sum span { display: block; color: var(--text); font: 600 var(--fs-title)/var(--lh-tight) var(--font-display); }
 [data-face="sky"] .wcard-sum em { display: block; font-style: normal; color: var(--muted); }

@@ -187,7 +187,8 @@
   .rg-stage { inline-size: min(100% + 2 * var(--sp-4), 260px); margin-inline: auto; }
   .rg-line { flex-wrap: nowrap; min-block-size: 0; margin-block-end: 0; }
   .rg .rg-rows { padding-block-start: var(--sp-1); }
-  .rg-line p { flex: 1 1 0; min-inline-size: 0; }
+  .rg-line p { flex: 1 1 0; min-inline-size: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .rg .rg-rows .rg-tt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .rg-step { flex: none; inline-size: 44px; padding: 0; gap: 0; font-size: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .rg-pic img, .rg-ev { transition: none; } }

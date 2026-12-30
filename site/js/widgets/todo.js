@@ -100,9 +100,10 @@ export async function render(host, ctx) {
     if (hadFocus) t2.focus();
     const lead = open.find((t) => t.due && t.due <= now) || open[0];
     const first = lead ? lead.text : "";
-    // Today's tile counts what was due today and what of it is done: "2 of 5 today", five marks. Never a streak.
-    const ticked = items.filter((t) => t.done && t.due === now).length;
-    const total = dueNow + ticked;
+    // Today's tile counts what is due today and what of it is done: "2 of 5 today", five marks. Never a streak.
+    const todays = items.filter((t) => t.due === now);
+    const ticked = todays.filter((t) => t.done).length;
+    const total = todays.length;
     ctx.summary(dueNow ? `${dueNow} due: ${first}` : open.length ? `${open.length} open: ${first}` : items.length ? "All done" : "No tasks", false, !items.length,
       total ? { as: "checks", parts: [["b", String(ticked)], ["span", `of ${total} today`]], marks: Array.from({ length: Math.min(total, 6) }, (_, i) => (i < ticked ? 1 : 0)) }
         : open.length ? { as: "checks", parts: [["span", `${open.length} open`]], marks: Array.from({ length: Math.min(open.length, 6) }, () => 0) } : null);
