@@ -21,9 +21,9 @@ MP-8b/8c: ask when reached. MP-12/18/19 Cloudflare store: ask at each step.
 1. PR 232 (TEMP-1, `ea8d8ba`, worktree zp-temp1): CI running; look pictures updated, upgrade proof passed. Merge on green, then live check.
 2. PR 234 (CAL-G, `8fe4fc7`, zp-calg): CI running. Run the upgrade proof, merge on green, live check. Merge main first if 232 changed the manifest.
 3. MP-7: two security reviews FAILED; the second list is fixed in zp-mp7-fix (`feat/mp-7-review-fixes`, `7cc4110`,
-   local, not pushed). Builder reports check.py and backup tests passing; `start_room`, `targets`, `a11y`, `steady`
+   pushed). Builder reports check.py and backup tests passing; `start_room`, `targets`, `a11y`, `steady`
    not rerun. Next: a third Opus security review and /security-review. No merge before PASS.
-4. CLOSE-1: built, `6749cd4` on `feat/close-1` (zp-close1), local, not pushed. Builder reports test_close 95/95 at 375
+4. CLOSE-1: built, `6749cd4` on `feat/close-1` (zp-close1), pushed, no PR. Builder reports test_close 95/95 at 375
    and 1440 px. `test_look` fails 9 of 13 on this Mac, on its base `43eb35d` too: find out why before trusting the
    Mac pictures. Stack on PR 232, push, PR, checker, live check. BACKLOG and MASTER-PLAN not yet updated.
 5. PR 231 (DS-1B, zp-ds1b, local WIP `2a3f799`): browser part 2 fails; finish the ring test, update look pictures.
@@ -41,7 +41,7 @@ MP-8b/8c: ask when reached. MP-12/18/19 Cloudflare store: ask at each step.
   Several of these are in the BACKLOG lines of PR 232 and PR 231.
 
 ## Not done / known issues
-- zp-mp7 holds a half-finished merge (7 changed files). A hook blocked discarding it: needs the owner's yes. All work is on the new branch.
+- zp-mp7: the unfinished merge was aborted on the owner's yes (CEO form, 2026-12-30, relayed). Clean at `7fc8ea0`.
 - Intermittent single failures seen: `test_ring` lines 440/447, `test_a11y` settings screen, `test_safety` under load.
 - Nothing above was checked on an iPhone.
 - Browser runs: one at a time. Match real Chrome only (`pgrep -f "^/Applications/Google Chrome.app/.*--headless"`),
@@ -52,7 +52,7 @@ MP-8b/8c: ask when reached. MP-12/18/19 Cloudflare store: ask at each step.
 - Section 9: owner ship order and form answers (lands with PR 232; the file then exceeds its 100 lines by a few, trim it).
 
 ## Open decisions (need the owner)
-1. Abort the unfinished merge in zp-mp7? | recommended: yes (the work is saved on `feat/mp-7-review-fixes`).
+- None.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
