@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness as h
-from test_backup import HOOK, PICK
+from test_backup import HOOK, PICK, open_locked, save_locked
 
 SIZE = 300000
 
@@ -63,10 +63,13 @@ BUILD = """(async () => { const b = await import('/js/lib/backup.js'); const rep
   return {report, audio: f.pieces.flatMap((p) => (p.data.notes || []).flatMap((n) => n.audio || [])).length}; })()"""
 
 
-def restore(cdp, c, text, label, full=False, want=None):
+def restore(cdp, c, text, label, full=False, want=None, code=None):
     cdp.value("document.querySelector('#bk-status').textContent = ''; true")
-    cdp.value(PICK + "(" + json.dumps(text) + ")", wait=True)
-    c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-go]')", timeout=10), label + ": preview shows")
+    if code:
+        open_locked(cdp, text, code)
+    else:
+        cdp.value(PICK + "(" + json.dumps(text) + ")", wait=True)
+    c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-go]')", timeout=30), label + ": preview shows")
     if full:
         cdp.value(FULL)
     cdp.value("document.querySelector('[data-bk-go]').click(); true")
@@ -88,13 +91,14 @@ def main():
         before = cdp.value(SNAP, wait=True)
         c.ok(len(before) == 2 and "lost" not in before.values(), "both recordings are on the phone", str(before))
 
-        cdp.value("document.querySelector('[data-bk-save]').click(); true")
-        saved = h.wait_for(cdp, "window.__saved", timeout=15)
-        c.ok(bool(saved), "a backup file was produced")
-        print(f"     file size {len(saved)} bytes for {2 * SIZE} bytes of audio")
+        locked, code = save_locked(cdp)
+        c.ok(bool(locked), "a backup file was produced")
+        print(f"     locked file {len(locked) * 3 // 4} bytes for {2 * SIZE} bytes of audio")
+        # The readable form, as the app saved it before locked files: old files must still restore.
+        saved = cdp.value("(async () => (await import('/js/lib/backup.js')).build())()", wait=True)
 
         cdp.value(WIPE, wait=True)
-        restore(cdp, c, saved, "empty phone")
+        restore(cdp, c, locked, "empty phone", code=code)
         after = cdp.value(SNAP, wait=True)
         c.ok(after == before, "empty phone: the audio bytes come back", str(after))
 

@@ -22,7 +22,15 @@ export function message() {
   return t("shell.notSaved", { reason: t(reasons.includes("storage full") ? "shell.storageFull" : "shell.storageBlocked") });
 }
 
-export function isPending() { return failed.size > 0; }
+// A write that has not started yet (it waits for the day's safety copy): unsaved, but nothing has failed.
+let waiting = 0;
+export function hold() {
+  waiting += 1;
+  let held = true;
+  return () => { if (held) { held = false; waiting -= 1; } };
+}
+
+export function isPending() { return failed.size > 0 || waiting > 0; }
 
 export function onChange(fn) {
   listeners.add(fn);

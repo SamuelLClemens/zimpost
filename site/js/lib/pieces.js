@@ -4,7 +4,7 @@
 // pieces live in memory for this visit and the app keeps working.
 // Other open tabs hear about every change on a BroadcastChannel, so a list edited in one tab
 // shows in the other without a reload.
-import { markFailed, markOk, reasonOf } from "./save-state.js";
+import { markFailed, markOk, reasonOf, hold } from "./save-state.js";
 import { requestPersistence } from "./persist-request.js";
 const DB = "zimpost";
 const STORE = "pieces";
@@ -84,8 +84,14 @@ async function withDb(work) {
   return { ok: false };
 }
 
+// MP-7: after a restore that is left half done, nothing is written until the next start has put it right: a change
+// stays in memory and shows as "Not saved".
+let frozen = false;
+export function freeze() { frozen = true; }
+
 // Writes that only reached memory go to IndexedDB as soon as it answers again.
 async function flushUnsaved(db) {
+  if (frozen) return;
   for (const pid of [...unsaved]) {
     const rec = memory.get(pid);
     try {
@@ -118,6 +124,7 @@ async function getRecord(pid) {
 async function putRecord(record) {
   requestPersistence();
   memory.set(record.pid, record);
+  if (frozen) { unsaved.add(record.pid); syncState(); return; }
   const r = await withDb(async (db) => {
     await tx(db, "readwrite", (s) => s.put(record));
     unsaved.delete(record.pid);
@@ -150,7 +157,8 @@ async function updateRecord(pid, type, kind, fn) {
     unsaved.add(pid);
     return next.data;
   };
-  if (unsaved.has(pid)) {
+  if (frozen) await getRecord(pid);   // the change starts from what is saved, not from an empty piece
+  if (frozen || unsaved.has(pid)) {
     const data = inMemory();
     await withDb((db) => flushUnsaved(db));
     syncState();
@@ -182,6 +190,32 @@ async function updateRecord(pid, type, kind, fn) {
   return out;
 }
 
+// MP-7: the first change of a day waits for the safety copy, 2 seconds at most. A page that is being left
+// does not wait: what was typed goes to disk first.
+let gate = null;
+let gateDay = "";
+function firstWrite() {
+  if (typeof document === "undefined" || document.visibilityState === "hidden") return null;
+  const day = new Date().toDateString();
+  if (day !== gateDay) {
+    gateDay = day;
+    gate = new Promise((done) => {
+      const events = typeof addEventListener === "function" && typeof document.addEventListener === "function";
+      const left = (e) => { if (e.type === "pagehide" || document.visibilityState === "hidden") end(); };
+      const end = () => {
+        clearTimeout(timer);
+        if (events) { document.removeEventListener("visibilitychange", left); removeEventListener("pagehide", left); }
+        gate = null;
+        done();
+      };
+      const timer = setTimeout(end, 2000);
+      if (events) { document.addEventListener("visibilitychange", left); addEventListener("pagehide", left); }
+      import("./safety-copy.js").then((m) => m.ensureDaily()).then(end, end);
+    });
+  }
+  return gate;
+}
+
 // The handle a widget gets as ctx.piece. It never sees other pieces.
 export function handle(pid, type, kind) {
   return {
@@ -190,18 +224,33 @@ export function handle(pid, type, kind) {
       return rec ? rec.data : null;
     },
     async write(value) {
-      const rec = (await getRecord(pid)) || newRecord(pid, type, kind);
-      rec.data = value;
-      rec.rev += 1;
-      rec.updated = Date.now();
-      await putRecord(rec);
-      announce(pid);
+      const wait = firstWrite();
+      // Counts as unsaved while it waits, so an update does not reload the page under it.
+      const done = wait ? hold() : null;
+      try {
+        if (wait) await wait;
+        const rec = (await getRecord(pid)) || newRecord(pid, type, kind);
+        rec.data = value;
+        rec.rev += 1;
+        rec.updated = Date.now();
+        await putRecord(rec);
+        announce(pid);
+      } finally {
+        if (done) done();
+      }
     },
     // Atomic change; returns the data as saved. Use it for anything two tabs may change at once.
     async update(fn) {
-      const data = await updateRecord(pid, type, kind, fn);
-      announce(pid);
-      return data;
+      const wait = firstWrite();
+      const done = wait ? hold() : null;
+      try {
+        if (wait) await wait;
+        const data = await updateRecord(pid, type, kind, fn);
+        announce(pid);
+        return data;
+      } finally {
+        if (done) done();
+      }
     },
     // Calls fn when another tab changed this piece. Returns a function that stops listening.
     onChange(fn) {
@@ -214,6 +263,7 @@ export function handle(pid, type, kind) {
       if (await getRecord(pid)) return;
       const rec = newRecord(pid, type, kind);
       if (!memory.has(pid)) memory.set(pid, rec);
+      if (frozen) return;
       const db = await openDb();
       if (!db) return;
       try {
@@ -269,8 +319,13 @@ function copy(rec) {
 }
 
 // Replaces every piece with `records` in ONE transaction: it completes whole or not at all, so the
-// old pieces stay when anything fails. Returns true only when the new pieces are on disk.
-export async function replaceAll(records) {
+// old pieces stay when anything fails. Returns true only when the new pieces are on disk. With `expected` (the
+// records the caller read before), it compares pid, rev and updated of every record inside that transaction and
+// returns "changed", writing nothing, on any difference.
+const mark = (list) => list.map((r) => JSON.stringify([r.pid, r.rev, r.updated])).sort().join();
+
+export async function replaceAll(records, expected = null) {
+  let changed = false;
   const r = await withDb((db) => new Promise((resolve, reject) => {
     const t = db.transaction(STORE, "readwrite");
     const s = t.objectStore(STORE);
@@ -278,8 +333,18 @@ export async function replaceAll(records) {
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
     // a put that throws at once does not abort by itself, and the clear would then be committed alone
-    try { s.clear(); for (const rec of records) s.put(rec); } catch (err) { t.abort(); reject(err); }
+    const write = () => { try { s.clear(); for (const rec of records) s.put(rec); } catch (err) { t.abort(); reject(err); } };
+    if (!expected) { write(); return; }
+    const req = s.getAll();
+    req.onsuccess = () => {
+      const now = new Map((req.result || []).filter((x) => x && typeof x.pid === "string").map((x) => [x.pid, x]));
+      for (const pid of unsaved) if (memory.has(pid)) now.set(pid, memory.get(pid));
+      if (mark([...now.values()]) === mark(expected)) { write(); return; }
+      changed = true;
+      t.abort();
+    };
   }));
+  if (changed) return "changed";
   if (!r.ok) return false;
   const before = new Set(memory.keys());
   memory.clear();

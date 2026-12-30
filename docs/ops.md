@@ -77,6 +77,12 @@ shows "Update ready" instead.
   renewal date in the owner's password manager. Not stored in this repository.
 - Test a restore once a year: clone the mirror to a scratch folder and run `python3 scripts/check.py`.
 
+### Locked backups and a rollback (MP-7)
+A release older than MP-7 cannot open a locked `.zplock` file; it says the file is not a Zimpost backup and changes
+nothing. After a rollback, locked files stay usable only once MP-7 is live again. Keep `backup-lock.js` able to read
+format version 1 in every later release (the fixed file `scripts/fixtures/backup-locked-v1.zplock` tests it). Safety
+copies live in the database `zimpost-safety`; an older release leaves it untouched.
+
 ## 4. Running cost
 Source for all Cloudflare lines: https://developers.cloudflare.com/workers/platform/pricing/ and
 https://developers.cloudflare.com/kv/platform/pricing/ (read 2026-12-09). Two sources are not

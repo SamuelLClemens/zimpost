@@ -39,7 +39,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .sr-row mark { background: var(--surface-2); color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; border-radius: 3px; }
 .find-hit { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r-ctl); }
 .sr-more { min-height: 44px; margin-top: var(--sp-2); }
-#bk-last + .wl-tools { margin-block-start: var(--sp-3); }
+#bk-checked + .wl-tools { margin-block-start: var(--sp-3); }
 
 /* Sky pictures (HR-2): the usual one as a wide button, then four pictures with their names under them. The choice
    shows as a thick edge and a tick, never by colour alone. */
