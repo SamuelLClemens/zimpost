@@ -17,8 +17,10 @@ export function spans(items) {
     if (it.allDay || !it.time) {
       const key = `${it.source}|${it.id}`;
       const run = open.get(key);
-      if (run && it.date <= addDays(run.last, 1)) { run.last = it.date; run.bar = run.last > run.first; continue; }
-      const next = { it, first: it.date, last: it.date, bar: false };
+      if (run && it.date <= addDays(run.last, 1)) { if (it.date > run.last) run.last = it.date; run.bar = run.last > run.first; continue; }
+      // first and last come along when the event is longer than the loaded range.
+      const next = { it, first: it.first || it.date, last: it.last || it.date, bar: false };
+      next.bar = next.last > next.first;
       open.set(key, next);
       out.push(next);
       continue;
@@ -33,10 +35,10 @@ export function spans(items) {
 
 // Bars for one row of consecutive days: [{ it, col, len, lane, before, after }]. Longer and earlier first;
 // the same start and length go by title, so Hebrew and Latin titles keep a fixed order.
-export function weekBars(items, days) {
+export function weekBars(items, days, keep = (s) => s.bar) {
   const from = days[0];
   const to = days[days.length - 1];
-  const list = spans(items).filter((s) => s.bar && s.first <= to && s.last >= from)
+  const list = spans(items).filter((s) => keep(s) && s.first <= to && s.last >= from)
     .sort((a, b) => dayNo(a.first) - dayNo(b.first) || dayNo(b.last) - dayNo(a.last) || String(a.it.title).localeCompare(String(b.it.title)));
   const lanes = []; // last column used in each lane
   return list.map((s) => {
@@ -49,6 +51,21 @@ export function weekBars(items, days) {
   });
 }
 
+// The bar lanes of one month row that fit in its height (px): how many lanes are drawn, and for each column the
+// lanes in use and the bars left out. One text line stays free for the day's plans or their count.
+export function laneRoom(bars, cols, { height, head, laneH, lineH }) {
+  const fit = Math.max(0, Math.floor((height - head - lineH) / laneH));
+  const used = Array(cols).fill(0);
+  const hidden = Array(cols).fill(0);
+  for (const b of bars) {
+    for (let c = b.col; c < b.col + b.len; c++) {
+      if (b.lane < fit) used[c] = Math.max(used[c], b.lane + 1);
+      else hidden[c]++;
+    }
+  }
+  return { fit, used, hidden };
+}
+
 // The timed blocks of one day, without the bars. An event over midnight gives one block on each date.
 export function daySegments(items, ds) {
   return spans(items.filter((it) => !it.allDay && it.time))
@@ -56,7 +73,8 @@ export function daySegments(items, ds) {
     .map(({ it, first }) => {
       const before = first < ds;
       const after = it.endDate > ds;
-      return { ...it, date: ds, time: before ? "00:00" : it.time, end: after ? "24:00" : it.end, before, after };
+      // start and finish are the event's own times, for its label; time and end are this day's part, never saved.
+      return { ...it, date: ds, time: before ? "00:00" : it.time, end: after ? "24:00" : it.end, start: it.time, finish: it.end, before, after };
     });
 }
 
@@ -77,7 +95,8 @@ export function fitLines(name, width, measure, maxLines = 2) {
 export function nameOr(it, width, measure, clock, maxLines = 2) {
   const lines = fitLines(it.title, width, measure, maxLines);
   if (lines) return { kind: "name", text: it.title, lines };
-  return it.time && !it.allDay ? { kind: "time", text: clock(it.time), lines: 1 } : { kind: "none", text: "", lines: 1 };
+  const time = it.time && !it.allDay ? clock(it.time) : "";
+  return time && measure(time) <= width ? { kind: "time", text: time, lines: 1 } : { kind: "none", text: "", lines: 1 };
 }
 
 // A month cell. `list` is the day's plans in order, without bars; `room` is the free height. Returns

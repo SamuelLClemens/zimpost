@@ -1,5 +1,5 @@
 // Runs with: jsc -m scripts/test_cal_layout.js. Spans, day segments and names for CAL-G; no network, no DOM.
-import { spans, weekBars, daySegments, fitLines, nameOr, stackDay, blockText } from "../site/js/lib/cal-layout.js";
+import { spans, weekBars, daySegments, fitLines, nameOr, stackDay, blockText, laneRoom } from "../site/js/lib/cal-layout.js";
 import { layoutDay } from "../site/js/lib/cal-week.js";
 import { addDays } from "../site/js/lib/cal-log.js";
 
@@ -28,7 +28,20 @@ const full = stack([plan("Gym"), plan("Swim lesson", "16:30"), plan("Vet", "18:0
 const tight = stack([plan("Gym"), plan("Swim lesson", "16:30"), plan("Vet", "18:00")], 40);
 const block = (title, width, height) => blockText(plan(title, "10:00"), { width, height, measure, clock, lineH: 15 });
 
+// An all-day event that starts before the loaded range carries its first and last date (lib/calendar-sources.js).
+const cut = [0, 1].map((i) => ({ id: "old", source: "s", title: "old", date: addDays("2026-12-07", i), allDay: true, time: "", end: "", first: "2026-12-04", last: "2026-12-08" }));
+const lane = weekBars(cut, week)[0];
+const oneDay = allDay("bins", "2026-12-09", 1);
+const room = laneRoom(weekBars([...trip, ...allDay("x", "2026-12-08", 3), ...allDay("y", "2026-12-09", 2)], week), 7, { height: 75, head: 24, laneH: 17, lineH: 15 });
+const roomy = laneRoom(weekBars(trip, week), 7, { height: 120, head: 24, laneH: 17, lineH: 15 });
+
 const checks = [
+  ["a bar cut at the range edge says it goes on", lane.col === 0 && lane.len === 2 && lane.before && !lane.after],
+  ["a one day all-day event is not a bar", weekBars(oneDay, week).length === 0],
+  ["the week lane can also hold one day all-day events", weekBars(oneDay, week, (s) => s.bar || !s.it.time).length === 1],
+  ["only the lanes that fit are drawn", room.fit === 2 && room.used[2] === 2 && room.used[0] === 0],
+  ["a bar with no room is counted on every day it covers", room.hidden[2] === 1 && room.hidden[3] === 1 && room.hidden[1] === 0],
+  ["all lanes drawn when there is room", roomy.fit === 4 && roomy.hidden.every((n) => n === 0) && roomy.used[1] === 1],
   ["a four day event is one bar over four columns", bars.length === 1 && bars[0].col === 1 && bars[0].len === 4 && !bars[0].before && !bars[0].after],
   ["it covers every day it spans", spans(trip)[0].first === "2026-12-08" && spans(trip)[0].last === "2026-12-11"],
   ["a span longer than the week is clipped and marked on both sides", over[0].col === 0 && over[0].len === 7 && over[0].before && over[0].after],
@@ -47,6 +60,7 @@ const checks = [
   ["more than the allowed lines does not fit", fitLines("a b c", 7, measure) === 0],
   ["a name that fits is whole", nameOr(plan("Gym"), 50, measure, clock).text === "Gym"],
   ["a name that does not fit gives the start time", nameOr(plan("Appointment", "14:00"), 50, measure, clock).text === "14:00"],
+  ["a start time that does not fit gives no text", nameOr(plan("Appointment", "14:00"), 4, measure, clock).kind === "none"],
   ["an all-day entry that does not fit has no text", nameOr(plan("Appointment", ""), 50, measure, clock).kind === "none"],
   ["every plan shown when there is room", full.shown.length === 3 && full.more === 0],
   ["the rest is counted and room is kept for the count", tight.shown.length === 1 && tight.more === 2],

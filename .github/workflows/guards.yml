@@ -52,6 +52,11 @@ jobs:
       - name: Calendar and Lists (look D, week strip, Now line, round ticks, ... menu, Undo bar, bin, typed text kept)
         if: always()
         run: python3 -I scripts/browser/test_lists.py
+      - name: Calendar month, week and day (CAL-G, 375 px, 0, 5 and 40 plans, whole names, long and overnight events, drag, nothing saved by looking; also right to left)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_cal_views.py
+          RTL=1 python3 -I scripts/browser/test_cal_views.py
       - name: Calendar colours on the ring (RING-1, 375 px, light, dark, none, 3, 12, overlapping and over-midnight plans, moon clear of the sun, why the Line stands in)
         if: always()
         run: python3 -I scripts/browser/test_ring_colour.py
