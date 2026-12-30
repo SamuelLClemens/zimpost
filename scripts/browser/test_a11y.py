@@ -132,7 +132,8 @@ AUDIT = r"""((expectDir) => {
   out.langdir = ld;
   // contrast
   const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  const parse = (c) => { const m = String(c).match(/[\d.]+/g); if (!m) return null; const n = m.map(Number); return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 }; };
+  const parse = (c) => { const m = String(c).match(/[\d.]+/g); if (!m) return null; const n = m.map(Number), k = String(c).startsWith('color(srgb ') ? 255 : 1;  // color-mix() computes to 0..1 channels
+    return { r: n[0] * k, g: n[1] * k, b: n[2] * k, a: n.length > 3 ? n[3] : 1 }; };
   const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
   const L = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
   const ratio = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -234,7 +235,8 @@ WALK_STEP = r"""(() => {
   if (i < 0) return -1;
   const cs = getComputedStyle(el);
   const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  const parse = (c) => { const m = String(c).match(/[\d.]+/g); if (!m) return null; const n = m.map(Number); return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 }; };
+  const parse = (c) => { const m = String(c).match(/[\d.]+/g); if (!m) return null; const n = m.map(Number), k = String(c).startsWith('color(srgb ') ? 255 : 1;  // color-mix() computes to 0..1 channels
+    return { r: n[0] * k, g: n[1] * k, b: n[2] * k, a: n.length > 3 ? n[3] : 1 }; };
   const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
   const L = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;

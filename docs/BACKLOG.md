@@ -523,3 +523,11 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 - Gravitiest link (CEO chat, relayed from the Gravitiest manager, 2026-12-30): finish line 3 of Gravitiest needs a visible link to its own free address. Today the link is only under More, Games (PR 228). Take any more visible link in plan order, and not before the CEO chat says the five levels are live.
 - Live check of PR 232 (2026-12-30), not fixed: (1) at 375 px the moon times wrap to four lines and leave "AM" and "PM" alone; (2) fog and thunderstorm shapes read "Cloudy" under the date.
 - CAL-G-FIX (next fix slice, from the live check of PR 234, 2026-12-30): (1) no "now" time label in the hour column; (2) all-day bars, "+1", week overlap blocks and day blocks are under 44 px; (3) a 15-minute block cuts its name; (4) hour column shows 24-hour while blocks show 12-hour; (5) at 375 px week overlap blocks are blank or show only "12"; (6) top hour label is half clipped; (7) text in "New group name" is lost on view switch.
+
+## Today ring layout (owner, 2026-12-28)
+
+- RING-LAYOUT (built in PR 232): a smaller weather shape around the temperature, on the line of the weekday; under the date the sky word, today's rain or snow amount and the wind; the ring centred on a phone; bigger sun and moon buttons that show rise and set times, the moon with its phase.
+- Later, with the 3D work: animated 3D sun and moon.
+
+- RAIN-LINES (approved by the owner 2026-12-29): one line per hour mark in blue, its length is that hour's chance of rain or snow; no track, no line at 0 or unknown; snow hours dashed. Hourly only, never interpolated: the source gives rain chance hourly (15-minute data exists for amounts only). No new address, request size or caching change.
+- RING-LAYOUT round 2 (owner, 2026-12-29, built): the circle and the inner picture as large as possible; the circle higher up, right under the date and temperature; the wind between the sun and the moon at the bottom; the amount on the sky word's line in the same font; a tap anywhere on the circle shows all information for that time.
