@@ -108,7 +108,8 @@
 @media (max-width: 299px) { .rg-info-head { flex-wrap: wrap; justify-content: center; } .rg-info h2 { order: -1; flex-basis: 100%; } }
 .rg-info button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
 [dir="rtl"] .rg-info [data-step] { transform: scaleX(-1); }
-.rg-info dl { margin: 0; font-size: var(--fs-small); }
+/* Two columns where the words allow: every fact is seen, and the sheet leaves more of the ring free. */
+.rg-info dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10em), 1fr)); column-gap: var(--sp-4); margin: 0; font-size: var(--fs-small); }
 .rg-info dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); padding-block: 3px; border-block-end: 1px solid var(--line); }
 .rg-info dt { color: var(--muted); }
 .rg-info dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -218,12 +219,14 @@
   .rg { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(min(320px, 42vw), 1fr); gap: min(56px, 5vw); align-items: start; }
   .rg-stage { inline-size: min(100%, calc(100vh - 136px), 640px); margin-inline: auto; }
   .rg { --rg-wx: 100px; }
-  .rg-c, .rg-left, .rg-line { font-size: 16px; }
+  .rg-c, .rg-c1 span, .rg-left, .rg-line { font-size: 16px; }
   .rg-left { inset-inline-start: 0; }
   .rg-c2 { inset-inline-end: 0; font-size: 36px; }
   .rg-bodies { padding-inline: 0; }
   .rg-num { font-size: 15px; }
   .rg-when { font-size: calc(18px * var(--ws, 1)); }
   .rg-rows { margin-inline: 0; border-radius: var(--r-card); }
+  /* Beside the ring, over the plans: a tap on the ring must reach the ring while the sheet is open. */
+  .rg-info { inset-inline: auto var(--sp-4); inline-size: min(360px, 36vw); max-block-size: 70vh; margin-inline: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .rg-pic img, .rg-ev { transition: none; } }

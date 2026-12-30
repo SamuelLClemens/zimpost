@@ -39,6 +39,7 @@ ANSWERS = """(() => { const q = new URLSearchParams(location.search); const real
     const j = await r.clone().json(); if (!j || !j.hourly) return r;
     for (const k of Object.keys(j.hourly)) { if (k.startsWith('temperature')) j.hourly[k] = j.hourly.time.map((x, i) => 8 + Math.round(5 * Math.sin((i % 24 - 9) / 24 * 2 * Math.PI)));
       if (k.startsWith('precipitation_') && !k.includes('probability')) j.hourly[k] = j.hourly.time.map((x, i) => (i % 24 === 17 || i % 24 === 18 ? 1.2 : 0)); }
+    for (const m of Object.keys(j.hourly).filter((k) => k.startsWith('temperature_2m_')).map((k) => k.slice(15))) for (const [f, v] of [['relative_humidity_2m', 70], ['uv_index', 3], ['visibility', 20000]]) j.hourly[f + '_' + m] = j.hourly.time.map(() => v);
     return new Response(JSON.stringify(j), {status: 200}); }; })()"""
 # Write the plans of one day into the Calendar card: [start, end or "", title], or [title] for all day.
 PLANS = """(async (date, list) => { const pieces = await import('/js/lib/pieces.js'), log = await import('/js/lib/cal-log.js'); let cal = log.emptyLog();
@@ -261,8 +262,11 @@ def main():
         c.ok(bool(i) and i["head"] == "20:00 to 21:00" and i["plans"] == ["19:00 to 21:30 Dinner with Maya and Tom", "All day Library books due"] and i["focus"], "the tap opens that hour, with its plan", str(i))
         kinds = [x.split(":")[0] for x in i["facts"]]
         c.ok(kinds[:2] == ["Sky", "Temperature"] and {"Chance of rain or snow", "Rain", "Wind"} <= set(kinds) and any("km/h" in x for x in i["facts"]), "sky, temperature, chance, amount and wind", str(i["facts"]))
+        c.ok({"Humidity", "UV index", "Visibility"} <= set(kinds), "and everything else the source gives for that hour", str(i["facts"]))
         c.ok(i["over"] == "fixed" and i["sw"] <= i["W"] and not i["small"] and (width >= 900 or i["low"] <= 1), "it lies over the page above the tab bar, with 44 px buttons", str(i))
         shot("info")
+        if width >= 900:
+            c.ok(cdp.value("document.querySelector('.rg-info').getBoundingClientRect().left >= document.querySelector('.rg-ring').getBoundingClientRect().right"), "on a wide screen it stands beside the ring, not on it")
         mouse("mousePressed", p)
         mouse("mouseReleased", p)
         c.ok(cdp.value(SEE)["centre"][-1] == "Collect the parcel" and cdp.value(INFO) is None, "a second tap puts what is next back and closes the sheet")

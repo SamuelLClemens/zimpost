@@ -49,7 +49,7 @@ const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
     <p class="sr-only rg-say"></p><p class="sr-only rg-chances"></p><p class="sr-only rg-picked" role="status"></p>
     <div class="rg-ring" dir="ltr" aria-hidden="true"><svg class="rg-under" focusable="false"></svg><div class="rg-band"></div><div class="rg-pic" hidden></div><svg class="rg-over" focusable="false"></svg></div>
     <div class="rg-centre"></div>
-    <div class="rg-bodies">${body("sun", 3)}<div class="rg-mid"><button class="rg-line rg-wind" type="button" hidden></button><button class="rg-open" type="button" aria-haspopup="dialog">${esc(t("ring.infoOpen"))}</button></div>${body("moon", 4)}</div>
+    <div class="rg-bodies">${body("sun", 3)}${body("moon", 4)}<div class="rg-mid"><button class="rg-line rg-wind" type="button" hidden></button><button class="rg-open" type="button" aria-haspopup="dialog">${esc(t("ring.infoOpen"))}</button></div></div>
     <div class="rg-info" role="dialog" aria-labelledby="rg-info-h" hidden></div>
   </section><section class="rg-rows" aria-label="${esc(t("ring.plans"))}" hidden></section>`;
 
@@ -526,6 +526,10 @@ export async function mount(hello, { alive, onFail }) {
     add("daywx.snow", cm > 0 ? fmt.snow(cm) : "");
     add("ring.windSpeed", finite(at?.wind) ? `${fmt.wind(at.wind)}${finite(at.wdir) ? ` ${compass(at.wdir)}` : ""}` : "");
     add("ring.gusts", finite(at?.gust) ? fmt.wind(at.gust) : "");
+    add("ring.humidity", finite(at?.hum) ? fmt.pct(at.hum) : "");
+    add("ring.cover", finite(at?.cloud) ? fmt.pct(at.cloud) : "");
+    add("ring.uv", finite(at?.uv) ? String(Math.round(at.uv)) : "");
+    add("ring.visibility", finite(at?.vis) ? fmt.dist(at.vis) : "");
     for (const [sky, up, down] of hues ? [[hues.sun, "ring.sunrise", "ring.sunset"], [hues.moon, "ring.moonrise", "ring.moonset"]] : []) {
       for (const [list, key] of [[sky.rises, up], [sky.sets, down]]) for (const m of list) if (Math.floor(m / 60) === h) add(key, clockWords(m));
     }
