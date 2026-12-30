@@ -1,48 +1,50 @@
-# Handoff: 2026-12-26 (DS-1 tokens live; earlier in git)
+# Handoff: 2026-12-30 (Zimpost manager change; earlier in git)
 
-## Shipped
-- DS-1 slice 1: approved tokens, design page `docs/DESIGN.md`, card corner 24. PR 211, `5266436`. Live, version `6b8d65f376`.
-- The CSS bundle drops comments (158 KB budget: about 16 KB free). Font test waits for the painted font.
+## Live on main
+RAIN-1 (PR 229), ENG-4 test_font only (PR 230). Nothing below is live.
 
-## Verified
-- CI green; a checker who did not build it compared old and new at 375 and 1440 px, light and dark: only the corners differ.
-- Live 375 px, Settings: corner 24, no sideways scroll.
+## Branches (worktrees under `.claude/worktrees/`)
+| Folder, branch | State | Next step |
+|---|---|---|
+| zp-temp1, `feat/temp-1-in-icon` (PR 232) | TEMP-1 pushed; RING-LAYOUT `fa16d62` and round 2 WIP `dfc2621` local | Fix tests, new pictures, owner yes, upgrade proof, merge |
+| zp-ds1b, `feat/ds-1b-today` (PR 231) | Checker fixes WIP `2a3f799` local | Ring test clean, rebase after PR 232, Linux pictures to owner BEFORE merge, upgrade proof |
+| zp-voice, `fix/backup-voice` | WIP `0ba3ae4` local; fault reproduced, fix not yet run | Run `test_backup_voice.py`, `test_backup.py`, storage tests; add test to a CI part; Opus review; merge FIRST (before MP-7) |
+| zp-mp7, `docs/mp-7-threats` | Design and owner answers `82dd3ea` local | Build MP-7 after the voice fix; independent review and owner written yes before merge |
+| zp-calg, `feat/cal-g-calendar-look` | Layout logic `2723b5a` local, 26 tests | Build views per `docs/cal-g-build.md` |
 
-## Not done / known issues
-- Gravitiest link: shipped in PR 212 (plain link to the games site, no data passed).
-- Browser tests `test_font` and `test_targets` failed once locally and passed on rerun.
-- Older: Hebrew "!" on Now card; week and month cells clip names at 375 px; News card "Needs attention".
+## Round 2 test state (`dfc2621`)
+Passed: check.py, test_ring 375 (164), test_targets (87). Failing, cause unknown: test_ring FONT=wide and WIDTH=320
+(ends KeyError 'day'), test_steady 29/30, test_a11y 21/24, test_rtl 39/40, test_today 30/31; test_header not rerun.
+Check against `fa16d62` first. The ring box check in `scripts/test_ring_draw.js` and the centring check were changed: review.
+Ring 311 to 353 px, centre picture 193 to 251 px at 375. Pictures `round2-*.png` predate the last CSS fix.
 
-## Playbook changes
-- Section 7: CSS bundle and font-test lessons. Section 9: games link request.
+## Owner, 2026-12-29 (typed in the old manager chat)
+- "I want to make the circle as big as possible and the inner circle as well. can we get the ticks like you made but
+  have the length of the tick be the percentage of the percipitation and also can you put the wind info between the sun
+  and moon at the bottom and the amount of percipitation should go with the rain time in the same font and with the
+  other text and the circle should be higher up on the page when the user clicks anywhere on the circle the info for
+  that time is shown to the user all of the info"
+- "make the lines for the rain as frequenty as we can get the reports on it" (relayed). Source: chance is hourly only;
+  15-minute amounts exist, native only in parts of Europe and North America, not flagged. No new address needed.
+- 3D and animated sun and moon: later, with the 3D work.
+- Layout is NOT yet approved to go live. Rain lines are wanted. The earlier "Ship icons now" for TEMP-1 is in the same
+  PR 232: show the whole new layout before merging.
 
-## Open decisions (need the owner)
-- None.
+## MP-7 answers (relayed): see `docs/mp-7-design.md` on its branch
+D1 to D7 took the recommended option.
 
-## DS-1 Today A (branch `feat/ds1-today`)
-- Checked: check.py, browser tests, an independent checker at 375 and 1440 px, light and dark. Its faults
-  (double tap ticked two tasks, wrong message on failed reopen, stray line, check icon) fixed in `1faa107`.
-- Open: boot JS nearly full; an ongoing overnight event sits under Morning; overlap bars differ from the picture;
-  one unexplained single failure each in `test_dayline` and `test_ring` (FONT=wide), both passed on rerun.
-- Not verified: a real iPhone, screen reader, 200 percent text. PR, CI and live proof: see the PR.
-
-## ENG-3 Faster checks (branch `feat/eng-3-faster-checks`, built 2026-12-27, not pushed)
-- The browser tests run in four jobs side by side (`browser-1` to `browser-4`); the last job `browser` fails unless all four pass.
-  Same 38 test files and 59 commands as before. Measured before: 27 to 29 minutes. ESTIMATED after: about 8 minutes; unknown until the first run.
-- Guard `ci-parts` (`scripts/check_ci_parts.py`): every test file is in exactly one part. A new test goes into the part with the most room.
-- Open: five test files ran in no job before and still do not (`NOT_IN_CI` in the guard): owner decision. The planted-fault run and the clean run in CI are still to do.
-- `test_past_installs.py` waits for the worker, not for 3 s.
-
-## ENG-2 with LOOK-0 (branch `feat/eng-2-own-clock`, built 2026-12-27, not pushed)
-- `harness.py` gives every tab one clock (2026-12-16 12:00 UTC, running on) and the zone UTC; `ZP_CLOCK=HH:MM` moves it. Python code uses `h.now()`. Guard `clock` (`scripts/check_clock.py`) refuses the machine's clock and a tab opened by hand. No test is left on the real clock.
-- `test_today.py` has the 23:40 case. Four of the five tests no job ran, and `test_look.py`, are steps now (43 files, 64 commands). `test_mp3.py` is not: it failed 2 of 10 local runs (very long title, no Next rows; cause not found). `test_steady.py` failed 3 of 16 (the app did not start after a load; cause not found, not seen in 3 runs on main).
-- LOOK-0: `test_look.py` compares Today at 375 px, light and dark (first screen and whole page), with `scripts/fixtures/look/*.darwin.png`; allowed difference 0 pixels, from 20 clean runs on a Mac. `MAKE=1` writes new pictures.
-- The owner approved the Linux pictures (2026-12-28); they were made in CI and are stored with the Mac ones. A failed picture guard keeps its pictures as the artifact `look-candidates` (3 days). `BACKLOG.md` has a byte limit (60,000).
+## Traps and tools
+- Upgrade proof before every merge: `reports/zimpost-upgrade-proof/upgrade.py REPO WORKDIR` (workspace).
+- One Chrome: lock `/private/tmp/claude-chrome.lock`. On 12-30 an empty lock from 15:39 had no test process; check before use.
+- zp-eng2 holds two untracked Mac pictures from an earlier session: left alone.
+- Voice fix limits: export can still be silently partial if the database is unreadable; new cap 100 MB; iPhone size unmeasured.
+- UNDO-COVER (backup reminder covers Undo) is written in BACKLOG on `feat/ds-1b-today`.
+- Not done: Obsidian notes for these owner decisions; DS-1B item 19 (13 or 15 px) pictures; ENG-4 20-run proof.
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium. Zimpost. Read CLAUDE.md, this file, docs/DESIGN.md, docs/IDEAS.md (last two sections).
-> 1. DS-1 Today A is merged (PR 213, `2ac14bc`) and live. The iPhone check was asked for through the CEO chat.
-> 2. The plan is written: `docs/MASTER-PLAN.md`. Its part C is the only order; part D has each slice.
->    The owner approved it on 2026-12-27 (relayed). The order changed on 2026-12-27 (owner approved, relayed): see part J. OPS-2 is done.
->    ENG-1 is built (start code 185,444 of 198,000 bytes; quick add typing, drag, add to shopping and the update check load after the first paint; `test_start_room.py` guards it). Next: ENG-3, then ENG-2 with LOOK-0, SAFE-0 with FAULT-1, HEAD-1. The owner checks the real iPhone once, when the plan is built.
-> CEO chat: line 1 of ~/HQ/CEO-NOW.md. One headless Chrome at a time: lock /private/tmp/claude-chrome.lock.
+> Model: Sonnet. Effort: medium. Zimpost manager. Read CLAUDE.md, this file, the slice block in `docs/MASTER-PLAN.md`.
+> Order: voice backup fix, then PR 232 (owner pictures), then DS-1B. Pictures before merge; no-loss proof each time.
+> CEO chat: line 1 of ~/HQ/CEO-NOW.md.
+
+## Playbook changes
+- None.
