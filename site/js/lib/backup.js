@@ -12,11 +12,14 @@
 // Restore validates every field of the file before anything is written, refuses a file it cannot
 // read with a plain message, shows the counts for a confirm step, and keeps the current data until
 // the new data is written (a failed write puts the old data back).
+//
+// Voice recordings (Blobs on notes) travel as { $blob: base64, type } in the same place; a restore
+// never removes a recording that is already on this device.
 import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
 
 export const FORMAT = "zimpost-backup";
-export const MAX_BYTES = 20 * 1024 * 1024;
+export const MAX_BYTES = 100 * 1024 * 1024;   // about 70 MB of recordings
 const MAX_PIECE_BYTES = 5 * 1024 * 1024;
 const ID = /^[A-Za-z0-9._:-]{1,80}$/;
 const CID = /^c-[a-z0-9-]{1,40}$/;
@@ -60,6 +63,68 @@ function clean(v, depth = 0) {
   throw bad("type");
 }
 
+// ---------- voice recordings: data.notes[].audio[].blob (lib/note-doc.js), the only Blobs in a piece
+const isBlob = (v) => typeof Blob === "function" && v instanceof Blob;
+const notesOf = (rec) => (rec && isObj(rec.data) && Array.isArray(rec.data.notes) ? rec.data.notes : []);
+const clipsOf = (n) => (n && Array.isArray(n.audio) ? n.audio : []);
+const recorded = (n) => clipsOf(n).filter((c) => c && isBlob(c.blob));
+
+async function toMarker(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return { $blob: btoa(bin), type: blob.type };
+}
+
+async function packClips(rec) {
+  for (const n of notesOf(rec)) for (const c of recorded(n)) c.blob = await toMarker(c.blob);   // rec is a copy
+  return rec;
+}
+
+function unpackClips(rec) {
+  for (const n of notesOf(rec)) {
+    for (const c of clipsOf(n)) {
+      const m = c && c.blob;
+      if (typeof Blob !== "function" || !isObj(m) || typeof m.$blob !== "string" || !/^audio\//.test(m.type)) continue;
+      let bin;
+      try { bin = atob(m.$blob); } catch (err) { throw bad("recording"); }
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      c.blob = new Blob([bytes], { type: m.type });
+    }
+  }
+  return rec;
+}
+
+// The file's pieces plus every recording on this device that they lack: the clip, and where needed
+// the note, folder or piece that holds it. Recordings never change, so the device copy wins.
+function keepRecordings(filePieces, devicePieces) {
+  const out = filePieces.slice();
+  for (const dev of devicePieces) {
+    const voiced = notesOf(dev).filter((n) => recorded(n).length);
+    if (!voiced.length) continue;
+    const i = out.findIndex((p) => p.pid === dev.pid);
+    if (i < 0) { out.push({ ...dev, data: { ...dev.data, notes: voiced } }); continue; }
+    const data = isObj(out[i].data) ? out[i].data : {};
+    const notes = notesOf(out[i]).slice();
+    let folders = Array.isArray(data.folders) ? data.folders : [];
+    for (const mine of voiced) {
+      const j = notes.findIndex((n) => n && n.id === mine.id);
+      if (j < 0) {
+        notes.push(mine);
+        const f = (dev.data.folders || []).find((x) => x && x.id === mine.folder);
+        if (f && !folders.some((x) => x && x.id === f.id)) folders = [...folders, f];
+        continue;
+      }
+      const left = new Map(recorded(mine).map((c) => [c.id, c]));
+      const audio = clipsOf(notes[j]).map((c) => { const d = c && left.get(c.id); if (d) left.delete(c.id); return d || c; });
+      notes[j] = { ...notes[j], audio: [...audio, ...left.values()], deleted: notes[j].deleted === true && mine.deleted === true };
+    }
+    out[i] = { ...out[i], data: { ...data, schema: 1, notes, ...(folders.length ? { folders } : {}) } };
+  }
+  return out;
+}
+
 const text = (v, max) => (typeof v === "string" && v.length <= max ? v : null);
 
 function cleanCard(c) {
@@ -90,7 +155,7 @@ function cleanLayout(l) {
 
 function cleanPiece(p) {
   if (!isObj(p) || typeof p.pid !== "string" || !ID.test(p.pid) || typeof p.type !== "string" || !TYPE.test(p.type)) throw bad("piece");
-  if (JSON.stringify(p).length > MAX_PIECE_BYTES) throw bad("piece size");
+  if (JSON.stringify(p, (k, v) => (k === "$blob" ? "" : v)).length > MAX_PIECE_BYTES) throw bad("piece size");   // recordings count toward MAX_BYTES only
   // Personal values are fixed, whatever the file says (sharing is not built yet).
   return {
     pid: p.pid, type: p.type, sid: "me", owner: "me", schema: 1,
@@ -126,22 +191,44 @@ function listOf(v, max, one) {
   return v.map(one);
 }
 
-// Builds the file text from what is on this device now.
-export async function build(deps = {}, now = new Date()) {
+// Builds the file text from what is on this device now. Throws when a recording cannot be read, or when
+// even without recordings the file would be too large to restore (err.why then says so). `report` is
+// told when the file does not hold everything: `unread` (the database could not be read, so only what
+// is in memory is in it) and `leftOut` (recordings dropped to stay under the size limit).
+export async function build(deps = {}, now = new Date(), report = {}) {
   const store = deps.store || realStore;
   const pieces = deps.pieces || realPieces;
+  const max = deps.max || MAX_BYTES;
   const layout = store.get("layout");
   const settings = {};
   for (const k of SETTING_KEYS) { const v = store.get(k); if (v !== null && v !== undefined) settings[k] = v; }
+  let records;
+  try { records = await pieces.allRecords({ strict: true }); } catch (err) { report.unread = true; records = await pieces.allRecords(); }
   const file = {
     format: FORMAT, version: 1, created: now.toISOString(),
     layout: layout && Array.isArray(layout.cards) ? layout : { schema: 1, mode: "stack", cards: [] },
-    pieces: await pieces.allRecords(),
+    pieces: records,
     places: Array.isArray(store.get("places")) ? store.get("places") : [],
     calendars: (Array.isArray(store.get("calendars")) ? store.get("calendars") : []).filter(isObj).map((c) => ({ id: c.id, name: c.name, colour: c.colour, kind: c.kind, enabled: c.enabled !== false })),
     settings,
   };
-  return JSON.stringify(file, null, 2);
+  const tooLarge = () => Object.assign(bad("too large"), { why: "Your data is too large for one backup file. No file was saved." });
+  const size = (out) => (typeof Blob === "function" ? new Blob([out]).size : out.length);
+  const clips = records.flatMap((rec) => notesOf(rec).flatMap(recorded));
+  if (clips.reduce((sum, c) => sum + c.blob.size * 4 / 3, 0) < max) {
+    // version 2 marks a file with recordings, so that an older app refuses it instead of storing them unusable
+    if (clips.length) file.version = 2;
+    for (const rec of records) await packClips(rec);   // records are copies
+    const out = JSON.stringify(file, null, 2);
+    if (size(out) <= max) return out;
+    if (!clips.length) throw tooLarge();
+  }
+  for (const rec of records) for (const n of notesOf(rec)) if (clipsOf(n).length) n.audio = clipsOf(n).filter((c) => !clips.includes(c));
+  report.leftOut = clips.length;
+  file.version = 1;
+  const out = JSON.stringify(file, null, 2);
+  if (size(out) > max) throw tooLarge();
+  return out;
 }
 
 // Reads and checks a file's text. Returns { ok: true, data, counts } or { ok: false, why }.
@@ -149,7 +236,7 @@ export function parse(raw) {
   if (typeof raw !== "string" || raw.length > MAX_BYTES) return { ok: false, why: "That file is too large to be a Zimpost backup. Nothing was changed." };
   let top;
   try { top = JSON.parse(raw); } catch (err) { return { ok: false, why: NOT_BACKUP }; }
-  if (!isObj(top) || top.format !== FORMAT || top.version !== 1) return { ok: false, why: NOT_BACKUP };
+  if (!isObj(top) || top.format !== FORMAT || (top.version !== 1 && top.version !== 2)) return { ok: false, why: NOT_BACKUP };
   try {
     const data = {
       layout: cleanLayout(top.layout),
@@ -167,7 +254,7 @@ export function parse(raw) {
       }
     }
     const pids = new Set();
-    for (const p of data.pieces) { if (pids.has(p.pid)) throw bad("piece"); pids.add(p.pid); }
+    for (const p of data.pieces) { if (pids.has(p.pid)) throw bad("piece"); pids.add(p.pid); unpackClips(p); }
     return { ok: true, data, counts: countsOf(data) };
   } catch (err) {
     if (err && err.backup) return { ok: false, why: "The backup file has something that cannot be read. Nothing was changed." };
@@ -191,23 +278,31 @@ export async function currentCounts(deps = {}) {
   };
 }
 
-// Writes a checked backup. Pieces go first in one all-or-nothing step, then the config values; if any
-// config write fails, every earlier change is put back. Returns { ok: true } or { ok: false, why }.
+// Writes a checked backup. The config values go first, because each can be put back; the pieces go last,
+// in one all-or-nothing step, so a failure never has to rewrite them. Returns { ok: true } or { ok: false, why }.
 export async function restore(data, deps = {}) {
   const store = deps.store || realStore;
   const pieces = deps.pieces || realPieces;
   const keys = ["layout", "places", "place", "calendars", ...SETTING_KEYS];
   const before = {};
   for (const k of keys) before[k] = store.get(k);
-  const oldPieces = await pieces.allRecords();
-  if (!(await pieces.replaceAll(data.pieces))) return { ok: false, why: "This browser cannot save your pieces right now. Nothing was changed." };
+  let oldPieces;
+  try { oldPieces = await pieces.allRecords({ strict: true }); } catch (err) { return { ok: false, why: "Your current data could not be read, so it was not replaced. Nothing was changed." }; }
+  // An app from before recordings were carried may have stored a new file's recordings as text.
+  for (const rec of oldPieces) { try { unpackClips(rec); } catch (err) { /* left as it is */ } }
+  const next = keepRecordings(data.pieces, oldPieces);
   const writes = [["layout", data.layout], ["places", data.places], ["calendars", data.calendars]];
   for (const k of SETTING_KEYS) if (k in data.settings) writes.push([k, data.settings[k]]);
   let done = true;
   for (const [k, v] of writes) if (store.set(k, v) === false) { done = false; break; }
   if (done) done = (data.places.length ? store.set("place", data.places[0]) : store.remove("place")) !== false;
-  if (done) return { ok: true };
-  for (const k of keys) { if (before[k] === null || before[k] === undefined) store.remove(k); else store.set(k, before[k]); }
-  await pieces.replaceAll(oldPieces);
-  return { ok: false, why: "Could not save everything, so your current data was kept. Nothing was changed." };
+  if (done && await pieces.replaceAll(next)) return { ok: true };
+  let back = true;
+  for (const k of keys) {
+    if (JSON.stringify(store.get(k)) === JSON.stringify(before[k])) continue;   // never changed
+    const res = before[k] === null || before[k] === undefined ? store.remove(k) : store.set(k, before[k]);
+    if (res === false) back = false;
+  }
+  return { ok: false, why: back ? "Could not save everything, so your current data was kept. Nothing was changed."
+    : "Could not save everything. Your notes and lists were not replaced, but some settings may have changed. Free some space and restore again." };
 }

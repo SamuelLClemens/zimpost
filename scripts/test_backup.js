@@ -104,7 +104,7 @@ refuse("{}", "no format");
 refuse(JSON.stringify({ format: "zimpost-layout", version: 1, cards: [] }), "the layout file");
 const base = () => JSON.parse(text);
 const tweak = (fn) => { const b = base(); fn(b); return JSON.stringify(b); };
-refuse(tweak((b) => { b.version = 2; }), "unknown version");
+refuse(tweak((b) => { b.version = 3; }), "unknown version");
 refuse(tweak((b) => { b.layout.cards[0].cid = "<img src=x onerror=alert(1)>"; }), "markup in a card id");
 refuse(tweak((b) => { b.layout.cards[1].cid = b.layout.cards[0].cid; }), "duplicate card id");
 refuse(tweak((b) => { b.pieces[0].pid = "../../x"; }), "bad piece id");

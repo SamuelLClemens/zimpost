@@ -66,7 +66,7 @@ export function restore(doc, id, now = Date.now()) {
 }
 
 // Voice notes (slice 8b) hang on a note as `audio: [ { id, type, ms, created, blob } ]`. The blob is
-// stored in the piece on this device and never leaves it. `save` keeps them (it spreads the note).
+// stored in the piece on this device and leaves it only inside a backup file the person saves. `save` keeps them (it spreads the note).
 export function clips(n) {
   return n && Array.isArray(n.audio) ? n.audio : [];
 }
