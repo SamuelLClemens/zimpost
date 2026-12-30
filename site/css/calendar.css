@@ -159,7 +159,7 @@
 .cw-body { height: calc(24 * var(--row)); position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px), var(--line) var(--row)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2)); }
 .cw-hours { position: relative; }
 .cw-hr { position: absolute; inset-inline-end: 4px; transform: translateY(-50%); text-align: end; line-height: 1.1; max-width: calc(100% - 4px); }
-.cw-nowt { position: absolute; inset-inline-end: 4px; transform: translateY(-50%); line-height: 1.1; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cw-nowt { position: absolute; inset-inline-end: 1px; transform: translateY(-50%); line-height: 1.1; letter-spacing: -0.02em; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
 .cw-col { position: relative; border-inline-start: 1px solid var(--line); min-width: 0; cursor: cell; }
 .cw-today { background: color-mix(in srgb, var(--stripe-today) 8%, transparent); }
 .cw-ev { position: absolute; display: flex; flex-direction: column; align-items: stretch; font: inherit; font-size: var(--fs-small); line-height: 15px; font-weight: 600; letter-spacing: -0.02em; border: 0; border-radius: 8px; padding: 2px 3px; text-align: start; overflow: hidden; cursor: pointer; box-sizing: border-box; }
