@@ -39,6 +39,7 @@ ANSWERS = """(() => { const q = new URLSearchParams(location.search); const real
     const j = await r.clone().json(); if (!j || !j.hourly) return r;
     for (const k of Object.keys(j.hourly)) { if (k.startsWith('temperature')) j.hourly[k] = j.hourly.time.map((x, i) => 8 + Math.round(5 * Math.sin((i % 24 - 9) / 24 * 2 * Math.PI)));
       if (k.startsWith('precipitation_') && !k.includes('probability')) j.hourly[k] = j.hourly.time.map((x, i) => (i % 24 === 17 || i % 24 === 18 ? 1.2 : 0)); }
+    for (const m of Object.keys(j.hourly).filter((k) => k.startsWith('temperature_2m_')).map((k) => k.slice(15))) for (const [f, v] of [['relative_humidity_2m', 70], ['uv_index', 3], ['visibility', 20000]]) j.hourly[f + '_' + m] = j.hourly.time.map(() => v);
     return new Response(JSON.stringify(j), {status: 200}); }; })()"""
 # Write the plans of one day into the Calendar card: [start, end or "", title], or [title] for all day.
 PLANS = """(async (date, list) => { const pieces = await import('/js/lib/pieces.js'), log = await import('/js/lib/cal-log.js'); let cal = log.emptyLog();
@@ -46,15 +47,15 @@ PLANS = """(async (date, list) => { const pieces = await import('/js/lib/pieces.
   await pieces.handle('p-c-calendar', 'calendar', 'log').write(cal); return true; })"""
 SEE = """(() => { const r = document.querySelector('.rg'); if (!r) return null; const R = (e) => e.getBoundingClientRect(); const q = (s) => r.querySelector(s); const W = document.documentElement.clientWidth;
   const over = q('.rg-over'), ring = R(q('.rg-ring')); const mid = [ring.left + ring.width / 2, ring.top + ring.height / 2];
-  const words = [...r.querySelectorAll('.rg-c, .rg-c span, .rg-c b, .rg-centre p, .rg-rows time, .rg-rows small, .rg-tt, .rg-note, .rg-rows h2')].filter((e) => R(e).width > 1 && !e.closest('.sr-only'));
+  const words = [...r.querySelectorAll('.rg-c, .rg-c span, .rg-c b, .rg-word, .rg-line span, .rg-centre p, .rg-rows time, .rg-rows small, .rg-tt, .rg-note, .rg-rows h2')].filter((e) => R(e).width > 1 && !e.closest('.sr-only'));
   const corners = [...r.querySelectorAll('.rg-c')].filter((e) => !e.hidden).map((e) => R(e));
   const reach = Math.max(...[...over.querySelectorAll('.rg-ev, .rg-hand'), ...r.querySelectorAll('.rg-under circle, .rg-under path')].map((e) => { const b = R(e); return Math.max(b.right - mid[0], mid[0] - b.left, b.bottom - mid[1], mid[1] - b.top); }));
-  const bits = [...r.querySelectorAll('.rg-c > *, .rg-unit small')].filter((e) => R(e).width > 1 && !e.closest('.sr-only')).map((e) => { let b = R(e); if (!e.matches('svg')) { const g = document.createRange(); g.selectNodeContents(e); b = g.getBoundingClientRect(); } return Math.hypot(Math.max(b.left - mid[0], mid[0] - b.right, 0), Math.max(b.top - mid[1], mid[1] - b.bottom, 0)); });
+  const bits = [...r.querySelectorAll('.rg-c > *, .rg-unit small, .rg-word, .rg-line')].filter((e) => R(e).width > 1 && !e.closest('.sr-only')).map((e) => { let b = R(e); if (!e.matches('svg')) { const g = document.createRange(); g.selectNodeContents(e); b = g.getBoundingClientRect(); } return Math.hypot(Math.max(b.left - mid[0], mid[0] - b.right, 0), Math.max(b.top - mid[1], mid[1] - b.bottom, 0)); });
   const touch = Math.round(Math.min(...bits) - reach);
   const disc = q('.rg-pic').hidden ? null : R(q('.rg-pic')); const spill = disc && !r.hasAttribute('data-flow') ? Math.round(Math.max(0, ...[...r.querySelectorAll('.rg-centre p')].flatMap((p) => { const g = document.createRange(); g.selectNodeContents(p); return [...g.getClientRects()].flatMap((b) => [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([x, y]) => Math.hypot(x - mid[0], y - mid[1]) - disc.width / 2)); }))) : 0;
   const meet = corners.some((a, i) => corners.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
   return {ev: [...over.querySelectorAll('.rg-ev')].map((g) => g.dataset.n), rows: [...r.querySelectorAll('.rg-row')].map((b) => b.querySelector('time').textContent + '|' + b.querySelector('.rg-tt').textContent + '|' + b.querySelector('small').textContent),
-    centre: [...r.querySelectorAll('.rg-centre p')].map((p) => p.textContent), say: q('.rg-say').textContent, picked: q('.rg-picked').textContent, unit: q('.rg-c2').hidden ? '' : q('.rg-c2').innerText.replace(/\\s+/g, ' '),
+    centre: [...r.querySelectorAll('.rg-centre p')].map((p) => p.textContent), say: q('.rg-say').textContent, picked: q('.rg-picked').textContent, unit: q('.rg-c2').hidden ? '' : q('.rg-c2').innerText.replace(/\\s+/g, ' '), word: q('.rg-word')?.textContent ?? '',
     c1: q('.rg-c1').innerText, c3: q('.rg-c3').hidden ? '' : q('.rg-c3').innerText.replace(/\\s+/g, ' '), c4: q('.rg-c4').hidden ? '' : q('.rg-c4').innerText.replace(/\\s+/g, ' '), notes: [...r.querySelectorAll('.rg-note')].map((p) => p.textContent),
     plain: r.hasAttribute('data-plain'), flow: r.hasAttribute('data-flow'), light: q('.rg-pic').hidden ? '' : q('.rg-pic').dataset.light || 'none', pic: !!q('.rg-pic img[data-on]'),
     ring: [ring.left, ring.top, ring.width], mid, touch, spill, sw: document.documentElement.scrollWidth, W, out: words.filter((e) => R(e).left < -0.5 || R(e).right > W + 0.5).map((e) => e.className + ':' + e.textContent), meet,
@@ -209,20 +210,25 @@ def main():
         c.ok(store("st.get('look', 'unset')") == "unset" and v is not None and not cdp.value("!!document.querySelector('.skyhead, .day')"), "no choice made: the ring shows, not the Line")
         all_shown(v, USUAL, "a usual day")
         c.ok(v["centre"] == ["Next, in 1 h 20 min", "15:00", "Collect the parcel"], "the middle says what is next", str(v["centre"]))
-        c.ok("°C" in v["unit"] and "Rain at 16:00" in v["unit"], "the temperature and the rain in words", v["unit"])
+        c.ok("°C" in v["unit"] and v["word"] == "Rain at 16:00", "the temperature and the rain in words", f"{v['unit']} {v['word']}")
         rain = cdp.value("""(() => { const c = document.querySelector('.rg-c2'), rows = [...document.querySelectorAll('.rg-rows .rg-item')];
-          return { cloud: c.hasAttribute('data-rain'), drops: getComputedStyle(c.querySelector('.rg-unit'), '::after').width,
+          return { cloud: c.hasAttribute('data-rain'), drops: getComputedStyle(c.querySelector('.wxs-drop')).display,
             marked: rows.filter((r) => r.querySelector('.rg-drop')).length, rows: rows.length,
             said: document.querySelector('.rg-drop')?.getAttribute('aria-label') || '' }; })()""")
-        c.ok(rain["cloud"] and rain["drops"] == "7px" and 0 < rain["marked"] < rain["rows"] and rain["said"] == "rain expected", "rain is seen: cloud, drops, and a mark on the plans in rainy hours only", str(rain))
+        c.ok(rain["cloud"] and rain["drops"] == "inline" and 0 < rain["marked"] < rain["rows"] and rain["said"] == "rain expected", "rain is seen: cloud, drops, and a mark on the plans in rainy hours only", str(rain))
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
-        still = cdp.value("getComputedStyle(document.querySelector('.rg-unit'), '::after').animationName")
+        still = cdp.value("getComputedStyle(document.querySelector('.wxs-drop')).animationName")
         cdp.call("Emulation.setEmulatedMedia", features=[])
         c.ok(still == "none", "the drops stand still under less motion", still)
         c.ok("07:5" in v["c3"] and "18:4" in v["c3"] and ":" in v["c4"], "sunrise, sunset and the moon in words", f"{v['c3']} | {v['c4']}")
         c.ok(any("Library books due" in n for n in v["notes"]) and v["light"] == "day" and v["pic"], "the all-day plan is written; the day picture is in", f"{v['notes']} {v['light']}")
         c.ok("13:40" in v["say"] and "7 plans" in v["say"], "one sentence for a screen reader", v["say"])
         fits(v, "a usual day")
+        # TEMP-1: the figure stands inside the sky shape, also below zero and past a hundred, and stays its own switch.
+        inside = cdp.value("""(() => { const u = document.querySelector('.rg-unit'), s = document.querySelector('.rg-wx svg').getBoundingClientRect(), was = u.innerHTML;
+          const out = ['-12<small>°C</small>', '104<small>°F</small>', was].map((w) => { u.innerHTML = w; const g = document.createRange(); g.selectNodeContents(u); const b = g.getBoundingClientRect(); return [b.left >= s.left, b.right <= s.right, b.top >= s.top - 4, b.bottom <= s.bottom]; });
+          const b = u.getBoundingClientRect(); return [out.every((x) => x.every(Boolean)), b.width >= 44 && b.height >= 44, document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('.rg-unit') === u, JSON.stringify(out)]; })()""")
+        c.ok(inside[:3] == [True, True, True], "the temperature stands inside the sky shape and is still the unit switch", str(inside))
         shot("light")
         shot("light-full", True)
         contrast("day")
@@ -249,9 +255,44 @@ def main():
         v = cdp.value(SEE)
         c.ok(v["centre"][-1] == "Dinner with Maya and Tom" and v["picked"].startswith("19:00, "), "a tap on a piece names that plan, also to a screen reader", f"{v['centre']} {v['picked']}")
         shot("picked")
+        # A tap on the circle shows everything about that time, in a sheet that leaves the ring where it is.
+        INFO = "(() => { const e = document.querySelector('.rg-info'); if (e.hidden) return null; return {head: e.querySelector('h2').textContent, facts: [...e.querySelectorAll('dl > div')].map((d) => d.querySelector('dt').textContent + ':' + d.querySelector('dd').textContent), plans: [...e.querySelectorAll('li')].map((x) => x.textContent), sw: document.documentElement.scrollWidth, W: document.documentElement.clientWidth, focus: document.activeElement === e.querySelector('h2'), small: [...e.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().width < 44 || b.getBoundingClientRect().height < 44).length, over: getComputedStyle(e).position, low: Math.round(e.getBoundingClientRect().bottom - document.querySelector('.tabbar').getBoundingClientRect().top)}; })()"
+        RING = "(() => { const b = document.querySelector('.rg-ring').getBoundingClientRect(); return [b.left, b.top + scrollY, b.width]; })()"
+        i = cdp.value(INFO)
+        c.ok(bool(i) and i["head"] == "20:00 to 21:00" and i["plans"] == ["19:00 to 21:30 Dinner with Maya and Tom", "All day Library books due"] and i["focus"], "the tap opens that hour, with its plan", str(i))
+        kinds = [x.split(":")[0] for x in i["facts"]]
+        c.ok(kinds[:2] == ["Sky", "Temperature"] and {"Rain or snow", "Rain", "Wind"} <= set(kinds) and any("km/h" in x for x in i["facts"]), "sky, temperature, chance, amount and wind", str(i["facts"]))
+        c.ok({"Humidity", "UV index", "Visibility"} <= set(kinds), "and everything else the source gives for that hour", str(i["facts"]))
+        c.ok(i["over"] == "fixed" and i["sw"] <= i["W"] and not i["small"] and (width >= 900 or i["low"] <= 1), "it lies over the page above the tab bar, with 44 px buttons", str(i))
+        shot("info")
+        if width >= 900:
+            c.ok(cdp.value("document.querySelector('.rg-info').getBoundingClientRect().left >= document.querySelector('.rg-ring').getBoundingClientRect().right"), "on a wide screen it stands beside the ring, not on it")
         mouse("mousePressed", p)
         mouse("mouseReleased", p)
-        c.ok(cdp.value(SEE)["centre"][-1] == "Collect the parcel", "a second tap puts what is next back")
+        c.ok(cdp.value(SEE)["centre"][-1] == "Collect the parcel" and cdp.value(INFO) is None, "a second tap puts what is next back and closes the sheet")
+        was = cdp.value(RING)
+        middle = cdp.value("(() => { const b = document.querySelector('.rg-ring').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()")
+        mouse("mousePressed", middle)
+        mouse("mouseReleased", middle)
+        i = cdp.value(INFO)
+        c.ok(bool(i) and i["head"] == "15:00 to 16:00" and any("Collect the parcel" in x for x in i["plans"]) and cdp.value(RING) == was, "a tap in the middle shows the time of the words there; the ring does not move", f"{i} {was} {cdp.value(RING)}")
+        mouse("mousePressed", middle)
+        mouse("mouseReleased", middle)
+        c.ok(cdp.value(INFO) is None, "and again closes it")
+        # An hour with nothing planned, the numbers, and the sunrise in its hour.
+        q = at_min(7 * 60 + 50, 0.7)
+        mouse("mousePressed", q)
+        mouse("mouseReleased", q)
+        i = cdp.value(INFO)
+        c.ok(bool(i) and i["head"] == "07:00 to 08:00" and any(x.startswith("Sunrise:07:5") for x in i["facts"]), "a tap on the numbers opens that hour, with its sunrise", str(i))
+        cdp.value("document.querySelector('.rg-info [data-step=\"1\"]').focus(); document.querySelector('.rg-info [data-step=\"1\"]').click(); true")
+        c.ok(cdp.value(INFO)["head"] == "08:00 to 09:00" and cdp.value("document.activeElement.dataset.step") == "1", "the arrows step an hour and keep the focus", str(cdp.value(INFO)))
+        cdp.call("Input.dispatchKeyEvent", type="keyDown", key="Escape", code="Escape", windowsVirtualKeyCode=27)
+        c.ok(cdp.value(INFO) is None, "Escape closes it")
+        cdp.value("document.querySelector('.rg-open').focus(); document.querySelector('.rg-open').click(); true")
+        c.ok(cdp.value(INFO)["head"] == "13:00 to 14:00", "a button for the keyboard and a screen reader opens the hour of now", str(cdp.value(INFO)))
+        cdp.value("document.querySelector('.rg-info [data-close]').focus(); document.querySelector('.rg-info [data-close]').click(); true")
+        c.ok(cdp.value(INFO) is None and cdp.value("document.activeElement.className") == "rg-open", "Close closes it and gives the focus back")
         met = []
         mouse("mousePressed", at_min(12 * 60 + 40))
         for m in range(12 * 60 + 40, 20 * 60 + 1, 20):
@@ -259,6 +300,8 @@ def main():
             if m > 12 * 60 + 40:
                 met.append(cdp.value(SEE)["centre"][-1])
         mouse("mouseReleased", at_min(20 * 60))
+        c.ok((cdp.value(INFO) or {}).get("head") == "20:00 to 21:00", "where the finger lets go, that hour is shown", str(cdp.value(INFO)))
+        cdp.value("document.querySelector('.rg-info [data-close]').click(); true")
         c.ok(list(dict.fromkeys(met)) == ["Lunch at the market", "Collect the parcel", "Piano lesson", "Dinner with Maya and Tom"], "a finger along the ring names each plan it meets", str(list(dict.fromkeys(met))))
         cdp.value("[...document.querySelectorAll('.rg-row')].find((b) => b.textContent.includes('Call with Lena')).click(); true")
         v = cdp.value(SEE)
@@ -280,6 +323,70 @@ def main():
         c.ok("°F" in v["unit"] and cdp.value("document.activeElement.className") == "rg-unit" and "switch to °C" in cdp.value("document.activeElement.getAttribute('aria-label')"), "a tap on the temperature switches to °F and keeps the focus", v["unit"])
         cdp.value("document.querySelector('.rg-unit').click(); true")
         c.ok("°C" in cdp.value(SEE)["unit"], "and back to °C")
+
+        # RING-LAYOUT: the temperature on the weekday's line; under the date the sky and the amount on one line; the ring as
+        # large as the screen, right under them; the wind between the sun and the moon, which are buttons that show their times.
+        lay = cdp.value("""(() => { const R = (e) => e.getBoundingClientRect(); const q = (s) => document.querySelector(s); const line = (s) => { const g = document.createRange(); g.selectNodeContents(q(s)); const b = g.getClientRects()[0]; return b.top + b.height / 2; };
+          const ring = R(q('.rg-ring')), sun = R(q('.rg-c3 .rg-body')), moon = R(q('.rg-c4 .rg-body')), wind = R(q('.rg-wind'));
+          const tops = ['.rg-c1 b', '.rg-c1 span', '.rg-word'].map((s) => R(q(s)).top);
+          const band = ring.top + ring.height / 2 - (ring.width / 2 - 3 - 8 * Math.min(1.7, ring.width / 375));
+          return {day: line('.rg-c1 b'), temp: line('.rg-unit'), shape: R(q('.rg-wx svg')).width, down: tops.every((t, i) => !i || t > tops[i - 1]),
+            dx: ring.left + ring.width / 2 - document.documentElement.clientWidth / 2, gap: band - line('.rg-word'),
+            circle: (ring.width / 2 - 3 - 8 * Math.min(1.7, ring.width / 375)) * 2, pic: R(q('.rg-pic')).width,
+            one: Math.abs(line('.rg-word') - line('.rg-amount')), ink: [getComputedStyle(q('.rg-fall')).color, getComputedStyle(q('.rg-c1 span')).color, getComputedStyle(q('.rg-fall')).fontSize, getComputedStyle(q('.rg-c1 span')).fontSize],
+            inside: wind.bottom <= R(q('.rg-stage')).bottom + 1, between: wind.left >= sun.right && wind.right <= moon.left, mid: wind.left + wind.width / 2 - (ring.left + ring.width / 2), under: wind.top + wind.height / 2 - (ring.top + ring.height / 2 + ring.width / 2),
+            fall: q('.rg-fall').textContent, wind: q('.rg-wind').textContent}; })()""")
+        c.ok(abs(lay["day"] - lay["temp"]) <= 3, "the temperature stands on the line of the weekday", str(lay))
+        c.ok(lay["shape"] == (100 if width >= 900 else 70), "the sky shape around it is small", str(lay["shape"]))
+        c.ok(lay["down"] and lay["one"] <= 1, "date, then the sky word and the amount on one line", str(lay))
+        c.ok(lay["ink"][0] == lay["ink"][1] and lay["ink"][2] == lay["ink"][3], "that line has the font and colour of the date", str(lay["ink"]))
+        c.ok(lay["fall"] == "Rain at 16:00 · 2.4 mm" and lay["wind"].startswith("Wind ") and "km/h" in lay["wind"], "today's amount and the wind", f"{lay['fall']} | {lay['wind']}")
+        c.ok(lay["inside"] and lay["between"] and abs(lay["mid"]) <= 1 and lay["under"] > 0, "the wind stands under the ring, between the sun and the moon", str(lay))
+        if width < 600:
+            c.ok(abs(lay["dx"]) <= 0.5 and lay["circle"] >= width - 24 and lay["pic"] >= width * 0.64, "the circle is nearly as wide as the phone, the picture two thirds of it", f"{lay['dx']:.1f} {lay['circle']:.0f} {lay['pic']:.0f}")
+            c.ok(lay["gap"] <= 40, "the ring starts right under the words", f"{lay['gap']:.0f}")
+        print(f"    circle {lay['circle']:.0f} px, picture {lay['pic']:.0f} px, gap {lay['gap']:.0f} px")
+        if width < 600:
+            gap = "parseFloat(document.querySelector('.rg-stage').style.getPropertyValue('--rg-top')) || 0"
+            near = cdp.value(gap)
+            cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=1600, deviceScaleFactor=1, mobile=True)
+            cdp.sleep(400)
+            tall = cdp.value(gap)
+            cdp.call("Emulation.clearDeviceMetricsOverride")
+            cdp.sleep(400)
+            c.ok(tall == near, "a tall window gets no other gap above the ring", f"{near} then {tall}")
+        # The chance lines: one for each hour with a chance, its length the figure, dashed for snow, and said in words.
+        CH = "(() => { const g = [...document.querySelectorAll('.rg-ch')]; const len = (e) => e.querySelector('path').getTotalLength(); return {n: g.length, len: g.map((e) => Math.round(len(e) * 10) / 10), h: g.map((e) => +e.dataset.h), dash: g.map((e) => getComputedStyle(e.querySelector('path')).strokeDasharray), said: document.querySelector('.rg-chances').textContent, old: document.querySelectorAll('.rg-rain, .rg-track').length}; })()"
+        hours = "(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); const was = JSON.stringify(r); r.rec.hourly.forEach((q) => { const h = Number(q.t.slice(11, 13)); q.pp = %s; q.snow = %s; }); await x.update(() => r); return was; })()"
+        was = cdp.value(hours % ("h === 16 ? 100 : h === 18 ? 70 : h === 20 ? 0 : h === 21 ? null : h === 22 ? 30 : 0", "h === 22 ? 1 : 0"), wait=True)  # a sum stands on the stamp after its hour
+        open_at(f"{DATE}T11:40:00Z")
+        ch = cdp.value(CH)
+        c.ok(ch["n"] == 3 and ch["h"] == [15, 17, 21] and abs(ch["len"][1] / ch["len"][0] - 0.7) < 0.02 and abs(ch["len"][2] / ch["len"][0] - 0.3) < 0.02 and not ch["old"], "a line for each hour with a chance, as long as the chance, none at 0 or unknown, no track", str(ch))
+        c.ok(ch["dash"][0] == "none" and ch["dash"][2] != "none", "a snow hour is dashed", str(ch["dash"]))
+        c.ok(ch["said"] == "Chance of rain or snow by hour: 15:00 rain 100%, 17:00 rain 70%, 21:00 snow 30%", "and a screen reader has them by hour", ch["said"])
+        shot("chances")
+        cdp.value(f"(async () => {{ const p = await import('/js/lib/pieces.js'); await p.handle('p-c-weather', 'weather', 'doc').update(() => JSON.parse({json.dumps(was)})); return true; }})()", wait=True)
+        open_at(f"{DATE}T11:40:00Z")
+        for sel, was, now in ((".rg-fall", "mm", "in"), (".rg-wind", "km/h", "mph")):
+            read = f"[document.querySelector('{sel}').textContent, document.querySelector('{sel}').getAttribute('aria-label')]"
+            cdp.value(f"document.querySelector('{sel}').click(); true")
+            got = cdp.value(read)
+            c.ok(now in got[0] and got[1].endswith(f"switch to {was}") and "°C" in cdp.value(SEE)["unit"], f"a tap switches {was} to {now}, only that", str(got))
+            cdp.value(f"document.querySelector('{sel}').click(); true")
+            c.ok(was in cdp.value(read)[0], f"and back to {was}", str(cdp.value(read)))
+        for n, word, name in ((3, "Sunrise", "Sun, rise"), (4, "Moonrise", "Moon ")):
+            read = f"""(() => {{ const b = document.querySelector('.rg-c{n} .rg-body'), p = b.nextElementSibling, r = b.getBoundingClientRect();
+              return {{open: b.getAttribute('aria-expanded'), seen: p.getBoundingClientRect().height > 2, said: p.textContent, label: b.getAttribute('aria-label'), size: [r.width, r.height], icon: b.querySelector('svg').getBoundingClientRect().width,
+                top: Math.round(r.top), lit: !!b.querySelector('.rg-lit'), hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') === b}}; }})()"""
+            a = cdp.value(read)
+            c.ok(a["open"] == "false" and not a["seen"] and word in a["said"] and a["label"].startswith(name) and min(a["size"]) >= 44 and a["icon"] >= 34 and a["hit"], f"the {name.split()[0]} is a big button, its times unseen but there for a screen reader", str(a))
+            cdp.value(f"document.querySelector('.rg-c{n} .rg-body').click(); true")
+            b = cdp.value(read)
+            c.ok(b["open"] == "true" and b["seen"] and b["top"] == a["top"], f"a tap shows the {name.split()[0]}'s times and the button stays put", str(b))
+            fits(cdp.value(SEE), f"{name.split()[0]} times open")
+            cdp.value(f"document.querySelector('.rg-c{n} .rg-body').click(); true")
+            c.ok(cdp.value(read)["seen"] is False, "a second tap hides them")
+        c.ok(cdp.value("!!document.querySelector('.rg-c4 .rg-body .rg-lit')"), "the moon shows its phase")
 
         # 4. 31 plans with overlaps, and a name that looks like markup.
         plans(MANY)
@@ -321,6 +428,20 @@ def main():
         edge = cdp.value("getComputedStyle(document.querySelector('.rg-rows > :first-child')).borderBlockStartWidth")
         c.ok(edge == "0px", "no line above the first words of an empty sheet", edge)
         shot("empty")
+        # A dry day says so; a reading without the amounts says nothing about them.
+        read = "(() => { const e = document.querySelector('.rg-fall'); return [e.hidden, e.textContent]; })()"
+        rewrite = "(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); const was = JSON.stringify(r); r.rec.hourly.forEach((q) => { q.precip = %s; q.snow = %s; }); await x.update(() => r); return was; })()"
+        was = cdp.value(rewrite % (0, 0), wait=True)
+        open_at(f"{DATE}T11:40:00Z")
+        read = "(() => { const e = document.querySelector('.rg-fall'); return [e.querySelector('.rg-word').textContent, e.querySelectorAll('.rg-amount').length, e.disabled]; })()"
+        got = cdp.value(read)
+        c.ok(bool(got[0]) and "rain" not in got[0].lower() and got[1:] == [0, True], "a dry day: the sky word alone", str(got))
+        cdp.value(rewrite % ("null", "null"), wait=True)
+        open_at(f"{DATE}T11:40:00Z")
+        got = cdp.value(read)
+        c.ok("rain" not in got[0].lower() and got[1:] == [0, True], "unknown rain: no amount, never 0", str(got))
+        cdp.value(f"(async () => {{ const p = await import('/js/lib/pieces.js'); await p.handle('p-c-weather', 'weather', 'doc').update(() => JSON.parse({json.dumps(was)})); return true; }})()", wait=True)
+
         plans([["Public holiday"]])
         v = open_at(f"{DATE}T11:40:00Z")
         c.ok(v["centre"][0] == "Nothing at a set time" and any("Public holiday" in n for n in v["notes"]), "a day with only an all-day plan", f"{v['centre']} {v['notes']}")

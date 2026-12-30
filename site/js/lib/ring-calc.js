@@ -164,6 +164,21 @@ export function rainHours(hours) {
   const snow = values(hours, "snow");
   return values(hours, "rain").map((mm, i) => finite(mm) && mm >= WET_MM && !(snow[i] > 0 && (snow[i] * 10) / 7 >= mm / 2));
 }
+// What falls today: rain in mm (without the water of the snow: 7 cm of snow is 10 mm) and snow in cm. `dry` only when
+// every hour is known and neither reaches what counts: an unknown hour is never read as none.
+export function fallToday(hours) {
+  let rain = 0, snow = 0, unknown = false;
+  for (const { missing, over } of hours) {
+    if (missing) continue;
+    const cm = finite(over?.snow) ? over.snow : 0;
+    snow += cm;
+    if (finite(over?.precip)) rain += Math.max(0, over.precip - (cm * 10) / 7);
+    else unknown = true;
+  }
+  const tenth = (v, least) => (Math.round(v * 10) / 10 >= least ? Math.round(v * 10) / 10 : 0);
+  const out = { rain: tenth(rain, WET_MM), snow: tenth(snow, 0.1) };
+  return { ...out, dry: !unknown && !out.rain && !out.snow };
+}
 // Whether rain falls while a plan runs, by its real times cut to today; a plan without an end is its start minute.
 export function rainDuring(wet, start, end) {
   const to = Math.min(DAY, end === null ? start + 1 : Math.max(end, start + 1));
