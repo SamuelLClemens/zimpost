@@ -142,7 +142,7 @@
 /* Slice C2: Day and Week time grid. 44 px per hour, scrolls inside the card, never sideways. */
 .cal-top { flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .cw { display: grid; min-width: 0; }
-.cw-row { display: grid; grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); }
+.cw-row { display: grid; grid-template-columns: 44px repeat(var(--cols), minmax(0, 1fr)); }
 .cw-gut { font-size: var(--fs-small); color: var(--muted); white-space: nowrap; }
 .cw-gut-t { padding: var(--sp-1) 0; align-self: center; }
 .cw-h { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 0; border-inline-start: 1px solid var(--line); cursor: pointer; min-height: 44px; min-width: 0; overflow: hidden; }
@@ -151,14 +151,15 @@
 .cw-h .cal-day { font-size: var(--fs-ui); min-width: 28px; height: 28px; }
 .cw-h .cal-mk { width: calc(100% - 6px); }
 .cw-alldays { border-top: 1px solid var(--line); }
-.cw-ad { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: 22px; gap: 2px 0; padding: 2px 0; min-width: 0; min-height: 26px; }
+.cw-ad { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: 44px; gap: 2px 0; padding: 2px 0; min-width: 0; min-height: 26px; }
 .cw-pill, .cw-n { min-width: 0; font: inherit; font-size: var(--fs-small); line-height: 18px; font-weight: 600; overflow: hidden; white-space: nowrap; cursor: pointer; }
 .cw-pill { margin-inline: 1px; padding: 0 4px; border: 0; border-radius: 5px; text-align: start; }
 .cw-n { padding: 0; border: 0; background: transparent; color: var(--muted); }
-.cw-scroll { height: 360px; overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line); }
+.cw-scroll { height: 360px; box-sizing: border-box; padding-bottom: var(--row); overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line); }
 .cw-body { height: calc(24 * var(--row)); position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px), var(--line) var(--row)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2 - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--row) / 2)); }
 .cw-hours { position: relative; }
 .cw-hr { position: absolute; inset-inline-end: 4px; transform: translateY(-50%); text-align: end; line-height: 1.1; max-width: calc(100% - 4px); }
+.cw-nowt { position: absolute; inset-inline-end: 4px; transform: translateY(-50%); line-height: 1.1; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
 .cw-col { position: relative; border-inline-start: 1px solid var(--line); min-width: 0; cursor: cell; }
 .cw-today { background: color-mix(in srgb, var(--stripe-today) 8%, transparent); }
 .cw-ev { position: absolute; display: flex; flex-direction: column; align-items: stretch; font: inherit; font-size: var(--fs-small); line-height: 15px; font-weight: 600; letter-spacing: -0.02em; border: 0; border-radius: 8px; padding: 2px 3px; text-align: start; overflow: hidden; cursor: pointer; box-sizing: border-box; }
@@ -176,6 +177,7 @@
 .cw-e-sun { --ev: var(--cal-sun); } .cw-e-navy { --ev: var(--cal-navy); } .cw-e-sky { --ev: var(--cal-sky); } .cw-e-purple { --ev: var(--cal-purple); }
 .cw-e-green { --ev: var(--cal-green); } .cw-e-teal { --ev: var(--cal-teal); } .cw-e-pink { --ev: var(--cal-pink); } .cw-e-slate { --ev: var(--cal-slate); } .cw-e-days { --ev: var(--src-days); }
 .cw-pill.cw-e-days, .cw-ev.cw-e-days { color: var(--on-days); }
+.cw-ev.cw-more { align-items: center; justify-content: center; padding: 0; background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
 .cw-pill.cw-past, .cw-ev.cw-past { background: color-mix(in srgb, var(--ev) 20%, var(--surface)); color: var(--text); }
 .cw-pill.cw-from { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: 0; }
 .cw-pill.cw-to { border-start-end-radius: 0; border-end-end-radius: 0; margin-inline-end: 0; }

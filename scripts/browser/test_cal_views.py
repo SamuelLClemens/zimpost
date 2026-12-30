@@ -71,7 +71,13 @@ LOOK = """(() => { const p = document.querySelector('.page:not([hidden])'), d = 
     const t = r.getBoundingClientRect(), b = box.getBoundingClientRect(); return t.width > 0 && (t.right > b.right + 1 || t.left < b.left - 1); }).map((e) => e.textContent);
   const add = p.querySelector('.cal-add'), tabs = document.querySelector('.tabbar').getBoundingClientRect();
   const a = add ? add.getBoundingClientRect() : null;
-  return {cut, side: d.scrollWidth - d.clientWidth, addOk: !!a && a.bottom <= tabs.top && a.top > 0 && a.width >= 44, texts: texts.map((e) => e.textContent), errs: window.ERRS}; })()"""
+  const low = [...p.querySelectorAll('.cw-ev, .cw-pill, .cw-n')].filter(vis).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.className);
+  const blank = [...p.querySelectorAll('.cw-ev .cw-et')].filter((e) => !e.textContent).length;
+  const tall = [...p.querySelectorAll('.cw-ev .cw-et')].filter((e) => e.getBoundingClientRect().bottom > e.closest('.cw-ev').getBoundingClientRect().bottom + 1).map((e) => e.textContent);
+  const hrs = [...p.querySelectorAll('.cw-hr')].map((e) => e.textContent).filter(Boolean);
+  const now = p.querySelector('.cw-nowt'), box = p.querySelector('.cw-scroll');
+  const clipped = box ? [...box.querySelectorAll('.cw-hr')].filter((e) => { const r = e.getBoundingClientRect(), b = box.getBoundingClientRect(); return r.top < b.top - 0.5 && r.bottom > b.top + 0.5; }).length : 0;
+  return {low, blank, tall, hrs, now: now ? now.textContent : '', clipped, cut, side: d.scrollWidth - d.clientWidth, addOk: !!a && a.bottom <= tabs.top && a.top > 0 && a.width >= 44, texts: texts.map((e) => e.textContent), errs: window.ERRS}; })()"""
 
 
 def open_view(cdp, srv, view, events, tag):
@@ -122,6 +128,13 @@ def main():
                 c.ok(m["side"] <= 0, f"{label}: no sideways scroll", str(m["side"]))
                 c.ok(m["addOk"], f"{label}: the add button is on the first screen, above the tabs")
                 c.ok(m["errs"] == [], f"{label}: no script error", str(m["errs"]))
+                c.ok(m["low"] == [], f"{label}: every block and bar is 44 px high", str(m["low"][:5]))
+                c.ok(m["blank"] == 0 and m["tall"] == [], f"{label}: no blank block and no name cut at the foot", f'{m["blank"]} {m["tall"][:5]}')
+                c.ok(m["clipped"] == 0, f"{label}: the top hour label is whole", str(m["clipped"]))
+                if view != "month":
+                    half = all(x.endswith(("AM", "PM")) for x in m["hrs"])
+                    full = all(x.endswith(":00") for x in m["hrs"])
+                    c.ok(bool(m["hrs"]) and (half or full) and bool(m["now"]), f"{label}: one clock in the hour column, and the time now", f'{m["hrs"][:3]} {m["now"]}')
                 shoot(cdp, f"{view}-light-375{tag}" + ("" if count == 5 else f"-{count}"))
         after = cdp.value(SAVED, wait=True)
         c.ok(after == before, "looking at the views changed no saved event, setting or layout but the view", f"{before} -> {after}")
@@ -153,6 +166,10 @@ def main():
         c.ok(off == ["false", "none"], "a layer switched off is not struck through", str(off))
         cdp.value(chip + ".click(); true")
         h.settle(cdp, 400, 5000)
+
+        cdp.value(f"(() => {{ const i = {PAGE}.querySelector('#cal-gname'); i.value = 'Home'; i.dispatchEvent(new Event('input', {{bubbles: true}})); {PAGE}.querySelector('[data-view=week]').click(); return true; }})()")
+        h.settle(cdp, 400, 5000)
+        c.ok(cdp.value(f"{PAGE}.querySelector('#cal-gname').value") == "Home", "a typed group name survives a view switch")
 
         n += 1
         open_view(cdp, srv, "day", FIVE, n)

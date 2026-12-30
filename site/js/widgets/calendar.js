@@ -14,10 +14,10 @@ import * as hebcal from "../lib/hebcal.js";
 import { sunTimes, clock } from "../lib/sun.js";
 import { build as buildIcs } from "../lib/ics.js";
 import { saveText, stamp } from "../lib/download.js";
-import { timeGrid, toMin, ROW, nowSlot } from "../lib/cal-week.js";
+import { timeGrid, toMin, ROW, nowSlot, startScroll, maxCols } from "../lib/cal-week.js";
 import * as snack from "../lib/snack.js";
 import { weekBars, daySegments, spans } from "../lib/cal-layout.js";
-import { fillMonth, fitGrid, fillHeight, fitLayers } from "../lib/cal-view.js";
+import { fillMonth, fitGrid, fillHeight, fitLayers, holdTyped, putTyped } from "../lib/cal-view.js";
 import { wireDrag } from "../lib/cal-drag.js";
 import { createPrivate } from "../lib/cal-private.js";
 import { timeText, prefs as fmtPrefs } from "../lib/fmt-tap.js";
@@ -97,8 +97,9 @@ export async function render(host, ctx) {
     if (!t.matches || !t.matches("input[type=text][data-lin]")) return;
     if (t.value.trim()) t.dataset.dirty = "1"; else delete t.dataset.dirty;
   });
-  // Text typed in the layers boxes must survive a repaint, like a PIN or a note does.
-  const typing = () => pv.dirty(root) || [...root.querySelectorAll("input[type=text][data-lin]")].some((i) => i.value);
+  // Text typed in the layers boxes is carried over a repaint; a late refresh still waits while one has the cursor.
+  const held = {};
+  const typing = () => pv.dirty(root) || [...root.querySelectorAll("input[type=text][data-lin]")].some((i) => i.value && i === document.activeElement);
 
   async function reload() {
     const data = await ctx.piece.read();
@@ -303,9 +304,13 @@ export async function render(host, ctx) {
     if (!sh) return [];
     return [sh.candle ? { min: toMin(sh.candle), text: `Candle lighting ${sh.candle}` } : null, sh.havdalah ? { min: toMin(sh.havdalah), text: `Havdalah ${sh.havdalah}` } : null].filter(Boolean);
   }
+  // Overlap columns that fit now; a hidden card is taken to be as wide as the window less the page edges.
+  const fitCols = (n) => maxCols(root.clientWidth || window.innerWidth - 32, n);
+  let cols = null; // what the grid was last drawn with
   function hourGrid(days, all) {
+    cols = { n: days.length, max: fitCols(days.length) };
     const dn = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-    return timeGrid({ days, items: all, today, sel: st.sel, nowMin: nowMin(), dayExtras, shabbat: shabbatMarks, meta,
+    return timeGrid({ days, items: all, today, sel: st.sel, nowMin: nowMin(), clock: clockPref(), maxCols: cols.max, dayExtras, shabbat: shabbatMarks, meta,
       dayLabel: (ds) => dayLabel(ds, { weekday: "long", day: "numeric", month: "long" }), dayName: (ds) => dn.format(log.dateOf(ds)) });
   }
   function weekGrid(all) {
@@ -429,7 +434,10 @@ export async function render(host, ctx) {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       if (!root.isConnected) { watch.disconnect(); window.removeEventListener("resize", refit); return; }
-      if (!drawn.startsWith(`${root.clientWidth}|${window.innerHeight}|`)) fit();
+      if (drawn.startsWith(`${root.clientWidth}|${window.innerHeight}|`)) return;
+      // A new width that changes the overlap columns needs the grid made again, not only measured.
+      if (cols && root.clientWidth && !main.hidden && !typing() && fitCols(cols.n) !== cols.max) paint();
+      else fit();
     });
   };
   const watch = new ResizeObserver(refit);
@@ -438,6 +446,7 @@ export async function render(host, ctx) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (root.isConnected) fit(); });
 
   function paint() {
+    cols = null;
     const all = items();
     const byDate = {};
     all.forEach((it) => { (byDate[it.date] = byDate[it.date] || []).push(it); });
@@ -479,12 +488,14 @@ export async function render(host, ctx) {
     if (old) st.scroll = old.scrollTop;
     const page = window.scrollY;
     const [top, opts] = chips();
+    holdTyped(main, held);
     main.innerHTML = `${top}${body}${notes}${comingUp()}${opts}${exp}${pv.chip()}${setup}${seen}`;
+    putTyped(main, held);
     if (focusDay) { const b = [...main.querySelectorAll(".cal-grid [data-day]")].find((x) => x.dataset.day === focusDay); if (b) b.focus({ preventScroll: true }); }
     applyCss(main); // the grid height comes from --row, so it is set before the scroll position
     fit();
     const box = main.querySelector("[data-scroll='grid']");
-    if (box) box.scrollTop = st.scroll == null ? Math.max(0, ((nowMin() - 60) / 60) * ROW) : st.scroll;
+    if (box) box.scrollTop = st.scroll == null ? startScroll(nowMin(), box.clientHeight) : st.scroll;
     if (Math.abs(window.scrollY - page) > 1) window.scrollTo(0, page);
     summarise();
   }
@@ -640,6 +651,8 @@ export async function render(host, ctx) {
       if (!name || !ids.length) { st.lmsg = !name ? "Give the group a name." : "Tick at least one calendar."; paint(); return; }
       if (st.groups.length >= 12) { st.lmsg = "That is the most groups (12)."; paint(); return; }
       st.lmsg = "";
+      root.querySelector("#cal-gname").value = ""; // saved: the boxes start empty again
+      root.querySelectorAll("[data-member]").forEach((b) => { b.checked = false; });
       st.groups = [...st.groups, { id: log.newId(), name, ids }];
       ctx.setConfig({ groups: st.groups }); paint();
     }
@@ -651,6 +664,7 @@ export async function render(host, ctx) {
     else if (act === "set-save") {
       const name = String((root.querySelector("#cal-sname") || {}).value || "").trim().slice(0, 30);
       if (!name || st.saved.length >= 12) return;
+      root.querySelector("#cal-sname").value = "";
       st.saved = [...st.saved, { id: log.newId(), name, show: { ...st.show } }];
       ctx.setConfig({ saved: st.saved }); paint();
     }
