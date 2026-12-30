@@ -95,6 +95,10 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner): use the real design and photos in the real site and build all of it; form answer "Build now". The
     redesign is built now with real photos (`docs/sky-photos.md`); the Gemini and GPT comparison no longer blocks. 2026-12-26 (owner, relayed): add a link in Zimpost to Gravitiest (https://games.zimpost.com/); plain link, no data.
 
+- 2026-12-30 (owner, CEO chat, relayed): build the whole plan, merge each slice when green and make it live, edit after. Manager's reading: no wait for look or wording approval; pick the recommended option and list it. Money, accounts, live data, DNS, hosting settings, new data collection, publishing to people and permanent deletion still need a yes, as do D-S11 merges. PR 232 approved to ship; a dry day shows no "No rain today".
+
+- 2026-12-30 (owner, form in the CEO chat, relayed): MP-7, 7b, 8d, 18, 19 may go live without asking again only if the independent security review passes. New stored fields yes, on the phone (promise, return date, task length, day types, safe-to-spend). Gmail and Outlook sign-in: ask when reached. Cloudflare store for MP-12, 18, 19: yes step by step, ask before anything is switched on, the owner types keys.
+
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in
 the handoff under "Playbook changes".

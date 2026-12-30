@@ -1,5 +1,5 @@
 {
- "version": "ef3790d305",
+ "version": "dd5eae30cb",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -433,7 +433,7 @@
   "fonts/OFL.txt": "bdf4c22802ea",
   "fonts/fraunces-latin-ext.woff2": "5a2abd49b2fa",
   "fonts/fraunces-latin.woff2": "a13be4a47809",
-  "strings/en.json": "f50d237a6c60",
+  "strings/en.json": "64e508411b8c",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",

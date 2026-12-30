@@ -261,7 +261,7 @@ def main():
         i = cdp.value(INFO)
         c.ok(bool(i) and i["head"] == "20:00 to 21:00" and i["plans"] == ["19:00 to 21:30 Dinner with Maya and Tom", "All day Library books due"] and i["focus"], "the tap opens that hour, with its plan", str(i))
         kinds = [x.split(":")[0] for x in i["facts"]]
-        c.ok(kinds[:2] == ["Sky", "Temperature"] and {"Chance of rain or snow", "Rain", "Wind"} <= set(kinds) and any("km/h" in x for x in i["facts"]), "sky, temperature, chance, amount and wind", str(i["facts"]))
+        c.ok(kinds[:2] == ["Sky", "Temperature"] and {"Rain or snow", "Rain", "Wind"} <= set(kinds) and any("km/h" in x for x in i["facts"]), "sky, temperature, chance, amount and wind", str(i["facts"]))
         c.ok({"Humidity", "UV index", "Visibility"} <= set(kinds), "and everything else the source gives for that hour", str(i["facts"]))
         c.ok(i["over"] == "fixed" and i["sw"] <= i["W"] and not i["small"] and (width >= 900 or i["low"] <= 1), "it lies over the page above the tab bar, with 44 px buttons", str(i))
         shot("info")
