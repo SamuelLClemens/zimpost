@@ -60,6 +60,7 @@ setInterval(stampDate, 60000);
 const current = () => nav.validPath(location.hash, KNOWN);
 
 function route(moveFocus) {
+  if (!repaired) return;   // MP-7: no screen, and so no write, while a restore is not put right
   stampDate();
   const path = current();
   // A fresh install runs the quiz once (store.quiz.state is "pending" until it is finished or skipped). Only the start
@@ -146,8 +147,11 @@ const capped = { secrets: false, strings: false };
 let repaired = !store.get("restoring");
 const maybe = () => { if (!started && repaired && (got.secrets || capped.secrets) && (got.strings || capped.strings)) start(); };
 if (!repaired) {
-  const go = () => { repaired = true; maybe(); };
-  import("./lib/safety-copy.js").then((m) => m.repair()).then(go, go);
+  const mended = (res) => {
+    if (res === true) { repaired = true; maybe(); return; }
+    stringsReady.then(() => import("./lib/repair-page.js")).then((m) => m.show(root, res === "nocopy"));
+  };
+  import("./lib/safety-copy.js").then((m) => m.repair()).then(mended, () => mended(false));
 }
 setTimeout(() => { capped.secrets = true; maybe(); }, 1500);
 setTimeout(() => { capped.strings = true; maybe(); }, 4000);

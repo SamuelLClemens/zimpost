@@ -47,7 +47,7 @@ const mkPieces = (recs) => {
 };
 
 // The safety copies (lib/safety-copy.js) in memory: no database is opened here.
-const mkCopies = () => { const all = new Map(); return { all, get: async (id) => all.get(id) || null, put: async (r) => { all.set(r.id, r); }, del: async (id) => { all.delete(id); } }; };
+const mkCopies = () => { const all = new Map(); return { all, get: async (id) => all.get(id) || null, put: async (r) => { all.set(r.id, r); }, del: async (id) => { all.delete(id); }, promote: async () => { all.set("before", { ...all.get("next"), id: "before" }); all.delete("next"); } }; };
 
 // ---------- round trip
 const s1 = mkStore(seed), p1 = mkPieces(seedPieces);
@@ -115,7 +115,7 @@ refuse(tweak((b) => { b.pieces[1].pid = b.pieces[0].pid; }), "duplicate piece id
 refuse(tweak((b) => { b.places[0].lat = "10"; }), "text latitude");
 refuse(tweak((b) => { b.places = {}; }), "places not a list");
 refuse(tweak((b) => { b.calendars[0].kind = "script"; }), "unknown calendar kind");
-refuse(tweak((b) => { b.pieces = new Array(2001).fill(0).map((_, i) => rec("p" + i, "notes", null)); }), "too many pieces");
+refuse(tweak((b) => { b.pieces = new Array(10001).fill(0).map((_, i) => rec("p" + i, "notes", null)); }), "too many pieces");
 refuse(text.replace('"text": "Buy', '"__proto__": {"x": 1}, "text": "Buy'), "a __proto__ key");
 refuse("x".repeat(backup.MAX_BYTES + 1), "too large");
 // Forced personal values and trimmed calendar fields
@@ -135,7 +135,7 @@ eq(s5.d.foldN, folds, "folded headings restored");
 const s6 = mkStore({ ...seed, foldN: folds });
 ok((await backup.restore(parsed.data, { store: s6, pieces: mkPieces([]), copies: mkCopies() })).ok, "an older backup without folds restores");
 eq(s6.d.foldN, folds, "an older backup leaves the device's folds alone");
-for (const [v, n] of [[[], "a list"], [{ news: "x" }, "text for a list"], [{ news: [1] }, "a number as id"], [{ sports: ["x".repeat(121)] }, "a very long id"], [{ news: new Array(501).fill("a") }, "too many ids"]]) {
+for (const [v, n] of [[[], "a list"], [{ news: "x" }, "text for a list"], [{ news: [1] }, "a number as id"], [{ sports: ["x".repeat(121)] }, "a very long id"], [{ news: new Array(2001).fill("a") }, "too many ids"]]) {
   refuse(tweak((b) => { b.settings.foldN = v; }), "folds as " + n);
 }
 

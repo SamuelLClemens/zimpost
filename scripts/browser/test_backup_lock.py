@@ -180,7 +180,8 @@ def main():
 
         # ---------- a restore that stopped half way is put right at the next start
         c.ok(cdp.value("""(async () => { const p = await import('/js/lib/pieces.js'), s = await import('/js/lib/store.js');
-          await p.replaceAll([]); s.set('places', []); s.set('restoring', {yes: true, at: Date.now()}); return true; })()""", wait=True) is True, "made a half restored phone")
+          const at = await new Promise((res) => { const r = indexedDB.open('zimpost-safety'); r.onsuccess = () => { const q = r.result.transaction('copies').objectStore('copies').get('before'); q.onsuccess = () => { r.result.close(); res(q.result.at); }; }; });
+          await p.replaceAll([]); s.set('places', []); s.set('restoring', {yes: true, at}); return true; })()""", wait=True) is True, "made a half restored phone")
         c.ok(settings(cdp, srv, "d"), "started again")
         h.wait_for(cdp, "!JSON.parse(localStorage.getItem('myday.store')).restoring", timeout=20)
         c.ok(cdp.value(ALL, wait=True) == restored, "the copy from before the last change is back, whole")

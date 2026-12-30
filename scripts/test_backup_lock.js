@@ -48,7 +48,8 @@ const mkCopies = () => {
   const all = new Map();
   const c = { all, fail: new Set(), get: async (id) => { if (c.fail.has("get")) throw new Error("x"); const r = all.get(id); return r ? { ...r, config: JSON.parse(JSON.stringify(r.config)), pieces: dup(r.pieces) } : null; },
     put: async (r) => { if (c.fail.has("put:" + r.id)) throw new Error("QuotaExceededError"); all.set(r.id, { ...r, config: JSON.parse(JSON.stringify(r.config)), pieces: dup(r.pieces) }); },
-    del: async (id) => { if (c.fail.has("del")) throw new Error("x"); all.delete(id); } };
+    del: async (id) => { if (c.fail.has("del")) throw new Error("x"); all.delete(id); },
+    promote: async () => { if (!all.has("next")) throw new Error("x"); all.set("before", { ...all.get("next"), id: "before" }); all.delete("next"); } };
   return c;
 };
 const bytesOf = async (blob) => Array.from(new Uint8Array(await blob.arrayBuffer()));
@@ -112,7 +113,7 @@ ok(/did not open/.test(await code(() => backup.buildLocked(PHRASE, PHRASE + "x",
 pieces.broken = true;
 ok(/could not be read/.test(await code(() => backup.buildLocked(PHRASE, PHRASE, deps))), "T16 a failing read stops the save");
 pieces.broken = false;
-ok(/too large or cannot be read/.test(await code(() => backup.buildLocked(PHRASE, PHRASE, { store, pieces: mkPieces(Array.from({ length: 2001 }, (_, i) => rec("p" + i, "notes", null))) }))), "T16 2,001 pieces stop the save");
+ok(/more than 10000 saved pieces/.test(await code(() => backup.buildLocked(PHRASE, PHRASE, { store, pieces: mkPieces(Array.from({ length: 10001 }, (_, i) => rec("p" + i, "notes", null))) }))), "T16 10,001 pieces stop the save");
 const big = await backup.buildLocked(PHRASE, PHRASE, { ...deps, max: 1024 * 1024 + 100 });
 eq(big.leftOut, 2, "recordings over the size limit are left out and counted");
 ok(/too large/.test(await code(() => backup.buildLocked(PHRASE, PHRASE, { ...deps, max: 400 }))), "too large even without recordings stops the save");
@@ -213,7 +214,7 @@ await safety.ensureDaily(all, new Date(Date.now() + 8 * 86400000));
 ok(!copies.all.has("before"), "the before copy goes after 7 days");
 
 // T18: no room for "before", and a failed write at each step
-for (const [name, arm] of [["before copy", (x) => x.copies.fail.add("put:before")], ["marker", (x) => x.store.failWrites("restoring")], ["pieces", (x) => { x.pieces.refuse = 1; }], ["layout", (x) => x.store.failWrites("layout")], ["places", (x) => x.store.failWrites("places")]]) {
+for (const [name, arm] of [["before copy", (x) => x.copies.fail.add("put:next")], ["marker", (x) => x.store.failWrites("restoring")], ["pieces", (x) => { x.pieces.refuse = 1; }], ["layout", (x) => x.store.failWrites("layout")], ["places", (x) => x.store.failWrites("places")]]) {
   const x = { store: mkStore(seedStore()), pieces: mkPieces([rec("p-old", "notes", { text: "mine" })]), copies: mkCopies() };
   await safety.ensureDaily(x);
   const before = await snapshot(x.store, x.pieces);

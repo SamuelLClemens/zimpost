@@ -1,7 +1,9 @@
 // Settings > Back up everything (ZP-B1, MP-7). A locked file only you can open, a way to check that it opens,
 // restore, and "undo to yesterday" from the safety copies on this phone. The file goes to the share sheet, or to
-// a download where there is none; nothing is sent anywhere. A code or phrase is never stored or logged: it lives
-// in a field, or (a new code) in memory, until the step ends, the page is left, or the app is hidden too long.
+// a download where there is none; nothing is sent anywhere. A code or phrase is never stored or logged. What is
+// typed lives in its field, emptied when the step ends, the page is left, or the app is hidden too long. A new
+// code also lives in memory, until the file is made, the step is cancelled or the page is left; hiding the app
+// does not drop it, so it can be copied to a password manager.
 import * as backup from "../lib/backup.js";
 import * as lock from "../lib/backup-lock.js";
 import * as safety from "../lib/safety-copy.js";
@@ -14,6 +16,7 @@ import { t, d } from "../lib/i18n.js";
 
 const ROWS = [["pieces", "backup.row.pieces"], ["cards", "backup.row.cards"], ["places", "backup.row.places"], ["calendars", "backup.row.calendars"], ["settings", "backup.row.settings"]];
 const BINARY = "application/octet-stream";
+const PHRASE_WHY = { short: "backup.phraseShort", repeated: "backup.phraseRepeated", sequence: "backup.phraseSequence", few: "backup.phraseFew" };
 const AWAY_MS = 30000;
 const MAX_FILE = backup.MAX_BYTES * 1.5;   // the .json form of a locked file is a third larger
 
@@ -126,7 +129,7 @@ export function bindBackup(root) {
     const second = again ? again.value : a;
     if (again) {
       const problem = lock.phraseProblem(a);
-      if (problem) { say(t(problem === "short" ? "backup.phraseShort" : "backup.phraseRepeated")); return; }
+      if (problem) { say(t(PHRASE_WHY[problem])); return; }
     }
     if (lock.prepare(first) !== lock.prepare(second)) { say(t(again ? "backup.phraseDiffers" : "backup.codeDiffers")); return; }
     b.disabled = true;
@@ -144,7 +147,8 @@ export function bindBackup(root) {
       }
       code = "";
       ready = { ...out, leftOut: made.leftOut };
-      step(`<p class="hint">${esc(made.leftOut ? t("backup.leftOut", { n: made.leftOut }) : t("backup.ready"))}</p>${actions(button(t("backup.share"), "data-bk-share", true), cancel())}`);
+      const partly = made.leftWhy === "count" ? "backup.leftOutCount" : "backup.leftOut";
+      step(`<p class="hint">${esc(made.leftOut ? t(partly, { n: made.leftOut }) : t("backup.ready"))}</p>${actions(button(t("backup.share"), "data-bk-share", true), cancel())}`);
       say("");
     } catch (err) {
       b.disabled = false;
@@ -184,7 +188,9 @@ export function bindBackup(root) {
     await showRestore(res);
   }
 
-  const fileFacts = (res) => `<p class="hint">${esc(t("backup.fileMade", { when: when(res.created) || t("backup.unknownDay"), n: res.recordings }))}</p>`;
+  const omittedLine = (count) => (count ? t("backup.omitted", { n: count }) : "");
+  const fileFacts = (res) => `<p class="hint">${esc(t("backup.fileMade", { when: when(res.created) || t("backup.unknownDay"), n: res.recordings }))}</p>${
+    res.omitted ? `<p class="hint" data-bk-omitted>${esc(omittedLine(res.omitted))}</p>` : ""}`;
 
   function showCheck(res) {
     box.innerHTML = `${fileFacts(res)}${table([[t("backup.inFile"), res.counts]])}<p class="hint">${esc(t("backup.noPrivate"))}</p>
@@ -203,8 +209,9 @@ export function bindBackup(root) {
     const missing = backup.emptyRecordings(res.data, records);
     const made = Date.parse(res.created);
     const older = records.some((r) => Number.isFinite(made) && r.updated > made);
-    pending = { data: res.data, missing };
+    pending = { data: res.data, missing, omitted: res.omitted };
     box.innerHTML = `<p class="hint" role="alert">${esc(t("backup.replaceAsk"))}</p>${fileFacts(res)}
+      ${res.locked ? "" : `<p class="hint" data-bk-unlocked>${esc(t("backup.restoreNotLocked"))}</p>`}
       ${older ? `<p class="hint" data-bk-older>${esc(t("backup.older"))}</p>` : ""}
       ${missing ? `<p class="hint">${esc(t("backup.emptyClips", { n: missing }))}</p>` : ""}
       ${before ? `<p class="hint">${esc(t("backup.dropsBefore"))}</p>` : ""}
@@ -226,8 +233,9 @@ export function bindBackup(root) {
     try { res = id ? await backup.undo(id) : await backup.restore(job.data); } catch (err) { res = { ok: false, why: t("backup.restoreFailed") }; }
     endPick();
     if (!res.ok) { say(res.why); await paintUndo(); return; }
-    if (res.same) say(t(id ? "backup.undoSame" : "backup.restoredSame"));
-    else say(id ? t("backup.undone") : [t("backup.restored"), job.missing ? t("backup.emptyClips", { n: job.missing }) : ""].join(" ").trim());
+    const missed = job ? [omittedLine(job.omitted), job.missing ? t("backup.emptyClips", { n: job.missing }) : ""] : [];
+    const done = res.same ? t(id ? "backup.undoSame" : "backup.restoredSame") : t(id ? "backup.undone" : "backup.restored");
+    say([done, ...missed].filter(Boolean).join(" "));
     box.innerHTML = actions(button(t("backup.reload"), "data-bk-reload", true));
     showLines();
     await paintUndo();
@@ -240,9 +248,13 @@ export function bindBackup(root) {
       yesterday ? button(t("backup.undoDay", { when: when(yesterday.at) }), 'data-bk-undo="yesterday"') : "",
       before ? button(t("backup.undoBefore", { when: when(before.at) }), 'data-bk-undo="before"') : "",
     ].filter(Boolean);
+    const day = (yesterday && yesterday.day) || safety.trouble.keptDay;
+    const noCopy = !day ? t("backup.noCopyNone") : t(safety.trouble.room ? "backup.noCopyRoom" : "backup.noCopy", { day });
     el("#bk-undo").innerHTML = [
       store.get("restoring") ? `<p class="hint" role="alert">${esc(t("backup.half"))}</p>` : "",
-      safety.trouble.failed ? `<p class="hint" role="alert">${esc(t("backup.noCopy", { day: safety.trouble.keptDay || t("backup.unknownDay") }))}</p>` : "",
+      safety.trouble.failed ? `<p class="hint" role="alert">${esc(noCopy)}</p>` : "",
+      store.get("damaged") && yesterday ? `<p class="hint" role="alert" data-bk-damaged>${esc(t("backup.damaged", { when: when(yesterday.at) }))}</p>
+        ${actions(button(t("backup.keepNow"), "data-bk-keep"))}` : "",
       rows.length ? `<div class="wl-tools">${rows.join("")}</div>` : "",
     ].join("");
   }
@@ -296,6 +308,7 @@ export function bindBackup(root) {
     } else if (has("data-bk-no")) { endPick(); say(t("backup.stopped")); }
     else if (has("data-bk-go")) await replace(b);
     else if (has("data-bk-reload")) location.reload();
+    else if (has("data-bk-keep")) { store.remove("damaged"); await paintUndo(); }
     else if (has("data-bk-undo")) await askUndo(b.getAttribute("data-bk-undo"));
   });
   sec.addEventListener("change", (e) => {

@@ -186,6 +186,9 @@ jobs:
       - name: Locked backup (code and phrase, check, restore, undo, crash repair, a new phone, 375 px, light, dark, large text)
         if: always()
         run: python3 -I scripts/browser/test_backup_lock.py
+      - name: Backup review fixes (failed restore, Try again page, delete for good, damaged start, unlocked file, 375 px)
+        if: always()
+        run: python3 -I scripts/browser/test_backup_review.py
       - name: Safety net (storage answer and used space, backup reminder shown once and never over typing, Note a fault, 375 px, large text)
         if: always()
         run: python3 -I scripts/browser/test_safety.py

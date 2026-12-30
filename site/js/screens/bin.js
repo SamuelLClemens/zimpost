@@ -7,6 +7,7 @@ import * as pieces from "../lib/pieces.js";
 import * as log from "../lib/cal-log.js";
 import { esc } from "../lib/dom.js";
 import { t, d } from "../lib/i18n.js";
+import * as store from "../lib/store.js";
 
 const TYPES = ["todo", "shopping", "calendar"];
 const piece = (c) => pieces.handle(c.pieceId || `p-${c.cid}`, c.type, "log");
@@ -73,6 +74,13 @@ export async function render(root) {
     if (!b || !root.contains(b)) return;
     const act = b.dataset.act;
     const e = b.dataset.k ? find(b.dataset.k) : null;
+    // An unfinished restore needs its safety copy whole, so nothing is deleted for good until it is put right.
+    if (["ask-one", "ask-all", "yes-one", "yes-all"].includes(act) && (store.get("restoring") || store.onDisk("restoring"))) {
+      ask = null;
+      say = t("bin.restoring");
+      paint();
+      return;
+    }
     try {
       if (act === "ask-one" && e) { ask = { key: b.dataset.k }; say = ""; paint(); focusAfter(`[data-k="${CSS.escape(b.dataset.k)}"] [data-act="keep"]`); return; }
       if (act === "ask-all") { ask = { all: true }; say = ""; paint(); focusAfter('[data-act="keep"]'); return; }

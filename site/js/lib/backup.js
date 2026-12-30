@@ -19,6 +19,7 @@ import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
 import * as safety from "./safety-copy.js";
 import * as lock from "./backup-lock.js";
+import { isBlob, notesOf, clipsOf, recorded, keepRecordings } from "./safety-copy.js";
 
 export const FORMAT = "zimpost-backup";
 export const MAX_BYTES = 100 * 1024 * 1024;   // about 70 MB of recordings
@@ -41,7 +42,10 @@ const SHAPE = {
   look: (v) => v === "ring" || v === "line",
   skyPick: (v) => flat(v, (x) => typeof x === "string" && /^[a-z-]{1,30}$/.test(x)), // lib/sky-choice.js shows only names it knows
 };
-const MAX = { cards: 60, pieces: 2000, places: 40, calendars: 40 };
+// Far above real use. The writer and the reader share them, and the writer names what is over.
+const MAX = { cards: 500, pieces: 10000, places: 500, calendars: 200 };
+const MAX_FOLDS = 2000;
+const MAX_SETTING = 200000;
 const NOT_BACKUP = "That file is not a Zimpost backup. Nothing was changed.";
 
 const bad = (why) => Object.assign(new Error(why), { backup: true });
@@ -65,12 +69,7 @@ function clean(v, depth = 0) {
   throw bad("type");
 }
 
-// ---------- voice recordings: data.notes[].audio[].blob (lib/note-doc.js), the only Blobs in a piece
-const isBlob = (v) => typeof Blob === "function" && v instanceof Blob;
-const notesOf = (rec) => (rec && isObj(rec.data) && Array.isArray(rec.data.notes) ? rec.data.notes : []);
-const clipsOf = (n) => (n && Array.isArray(n.audio) ? n.audio : []);
-const recorded = (n) => clipsOf(n).filter((c) => c && isBlob(c.blob));
-
+// ---------- voice recordings (safety-copy.js finds them and keeps them)
 async function toMarker(blob) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let bin = "";
@@ -96,36 +95,6 @@ function unpackClips(rec) {
     }
   }
   return rec;
-}
-
-// The file's pieces plus every recording on this device that they lack: the clip, and where needed
-// the note, folder or piece that holds it. Recordings never change, so the device copy wins.
-function keepRecordings(filePieces, devicePieces) {
-  const out = filePieces.slice();
-  for (const dev of devicePieces) {
-    const voiced = notesOf(dev).filter((n) => recorded(n).length);
-    if (!voiced.length) continue;
-    const i = out.findIndex((p) => p.pid === dev.pid);
-    if (i < 0) { out.push({ ...dev, data: { ...dev.data, notes: voiced } }); continue; }
-    const data = isObj(out[i].data) ? out[i].data : {};
-    const notes = notesOf(out[i]).slice();
-    let folders = Array.isArray(data.folders) ? data.folders : [];
-    for (const mine of voiced) {
-      const j = notes.findIndex((n) => n && n.id === mine.id);
-      if (j < 0) {
-        notes.push(mine);
-        const f = (dev.data.folders || []).find((x) => x && x.id === mine.folder);
-        if (f && !folders.some((x) => x && x.id === f.id)) folders = [...folders, f];
-        continue;
-      }
-      const left = new Map(recorded(mine).map((c) => [c.id, c]));
-      const audio = clipsOf(notes[j]).map((c) => { const d = c && left.get(c.id); if (d) left.delete(c.id); return d || c; });
-      const flagged = "deleted" in notes[j] || "deleted" in mine;
-      notes[j] = { ...notes[j], audio: [...audio, ...left.values()], ...(flagged ? { deleted: notes[j].deleted === true && mine.deleted === true } : {}) };
-    }
-    out[i] = { ...out[i], data: { ...data, schema: 1, notes, ...(folders.length ? { folders } : {}) } };
-  }
-  return out;
 }
 
 const text = (v, max) => (typeof v === "string" && v.length <= max ? v : null);
@@ -184,7 +153,7 @@ function cleanCalendar(c) {
 
 // Folded headings: two lists of ids. An id may hold spaces (a topic), so only its length is capped.
 function cleanFolds(v) {
-  const ids = (list) => (list === undefined ? [] : listOf(list, 500, (x) => { if (!text(x, 120)) throw bad("fold"); return x; }));
+  const ids = (list) => (list === undefined ? [] : listOf(list, MAX_FOLDS, (x) => { if (!text(x, 120)) throw bad("fold"); return x; }));
   if (!isObj(v)) throw bad("fold");
   return { news: ids(v.news), sports: ids(v.sports) };
 }
@@ -241,6 +210,32 @@ export async function build(deps = {}, now = new Date(), report = {}) {
   return out;
 }
 
+// One setting as a restore reads it; throws when it cannot.
+function readSetting(k, value) {
+  const v = k === "foldN" ? cleanFolds(value) : clean(value);
+  if (JSON.stringify(v).length > MAX_SETTING) throw bad("setting");
+  return v;
+}
+
+// Names what would make a restore refuse the file, or "" when nothing is found.
+function culprit(file) {
+  const counts = [["cards", "cards on Home", file.layout.cards], ["pieces", "saved pieces", file.pieces],
+    ["places", "weather places", file.places], ["calendars", "calendars", file.calendars]];
+  for (const [key, word, list] of counts) if (list.length > MAX[key]) return `There are more than ${MAX[key]} ${word} on this phone, so no file was made.`;
+  const name = (v) => String((v && v.name) || "").slice(0, 40);
+  const checks = [
+    ...file.layout.cards.map((c) => [`The ${c && c.type} card on Home`, () => cleanCard(c)]),
+    ...file.pieces.map((p) => [`Something in your ${p && p.type} card`, () => cleanPiece(p)]),
+    ...file.places.map((p) => [`The weather place ${name(p)}`, () => cleanPlace(p)]),
+    ...file.calendars.map((c) => [`The calendar ${name(c)}`, () => cleanCalendar(c)]),
+    ...Object.entries(file.settings).map(([k, v]) => [`The setting ${k}`, () => readSetting(k, v)]),
+  ];
+  for (const [what, check] of checks) {
+    try { check(); } catch (err) { return `${what} is too large or cannot be read back, so no file was made.`; }
+  }
+  return "";
+}
+
 // Reads and checks a file's text. Returns { ok: true, data, counts } or { ok: false, why }.
 export function parse(raw) {
   if (typeof raw !== "string" || raw.length > MAX_BYTES) return { ok: false, why: "That file is too large to be a Zimpost backup. Nothing was changed." };
@@ -258,8 +253,7 @@ export function parse(raw) {
     if (top.settings !== undefined && !isObj(top.settings)) throw bad("settings");
     for (const k of SETTING_KEYS) {
       if (top.settings && top.settings[k] !== undefined) {
-        const v = k === "foldN" ? cleanFolds(top.settings[k]) : clean(top.settings[k]);
-        if (JSON.stringify(v).length > 20000) throw bad("setting");
+        const v = readSetting(k, top.settings[k]);
         if (!SHAPE[k] || SHAPE[k](v)) data.settings[k] = v;
       }
     }
@@ -302,12 +296,13 @@ function linkHolder(file) {
   return holds(file.settings, [CARD_LINK]) ? "settings" : "";
 }
 
-const MAX_CLIPS = 400;   // the header lists every part and is at most 4,096 bytes
+const MAX_CLIPS = 5000;   // the header lists every part and is at most 65,536 bytes
 const AUDIO = /^(audio\/[\w.+-]+|video\/(mp4|webm))?(;.*)?$/;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // Makes a locked file from what is on this phone and opens it again with `second` (the passphrase as typed the
-// second time), comparing item by item. Returns { bytes, counts, leftOut }. Throws { why } when it cannot.
+// second time), comparing item by item and reading it as a restore does. Returns { bytes, counts, leftOut,
+// leftWhy: "count" or "size" }. Throws { why } when it cannot.
 export async function buildLocked(passphrase, second, deps = {}, now = new Date(), app = "") {
   const store = deps.store || realStore;
   const pieces = deps.pieces || realPieces;
@@ -322,7 +317,9 @@ export async function buildLocked(passphrase, second, deps = {}, now = new Date(
 
   const clips = records.flatMap((rec) => notesOf(rec).flatMap(recorded));
   const bytes = clips.reduce((sum, c) => sum + c.blob.size, 0);
-  const leftOut = clips.length > MAX_CLIPS || bytes > max - 1024 * 1024 ? clips.length : 0;
+  const leftWhy = clips.length > MAX_CLIPS ? "count" : clips.length && bytes > max - 1024 * 1024 ? "size" : "";
+  const leftOut = leftWhy ? clips.length : 0;
+  if (leftOut) file.omitted = leftOut;   // the restore says so
   const blobs = [];
   file.recordings = [];
   for (const rec of records) {
@@ -331,7 +328,8 @@ export async function buildLocked(passphrase, second, deps = {}, now = new Date(
       for (const c of recorded(n)) {
         const data = new Uint8Array(await c.blob.arrayBuffer());
         const part = blobs.push(data);
-        file.recordings.push({ id: c.id, type: c.blob.type, length: data.length, part });
+        // A type a restore does not know is stored as none: the recording itself is kept.
+        file.recordings.push({ id: c.id, type: AUDIO.test(c.blob.type) ? c.blob.type : "", length: data.length, part });
         c.blob = { $part: part };
       }
     }
@@ -340,14 +338,19 @@ export async function buildLocked(passphrase, second, deps = {}, now = new Date(
   const size = new Blob([main]).size;
   if (size + (leftOut ? 0 : bytes) > max) throw tooLarge();
   // The same checks a restore makes: a file that could never be restored is not saved.
-  if (!parse(main).ok) throw stop("Something saved on this phone is too large or cannot be read back, so no file was made.");
+  const unread = "Something saved on this phone is too large or cannot be read back, so no file was made.";
+  const why = culprit(file);
+  if (why) throw stop(why);
+  if (!parse(main).ok) throw stop(unread);
   const made = await lock.lock(main, blobs, passphrase);
   let again = null;
   try { again = await lock.open(made, second); } catch (err) { again = null; }
   if (!again || again.main !== main || again.recordings.length !== blobs.length || !blobs.every((b, i) => same(b, again.recordings[i]))) {
     throw stop("The finished file did not open with what you typed, so it was thrown away. Try again.");
   }
-  return { bytes: made, leftOut, counts: countsOf(parse(main).data) };
+  const back = whole(again);
+  if (!back.ok) throw stop(unread);
+  return { bytes: made, leftOut, leftWhy, counts: back.counts };
 }
 
 const WHY = {
@@ -378,6 +381,20 @@ function attach(data, list, parts) {
   if (used !== parts.length) throw bad("recordings");
 }
 
+// An opened locked file, checked and with its recordings back: what a restore reads.
+function whole(got) {
+  const res = parse(got.main);
+  if (!res.ok) return res;
+  try {
+    const top = JSON.parse(got.main);
+    attach(res.data, top.recordings || [], got.recordings);
+    const omitted = Number.isInteger(top.omitted) && top.omitted > 0 ? top.omitted : 0;
+    return { ...res, locked: true, created: String(top.created || ""), recordings: got.recordings.length, omitted };
+  } catch (err) {
+    return { ok: false, why: "The backup file has something that cannot be read. Nothing was changed." };
+  }
+}
+
 const countClips = (records) => records.flatMap((rec) => notesOf(rec).flatMap(recorded)).length;
 
 // Reads a picked file's bytes. Returns { needsPassphrase: true } for a locked file without one, else what parse
@@ -395,15 +412,7 @@ export async function readFile(bytes, passphrase = null) {
   if (passphrase === null) return { ok: false, needsPassphrase: true };
   let got;
   try { got = await lock.open(sealed, passphrase); } catch (err) { return { ok: false, why: WHY[err.code] || WHY.damaged }; }
-  const res = parse(got.main);
-  if (!res.ok) return res;
-  try {
-    const top = JSON.parse(got.main);
-    attach(res.data, top.recordings || [], got.recordings);
-    return { ...res, locked: true, created: String(top.created || ""), recordings: got.recordings.length };
-  } catch (err) {
-    return { ok: false, why: "The backup file has something that cannot be read. Nothing was changed." };
-  }
+  return whole(got);
 }
 
 // How many recordings an old file lists as empty that this phone does not have either.
@@ -447,7 +456,9 @@ export async function undo(id, deps = {}) {
     let current;
     try { current = await present(store, pieces); } catch (err) { return { ok: false, why: UNREAD }; }
     const writes = Object.fromEntries(safety.CONFIG_KEYS.map((k) => [k, copy.config[k]]));
-    return safety.apply(keepRecordings(copy.pieces, current.pieces), writes, current, deps);
+    const res = await safety.apply(keepRecordings(copy.pieces, current.pieces), writes, current, deps);
+    if (res.ok && id === "yesterday" && store.get("damaged")) store.remove("damaged");
+    return res;
   });
 }
 

@@ -43,4 +43,5 @@ no longer exists. The wording of a user-facing privacy page stays with the inter
 Making, checking or restoring a backup calls no server. The file leaves the phone only through the share sheet or a
 download that the person starts. It is locked with AES-256-GCM under a key made from the person's code or phrase
 (PBKDF2, SHA-256, 600,000 rounds). Without the code a reader still sees the size, the time the file system gives it,
-the number of parts (one more than the number of voice recordings) and that it is a Zimpost backup.
+the number of parts (one more than the number of voice recordings), the size of each part (so the size of each voice
+note) and that it is a Zimpost backup.

@@ -4,7 +4,7 @@
 // pieces live in memory for this visit and the app keeps working.
 // Other open tabs hear about every change on a BroadcastChannel, so a list edited in one tab
 // shows in the other without a reload.
-import { markFailed, markOk, reasonOf } from "./save-state.js";
+import { markFailed, markOk, reasonOf, hold } from "./save-state.js";
 import { requestPersistence } from "./persist-request.js";
 const DB = "zimpost";
 const STORE = "pieces";
@@ -191,8 +191,19 @@ function firstWrite() {
   const day = new Date().toDateString();
   if (day !== gateDay) {
     gateDay = day;
-    gate = Promise.race([import("./safety-copy.js").then((m) => m.ensureDaily()), new Promise((done) => setTimeout(done, 2000))])
-      .catch(() => {}).then(() => { gate = null; });
+    gate = new Promise((done) => {
+      const events = typeof addEventListener === "function" && typeof document.addEventListener === "function";
+      const left = (e) => { if (e.type === "pagehide" || document.visibilityState === "hidden") end(); };
+      const end = () => {
+        clearTimeout(timer);
+        if (events) { document.removeEventListener("visibilitychange", left); removeEventListener("pagehide", left); }
+        gate = null;
+        done();
+      };
+      const timer = setTimeout(end, 2000);
+      if (events) { document.addEventListener("visibilitychange", left); addEventListener("pagehide", left); }
+      import("./safety-copy.js").then((m) => m.ensureDaily()).then(end, end);
+    });
   }
   return gate;
 }
@@ -206,21 +217,32 @@ export function handle(pid, type, kind) {
     },
     async write(value) {
       const wait = firstWrite();
-      if (wait) await wait;
-      const rec = (await getRecord(pid)) || newRecord(pid, type, kind);
-      rec.data = value;
-      rec.rev += 1;
-      rec.updated = Date.now();
-      await putRecord(rec);
-      announce(pid);
+      // Counts as unsaved while it waits, so an update does not reload the page under it.
+      const done = wait ? hold() : null;
+      try {
+        if (wait) await wait;
+        const rec = (await getRecord(pid)) || newRecord(pid, type, kind);
+        rec.data = value;
+        rec.rev += 1;
+        rec.updated = Date.now();
+        await putRecord(rec);
+        announce(pid);
+      } finally {
+        if (done) done();
+      }
     },
     // Atomic change; returns the data as saved. Use it for anything two tabs may change at once.
     async update(fn) {
       const wait = firstWrite();
-      if (wait) await wait;
-      const data = await updateRecord(pid, type, kind, fn);
-      announce(pid);
-      return data;
+      const done = wait ? hold() : null;
+      try {
+        if (wait) await wait;
+        const data = await updateRecord(pid, type, kind, fn);
+        announce(pid);
+        return data;
+      } finally {
+        if (done) done();
+      }
     },
     // Calls fn when another tab changed this piece. Returns a function that stops listening.
     onChange(fn) {
@@ -288,8 +310,13 @@ function copy(rec) {
 }
 
 // Replaces every piece with `records` in ONE transaction: it completes whole or not at all, so the
-// old pieces stay when anything fails. Returns true only when the new pieces are on disk.
-export async function replaceAll(records) {
+// old pieces stay when anything fails. Returns true only when the new pieces are on disk. With `expected` (the
+// records the caller read before), it compares pid, rev and updated of every record inside that transaction and
+// returns "changed", writing nothing, on any difference.
+const mark = (list) => list.map((r) => JSON.stringify([r.pid, r.rev, r.updated])).sort().join();
+
+export async function replaceAll(records, expected = null) {
+  let changed = false;
   const r = await withDb((db) => new Promise((resolve, reject) => {
     const t = db.transaction(STORE, "readwrite");
     const s = t.objectStore(STORE);
@@ -297,8 +324,18 @@ export async function replaceAll(records) {
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
     // a put that throws at once does not abort by itself, and the clear would then be committed alone
-    try { s.clear(); for (const rec of records) s.put(rec); } catch (err) { t.abort(); reject(err); }
+    const write = () => { try { s.clear(); for (const rec of records) s.put(rec); } catch (err) { t.abort(); reject(err); } };
+    if (!expected) { write(); return; }
+    const req = s.getAll();
+    req.onsuccess = () => {
+      const now = new Map((req.result || []).filter((x) => x && typeof x.pid === "string").map((x) => [x.pid, x]));
+      for (const pid of unsaved) if (memory.has(pid)) now.set(pid, memory.get(pid));
+      if (mark([...now.values()]) === mark(expected)) { write(); return; }
+      changed = true;
+      t.abort();
+    };
   }));
+  if (changed) return "changed";
   if (!r.ok) return false;
   const before = new Set(memory.keys());
   memory.clear();

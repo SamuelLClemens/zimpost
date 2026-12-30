@@ -8,7 +8,7 @@
 
 export const ROUNDS = 600000;
 const MAX_ROUNDS = 2000000;
-const MAX_HEADER = 4096;
+const MAX_HEADER = 65536;
 const MAGIC = "ZPLOCK01";
 const FORMAT = "zimpost-backup-locked";
 const TEXT_FORMAT = "zimpost-backup-locked-text";   // the same bytes as base64 in a .json file
@@ -39,11 +39,20 @@ export function prepare(text) {
   return code.length === CODE_LENGTH && [...code].every((ch) => ALPHABET.includes(ch)) ? code : s;
 }
 
-// Why an own phrase is not enough: "short", "repeated" or null.
+// Letters and keys that stand next to each other, in both directions.
+const RUNS = ["abcdefghijklmnopqrstuvwxyz", "01234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"]
+  .flatMap((run) => [run, [...run].reverse().join("")]);
+
+// Why an own phrase is not enough: "short", "repeated" (one pattern, with up to 3 characters after it), "few"
+// (under 5 different characters), "sequence" (most characters follow their neighbour, as in 123456) or null.
 export function phraseProblem(text) {
   const s = String(text || "").normalize("NFKC").trim();
+  const chars = [...s.toLowerCase()];
   if ([...s].length < MIN_PHRASE) return "short";
-  return /^([\s\S]+?)\1+$/.test(s.toLowerCase()) ? "repeated" : null;
+  if (/^([\s\S]+?)\1+[\s\S]{0,3}$/.test(s.toLowerCase())) return "repeated";
+  if (new Set(chars.filter((c) => c.trim())).size < 5) return "few";
+  const steps = chars.slice(1).filter((c, i) => RUNS.some((run) => run.includes(chars[i] + c))).length;
+  return steps >= (chars.length - 1) * 0.7 ? "sequence" : null;
 }
 
 function toBase64(bytes) {

@@ -53,10 +53,10 @@ Tests named `T..` go into `scripts/test_backup_lock.js` (logic) or `scripts/brow
 | No. | Attacker | Harm | Defence | Proof by test |
 |---|---|---|---|---|
 | 1 | Anyone who gets the file: cloud storage, a mail account, a lost laptop | Reads notes, money, places | The whole content is encrypted before the share sheet opens; only the header of 3.2 is readable | T1: a unique marker in every kind of piece; none appears in the file bytes, as text or as base64 |
-| 2 | The same person with fast hardware, guessing offline without limit | Opens a file with a weak passphrase | A generated 100-bit code is the default; an own phrase has a minimum; slow key derivation (3.1) | T2: short and repeated phrases are refused; the generator uses `crypto.getRandomValues` and 10,000 codes hold no repeat |
+| 2 | The same person with fast hardware, guessing offline without limit | Opens a file with a weak passphrase | A generated 100-bit code is the default; an own phrase has a minimum; slow key derivation (3.1) | T2: short, repeated, simple-run and few-character phrases are refused; the generator uses `crypto.getRandomValues` and 10,000 codes hold no repeat |
 | 3 | Finder of an old plain backup in Files or mail | Reads everything, whatever we lock now | Plain saving ends (D3); after a locked file is checked, one line asks the person to delete old files. The app cannot delete them | T3: no path in the shipped code saves plain backup text |
 | 4 | Finder of file and passphrase kept together | Opens it | The code is never in the file, its name, the share title or the share text. The screen says: keep them apart | T4: spy on `navigator.share`; title, name and text hold no part of the code |
-| 5 | Anyone reading logs, memory or storage later | Finds the passphrase or key | Never stored or logged; the key is non-extractable; fields are emptied on finish, cancel, leaving the page, and after 30 s hidden | T5: after a full run, search `localStorage`, every database, every cache and the console for the code |
+| 5 | Anyone reading logs, memory or storage later | Finds the passphrase or key | Never stored or logged; the key is non-extractable; fields are emptied on finish, cancel, leaving the page, and after 30 s hidden. A new code stays in memory until the file is made, the step is cancelled or the page is left (hiding the app does not drop it) | T5: after a full run, search `localStorage`, every database, every cache and the console for the code |
 | 6 | Reader of the backup, or a bug of ours | App key, calendar link or token rides along | `backup.js` never opens the secret store; calendars are copied field by field; the final text is searched for private-link patterns before it is locked, and a match stops the save and names the card | T6: seeded false secrets are absent after decryption; the secret database is never opened; a link planted in a card setting stops the save |
 | 7 | Person with the unlocked phone | Reads private layers through a backup | The vault goes in only when it was unlocked with its PIN in this visit and the switch is on, each time | T7: a locked vault or switch off gives a file with no private part |
 | 8 | Person looking into the phone's storage | Reads yesterday's items, also those "deleted for good" | Copies have the same protection as the live data and never hold the vault or secrets. "Delete for good" also erases from the copies (3.8) | T8: delete for good, then search both copies for the marker |
@@ -77,7 +77,7 @@ Tests named `T..` go into `scripts/test_backup_lock.js` (logic) or `scripts/brow
 | No. | Cause | Harm | Defence | Proof by test |
 |---|---|---|---|---|
 | 15 | Forgotten passphrase | The backup is worthless, for good | Said before the first save; the code is typed back before the file is made; "Check my backup" brings the loss to light while the phone still works | T15: the save cannot continue until the second entry opens the file |
-| 16 | A file that was never good (F1, F2, F3) | Found out only after the phone is lost | A strict read that fails loudly; limits checked on save; the finished file is opened again in memory and compared item by item before Share appears | T16: a failing database read stops the save; 2,001 pieces stop the save; a recording survives byte for byte |
+| 16 | A file that was never good (F1, F2, F3) | Found out only after the phone is lost | A strict read that fails loudly; limits checked on save; the finished file is opened again in memory and compared item by item before Share appears | T16: a failing database read stops the save; 10,001 pieces stop the save; a recording survives byte for byte |
 | 17 | Share sheet closed, or the target failed | The app claims a backup that does not exist | "Cancelled" is never recorded. A finished share proves only that the sheet accepted the file, so the screen says "handed over" and offers the check | T17: cancelled and failed shares leave `lastExport` unchanged |
 | 18 | Full phone while making a copy or restoring | Old data gone, new data not there | New before old: the old copy is deleted only after the new one is on disk; a restore starts only after the "before" copy is saved | T18: a quota error at each write; the old copy and live data are identical afterwards |
 | 19 | App closed or crashed in the middle of a restore (F4) | A mix of two states | A marker is written first; the next start puts the "before" copy back, then removes the marker | T19: stop at each step, start again; the state is all old or all new |
@@ -195,6 +195,21 @@ are in the file. The best check opens the file from the place where it was store
   promise to delete outranks a copy.
 - Room needed: about the size of the pieces for each copy, so up to three times today's use. Recordings make this large;
   real figures are unknown and measured in step 1.
+
+### 3.9 Changes after the independent security review (2026-12-30)
+
+- A restore or undo writes its copy as `next`. Only after it worked does `next` take the place of `before`, in one
+  transaction. A failure deletes `next`; `before` is never touched by a failed or interrupted try.
+- `restoring` holds the time of that copy. A start with the marker puts that copy back, keeping every recording and
+  every piece saved after that time. When it cannot, the app does not start: a page offers "Try again", and, when the
+  copy is gone, "Keep what is on this phone". "Delete for good" is refused meanwhile.
+- The replace step compares every piece with what was read, in the same transaction, and stops on any difference.
+- A window that another window's restore has made old writes no copy.
+- Limits: 500 cards, 500 places, 200 calendars, 10,000 pieces, 5,000 recordings, a 64 KB header. The save names
+  what is over. The number of recordings left out is stored in the file and said at restore.
+- A new stored field `damaged` (`myday.store`): set when a start cannot read the stored setup; it keeps `yesterday`
+  from being replaced until the person undoes to it or dismisses the notice.
+- Own phrase: also refused are a simple run of letters, digits or keys, and fewer than 5 different characters.
 
 ## 4. New stored fields, for the owner to approve one by one
 

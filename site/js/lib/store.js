@@ -4,20 +4,20 @@ import { markFailed, markOk, reasonOf } from "./save-state.js";
 const KEY = "myday.store";
 const SCHEMA = 14;
 
-// True when the stored text could not be read at this start: what is in memory is not the person's data.
-export let damaged = false;
-
 function load() {
   let raw = null;
   try {
     raw = localStorage.getItem(KEY);
     return migratePlaces(migrate(raw ? JSON.parse(raw) : {}));
   } catch (err) {
-    damaged = Boolean(raw);
     // A damaged store starts fresh, but the old text is kept beside it so nothing typed is lost
     // for good (it never leaves this device).
     try { if (raw) localStorage.setItem(KEY + ".damaged", scrubDamaged(raw)); } catch (err2) { /* storage full or blocked */ }
-    return migratePlaces(migrate({}));
+    const fresh = migrate({});
+    // Kept until the person has undone or dismissed it (Settings): the safety copy of an earlier day is the only
+    // good setup, and safety-copy.js does not replace it while this is set.
+    if (raw) fresh.damaged = true;
+    return migratePlaces(fresh);
   }
 }
 
