@@ -245,18 +245,27 @@ export function watch(pid, fn) {
 
 // Backup support (ZP-B1). Both functions touch only the "pieces" store of this module, nothing else.
 // Every piece record on this device: the copy on disk, with a newer in-memory copy (a write that did
-// not reach disk yet) winning over it. Returns a new array of plain records.
-export async function allRecords() {
+// not reach disk yet) winning over it. Returns a new array of plain records; a Blob (a voice recording)
+// is passed on as it is. `strict` throws when the disk cannot be read instead of answering from memory.
+export async function allRecords({ strict = false } = {}) {
   const r = await withDb((db) => new Promise((resolve, reject) => {
     const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
     req.onsuccess = () => resolve(req.result || []);
     req.onerror = () => reject(req.error);
   }));
+  if (strict && !r.ok) throw new Error("pieces cannot be read");
   const byPid = new Map();
   for (const rec of r.ok ? r.value : []) if (rec && typeof rec.pid === "string") byPid.set(rec.pid, rec);
   for (const pid of unsaved) if (memory.has(pid)) byPid.set(pid, memory.get(pid));
   if (!r.ok) for (const [pid, rec] of memory) byPid.set(pid, rec);
-  return [...byPid.values()].map((rec) => JSON.parse(JSON.stringify(rec)));
+  return [...byPid.values()].map(copy);
+}
+
+// A JSON copy, except that a Blob stays a Blob (JSON would turn it into {}).
+function copy(rec) {
+  const blobs = [];
+  const json = JSON.stringify(rec, (k, v) => (typeof Blob === "function" && v instanceof Blob ? { $kept: blobs.push(v) - 1 } : v));
+  return JSON.parse(json, (k, v) => (v && typeof v.$kept === "number" && blobs[v.$kept] ? blobs[v.$kept] : v));
 }
 
 // Replaces every piece with `records` in ONE transaction: it completes whole or not at all, so the
