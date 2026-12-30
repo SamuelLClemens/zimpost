@@ -1,13 +1,14 @@
 // Safety copies on this phone (MP-7, docs/mp-7-design.md 3.6 to 3.8). Database "zimpost-safety", kept apart
 // from "zimpost": "yesterday" (the state before today's first change), "before" (the state just before an undo or
-// a restore) and, only while one runs, "next" (that new state, before it takes the place of "before"). A copy
-// holds pieces with recordings and the setup; never a key, a calendar link,
-// a sign-in or the private vault, which live in stores this file does not open.
+// a restore), while one runs "next" (that state, before it takes the place of "before"), and "kept-..." (a copy
+// that had to give way, under its own name and offered in Settings). A copy holds pieces with recordings and the
+// setup; never a key, a calendar link, a sign-in or the private vault, which live in stores this file does not open.
 //
-// Rules that keep data: a copy is one put, so a full phone keeps the old one; nothing is replaced before the
-// "next" copy is on disk; "before" changes only after a restore worked, "next" taking its place in one
-// transaction; the store marker "restoring" (with the time of its copy) is written first, so a start after a
-// crash puts that copy back; while the marker is there no copy is overwritten, expired or deleted.
+// Rules that keep data: a copy is one put, so a full phone keeps the old one; a copy that may be the only one
+// holding something is kept under another name before anything takes its place; the store marker "restoring"
+// (with the time of its copy) is written first, so a start after a crash puts "next" back, or, when "next" has
+// already become "before", only finishes the settings; while the marker is there no copy is overwritten,
+// expired or deleted. Only "before" and the older "before" copies expire, 7 days after they were made.
 import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
 import { purge } from "./cal-log.js";
@@ -51,6 +52,29 @@ export function keepRecordings(filePieces, devicePieces) {
   return out;
 }
 
+// A recording an older app stored as text ({ $blob, type }) becomes a recording again, whatever its type says;
+// a type that is not audio or video is dropped, the bytes stay.
+export const AUDIO = /^(audio\/[\w.+-]+|video\/(mp4|webm))?(;.*)?$/;
+const isMarker = (m) => isObj(m) && typeof m.$blob === "string";
+const holdsMarker = (rec) => notesOf(rec).some((n) => clipsOf(n).some((c) => c && isMarker(c.blob)));
+export function unpackClips(rec) {
+  let unread = false;
+  for (const n of notesOf(rec)) {
+    for (const c of clipsOf(n)) {
+      const m = c && c.blob;
+      if (typeof Blob !== "function" || !isMarker(m)) continue;
+      let bin;
+      try { bin = atob(m.$blob); } catch (err) { unread = true; continue; }
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      c.blob = new Blob([bytes], { type: typeof m.type === "string" && AUDIO.test(m.type) ? m.type : "" });
+    }
+  }
+  if (unread) throw Object.assign(new Error("recording"), { backup: true });
+  return rec;
+}
+export const unpackKept = (records) => { for (const rec of records) { try { unpackClips(rec); } catch (err) { /* left as it is */ } } return records; };
+
 // The setup a copy holds, next to the pieces.
 export const CONFIG_KEYS = ["layout", "places", "place", "calendars", "units", "fmt", "quiz", "foldN", "lang", "wxUnits", "newsTextOnly", "foldS", "look", "skyPick"];
 const DB = "zimpost-safety";
@@ -88,6 +112,7 @@ const realCopies = {
   get: async (id) => (await run("readonly", (s) => s.get(id))) || null,
   put: (rec) => run("readwrite", (s) => s.put(rec)),
   del: (id) => run("readwrite", (s) => s.delete(id)),
+  keys: () => run("readonly", (s) => s.getAllKeys()),
   // "next" becomes "before" in one transaction: both happen, or neither.
   promote: () => run("readwrite", (s) => {
     const req = s.get("next");
@@ -130,30 +155,71 @@ export const trouble = { failed: false, keptDay: "", room: false };
 const full = (err) => Boolean(err) && err.name === "QuotaExceededError";
 // Another window restored: what this one holds is old, so it makes no copy from it.
 const held = (store) => Boolean(store.isHeld && store.isHeld());
-const drop = async (copies, id) => { try { await copies.del(id); } catch (err) { /* removed at a later start */ } };
 
-// Makes today's "yesterday" copy when there is none, and drops a "before" copy older than 7 days.
+const KEPT_ID = "kept-";
+const keptIds = async (copies) => (await copies.keys()).filter((id) => String(id).startsWith(KEPT_ID)).map(String);
+// The same copy always gets the same name, so keeping it twice makes one.
+const keepAs = (copies, rec, from, now) => copies.put({ ...rec, id: `${KEPT_ID}${from}-${rec.at}`, from, since: now });
+
+// A "next" that is left over: gone when it equals what is on the phone, else kept under its own name. Throws when
+// it cannot be read or moved, and it then stays where it is.
+async function retireNext({ store, pieces, copies }) {
+  const next = await copies.get("next");
+  if (!next) return;
+  const live = await pieces.allRecords({ strict: true });
+  if (fingerprint(next.pieces, next.config) !== fingerprint(live, configOf(store))) await keepAs(copies, next, "next", Date.now());
+  await copies.del("next");
+}
+
+// "next" becomes "before". The older "before" is kept unless the new one, or the phone, holds the same.
+async function promote(copies, live) {
+  const old = await copies.get("before");
+  const next = await copies.get("next");
+  if (old && next) {
+    const was = fingerprint(old.pieces, old.config);
+    if (was !== live && was !== fingerprint(next.pieces, next.config)) await keepAs(copies, old, "before", Date.now());
+  }
+  await copies.promote();
+}
+
+// Older app versions stored some recordings as text: they become recordings on the phone again. Once per start.
+const mended = new WeakSet();
+async function mend(pieces) {
+  if (mended.has(pieces)) return;
+  const records = await pieces.allRecords({ strict: true });
+  if (records.some(holdsMarker)) {
+    const fixed = unpackKept(await pieces.allRecords({ strict: true }));
+    if ((await pieces.replaceAll(fixed, records)) !== true) return;
+  }
+  mended.add(pieces);
+}
+
+const expired = (copy, now) => copy && now.getTime() - copy.at > BEFORE_MS;
+
+// Makes today's "yesterday" copy when there is none, and drops "before" copies older than 7 days.
 export function ensureDaily(deps = {}, now = new Date()) {
   const { store, pieces, copies } = using(deps);
   return locked(async () => {
     // Never from a half restored phone, and never from a window that holds old data.
     if (store.get("restoring") || held(store)) return false;
-    // A "next" without the marker is left over from a try that changed nothing.
-    await drop(copies, "next");
+    // A "next" without the marker is left over from a try that did not finish.
+    try { await retireNext({ store, pieces, copies }); } catch (err) { /* it stays, and no restore writes over it */ }
+    try { await mend(pieces); } catch (err) { /* tried again at the next start */ }
     try {
-      const before = await copies.get("before");
-      if (before && now.getTime() - before.at > BEFORE_MS) await copies.del("before");
+      if (expired(await copies.get("before"), now)) await copies.del("before");
+      const kept = await keptIds(copies);
+      for (const id of kept) if (id.startsWith(KEPT_ID + "before-") && expired(await copies.get(id), now)) await copies.del(id);
       const old = await copies.get("yesterday");
       const day = stamp(now);
       trouble.keptDay = old ? old.day : "";
       if (old && old.day === day) { trouble.failed = false; return false; }
-      // After a start that could not read the setup, the older copy stays until the person has undone or dismissed it.
-      if (old && store.get("damaged")) { trouble.failed = false; return false; }
-      // No older copy to keep: the flag has nothing to protect, and the copy made now is an ordinary one.
-      if (!old && store.get("damaged")) store.remove("damaged");
+      // No older copy to keep: the flag has nothing to protect.
+      if (!old && store.get("damaged") && !kept.some((id) => id.startsWith(KEPT_ID + "damaged-"))) store.remove("damaged");
       const records = await pieces.allRecords({ strict: true });
       // An empty read never replaces a copy that has something in it (cleared or damaged storage).
       if (!records.length && old && old.pieces.length) return false;
+      // The copy from before a start that could not read the setup is the good one: kept beside the daily ones.
+      if (old && store.get("damaged") && old.at < damagedAt(store)) await keepAs(copies, old, "damaged", now.getTime());
       const opening = day === pageDay && store.opening ? store.opening : null;
       await copies.put({ id: "yesterday", day, at: now.getTime(), config: configOf(store, opening), pieces: records });
       trouble.failed = false;
@@ -166,8 +232,29 @@ export function ensureDaily(deps = {}, now = new Date()) {
   });
 }
 
+// When the start that could not read the setup happened.
+export const damagedAt = (store) => (typeof store.get("damaged") === "number" ? store.get("damaged") : Infinity);
+
 export async function read(id, deps = {}) {
   try { return await using(deps).copies.get(id); } catch (err) { return null; }
+}
+
+// The kept copies, oldest first, for Settings.
+export async function keptCopies(deps = {}) {
+  const { copies } = using(deps);
+  try {
+    const all = await Promise.all((await keptIds(copies)).map((id) => copies.get(id)));
+    return all.filter(Boolean).sort((a, b) => a.at - b.at);
+  } catch (err) { return []; }
+}
+
+// The person removes a kept copy. Nothing else removes one that came from a failure.
+export function removeKept(id, deps = {}) {
+  const { store, copies } = using(deps);
+  return locked(async () => {
+    if (!String(id).startsWith(KEPT_ID) || store.get("restoring")) return false;
+    try { await copies.del(id); return true; } catch (err) { return false; }
+  });
 }
 
 // A comparable form of pieces and setup: a recording counts by its size and type.
@@ -197,6 +284,21 @@ const HALF = "Could not save everything. Close Zimpost and open it again: it the
 const HELD = "Zimpost was restored in another window. Close this one and open it again. Nothing was changed.";
 const CHANGED = "Something changed, try again. Nothing was changed.";
 
+const mark = (r) => JSON.stringify([r.pid, r.rev, r.updated]);
+
+// Puts a copy's pieces back over what a restore wrote (`wrote`, their marks). A piece saved since, and every
+// recording on the phone, stay. Used by the roll back and by the repair at start.
+async function putBack(pieces, was, wrote, since) {
+  const live = await pieces.allRecords({ strict: true });
+  const copied = new Set(was.map(mark));
+  const written = wrote && new Set(wrote);
+  const newer = live.filter((r) => (written ? !written.has(mark(r)) && !copied.has(mark(r)) : r.updated > since));
+  const merged = was.filter((p) => !newer.some((r) => r.pid === p.pid)).concat(newer);
+  // What only the restored file brought is still in that file, and is not mixed into the old data.
+  const own = written ? live.filter((r) => !written.has(mark(r))) : live;
+  return (await pieces.replaceAll(keepRecordings(merged, own), live)) === true;
+}
+
 // Replaces the pieces and writes the setup in `writes` (undefined: remove the key). `current` is what is on the
 // phone now, { config, pieces }; it becomes the "before" copy, and only when everything worked. Call inside locked().
 export async function apply(records, writes, current, deps = {}) {
@@ -205,45 +307,50 @@ export async function apply(records, writes, current, deps = {}) {
   if (store.get("restoring")) return { ok: false, why: HALF };
   const after = { ...current.config };
   for (const [k, v] of Object.entries(writes)) if (v === undefined) delete after[k]; else after[k] = v;
+  const result = fingerprint(records, after);
   // Nothing to change: the "before" copy is left as it is, so a second press cannot wipe it out.
-  if (fingerprint(records, after) === fingerprint(current.pieces, current.config)) return { ok: true, same: true };
+  if (result === fingerprint(current.pieces, current.config)) return { ok: true, same: true };
   const at = Date.now();
+  const set = Object.fromEntries(Object.entries(writes).filter(([, v]) => v !== undefined));
+  const unset = Object.keys(writes).filter((k) => writes[k] === undefined);
   try {
-    await copies.put({ id: "next", day: stamp(), at, config: current.config, pieces: current.pieces });
+    await retireNext({ store, pieces, copies });
+    await copies.put({ id: "next", day: stamp(), at, config: current.config, pieces: current.pieces, writes: { set, unset }, wrote: records.map(mark) });
   } catch (err) {
     return { ok: false, why: full(err) ? NO_ROOM : NO_COPY };
   }
-  const stop = async (why) => { store.remove("restoring"); await drop(copies, "next"); return { ok: false, why }; };
-  if (store.set("restoring", { yes: true, at }) === false) return stop(NO_ROOM);
+  const marker = { yes: true, at };
+  // Until the next start has put things right, nothing else is written over the pieces.
+  const half = () => { if (pieces.freeze) pieces.freeze(); return { ok: false, why: HALF }; };
+  // The copy goes only with the marker; a marker that would not go keeps its copy.
+  const end = async (why, retire) => {
+    if (store.remove("restoring") === false) { store.set("restoring", marker); return half(); }
+    try { if (retire) await retireNext({ store, pieces, copies }); else await copies.del("next"); } catch (err) { /* at a later start */ }
+    return { ok: false, why };
+  };
+  if (store.set("restoring", marker) === false) return end(NO_ROOM);
   // replaceAll refuses when a piece changed since `current` was read.
   const wrote = await pieces.replaceAll(records, current.pieces);
-  if (wrote !== true) return stop(wrote === "changed" ? CHANGED : KEPT);
+  if (wrote !== true) return end(wrote === "changed" ? CHANGED : KEPT);
   let done = writeConfig(store, writes);
   if (done) {
     // Read back before the marker goes.
-    try { done = fingerprint(await pieces.allRecords({ strict: true }), configOf(store)) === fingerprint(records, after); } catch (err) { done = false; }
+    try { done = fingerprint(await pieces.allRecords({ strict: true }), configOf(store)) === result; } catch (err) { done = false; }
   }
   if (done) {
-    try { await copies.promote(); } catch (err) { done = false; }
+    try { await promote(copies, result); } catch (err) { done = false; }
   }
   if (done) { store.remove("restoring"); return { ok: true }; }
   const old = Object.fromEntries(Object.keys(writes).map((k) => [k, current.config[k]]));
   const back = writeConfig(store, old);
-  if ((await pieces.replaceAll(current.pieces)) === true && back) return stop(KEPT);
-  return { ok: false, why: HALF };
+  let restored = false;
+  try { restored = await putBack(pieces, current.pieces, records.map(mark), at); } catch (err) { restored = false; }
+  return restored && back ? end(KEPT, true) : half();
 }
 
-// The copy an unfinished restore made: it carries the marker's time. Null when it is gone; throws when unread.
-async function copyOf(copies, marker) {
-  for (const id of ["next", "before"]) {
-    const copy = await copies.get(id);
-    if (copy && copy.at === marker.at) return copy;
-  }
-  return null;
-}
-
-// At start, after a restore that did not finish: that copy goes back. A piece saved after the marker's time and
-// every recording on the phone stay. Answers true when done, false to try again, "nocopy" when the copy is gone.
+// At start, after a restore that did not finish. A "next" copy with the marker's time: it did not finish, and the
+// copy goes back. A "before" copy with that time: it did finish, so only its settings are written again. Answers
+// true when done, false to try again, "nocopy" when the copy is gone.
 export function repair(deps = {}) {
   const { store, pieces, copies } = using(deps);
   return locked(async () => {
@@ -252,18 +359,22 @@ export function repair(deps = {}) {
     // Another window may have finished while this one waited for the lock: its data is then stale.
     if (store.onDisk && !store.onDisk("restoring")) { location.reload(); return true; }
     try {
-      const copy = await copyOf(copies, marker);
-      if (!copy) return "nocopy";
-      const live = await pieces.allRecords({ strict: true });
-      const newer = live.filter((r) => r.updated > marker.at);
-      const merged = copy.pieces.filter((p) => !newer.some((r) => r.pid === p.pid)).concat(newer);
-      if ((await pieces.replaceAll(keepRecordings(merged, live), live)) !== true) return false;
-      const writes = Object.fromEntries(CONFIG_KEYS.map((k) => [k, copy.config[k]]));
+      const next = await copies.get("next");
+      const unfinished = next && next.at === marker.at;
+      const copy = unfinished ? next : await copies.get("before");
+      if (!copy || copy.at !== marker.at) return "nocopy";
+      let writes;
+      if (unfinished) {
+        if (!(await putBack(pieces, copy.pieces, copy.wrote, marker.at))) return false;
+        writes = Object.fromEntries(CONFIG_KEYS.map((k) => [k, copy.config[k]]));
+      } else {
+        const todo = copy.writes || { set: {}, unset: [] };
+        writes = { ...todo.set, ...Object.fromEntries(todo.unset.map((k) => [k, undefined])) };
+      }
       if (!writeConfig(store, writes)) return false;
-      // A newer piece stands where an older one was: the copy stays as "before", so the older one can be brought back.
-      if (copy.id === "next" && newer.length) await copies.promote();
-      store.remove("restoring");
-      if (copy.id === "next" && !newer.length) await drop(copies, "next");
+      if (store.remove("restoring") === false) { store.set("restoring", marker); return false; }
+      // "before" is not touched. A "next" that holds what the phone does not is kept under its own name.
+      if (unfinished) { try { await retireNext({ store, pieces, copies }); } catch (err) { /* at a later start */ } }
       return true;
     } catch (err) {
       return false;
@@ -271,38 +382,41 @@ export function repair(deps = {}) {
   });
 }
 
-// The way out when the copy of an unfinished restore is gone: keep what is on the phone. Only the person asks for it.
+// The way out when the repair cannot be done: keep what is on the phone. Only the person asks for it. Every copy
+// stays; "next" is kept under its own name.
 export function keepLive(deps = {}) {
-  const { store, copies } = using(deps);
+  const { store, pieces, copies } = using(deps);
   return locked(async () => {
     const marker = store.get("restoring");
     if (!marker) return true;
-    try { if (await copyOf(copies, marker)) return false; } catch (err) { return false; }
-    store.remove("restoring");
+    if (store.remove("restoring") === false) { store.set("restoring", marker); return false; }
+    try { await retireNext({ store, pieces, copies }); } catch (err) { /* it stays as "next" until it can be read */ }
     return true;
   });
 }
 
-// "Delete for good": the items leave every copy too. When a copy cannot be rewritten, the copies go,
-// because a promise to delete outranks a copy. Refused while a restore is unfinished, as the copy is then needed.
-// Answers false when refused, or when even deleting failed.
+// "Delete for good": the items leave every copy too. A copy that cannot be rewritten goes, because a promise to
+// delete outranks a copy. Refused while a restore is unfinished, as the copy is then needed. Answers false when
+// refused, or when even deleting failed.
 export function forget(pid, ids, deps = {}) {
   const { store, copies } = using(deps);
   return locked(async () => {
     if (store.get("restoring")) return false;
-    const all = ["yesterday", "before", "next"];
-    try {
-      for (const id of all) {
+    let all = ["yesterday", "before", "next"];
+    let done = true;
+    try { all = all.concat(await keptIds(copies)); } catch (err) { done = false; }
+    for (const id of all) {
+      try {
         const copy = await copies.get(id);
         const rec = copy && copy.pieces.find((p) => p.pid === pid);
         if (!rec) continue;
         rec.data = purge(rec.data, ids);
         await copies.put(copy);
+      } catch (err) {
+        try { await copies.del(id); } catch (err2) { done = false; }
       }
-      return true;
-    } catch (err) {
-      try { for (const id of all) await copies.del(id); return true; } catch (err2) { return false; }
     }
+    return done;
   });
 }
 

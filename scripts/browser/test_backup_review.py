@@ -127,9 +127,45 @@ def main():
         c.ok(cdp.value("!document.querySelector('[data-repair-keep]')"), "F2: with the copy there, only Try again is offered")
         c.ok(cdp.value("document.documentElement.scrollWidth <= 376"), "F2: no sideways scroll at 375 px")
         shot(cdp, "12-repair-failed", "[data-repair]")
+        c.ok(h.wait_for(cdp, "performance.getEntriesByType('resource').some((e) => e.name.includes('asset-manifest.json'))", timeout=15), "R5: the stuck page looks for a new version")
         cdp.value("sessionStorage.removeItem('zpBreak'); document.querySelector('[data-repair-again]').click(); true")
         c.ok(h.wait_for(cdp, "!(%s).restoring && !!document.querySelector('#screen .wcard')" % STORE, timeout=25), "F2: Try again puts the data back and starts the app")
         c.ok(cdp.value(TEXTS, wait=True) == "p-r1=BEFORE", "F2: the copy is back")
+
+        # R5: a second failure in a row offers to keep what is here, with a warning, and every copy stays.
+        seed(cdp, "STUCK")
+        cdp.value(PUT_COPY + "('next', 6000)", wait=True)
+        cdp.value("(async () => { const s = await import('/js/lib/store.js'); s.set('restoring', {yes: true, at: 6000}); sessionStorage.setItem('zpBreak', '1'); return true; })()", wait=True)
+        cdp.call("Page.navigate", url=srv.url + "?r1")
+        c.ok(h.wait_for(cdp, "location.search === '?r1' && !!document.querySelector('[data-repair-again]')", timeout=25) and cdp.value("!document.querySelector('[data-repair-keep]')"), "R5: the first failure offers Try again only")
+        cdp.value("window.__old = true; true")
+        tb.click(cdp, "[data-repair-again]")
+        c.ok(h.wait_for(cdp, "!window.__old && !!document.querySelector('[data-repair-keep]') && !!document.querySelector('[data-repair-warn]')", timeout=25), "R5: the second one also offers to keep what is here, with a warning")
+        shot(cdp, "16-repair-second", "[data-repair]")
+        tb.click(cdp, "[data-repair-keep]")
+        c.ok(h.wait_for(cdp, "!(%s).restoring && !!document.querySelector('#screen .wcard')" % STORE, timeout=25), "R5: and the app starts")
+        copies = {row[0]: row[2] for row in cdp.value(COPIES, wait=True)}
+        c.ok("BEFORE" in copies.get("kept-next-6000", "") and cdp.value(TEXTS, wait=True) == "p-r1=STUCK", "R5: the copy stays, under its own name", str(sorted(copies)))
+        cdp.value("sessionStorage.removeItem('zpBreak'); true")
+
+        # R kept: Settings offers the kept copy, and removes it only after a confirm.
+        c.ok(settings(cdp, srv, "k"), "Settings opens")
+        c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-undo=\"kept-next-6000\"]')", timeout=15), "R kept: Settings offers it")
+        c.ok(cdp.value("document.documentElement.scrollWidth <= 376"), "R kept: no sideways scroll at 375 px")
+        shot(cdp, "17-kept", "#bk-undo")
+        tb.click(cdp, "[data-bk-drop=\"kept-next-6000\"]")
+        h.wait_for(cdp, "!!document.querySelector('[data-bk-drop-yes]')", timeout=10)
+        c.ok("kept-next-6000" in [row[0] for row in cdp.value(COPIES, wait=True)], "R kept: nothing goes before the confirm")
+        tb.click(cdp, "[data-bk-drop-yes]")
+        c.ok(h.wait_for(cdp, "!document.querySelector('[data-bk-undo=\"kept-next-6000\"]') && /copy was removed/.test(document.querySelector('#bk-status').textContent)", timeout=10), "R kept: then it is removed")
+
+        # R8: a recording stored as text on the phone becomes a recording at the next start.
+        cdp.value("""(async () => { const p = await import('/js/lib/pieces.js'); const all = await p.allRecords();
+          all.push({pid: 'p-mark', type: 'notes', sid: 'me', owner: 'me', schema: 1, rev: 1, level: 'private', grants: [], kind: 'doc', updated: 1,
+            data: {schema: 1, notes: [{id: 'n1', text: 'm', rev: 1, created: 1, updated: 1, audio: [{id: 'cl-m', type: 'video/mp4', ms: 1, created: 1, blob: {$blob: btoa('abc'), type: 'video/mp4'}}]}]}});
+          return p.replaceAll(all); })()""", wait=True)
+        booted(cdp, srv, "m")
+        c.ok(h.wait_for(cdp, "(async () => { const p = await import('/js/lib/pieces.js'); const r = (await p.allRecords()).find((x) => x.pid === 'p-mark'); const b = r && r.data.notes[0].audio[0].blob; return b instanceof Blob && b.size === 3 && b.type === 'video/mp4'; })()", timeout=20), "R8: it is repaired on the phone")
 
         # F8: the copy is gone. The page says so and offers to keep what is here.
         seed(cdp, "LIVE")
@@ -163,11 +199,11 @@ def main():
         cdp.value("localStorage.setItem('myday.store', '{damaged text'); true")
         booted(cdp, srv, "e")
         booted(cdp, srv, "f")
-        c.ok(cdp.value("(%s).damaged === true" % STORE), "F7: the flag is still set at the next start")
+        c.ok(cdp.value("(%s).damaged > 0" % STORE), "F7: the flag is still set at the next start")
         c.ok(settings(cdp, srv, "g"), "Settings opens")
         c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-damaged]')", timeout=15), "F7: Settings says what happened")
         copies = {row[0]: row[1] for row in cdp.value(COPIES, wait=True)}
-        c.ok(copies.get("yesterday") == 1000, "F7: the earlier copy was not replaced", str(copies))
+        c.ok(copies.get("kept-damaged-1000") == 1000 and copies.get("yesterday", 0) > 1000, "F7: the earlier copy is kept beside today's", str(copies))
         shot(cdp, "14-damaged", "#bk-undo")
         tb.click(cdp, "[data-bk-keep]")
         c.ok(h.wait_for(cdp, "!document.querySelector('[data-bk-damaged]') && !(%s).damaged" % STORE, timeout=10), "F7: dismissing ends it")
@@ -208,6 +244,17 @@ def main():
         c.ok(cdp.value("/not locked/.test(document.querySelector('#backup').textContent) && /7 days/.test(document.querySelector('#backup').textContent)"), "F10: the card says copies are not locked, and for how long one is kept")
         cdp.value("location.hash = '#/privacy'; true")
         c.ok(h.wait_for(cdp, "/the size of each one/.test(document.querySelector('#screen').textContent) && /copies are not locked/.test(document.querySelector('#screen').textContent)", timeout=10), "F10: the privacy page says the same, and that each voice note size shows")
+
+        # R4: after a half done restore nothing more is written to the pieces on disk.
+        booted(cdp, srv, "h")
+        out = cdp.value("""(async () => { const p = await import('/js/lib/pieces.js'), save = await import('/js/lib/save-state.js');
+          await p.handle('p-r9', 'notes', 'doc').write({text: 'SAVED'});
+          p.freeze();
+          await p.handle('p-r9', 'notes', 'doc').write({text: 'AFTER'});
+          await p.handle('p-r9', 'notes', 'doc').update((d) => ({text: d.text + '+MORE'}));
+          const disk = await new Promise((res) => { const r = indexedDB.open('zimpost'); r.onsuccess = () => { const q = r.result.transaction('pieces').objectStore('pieces').get('p-r9'); q.onsuccess = () => { r.result.close(); res(q.result.data.text); }; }; });
+          return [disk, (await p.handle('p-r9', 'notes', 'doc').read()).text, save.isPending()]; })()""", wait=True)
+        c.ok(out == ["SAVED", "AFTER+MORE", True], "R4: a frozen page keeps the change on screen as not saved, and leaves the disk", str(out))
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

@@ -19,7 +19,7 @@ import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
 import * as safety from "./safety-copy.js";
 import * as lock from "./backup-lock.js";
-import { isBlob, notesOf, clipsOf, recorded, keepRecordings } from "./safety-copy.js";
+import { isBlob, notesOf, clipsOf, recorded, keepRecordings, AUDIO, unpackClips, unpackKept } from "./safety-copy.js";
 
 export const FORMAT = "zimpost-backup";
 export const MAX_BYTES = 100 * 1024 * 1024;   // about 70 MB of recordings
@@ -79,21 +79,6 @@ async function toMarker(blob) {
 
 async function packClips(rec) {
   for (const n of notesOf(rec)) for (const c of recorded(n)) c.blob = await toMarker(c.blob);   // rec is a copy
-  return rec;
-}
-
-function unpackClips(rec) {
-  for (const n of notesOf(rec)) {
-    for (const c of clipsOf(n)) {
-      const m = c && c.blob;
-      if (typeof Blob !== "function" || !isObj(m) || typeof m.$blob !== "string" || !/^audio\//.test(m.type)) continue;
-      let bin;
-      try { bin = atob(m.$blob); } catch (err) { throw bad("recording"); }
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-      c.blob = new Blob([bytes], { type: m.type });
-    }
-  }
   return rec;
 }
 
@@ -297,7 +282,6 @@ function linkHolder(file) {
 }
 
 const MAX_CLIPS = 5000;   // the header lists every part and is at most 65,536 bytes
-const AUDIO = /^(audio\/[\w.+-]+|video\/(mp4|webm))?(;.*)?$/;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // Makes a locked file from what is on this phone and opens it again with `second` (the passphrase as typed the
@@ -308,7 +292,7 @@ export async function buildLocked(passphrase, second, deps = {}, now = new Date(
   const pieces = deps.pieces || realPieces;
   const max = deps.max || MAX_BYTES;
   let records;
-  try { records = await pieces.allRecords({ strict: true }); } catch (err) { throw stop("Your saved data could not be read, so no file was made. Close Zimpost, open it and try again."); }
+  try { records = unpackKept(await pieces.allRecords({ strict: true })); } catch (err) { throw stop("Your saved data could not be read, so no file was made. Close Zimpost, open it and try again."); }
   const file = gather(store, records, now);
   file.version = 2;
   file.app = app;
@@ -425,9 +409,7 @@ const UNREAD = "Your current data could not be read, so it was not replaced. Not
 
 // What is on this phone now, recordings stored as text by an older app turned back into recordings.
 async function present(store, pieces) {
-  const records = await pieces.allRecords({ strict: true });
-  for (const rec of records) { try { unpackClips(rec); } catch (err) { /* left as it is */ } }
-  return { config: safety.configOf(store), pieces: records };
+  return { config: safety.configOf(store), pieces: unpackKept(await pieces.allRecords({ strict: true })) };
 }
 
 // Writes a checked backup over what is on this phone, keeping it first as the "before" copy (safety-copy.js).
@@ -457,7 +439,8 @@ export async function undo(id, deps = {}) {
     try { current = await present(store, pieces); } catch (err) { return { ok: false, why: UNREAD }; }
     const writes = Object.fromEntries(safety.CONFIG_KEYS.map((k) => [k, copy.config[k]]));
     const res = await safety.apply(keepRecordings(copy.pieces, current.pieces), writes, current, deps);
-    if (res.ok && id === "yesterday" && store.get("damaged")) store.remove("damaged");
+    // Back to a copy from before the start that could not read the setup: the flag has done its work.
+    if (res.ok && store.get("damaged") && copy.at < safety.damagedAt(store)) store.remove("damaged");
     return res;
   });
 }

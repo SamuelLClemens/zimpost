@@ -25,21 +25,22 @@ const dup = (records) => records.map((r) => {
 });
 const rec = (pid, data, updated = 1) => ({ pid, type: "notes", sid: "me", owner: "me", schema: 1, rev: 1, level: "private", grants: [], kind: "doc", updated, data });
 const mkStore = (d = {}) => {
-  const s = { d, fail: "", held: false, isHeld: () => s.held, get: (k, f = null) => (k in d ? d[k] : f), set: (k, v) => { if (s.fail === k) return false; d[k] = J(v); return true; }, remove: (k) => { delete d[k]; return true; } };
+  const s = { d, fail: "", held: false, isHeld: () => s.held, get: (k, f = null) => (k in d ? d[k] : f), set: (k, v) => { if (s.fail === k) return false; d[k] = J(v); return true; }, remove: (k) => { delete d[k]; return !(s.stick && k === "restoring"); } };
   return s;
 };
 const mkPieces = (recs) => {
   let all = dup(recs);
   const sig = (list) => JSON.stringify(list.map((r) => [r.pid, r.rev, r.updated]).sort());
-  const p = { refuse: 0, get all() { return all; }, set all(v) { all = dup(v); },
+  const p = { refuse: 0, after: null, frozen: false, freeze: () => { p.frozen = true; }, get all() { return all; }, set all(v) { all = dup(v); },
     allRecords: async () => dup(all),
-    replaceAll: async (r, expected) => { if (p.refuse > 0) { p.refuse -= 1; return false; } if (expected && sig(expected) !== sig(all)) return "changed"; all = dup(r); return true; } };
+    replaceAll: async (r, expected) => { if (p.refuse > 0) { p.refuse -= 1; return false; } if (expected && sig(expected) !== sig(all)) return "changed"; all = dup(r); if (p.after) { const f = p.after; p.after = null; f(); } return true; } };
   return p;
 };
 const mkCopies = () => {
   const all = new Map();
   const out = (r) => (r ? { ...r, config: J(r.config), pieces: dup(r.pieces) } : null);
   const c = { all, fail: new Set(), during: null,
+    keys: async () => [...all.keys()],
     get: async (id) => { if (c.fail.has("get")) throw new Error("x"); return out(all.get(id)); },
     put: async (r) => { if (c.fail.has("put:" + r.id)) { const e = new Error("full"); e.name = "QuotaExceededError"; throw e; } all.set(r.id, out(r)); if (c.during) c.during(); },
     del: async (id) => { if (c.fail.has("del")) throw new Error("x"); all.delete(id); },
@@ -49,6 +50,8 @@ const mkCopies = () => {
 const rig = (recs, d = { layout: { schema: 1, mode: "stack", cards: [] }, places: [], calendars: [] }) => ({ store: mkStore(d), pieces: mkPieces(recs), copies: mkCopies() });
 const has = (v, word) => JSON.stringify(v).includes(word);
 const inCopies = (x, word) => has([...x.copies.all.values()], word);
+const under = (x, word) => [...x.copies.all].filter(([, v]) => has(v, word)).map(([k]) => k);
+const keptAs = (x, word) => under(x, word).some((k) => k.startsWith("kept-"));
 const fileData = (word) => ({ layout: { schema: 1, mode: "grid", cards: [] }, pieces: [rec("p-1", { text: word })], places: [], calendars: [], settings: {} });
 const putCopy = (x, id, recs, at = Date.now()) => x.copies.all.set(id, { id, day: "x", at, config: J(x.store.d), pieces: dup(recs) });
 
@@ -90,7 +93,7 @@ await group("F1 held", async () => {
 await group("F2", async () => {
   const x = rig([rec("p-1", { text: "OLD" })]);
   const at = 1000;
-  putCopy(x, "before", [rec("p-1", { text: "OLD" })], at);
+  putCopy(x, "next", [rec("p-1", { text: "OLD" })], at);
   x.store.d.restoring = { yes: true, at };
   x.pieces.refuse = 1;
   ok((await safety.repair(x)) === false && x.store.d.restoring, "F2 a failed repair answers false and keeps the marker");
@@ -116,7 +119,7 @@ await group("F2 newer live piece keeps the old one reachable", async () => {
   putCopy(x, "next", [rec("p-1", { text: "PRE-RESTORE" })], at);
   x.store.d.restoring = { yes: true, at };
   ok((await safety.repair(x)) === true && has(x.pieces.all, "EDITED-ON-TOP"), "F2 the newer live piece wins");
-  ok(has(x.copies.all.get("before"), "PRE-RESTORE"), "F2 and the copy of it stays as before");
+  ok(keptAs(x, "PRE-RESTORE"), "F2 and the copy of it stays under its own name");
 });
 
 // F3: a write that lands while the copy is written is never replaced
@@ -170,8 +173,8 @@ await group("F6", async () => {
 
 // F7: the "damaged" flag outlives the start that set it, and yesterday stays
 await group("F7", async () => {
-  ok(store.get("damaged") === true, "F7 the flag is in the store");
-  ok(JSON.parse(disk["myday.store"]).damaged === true, "F7 and on disk, for the next start");
+  ok(store.get("damaged") > 0, "F7 the flag is in the store");
+  ok(JSON.parse(disk["myday.store"]).damaged > 0, "F7 and on disk, for the next start");
   const x = rig([rec("p-1", { text: "A" })]);
   x.copies.all.set("yesterday", { id: "yesterday", day: "2020-01-01", at: 1, config: { places: ["GOODPLACES"] }, pieces: [] });
   x.store.d.damaged = true;
@@ -204,7 +207,7 @@ await group("F8", async () => {
   const z = rig([]);
   z.store.d.restoring = { yes: true, at: 9 };
   z.copies.fail.add("get");
-  ok((await safety.repair(z)) === false && (await safety.keepLive(z)) === false && z.store.d.restoring, "F8 copies that cannot be read are not 'missing'");
+  ok((await safety.repair(z)) === false && z.store.d.restoring, "F8 copies that cannot be read are not 'missing'");
 });
 
 // F10: omitted recordings are recorded in the file; phrases; the reason a copy failed
@@ -226,6 +229,113 @@ await group("F10 trouble", async () => {
   x.copies.fail.add("get");
   await safety.ensureDaily(x);
   ok(safety.trouble.failed && safety.trouble.room === false, "F10 another failure does not blame room");
+});
+
+// ---------- second review
+// R1: the roll back after a failed read back keeps what was saved meanwhile
+await group("R1", async () => {
+  const x = rig([rec("p-1", { text: "MINE" })]);
+  x.pieces.after = () => { x.pieces.all = [...x.pieces.all, rec("p-9", { text: "TYPED" }, Date.now() + 5)]; };
+  const r = await backup.restore(fileData("FILE"), x);
+  ok(!r.ok && has(x.pieces.all, "TYPED") && has(x.pieces.all, "MINE") && !has(x.pieces.all, "FILE"), "R1 rolled back, and the new piece stays", JSON.stringify(r));
+});
+
+// R2: a marker that matches "before" is a finished restore: settings are written again, pieces stay
+await group("R2", async () => {
+  const x = rig([rec("p-1", { text: "FILE" })]);
+  await safety.ensureDaily(x);
+  putCopy(x, "before", [rec("p-1", { text: "ORIGINAL" })]);
+  x.store.stick = true;
+  const r = await backup.undo("before", x);
+  x.store.stick = false;
+  x.store.d.restoring = x.store.d.restoring || { yes: true, at: x.copies.all.get("before").at };   // the removal never reached the disk
+  x.store.d.layout = { schema: 1, mode: "half", cards: [] };
+  ok(r.ok && (await safety.repair(x)) === true && has(x.pieces.all, "ORIGINAL"), "R2 repair leaves the restored pieces", JSON.stringify(x.pieces.all.map((p) => p.data)));
+  ok(x.store.d.layout.mode === "stack" && !x.store.d.restoring && inCopies(x, "FILE"), "R2 writes the settings again, ends the marker and keeps the way back");
+});
+
+// R3: a leftover "next" without the marker is never deleted unread
+await group("R3", async () => {
+  const x = rig([rec("p-1", { text: "MINE" })]);
+  putCopy(x, "next", [rec("p-1", { text: "ONLY-HERE" })], 50);
+  const get = x.copies.get;
+  x.copies.get = async (id) => { if (id === "next") throw new Error("unreadable"); return get(id); };
+  await safety.ensureDaily(x);
+  ok(x.copies.all.has("next"), "R3 an unreadable one is left");
+  const refused = await backup.restore(fileData("FILE"), x);
+  ok(!refused.ok && has(x.copies.all.get("next"), "ONLY-HERE"), "R3 and no restore writes over it", JSON.stringify(refused));
+  x.copies.get = get;
+  await safety.ensureDaily(x);
+  ok(keptAs(x, "ONLY-HERE") && !x.copies.all.has("next"), "R3 a different one is kept under its own name", under(x, "ONLY-HERE").join());
+  putCopy(x, "next", x.pieces.all, 60);
+  await safety.ensureDaily(x);
+  ok(!x.copies.all.has("next") && !x.copies.all.has("kept-next-60"), "R3 one equal to the phone goes");
+});
+
+// R4: repair never writes over "before"; piece writes stop after the HALF answer
+await group("R4", async () => {
+  const at = 5000;
+  const x = rig([rec("p-1", { text: "ORIGINAL" }), rec("p-2", { text: "TYPED-AFTER-HALF" }, at + 9)]);
+  putCopy(x, "before", [rec("p-1", { text: "ORIGINAL" })], 100);
+  putCopy(x, "next", [rec("p-1", { text: "PRE-UNDO" })], at);
+  x.store.d.restoring = { yes: true, at };
+  ok((await safety.repair(x)) === true && has(x.copies.all.get("before"), "ORIGINAL"), "R4 before is not replaced");
+  const y = rig([rec("p-1", { text: "MINE" })]);
+  y.pieces.after = () => { y.pieces.replaceAll = async () => false; };
+  y.store.fail = "layout";
+  const r = await backup.restore(fileData("FILE"), y);
+  ok(!r.ok && y.pieces.frozen, "R4 after the half answer no piece is written", JSON.stringify(r));
+});
+
+// R6: daily copies go on while "damaged" is set; the good copy is kept beside them
+await group("R6", async () => {
+  const x = rig([rec("p-1", { text: "MINE" })]);
+  x.copies.all.set("yesterday", { id: "yesterday", day: "old", at: 1, config: { places: ["GOODPLACES"] }, pieces: [] });
+  x.store.d.damaged = 1000;
+  for (const d of ["2026-12-31", "2027-01-01", "2027-01-09", "2027-02-20"]) await safety.ensureDaily(x, new Date(d + "T10:00:00"));
+  ok(x.copies.all.get("yesterday").day === "2027-02-20", "R6 today's copy is made", x.copies.all.get("yesterday").day);
+  ok(under(x, "GOODPLACES").join() === "kept-damaged-1", "R6 the good one is kept, once", under(x, "GOODPLACES").join());
+  const r = await backup.undo("kept-damaged-1", x);
+  ok(r.ok && !x.store.d.damaged, "R6 going back to it ends the flag", JSON.stringify(r));
+});
+
+// R7: "next" goes only when the marker really went
+await group("R7", async () => {
+  const x = rig([rec("p-1", { text: "MINE" })]);
+  x.pieces.refuse = 1;
+  x.store.stick = true;
+  const r = await backup.restore(fileData("FILE"), x);
+  ok(!r.ok && x.copies.all.has("next") && x.store.d.restoring && x.pieces.frozen, "R7 the copy and the marker stay together", JSON.stringify(r));
+});
+
+// Copies that give way are kept, expire like "before" when they were one, and "delete for good" reaches them
+await group("R-kept", async () => {
+  const x = rig([rec("p-1", { text: "FIRST" })]);
+  await backup.restore(fileData("SECOND"), x);
+  await backup.restore(fileData("THIRD"), x);
+  ok(keptAs(x, "FIRST") && has(x.copies.all.get("before"), "SECOND"), "R-kept a second restore keeps the older before", under(x, "FIRST").join());
+  putCopy(x, "kept-next-5", [rec("p-1", { text: "FAILURE-COPY" })], 5);
+  await safety.ensureDaily(x, new Date(Date.now() + 8 * 86400000));
+  ok(!inCopies(x, "FIRST") && keptAs(x, "FAILURE-COPY"), "R-kept a restore copy goes after 7 days; one from a failure stays");
+  const log = { ...rec("p-todo", { ops: [{ op: "add", id: "a", at: 1, item: { text: "SECRET-ITEM" } }] }), kind: "log" };
+  putCopy(x, "kept-next-6", [log], 6);
+  ok(await safety.forget("p-todo", ["a"], x) && !inCopies(x, "SECRET-ITEM"), "R-kept delete for good reaches kept copies");
+  ok(await safety.removeKept("kept-next-5", x) && !x.copies.all.has("kept-next-5") && !(await safety.removeKept("before", x)), "R-kept the person can remove a kept copy, and only a kept one");
+});
+
+// R8: any recording stored as text becomes a recording again, in a file and already on the phone
+await group("R8", async () => {
+  const marker = (type) => ({ schema: 1, notes: [{ id: "n1", text: "t", audio: [{ id: "cl-1", blob: { $blob: btoa("voicebytes"), type } }] }] });
+  for (const [type, want] of [["video/mp4", "video/mp4"], ["video/webm", "video/webm"], ["", ""], ["text/html", ""]]) {
+    const res = backup.parse(JSON.stringify({ format: backup.FORMAT, version: 2, layout: { cards: [] }, pieces: [rec("p-n", marker(type))], places: [], calendars: [] }));
+    const blob = res.ok && res.data.pieces[0].data.notes[0].audio[0].blob;
+    ok(blob instanceof Blob && blob.type === want && blob.size === 10, "R8 " + JSON.stringify(type) + " from a file", res.why);
+  }
+  const x = rig([rec("p-n", marker("video/mp4"))]);
+  const made = await backup.buildLocked(PHRASE, PHRASE, x);
+  ok((await backup.readFile(made.bytes, PHRASE)).recordings === 1, "R8 a marker on the phone is saved as a recording");
+  await safety.ensureDaily(x);
+  ok(x.pieces.all[0].data.notes[0].audio[0].blob instanceof Blob, "R8 and is repaired on the phone");
 });
 
 print(bad === 0 ? "test_backup_review: all passed (" + n + " checks)" : bad + " FAILED of " + n);

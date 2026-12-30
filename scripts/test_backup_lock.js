@@ -46,7 +46,7 @@ const mkPieces = (recs) => {
 };
 const mkCopies = () => {
   const all = new Map();
-  const c = { all, fail: new Set(), get: async (id) => { if (c.fail.has("get")) throw new Error("x"); const r = all.get(id); return r ? { ...r, config: JSON.parse(JSON.stringify(r.config)), pieces: dup(r.pieces) } : null; },
+  const c = { all, fail: new Set(), keys: async () => [...all.keys()], get: async (id) => { if (c.fail.has("get")) throw new Error("x"); const r = all.get(id); return r ? { ...r, config: JSON.parse(JSON.stringify(r.config)), pieces: dup(r.pieces) } : null; },
     put: async (r) => { if (c.fail.has("put:" + r.id)) throw new Error("QuotaExceededError"); all.set(r.id, { ...r, config: JSON.parse(JSON.stringify(r.config)), pieces: dup(r.pieces) }); },
     del: async (id) => { if (c.fail.has("del")) throw new Error("x"); all.delete(id); },
     promote: async () => { if (!all.has("next")) throw new Error("x"); all.set("before", { ...all.get("next"), id: "before" }); all.delete("next"); } };
@@ -249,7 +249,7 @@ for (const stopAt of ["restoring", "replaceAll", "layout", "places", "calendars"
   ok(!x.store.d.restoring, "T19 the marker is gone after " + stopAt);
 }
 
-// T8: delete for good reaches both copies; when a copy cannot be rewritten both go
+// T8: delete for good reaches both copies; a copy that cannot be rewritten goes
 const log = rec("p-todo", "todo", { schema: 1, ops: [{ id: "a", op: "add", text: "MARKERgone", at: 1 }, { id: "a", op: "del", at: 2 }, { id: "b", op: "add", text: "stays", at: 3 }] });
 const f = { copies: mkCopies() };
 await f.copies.put({ id: "yesterday", day: "2030-01-01", at: 1, config: {}, pieces: [log] });
@@ -262,7 +262,8 @@ for (const id of ["yesterday", "before"]) {
 await f.copies.put({ id: "yesterday", day: "2030-01-01", at: 1, config: {}, pieces: [log] });
 f.copies.fail.add("put:yesterday");
 ok(await safety.forget("p-todo", ["a"], f), "T8 forget with a failing rewrite");
-eq(f.copies.all.size, 0, "T8 both copies are deleted when one cannot be rewritten");
+eq([...f.copies.all.keys()].join(), "before", "T8 the copy that cannot be rewritten is deleted, the rewritten one stays");
+ok(!JSON.stringify(f.copies.all.get("before")).includes("MARKERgone"), "T8 and holds the item no more");
 
 // old plain file: recordings it does not hold are counted
 const plainOld = JSON.parse(await backup.build({ store: mkStore(seedStore()), pieces: mkPieces([note()]) }));

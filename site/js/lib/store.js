@@ -15,8 +15,8 @@ function load() {
     try { if (raw) localStorage.setItem(KEY + ".damaged", scrubDamaged(raw)); } catch (err2) { /* storage full or blocked */ }
     const fresh = migrate({});
     // Kept until the person has undone or dismissed it (Settings): the safety copy of an earlier day is the only
-    // good setup, and safety-copy.js does not replace it while this is set.
-    if (raw) fresh.damaged = true;
+    // good setup, and safety-copy.js keeps it beside the daily ones while this is set. The value is that start's time.
+    if (raw) fresh.damaged = Date.now();
     return migratePlaces(fresh);
   }
 }

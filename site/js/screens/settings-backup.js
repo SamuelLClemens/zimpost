@@ -94,10 +94,11 @@ export function bindBackup(root) {
   let picked = null;      // { bytes, check } a picked file that waits for its passphrase
   let pending = null;     // checked data waiting for the confirm tap
   let undoId = "";
+  let dropId = "";        // a kept copy that waits for the confirm tap
 
   const showLines = () => { el("#bk-last").innerHTML = lastHtml(); el("#bk-checked").innerHTML = checkedHtml(); };
   const endFlow = () => { code = ""; ready = null; flow.innerHTML = ""; delete flow.dataset.dirty; };
-  const endPick = () => { picked = null; pending = null; undoId = ""; box.innerHTML = ""; };
+  const endPick = () => { picked = null; pending = null; undoId = ""; dropId = ""; box.innerHTML = ""; };
   const empty = () => sec.querySelectorAll("input[data-bk-a], input[data-bk-b], input[data-bk-pass]").forEach((i) => { i.value = ""; });
   current = { empty, reset: () => { empty(); endFlow(); endPick(); say(""); } };
 
@@ -241,19 +242,23 @@ export function bindBackup(root) {
     await paintUndo();
   }
 
-  // The two safety copies, named by the time each was made.
+  // The safety copies, named by the time each was made: the two usual ones, and any that had to give way.
   async function paintUndo() {
-    const [yesterday, before] = await Promise.all([safety.read("yesterday"), safety.read("before")]);
+    const [yesterday, before, kept] = await Promise.all([safety.read("yesterday"), safety.read("before"), safety.keptCopies()]);
     const rows = [
       yesterday ? button(t("backup.undoDay", { when: when(yesterday.at) }), 'data-bk-undo="yesterday"') : "",
       before ? button(t("backup.undoBefore", { when: when(before.at) }), 'data-bk-undo="before"') : "",
+      ...kept.map((c) => `${button(t("backup.undoKept", { when: when(c.at) }), `data-bk-undo="${esc(c.id)}"`)}${
+        c.from === "before" ? "" : ` ${button(t("backup.drop", { when: when(c.at) }), `data-bk-drop="${esc(c.id)}"`)}`}`),
     ].filter(Boolean);
+    // The copy from before the start that could not read the setup.
+    const good = store.get("damaged") ? kept.find((c) => c.from === "damaged") || (yesterday && yesterday.at < safety.damagedAt(store) ? yesterday : null) : null;
     const day = (yesterday && yesterday.day) || safety.trouble.keptDay;
     const noCopy = !day ? t("backup.noCopyNone") : t(safety.trouble.room ? "backup.noCopyRoom" : "backup.noCopy", { day });
     el("#bk-undo").innerHTML = [
       store.get("restoring") ? `<p class="hint" role="alert">${esc(t("backup.half"))}</p>` : "",
       safety.trouble.failed ? `<p class="hint" role="alert">${esc(noCopy)}</p>` : "",
-      store.get("damaged") && yesterday ? `<p class="hint" role="alert" data-bk-damaged>${esc(t("backup.damaged", { when: when(yesterday.at) }))}</p>
+      good ? `<p class="hint" role="alert" data-bk-damaged>${esc(t("backup.damaged", { when: when(good.at) }))}</p>
         ${actions(button(t("backup.keepNow"), "data-bk-keep"))}` : "",
       rows.length ? `<div class="wl-tools">${rows.join("")}</div>` : "",
     ].join("");
@@ -271,6 +276,18 @@ export function bindBackup(root) {
       ${before && id !== "before" ? `<p class="hint">${esc(t("backup.dropsBefore"))}</p>` : ""}
       ${table([[t("backup.now"), now], [t("backup.inCopy"), backup.copyCounts(copy)]])}
       ${actions(button(t("backup.goBack"), "data-bk-go", true), button(t("backup.cancel"), "data-bk-no"))}`;
+    say(t("backup.nothingYet"));
+    box.querySelector("[data-bk-no]").focus();
+  }
+
+  async function askDrop(id) {
+    endFlow();
+    endPick();
+    const copy = await safety.read(id);
+    if (!copy) { await paintUndo(); return; }
+    dropId = id;
+    box.innerHTML = `<p class="hint" role="alert">${esc(t("backup.dropAsk", { when: when(copy.at) }))}</p>
+      ${actions(button(t("backup.dropYes"), "data-bk-drop-yes"), button(t("backup.cancel"), "data-bk-no", true))}`;
     say(t("backup.nothingYet"));
     box.querySelector("[data-bk-no]").focus();
   }
@@ -310,6 +327,13 @@ export function bindBackup(root) {
     else if (has("data-bk-reload")) location.reload();
     else if (has("data-bk-keep")) { store.remove("damaged"); await paintUndo(); }
     else if (has("data-bk-undo")) await askUndo(b.getAttribute("data-bk-undo"));
+    else if (has("data-bk-drop")) await askDrop(b.getAttribute("data-bk-drop"));
+    else if (has("data-bk-drop-yes") && dropId) {
+      const gone = await safety.removeKept(dropId);
+      endPick();
+      say(t(gone ? "backup.dropped" : "backup.dropFailed"));
+      await paintUndo();
+    }
   });
   sec.addEventListener("change", (e) => {
     if (!e.target.matches("[data-bk-reveal]")) return;

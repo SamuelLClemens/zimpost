@@ -47,7 +47,7 @@ const mkPieces = (recs) => {
 };
 
 // The safety copies (lib/safety-copy.js) in memory: no database is opened here.
-const mkCopies = () => { const all = new Map(); return { all, get: async (id) => all.get(id) || null, put: async (r) => { all.set(r.id, r); }, del: async (id) => { all.delete(id); }, promote: async () => { all.set("before", { ...all.get("next"), id: "before" }); all.delete("next"); } }; };
+const mkCopies = () => { const all = new Map(); return { all, keys: async () => [...all.keys()], get: async (id) => all.get(id) || null, put: async (r) => { all.set(r.id, r); }, del: async (id) => { all.delete(id); }, promote: async () => { all.set("before", { ...all.get("next"), id: "before" }); all.delete("next"); } }; };
 
 // ---------- round trip
 const s1 = mkStore(seed), p1 = mkPieces(seedPieces);

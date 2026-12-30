@@ -180,7 +180,7 @@ def main():
 
         # ---------- a restore that stopped half way is put right at the next start
         c.ok(cdp.value("""(async () => { const p = await import('/js/lib/pieces.js'), s = await import('/js/lib/store.js');
-          const at = await new Promise((res) => { const r = indexedDB.open('zimpost-safety'); r.onsuccess = () => { const q = r.result.transaction('copies').objectStore('copies').get('before'); q.onsuccess = () => { r.result.close(); res(q.result.at); }; }; });
+          const at = await new Promise((res) => { const r = indexedDB.open('zimpost-safety'); r.onsuccess = () => { const t = r.result.transaction('copies', 'readwrite'), s2 = t.objectStore('copies'); let when; const q = s2.get('before'); q.onsuccess = () => { when = q.result.at; s2.put(Object.assign(q.result, {id: 'next'})); }; t.oncomplete = () => { r.result.close(); res(when); }; }; });
           await p.replaceAll([]); s.set('places', []); s.set('restoring', {yes: true, at}); return true; })()""", wait=True) is True, "made a half restored phone")
         c.ok(settings(cdp, srv, "d"), "started again")
         h.wait_for(cdp, "!JSON.parse(localStorage.getItem('myday.store')).restoring", timeout=20)

@@ -84,8 +84,14 @@ async function withDb(work) {
   return { ok: false };
 }
 
+// MP-7: after a restore that is left half done, nothing is written until the next start has put it right: a change
+// stays in memory and shows as "Not saved".
+let frozen = false;
+export function freeze() { frozen = true; }
+
 // Writes that only reached memory go to IndexedDB as soon as it answers again.
 async function flushUnsaved(db) {
+  if (frozen) return;
   for (const pid of [...unsaved]) {
     const rec = memory.get(pid);
     try {
@@ -118,6 +124,7 @@ async function getRecord(pid) {
 async function putRecord(record) {
   requestPersistence();
   memory.set(record.pid, record);
+  if (frozen) { unsaved.add(record.pid); syncState(); return; }
   const r = await withDb(async (db) => {
     await tx(db, "readwrite", (s) => s.put(record));
     unsaved.delete(record.pid);
@@ -150,7 +157,8 @@ async function updateRecord(pid, type, kind, fn) {
     unsaved.add(pid);
     return next.data;
   };
-  if (unsaved.has(pid)) {
+  if (frozen) await getRecord(pid);   // the change starts from what is saved, not from an empty piece
+  if (frozen || unsaved.has(pid)) {
     const data = inMemory();
     await withDb((db) => flushUnsaved(db));
     syncState();
@@ -255,6 +263,7 @@ export function handle(pid, type, kind) {
       if (await getRecord(pid)) return;
       const rec = newRecord(pid, type, kind);
       if (!memory.has(pid)) memory.set(pid, rec);
+      if (frozen) return;
       const db = await openDb();
       if (!db) return;
       try {

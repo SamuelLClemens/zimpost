@@ -148,7 +148,11 @@ let repaired = !store.get("restoring");
 const maybe = () => { if (!started && repaired && (got.secrets || capped.secrets) && (got.strings || capped.strings)) start(); };
 if (!repaired) {
   const mended = (res) => {
-    if (res === true) { repaired = true; maybe(); return; }
+    if (res === true) {
+      try { sessionStorage.removeItem("zpRepairTries"); } catch (err) { /* nothing was counted */ }
+      repaired = true; maybe(); return;
+    }
+    startUpdates();   // a fixed version must reach a phone that is stuck here
     stringsReady.then(() => import("./lib/repair-page.js")).then((m) => m.show(root, res === "nocopy"));
   };
   import("./lib/safety-copy.js").then((m) => m.repair()).then(mended, () => mended(false));

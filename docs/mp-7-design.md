@@ -191,24 +191,32 @@ are in the file. The best check opens the file from the place where it was store
 - A new copy is written beside the old one; only then is the old one removed. A full phone keeps the old copy, and
   Settings says "No room for a new safety copy. The copy of 27 December is kept."
 - If the "before" copy cannot be written, undo and restore stop with "No room to do this safely. Nothing was changed."
-- "Delete for good" in the bin also erases the item from both copies. If that fails, both copies are deleted, because a
-  promise to delete outranks a copy.
+- "Delete for good" in the bin also erases the item from every copy. A copy that cannot be rewritten is deleted,
+  because a promise to delete outranks a copy.
 - Room needed: about the size of the pieces for each copy, so up to three times today's use. Recordings make this large;
   real figures are unknown and measured in step 1.
 
 ### 3.9 Changes after the independent security review (2026-12-30)
 
-- A restore or undo writes its copy as `next`. Only after it worked does `next` take the place of `before`, in one
-  transaction. A failure deletes `next`; `before` is never touched by a failed or interrupted try.
-- `restoring` holds the time of that copy. A start with the marker puts that copy back, keeping every recording and
-  every piece saved after that time. When it cannot, the app does not start: a page offers "Try again", and, when the
-  copy is gone, "Keep what is on this phone". "Delete for good" is refused meanwhile.
+- A restore or undo writes its copy as `next`. Only after it worked does `next` take the place of `before`.
+- A copy that has to give way is kept under its own name (`kept-...`) and offered in Settings: the older `before`
+  (it expires 7 days after it was made, like `before`), a `next` left over by a try that did not finish, and the
+  copy from before a damaged start. The last two stay until the person removes them.
+- `restoring` holds the time of the copy. A start with the marker and a `next` of that time puts `next` back, keeping
+  every recording and every piece saved since. A marker that matches `before` means the restore finished: only the
+  settings are written again. When repair cannot run, the app does not start: a page offers "Try again" and checks
+  for a new version; after a second failure, or when the copy is gone, it also offers "Keep what is on this phone",
+  which leaves the copies. "Delete for good" is refused while the marker is there.
+- The roll back after a failed read back uses the same merge as repair. After a half done restore no piece is
+  written until the next start.
+- A recording stored as text by an older app becomes a recording again, whatever its type says: in a file, in a new
+  backup, and on the phone at the next start.
 - The replace step compares every piece with what was read, in the same transaction, and stops on any difference.
 - A window that another window's restore has made old writes no copy.
 - Limits: 500 cards, 500 places, 200 calendars, 10,000 pieces, 5,000 recordings, a 64 KB header. The save names
   what is over. The number of recordings left out is stored in the file and said at restore.
-- A new stored field `damaged` (`myday.store`): set when a start cannot read the stored setup; it keeps `yesterday`
-  from being replaced until the person undoes to it or dismisses the notice.
+- A new stored field `damaged` (`myday.store`): the time of a start that could not read the stored setup. Daily
+  copies go on; the good copy is kept beside them until the person goes back to it or dismisses the notice.
 - Own phrase: also refused are a simple run of letters, digits or keys, and fewer than 5 different characters.
 
 ## 4. New stored fields, for the owner to approve one by one
