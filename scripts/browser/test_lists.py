@@ -84,7 +84,7 @@ CAL = """(() => {
   return {
     strip: strip.map(__t.box), pressed: strip.filter((b) => b.getAttribute('aria-pressed') === 'true').length,
     dots: strip.map((b) => b.querySelectorAll('.cal-dot').length),
-    agendaFirst: !!(panel && grid && (panel.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    sheetAfter: !!(panel && grid && (grid.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING)),
     items, nowText: now ? now.textContent.trim() : null, nowColor: now ? __t.ratio(getComputedStyle(now).color, __t.bg(now)) : 0,
     hrCount: hrs.length, hrWrapped: hrs.filter((e) => e.getBoundingClientRect().height > lh(e) * 1.5).length, hrOutside: hrs.filter((e) => { const r = e.getBoundingClientRect(); return r.left < gut.left - 1 || r.right > gut.right + 1; }).length, hrOverlap,
     hrLabels: hrs.slice(0, 3).map((e) => e.textContent.trim()), hrSize: hrs.length ? getComputedStyle(hrs[0]).fontSize : null,
@@ -262,7 +262,7 @@ def main():
             c.ok(sum(1 for d in m["dots"] if d) >= 1, "a day with an event shows a dot", str(m["dots"]))
         else:
             c.ok(width >= 1024, "the strip is hidden only on a wide card", str(m["strip"]))
-        c.ok(m["agendaFirst"], "the agenda comes before the hour grid")
+        c.ok(m["sheetAfter"], "the day sheet comes under the hour grid (CAL-G)")
         c.ok(m["items"] == ["cal-item", "cal-now", "cal-item"], "the Now line sits between the two events", str(m["items"]))
         c.ok(bool(m["nowText"]) and m["nowText"].startswith("Now ") and m["nowColor"] >= 4.5, "the Now line reads Now and keeps 4.5:1", f"{m['nowText']} {m['nowColor']}")
         c.ok(m["hrCount"] == 23 and m["hrWrapped"] == 0 and m["hrOutside"] == 0 and m["hrOverlap"] == 0, "hour labels: 23, none wrapped, none outside the hour column, none overlapping", str(m))
