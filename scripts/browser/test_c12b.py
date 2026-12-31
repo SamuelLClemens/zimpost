@@ -52,7 +52,7 @@ def main():
             c.ok(shape["h"] >= 10 and shape["role"] == "status" and shape["label"] == "Loading weather", "shapes have height and one status name", str(shape))
         c.ok(cdp.value("!document.querySelector('.skeleton')"), "the bare 'Loading weather...' text is gone")
         # Pressed state: hold the mouse on the first visible button; the filter dims.
-        r = cdp.value("(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && !x.disabled); if (!b) return null; b.scrollIntoView({block: 'center'}); const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; })()")
+        r = cdp.value("(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && !x.disabled && getComputedStyle(x).visibility === 'visible'); if (!b) return null; b.scrollIntoView({block: 'center'}); const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; })()")
         c.ok(bool(r), "a button is on screen")
         if r:
             cdp.call("Input.dispatchMouseEvent", type="mouseMoved", x=r[0], y=r[1])

@@ -7,6 +7,7 @@
 // Touches only host and ctx.
 import { esc } from "../lib/dom.js";
 import * as sd from "../lib/stocks-data.js";
+import { chartNote, isOld } from "../lib/stocks-note.js";
 
 export const manifest = {
   id: "stocks",
@@ -91,16 +92,18 @@ export async function render(host, ctx) {
     let chart;
     if (range === "day") chart = sd.rangeSvg(it) || '<p class="stk-cap">Today\'s range is not available.</p>';
     else chart = sd.historySvg(pts) || '<p class="stk-cap">A line needs three days of closing readings on this phone.</p>';
-    const cap = range === "day" ? "Today, low to high" : pts.length ? `Closing readings on this phone, ${esc(pts[0][0])} to ${esc(pts[pts.length - 1][0])}` : "";
+    const cap = esc(chartNote(range, it, pts, fetchedAt));
     return `<section class="stk-page" aria-label="${esc(sym)}">
       <p class="stk-top"><span class="stk-bigsym">${esc(sym)}</span>${doc.names[sym] ? `<span class="stk-bigname">${esc(doc.names[sym])}</span>` : ""}</p>
       <p class="stk-big">${esc(sd.fmtPrice(it.price))}</p>
       <p class="stk-dir is-${ch.dir}"><span class="stk-arrow" aria-hidden="true">${mk.arrow}</span><span class="nw-sr">${mk.word} </span><span class="stk-chg">${esc(ch.text)}</span><span class="stk-when">today</span></p>
       <div class="stk-seg" role="group" aria-label="Range">${sd.RANGES.map((r) => `<button class="stk-segb" type="button" data-act="range" data-range="${r[0]}" aria-pressed="${r[0] === range}">${r[1]}</button>`).join("")}</div>
       ${chart}${cap ? `<p class="stk-cap">${cap}</p>` : ""}
-      <p class="stk-info">${DISCLAIMER}${fetchedAt ? ` Source: Finnhub, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p>
+      <p class="stk-info">${DISCLAIMER}${sourceText()}</p>
     </section>`;
   }
+
+  const sourceText = () => (fetchedAt ? `${isOld(fetchedAt) ? " These readings are old." : ""} Source: Finnhub, as of ${esc(sd.asOf(fetchedAt))}.` : "");
 
   function suggHtml() {
     const list = matches.length ? `<ul class="stk-sugg" aria-label="Matching companies">${matches.map((m) => `<li><button class="stk-hit" type="button" data-act="pick" data-sym="${esc(m.symbol)}" data-name="${esc(m.name)}"><span class="stk-sym">${esc(m.symbol)}</span><span class="stk-hit-name">${esc(m.name)}</span></button></li>`).join("")}</ul>` : "";
@@ -109,11 +112,12 @@ export async function render(host, ctx) {
 
   function rowHtml(sym, it) {
     const x = `<button class="btn-quiet stk-x" type="button" data-act="del" data-sym="${esc(sym)}" aria-label="Remove ${esc(sym)}">Remove</button>`;
-    if (!it) return `<li class="stk-row">${label(sym)}<span class="stk-na">${busy ? "Loading" : "No reading yet"}</span>${x}</li>`;
-    if (it.error) return `<li class="stk-row">${label(sym)}<span class="stk-na">${it.error === "no_data" ? "No data for this symbol" : "Could not load"}</span>${x}</li>`;
+    const chip = (dir) => `<span class="lr-chip" aria-hidden="true">${sd.dirMark(dir).arrow}</span>`;
+    if (!it) return `<li class="stk-row">${chip("flat")}${label(sym)}<span class="stk-na">${busy ? "Loading" : "No reading yet"}</span>${x}</li>`;
+    if (it.error) return `<li class="stk-row">${chip("flat")}${label(sym)}<span class="stk-na">${it.error === "no_data" ? "No data for this symbol" : "Could not load"}</span>${x}</li>`;
     const ch = sd.fmtChange(it);
     const more = full() ? detailHtml(it) : "";
-    return `<li class="stk-row">${label(sym)}<span class="stk-px">${esc(sd.fmtPrice(it.price))}</span>
+    return `<li class="stk-row">${chip(ch.dir)}${label(sym)}<span class="stk-px">${esc(sd.fmtPrice(it.price))}</span>
       <span class="stk-ch is-${ch.dir}">${esc(ch.text)}</span>${x}${more}</li>`;
   }
 
@@ -151,7 +155,7 @@ export async function render(host, ctx) {
     const draft = text ? text.value : "";
     const hadFocus = text && document.activeElement === text;
     const map = byKey();
-    const list = doc.picks.length ? `<ul class="stk-list">${doc.picks.map((s) => rowHtml(s, map.get(s))).join("")}</ul>` : '<p class="stk-cap">No picks yet. Type a company name, then tap it in the list.</p>';
+    const list = doc.picks.length ? `<ul class="stk-list lr-sheet">${doc.picks.map((s) => rowHtml(s, map.get(s))).join("")}</ul>` : '<p class="stk-cap">No picks yet. Type a company name, then tap it in the list.</p>';
     const msg = problem ? `<p class="stk-note" role="alert">${esc(problem)}</p>` : "";
     root.innerHTML = `<form class="stk-add" autocomplete="off">
       <label class="lst-sr" for="${uid}">Company name or ticker symbol</label>
@@ -162,7 +166,7 @@ export async function render(host, ctx) {
       <div class="stk-opt"><label for="${uid}-i">Indicator (your setting)</label>
         <select id="${uid}-i" data-act="sma"><option value="0">Off</option>${sd.SMA_CHOICES.map((n) => `<option value="${n}"${doc.sma === n ? " selected" : ""}>${n}-day average</option>`).join("")}</select></div>
       <div class="stk-foot"><button class="btn-quiet" type="button" data-act="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing..." : "Refresh"}</button>
-      <p class="stk-info">${DISCLAIMER}${fetchedAt ? ` Source: Finnhub, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p></div>`;
+      <p class="stk-info">${DISCLAIMER}${sourceText()}</p></div>`;
     const t2 = root.querySelector("input[type='text']");
     t2.value = draft;
     mark();

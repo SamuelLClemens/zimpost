@@ -57,22 +57,30 @@ export async function render(host, ctx) {
     }
   };
 
-  function eventHtml(e) {
-    return `<li class="spt-ev"><span class="spt-t spt-home">${esc(e.home)}</span><span class="spt-sc">${esc(sd.scoreText(e))}</span><span class="spt-t spt-away">${esc(e.away)}</span><span class="spt-st">${e.status === "Final" ? "Final" : esc(sd.whenText(e))}</span></li>`;
+  // Two team lines, home first: a colour mark, the short name and, when final, the score.
+  function eventHtml(e, league) {
+    const scored = e.status === "Final" && e.homeScore !== null;
+    const team = (cls, name, score, other) => {
+      const short = sd.shortName(name, league);
+      const shown = short === name ? esc(name) : `<span aria-hidden="true">${esc(short)}</span><span class="lst-sr">${esc(name)}</span>`;
+      const won = scored && Number(score) > Number(other) ? " is-won" : "";
+      return `<span class="spt-mark spt-c${sd.teamColour(name)}" aria-hidden="true"></span><span class="spt-t ${cls}${won}" dir="auto">${shown}</span><span class="spt-sc${won}">${scored ? esc(String(score)) : ""}</span>`;
+    };
+    return `<li class="spt-ev">${team("spt-home", e.home, e.homeScore, e.awayScore)}${team("spt-away", e.away, e.awayScore, e.homeScore)}<span class="spt-st">${e.status === "Final" ? "Final" : esc(sd.whenText(e))}</span></li>`;
   }
 
   function leagueHtml(id, it) {
     const x = `<button class="btn-quiet spt-x" type="button" data-act="del" data-id="${esc(id)}" aria-label="Stop following ${esc(sd.leagueName(id))}">Remove</button>`;
     const shut = folds.folded("sports").has(id);
     const head = `<div class="spt-head"><h3 class="spt-lg"><button type="button" class="sec-fold" data-act="lg-fold" data-id="${esc(id)}" aria-expanded="${!shut}">${esc(sd.leagueName(id))}</button></h3>${x}</div>`;
-    const box = (body) => `<section class="spt-box">${head}<div${shut ? " hidden" : ""}>${body}</div></section>`;
+    const box = (body) => `<section class="spt-box lr-sheet">${head}<div${shut ? " hidden" : ""}>${body}</div></section>`;
     if (!it) return box(`<p class="spt-na">${busy ? "Loading" : "No scores yet"}</p>`);
     if (it.error) return box('<p class="spt-na">Could not load this league.</p>');
     const results = (it.results || []).slice(0, full() ? 10 : 3);
     const fixtures = (it.fixtures || []).slice(0, full() ? 3 : 1);
     return box(`
-      ${results.length ? `<p class="spt-cap">${esc(it.label || "Results")}</p><ul class="spt-list">${results.map(eventHtml).join("")}</ul>` : '<p class="spt-na">No recent results.</p>'}
-      ${fixtures.length ? `<p class="spt-cap">Next</p><ul class="spt-list">${fixtures.map(eventHtml).join("")}</ul>` : ""}`);
+      ${results.length ? `<p class="spt-cap">${esc(it.label || "Results")}</p><ul class="spt-list">${results.map((e) => eventHtml(e, id)).join("")}</ul>` : '<p class="spt-na">No recent results.</p>'}
+      ${fixtures.length ? `<p class="spt-cap">Next</p><ul class="spt-list">${fixtures.map((e) => eventHtml(e, id)).join("")}</ul>` : ""}`);
   }
 
   // A repaint replaces the card body; a fold button that had the focus gets it back.
@@ -95,7 +103,7 @@ export async function render(host, ctx) {
       <button class="btn" type="submit">Follow</button></form>`;
     root.innerHTML = `${add}${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${problem ? `<p class="hint" role="alert">${esc(problem)}</p>` : ""}${doc.leagues.length ? folds.foldBarHtml(esc(t("home.foldAll")), esc(t("home.openAll"))) : ""}${list}
       <div class="spt-foot"><button class="btn-quiet" type="button" data-act="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing..." : "Refresh"}</button>
-      <p class="spt-info">${DISCLAIMER}${fetchedAt ? ` Source: TheSportsDB, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p></div>`;
+      <p class="spt-info">${DISCLAIMER}${fetchedAt ? `${sd.isOld(fetchedAt) ? " These scores are old." : ""} Source: TheSportsDB, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p></div>`;
     ctx.summary(sd.headline(doc.leagues, items, fetchedAt), false, !doc.leagues.length);
   }
 

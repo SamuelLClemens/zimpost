@@ -3,7 +3,8 @@
 import { build, typeOf, regionOf, SECTIONS, TOP_LIMIT } from "../site/js/lib/news-sections.js";
 import "./jsc_strings.js";
 import { group } from "../site/js/lib/news-group.js";
-import { rank, emptyPrefs } from "../site/js/lib/news-rank.js";
+import { rank, newest, normalise, reset, emptyPrefs } from "../site/js/lib/news-rank.js";
+import { drawnSvg, drawnKind } from "../site/js/lib/news-pics.js";
 
 let failed = 0;
 function eq(l, got, want) { const a = JSON.stringify(got); const b = JSON.stringify(want); if (a !== b) failed++; print(a === b ? "ok  " : "FAIL", l, a === b ? "" : `got ${a} wanted ${b}`); }
@@ -39,6 +40,18 @@ eq("no places gives nothing", build("places", ranked, { places: [] }), []);
 eq("saved is not built here", build("saved", ranked), []);
 const many = Array.from({ length: 30 }, (_, i) => ({ lead: st("bbc-world", `t${i}`, `https://www.bbc.co.uk/n/${i}`), items: [], outlets: ["bbc"], size: 1 }));
 eq("top is capped", build("top", many)[0].groups.length, TOP_LIMIT);
+
+// DS-2B: newest first unless the person switched the learned order on.
+const at = (n, h) => ({ lead: { ...st("bbc-world", `n${n}`, `https://www.bbc.co.uk/n/o${n}`), time: T - h * 3600000 }, items: [], outlets: h > 1 ? ["a", "b", "c", "d", "e"] : ["a"], size: 1 });
+const order = [at(1, 30), at(2, 1), at(3, 5)];
+eq("newest first ignores coverage", newest(order, emptyPrefs()).map((x) => x.lead.title), ["n2", "n3", "n1"]);
+eq("newest drops a hidden source", newest(order, { ...emptyPrefs(), hidden: ["bbc"] }).length, 0);
+eq("the learned order is off at the start", normalise(null).learned, undefined);
+eq("the switch is kept", normalise({ learned: true }).learned, true);
+eq("only true switches it on", normalise({ learned: "yes" }).learned, undefined);
+eq("reset everything keeps the switch", reset({ ...emptyPrefs(), learned: true }).learned, true);
+for (const kind of ["globe", "science", "paper"]) eq(`own drawing ${kind} has no text, link or inline style`, /^<svg class="nws-draw"[^>]*aria-hidden="true"/.test(drawnSvg(kind)) && !/style=|href|<text|url\(/.test(drawnSvg(kind)), true);
+eq("drawing by topic", [drawnKind("bbc-world"), drawnKind("bbc-science"), drawnKind("bbc-business")], ["globe", "science", "paper"]);
 
 // The fixture: how many stories carry a type, and every section builds without error.
 const fx = JSON.parse(read("scripts/fixtures/news-stories.json"));

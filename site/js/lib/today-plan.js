@@ -1,6 +1,6 @@
 // What Today ranks (ZP-TODAY-B): open tasks of every to-do card and the next 7 days' events (own and diaries), read
 // through the cards' core handles. It writes only what the person does on Today, the same operations as the To-do
-// card (other answers: lib/today-day.js). Tonight is device state (store key "todaySnooze").
+// card (more: lib/today-day.js). Tonight is device state (store key "todaySnooze").
 import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
 import * as store from "./store.js";

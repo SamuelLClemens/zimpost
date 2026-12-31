@@ -3,6 +3,7 @@
 // direction mark never depends on colour. Prices and dates here are invented.
 import "./jsc_shims.js";
 import * as sd from "../site/js/lib/stocks-data.js";
+import * as note from "../site/js/lib/stocks-note.js";
 
 let failed = 0;
 function eq(label, got, want) {
@@ -31,6 +32,15 @@ eq("flat mark", sd.dirMark("flat"), { arrow: "▬", word: "Unchanged" });
 eq("the three arrows differ", new Set(["up", "down", "flat"].map((d) => sd.dirMark(d).arrow)).size, 3);
 eq("a change keeps its sign in text, up", sd.fmtChange({ change: 1.32, pct: 0.73 }), { text: "+1.32 (+0.73%)", dir: "up" });
 eq("a change keeps its sign in text, down", sd.fmtChange({ change: -0.84, pct: -1.36 }), { text: "-0.84 (-1.36%)", dir: "down" });
+
+// DS-2C: the line under the graph names the range, the date and the source; old readings are called old.
+const quote = { low: 10, high: 12, price: 11, t: Date.UTC(2026, 11, 16, 15) / 1000 };
+eq("day note", note.chartNote("day", quote, [], 0), "Day range 10.00 to 12.00, 16 Dec 2026. Source: Finnhub.");
+eq("day note without figures", note.chartNote("day", { price: 11 }, [], 0), "");
+eq("day note takes the fetch date when the quote has none", note.chartNote("day", { low: 10, high: 12, price: 11 }, [], Date.UTC(2026, 11, 15)), "Day range 10.00 to 12.00, 15 Dec 2026. Source: Finnhub.");
+eq("line note", note.chartNote("all", quote, days.slice(0, 3), 0), "Closing readings 1 Nov 2026 to 3 Nov 2026, from 100.00 to 102.00. Source: Finnhub, kept on this phone.");
+eq("too few readings, no note", note.chartNote("week", quote, days.slice(0, 2), 0), "");
+eq("old after a day", [note.isOld(1000, 1000 + note.OLD_MS + 1), note.isOld(1000, 2000), note.isOld(0, note.OLD_MS * 9)], [true, false, false]);
 
 if (failed) throw new Error(`${failed} failed`);
 print("all passed");
