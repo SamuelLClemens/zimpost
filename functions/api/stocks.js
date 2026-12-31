@@ -122,7 +122,7 @@ export async function onRequest({ request, env }) {
     if (quote.error) { items.push({ symbol, error: "fetch_failed" }); continue; }
     if (!quote.value) { items.push({ symbol, error: "no_data" }); continue; }
     fetchedAt = Math.min(fetchedAt, quote.fetchedAt);
-    const item = { symbol, ...quote.value };
+    const item = { symbol, ...quote.value, age: Date.now() - quote.fetchedAt };
     if (detail) {
       const metric = await pull(cache, "m", symbol, DETAIL_TTL_S, "/api/v1/stock/metric?metric=all&symbol=", cleanMetric, key);
       const ratings = await pull(cache, "r", symbol, DETAIL_TTL_S, "/api/v1/stock/recommendation?symbol=", cleanRatings, key);
@@ -131,5 +131,5 @@ export async function onRequest({ request, env }) {
     }
     items.push(item);
   }
-  return json({ provider: "Finnhub", delayed: true, fetchedAt, items });
+  return json({ provider: "Finnhub", delayed: true, fetchedAt, age: Date.now() - fetchedAt, items });
 }

@@ -4,6 +4,7 @@
 // Ported from Mekonging: four forecast models are fetched in one call and averaged per hour and per day,
 // and each model is kept so the card can show one source on its own.
 import { api } from "./api.js";
+import { once, stamp, isFresh } from "./fresh.js";
 export const FRESH_MS = 15 * 60 * 1000;
 const AIR_FRESH_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 10000;
@@ -189,7 +190,10 @@ export function sourceHour(hour, source) {
 
 // One call to our own server for a kind ("forecast", "air" or "marine") at a rounded place.
 // A time limit keeps a slow server from holding the card; errors carry a short code from api.js.
-export async function getJson(kind, place) {
+export function getJson(kind, place, force) {
+  return once(`wx|${kind}|${round(place.lat)},${round(place.lon)}`, () => timed(kind, place), force);
+}
+async function timed(kind, place) {
   let timer;
   const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "timeout" })), TIMEOUT_MS); });
   try {
@@ -258,26 +262,26 @@ function minutelyOf(d) {
   return Object.keys(p).length ? { t: M.time, p } : null;
 }
 
-async function fetchForecast(place) {
-  return processForecast(await getJson("forecast", place));
+async function fetchForecast(place, force) {
+  const got = await getJson("forecast", place, force);
+  return processForecast(got, stamp(got));
 }
 
-async function fetchAir(place) {
-  const j = await getJson("air", place);
+async function fetchAir(place, force) {
+  const j = await getJson("air", place, force);
   const c = j.current || {};
-  return { fetchedAt: Date.now(), aqi: c.us_aqi, pm25: c.pm2_5 };
+  return { fetchedAt: stamp(j), aqi: c.us_aqi, pm25: c.pm2_5 };
 }
 
 // Fetches what is stale. Air quality failing never fails the card; the forecast failing throws.
 // Returns { rec, air, changed }.
 export async function loadWeather(place, cached, force = false) {
-  const now = Date.now();
-  const recFresh = !force && cached && cached.rec && now - cached.rec.fetchedAt < FRESH_MS;
-  const airFresh = !force && cached && cached.air && now - cached.air.fetchedAt < AIR_FRESH_MS;
+  const recFresh = !force && cached && cached.rec && isFresh(cached.rec.fetchedAt, FRESH_MS);
+  const airFresh = !force && cached && cached.air && isFresh(cached.air.fetchedAt, AIR_FRESH_MS);
   if (recFresh && airFresh) return { rec: cached.rec, air: cached.air, changed: false };
   const [w, a] = await Promise.allSettled([
-    recFresh ? Promise.resolve(cached.rec) : fetchForecast(place),
-    airFresh ? Promise.resolve(cached.air) : fetchAir(place),
+    recFresh ? Promise.resolve(cached.rec) : fetchForecast(place, force),
+    airFresh ? Promise.resolve(cached.air) : fetchAir(place, force),
   ]);
   const air = a.status === "fulfilled" ? a.value : (cached && cached.air) || null;
   if (w.status !== "fulfilled") {

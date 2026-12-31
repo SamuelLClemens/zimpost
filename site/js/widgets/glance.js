@@ -155,13 +155,20 @@ export async function render(host, ctx) {
       (hist.length ? `<details class="gl-hist"><summary>On this day</summary><ul>${hist.map((e) => `<li><b>${e.year}</b> ${esc(e.text)}</li>`).join("")}</ul><p class="gl-credit">From Wikipedia</p></details>` : "");
   }
 
+  // Every window and document listener goes when the card leaves the page or is drawn again.
+  const off = () => {
+    ["zim:units", "zim:layers"].forEach((e) => window.removeEventListener(e, onRepaint));
+    window.removeEventListener("online", onBack);
+    document.removeEventListener("visibilitychange", onBack);
+  };
   const onRepaint = () => {
-    if (!host.isConnected) { ["zim:units", "zim:layers"].forEach((e) => window.removeEventListener(e, onRepaint)); return; }
+    if (!host.isConnected) { off(); return; }
     paint();
   };
   ["zim:units", "zim:layers"].forEach((e) => window.addEventListener(e, onRepaint));
 
   async function refresh(force) {
+    st.missed = false;
     st.last = Date.now();
     if (place && (show.showTemp || show.showRain)) {
       try {
@@ -172,7 +179,7 @@ export async function render(host, ctx) {
           ctx.piece.write({ key, rec: r.rec, air: r.air }).catch(() => {});
         }
       } catch (err) {
-        // Keep the last reading; the line simply stays as it was.
+        st.missed = true;   // Keep the last reading; the line stays as it was, and reconnect asks again.
       }
       if (!host.isConnected) return;
       paint();
@@ -207,11 +214,13 @@ export async function render(host, ctx) {
     });
   }
 
-  const onVisible = () => {
-    if (document.visibilityState === "visible" && Date.now() - st.last >= REFRESH_MS) refresh(false);
-  };
-  document.addEventListener("visibilitychange", onVisible);
-  host.glanceOff = () => document.removeEventListener("visibilitychange", onVisible);
+  function onBack() {
+    if (!host.isConnected) { off(); return; }
+    if (document.visibilityState === "visible" && (st.missed || Date.now() - st.last >= REFRESH_MS)) refresh(false);
+  }
+  document.addEventListener("visibilitychange", onBack);
+  window.addEventListener("online", onBack);
+  host.glanceOff = off;
 
   const tk = ctx.calendar && ctx.calendar.tasks;
   if (tk && tk.sources().length) {

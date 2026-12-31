@@ -8,21 +8,22 @@
 import { esc } from "./dom.js";
 import { getJson, cityNowIso } from "./weather.js";
 import { compass } from "./wx-ui.js";
-import { wxAgo, wxTime } from "./wx-sky.js";
+import { wxTime } from "./wx-sky.js";
+import { stamp, ageText } from "./fresh.js";
 
 export const SEA_FRESH_MS = 60 * 60 * 1000;
 
 const col = (o, k, i) => (o && o[k] ? o[k][i] : null);
 
 // Returns the record, { none: true } for an inland point, or throws when the call fails.
-export async function fetchMarine(place) {
-  const d = await getJson("marine", place);
+export async function fetchMarine(place, force) {
+  const d = await getJson("marine", place, force);
   const c = d && d.current;
   if (c && c.wave_height != null) {
     const H = d.hourly || {};
     const D = d.daily || {};
     return {
-      fetchedAt: Date.now(), utcOffset: d.utc_offset_seconds || 0,
+      fetchedAt: stamp(d), utcOffset: d.utc_offset_seconds || 0,
       waveHeight: c.wave_height, wavePeriod: c.wave_period, waveDir: c.wave_direction,
       swellHeight: c.swell_wave_height, swellPeriod: c.swell_wave_period, swellDir: c.swell_wave_direction,
       seaTemp: c.sea_surface_temperature, seaLevel: c.sea_level_height_msl,
@@ -35,7 +36,7 @@ export async function fetchMarine(place) {
     };
   }
   // A well-formed answer with no sea values is an inland point. An error body has no "current".
-  if (c && d.error == null) return { fetchedAt: Date.now(), none: true };
+  if (c && d.error == null) return { fetchedAt: stamp(d), none: true };
   throw new Error("marine failed");
 }
 
@@ -139,7 +140,7 @@ export function seaSection(rec, place, fmt) {
   const km = rec.cell ? distKm(place, rec.cell) : null;
   if (km != null && km >= 3) foot.push(`Sea model point about ${fmt.dist(km * 1000)} offshore`);
   if (next.length) foot.push("tides are modelled, not for navigation");
-  foot.push(`updated ${wxAgo(rec.fetchedAt)}`);
+  foot.push(`updated ${ageText(rec.fetchedAt)}`);
   const line = foot.join(" · ");
   return `<h3 class="wx-h">🌊 Sea &amp; tides</h3>${html}
     <p class="wx-muted wx-small wx-sea-foot">${esc(line.charAt(0).toUpperCase() + line.slice(1))}</p>`;

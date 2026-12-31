@@ -10,6 +10,7 @@ import * as sv from "../lib/news-saved.js";
 import * as rank from "../lib/news-rank.js";
 import { api } from "../lib/api.js";
 import { esc } from "../lib/dom.js";
+import { once, stamp, isFresh, ageText } from "../lib/fresh.js";
 import { t } from "../lib/i18n.js";
 import { DEFAULT_FEEDS, byId } from "../lib/news-sources.js";
 import { parse } from "../lib/news-feed.js";
@@ -24,6 +25,11 @@ import { sectionHtml, detailHtml, placePicHtml, savedHtml } from "../lib/news-sc
 
 const CHUNK = 12;
 const MAX_FEEDS = 24;
+const FRESH_MS = 15 * 60 * 1000;
+// The last answered load is kept on the phone (public headlines only), so opening, return and reconnect fetch
+// only past the floor.
+const KEPT = "device.newsScreen";
+const KEPT_PER_FEED = 30;
 // An error is kept as a key and turned into words when it is drawn, so the words follow the language.
 const ERRORS = { no_key: "news.error.noKey", unauthorized: "news.error.unauthorized", offline: "news.error.offline", busy: "news.error.busy" };
 const GENERIC = "news.error.generic";
@@ -37,7 +43,7 @@ export function render(root) {
   const card = newsCard();
   const cfg = card && card.config && Array.isArray(card.config.feeds) ? card.config.feeds : DEFAULT_FEEDS;
   const wanted = cfg.filter((id) => byId(id)).slice(0, MAX_FEEDS);
-  const st = { tab: "top", textOnly: store.get("newsTextOnly") === true, stories: [], q: "", at: 0, busy: true, error: "", saved: [], detail: "", pics: {}, index: null, maps: new Set(), files: {} };
+  const st = { tab: "top", textOnly: store.get("newsTextOnly") === true, stories: [], per: {}, q: "", at: 0, busy: true, error: "", saved: [], detail: "", pics: {}, index: null, maps: new Set(), files: {} };
 
   root.innerHTML = `<div class="nws"><header class="nws-head"><a class="btn-quiet" href="#/">${esc(t("news.home"))}</a><h2 class="nws-name">${esc(t("news.title"))}</h2><button class="btn-quiet nws-text" type="button" aria-pressed="false">${esc(t("news.textOnly"))}</button></header><nav class="nws-tabs" aria-label="${esc(t("news.sectionsLabel"))}"></nav><div class="nws-col"><form class="nws-search" role="search" autocomplete="off"><label class="nw-sr" for="nws-q">${esc(t("news.search.label"))}</label><input id="nws-q" type="search" maxlength="80" placeholder="${esc(t("news.search.label"))}" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false"></form><div class="nws-main"></div></div><aside class="nws-detail" aria-label="${esc(t("news.detailLabel"))}"></aside></div>`;
   const wrap = root.querySelector(".nws");
@@ -54,7 +60,8 @@ export function render(root) {
   const shown = () => (st.q.trim() ? search(st.stories, { q: st.q }) : st.stories);
   const groups = () => rank.newest(group(shown(), { places: names() }), rank.emptyPrefs());
   // The end of the list: the end line, when it was fetched, and the Refresh button (a button, never a pull gesture).
-  const endLine = (done) => `<div class="nws-end">${done ? `<p class="nws-end-t">${esc(t("news.end"))}${st.at ? ` ${esc(t("news.updatedAt", { time: clock(st.at) }))}` : ""}</p>` : ""}<button class="btn-quiet nws-refresh" type="button" data-act="refresh"${st.busy ? " disabled" : ""}>${esc(t(st.busy ? "news.refreshing" : "news.refresh"))}</button></div>`;
+  const when = (at) => (Date.now() - at < 86400000 ? clock(at) : ageText(at));
+  const endLine = (done) => `<div class="nws-end">${done ? `<p class="nws-end-t">${esc(t("news.end"))}${st.at ? ` ${esc(t("news.updatedAt", { time: when(st.at) }))}` : ""}</p>` : ""}<button class="btn-quiet nws-refresh" type="button" data-act="refresh"${st.busy ? " disabled" : ""}>${esc(t(st.busy ? "news.refreshing" : "news.refresh"))}</button></div>`;
 
   // A story's place hit, from its headline and summary only (news-map.js); null until the index has loaded.
   const hitCache = new Map();
@@ -156,45 +163,58 @@ export function render(root) {
     else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${emptyTab}`))}</p>${endLine(false)}`;
     else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + bar + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top", planSlots(open), shut) + endLine(!searching);
     const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id] && !placeShut(p, shut)).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
-    main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: clock(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
+    main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: when(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
     const g = st.detail && all.find((x) => x.lead.link === st.detail);
     mountMaps(all);
     picCtl = npics.mount(main, { root, queue, info: (link) => slotInfo.get(link), loadMap, mapNow: (iso) => st.files[iso] });
     side.innerHTML = g ? detailHtml(g, Date.now()) : `<p class="nws-note">${esc(t("news.detailHint"))}</p>`;
   }
 
-  // Offline or failed: the stories the News card already keeps on this device, only from the chosen sources.
+  // Each feed keeps its own stories and time. A feed that did not answer keeps what was shown before, or what the
+  // News card already keeps on this device.
+  const stored = () => store.get(KEPT) || {};
+  function kept(id) {
+    const f = (stored().feeds || {})[id] || (card ? ((store.get(`device.${card.cid}`) || {}).feeds || {})[id] : null);
+    const items = f && Array.isArray(f.items) ? f.items.filter((s) => s && s.feed === id && typeof s.title === "string" && String(s.link).startsWith("https://")) : [];
+    return items.length ? { at: f.at || 0, items } : null;
+  }
   function useKept() {
-    const kept = card ? (store.get(`device.${card.cid}`) || {}).feeds || {} : {};
-    for (const id of wanted) {
-      const f = kept[id];
-      const items = f && Array.isArray(f.items) ? f.items.filter((s) => s && s.feed === id && typeof s.title === "string" && String(s.link).startsWith("https://")) : [];
-      if (!items.length) continue;
-      st.stories.push(...items);
-      st.at = Math.max(st.at, f.at || 0);
-    }
+    for (const id of wanted) if (!st.per[id]) { const k = kept(id); if (k) st.per[id] = k; }
+    const have = wanted.map((id) => st.per[id]).filter(Boolean);
+    st.stories = have.flatMap((f) => f.items);
+    const times = have.map((f) => f.at).filter(Boolean);
+    st.at = times.length ? Math.min(...times) : 0;
   }
 
-  async function load() {
+  async function load(force) {
     if (st.busy && st.stories.length) return;
     st.busy = true;
     if (st.stories.length) paint();
-    try {
+    const last = stored();
+    // The same sources asked less than 15 minutes ago: show what was kept. A tap on Refresh always asks.
+    const skip = !force && last.ids === String(wanted) && isFresh(last.at, FRESH_MS);
+    if (!skip) try {
       const got = [];
       let read = 0;   // feeds that answered with a readable document, even an empty one
-      for (let i = 0; i < wanted.length; i += CHUNK) got.push(...((await api("news", { feeds: wanted.slice(i, i + CHUNK) })).feeds || []));
-      const items = [];
+      for (let i = 0; i < wanted.length; i += CHUNK) {
+        const feeds = wanted.slice(i, i + CHUNK);
+        got.push(...((await once(`news|${feeds}`, () => api("news", { feeds }), force)).feeds || []));
+      }
       for (const f of got) {
         const feed = byId(f.id);
         const r = f.status === "ok" && feed ? parse(f.xml, feed) : null;
-        if (r && !r.error) { read++; items.push(...r.items.filter((s) => !s.time || Date.now() - s.time < 14 * 86400000)); st.at = Math.max(st.at, f.fetchedAt || Date.now()); }
+        if (r && !r.error) { read++; st.per[f.id] = { at: stamp(f), items: r.items.filter((s) => !s.time || Date.now() - s.time < 14 * 86400000) }; }
       }
       st.error = read ? "" : GENERIC;
-      if (read) st.stories = items;
+      if (read) {
+        useKept();   // a feed that did not answer keeps its old stories in what is stored
+        const feeds = Object.fromEntries(Object.entries(st.per).map(([id, f]) => [id, { at: f.at, items: f.items.slice(0, KEPT_PER_FEED) }]));
+        store.set(KEPT, { at: Date.now(), ids: String(wanted), feeds });
+      }
     } catch (err) {
       st.error = ERRORS[err && err.code] || GENERIC;
     }
-    if (st.error && !st.stories.length) useKept();
+    useKept();
     await Promise.all([indexReady, styled]);   // the first paint of the stories knows each picture slot and heading size, so nothing jumps
     st.busy = false;
     if (root.isConnected) { paint(); loadPics(); }
@@ -246,7 +266,7 @@ export function render(root) {
     else if (b.dataset.fold) fold([b.dataset.fold], b.getAttribute("aria-expanded") === "true");
     else if (b.dataset.foldall) fold([...main.querySelectorAll("[data-fold]")].map((x) => x.dataset.fold), b.dataset.foldall === "fold");
     else if (b.dataset.tab) { st.tab = b.dataset.tab; st.detail = ""; st.q = ""; box.value = ""; mark(); paint(); }
-    else if (b.dataset.act === "refresh") load();
+    else if (b.dataset.act === "refresh") load(true);
     else if (b.dataset.map) { if (st.maps.has(b.dataset.map)) st.maps.delete(b.dataset.map); else st.maps.add(b.dataset.map); mountMaps(); }
     else if (b.dataset.detail) { st.detail = b.dataset.detail; paint(); }
     else if (b.dataset.feed) { const feed = byId(b.dataset.feed); if (feed) openLabel(root, feed, st.at); }
@@ -256,6 +276,18 @@ export function render(root) {
   const mark = () => { if (box.value.trim()) wrap.dataset.dirty = "1"; else delete wrap.dataset.dirty; };
   box.addEventListener("input", () => { st.q = box.value; st.detail = ""; mark(); if (st.tab === "saved") st.tab = "top"; paint(); });
   wrap.querySelector(".nws-search").addEventListener("submit", (e) => e.preventDefault());
+
+  // On return or reconnect: only past the floor, or after a failed load.
+  const onBack = () => {
+    if (!wrap.isConnected) {
+      document.removeEventListener("visibilitychange", onBack);
+      window.removeEventListener("online", onBack);
+      return;
+    }
+    if (document.visibilityState === "visible" && !st.busy && (st.error || !isFresh(stored().at, FRESH_MS))) load();
+  };
+  document.addEventListener("visibilitychange", onBack);
+  window.addEventListener("online", onBack);
 
   paint();
   loadSaved();

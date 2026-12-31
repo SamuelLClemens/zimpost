@@ -106,7 +106,7 @@ export async function onRequest({ request, env }) {
   const cache = edgeCache();
   const key = KEY + (await digest(ident));
   const hit = await cache.get(key, ttl * 1000);
-  if (hit && hit.data) return json({ ...hit.data, fetchedAt: hit.fetchedAt, cached: true });
+  if (hit && hit.data) return json({ ...hit.data, fetchedAt: hit.fetchedAt, age: Date.now() - hit.fetchedAt, cached: true });
   const got = await fetchText(url, (u) => u.hostname === host, { accept: "application/json", max: MAX_BYTES });
   if (got.error || got.status !== 200) return json({ error: "fetch_failed" }, 502);
   let data = null;
@@ -114,5 +114,5 @@ export async function onRequest({ request, env }) {
   if (!data) return json({ error: "fetch_failed" }, 502);
   const fetchedAt = Date.now();
   await cache.put(key, { data, fetchedAt }, ttl);
-  return json({ ...data, fetchedAt, cached: false });
+  return json({ ...data, fetchedAt, age: 0, cached: false });
 }

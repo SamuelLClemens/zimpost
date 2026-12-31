@@ -33,6 +33,7 @@ export async function onRequest({ request, env }) {
   if (!Array.isArray(ids) || ids.length < 1 || ids.length > MAX_IDS) return json({ error: "bad_request" }, 400);
   if (!ids.every((id) => typeof id === "string" && own(id))) return json({ error: "bad_request" }, 400);
   const cache = edgeCache();
-  const feeds = await Promise.all([...new Set(ids)].map((id) => one(id, cache)));
+  // `age` is by the server's clock, so the phone's clock does not matter.
+  const feeds = (await Promise.all([...new Set(ids)].map((id) => one(id, cache)))).map((f) => ({ ...f, age: Date.now() - f.fetchedAt }));
   return json({ feeds });
 }

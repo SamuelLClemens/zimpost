@@ -4,6 +4,7 @@
 // 200 characters, the link goes out, there are no logos and no publisher photos. Stories are kept on
 // this device so the card opens at once and works offline. Touches only host and ctx.
 import { esc } from "../lib/dom.js";
+import { once, stamp as readAt, isFresh, ageText, waiting, failed as noteFail, passed } from "../lib/fresh.js";
 import { DEFAULT_FEEDS, OUTLETS, FEEDS, byId } from "../lib/news-sources.js";
 import { search, facets } from "../lib/news-search.js";
 import { safePicture } from "../lib/daily.js";
@@ -85,6 +86,16 @@ export async function render(host, ctx) {
   const find = nw.querySelector(".nw-find");
   const root = nw.querySelector(".nw-main");
   const lastAt = () => Math.max(0, ...wanted.map((id) => (feedCache[id] ? feedCache[id].at : 0)));
+  // The oldest reading on the card is the age it shows.
+  const oldestAt = () => Math.min(...wanted.map((id) => (feedCache[id] ? feedCache[id].at : Infinity)), lastAt() || Infinity) || 0;
+  const when = (at) => (Date.now() - at < 86400000 ? clock(at) : ageText(at));
+  // Feeds past their floor and not backing off.
+  const due = () => wanted.filter((id) => !isFresh(feedCache[id] && feedCache[id].at, FRESH_MS) && !waiting(`feed|${id}`));
+  // A refresh never repaints an open note that holds typing or the focus.
+  const holding = () => {
+    const note = view === "saved" && root.querySelector(".nw-note-in");
+    return Boolean(note) && (nw.dataset.dirty === "1" || document.activeElement === note);
+  };
 
   const searching = () => Boolean(q.text.trim() || q.place || q.outlet || q.topic);
   const outletOf = (s) => { const f = byId(s.feed); return f ? f.key : s.feed; };
@@ -195,6 +206,7 @@ export async function render(host, ctx) {
   }
 
   function paint() {
+    if (holding()) return;
     find.hidden = view === "saved";
     if (view === "saved") { paintSaved(); return; }
     const gl = searching() ? null : groups();
@@ -206,7 +218,7 @@ export async function render(host, ctx) {
     const calm = problem && !list.length
       ? `<div class="nw-calm"><p class="nw-note">${esc(problem.text)}</p>${NEEDS_SETTINGS.has(problem.code) ? '<a class="btn" href="#/settings">Open Settings</a>' : ""}</div>`
       : "";
-    const line = status || (problem ? problem.text : lastAt() ? `Updated ${clock(lastAt())}` : busy ? "Loading..." : "");
+    const line = status || (problem ? problem.text : lastAt() ? `Updated ${when(oldestAt())}` : busy ? "Loading..." : "");
     root.innerHTML = `
       <p class="nw-open"><a class="btn-quiet" href="#/news">Open News</a></p>
       <div class="nw-bar">
@@ -240,22 +252,24 @@ export async function render(host, ctx) {
   let again = false;
   async function refresh(force) {
     if (busy) { again = true; return; }
-    const todo = force ? wanted : wanted.filter((id) => !feedCache[id] || Date.now() - feedCache[id].at > FRESH_MS);
+    const todo = force ? wanted : due();
     if (!todo.length) return;
     busy = true;
     paint();
     try {
       const feedsBack = [];
       for (let i = 0; i < todo.length; i += CHUNK) {
-        const res = await ctx.api("news", { feeds: todo.slice(i, i + CHUNK) });
+        const feeds = todo.slice(i, i + CHUNK);
+        const res = await once(`news|${feeds}`, () => ctx.api("news", { feeds }), force);
         feedsBack.push(...(res.feeds || []));
       }
       let failed = 0;
       for (const f of feedsBack) {
         const feed = byId(f.id);
         const got = f.status === "ok" && feed ? parse(f.xml, feed) : null;
-        if (!got || got.error) { failed++; continue; }
-        feedCache[f.id] = { at: f.fetchedAt || Date.now(), items: got.items.filter((i) => !i.time || Date.now() - i.time < KEEP_DAYS * 86400000).sort((a, b) => b.time - a.time).slice(0, KEEP_PER_FEED) };
+        if (!got || got.error) { failed++; noteFail(`feed|${f.id}`, "fetch_failed"); continue; }
+        passed(`feed|${f.id}`);
+        feedCache[f.id] = { at: readAt(f), items: got.items.filter((i) => !i.time || Date.now() - i.time < KEEP_DAYS * 86400000).sort((a, b) => b.time - a.time).slice(0, KEEP_PER_FEED) };
         for (const i of feedCache[f.id].items) {
           const before = titles[i.link];
           if (before && before.t !== i.title) updated[i.link] = { old: before.t, at: Date.now() };
@@ -268,7 +282,7 @@ export async function render(host, ctx) {
     } catch (err) {
       const code = err && err.code ? err.code : "server";
       problem = { code, text: ERRORS[code] || "The news did not load. Try again in a moment." };
-      status = stories().length ? `Showing stories from ${clock(lastAt())}.` : "";
+      status = stories().length ? `Showing stories from ${when(oldestAt())}.` : "";
     }
     busy = false;
     tried = true;
@@ -279,18 +293,18 @@ export async function render(host, ctx) {
   }
 
   // One place at a time, 5.5 seconds apart, only for places with no fresh stories on this device.
-  async function loadPlaces() {
+  async function loadPlaces(force) {
     if (placeBusy) return;
     placeBusy = true;
     let asked = false;
     for (const p of ctx.places()) {
       const c = placeCache[p.id];
-      if (c && Date.now() - c.at < FRESH_MS) continue;
+      if (c && isFresh(c.at, FRESH_MS)) continue;
       if (asked) await wait(PLACE_GAP_MS);
       if (!root.isConnected) break;
       asked = true;
       try {
-        const r = await ctx.api("places", { place: p.name, days: 3 });
+        const r = await once(`places|${p.name}`, () => ctx.api("places", { place: p.name, days: 3 }), force);
         placeCache[p.id] = { at: Date.now(), articles: Array.isArray(r.articles) ? r.articles : [] };
         delete placeErr[p.id];
       } catch (err) {
@@ -361,7 +375,7 @@ export async function render(host, ctx) {
       const again = r.archive.state === "none";
       await mutate((l) => sv.setArchive(l, id, { state: res.found ? "found" : "none", url: res.found ? res.url : null, at: res.at || null, checked: now, rechecked: again ? true : r.archive.rechecked }));
       sstate.message = "";
-      repaintSaved();
+      if (!holding()) repaintSaved();
       return true;
     } catch (err) {
       sstate.message = ERRORS[err && err.code] || "The Internet Archive did not answer. Try again later.";
@@ -537,18 +551,23 @@ export async function render(host, ctx) {
       refresh(true);
     } else if (b.dataset.act === "places") {
       for (const k of Object.keys(placeErr)) { delete placeErr[k]; delete placeCache[k]; }
-      loadPlaces();
+      loadPlaces(true);
     }
   });
   const onShow = () => {
-    if (!root.isConnected) { document.removeEventListener("visibilitychange", onShow); return; }
-    if (document.visibilityState === "visible" && Date.now() - lastAt() > FRESH_MS) refresh();
+    if (!root.isConnected) {
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("online", onShow);
+      return;
+    }
+    if (document.visibilityState === "visible" && due().length) refresh();
   };
   document.addEventListener("visibilitychange", onShow);
+  window.addEventListener("online", onShow);
 
   paintFind();
   paint();
   loadPrefs();
   loadSaved().then(lookups);
-  if (Date.now() - lastAt() > FRESH_MS) await refresh(); else loadPlaces();
+  if (due().length) await refresh(); else loadPlaces();
 }

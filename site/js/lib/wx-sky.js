@@ -2,6 +2,7 @@
 // (Meeus, "Astronomical Algorithms", chapter 49), air quality and the UV index with plain advice.
 import { esc } from "./dom.js";
 import { moonIcon } from "./line-icons.js";
+import { ageText } from "./fresh.js";
 
 export function wxTime(iso) {
   if (!iso) return "N/A";
@@ -17,16 +18,6 @@ export function fmtDaylight(sec) {
   const h = Math.floor(sec / 3600);
   const m = Math.round((sec % 3600) / 60);
   return `${h} h ${m} min`;
-}
-
-export function wxAgo(ms) {
-  if (!ms) return "never";
-  const mins = Math.round((Date.now() - ms) / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const h = Math.round(mins / 60);
-  if (h < 24) return `${h} h ago`;
-  return `${Math.round(h / 24)} d ago`;
 }
 
 // ---- Moon ----------------------------------------------------------------------
@@ -110,7 +101,7 @@ export function airBlock(air, online) {
   const pm = air.pm25 == null ? "" : ` · PM2.5 ${Math.round(air.pm25)} µg/m³`;
   return `<p class="aqi-line ${cls}"><span class="wx-dot" aria-hidden="true"></span>🌫️ Air quality: ${Math.round(air.aqi)} US AQI - ${esc(label)}${pm}</p>` +
     `<p class="wx-muted wx-small">${esc(advice)}</p>` +
-    `<p class="wx-muted wx-small">Updated ${esc(wxAgo(air.fetchedAt))}</p>`;
+    `<p class="wx-muted wx-small">Updated ${esc(ageText(air.fetchedAt))}</p>`;
 }
 
 function uvBand(uv) {
