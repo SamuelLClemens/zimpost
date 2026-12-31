@@ -16,6 +16,7 @@ touched, else it shows on the next visit, with typed words kept; nothing stored 
 """
 import base64
 import http.server
+import datetime
 import json
 import os
 import re
@@ -370,10 +371,12 @@ def main():
             cdp.call("Emulation.clearDeviceMetricsOverride")
             cdp.sleep(400)
             c.ok(tall == near, "a tall window gets no other gap above the ring", f"{near} then {tall}")
+        # A reading stamped later than the page clock is stale by design (FRESH-1), so it is stamped with the opening time.
+        opened = int(datetime.datetime.fromisoformat(f"{DATE}T11:40:00+00:00").timestamp() * 1000)
         # The chance lines: one for each hour with a chance, its length the figure, dashed for snow, and said in words.
         CH = "(() => { const g = [...document.querySelectorAll('.rg-ch')]; const len = (e) => e.querySelector('path').getTotalLength(); return {n: g.length, len: g.map((e) => Math.round(len(e) * 10) / 10), h: g.map((e) => +e.dataset.h), dash: g.map((e) => getComputedStyle(e.querySelector('path')).strokeDasharray), said: document.querySelector('.rg-chances').textContent, old: document.querySelectorAll('.rg-rain, .rg-track').length}; })()"
-        hours = "(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); const was = JSON.stringify(r); r.rec.hourly.forEach((q) => { const h = Number(q.t.slice(11, 13)); q.pp = %s; q.snow = %s; }); await x.update(() => r); return was; })()"
-        was = cdp.value(hours % ("h === 16 ? 100 : h === 18 ? 70 : h === 20 ? 0 : h === 21 ? null : h === 22 ? 30 : 0", "h === 22 ? 1 : 0"), wait=True)  # a sum stands on the stamp after its hour
+        hours = "(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); const was = JSON.stringify(r); r.rec.hourly.forEach((q) => { const h = Number(q.t.slice(11, 13)); q.pp = %s; q.snow = %s; }); r.rec.fetchedAt = %d; await x.update(() => r); return was; })()"
+        was = cdp.value(hours % ("h === 16 ? 100 : h === 18 ? 70 : h === 20 ? 0 : h === 21 ? null : h === 22 ? 30 : 0", "h === 22 ? 1 : 0", opened), wait=True)  # a sum stands on the stamp after its hour
         open_at(f"{DATE}T11:40:00Z")
         ch = cdp.value(CH)
         c.ok(ch["n"] == 3 and ch["h"] == [15, 17, 21] and abs(ch["len"][1] / ch["len"][0] - 0.7) < 0.02 and abs(ch["len"][2] / ch["len"][0] - 0.3) < 0.02 and not ch["old"], "a line for each hour with a chance, as long as the chance, none at 0 or unknown, no track", str(ch))
@@ -453,13 +456,13 @@ def main():
         shot("empty")
         # A dry day says so; a reading without the amounts says nothing about them.
         read = "(() => { const e = document.querySelector('.rg-fall'); return [e.hidden, e.textContent]; })()"
-        rewrite = "(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); const was = JSON.stringify(r); r.rec.hourly.forEach((q) => { q.precip = %s; q.snow = %s; }); await x.update(() => r); return was; })()"
-        was = cdp.value(rewrite % (0, 0), wait=True)
+        rewrite = "(async () => { const p = await import('/js/lib/pieces.js'); const x = p.handle('p-c-weather', 'weather', 'doc'); const r = await x.read(); const was = JSON.stringify(r); r.rec.hourly.forEach((q) => { q.precip = %s; q.snow = %s; }); r.rec.fetchedAt = %d; await x.update(() => r); return was; })()"
+        was = cdp.value(rewrite % (0, 0, opened), wait=True)
         open_at(f"{DATE}T11:40:00Z")
         read = "(() => { const e = document.querySelector('.rg-fall'); return [e.querySelector('.rg-word').textContent, e.querySelectorAll('.rg-amount').length, e.disabled]; })()"
         got = cdp.value(read)
         c.ok(bool(got[0]) and "rain" not in got[0].lower() and got[1:] == [0, True], "a dry day: the sky word alone", str(got))
-        cdp.value(rewrite % ("null", "null"), wait=True)
+        cdp.value(rewrite % ("null", "null", opened), wait=True)
         open_at(f"{DATE}T11:40:00Z")
         got = cdp.value(read)
         c.ok("rain" not in got[0].lower() and got[1:] == [0, True], "unknown rain: no amount, never 0", str(got))

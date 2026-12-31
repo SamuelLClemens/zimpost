@@ -109,7 +109,7 @@ window.addEventListener("hashchange", () => {
 const back = () => {
   if (document.visibilityState !== "visible") return;
   stampDate();
-  if (current() === "/" && clean() && !document.activeElement?.matches("textarea, select, input:not([type=checkbox], [type=radio])")) route();
+  if (current() === "/" && clean() && !document.activeElement?.matches("textarea, select, input:not([type=checkbox], [type=radio], [type=range])")) route();
 };
 document.addEventListener("visibilitychange", back);
 window.addEventListener("online", back);
