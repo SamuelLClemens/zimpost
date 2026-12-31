@@ -45,6 +45,13 @@ const ERRORS = {
   busy: "The news service is busy. Try again in a minute.",
 };
 const NEEDS_SETTINGS = new Set(["no_key", "unauthorized"]);
+// The closed card has one line: it says what to do.
+const TODO = {
+  no_key: "Add the app key in Settings",
+  unauthorized: "Check the app key in Settings",
+  offline: "Offline: go online, then Refresh",
+  busy: "Busy: Refresh in a minute",
+};
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const hostOutlet = (host) => {
   const o = Object.values(OUTLETS).find((x) => x.domains.some((d) => host === d || host.endsWith(`.${d}`)));
@@ -83,10 +90,12 @@ export async function render(host, ctx) {
   const everything = () => wanted.flatMap((id) => (feedCache[id] ? feedCache[id].items : [])).filter((s) => !prefs.hidden.includes(outletOf(s)));
   const rctx = () => ({ now: Date.now(), places: ctx.places().map((p) => p.name) });
 
-  // Grouped and ranked: about 20 groups, then "done for today" (docs/news-design.md 3).
+  // Grouped, newest first (ranked only when the person switched the learned order on): about 20 groups, then "done
+  // for today" (docs/news-design.md 3).
   function groups() {
     const c = rctx();
-    return rank.rank(group(everything(), { places: c.places, weight: (k) => rank.weightOf(prefs, k) }), prefs, c).slice(0, AMOUNT);
+    const all = group(everything(), { places: c.places, weight: prefs.learned ? (k) => rank.weightOf(prefs, k) : undefined });
+    return (prefs.learned ? rank.rank(all, prefs, c) : rank.newest(all, prefs)).slice(0, AMOUNT);
   }
   function stories() {
     if (searching()) return search(everything(), { ...q, q: q.text }).slice(0, 60);
@@ -190,7 +199,7 @@ export async function render(host, ctx) {
     const gl = searching() ? null : groups();
     const list = gl ? gl.map((g) => g.lead) : stories();
     const places = ctx.places();
-    ctx.summary(list[0] ? list[0].title : problem ? "Needs attention" : "Loading", false, false,
+    ctx.summary(list[0] ? list[0].title : problem ? TODO[problem.code] || "No news: tap Refresh" : "Loading", false, false,
       list[0] ? { as: "list", parts: [...new Set(list.map((s) => s.title))].slice(0, 3).map((title) => ["span", title]) } : problem ? null : { as: "wait", parts: [] });
     const calm = problem && !list.length
       ? `<div class="nw-calm"><p class="nw-note">${esc(problem.text)}</p>${NEEDS_SETTINGS.has(problem.code) ? '<a class="btn" href="#/settings">Open Settings</a>' : ""}</div>`
@@ -437,8 +446,9 @@ export async function render(host, ctx) {
       if (g) { prefs = rank.feedback(prefs, g, -1, c); fb[b.dataset.link] = "less"; savePrefs(); }
       done(); paint(); return;
     }
-    if (a === "manage") { openSheet(host, "What Zimpost has learned", manageHtml(prefs), sheetAct); return; }
-    if (a === "reset-one") prefs = rank.reset(prefs, b.dataset.bucket, b.dataset.key);
+    if (a === "learned") { prefs = { ...prefs, learned: !prefs.learned }; if (!prefs.learned) delete prefs.learned; }
+    else if (a === "manage") { openSheet(host, "What Zimpost has learned", manageHtml(prefs), sheetAct); return; }
+    else if (a === "reset-one") prefs = rank.reset(prefs, b.dataset.bucket, b.dataset.key);
     else if (a === "reset-all") { prefs = rank.reset(prefs); for (const k of Object.keys(fb)) delete fb[k]; } else if (a === "unhide") prefs = rank.unhide(prefs, b.dataset.outlet);
     else return;
     savePrefs();
@@ -496,7 +506,7 @@ export async function render(host, ctx) {
         fb[b.dataset.link] = b.dataset.act;
       }
       savePrefs();
-      status = d > 0 ? "You will see more like this." : "You will see less like this.";
+      status = !prefs.learned ? "Noted. The order stays newest first: change it under Manage." : d > 0 ? "You will see more like this." : "You will see less like this.";
       paint();
     } else if (b.dataset.act === "why") {
       const g = find2(b.dataset.link);

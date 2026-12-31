@@ -52,7 +52,7 @@ export function render(root) {
   const placeShut = (p, shut) => shut.has(`places:${places.list().find((x) => x.name.toLowerCase() === p.name.toLowerCase()).id}`);
   // Search works only on the stories already loaded on this phone (news-search.js is pure: no network, no storage).
   const shown = () => (st.q.trim() ? search(st.stories, { q: st.q }) : st.stories);
-  const groups = () => rank.rank(group(shown(), { places: names() }), rank.emptyPrefs(), { now: Date.now(), places: names() });
+  const groups = () => rank.newest(group(shown(), { places: names() }), rank.emptyPrefs());
   // The end of the list: the end line, when it was fetched, and the Refresh button (a button, never a pull gesture).
   const endLine = (done) => `<div class="nws-end">${done ? `<p class="nws-end-t">${esc(t("news.end"))}${st.at ? ` ${esc(t("news.updatedAt", { time: clock(st.at) }))}` : ""}</p>` : ""}<button class="btn-quiet nws-refresh" type="button" data-act="refresh"${st.busy ? " disabled" : ""}>${esc(t(st.busy ? "news.refreshing" : "news.refresh"))}</button></div>`;
 
@@ -70,11 +70,12 @@ export function render(root) {
   let indexReady = Promise.resolve();
   let picCtl = null;
   const slotInfo = new Map();
-  // Each story's picture slot for this paint: undefined (none: text-only, or no place index), "none" (names no
+  // Each story's picture slot for this paint: undefined (text-only), "plain" (no place index), "none" (names no
   // place), or { key, owner }. The first story of a place in list order owns the photo; later ones get the map.
   function planSlots(secs) {
     slotInfo.clear();
-    if (st.textOnly || !st.index) return () => undefined;
+    if (st.textOnly) return () => undefined;
+    if (!st.index) return () => "plain";
     const all = secs.flatMap((sec) => sec.groups);
     const found = all.map((g) => { const h = hit(g); return h ? npics.placeFor(h, st.index) : null; });
     const first = npics.firstOfEach(found.map((p) => (p ? p.key : null)));
@@ -138,7 +139,7 @@ export function render(root) {
     wrap.classList.toggle("nws-textonly", st.textOnly);
     toggle.setAttribute("aria-pressed", String(st.textOnly));
     tabs.innerHTML = SECTIONS.map(([id, key]) => `<button class="nws-tab" type="button" data-tab="${id}" aria-pressed="${st.tab === id}">${esc(t(key))}</button>`).join("");
-    if (st.tab === "saved") { main.innerHTML = `<h2 class="nws-h">${esc(t("news.saved"))}</h2>${savedHtml(sv.live(st.saved))}`; return; }
+    if (st.tab === "saved") { main.innerHTML = `<h2 class="nws-h">${esc(t("news.saved"))}</h2>${savedHtml(sv.live(st.saved), !st.textOnly)}`; return; }
     const all = groups();
     const searching = !!st.q.trim();
     wrap.classList.toggle("nws-searching", searching);

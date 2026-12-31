@@ -1,5 +1,6 @@
 // Pictures for the News stories (ZP-NEWS-IMG, docs/news-design.md 5.3): every story that names a place shows a
-// credited Wikimedia Commons photo of that place, or Zimpost's own map of its country. Never a publisher image.
+// credited Wikimedia Commons photo of that place, or Zimpost's own map of its country; every other story shows
+// Zimpost's own drawing (DS-2B). Never a publisher image.
 // Pure parts (placeFor, firstOfEach, createQueue) have no DOM and are tested in scripts/test_news_pics.js.
 // The place is only what news-map.js matched in the headline and summary; nothing is guessed. The server is asked
 // by place name in a POST body (/api/placepic); one request per place, at most two at a time, at most ten photos on
@@ -7,6 +8,7 @@
 // or rate-limit answer. A slot is patched in place when its answer arrives: the screen is never repainted for it.
 import { t } from "./i18n.js";
 import { safePicture } from "./daily.js";
+import { byId } from "./news-sources.js";
 import { renderMap, credit } from "./news-map.js";
 
 export const MAX_PLACE_PHOTOS = 10;
@@ -81,6 +83,22 @@ export function createQueue(fetchOne, opts = {}) {
   };
 }
 
+// ---- our own drawings (DS-2B): static shapes from this file only; colours come from news-media.css ----
+
+const SHAPES = {
+  globe: '<circle class="d-fill" cx="80" cy="45" r="30"/><path class="d-line" d="M50 45h60M80 15c-22 17-22 43 0 60M80 15c22 17 22 43 0 60M56 28h48M56 62h48"/><circle class="d-dot" cx="119" cy="22" r="6"/>',
+  science: '<circle class="d-dot" cx="80" cy="45" r="8"/><ellipse class="d-line" cx="80" cy="45" rx="40" ry="14"/><ellipse class="d-line" cx="80" cy="45" rx="40" ry="14" transform="rotate(60 80 45)"/><ellipse class="d-line" cx="80" cy="45" rx="40" ry="14" transform="rotate(120 80 45)"/>',
+  paper: '<rect class="d-fill" x="48" y="17" width="64" height="56" rx="6"/><path class="d-line" d="M58 30h44M58 42h18M58 52h18M58 62h44"/><rect class="d-dot" x="82" y="39" width="20" height="16" rx="3"/>',
+};
+const GLOBE = ["world", "top", "europe", "asia", "africa", "middle east", "us and canada", "latin america", "uk", "national"];
+export function drawnKind(feedId) {
+  const f = byId(feedId);
+  const topic = f ? f.topic : "";
+  if (GLOBE.includes(topic)) return "globe";
+  return /science|health|climate|environment|tech|space/.test(topic) ? "science" : "paper";
+}
+export const drawnSvg = (kind) => `<svg class="nws-draw" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${SHAPES[kind] || SHAPES.paper}</svg>`;
+
 // ---- markup (strings only; every value goes through esc by the caller's template) ----
 
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 3).trimEnd()}...` : s);
@@ -131,8 +149,9 @@ function fillMap(doc, slot, cap, info, map, shade) {
   slot.textContent = "";
   cap.textContent = "";
   if (!map) {
-    slot.dataset.state = "gone";
-    cap.append(line(doc, span(doc, "nws-cap-e", t("news.mapUnavailable"))), line(doc));
+    slot.innerHTML = drawnSvg("paper");
+    slot.dataset.state = "drawn";
+    cap.append(line(doc, span(doc, "nws-cap-e", t("news.mapUnavailable"))), line(doc, span(doc, "nws-cap-e", t("news.pic.drawnCap"))));
     return;
   }
   const svg = renderMap(doc, map, shade).querySelector("svg");

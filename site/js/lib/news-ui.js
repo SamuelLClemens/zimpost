@@ -53,7 +53,7 @@ export function tipHtml(kind, g, updated) {
 export function whyHtml(g, prefs, ctx) {
   const s = g.lead;
   return `<h3 class="nw-sheet-title">Why this story</h3>
-    <ul class="nw-why">${why(g, prefs, ctx).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+    <ul class="nw-why">${[...(prefs.learned ? [] : ["The list is newest first"]), ...why(g, prefs, ctx)].map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
     <p class="nw-fine">Worked out on this phone. What you read never leaves it.</p>
     <div class="nw-sheet-row">
       <button class="btn-quiet" type="button" data-act="less-sheet" data-link="${esc(s.link)}">Less like this</button>
@@ -66,6 +66,8 @@ export function manageHtml(prefs) {
   const list = rows(prefs);
   const hidden = prefs.hidden;
   return `<h3 class="nw-sheet-title">What Zimpost has learned</h3>
+    <p class="nw-fine">The News card shows the newest stories first. Switch this on to order it by what you liked.</p>
+    <div class="nw-sheet-row"><button class="btn-quiet nw-act" type="button" data-act="learned" aria-pressed="${prefs.learned === true}">Order by what I liked: ${prefs.learned ? "on" : "off"}</button></div>
     ${list.length ? `<ul class="nw-learn">${list.map((r) => `<li><span>${esc(r.kind)}: <strong>${esc(r.name)}</strong> <span class="nw-fine">${r.weight > 0 ? "more" : "less"} (${r.weight > 0 ? "+" : ""}${r.weight})</span></span>
       <button class="btn-quiet nw-act" type="button" data-act="reset-one" data-bucket="${esc(r.bucket)}" data-key="${esc(r.key)}" aria-label="Reset ${esc(r.name)}">Reset</button></li>`).join("")}</ul>` : '<p class="nw-note">Nothing learned yet. Use More and Less on a story.</p>'}
     ${hidden.length ? `<h3 class="nw-sub">Hidden sources</h3><ul class="nw-learn">${hidden.map((k) => `<li><span>${esc((OUTLETS[k] || { outlet: k }).outlet)}</span>
