@@ -48,7 +48,7 @@ export function flip(kind) {
 const pad = (n) => String(n).padStart(2, "0");
 export function timeText(h, m, clock) {
   if (clock === "24") return pad(h) + ":" + pad(m);
-  return (h % 12 || 12) + ":" + pad(m) + " " + (h < 12 ? "AM" : "PM");
+  return (h % 12 || 12) + ":" + pad(m) + " " + (h % 24 < 12 ? "AM" : "PM");
 }
 const dateText = (day, mon, order) => (order === "dm" ? day + " " + mon : mon + " " + day);
 
@@ -144,8 +144,11 @@ export function tapFormats(root, signal) {
     const i = [...root.querySelectorAll(".f-tap")].indexOf(t);
     flip(t.dataset.f);
     repaint();
-    const again = root.querySelectorAll(".f-tap")[i];
-    if (again) again.focus({ preventScroll: true });
+    window.dispatchEvent(new CustomEvent("zim:fmt")); // a card that writes times inside controls draws itself again
+    queueMicrotask(() => { // after the observer above has wrapped what was drawn again
+      const again = root.querySelectorAll(".f-tap")[i];
+      if (again) again.focus({ preventScroll: true });
+    });
   };
   root.addEventListener("click", act, { capture: true, signal });
   root.addEventListener("keydown", (e) => {

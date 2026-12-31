@@ -2,7 +2,7 @@
 // text of week and day blocks, gives the Calendar page's grid the free height and keeps the layer row to one line.
 // Sizes are set through the CSSOM (the policy allows no style attribute). Nothing is stored and nothing is sent.
 import { laneRoom, stackDay, nameOr, blockText } from "./cal-layout.js";
-import { toMin } from "./cal-week.js";
+import { toMin, hourLabel, blockClock, nowText } from "./cal-week.js";
 
 const LINE = 15;       // text line of a chip, px (calendar.css .cal-p, .cw-ev)
 const LANE = LINE + 2; // one bar lane of a month row
@@ -84,7 +84,10 @@ export function fitGrid(scope, { clock, range }) {
   if (!grid) return;
   const measure = meter(grid, "cw-ev");
   const bar = meter(grid, "cw-pill");
-  const short = (t) => shortClock(t, clock);
+  const short = (t) => blockClock(t, clock);
+  // The hour column is written again with the blocks, so both always show the same clock.
+  for (const el of grid.querySelectorAll("[data-hour]")) el.textContent = hourLabel(Number(el.dataset.hour), clock);
+  for (const el of grid.querySelectorAll("[data-time]")) el.textContent = nowText(el.dataset.time, clock);
   for (const el of grid.querySelectorAll("[data-fit]")) {
     if (!el.clientWidth) continue;
     const s = getComputedStyle(el);
@@ -92,7 +95,7 @@ export function fitGrid(scope, { clock, range }) {
     const it = { title: el.dataset.name, time: el.dataset.t, allDay: !el.dataset.t };
     const name = el.querySelector(".cw-et");
     if (el.dataset.fit === "bar") { name.textContent = nameOr(it, width, bar, short, 1).text; continue; }
-    const label = blockText(it, { width, height: el.clientHeight, measure, clock: short, lineH: LINE });
+    const label = blockText(it, { width, height: el.clientHeight, measure, clock: short, lineH: parseFloat(s.lineHeight) || LINE });
     name.textContent = label.text;
     const line = el.querySelector(".cw-tm");
     const long = el.dataset.end && toMin(el.dataset.end) > toMin(el.dataset.t) ? range(el.dataset.t, el.dataset.end) : "";
@@ -139,5 +142,18 @@ export function fitLayers(root, label) {
     chips[chips.length - n].hidden = true;
     more.textContent = label(n);
     more.hidden = false;
+  }
+}
+
+// Text and ticks typed in the Layers boxes are kept over a repaint (a view switch, a picked day).
+const keyOf = (i) => i.id || `member:${i.dataset.member}`;
+export function holdTyped(scope, held) {
+  for (const i of scope.querySelectorAll("input[data-lin]")) held[keyOf(i)] = i.type === "checkbox" ? i.checked : i.value;
+}
+export function putTyped(scope, held) {
+  for (const i of scope.querySelectorAll("input[data-lin]")) {
+    const was = held[keyOf(i)];
+    if (i.type === "checkbox") i.checked = was === true;
+    else if (was) { i.value = was; if (was.trim()) i.dataset.dirty = "1"; }
   }
 }

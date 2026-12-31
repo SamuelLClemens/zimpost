@@ -335,7 +335,7 @@ def main():
             circle: (ring.width / 2 - 5 - 27 * Math.min(1.7, ring.width / 375)) * 2, pic: R(q('.rg-pic')).width,
             one: Math.abs(line('.rg-word') - line('.rg-amount')), ink: [getComputedStyle(q('.rg-fall')).color, getComputedStyle(q('.rg-c1 span')).color, getComputedStyle(q('.rg-fall')).fontSize, getComputedStyle(q('.rg-c1 span')).fontSize],
             inside: wind.bottom <= R(q('.rg-stage')).bottom + 1, between: wind.left >= sun.right && wind.right <= moon.left, mid: wind.left + wind.width / 2 - (ring.left + ring.width / 2), under: wind.top + wind.height / 2 - (ring.top + ring.height / 2 + ring.width / 2),
-            fall: q('.rg-fall').textContent, wind: q('.rg-wind').textContent}; })()""")
+            fall: q('.rg-fall').textContent.replace(/\\u00a0/g, ' '), wind: q('.rg-wind').textContent}; })()""")
         c.ok(abs(lay["day"] - lay["temp"]) <= 3, "the temperature stands on the line of the weekday", str(lay))
         c.ok(lay["shape"] == (112 if width >= 900 else 80), "the sky shape around it is small", str(lay["shape"]))
         # OWNER-FIX-1230: on a tall screen the sky word and the amount stand in the middle of the page.
@@ -349,6 +349,17 @@ def main():
         if width < 600:
             c.ok(abs(lay["dx"]) <= 0.5 and lay["circle"] >= width * 0.8 and lay["pic"] >= width * 0.5, "the circle is wide and leaves the arc its room, the picture half the phone", f"{lay['dx']:.1f} {lay['circle']:.0f} {lay['pic']:.0f}")
             c.ok(lay["gap"] <= 40, "the ring starts right under the words", f"{lay['gap']:.0f}")
+        if width >= 900:
+            apart = cdp.value("document.querySelector('.rg-wx svg path, .rg-wx svg circle').getBoundingClientRect().top - document.querySelector('.rg-step').getBoundingClientRect().bottom")
+            c.ok(apart >= 0, "the sky shape stands clear of the button above it", f"{apart:.1f}")
+        # OWNER-FIX-1230: a long sky line breaks inside its words, never leaving the dot and the amount on their own.
+        long = cdp.value("""(() => { const w = document.querySelector('.rg-word'), a = document.querySelector('.rg-amount'), was = [w.textContent, a.innerHTML];
+          w.textContent = 'Rain until midnight'; a.innerHTML = '<span class="rg-qty">28.8 <em>mm</em></span>';
+          const at = (node, i) => { const g = document.createRange(); g.setStart(node, i); g.setEnd(node, i + 1); return Math.round(g.getBoundingClientRect().top); };
+          const dot = [...a.parentElement.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes('\\u00b7'));
+          const out = [at(w.firstChild, w.textContent.length - 1), at(dot, 1), ...[...a.getClientRects()].map((r) => Math.round(r.top))];
+          w.textContent = was[0]; a.innerHTML = was[1]; return out; })()""")
+        c.ok(max(long) - min(long) <= 3, "a long sky line keeps the last word, the dot and the amount together", str(long))
         print(f"    circle {lay['circle']:.0f} px, picture {lay['pic']:.0f} px, gap {lay['gap']:.0f} px")
         if width < 600:
             gap = "parseFloat(document.querySelector('.rg-stage').style.getPropertyValue('--rg-top')) || 0"
@@ -660,6 +671,12 @@ def main():
             open_at(f"{DATE}T11:40:00Z")
             v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const nav = R('.tabbar, nav.tabs, nav'); return [R('.rg-now').bottom, R('.rg-item').top, R('.rg-item').bottom, Math.min(nav.top, innerHeight)]; })()")
             c.ok(v[0] < v[3] and v[2] <= v[3], "375 x 667: the line and the first plan row without scrolling", str(v))
+            # OWNER-FIX-1230: the ring is as large as each short screen holds, with the sun, moon and wind above the tab bar.
+            for wide, tall, least in ((375, 667, 285), (320, 568, 256)):
+                cdp.call("Emulation.setDeviceMetricsOverride", width=wide, height=tall, deviceScaleFactor=2, mobile=True)
+                open_at(f"{DATE}T11:40:00Z")
+                v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); return [R('.rg-ring').width, Math.max(...['.rg-c3 .rg-body', '.rg-c4 .rg-body', '.rg-wind'].map((s) => R(s).bottom)), R('.tabbar').top]; })()")
+                c.ok(v[0] >= least and v[1] <= v[2], f"{wide} x {tall}: a ring of at least {least} px, the sun, the moon and the wind above the tab bar", str(v))
             shot("short")
             # One thing on the first screen is in the largest type.
             v = cdp.value("""(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 1 && b.top < innerHeight && b.bottom > 0 && !e.closest('.sr-only, svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); });

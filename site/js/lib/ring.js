@@ -207,7 +207,7 @@ export async function mount(hello, { alive, onFail }) {
     const u = units.get();
     const fmt = makeFmt(u);
     // The number as written, its unit underlined like the temperature's.
-    const unit = (value) => { const cut = value.lastIndexOf(" "); return `${esc(value.slice(0, cut))} <em>${esc(value.slice(cut + 1))}</em>`; };
+    const unit = (value) => { const cut = value.lastIndexOf(" "); return `<span class="rg-qty">${esc(value.slice(0, cut))} <em>${esc(value.slice(cut + 1))}</em></span>`; };
     const words = (key, name, value) => esc(t(key, { [name]: "\u0001", from: "\u0002" })).replace("\u0001", unit(value));
     const set = (el, name, html, label) => {
       el.hidden = !html;
@@ -224,9 +224,10 @@ export async function mount(hello, { alive, onFail }) {
       rain ? (got.run ? unit(fmt.precip(rain)) : words("ring.rainToday", "amount", fmt.precip(rain))) : "",
       snow ? (got.run && !rain ? unit(fmt.snow(snow)) : words("ring.snowToday", "amount", fmt.snow(snow))) : "",
     ].filter(Boolean);
-    const amounts = falls.map((x) => `<span class="rg-amount">· ${x}</span>`).join(" ");
+    // The dot holds the last sky word and the amount together: a long line breaks inside the words, never before the dot.
+    const amounts = falls.map((x, i) => `${i ? " " : "\u00a0"}·\u00a0<span class="rg-amount">${x}</span>`).join("");
     const other = u.len === "imp" ? (rain ? "mm" : "cm") : "in";
-    set(fall, "fall", sky ? `<span class="rg-word">${esc(sky)}</span> ${amounts}` : "", falls.length ? other : "");
+    set(fall, "fall", sky ? `<span><span class="rg-word">${esc(sky)}</span>${amounts}</span>` : "", falls.length ? other : "");
     const speed = got?.blow?.wind;
     const from = finite(got?.blow?.windDir) ? compass(got.blow.windDir) : "";
     const blows = finite(speed) ? words("ring.wind", "speed", fmt.wind(speed)).replace("\u0002", esc(from)).trim() : "";
