@@ -84,6 +84,8 @@ def main():
                 note = cdp.value("document.querySelector('.stk-page .stk-cap').textContent")
                 c.ok(note.startswith("Closing readings ") and "from 170.00 to 181.00" in note and "Source: Finnhub" in note, f"{state}: the line names range, dates and source", note)
                 old = state == "old"
+                foot = cdp.value("document.querySelector('.stk-foot .stk-info').textContent")
+                c.ok(foot.endswith(" PM."), f"{state}: the full stop stays after the time", foot)
                 c.ok(("readings are old" in infos) == old and ("scores are old" in infos) == old, f"{state}: old data is called old, fresh is not", infos)
                 names = cdp.value("[...document.querySelector('.spt-ev').querySelectorAll('.spt-t')].map((e) => [e.querySelector('[aria-hidden]')?.textContent, e.querySelector('.lst-sr')?.textContent])")
                 c.ok(names == [["Man Sample United", "Manchester Sample United"], ["Riverside Athletic", "Riverside Athletic FC"]], f"{state}: short names shown, full names for a screen reader", str(names))
@@ -91,6 +93,8 @@ def main():
             c.ok(cdp.value("!document.querySelector('.spt img, .spt image')"), f"{state}: no logo or picture")
             c.ok(cdp.value("['.stk-list', '.spt-box', '.tl-panel'].every((s) => document.querySelector(s).classList.contains('lr-sheet'))"), f"{state}: each card uses the list sheet")
             c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), f"{state}: no sideways scroll")
+            inset = cdp.value("(() => { const s = document.querySelector('.stk-list').getBoundingClientRect(); return [document.querySelector('.stk-list .lr-chip').getBoundingClientRect().left - s.left, s.right - document.querySelector('.stk-x').getBoundingClientRect().right]; })()")
+            c.ok(min(inset) >= 8, f"{state}: the stock rows keep clear of the sheet edges", str(inset))
             small = cdp.value(SMALL)
             c.ok(small == [], f"{state}: controls at least 44 x 44", str(small))
             shoot(f"stocks-{state}", ".wcard[data-type=stocks]")
@@ -106,6 +110,16 @@ def main():
             shoot(f"tools-{tab}", ".wcard[data-type=tools]")
         cdp.value("document.querySelector('.tl-tab[data-tab=dice]').click(); document.querySelector('[data-die=\"6\"]').click(); document.querySelector('[data-act=roll]').click(); true")
         c.ok(cdp.value("/^[1-6]$/.test(document.querySelector('.tl-big').textContent)"), "choose D6, then Roll gives 1 to 6")
+        for sel, after in (("[data-tab=tip]", None), ("[data-tab=dice]", None), ('[data-die="20"]', None), ("[data-act=roll]", None), ("[data-tab=pick]", None), ("[data-act=choose]", None),
+                           ("[data-tab=timer]", None), ('[data-min="1"]', None), ("[data-act=start]", "[data-act=pause]"), ("[data-act=pause]", "[data-act=start]")):
+            cdp.value("(() => { const b = document.querySelector('.tl %s'); b.focus(); b.click(); return true; })()" % sel)
+            h.settle(cdp, 200, 8000)
+            want = after or sel
+            c.ok(cdp.value("document.activeElement === document.querySelector('.tl %s')" % want), f"tools: focus stays after {sel}")
+        cdp.value("document.querySelector('.tl').insertAdjacentHTML('beforeend', '<p id=dots>At 9:15 PM. Or 9:15 p.m. today</p>'); true")
+        h.settle(cdp, 200, 8000)
+        dots = cdp.value("document.getElementById('dots').textContent")
+        c.ok(dots == "At 9:15 PM. Or 9:15 PM today", "a full stop after PM stays, and p.m. is read whole", dots)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

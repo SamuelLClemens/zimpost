@@ -101,11 +101,22 @@ export async function render(host, ctx) {
     },
   };
 
+  // A repaint replaces the buttons, so the keyboard focus goes back to the same control.
+  function focused() {
+    const a = document.activeElement;
+    if (!a || !root.contains(a)) return "";
+    const k = ["tab", "pct", "min", "die", "act", "f"].find((n) => a.dataset[n] !== undefined);
+    if (!k) return "";
+    return k === "act" && /^(start|pause)$/.test(a.dataset.act) ? '[data-act="start"], [data-act="pause"]' : `[data-${k}="${a.dataset[k]}"]`;
+  }
+
   function paint() {
+    const back = focused();
     sum();
     root.innerHTML = `<div class="tl-tabs" role="tablist" aria-label="Tools">${TABS.map(([k, n]) => `<button class="btn-quiet tl-tab${k === st.tab ? " is-on" : ""}" type="button" role="tab" aria-selected="${k === st.tab}" data-tab="${k}"><span class="tl-chip" aria-hidden="true">${icon(k)}</span>${t(n)}</button>`).join("")}</div>
       <div class="tl-panel lr-sheet" role="tabpanel">${panel[st.tab]()}</div>`;
     setDirty();
+    if (back) root.querySelector(back)?.focus({ preventScroll: true });
   }
 
   // Number fields repaint only the result line, so the keyboard stays open while typing.
