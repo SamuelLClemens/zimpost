@@ -14,13 +14,13 @@ import * as hebcal from "../lib/hebcal.js";
 import { sunTimes, clock } from "../lib/sun.js";
 import { build as buildIcs } from "../lib/ics.js";
 import { saveText, stamp } from "../lib/download.js";
-import { timeGrid, toMin, ROW, nowSlot, startScroll, maxCols } from "../lib/cal-week.js";
+import { timeGrid, toMin, ROW, nowSlot, startScroll, maxCols, clockText, shabbatTexts } from "../lib/cal-week.js";
 import * as snack from "../lib/snack.js";
 import { weekBars, daySegments, spans } from "../lib/cal-layout.js";
 import { fillMonth, fitGrid, fillHeight, fitLayers, holdTyped, putTyped } from "../lib/cal-view.js";
 import { wireDrag } from "../lib/cal-drag.js";
 import { createPrivate } from "../lib/cal-private.js";
-import { timeText, prefs as fmtPrefs } from "../lib/fmt-tap.js";
+import { prefs as fmtPrefs } from "../lib/fmt-tap.js";
 import { t as tr } from "../lib/i18n.js";
 import { takeDay } from "../lib/open-item.js";
 
@@ -117,7 +117,7 @@ export async function render(host, ctx) {
   function rows(list, nowAt = null) {
     const out = list.map((it) => {
       const src = meta(it.source);
-      const when = it.allDay ? "All day" : it.time ? (it.end && it.end !== it.time ? `${it.time} to ${it.end}` : it.time) : "";
+      const when = it.allDay ? "All day" : it.time ? (it.end && it.end !== it.time ? `${fullTime(it.time)} to ${fullTime(it.end)}` : fullTime(it.time)) : "";
       const sub = [it.place, src.label].filter(Boolean).join(", ");
       let actions;
       if (it.own) {
@@ -130,7 +130,7 @@ export async function render(host, ctx) {
         <span class="cal-sub">${esc(sub)}</span></div><div class="cal-actions">${actions}</div></li>`;
     });
     const at = nowAt == null ? -1 : nowSlot(list, nowAt);
-    if (at >= 0) out.splice(at, 0, `<li class="cal-now"><span class="cal-now-t">Now ${esc(log.hhmm(new Date()))}</span></li>`);
+    if (at >= 0) out.splice(at, 0, `<li class="cal-now"><span class="cal-now-t">Now ${esc(fullTime(log.hhmm(new Date())))}</span></li>`);
     return out.join("");
   }
 
@@ -191,8 +191,7 @@ export async function render(host, ctx) {
     const ex = {};
     const marks = entriesOn(ds).map((e) => ({ text: e.short, cls: `set-${e.set}` }));
     const sh = shabbatOn(ds);
-    if (sh && sh.candle) marks.splice(Math.min(1, marks.length), 0, { text: `\u{1F56F} ${sh.candle}`, cls: "set-shabbat" });
-    if (sh && sh.havdalah) marks.splice(Math.min(1, marks.length), 0, { text: `Havdalah ${sh.havdalah}`, cls: "set-shabbat" });
+    for (const m of shabbatTexts(sh, clockPref())) marks.splice(Math.min(1, marks.length), 0, { text: m.head, cls: "set-shabbat" });
     ex.marks = marks;
     ex.priv = pv.marks(ds);
     if (st.moon) ex.badge = moonOn(ds).glyph;
@@ -204,8 +203,8 @@ export async function render(host, ctx) {
     const li = entriesOn(ds).map((e) => `<li class="cal-hol"><span class="cal-mk-sw set-${esc(e.set)}" aria-hidden="true"></span><span><strong>${esc(e.text)}</strong>${e.hebrew ? ` <bdi lang="he" class="cal-he">${esc(e.hebrew)}</bdi>` : ""}
       <span class="cal-sub">${esc(e.set === "parsha" ? "Torah portion" : SET_LABEL[e.set] || "")}${e.est ? ", ESTIMATED: the moon sighting can move it a day or two" : ""}</span></span></li>`);
     const sh = shabbatOn(ds);
-    if (sh && sh.candle) li.push(`<li class="cal-hol"><span class="cal-mk-sw set-shabbat" aria-hidden="true"></span><span><strong>Candle lighting ${esc(sh.candle)}</strong><span class="cal-sub">18 minutes before sunset in ${esc(place.name)}</span></span></li>`);
-    if (sh && sh.havdalah) li.push(`<li class="cal-hol"><span class="cal-mk-sw set-shabbat" aria-hidden="true"></span><span><strong>Havdalah ${esc(sh.havdalah)}</strong><span class="cal-sub">Nightfall, sun 8.5 degrees below the horizon, in ${esc(place.name)}</span></span></li>`);
+    if (sh && sh.candle) li.push(`<li class="cal-hol"><span class="cal-mk-sw set-shabbat" aria-hidden="true"></span><span><strong>Candle lighting ${esc(fullTime(sh.candle))}</strong><span class="cal-sub">18 minutes before sunset in ${esc(place.name)}</span></span></li>`);
+    if (sh && sh.havdalah) li.push(`<li class="cal-hol"><span class="cal-mk-sw set-shabbat" aria-hidden="true"></span><span><strong>Havdalah ${esc(fullTime(sh.havdalah))}</strong><span class="cal-sub">Nightfall, sun 8.5 degrees below the horizon, in ${esc(place.name)}</span></span></li>`);
     return li.length ? `<ul class="cal-hols">${li.join("")}</ul>` : "";
   }
 
@@ -299,11 +298,7 @@ export async function render(host, ctx) {
     return [st.sel, log.addDays(st.sel, 2)];
   }
   const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
-  function shabbatMarks(ds) {
-    const sh = shabbatOn(ds);
-    if (!sh) return [];
-    return [sh.candle ? { min: toMin(sh.candle), text: `Candle lighting ${sh.candle}` } : null, sh.havdalah ? { min: toMin(sh.havdalah), text: `Havdalah ${sh.havdalah}` } : null].filter(Boolean);
-  }
+  const shabbatMarks = (ds) => shabbatTexts(shabbatOn(ds), clockPref());
   // Overlap columns that fit now; a hidden card is taken to be as wide as the window less the page edges.
   const fitCols = (n) => maxCols(root.clientWidth || window.innerWidth - 32, n);
   let cols = null; // what the grid was last drawn with
@@ -339,7 +334,7 @@ export async function render(host, ctx) {
     const ask = rem.notifySupported() && !rem.notifyGranted() ? '<button class="btn-quiet" type="button" data-act="notify">Turn on alerts</button>' : "";
     if (!list.length && !ask) return "";
     const li = list.map((u) => `<li class="cal-item"><span class="cal-mark cal-c-sun" aria-hidden="true"></span><div class="cal-body">
-      <strong class="cal-t">${esc(u.item.title)}</strong><span class="cal-sub">${esc(dayLabel(u.item.date, { weekday: "short", day: "numeric", month: "short" }))}${u.item.time ? ` ${esc(u.item.time)}` : ""}, ${esc(rem.leadLabel(u.item.remind))}</span></div></li>`).join("");
+      <strong class="cal-t">${esc(u.item.title)}</strong><span class="cal-sub">${esc(dayLabel(u.item.date, { weekday: "short", day: "numeric", month: "short" }))}${u.item.time ? ` ${esc(fullTime(u.item.time))}` : ""}, ${esc(rem.leadLabel(u.item.remind))}</span></div></li>`).join("");
     return `<section class="cal-up"><h3 class="cal-h">Coming up</h3>${li ? `<ul class="cal-list">${li}</ul>` : '<p class="hint">No reminders in the next 7 days.</p>'}${ask}
       <p class="hint">Alerts need notifications allowed and the app open. This list is the reliable one.</p></section>`;
   }
@@ -410,15 +405,15 @@ export async function render(host, ctx) {
     const inWeek = week.reduce((a, b) => a + b, 0);
     const next = todays.find((it) => it.allDay || !it.time || it.time >= now);
     const later = items().filter((it) => it.date > today && it.source !== "days").sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")))[0];
-    const upcoming = later ? `${later.date === log.addDays(today, 1) ? "Tomorrow" : log.dateOf(later.date).toLocaleDateString(undefined, { weekday: "short" })}${later.time ? ` ${later.time}` : ""} ${later.title}` : "";
-    ctx.summary(next ? `${next.time ? `${/^\d\d:\d\d$/.test(next.time) ? timeText(+next.time.slice(0, 2), +next.time.slice(3, 5), fmtPrefs().clock) : next.time} ` : ""}${next.title}` : todays.length ? "Done for today" : upcoming || "Nothing today", false, false,
+    const upcoming = later ? `${later.date === log.addDays(today, 1) ? "Tomorrow" : log.dateOf(later.date).toLocaleDateString(undefined, { weekday: "short" })}${later.time ? ` ${fullTime(later.time)}` : ""} ${later.title}` : "";
+    ctx.summary(next ? `${next.time ? `${fullTime(next.time)} ` : ""}${next.title}` : todays.length ? "Done for today" : upcoming || "Nothing today", false, false,
       { as: "week", parts: [["span", inWeek ? `${inWeek} in the next 7 days` : "Next 7 days"]], marks: week.map((n, i) => [n, log.dateOf(log.addDays(today, i)).toLocaleDateString(undefined, { weekday: "narrow" })]) });
   }
 
   // What needs a measured box is drawn after the HTML, in the same task, and again when the width or height changes.
   let drawn = "";
   const clockPref = () => fmtPrefs().clock;
-  const fullTime = (v) => (clockPref() === "24" ? v : timeText(+v.slice(0, 2), +v.slice(3, 5), clockPref()));
+  const fullTime = (v) => clockText(v, clockPref());
   function fit() {
     drawn = ""; // a folded or hidden card is drawn when it gets a size again
     if (main.hidden || !root.clientWidth) return;
@@ -477,7 +472,7 @@ export async function render(host, ctx) {
       body = `${parts.join("")}${quick()}`;
     }
     const hebNote = hebOn() && st.hebError && !st.heb[Number(range()[0].slice(0, 4))] ? `<p class="notice">Jewish holidays could not load. ${esc(NOTICE[st.hebError] || NOTICE.server)}</p>` : "";
-    const notes = hebNote + st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(hhmm(n.at))}.` : ""}</p>`).join("");
+    const notes = hebNote + st.notices.map((n) => `<p class="notice">${esc(n.label)} could not load. ${esc(NOTICE[n.error] || NOTICE.server)}${n.at ? ` Last updated ${esc(fullTime(hhmm(n.at)))}.` : ""}</p>`).join("");
     const setup = !active.length ? '<p class="hint">To see Gmail, Outlook or family calendars here, add them in <a href="#/settings">Settings</a>.</p>' : '<p class="hint">Shared links can be a few hours behind.</p>';
     const seen = `<p class="hint">${esc(tr("cal.serverSees"))} <a href="#/privacy">${esc(tr("cal.privacyLink"))}</a></p>`;
     const exp = '<div class="cal-export"><button class="btn-quiet" type="button" data-act="ics">Export to a calendar file</button></div>';

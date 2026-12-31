@@ -1,5 +1,6 @@
 // Runs with: jsc -m scripts/test_cal_week.js. Overlap layout and the grid markup; no network, no DOM.
-import { layoutDay, timeGrid, toMin, ROW, hourLabel, blockClock, startScroll, maxCols } from "../site/js/lib/cal-week.js";
+import { layoutDay, timeGrid, toMin, ROW, hourLabel, blockClock, startScroll, maxCols, clockText, nowText, shabbatTexts } from "../site/js/lib/cal-week.js";
+import { timeText } from "../site/js/lib/fmt-tap.js";
 import { holdTyped, putTyped } from "../site/js/lib/cal-view.js";
 
 const ev = (id, time, end) => ({ id, time, end, title: id, source: "mine", own: true });
@@ -61,7 +62,7 @@ putTyped(after, held);
 const seen = (h) => h >= 0 && (h === 0 || (h + 9) % ROW === 0);
 
 checks.push(
-  ["the hour column says the time now", /cw-nowt"[^>]*>12:05</.test(at(725, "12")) && /cw-nowt"[^>]*>14:05</.test(at(845, "24"))],
+  ["the hour column says the time now", /cw-nowt"[^>]*>12:05 PM</.test(at(725, "12")) && /cw-nowt"[^>]*>14:05</.test(at(845, "24"))],
   ["no now label when today is not shown", !/cw-nowt/.test(timeGrid({ days: ["2026-12-05"], items: [], today: "2026-12-03", sel: "2026-12-05", nowMin: 600, dayExtras, dayLabel: (d) => d, dayName: () => "Sat", meta: () => ({}), shabbat: () => [] }))],
   ["an hour label under the now label is left out", !/>12 PM</.test(at(725, "12")) && />1 PM</.test(at(725, "12"))],
   ["12 hour column and blocks agree", hourLabel(9, "12") === "9 AM" && hourLabel(12, "12") === "12 PM" && hourLabel(15, "12") === "3 PM" && blockClock("15:05", "12") === "3:05" && blockClock("12:00", "12") === "12:00"],
@@ -79,6 +80,18 @@ checks.push(
   ["late in the day the now line is still on screen", startScroll(1430, 360) + 360 > (1430 / 60) * ROW],
   ["typed names and ticks survive a repaint", after.list[0].value === "Home" && after.list[0].dataset.dirty === "1" && after.list[1].checked === true],
   ["an empty box stays clean", after.list[2].value === "" && !after.list[2].dataset.dirty],
+);
+// The clock setting reaches every time the views write.
+const sh = { candle: "15:33", havdalah: "16:50" };
+const night12 = timeGrid({ days: two3, items: [far], today: "2026-12-03", sel: "2026-12-03", nowMin: 600, clock: "12", dayExtras, dayLabel: (d) => d, dayName: () => "Thu", meta: () => ({ colour: "sun", label: "Mine" }), shabbat: () => [] });
+checks.push(
+  ["day header Shabbat times follow a 12 hour clock", shabbatTexts(sh, "12").map((m) => m.head).join("|") === "\u{1F56F} 3:33 PM|Havdalah 4:50 PM"],
+  ["day header Shabbat times stay on a 24 hour clock", shabbatTexts(sh, "24").map((m) => m.head).join("|") === "\u{1F56F} 15:33|Havdalah 16:50"],
+  ["grid Shabbat markers follow the clock and keep their place", shabbatTexts(sh, "12")[0].text === "Candle lighting 3:33 PM" && shabbatTexts(sh, "12")[0].min === 933 && shabbatTexts(null, "12").length === 0],
+  ["the end of a day is midnight, not noon", clockText("24:00", "12") === "12:00 AM" && clockText("24:00", "24") === "24:00" && timeText(12, 0, "12") === "12:00 PM" && timeText(0, 0, "12") === "12:00 AM"],
+  ["a block label follows the clock", (night12.match(/aria-label="10:00 PM to 1:30 AM, n, Mine"/g) || []).length === 2],
+  ["the time now says AM or PM", nowText("00:05", "12") === "12:05 AM" && nowText("15:05", "12") === "3:05 PM" && nowText("15:05", "24") === "15:05"],
+  ["an hour label under the two line now label is left out", !/>1 PM</.test(at(755, "12")) && />13:00</.test(at(755, "24"))],
 );
 let failed = 0;
 for (const [label, pass] of checks) { if (!pass) failed++; print(pass ? "ok  " : "FAIL", label); }

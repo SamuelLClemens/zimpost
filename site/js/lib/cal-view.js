@@ -2,7 +2,7 @@
 // text of week and day blocks, gives the Calendar page's grid the free height and keeps the layer row to one line.
 // Sizes are set through the CSSOM (the policy allows no style attribute). Nothing is stored and nothing is sent.
 import { laneRoom, stackDay, nameOr, blockText } from "./cal-layout.js";
-import { toMin, hourLabel, blockClock } from "./cal-week.js";
+import { toMin, hourLabel, blockClock, nowText } from "./cal-week.js";
 
 const LINE = 15;       // text line of a chip, px (calendar.css .cal-p, .cw-ev)
 const LANE = LINE + 2; // one bar lane of a month row
@@ -87,7 +87,7 @@ export function fitGrid(scope, { clock, range }) {
   const short = (t) => blockClock(t, clock);
   // The hour column is written again with the blocks, so both always show the same clock.
   for (const el of grid.querySelectorAll("[data-hour]")) el.textContent = hourLabel(Number(el.dataset.hour), clock);
-  for (const el of grid.querySelectorAll("[data-time]")) el.textContent = short(el.dataset.time);
+  for (const el of grid.querySelectorAll("[data-time]")) el.textContent = nowText(el.dataset.time, clock);
   for (const el of grid.querySelectorAll("[data-fit]")) {
     if (!el.clientWidth) continue;
     const s = getComputedStyle(el);

@@ -3,6 +3,7 @@
 // on top, timed events as blocks placed by start and end (default one hour), overlapping events side by side.
 import { esc } from "./dom.js";
 import { weekBars, daySegments } from "./cal-layout.js";
+import { timeText } from "./fmt-tap.js";
 
 export const ROW = 44;
 export const MIN_LEN = 60; // shortest block, in minutes: 44 px, a full tap target with room for a name
@@ -63,6 +64,16 @@ export function blockClock(hhmm, clock) {
   return `${clock === "12" ? h % 12 || 12 : p2(h)}:${p2(m)}`;
 }
 
+// A stored "HH:MM" as the chosen clock writes it; anything else is left as it is.
+export const clockText = (v, clock) => (clock === "12" && /^\d\d:\d\d$/.test(v) ? timeText(+v.slice(0, 2), +v.slice(3, 5), clock) : v);
+// The time now in the hour column. With AM or PM it wraps to two lines there (calendar.css .cw-nowt).
+export const nowText = (hhmm, clock) => (clock === "12" ? clockText(hhmm, clock) : blockClock(hhmm, clock));
+// Candle lighting and Havdalah of one day: `head` for a day header, `text` and `min` for the grid marker.
+export function shabbatTexts(sh, clock) {
+  const one = (v, head, text) => ({ min: toMin(v), head: `${head} ${clockText(v, clock)}`, text: `${text} ${clockText(v, clock)}` });
+  return sh ? [sh.candle && one(sh.candle, "\u{1F56F}", "Candle lighting"), sh.havdalah && one(sh.havdalah, "Havdalah", "Havdalah")].filter(Boolean) : [];
+}
+
 // Where the grid opens: about an hour before now, with the top hour label whole. The scroll box has one row of
 // room below the day (calendar.css), so late in the day it can still stop on a label.
 export function startScroll(nowMin, viewHeight) {
@@ -114,7 +125,8 @@ export function timeGrid(o) {
       }
       const it = b.it;
       const src = o.meta(it.source);
-      const when = it.finish && it.finish !== it.start ? `${it.start} to ${it.finish}` : it.start;
+      const at = (v) => clockText(v, o.clock);
+      const when = it.finish && it.finish !== it.start ? `${at(it.start)} to ${at(it.finish)}` : at(it.start);
       const past = ended(ds, it.end || it.time, o.today, o.nowMin) ? " cw-past" : "";
       const own = it.own && !it.before && !it.after; // a part of a longer event is never dragged: its times are not the event's
       return `<button class="cw-ev cw-e-${esc(src.colour)}${past}${it.before ? " cw-from" : ""}${it.after ? " cw-to" : ""}" type="button" data-act="${it.own ? "edit" : "pick"}" data-id="${esc(it.id)}" data-day="${ds}" data-fit="block" data-name="${esc(it.title)}" data-t="${esc(it.time)}" data-end="${esc(it.end || "")}" data-css="${place}" aria-label="${esc(`${when}, ${it.title}, ${src.label}`)}"><span class="cw-et" dir="auto">${esc(it.title)}</span><span class="cw-tm"></span>${own ? '<span class="cw-grip" aria-hidden="true"></span>' : ""}</button>`;
@@ -126,8 +138,8 @@ export function timeGrid(o) {
   // The time now stands in the hour column when today is shown; an hour label it would cover is left out.
   const isNow = o.days.includes(o.today);
   const hhmm = `${p2(Math.floor(o.nowMin / 60))}:${p2(o.nowMin % 60)}`;
-  const hours = Array.from({ length: 24 }, (_, h) => (isNow && Math.abs(h * 60 - o.nowMin) < 20 ? "" : `<span class="cw-hr" data-hour="${h}" data-css="top:${h * ROW}px">${hourLabel(h, o.clock)}</span>`)).join("")
-    + (isNow ? `<span class="cw-nowt" data-time="${hhmm}" data-css="top:${Math.max(LABEL_HALF, (o.nowMin / 60) * ROW)}px">${blockClock(hhmm, o.clock)}</span>` : "");
+  const hours = Array.from({ length: 24 }, (_, h) => (isNow && Math.abs(h * 60 - o.nowMin) < (o.clock === "12" ? 31 : 20) ? "" : `<span class="cw-hr" data-hour="${h}" data-css="top:${h * ROW}px">${hourLabel(h, o.clock)}</span>`)).join("")
+    + (isNow ? `<span class="cw-nowt" data-time="${hhmm}" data-css="top:${Math.max(o.clock === "12" ? 15 : LABEL_HALF, (o.nowMin / 60) * ROW)}px">${nowText(hhmm, o.clock)}</span>` : "");
   return `<div class="cw" data-css="--cols:${o.days.length};--row:${ROW}px">
     <div class="cw-row cw-heads"><span class="cw-gut"></span>${heads}</div>
     <div class="cw-row cw-alldays"><span class="cw-gut cw-gut-t">All day</span><div class="cw-ad">${allDay}</div></div>

@@ -48,7 +48,7 @@ export function flip(kind) {
 const pad = (n) => String(n).padStart(2, "0");
 export function timeText(h, m, clock) {
   if (clock === "24") return pad(h) + ":" + pad(m);
-  return (h % 12 || 12) + ":" + pad(m) + " " + (h < 12 ? "AM" : "PM");
+  return (h % 12 || 12) + ":" + pad(m) + " " + (h % 24 < 12 ? "AM" : "PM");
 }
 const dateText = (day, mon, order) => (order === "dm" ? day + " " + mon : mon + " " + day);
 
