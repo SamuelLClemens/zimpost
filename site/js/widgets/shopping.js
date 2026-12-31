@@ -71,8 +71,8 @@ export async function render(host, ctx) {
     const hadFocus = field && document.activeElement === field;
     const open = items.filter((i) => !i.done);
     const done = items.filter((i) => i.done);
-    const list = items.length ? listHtml("shp", [...open, ...done], null, openId, foldOpen)
-      : '<p class="wcard-note">The list is empty. Type an item and tap Add.</p>';
+    const empty = !items.length ? "The list is empty. Type an item and tap Add." : open.length ? "" : "All ticked. Type an item and tap Add.";
+    const list = (empty ? `<p class="wcard-note">${empty}</p>` : "") + listHtml("shp", [...open, ...done], null, openId, foldOpen);
     const tools = items.length ? `<div class="shp-tools">
       ${done.length ? `<button class="btn-quiet" type="button" data-act="clear">Clear ticked (${done.length})</button>` : ""}
       <button class="btn-quiet" type="button" data-act="export">Export</button></div>` : "";

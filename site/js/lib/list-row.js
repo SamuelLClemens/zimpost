@@ -1,14 +1,18 @@
-// Shared rows for the To-do and Shopping lists (ZP-UI4): a round tick, the text, and a "..." button that
+// Shared rows for the To-do and Shopping lists (ZP-UI4, DS-2A): an icon chip, the text, and a "..." button that
 // opens Done and Delete on the row (no swipe needed). Finished items fold under "N done". Pure HTML
 // builders plus one keyboard helper; the widgets keep their own storage and events.
 import { esc } from "./dom.js";
+import { line } from "./line-icons.js";
+
+// The round icon chip that starts a plan row (docs/DESIGN.md part 2). Decoration only.
+export const chipHtml = `<span class="lr-chip" aria-hidden="true">${line("list")}</span>`;
 
 // p: class prefix ("td" or "shp"). extra: html under the text (a due date). open: this row's menu is open.
 export function rowHtml(p, item, extra, open) {
   const id = esc(item.id);
   const name = esc(item.text);
   return `<li class="lr ${p}-row${item.done ? " is-done" : ""}" data-id="${id}">
-    <label class="lr-main ${p}-tick"><input class="lr-box" type="checkbox" data-act="tick" data-id="${id}"${item.done ? " checked" : ""}>
+    <label class="lr-main ${p}-tick"><input class="lr-box" type="checkbox" data-act="tick" data-id="${id}"${item.done ? " checked" : ""}>${chipHtml}
     <span class="lr-t ${p}-t" dir="auto">${name}${extra || ""}</span></label>
     <button class="lr-more" type="button" data-act="menu" data-id="${id}" aria-expanded="${open ? "true" : "false"}" aria-label="More for ${name}"><span class="lr-dots" aria-hidden="true"></span></button>
     ${open ? `<div class="lr-menu" role="group" aria-label="Actions for ${name}">
@@ -24,7 +28,7 @@ export function listHtml(p, items, extraOf, openId, foldOpen) {
   const top = open.length ? `<ul class="lr-list ${p}-list">${open.map(row).join("")}</ul>` : "";
   const fold = done.length ? `<details class="lr-fold"${foldOpen ? " open" : ""}><summary>${done.length} done</summary>
     <ul class="lr-list ${p}-list">${done.map(row).join("")}</ul></details>` : "";
-  return top + fold;
+  return top || fold ? `<div class="lr-sheet">${top}${fold}</div>` : "";
 }
 
 // Escape closes the open menu and gives the focus back to its "..." button. Returns true when it acted.
