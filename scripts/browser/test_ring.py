@@ -329,22 +329,37 @@ def main():
         lay = cdp.value("""(() => { const R = (e) => e.getBoundingClientRect(); const q = (s) => document.querySelector(s); const line = (s) => { const g = document.createRange(); g.selectNodeContents(q(s)); const b = g.getClientRects()[0]; return b.top + b.height / 2; };
           const ring = R(q('.rg-ring')), sun = R(q('.rg-c3 .rg-body')), moon = R(q('.rg-c4 .rg-body')), wind = R(q('.rg-wind'));
           const tops = ['.rg-c1 b', '.rg-c1 span', '.rg-word'].map((s) => R(q(s)).top);
-          const band = ring.top + ring.height / 2 - (ring.width / 2 - 3 - 8 * Math.min(1.7, ring.width / 375));
+          const band = ring.top + ring.height / 2 - (ring.width / 2 - 5 - 27 * Math.min(1.7, ring.width / 375));
           return {day: line('.rg-c1 b'), temp: line('.rg-unit'), shape: R(q('.rg-wx svg')).width, down: tops.every((t, i) => !i || t > tops[i - 1]),
             dx: ring.left + ring.width / 2 - document.documentElement.clientWidth / 2, gap: band - line('.rg-word'),
-            circle: (ring.width / 2 - 3 - 8 * Math.min(1.7, ring.width / 375)) * 2, pic: R(q('.rg-pic')).width,
+            circle: (ring.width / 2 - 5 - 27 * Math.min(1.7, ring.width / 375)) * 2, pic: R(q('.rg-pic')).width,
             one: Math.abs(line('.rg-word') - line('.rg-amount')), ink: [getComputedStyle(q('.rg-fall')).color, getComputedStyle(q('.rg-c1 span')).color, getComputedStyle(q('.rg-fall')).fontSize, getComputedStyle(q('.rg-c1 span')).fontSize],
             inside: wind.bottom <= R(q('.rg-stage')).bottom + 1, between: wind.left >= sun.right && wind.right <= moon.left, mid: wind.left + wind.width / 2 - (ring.left + ring.width / 2), under: wind.top + wind.height / 2 - (ring.top + ring.height / 2 + ring.width / 2),
-            fall: q('.rg-fall').textContent, wind: q('.rg-wind').textContent}; })()""")
+            fall: q('.rg-fall').textContent.replace(/\\u00a0/g, ' '), wind: q('.rg-wind').textContent}; })()""")
         c.ok(abs(lay["day"] - lay["temp"]) <= 3, "the temperature stands on the line of the weekday", str(lay))
-        c.ok(lay["shape"] == (100 if width >= 900 else 70), "the sky shape around it is small", str(lay["shape"]))
+        c.ok(lay["shape"] == (112 if width >= 900 else 80), "the sky shape around it is small", str(lay["shape"]))
+        # OWNER-FIX-1230: on a tall screen the sky word and the amount stand in the middle of the page.
+        if h_tall := cdp.value("innerWidth >= 360 && (innerHeight > 700 || innerWidth >= 900)"):
+            off = cdp.value("(() => { const b = document.querySelector('.rg-fall').getBoundingClientRect(), r = document.querySelector('.rg-stage').getBoundingClientRect(); return b.left + b.width / 2 - r.left - r.width / 2; })()")
+            c.ok(h_tall and abs(off) <= 1, "the sky word and the amount are centred", f"{off:.1f}")
         c.ok(lay["down"] and lay["one"] <= 1, "date, then the sky word and the amount on one line", str(lay))
         c.ok(lay["ink"][0] == lay["ink"][1] and lay["ink"][2] == lay["ink"][3], "that line has the font and colour of the date", str(lay["ink"]))
         c.ok(lay["fall"] == "Rain at 16:00 · 2.4 mm" and lay["wind"].startswith("Wind ") and "km/h" in lay["wind"], "today's amount and the wind", f"{lay['fall']} | {lay['wind']}")
         c.ok(lay["inside"] and lay["between"] and abs(lay["mid"]) <= 1 and lay["under"] > 0, "the wind stands under the ring, between the sun and the moon", str(lay))
         if width < 600:
-            c.ok(abs(lay["dx"]) <= 0.5 and lay["circle"] >= width - 24 and lay["pic"] >= width * 0.64, "the circle is nearly as wide as the phone, the picture two thirds of it", f"{lay['dx']:.1f} {lay['circle']:.0f} {lay['pic']:.0f}")
+            c.ok(abs(lay["dx"]) <= 0.5 and lay["circle"] >= width * 0.8 and lay["pic"] >= width * 0.5, "the circle is wide and leaves the arc its room, the picture half the phone", f"{lay['dx']:.1f} {lay['circle']:.0f} {lay['pic']:.0f}")
             c.ok(lay["gap"] <= 40, "the ring starts right under the words", f"{lay['gap']:.0f}")
+        if width >= 900:
+            apart = cdp.value("document.querySelector('.rg-wx svg path, .rg-wx svg circle').getBoundingClientRect().top - document.querySelector('.rg-step').getBoundingClientRect().bottom")
+            c.ok(apart >= 0, "the sky shape stands clear of the button above it", f"{apart:.1f}")
+        # OWNER-FIX-1230: a long sky line breaks inside its words, never leaving the dot and the amount on their own.
+        long = cdp.value("""(() => { const w = document.querySelector('.rg-word'), a = document.querySelector('.rg-amount'), was = [w.textContent, a.innerHTML];
+          w.textContent = 'Rain until midnight'; a.innerHTML = '<span class="rg-qty">28.8 <em>mm</em></span>';
+          const at = (node, i) => { const g = document.createRange(); g.setStart(node, i); g.setEnd(node, i + 1); return Math.round(g.getBoundingClientRect().top); };
+          const dot = [...a.parentElement.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes('\\u00b7'));
+          const out = [at(w.firstChild, w.textContent.length - 1), at(dot, 1), ...[...a.getClientRects()].map((r) => Math.round(r.top))];
+          w.textContent = was[0]; a.innerHTML = was[1]; return out; })()""")
+        c.ok(max(long) - min(long) <= 3, "a long sky line keeps the last word, the dot and the amount together", str(long))
         print(f"    circle {lay['circle']:.0f} px, picture {lay['pic']:.0f} px, gap {lay['gap']:.0f} px")
         if width < 600:
             gap = "parseFloat(document.querySelector('.rg-stage').style.getPropertyValue('--rg-top')) || 0"
@@ -378,6 +393,8 @@ def main():
             read = f"""(() => {{ const b = document.querySelector('.rg-c{n} .rg-body'), p = b.nextElementSibling, r = b.getBoundingClientRect();
               return {{open: b.getAttribute('aria-expanded'), seen: p.getBoundingClientRect().height > 2, said: p.textContent, label: b.getAttribute('aria-label'), size: [r.width, r.height], icon: b.querySelector('svg').getBoundingClientRect().width,
                 top: Math.round(r.top), lit: !!b.querySelector('.rg-lit'), hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') === b}}; }})()"""
+            # The line above the ring (DS-1B) can put this row under the tab bar of a phone until the page is scrolled.
+            cdp.value(f"document.querySelector('.rg-c{n} .rg-body').scrollIntoView({{block: 'center', behavior: 'instant'}}); true")
             a = cdp.value(read)
             c.ok(a["open"] == "false" and not a["seen"] and word in a["said"] and a["label"].startswith(name) and min(a["size"]) >= 44 and a["icon"] >= 34 and a["hit"], f"the {name.split()[0]} is a big button, its times unseen but there for a screen reader", str(a))
             cdp.value(f"document.querySelector('.rg-c{n} .rg-body').click(); true")
@@ -423,10 +440,9 @@ def main():
         # 6. Other days: empty, only all day, past midnight, a 12 hour clock, polar day and night.
         plans([])
         v = open_at(f"{DATE}T11:40:00Z")
-        c.ok(v["centre"][0] == "Nothing planned" and "of light" in v["centre"][1] and not v["ev"] and "nothing planned" in v["say"] and any("Add something" in n for n in v["notes"]), "an empty day says so", f"{v['centre']} {v['notes']}")
+        c.ok(not v["centre"] and not v["ev"] and "nothing planned" in v["say"] and not v["notes"] and cdp.value("!document.querySelector('.now').getClientRects().length"), "an empty day shows the picture and no sentence", f"{v['centre']} {v['notes']}")
         fits(v, "an empty day")
-        edge = cdp.value("getComputedStyle(document.querySelector('.rg-rows > :first-child')).borderBlockStartWidth")
-        c.ok(edge == "0px", "no line above the first words of an empty sheet", edge)
+        c.ok(cdp.value("getComputedStyle(document.querySelector('.rg-rows')).visibility") == "hidden", "no bare sheet under an empty day")
         shot("empty")
         # A dry day says so; a reading without the amounts says nothing about them.
         read = "(() => { const e = document.querySelector('.rg-fall'); return [e.hidden, e.textContent]; })()"
@@ -452,6 +468,8 @@ def main():
         c.ok(v["centre"] == ["Until 02:00", "22:00", "Night shift"] and v["rows"] == ["22:00|Night shift|now, to 02:00"], "the same plan after midnight keeps its real start", f"{v['centre']} {v['rows']}")
         cdp.value("document.querySelector('.rg-row').click(); true")
         c.ok(cdp.value(SEE)["centre"][1] == "22:00", "also when it is picked", str(cdp.value(SEE)["centre"]))
+        part = cdp.value("[...document.querySelectorAll('.rg-rows h2 .rg-pill')].map((e) => e.textContent)")
+        c.ok(part == ["Morning"], "after midnight the overnight plan stands under the part of the day it is now", str(part))
         shot("overnight")
 
         # A plan shorter than its piece of the ring: the middle, the words and the piece all say it is over.
@@ -588,6 +606,83 @@ def main():
         got = [cdp.value("document.querySelector('.pm[data-kind=fail] .pm-t')?.textContent"), cdp.value(struck)]
         c.ok("Task one is still marked done" in (got[0] or "") and "Task one" in got[1], "a failed reopen says the task is still done", str(got))
         cdp.value("IDBDatabase.prototype.transaction = window.__real; true")
+        plans(USUAL)
+        todos([])
+        open_at(f"{DATE}T11:40:00Z")
+
+        # 7c. Above the ring: what is on and next in one sentence, and one next step.
+        LINE = """(() => { const l = document.querySelector('.rg-now'), b = [...document.querySelectorAll('.rg-step')];
+          return [l.querySelector('p').textContent, b.map((x) => x.tagName + ':' + x.textContent + ':' + (x.getAttribute('aria-label') || x.getAttribute('href')))]; })()"""
+        v = cdp.value(LINE)
+        c.ok(v == ["Free until 15:00. Next: Collect the parcel.", ["A:Open calendar:#/calendar"]], "between plans: free until the next one, its time said once", str(v))
+        open_at(f"{DATE}T14:40:00Z")
+        v = cdp.value(LINE)
+        c.ok(isinstance(v, list) and v[0] == "Now: Piano lesson to 17:30. Next: Dinner with Maya and Tom 19:00.", "during a plan: what is on and what is next", str(v))
+        plans([])
+        todos([["17:00", "Post the form"]])
+        open_at(f"{DATE}T14:42:00Z")  # a tick is never older than the task it ticks
+        v = cdp.value(LINE)
+        c.ok(v == ["Free until 17:00. Next: Post the form.", ["BUTTON:Done:Mark done: Post the form"]], "a task next: the step ticks it", str(v))
+        big = cdp.value("(() => { const b = document.querySelector('.rg-step').getBoundingClientRect(); return [b.width, b.height]; })()")
+        c.ok(big[0] >= 44 and big[1] >= 44, "the step is a 44 px target", str(big))
+        cdp.value("document.querySelector('.rg-step').click(); true")
+        until("!!document.querySelector('.rg-item[data-s=done]')")
+        v = cdp.value(LINE)
+        c.ok(sheet()["struck"] == ["Post the form"] and v == ["Nothing more today.", []], "the step marks the task done; nothing more, no step", str(v))
+        todos([])
+        open_at(f"{DATE}T11:42:00Z")
+        v = cdp.value(LINE)
+        c.ok(v == ["", []], "an empty day writes nothing", str(v))
+        # A plan with no end runs now; an unticked task whose time passed stays the thing to do; a task with no time counts.
+        plans([["15:00", "", "Doctor"]])
+        open_at(f"{DATE}T13:05:00Z")
+        v = cdp.value(LINE)
+        c.ok(isinstance(v, list) and v[0] == "Now: Doctor.", "a plan with no end is on now", str(v))
+        plans([])
+        todos([["09:00", "Water the plants"]])
+        open_at(f"{DATE}T14:44:00Z")
+        v = cdp.value(LINE)
+        c.ok(v == ["Still open: Water the plants.", ["BUTTON:Done:Mark done: Water the plants"]], "a passed task is not 'nothing more'", str(v))
+        title = cdp.value("document.querySelector('.rg-step').dataset.title")
+        c.ok(title == "Water the plants", "the step carries its title for the Done message", str(title))
+        todos([["", "Call home"]])
+        open_at(f"{DATE}T11:44:00Z")
+        v = cdp.value(LINE)
+        c.ok(v == ["Nothing at a set time today.", []], "a task with no time is not 'nothing planned'", str(v))
+
+        # The hand sweeps to the hour once, and stands still under less motion.
+        plans(USUAL)
+        SWEEP = "(() => { const g = document.querySelector('.rg-handg'); return [getComputedStyle(g).animationName, parseFloat(getComputedStyle(g).animationDuration)]; })()"
+        cdp.call("Page.navigate", url=srv.url + f"?at={DATE}T11:40:00Z&off=7200&r=sweep#/")
+        h.wait_for(cdp, "location.search.endsWith('&r=sweep') && !!document.querySelector('.rg-over[data-sweep] .rg-handg')", timeout=25)
+        v = cdp.value(SWEEP)
+        c.ok(v[0] == "rg-sweep" and v[1] <= 0.5, "the hand sweeps to now in under half a second", str(v))
+        c.ok(bool(h.wait_for(cdp, "!document.querySelector('.rg-over[data-sweep]')", timeout=5)), "and only once")
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
+        cdp.call("Page.navigate", url=srv.url + f"?at={DATE}T11:40:00Z&off=7200&r=still#/")
+        h.wait_for(cdp, "location.search.endsWith('&r=still') && !!document.querySelector('.rg-over[data-sweep] .rg-handg')", timeout=25)
+        v = cdp.value(SWEEP)
+        c.ok(v[0] == "none", "under less motion the hand stands still", str(v))
+        cdp.call("Emulation.setEmulatedMedia", features=[])
+
+        if width == 375:
+            # The smallest phone in use: the sentence and the first plan are seen without scrolling.
+            cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=667, deviceScaleFactor=2, mobile=True)
+            open_at(f"{DATE}T11:40:00Z")
+            v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const nav = R('.tabbar, nav.tabs, nav'); return [R('.rg-now').bottom, R('.rg-item').top, R('.rg-item').bottom, Math.min(nav.top, innerHeight)]; })()")
+            c.ok(v[0] < v[3] and v[2] <= v[3], "375 x 667: the line and the first plan row without scrolling", str(v))
+            # OWNER-FIX-1230: the ring is as large as each short screen holds, with the sun, moon and wind above the tab bar.
+            for wide, tall, least in ((375, 667, 285), (320, 568, 256)):
+                cdp.call("Emulation.setDeviceMetricsOverride", width=wide, height=tall, deviceScaleFactor=2, mobile=True)
+                open_at(f"{DATE}T11:40:00Z")
+                v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); return [R('.rg-ring').width, Math.max(...['.rg-c3 .rg-body', '.rg-c4 .rg-body', '.rg-wind'].map((s) => R(s).bottom)), R('.tabbar').top]; })()")
+                c.ok(v[0] >= least and v[1] <= v[2], f"{wide} x {tall}: a ring of at least {least} px, the sun, the moon and the wind above the tab bar", str(v))
+            shot("short")
+            # One thing on the first screen is in the largest type.
+            v = cdp.value("""(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 1 && b.top < innerHeight && b.bottom > 0 && !e.closest('.sr-only, svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); });
+              const sizes = all.map((e) => parseFloat(getComputedStyle(e).fontSize)), top = Math.max(...sizes); return [top, all.filter((e, i) => sizes[i] === top).map((e) => e.className)]; })()""")
+            c.ok(len(v[1]) == 1, "one item on the first screen uses the largest type size", str(v))
+            cdp.call("Emulation.clearDeviceMetricsOverride")
         plans(USUAL)
         todos([])
         open_at(f"{DATE}T11:40:00Z")

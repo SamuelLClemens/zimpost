@@ -202,7 +202,7 @@ export function render(root) {
     hello.replaceChildren();
     hello.dataset.look = "ring";
     under?.remove(); // the ring has the weather in it
-    hello.style.setProperty("min-height", window.innerWidth < 900 ? "calc(min(100vw, 560px) + 155px)" : "min(100vh - 136px, 640px)");
+    hello.style.setProperty("min-height", window.innerWidth >= 900 ? "min(100vh - 136px, 640px)" : window.innerHeight <= 700 ? "505px" : "calc(min(100vw, 560px) + 202px)");
     // Whatever goes wrong with the ring, now or later, the Line takes its place; the person's choice stays as it is.
     // When it does not come in time the Line stands in, and the ring follows without moving anything in use.
     const toLine = () => { if (wanted()) { asLine("ring.failed"); queueMicrotask(paint); } };
@@ -265,6 +265,9 @@ export function render(root) {
     nowEl.dataset.state = n ? n.kind : "clear";
     nowEl.hidden = !n && events.length < last.events.length;
     const waits = !n && p.evening.length;
+    // Under the ring, a day with nothing planned shows the picture and no sentence about it (OWNER-FIX-1230).
+    const blank = hello.dataset.look === "ring" && !n && !waits && !ahead && !last.tasks.some((x) => x?.done && x.due === today);
+    if (blank) nowEl.hidden = true;
     nowEl.querySelector(".now-title").textContent = n ? n.title : t(waits ? "today.allEvening" : ahead ? "today.nothingToday" : "today.clearNow");
     nowEl.querySelector(".now-sub").textContent = n ? when(n, today) || t("today.event")
       : waits ? t("today.eveCount", { n: waits })
@@ -279,7 +282,7 @@ export function render(root) {
     eve.querySelector(".later-list").innerHTML = list(p.evening, "eve");
     eve.querySelector(".later-cnt").textContent = t("today.eveCount", { n: p.evening.length });
     eve.parentNode.hidden = last.loaded ? !p.evening.length : !was?.eve;
-    end.hidden = !last.loaded;
+    end.hidden = !last.loaded || blank;
     later.dataset.empty = p.later.length ? "0" : "1";
     // Once the first reading is in, a section with nothing to say steps aside (no "nothing yet" lines).
     // Before that, last time's answer holds their place (MP-1c).

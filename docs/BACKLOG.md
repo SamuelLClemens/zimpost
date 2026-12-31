@@ -528,7 +528,13 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 ## Today ring layout (owner, 2026-12-28)
 
 - RING-LAYOUT (built in PR 232): a smaller weather shape around the temperature, on the line of the weekday; under the date the sky word, today's rain or snow amount and the wind; the ring centred on a phone; bigger sun and moon buttons that show rise and set times, the moon with its phase.
+- OWNER-FIX-1230 (owner, 2026-12-30): (1) the circle returns to its earlier size, as large as possible with the sun and moon arc, the times and all other parts whole; (2) no weather picture over the temperature on a clear day; a bigger one when there is weather; the sky word and the amount centred; (3) with nothing planned only the picture shows, with no sentence about the empty day or its daylight; (4) the hint about adding something with a time is removed.
 - Later, with the 3D work: animated 3D sun and moon.
 
 - RAIN-LINES (approved by the owner 2026-12-29): one line per hour mark in blue, its length is that hour's chance of rain or snow; no track, no line at 0 or unknown; snow hours dashed. Hourly only, never interpolated: the source gives rain chance hourly (15-minute data exists for amounts only). No new address, request size or caching change.
 - RING-LAYOUT round 2 (owner, 2026-12-29, built): the circle and the inner picture as large as possible; the circle higher up, right under the date and temperature; the wind between the sun and the moon at the bottom; the amount on the sky word's line in the same font; a tap anywhere on the circle shows all information for that time.
+
+## Found 2026-12-28 (kept here until shipped)
+- TEMP-1 (owner request, relayed by the CEO chat): the temperature stands inside every weather icon on the Today ring. Branch `feat/temp-1-in-icon`; pictures wait for the owner.
+- UNDO-COVER (app fault, found during ENG-4): the backup reminder (`.bar-card`, `css/postmark.css`) sits over the Undo bar (`.snack`, `css/lists.css`), so Undo cannot be tapped after a Drop at 375 px when no backup exists. `test_mp3` fails on it; CI does not run that test. Not fixed; not part of the current plan order.
+- ENG-4 stays open: the `test_font` cause is fixed (`zimpost#230`); the 20-run proof for the other named tests is incomplete (2 runs each). Likely cause of the older single failures: the test server's listen queue of 5, raised by ENG-2.

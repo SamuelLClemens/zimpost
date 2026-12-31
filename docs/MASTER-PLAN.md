@@ -51,6 +51,10 @@ Relayed means that the CEO chat passed the answer on. Short form answers are quo
 | 2026-12-27, form | Yes to one "next step" button, to a short page of written promises and to a "safe to spend" figure; text size "Measure and show me"; calendar files "Everything at once"; Day types to the end of its stage; "Follow the approved order" | Part G, items 14 and 16 to 20 |
 | 2026-12-27, relayed | "Yes (Recommended)": one date is stored on the phone, the day of the last backup export | SAFE-0 |
 | 2026-12-27, relayed | "Newest first (Recommended)": a learned news order is off unless switched on | DS-2B, MP-14c |
+| 2026-12-28, form (relayed) | "Yes, build it" | CAL-G |
+| 2026-12-28, form (relayed) | Sports team logos and publisher photos: "Turn them on now" (the recommendation was to keep them off). Owner's decision; rights questions go to the internal legal contacts; no advice given. Before that part ships, the CEO chat is told of any new outside address, data sent from the device or policy change | DS-2 news and sports parts |
+| 2026-12-28, form (relayed) | Locked backup: "Share button only" | MP-7 |
+| 2026-12-28, form (relayed) | New stored fields: "Yes, ask each time" | GAP-1, MP-9, MP-5, DAY-1, MP-13 |
 | 2026-12-23, form | Town-only weather, reminders with limits, sign-in stays | MP-4, MP-12, MP-8b, MP-8c unchanged |
 
 My reading of the interview of 2026-12-25: backup comes before new features, calendar editing comes later, and Claude tests alone until the product is ready for 3 to 5 real people. RAIN-1 and CLOSE-1 come before the backup although they are new: they store no new kind of data. LAYER-1 now follows the backup. The owner also chose to build the whole plan, so no week of use blocks a later slice.
@@ -349,13 +353,13 @@ Each blocks only the slice it names. The work goes on until then.
 
 | No. | Question | Blocks | Recommended |
 |---|---|---|---|
-| 4 | Publisher pictures in the news: you said yes on 2026-12-25 (relayed), and the plan keeps them off until sign-off | publisher pictures only | Keep them off; use open pictures. The internal legal contact answers the rights question |
-| 5 | Team logos in sports | logos only | Colours and short names until the internal legal contact answers |
+| 4 | Publisher pictures in the news | publisher pictures only | Answered 2026-12-28 (owner, form): turn them on now |
+| 5 | Team logos in sports | logos only | Answered 2026-12-28 (owner, form): turn them on now |
 | 6 | The person test: exact wording and which 3 to 5 people | TEST-1 | Choose them when MP-4 is live |
 | 7 | Owner words in this public repository | none | Answered 2026-12-27: short decisions only, long quotes private |
 | 9 | Confirm the rest of the "Do not build" list in part A (four additions were answered on 2026-12-27) | MP-16b | Yes |
-| 10 | New fields on the phone: task length, return date, promise label, day types | GAP-1, MP-9, MP-5, DAY-1 | Yes, each asked again with its slice |
-| 11 | Any automatic place for the locked backup | that part of MP-7 only | Share sheet only until asked |
+| 10 | New fields on the phone: task length, return date, promise label, day types | GAP-1, MP-9, MP-5, DAY-1 | Answered 2026-12-28 (owner, form): yes, asked each time |
+| 11 | Any automatic place for the locked backup | that part of MP-7 only | Answered 2026-12-28 (owner, form): share button only |
 | 12 | Install fontTools for a smaller font file | none | Not now; no measured need |
 | 13 | A cost for CI minutes, if the check finds one | ENG-3 | Ask before the first run |
 | 14 | One "next step" button on the now and next line | that part of DS-1B | Answered 2026-12-27 (owner, form): yes, one button |

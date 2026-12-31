@@ -122,6 +122,7 @@ def take(srv, theme, plant=0):
         h.settle(cdp, 800, 8000)
         if plant:
             cdp.value(PLANT % plant)
+        pictures(cdp)   # warm-up: the whole-page capture repaints, and the edge of a letter near a box differs by a few pixels after it
         first = pictures(cdp)
         again = pictures(cdp)
         cdp.value(PLANT % (plant + SHIFT))

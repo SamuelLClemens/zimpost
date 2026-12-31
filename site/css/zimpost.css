@@ -1407,6 +1407,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .nx-hint { margin: 0; font-size: var(--fs-small); color: var(--muted); }
 .nx-hint[hidden] { display: none; }
 @media (max-width: 899px) { .stack[data-tiles] :is([data-type="weather"], [data-type="news"])[data-collapsed="1"] { grid-column: 1 / -1; } }
+.today-top .plus, .more-cards { margin-block-end: var(--edge-press); box-shadow: 0 var(--edge-press) 0 var(--accent-edge); }
+.more-cards { box-shadow: 0 var(--edge-press) 0 var(--border-strong); }
+.today-top .plus:active, .more-cards:active { translate: 0 var(--edge-press); box-shadow: none; }
 .plus { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent); border-radius: var(--r-pill); cursor: pointer; }
 .sel, .dat { position: relative; display: block; }
 .dat input { position: relative; min-width: 0; padding-inline-end: 44px; }
@@ -1421,7 +1424,19 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold:hover { background: transparent; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold:focus-visible { outline-offset: -3px; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold svg { display: none; }
-.stack[data-tiles] .wcard-icon { display: none; }
+.stack[data-tiles] .wcard[data-collapsed="0"] .wcard-icon { display: none; }
+.stack[data-tiles] .wcard[data-collapsed="1"] .wcard-icon { width: 20px; height: 20px; margin-block-start: 1px; background: none; color: var(--text); }
+.stack[data-tiles] .wcard[data-collapsed="1"] .wcard-icon svg { width: 18px; height: 18px; }
+.stack[data-tiles] .wcard[data-collapsed="1"][data-group] { border-color: transparent; }
+.stack[data-tiles] .wcard[data-collapsed="1"][data-group="today"] { background: var(--tint-today); }
+.stack[data-tiles] .wcard[data-collapsed="1"][data-group="money"] { background: var(--tint-money); }
+.stack[data-tiles] .wcard[data-collapsed="1"][data-group="world"] { background: var(--tint-world); }
+.stack[data-tiles] .wcard[data-collapsed="1"]:is([data-group="home"], [data-group="me"]) { background: var(--tint-home); }
+.stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { background: linear-gradient(170deg, var(--sky-day-a), var(--sky-end)); border-color: var(--line); }
+[data-face="sky"] .wcard-sum b { display: block; color: var(--text); font: 600 var(--fs-hero)/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+[data-face="sky"] .wcard-sum span { display: block; color: var(--text); font: 600 var(--fs-title)/var(--lh-tight) var(--font-display); }
+[data-face="sky"] .wcard-sum em { display: block; font-style: normal; color: var(--muted); }
+[data-face="checks"] .wcard-sum > b { font: 600 30px/1 var(--font-display); color: var(--text); font-variant-numeric: lining-nums; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-sum { display: block; min-height: 1.3em; overflow: visible; }
 .stack[data-tiles] .wcard-sum :is(b, span, em) { font-style: normal; }
 [data-face="big"] .wcard-sum b { display: block; color: var(--text); font: 600 30px/var(--lh-tight) var(--font-display); }

@@ -19,7 +19,7 @@ import { makeFmt, compass } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
 import { savedPlace, weatherPid, weatherHref, readingOf, clockWords, duration, zoneGap, own, calendarOf } from "./day-source.js";
-import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring, fallToday } from "./ring-calc.js";
+import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring, fallToday, skyShown, centreWords } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
 import { lightAt, addressOf, keepPictures } from "./sky-photo.js";
@@ -42,7 +42,7 @@ const SKY = { sun: "ring.clear", moon: "ring.clear", partly: "ring.someCloud", c
 const isSnow = (mm, cm) => cm > 0 && (!finite(mm) || (cm * 10) / 7 >= mm / 2); // the rule of lib/daywx-calc.js
 
 // The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
-const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
+const markup = () => `<div class="rg-now"><p></p><span></span></div><section class="rg-stage" aria-labelledby="rg-h">
     <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
     <div class="rg-left"><a class="rg-c rg-c1" href="#/calendar" data-grow></a><button class="rg-line rg-fall" type="button" hidden></button></div>
     <div class="rg-c rg-c2" hidden><a class="rg-wx"><i></i></a><button class="rg-unit" type="button"></button></div>
@@ -55,7 +55,7 @@ const markup = () => `<section class="rg-stage" aria-labelledby="rg-h">
 
 // "2:05 PM" in two sizes, "14:05" in one.
 // The weather speaks of whole hours: "4 PM" on a 12 hour clock.
-const hourWords = (min) => clockWords(min).replace(":00 ", " ");
+const hourWords = (min) => clockWords(min).replace(":00 ", "\u00a0");
 const clockHtml = (min) => esc(clockWords(min)).replace(/\s([AP]M)$/, "<small> $1</small>");
 
 // The heights of the sun and the moon through the day, every 15 minutes, by the wall clock of this phone.
@@ -181,7 +181,9 @@ export async function mount(hello, { alive, onFail }) {
     }
     drawLines(wx, wait);
     // Drops under the sky shape, only while rain is still to come or falling.
-    q(".rg-c2").toggleAttribute("data-rain", Boolean(wx?.wet?.some((w, h) => w && h * 60 + 60 > now)));
+    const rain = Boolean(wx?.wet?.some((w, h) => w && h * 60 + 60 > now));
+    q(".rg-c2").toggleAttribute("data-rain", rain);
+    q(".rg-c2").toggleAttribute("data-clear", Boolean(wx?.temps) && !skyShown(wx.icon, rain));
     if (wx?.temps) {
       const fmt = makeFmt(units.get());
       const btn = q(".rg-unit");
@@ -205,7 +207,7 @@ export async function mount(hello, { alive, onFail }) {
     const u = units.get();
     const fmt = makeFmt(u);
     // The number as written, its unit underlined like the temperature's.
-    const unit = (value) => { const cut = value.lastIndexOf(" "); return `${esc(value.slice(0, cut))} <em>${esc(value.slice(cut + 1))}</em>`; };
+    const unit = (value) => { const cut = value.lastIndexOf(" "); return `<span class="rg-qty">${esc(value.slice(0, cut))} <em>${esc(value.slice(cut + 1))}</em></span>`; };
     const words = (key, name, value) => esc(t(key, { [name]: "\u0001", from: "\u0002" })).replace("\u0001", unit(value));
     const set = (el, name, html, label) => {
       el.hidden = !html;
@@ -222,9 +224,10 @@ export async function mount(hello, { alive, onFail }) {
       rain ? (got.run ? unit(fmt.precip(rain)) : words("ring.rainToday", "amount", fmt.precip(rain))) : "",
       snow ? (got.run && !rain ? unit(fmt.snow(snow)) : words("ring.snowToday", "amount", fmt.snow(snow))) : "",
     ].filter(Boolean);
-    const amounts = falls.map((x) => `<span class="rg-amount">· ${x}</span>`).join(" ");
+    // The dot holds the last sky word and the amount together: a long line breaks inside the words, never before the dot.
+    const amounts = falls.map((x, i) => `${i ? " " : "\u00a0"}·\u00a0<span class="rg-amount">${x}</span>`).join("");
     const other = u.len === "imp" ? (rain ? "mm" : "cm") : "in";
-    set(fall, "fall", sky ? `<span class="rg-word">${esc(sky)}</span> ${amounts}` : "", falls.length ? other : "");
+    set(fall, "fall", sky ? `<span><span class="rg-word">${esc(sky)}</span>${amounts}</span>` : "", falls.length ? other : "");
     const speed = got?.blow?.wind;
     const from = finite(got?.blow?.windDir) ? compass(got.blow.windDir) : "";
     const blows = finite(speed) ? words("ring.wind", "speed", fmt.wind(speed)).replace("\u0002", esc(from)).trim() : "";
@@ -265,9 +268,17 @@ export async function mount(hello, { alive, onFail }) {
     stage.style.setProperty("--rg-top", "0px");
     let [x, y, low] = middle();
     let top = Math.max(0, reach - geo.C);
+    // In the middle of the page the sky line stands over the top of the ring: its whole button, the empty part under the
+    // words too, keeps clear of the band, so that a finger on the ring there does not land on it.
+    const over = getComputedStyle(q(".rg-fall")).alignSelf === "center";
     for (const el of root.querySelectorAll(".rg-c1 > *, .rg-fall > *, .rg-c2 > *")) {
       if (!el.offsetWidth) continue;
       const b = inked(el);
+      if (over && el.parentElement.matches(".rg-fall")) {
+        const room = el.parentElement.getBoundingClientRect();
+        const dx = Math.max(room.left - x, x - room.right, 0);
+        if (dx < geo.R + 4) top = Math.max(top, Math.sqrt((geo.R + 4) ** 2 - dx ** 2) - (y - room.bottom));
+      }
       // While the reading is on the way its words are not known: the ring holds the room of the longest.
       const up = el.closest("[data-wait] .rg-fall") ? reach : arc(b, x);
       if (up) top = Math.max(top, up - (y - b.bottom));
@@ -304,7 +315,7 @@ export async function mount(hello, { alive, onFail }) {
     img.src = addressOf(light);
   };
 
-  const drawCentre = (star, now, hues) => {
+  const drawCentre = (star, now) => {
     const seen = data.loaded && ready;
     const p = (cls, text, big = false) => { const el = document.createElement("p"); el.className = cls; el.textContent = text; if (big) el.dataset.big = ""; return el; };
     let parts = [];
@@ -322,9 +333,8 @@ export async function mount(hello, { alive, onFail }) {
     } else if (data.loading) parts = [p("rg-when", t("day.loading"))];
     else {
       const all = dayItems({ tasks: data.tasks, events: data.events, today: ymd(new Date()) }).allDay.length;
-      parts = [p("rg-what", t(plans.length ? "ring.nothingMore" : data.failed ? "ring.notSeen" : all ? "ring.nothingTimed" : "ring.nothing"), true)];
-      const s = hues && !plans.length ? art.upTimes(hues.sun).reduce((n, [a, b]) => n + b - a, 0) : 0;
-      if (s) parts.push(p("rg-when", t("ring.light", { time: duration(s) })));
+      const key = centreWords(plans.length, data.failed, all);
+      parts = key ? [p("rg-what", t(key), true)] : [];
     }
     const small = parts.some((x) => x.querySelector("small"));
     const key = JSON.stringify([parts.map((x) => x.textContent), stage.clientWidth, drawn.fonts]);
@@ -372,6 +382,52 @@ export async function mount(hello, { alive, onFail }) {
     if (cut) size(...cut);
   };
 
+  // Now and next in words above the ring, with one button for the thing named first: a task is ticked, a plan opens.
+  const drawLine = (now, today) => {
+    if (!data.loaded || !ready) return;
+    // What runs now: the one that ends soonest; one that lasts for days gives way to what happens inside it.
+    const on = plans.filter((p) => p.start <= now && (p.end !== null ? p.end > now : !p.over))
+      .sort((a, b) => long(a, now) - long(b, now) || (a.end ?? a.b) - (b.end ?? b.b))[0] || null;
+    const next = nextUp(now);
+    const at = (p) => clockWords(startOf(p));
+    const words = [];
+    if (on) words.push(t(on.end === null || long(on, now) ? "ring.lineAt" : "ring.lineNow", { title: on.title, time: clockWords(on.end) }));
+    else if (next) words.push(t("ring.lineFree", { time: at(next) }));
+    // "Free until" already says when the next plan starts, so the time is not said twice.
+    if (next) words.push(t(on ? "ring.lineNext" : "ring.lineThen", { title: next.title, time: at(next) }));
+    // Nothing runs and nothing follows: an unticked task whose time passed is still the thing to do.
+    const late = !words.length ? plans.filter((p) => p.task && p.over).pop() : null;
+    if (late) words.push(t("ring.lineOpen", { title: late.title }));
+    if (!words.length) words.push(quiet(today));
+    const text = words.join(" ");
+    const x = on || next || late;
+    const step = !x ? "" : x.task
+      ? `<button type="button" class="rg-step" data-act="done" data-id="${esc(x.task.id)}" data-pid="${esc(x.task.pid)}" data-key="step">${line("check")}${esc(t("today.done"))}</button>`
+      : `<a class="rg-step" href="#/calendar" data-key="step">${line("calendar")}${esc(t("today.openCalendar"))}</a>`;
+    const el = q(".rg-now");
+    if (drawn.say !== text) { drawn.say = text; el.firstChild.textContent = text; el.firstChild.dir = "auto"; }
+    const held = el.lastChild.contains(document.activeElement);
+    put("step", step, el.lastChild);
+    const btn = el.querySelector("button.rg-step");
+    if (btn) {
+      btn.dataset.title = x.title;
+      btn.setAttribute("aria-label", t("today.markDone", { title: x.title }));
+    }
+    if (held) el.querySelector(".rg-step")?.focus({ preventScroll: true });
+  };
+
+  // What the line says with no timed thing left. It must stay true with tasks that have no time, all-day plans and a
+  // calendar that did not load.
+  const quiet = (today) => {
+    if (data.failed) return t("day.failed");
+    const tasks = (Array.isArray(data.tasks) ? data.tasks : []).filter((x) => x && x.text && x.due);
+    const loose = dayItems({ tasks: data.tasks, events: data.events, today }).allDay.length > 0
+      || tasks.some((x) => !x.done && x.due <= today && toMin(x.time) === null);
+    const some = plans.length > 0 || tasks.some((x) => x.done && x.due === today);
+    if (loose) return t(some ? "ring.lineUntimedMore" : "ring.lineUntimed");
+    return some ? t("ring.lineDone") : ""; // nothing planned: nothing is written
+  };
+
   // A ticked task leaves the ring (dayItems skips it) and stays in the sheet, struck through.
   const doneToday = (today) => (Array.isArray(data.tasks) ? data.tasks : [])
     .filter((x) => x && x.done && x.due === today && typeof x.text === "string" && x.text && toMin(x.time) !== null)
@@ -406,7 +462,8 @@ export async function mount(hello, { alive, onFail }) {
     const all = [...plans, ...done];
     const shown = []; // the items in the order of their rows
     const group = ([part, words, icon]) => {
-      const list = all.filter((x) => (x.done || x.over ? "earlier" : partOf(x.start)) === part).sort((a, b) => a.start - b.start);
+      // What began yesterday and still runs stands under the part of the day it is now.
+      const list = all.filter((x) => (x.done || x.over ? "earlier" : partOf(x.from === undefined ? x.start : now)) === part).sort((a, b) => a.start - b.start);
       if (!list.length) return "";
       shown.push(...list);
       return `<h2 tabindex="-1" data-key="h:${part}"><span class="rg-pill" data-part="${part}">${line(icon)}${esc(t(words))}</span> <span class="rg-count">${esc(t("ring.count", { n: list.length }))}</span></h2><ul>${list.map(item).join("")}</ul>`;
@@ -415,9 +472,7 @@ export async function mount(hello, { alive, onFail }) {
     const link = (text) => notes.push(`<p class="rg-note">${esc(t(text))} <a href="#/settings">${esc(t("daywx.choosePlace"))}</a></p>`);
     const note = (text) => notes.push(`<p class="rg-note">${esc(text)}</p>`);
     if (!place) link("ring.addTown");
-    let html = "";
-    if (!all.length && !allDay.length && !data.loading && !data.failed) html += `<p class="rg-note">${esc(t("ring.hint"))}</p>`;
-    html += PARTS.map(group).join("");
+    let html = PARTS.map(group).join("");
     if (allDay.length) note(t("day.allDay", { titles: allDay.map(own).join(", ") }));
     if (data.loading && plans.length) note(t("day.loading"));
     if (data.failed) note(t("day.failed"));
@@ -457,6 +512,17 @@ export async function mount(hello, { alive, onFail }) {
     for (const b of rows.querySelectorAll(".rg-row")) b.setAttribute("aria-pressed", String(b.dataset.key === picked));
   };
 
+  // The hand runs from midnight to the hour once, as Today opens (css/ring.css; still under reduced motion).
+  let swept = false;
+  const sweep = (now) => {
+    if (swept || !data.loaded || !ready) return;
+    swept = true;
+    const over = q(".rg-over");
+    over.style.setProperty("--sweep", `${-now / 4}deg`);
+    over.setAttribute("data-sweep", "");
+    setTimeout(() => over.removeAttribute("data-sweep"), 500);
+  };
+
   const redraw = () => {
     const width = ring.clientWidth;
     if (!width) return;
@@ -486,7 +552,7 @@ export async function mount(hello, { alive, onFail }) {
     const hourText = (h) => (clock === "24" ? String(h) : h % 12 ? String(h % 12) : timeText(h, 0, clock).replace(":00", ""));
     const fmt = makeFmt(units.get());
     put("over", art.past(geo, now) + (hues ? art.horizons(geo, hues.sun) : "") + art.blocks(geo, plans, star, Boolean(mine), now)
-      + art.inside(geo, { temps: wx?.temps || [], wet: (wx?.chance || []).map((x) => x?.p > 0), now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.chances(geo, wx?.chance || [], now) + art.hand(geo, now), q(".rg-over"));
+      + art.inside(geo, { temps: wx?.temps || [], wet: (wx?.chance || []).map((x) => x?.p > 0), now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.chances(geo, wx?.chance || [], now) + `<g class="rg-handg">${art.hand(geo, now)}</g>`, q(".rg-over"));
     // The lines in words, for a screen reader: one entry for each hour that has a line.
     const likely = (wx?.chance || []).map((x, h) => (x?.p > 0 ? t(x.snow ? "ring.chanceSnow" : "ring.chanceRain", { time: clockWords(h * 60), pct: x.p }) : "")).filter(Boolean);
     q(".rg-chances").textContent = likely.length ? t("ring.chances", { list: likely.join(", ") }) : "";
@@ -494,10 +560,12 @@ export async function mount(hello, { alive, onFail }) {
     drawFacts(date, wx, hues, now);
     clear();
     drawPicture(nowMs, wx, now);
-    drawCentre(star, now, hues);
+    drawCentre(star, now);
     drawRows(now, wx, nowMs, today, allDay);
     view = { wx, hues, today, allDay, now, star };
     drawInfo();
+    drawLine(now, today);
+    sweep(now);
     const time = clockWords(now);
     q(".rg-say").textContent = !data.loaded || !ready ? "" : plans.length ? t("ring.say", { time, n: plans.length }) : t("ring.sayNone", { time });
   };
@@ -691,11 +759,11 @@ export async function mount(hello, { alive, onFail }) {
   });
   ring.addEventListener("pointercancel", (e) => { if (hold && e.pointerId === hold.id) { const { was } = hold; hold = null; pick(was, false); } });
   let last = null; // the last tick that counted
-  rows.addEventListener("click", (e) => {
+  root.addEventListener("click", (e) => {
     // A double tap: the rows are drawn anew between its two taps and another tick can be under the finger. A click that
     // soon at that place does nothing, and Today (which listens further out) never hears of it.
-    if (last && e.timeStamp - last.timeStamp < 400 && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 30) { e.stopPropagation(); return; }
-    if (e.target.closest(".rg-tick")) last = e;
+    if (last && e.timeStamp - last.timeStamp < (last.target.closest("button.rg-step") ? 1000 : 400) && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 30) { e.stopPropagation(); return; }
+    if (e.target.closest(".rg-tick, button.rg-step")) last = e;
     const tick = e.target.closest('.rg-tick[data-act="done"]');
     if (tick) ticked = tick.dataset.id; // the write itself is Today's (lib/today-day.js)
     const b = e.target.closest(".rg-row");

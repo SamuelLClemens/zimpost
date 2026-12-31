@@ -138,7 +138,7 @@ def main():
         shown = [r for r in rows if not r["hidden"]]
         c.ok(all(r["sum"].strip() for r in shown), "filled: no visible tile shows only a label", str([r["type"] for r in shown if not r["sum"].strip()]))
         c.ok(len([r for r in shown if NOTHING.search(r["sum"])]) <= 1, "filled: at most one 'nothing yet' line on the tiles", str([(r["type"], r["sum"]) for r in shown if NOTHING.search(r["sum"])]))
-        want = {"todo": r"^\d+ due\s*$", "habits": r"^0 of 2 today", "people": r"^Dana ", "budget": r"this month\s*$", "stocks": r"^1 pick", "tools": r"^Tip", "weather": r"\d+.*C|\d+.*F", "calendar": r"next 7 days|Quiet week"}
+        want = {"todo": r"^\d+ of \d+ today", "habits": r"^0 of 2 today", "people": r"^Dana ", "budget": r"this month\s*$", "stocks": r"^1 pick", "tools": r"^Tip", "weather": r"\d+.*C|\d+.*F", "calendar": r"next 7 days|Quiet week"}
         for k, rx in want.items():
             c.ok(k in by and not by[k]["hidden"] and re.search(rx, by[k]["sum"]), f"filled: {k} tile line holds a real value", repr(by.get(k)))
         # The fold (ZP-DESIGN2): only the first tiles show; the rest wait behind one button that says how many.

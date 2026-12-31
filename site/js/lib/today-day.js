@@ -166,7 +166,7 @@ export function mount({ top, hello, nowEl, paint, alive }) {
     const it = { id: el.dataset.id, pid: el.dataset.pid };
     const act = el.dataset.act;
     const host = el.closest(".trow, .now, .rg-item");
-    const title = host ? host.querySelector(".trow-t b, .now-title, .rg-tt").textContent : "";
+    const title = el.dataset.title ?? (host ? host.querySelector(".trow-t b, .now-title, .rg-tt").textContent : "");
     const sheet = el.classList.contains("rg-tick");
     // Where the keyboard goes after a tick of the sheet, worked out before the rows are drawn anew: the next open tick,
     // else the heading of this group. After a reopen it stays on the same task.
@@ -208,6 +208,8 @@ export function mount({ top, hello, nowEl, paint, alive }) {
         (hello.querySelector(`.rg-rows [data-key="${CSS.escape(after)}"]`) || hello.querySelector(".rg-rows h2"))?.focus({ preventScroll: true });
         return;
       }
+      // The step above the ring stays the place: drawLine hands the focus to the next one when it draws it.
+      if (el.classList.contains("rg-step")) { el.disabled = false; el.focus({ preventScroll: true }); return; }
       // In a fold the person stays on the same answer of the row that took this place; else the Now title, which
       // later repaints leave alone.
       const same = list && list.matches(".later-list") ? list.querySelectorAll(at)[index] : null;

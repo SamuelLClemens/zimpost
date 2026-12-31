@@ -9,7 +9,7 @@ const day = (n, start, end) => Array.from({ length: n }, (_, i) => ({ start: sta
 
 for (const [w, name] of [[288, "320"], [375, "375"], [640, "1440"]]) for (const inside of [true, false]) {
   const g = draw.geometry(w, inside, inside);
-  ok(g.inner <= g.r && g.r < g.R && g.R + (inside ? g.disc : 0) <= w / 2, `${name}: picture, band and sun line lie in each other and in the box`);
+  ok(g.inner <= g.r && g.r < g.R && g.R + (inside ? g.lift + g.disc : 0) <= w / 2, `${name}: picture, band and sun line lie in each other and in the box`);
   for (const [what, plans] of [
     ["31 in a row", day(31, (i) => i * 45, (i) => i * 45 + 45)],
     ["12 at once", day(12, () => 600, () => 660)],
@@ -58,6 +58,20 @@ for (const w of [288, 375, 640]) {
     }
   }
 }
+// OWNER-FIX-1230: the circle is back to its size from before TEMP-1, and the arc has its full height: at every hour the
+// sun at 70 degrees stands the whole lift above the ring, never pressed in by the side of the box.
+for (const w of [256, 288, 343, 375, 640]) {
+  const g3 = draw.geometry(w, true, true);
+  const k = Math.min(1.7, w / 375);
+  ok(Math.abs(g3.R - (w / 2 - 5 - 27 * k)) < 1e-9 && Math.abs(g3.lift - 18 * k) < 1e-9, `${w}: the ring's radius and the arc's height (${g3.R}, ${g3.lift})`);
+  for (let now = 0; now < 1440; now += 15) {
+    const out = draw.sky(g3, { sun: { rises: [], sets: [], allUp: true, alt: () => 70 }, moon: { rises: [], sets: [], allUp: false, alt: () => 0 }, now, phase: { lit: 0.5, waxing: true } });
+    const sun = out.match(/class="rg-sun" cx="([\d.]+)" cy="([\d.]+)"/);
+    ok(Math.abs(Math.hypot(sun[1] - g3.C, sun[2] - g3.C) - g3.R - g3.lift) < 0.02, `${w}: the arc keeps its shape at minute ${now}`);
+  }
+}
+ok(Math.abs(draw.geometry(375, false, false).R - (375 / 2 - 16)) < 1e-9, "without a sky: the size from before");
+
 // The chance lines: the length is the figure, none at 0 or unknown, snow told apart.
 const list = Array(24).fill(null);
 list[10] = { p: 100, snow: false }; list[14] = { p: 70, snow: false }; list[15] = { p: 0, snow: false }; list[16] = { p: 30, snow: true };
