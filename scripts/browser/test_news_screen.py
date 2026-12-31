@@ -27,14 +27,18 @@ STUB = """(() => {
   window.__calls = [];
   window.__reqs = [];   // every fetch the page makes: [url, body]
   performance.setResourceTimingBufferSize(5000);   // the default 250 entries would fill up and hide a late request
+  // ENG-4: headline times count from the start of the minute of the first request, one value per document: with the
+  // running seconds, two feeds built across a second boundary sorted differently and the stored Today picture failed at random.
+  let t0;
+  const base = () => t0 || (t0 = Math.floor(Date.now() / 60000) * 60000);
   const rss = (id) => {
     const host = hosts[id.split('-')[0]];
     if (sessionStorage.getItem('zpEmpty') === '1') return '<?xml version="1.0"?><rss><channel></channel></rss>';
     if (sessionStorage.getItem('zpSlow') === '1') {   // many places, one story each, for the queue check
-      return `<?xml version="1.0"?><rss><channel>${['France', 'Japan', 'Brazil', 'Kenya', 'Canada', 'Egypt', 'Norway', 'Peru'].map((n, i) => `<item><title>${['Harvest', 'Election', 'Railway', 'Museum', 'Glacier', 'Festival', 'Budget', 'Vaccine'][i]} news from ${n}</title><link>https://${host}/news/${id}-${i}</link><pubDate>${new Date(Date.now() - i * 3600000).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
+      return `<?xml version="1.0"?><rss><channel>${['France', 'Japan', 'Brazil', 'Kenya', 'Canada', 'Egypt', 'Norway', 'Peru'].map((n, i) => `<item><title>${['Harvest', 'Election', 'Railway', 'Museum', 'Glacier', 'Festival', 'Budget', 'Vaccine'][i]} news from ${n}</title><link>https://${host}/news/${id}-${i}</link><pubDate>${new Date(base() - i * 3600000).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
     }
-    if (id === 'bbc-asia') return `<?xml version="1.0"?><rss><channel><item><title>Trade envoys gather in Geneva</title><link>https://${host}/news/asia-1</link><description>Envoys are meeting this week.</description><pubDate>${new Date(Date.now() - 7200000).toUTCString()}</pubDate></item></channel></rss>`;
-    const item = (n, t, d, path) => `<item><title>${t}</title><link>https://${host}/${path || 'news'}/${id}-${n}</link><description>${d}</description><pubDate>${new Date(Date.now() - n * 3600000).toUTCString()}</pubDate></item>`;
+    if (id === 'bbc-asia') return `<?xml version="1.0"?><rss><channel><item><title>Trade envoys gather in Geneva</title><link>https://${host}/news/asia-1</link><description>Envoys are meeting this week.</description><pubDate>${new Date(base() - 7200000).toUTCString()}</pubDate></item></channel></rss>`;
+    const item = (n, t, d, path) => `<item><title>${t}</title><link>https://${host}/${path || 'news'}/${id}-${n}</link><description>${d}</description><pubDate>${new Date(base() - n * 3600000).toUTCString()}</pubDate></item>`;
     return `<?xml version="1.0"?><rss><channel>${item(1, 'Geneva talks resume after a pause', 'Delegations met for a second day in Geneva.')}${item(2, 'Floods close the main road into ' + id, 'Heavy rain cut the road.')}${item(3, 'Live: storm update from ' + id, 'Updates as they come.', 'news/live')}</channel></rss>`;
   };
   const real = window.fetch.bind(window);
@@ -306,6 +310,10 @@ def run(width, shots):
             data = cdp.call("Page.captureScreenshot", format="png")["data"]
             Path(shots, f"news-{width}.png").write_bytes(base64.b64decode(data))
         folding(cdp, c, srv.url, width)
+        # ENG-4: headline times must not carry the second they were asked at, or the order (and the stored picture) changes at random.
+        same = cdp.value("(async () => { const ask = async () => (await (await fetch('/api/news', {method: 'POST', body: JSON.stringify({feeds: ['bbc-world', 'bbc-asia']})})).json()).feeds.map((f) => f.xml).join();"
+                         " const a = await ask(); await new Promise((r) => setTimeout(r, 1100)); return a === await ask(); })()", wait=True)
+        c.ok(same is True, "the stand-in gives the same headline times a second later")
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()
