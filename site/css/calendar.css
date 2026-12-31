@@ -20,7 +20,7 @@
 .cal-chips > .hint, .cal-chip { overflow-wrap: anywhere; }
 .cal [hidden] { display: none; }
 .cal-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); }
-.cal-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; }
+.cal-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 22px; overflow: hidden; }
 .cal-seg button { font: inherit; font-weight: 700; color: var(--text); background: transparent; border: 0; padding: 0 var(--sp-3); min-height: 44px; cursor: pointer; }
 .cal-seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .cal-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -29,14 +29,14 @@
 .cal-chip[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
 .cal-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
 
-.cal-nav { display: flex; align-items: center; gap: var(--sp-2); }
-.cal-month { flex: 1; margin: 0; font-size: var(--fs-l); text-align: center; }
+.cal-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.cal-month { flex: 1 1 6rem; margin: 0; font-size: var(--fs-l); text-align: center; }
 .cal-nav .btn-quiet { padding: 0 var(--sp-3); min-width: 44px; }
 .cal-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .cal-wrow-h, .cal-wrow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } /* no column gap: a day is at least 44 px wide on a 375 px phone, and a bar runs on without a break */
 .cal-wrow { height: var(--week-h, 76px); border-top: 1px solid var(--line); }
 .cal-gc { display: contents; } /* an ARIA cell that adds no box (ZP2-2) */
-.cal-wk { text-align: center; color: var(--muted); font-size: var(--fs-small); font-weight: 600; padding: var(--sp-1) 0; }
+.cal-wk { text-align: center; color: var(--muted); font-size: min(var(--fs-small), max(4vw, 13px)); font-weight: 600; padding: var(--sp-1) 0; }
 .cal-cell { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; height: 100%; padding: 0; font: inherit; color: var(--text); background: transparent; border: 0; border-radius: 0 0 var(--r-ctl) var(--r-ctl); cursor: pointer; }
 .cal-cell:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 /* A phone card is about 307 px wide: seven columns would be 42 px. Let the month grid use the card padding. */
@@ -60,9 +60,9 @@
 
 .cal-h { margin: 0 0 var(--sp-2); font-size: var(--fs-m); font-weight: 700; }
 .cal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.cal-item { display: flex; align-items: stretch; gap: var(--sp-3); background: var(--surface-2); border-radius: var(--r-ctl); padding: var(--sp-3); }
+.cal-item { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--sp-3); background: var(--surface-2); border-radius: var(--r-ctl); padding: var(--sp-3); }
 .cal-mark { flex: none; width: 6px; border-radius: 3px; }
-.cal-body { flex: 1; min-width: 0; display: grid; gap: 2px; align-content: start; }
+.cal-body { flex: 1 1 8rem; min-width: 0; display: grid; gap: 2px; align-content: start; }
 .cal-t { overflow-wrap: anywhere; }
 .cal-when { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
 .cal-sub { color: var(--muted); font-size: var(--fs-s); overflow-wrap: anywhere; }
@@ -142,7 +142,7 @@
 /* Slice C2: Day and Week time grid. 44 px per hour, scrolls inside the card, never sideways. */
 .cal-top { flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .cw { display: grid; min-width: 0; }
-.cw-row { display: grid; grid-template-columns: 44px repeat(var(--cols), minmax(0, 1fr)); }
+.cw-row { display: grid; grid-template-columns: 2.75rem repeat(var(--cols), minmax(0, 1fr)); }
 .cw-gut { font-size: var(--fs-small); color: var(--muted); white-space: nowrap; }
 .cw-gut-t { padding: var(--sp-1) 0; align-self: center; }
 .cw-h { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: var(--sp-1) 0; font: inherit; color: var(--text); background: transparent; border: 0; border-inline-start: 1px solid var(--line); cursor: pointer; min-height: 44px; min-width: 0; overflow: hidden; }

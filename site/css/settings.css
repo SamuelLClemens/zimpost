@@ -51,6 +51,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .sky-opt span { align-self: center; overflow-wrap: anywhere; }
 .sky-opt[aria-pressed="true"] { border-color: var(--text); }
 .sky-opt[aria-pressed="true"] span::before { content: "\2713\00a0"; }
+@media (max-width: 19.9em) { .sky-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 700px) { .sky-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* DS-2D: the More links are tiles, the Settings switches are round ticks, rows are parted by a hairline. */

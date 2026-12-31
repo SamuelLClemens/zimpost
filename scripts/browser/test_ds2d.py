@@ -5,7 +5,8 @@ Run: python3 -I scripts/browser/test_ds2d.py   (needs Chrome; WIDTH=1440)
 Checks: on the Stocks and Sports card pages the ring stays inside the card header and touches no control; "Dark by the
 sun" is off at first, darkens the page after sunset at the first weather place, stays after a reload, and hands the
 look back to the phone when switched off; no light frame on a dark reload; Phone Checkup follows; a search for "dark"
-finds the switch; each temperature on the Today tile is its own switch; at 200% text a place name stays readable. Places are invented; every /api call fails in the page.
+finds the switch; each temperature on the Today tile is its own switch; at 200% text a place name stays readable, a calendar entry has room and
+the view and month buttons stay inside the card. Places are invented; every /api call fails in the page.
 """
 import os
 import shutil
@@ -57,6 +58,13 @@ TILE = fx.SETUP.split("  const mk")[0] + """
   const mk = (t) => ({cid: 'c-' + t, pieceId: null, type: t, collapsed: false, size: 'full', span: 1, config: {placeId: 'pl-1'}});
   st.set('layout', {schema: 1, mode: 'stack', cards: [mk('weather')]});
   return true; })()"""
+# At large text: the width of the narrowest day entry, and the calendar buttons that leave the card.
+ROWS = """(() => {
+  const card = document.querySelector('.stack[data-single] .wcard').getBoundingClientRect();
+  const body = [...document.querySelectorAll('.cal-day-panel .cal-body')].map((e) => e.getBoundingClientRect().width);
+  const out = [...document.querySelectorAll('.cal-seg button, .cal-nav button')].filter((e) => e.getBoundingClientRect().right > card.right + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  return [body.length ? Math.round(Math.min(...body)) : 0, out];
+})()"""
 TEMPS = "[...document.querySelectorAll('.wcard[data-type=weather] .wcard-sum .u-tap')]"
 
 
@@ -121,6 +129,11 @@ def main():
         cdp.value(f"{TEMPS}[0].click(); true")
         h.wait_for(cdp, f"{TEMPS}.length >= 3 && {TEMPS}.every((e) => e.textContent === '°F')")
         c.ok(cdp.value("document.querySelector('.wcard[data-type=weather]').dataset.collapsed") == "1", "a tap switches the unit and leaves the tile closed")
+        cdp.value(TILE.replace("mk('weather')", "mk('calendar')"), wait=True)
+        cdp.call("Page.setFontSizes", fontSizes={"standard": 32, "fixed": 26})
+        go("c/c-calendar", "!!document.querySelector('.cal-day-panel .cal-body')")
+        got = cdp.value(ROWS)
+        c.ok(got[0] >= 150 and got[1] == [], "200% text: a calendar entry has room and every calendar button stays in the card", str(got))
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()
