@@ -104,7 +104,11 @@ export async function render(host, ctx) {
   const place = ctx.config.place && Number.isFinite(ctx.config.place.lat) && Number.isFinite(ctx.config.place.lon) ? ctx.config.place : null;
   const show = {};
   TOGGLES.forEach((t) => { show[t.key] = ctx.config[t.key] !== false; });
-  const hasCalendars = () => Boolean(ctx.calendar) && ctx.calendar.sources().length > 0;
+  // A layer switched off on the Calendar is left out here too.
+  const on = (id) => ctx.calendar.shown(id);
+  const hasCalendars = () => Boolean(ctx.calendar) && ctx.calendar.sources().some((s) => on(s.id));
+  const events = () => st.events.filter((e) => on(e.source));
+  const facts = () => ({ rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: events(), hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: ctx.calendar && on("tasks") ? st.tasksDue : 0, place, eventsLoaded: st.loaded });
   const st = { rec: null, air: null, events: [], loaded: false, last: 0, tasksDue: 0 };
   const key = place ? weatherKey(place) : "";
 
@@ -121,15 +125,12 @@ export async function render(host, ctx) {
   const line = host.querySelector(".gl-line");
 
   function paint() {
-    const parts = glanceParts({
-      rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: st.events,
-      hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue, place, eventsLoaded: st.loaded,
-    });
+    const parts = glanceParts(facts());
     if (parts.length) {
       line.innerHTML = parts.map((p) => `<span class="gl-part gl-${p.id}">${esc(p.text)}</span>`).join("");
       // A Today tile leaves out what Next and the day line already say (MP-1c): a count, not the event again.
       const today = cal.ymd(new Date());
-      const n = st.events.filter((e) => e.date === today).length;
+      const n = events().filter((e) => e.date === today).length;
       const rest = parts.filter((p) => p.id !== "next" && p.id !== "sun").map((p) => p.text);
       if (show.showNext && n) rest.push(`${n} event${n === 1 ? "" : "s"} today`);
       ctx.summary(parts.map((p) => p.text).join(" · "), false, false, { as: "line", parts: [["span", rest.join(" · ") || "Your day, read aloud"]] });
@@ -154,11 +155,11 @@ export async function render(host, ctx) {
       (hist.length ? `<details class="gl-hist"><summary>On this day</summary><ul>${hist.map((e) => `<li><b>${e.year}</b> ${esc(e.text)}</li>`).join("")}</ul><p class="gl-credit">From Wikipedia</p></details>` : "");
   }
 
-  const onUnits = () => {
-    if (!host.isConnected) { window.removeEventListener("zim:units", onUnits); return; }
+  const onRepaint = () => {
+    if (!host.isConnected) { ["zim:units", "zim:layers"].forEach((e) => window.removeEventListener(e, onRepaint)); return; }
     paint();
   };
-  window.addEventListener("zim:units", onUnits);
+  ["zim:units", "zim:layers"].forEach((e) => window.addEventListener(e, onRepaint));
 
   async function refresh(force) {
     st.last = Date.now();
@@ -198,7 +199,7 @@ export async function render(host, ctx) {
     say.hidden = false;
     say.addEventListener("click", () => {
       if (synth.speaking) { synth.cancel(); say.textContent = "Read my day"; return; }
-      const parts = glanceParts({ rec: st.rec, fahrenheit: ctx.units.get().temp === "f", events: st.events, hasCalendars: hasCalendars(), show, now: new Date(), tasksDue: st.tasksDue, place, eventsLoaded: st.loaded });
+      const parts = glanceParts(facts());
       const u = new SpeechSynthesisUtterance(briefText(parts));
       u.onend = u.onerror = () => { say.textContent = "Read my day"; };
       say.textContent = "Stop reading";
