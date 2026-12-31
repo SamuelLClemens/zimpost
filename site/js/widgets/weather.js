@@ -4,8 +4,9 @@
 // switches on a tap. Open-Meteo, no key. Touches only host and ctx.
 // The last reading is kept in its piece, so a reopen (or a failed fetch) paints at once.
 import { esc } from "../lib/dom.js";
+import { t } from "../lib/i18n.js";
 import {
-  loadWeather, weatherKey, asOfNow, sourceDay, sourceHour, wmo, describe,
+  loadWeather, weatherWhy, weatherKey, asOfNow, sourceDay, sourceHour, wmo, describe,
   WX_MODELS, WX_MODEL_LABELS,
 } from "../lib/weather.js";
 import { rainSection, hourAhead } from "../lib/wx-rain.js";
@@ -220,7 +221,7 @@ export async function render(host, ctx) {
   const { place, units } = ctx.config;
   if (!place) {
     if (ctx.title) ctx.title("");
-    host.innerHTML = `<p>Add a place in Settings to see its weather here. It stays on this phone and is never saved on a server.</p>
+    host.innerHTML = `<p>${esc(t("wxwhy.noPlace"))}</p>
       <a class="btn" href="#/settings">Open Settings</a>`;
     ctx.summary("No place yet", false, true);
     return;
@@ -270,7 +271,7 @@ export async function render(host, ctx) {
     const v = data && views();
     if (!v) {
       host.innerHTML = notice
-        ? `<p class="notice">Could not load the forecast. Check your connection and try again.</p>
+        ? `<p class="notice">${esc(notice)}</p>
            <button type="button" class="btn-quiet" data-act="refresh">Try again</button>`
         : '<div class="skel" role="status" aria-label="Loading weather"><span class="skel-line skel-head"></span><span class="skel-line"></span><span class="skel-line skel-short"></span></div>';
       ctx.summary(notice ? "No weather yet" : "Loading...", false, false, notice ? null : { as: "wait", parts: [] });
@@ -349,7 +350,7 @@ export async function render(host, ctx) {
         if (sea) data.sea = sea;
         await save();
       }
-      notice = data ? "Could not refresh. Showing the last reading." : "Could not load the forecast.";
+      notice = `${data ? "Could not refresh. Showing the last reading." : "Could not load the forecast."} ${t(weatherWhy(err.code))}`;
     } finally {
       state.busy = false;
     }

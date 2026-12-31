@@ -8,7 +8,7 @@ it and on a direct `fetch("https://...")`, WebSocket, beacon or EventSource in `
 ## Calls from the device (all to our own origin, POST, app key in a header)
 | Route | Body | Our server then asks |
 |---|---|---|
-| `/api/weather` (ZP-WXPROXY) | `kind` plus a place rounded to 2 decimals (about 1 km); for `geo`, the typed place name | Open-Meteo (forecast, air quality, marine, geocoding). Open-Meteo sees Cloudflare's address, never the phone. The server rounds again, fixes the query itself and returns only the fields the card reads. No key (free tier); a paid key would be a Cloudflare secret. |
+| `/api/weather` (ZP-WXPROXY) | `kind` plus a place rounded to 2 decimals (about 1 km); for `geo`, the typed place name | Open-Meteo (forecast, air quality, marine, geocoding). Open-Meteo sees Cloudflare's address, never the phone. The server rounds again, fixes the query itself and returns only the fields the card reads. No key (free tier); a paid key would be a Cloudflare secret. The edge cache keeps answers under a SHA-256 key: a looked-up town name and its position for up to 24 hours, forecasts 15 minutes, air and sea 60 minutes. |
 | `/api/places`, `/api/news`, `/api/search` | typed place name, feed ids | GDELT and the catalogue outlets |
 | `/api/calendar` | a private calendar link (a secret) | the calendar host |
 | `/api/stocks`, `/api/fx`, `/api/holidays`, `/api/daily`, `/api/archive`, `/api/placepic` | tickers, a year, nothing | the named providers |

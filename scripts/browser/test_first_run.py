@@ -124,6 +124,37 @@ def measure(cdp, c, tag, what, insets):
     return m
 
 
+def keyless(cdp, c, tag, url, insets, shoot):
+    """No app key (MP-4): each refusal says why, and the last step lists what is ready and what needs the key."""
+    pending_again(cdp, url, tag)
+    cdp.value("(async () => { const s = await import('/js/lib/secrets.js'); await s.setAppKey(''); return true; })()", wait=True)
+    click(cdp, "[data-main]")
+    h.settle(cdp, 200, 8000)
+    click(cdp, "[data-main]")
+    h.settle(cdp, 300, 8000)
+    type_in(cdp, "#fr-city", "Sampleville")
+    click(cdp, "[data-main]")
+    h.settle(cdp, 500, 8000)
+    msg = cdp.value("document.querySelector('#fr-status').textContent")
+    c.ok("City not added" in msg and "app key" in msg, "no key: the city failure is named with its reason", msg)
+    click(cdp, "[data-main]")
+    h.settle(cdp, 400, 8000)
+    lists = cdp.value("[...document.querySelectorAll('.fr-list')].map(u => [...u.querySelectorAll('.fr-name')].map(n => n.textContent))")
+    c.ok(lists == [["Calendar", "To-dos", "Shopping"], ["Weather", "Stocks", "News"]], "no key: ready now and needs a key are listed apart", str(lists))
+    measure(cdp, c, tag, "step 4 with no key", insets)
+    shoot("4-no-key")
+    click(cdp, "[data-skip]")
+    h.wait_for(cdp, "!document.querySelector('.qz')", timeout=10)
+    cdp.value("location.hash = '#/settings'; true")
+    h.wait_for(cdp, "!!document.querySelector('#city')", timeout=15)
+    cdp.value("(() => { const i = document.querySelector('#city'); i.value = 'Sampleville'; i.dispatchEvent(new Event('input', {bubbles: true})); document.querySelector('#places button[type=submit]').click(); return true; })()")
+    said = h.wait_for(cdp, "(() => { const t = document.querySelector('#status').textContent; return t.includes('app key') ? t : null; })()", timeout=10)
+    c.ok(bool(said), "no key: Settings says why the place was not looked up", str(cdp.value("document.querySelector('#status').textContent")))
+    cdp.value("(async () => { (await import('/js/lib/places.js')).add({name: 'Sampleville', region: '', country: '', lat: 10.12, lon: 20.43}); location.hash = '#/'; location.reload(); return true; })()", wait=True)
+    card = h.wait_for(cdp, "(() => { const e = document.querySelector('.page:not([hidden]) .wcard[data-type=weather] .notice'); return e ? e.textContent : null; })()", timeout=20)
+    c.ok(bool(card) and "app key" in card, "no key: the weather card says why there is no forecast", str(card))
+
+
 def run(width, dark, he, full):
     tag = f"{width}{'-dark' if dark else ''}{'-he' if he else ''}"
     insets = width < 1024
@@ -189,8 +220,9 @@ def run(width, dark, he, full):
             counts = cdp.value(LAYOUT_COUNTS, wait=True)
             six = ["weather", "calendar", "todo", "shopping", "stocks", "news"]
             c.ok(all(counts["t"].get(t, 0) >= 1 for t in six), "after Add all every one of the six cards is on the layout", str(counts["t"]))
-            c.ok(all(counts["t"].get(t, 0) == before["t"].get(t, 0) for t in six) and counts["n"] == before["n"], "Add all on a layout that has them adds none and changes none", f"{before['n']} -> {counts['n']}")
-            c.ok(counts["cards"] == before["cards"], "every existing card is the same, field for field")
+            c.ok(all(counts["t"].get(t, 0) == before["t"].get(t, 0) for t in six) and counts["n"] == before["n"], "Add all on a layout that has them adds none and removes none", f"{before['n']} -> {counts['n']}")
+            c.ok([x for x in counts["cards"] if x["type"] in six] == [x for x in before["cards"] if x["type"] in six], "every picked card is the same, field for field")
+            c.ok(all(x.get("hidden") is True for x in counts["cards"] if x["type"] not in six), "on a fresh install every card that was not picked is switched off, not removed", str(counts["cards"]))
             # typed text survives a tab switch
             type_in(cdp, "#fr-city", "Sampleville")
             type_in(cdp, "#fr-tickers", "samplea, SAMPLEB")
@@ -227,7 +259,7 @@ def run(width, dark, he, full):
         h.settle(cdp, 600, 8000)
         types = cdp.value("[...document.querySelectorAll('.page:not([hidden]) .wcard')].map(e => e.dataset.type)")
         six = ["weather", "calendar", "todo", "shopping", "stocks", "news"]
-        c.ok(all(t in types for t in six), "Today shows all six cards", str(types))
+        c.ok(set(types) == set(six), "Today shows the six picked cards and no other", str(types))
         c.ok(taps <= 4, "from clean storage that took four taps or fewer", str(taps))
         if not full:
             return c
@@ -332,6 +364,7 @@ def run(width, dark, he, full):
         key(cdp, "Escape", "Escape", 27)
         h.wait_for(cdp, "!document.querySelector('.qz')", timeout=8)
         c.ok(not cdp.value("!!document.querySelector('.qz')"), "Escape leaves the flow when nothing is typed")
+        keyless(cdp, c, tag, srv.url, insets, shoot)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

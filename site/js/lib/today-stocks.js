@@ -23,8 +23,6 @@ export function figures(raw) {
 
 const stocksCard = () => layout.cards().find((c) => c.type === "stocks" && !c.removed && !c.hidden) || null;
 
-export const hasCard = () => stocksCard() !== null;
-
 export function bind({ tile, alive }) {
   const card = stocksCard();
   if (!card) { tile.hidden = true; return; }

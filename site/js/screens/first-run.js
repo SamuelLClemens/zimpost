@@ -12,18 +12,21 @@ import * as secrets from "../lib/secrets.js";
 import * as pieces from "../lib/pieces.js";
 import * as sd from "../lib/stocks-data.js";
 import { ALLOWED_HOSTS, forget } from "../lib/calendar-sources.js";
-import { findPlace } from "../lib/weather.js";
+import { findPlace, weatherWhy } from "../lib/weather.js";
 import { esc } from "../lib/dom.js";
 import { icon } from "../lib/icons.js";
 import { t } from "../lib/i18n.js";
 import { FIRST_RUN_TILES } from "../lib/presets.js";
-import { addAll, parseTickers, checkCalendarLink } from "../lib/quiz-plan.js";
+import { addAll, onlyPicked, parseTickers, checkCalendarLink } from "../lib/quiz-plan.js";
 
 const TOTAL = 4;
+const NEEDS_KEY = ["weather", "stocks", "news"]; // these cards are empty until the app key is in Settings
 const LABEL = { weather: "firstrun.tile.weather", calendar: "firstrun.tile.calendar", todo: "firstrun.tile.todo", shopping: "firstrun.tile.shopping", stocks: "firstrun.tile.stocks", news: "firstrun.tile.news" };
 
 export function renderFirstRun(root) {
   root.dataset.screen = "quiz";
+  const fresh = (store.get("quiz") || {}).state === "pending";
+  secrets.ready();
   const picked = new Set(FIRST_RUN_TILES.map((x) => x.id));
   const typed = { city: "", tickers: "", link: "" };
   const done = { city: false, tickers: false, link: false };
@@ -112,7 +115,8 @@ export function renderFirstRun(root) {
     }));
     main.addEventListener("click", () => {
       const res = addAll(layout.cards(), [...picked]);
-      if (res.added.length || res.restored.length) layout.setCards(res.cards);
+      const next = fresh ? onlyPicked(res.cards, [...picked]) : res.cards;
+      if (res.added.length || res.restored.length || fresh) layout.setCards(next);
       added = true;
       details();
     });
@@ -145,6 +149,7 @@ export function renderFirstRun(root) {
     main.addEventListener("click", async () => {
       if (failed) { finish(); return; }
       main.disabled = true;
+      await secrets.ready();
       const problems = [];
       const text = (id) => String(typed[id] || "").trim();
       if (want("weather") && !done.city && text("city")) {
@@ -153,7 +158,7 @@ export function renderFirstRun(root) {
           const found = await findPlace(text("city"));
           if (!found) problems.push(t("firstrun.fill.cityNone"));
           else { places.add(found); done.city = true; notes.push({ id: "city", text: t("firstrun.fill.cityAdded", { name: found.name }) }); }
-        } catch (err) { problems.push(t("firstrun.fill.cityFail")); }
+        } catch (err) { problems.push(t("firstrun.fill.cityFail", { why: t(weatherWhy(err.code)) })); }
       }
       if (want("stocks") && !done.tickers && text("tickers")) {
         const p = parseTickers(text("tickers"));
@@ -161,14 +166,13 @@ export function renderFirstRun(root) {
         else {
           const ok = await saveTickers(p.symbols);
           if (ok) { done.tickers = true; notes.push({ id: "tickers", text: t("firstrun.fill.tickersAdded", { list: p.symbols.join(", ") }) }); }
-          else problems.push(t("firstrun.fill.tickersBad"));
+          else problems.push(t("firstrun.fill.tickersNotSaved"));
         }
       }
       if (want("calendar") && !done.link && text("link")) {
         const c = checkCalendarLink(text("link"), ALLOWED_HOSTS);
         if (c.error) problems.push(c.error === "host" ? t("firstrun.fill.linkHost", { hosts: ALLOWED_HOSTS.join(", ") }) : c.error === "https" ? t("firstrun.fill.linkHttps") : t("firstrun.fill.linkEmpty"));
         else {
-          await secrets.ready();
           const entry = cals.add({ name: t("firstrun.calName"), colour: cals.freeColour(), kind: "link" });
           secrets.setLink(entry.id, c.link);
           forget(entry.id);
@@ -209,10 +213,16 @@ export function renderFirstRun(root) {
     failed = false;
     store.set("quiz", { state: "done", flow: "first-run", at: Date.now() });
     const names = FIRST_RUN_TILES.filter((x) => picked.has(x.id));
+    const list = (tiles) => `<ul class="fr-list">${tiles.map((x) => `<li>${chip(x)}<span class="fr-name">${esc(t(LABEL[x.id]))}</span></li>`).join("")}</ul>`;
+    const locked = secrets.appKey() ? [] : names.filter((x) => NEEDS_KEY.includes(x.id));
+    const ready = names.filter((x) => !locked.includes(x));
     const body = names.length
-      ? `<ul class="fr-list">${names.map((x) => `<li>${chip(x)}<span class="fr-name">${esc(t(LABEL[x.id]))}</span></li>`).join("")}</ul>${notes.map((n) => `<p class="hint">${esc(n.text)}</p>`).join("")}`
+      ? (ready.length ? list(ready) : "") +
+        (locked.length ? `<h3 class="qz-step">${esc(t("firstrun.done.needsKey"))}</h3>${list(locked)}<p class="hint">${esc(t("firstrun.done.keyHint"))}</p>` : "") +
+        (!locked.length && !secrets.appKey() && picked.has("calendar") ? `<p class="hint">${esc(t("firstrun.done.linkKey"))}</p>` : "") +
+        notes.map((n) => `<p class="hint">${esc(n.text)}</p>`).join("")
       : `<p class="hint">${esc(t("firstrun.done.none"))}</p>`;
-    frame(t("firstrun.done.title"), names.length ? t("firstrun.done.body") : "", body + `<p class="hint">${esc(t("firstrun.done.hint"))}</p>`, t("firstrun.done.go"));
+    frame(t("firstrun.done.title"), ready.length ? t("firstrun.done.body") : "", body + `<p class="hint">${esc(t("firstrun.done.hint"))}</p>`, t("firstrun.done.go"));
     root.querySelector("[data-main]").addEventListener("click", () => { const qz = root.querySelector(".qz"); if (qz) delete qz.dataset.dirty; go("#/"); });
   }
 

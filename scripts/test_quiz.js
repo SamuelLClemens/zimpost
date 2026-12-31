@@ -1,6 +1,6 @@
 // Runs with: jsc -m scripts/test_quiz.js. The preset logic of the onboarding quiz (slice 6): which preset an answer set
 // picks, the cards each preset produces, additive behaviour (cids and data kept, removal with 30-day undo), the diff.
-import { pickPreset, buildSpec, arrange, diff, signature, addAll, parseTickers, checkCalendarLink } from "../site/js/lib/quiz-plan.js";
+import { pickPreset, buildSpec, arrange, diff, signature, addAll, parseTickers, checkCalendarLink, onlyPicked } from "../site/js/lib/quiz-plan.js";
 import { PRESETS, PRESET_ORDER, QUESTIONS, CARD_TYPES, FIRST_RUN_TILES } from "../site/js/lib/presets.js";
 
 let failed = 0;
@@ -75,6 +75,12 @@ eq("a type that was not picked is left alone", addAll(lone, ["weather"]).cards, 
 eq("a second weather card (another place) counts as one", addAll([mk("weather"), mk("weather", { cid: "c-wx-1" })], ["weather"]).cards.length, 2);
 eq("a fresh cid avoids clashes", (() => { const x = addAll([mk("glance", { cid: "c-news" })], ["news"]); return x.cards.map((c) => c.cid); })(), ["c-news", "c-news-2"]);
 eq("unknown card types stay", addAll([{ cid: "c-future", type: "future", config: { a: 1 } }], ["news"]).cards[0], { cid: "c-future", type: "future", config: { a: 1 } });
+const many = [mk("weather"), mk("todo"), mk("budget"), mk("notes", { removed: 5 }), { cid: "c-future", type: "future" }];
+const only = onlyPicked(many, ["todo"]);
+eq("fresh install: only the picked cards stay shown", only.map((c) => Boolean(c.hidden)), [true, false, true, false, false]);
+eq("fresh install: nothing is removed or lost", only.map((c) => [c.cid, c.removed]), many.map((c) => [c.cid, c.removed]));
+eq("fresh install: the input cards are not changed", many.some((c) => c.hidden), false);
+eq("fresh install: nothing picked hides nothing", onlyPicked(many, []), many);
 eq("tickers split on commas and spaces", parseTickers("aapl, msft;  goog").symbols, ["AAPL", "MSFT", "GOOG"]);
 eq("tickers: duplicates dropped, bad kept apart", (() => { const p = parseTickers("AAPL aapl $$ BRK.B"); return [p.symbols, p.bad]; })(), [["AAPL", "BRK.B"], ["$$"]]);
 eq("tickers: at most five", parseTickers("A B C D E F G").symbols.length, 5);

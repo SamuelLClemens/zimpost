@@ -10,7 +10,7 @@ import * as tp from "../lib/today-plan.js";
 import * as log from "../lib/cal-log.js";
 import * as store from "../lib/store.js";
 import { line } from "../lib/line-icons.js";
-import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js";
+import * as layout from "../lib/layout.js";
 import { mount as mountQuickAdd } from "../lib/quickadd.js";
 import { mount as mountNotSet } from "../lib/today-empty.js";
 import { mount as mountMore } from "../lib/today-more.js";
@@ -320,14 +320,14 @@ export function render(root) {
   paint();
   tp.bind({ alive, paint });
   // The Stocks line keeps its own wording ("Information only, may be delayed"); it shows only with a reading.
-  if (hasStocks()) {
+  if (layout.cards().some((c) => c.type === "stocks" && !c.removed && !c.hidden)) { // asked here: the tile's code comes late (boot budget)
     const money = document.createElement("a");
     money.className = "tile tile-money";
     money.href = "#/more";
     money.hidden = true;
     money.innerHTML = `<span class="tile-head"><span class="wcard-icon tile-chip" aria-hidden="true"></span><span class="tile-name">${esc(t("today.stocksName"))}</span></span><span class="tile-num"></span><span class="tile-label"></span><span class="tile-fine">${esc(t("today.stocksFine"))}</span>`;
     cards.insertBefore(money, cardsHead);
-    bindStocks({ tile: money, alive });
+    import("../lib/today-stocks.js").then((m) => { if (alive()) m.bind({ tile: money, alive }); }, () => {});
   }
   warm();
 }
