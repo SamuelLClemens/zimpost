@@ -52,7 +52,7 @@ export function render(root) {
   const placeShut = (p, shut) => shut.has(`places:${places.list().find((x) => x.name.toLowerCase() === p.name.toLowerCase()).id}`);
   // Search works only on the stories already loaded on this phone (news-search.js is pure: no network, no storage).
   const shown = () => (st.q.trim() ? search(st.stories, { q: st.q }) : st.stories);
-  const groups = () => rank.rank(group(shown(), { places: names() }), rank.emptyPrefs(), { now: Date.now(), places: names() });
+  const groups = () => rank.newest(group(shown(), { places: names() }), rank.emptyPrefs());
   // The end of the list: the end line, when it was fetched, and the Refresh button (a button, never a pull gesture).
   const endLine = (done) => `<div class="nws-end">${done ? `<p class="nws-end-t">${esc(t("news.end"))}${st.at ? ` ${esc(t("news.updatedAt", { time: clock(st.at) }))}` : ""}</p>` : ""}<button class="btn-quiet nws-refresh" type="button" data-act="refresh"${st.busy ? " disabled" : ""}>${esc(t(st.busy ? "news.refreshing" : "news.refresh"))}</button></div>`;
 
@@ -70,11 +70,12 @@ export function render(root) {
   let indexReady = Promise.resolve();
   let picCtl = null;
   const slotInfo = new Map();
-  // Each story's picture slot for this paint: undefined (none: text-only, or no place index), "none" (names no
+  // Each story's picture slot for this paint: undefined (text-only), "plain" (no place index), "none" (names no
   // place), or { key, owner }. The first story of a place in list order owns the photo; later ones get the map.
   function planSlots(secs) {
     slotInfo.clear();
-    if (st.textOnly || !st.index) return () => undefined;
+    if (st.textOnly) return () => undefined;
+    if (!st.index) return () => "plain";
     const all = secs.flatMap((sec) => sec.groups);
     const found = all.map((g) => { const h = hit(g); return h ? npics.placeFor(h, st.index) : null; });
     const first = npics.firstOfEach(found.map((p) => (p ? p.key : null)));
@@ -138,7 +139,7 @@ export function render(root) {
     wrap.classList.toggle("nws-textonly", st.textOnly);
     toggle.setAttribute("aria-pressed", String(st.textOnly));
     tabs.innerHTML = SECTIONS.map(([id, key]) => `<button class="nws-tab" type="button" data-tab="${id}" aria-pressed="${st.tab === id}">${esc(t(key))}</button>`).join("");
-    if (st.tab === "saved") { main.innerHTML = `<h2 class="nws-h">${esc(t("news.saved"))}</h2>${savedHtml(sv.live(st.saved))}`; return; }
+    if (st.tab === "saved") { main.innerHTML = `<h2 class="nws-h">${esc(t("news.saved"))}</h2>${savedHtml(sv.live(st.saved), !st.textOnly)}`; return; }
     const all = groups();
     const searching = !!st.q.trim();
     wrap.classList.toggle("nws-searching", searching);
@@ -149,9 +150,10 @@ export function render(root) {
     const open = secs.filter((s) => !(s.heading && shut.has(s.id)));
     const bar = secs.some((s) => s.heading) ? folds.foldBarHtml(esc(t("home.foldAll")), esc(t("home.openAll"))) : "";
     let body;
+    const emptyTab = st.stories.length ? st.tab : "top";   // no story at all reads the same on every tab
     if (st.busy && !st.stories.length) body = `<p class="nws-note" role="status">${esc(t("news.loading"))}</p>`;
     else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(t(st.error))}</p>${NEEDS_SETTINGS.includes(st.error) ? `<a class="btn" href="#/settings">${esc(t("news.openSettings"))}</a>` : ""}${endLine(false)}`;
-    else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${st.tab}`))}</p>${endLine(false)}`;
+    else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${emptyTab}`))}</p>${endLine(false)}`;
     else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + bar + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top", planSlots(open), shut) + endLine(!searching);
     const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id] && !placeShut(p, shut)).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
     main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: clock(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
@@ -161,24 +163,38 @@ export function render(root) {
     side.innerHTML = g ? detailHtml(g, Date.now()) : `<p class="nws-note">${esc(t("news.detailHint"))}</p>`;
   }
 
+  // Offline or failed: the stories the News card already keeps on this device, only from the chosen sources.
+  function useKept() {
+    const kept = card ? (store.get(`device.${card.cid}`) || {}).feeds || {} : {};
+    for (const id of wanted) {
+      const f = kept[id];
+      const items = f && Array.isArray(f.items) ? f.items.filter((s) => s && s.feed === id && typeof s.title === "string" && String(s.link).startsWith("https://")) : [];
+      if (!items.length) continue;
+      st.stories.push(...items);
+      st.at = Math.max(st.at, f.at || 0);
+    }
+  }
+
   async function load() {
     if (st.busy && st.stories.length) return;
     st.busy = true;
     if (st.stories.length) paint();
     try {
       const got = [];
+      let read = 0;   // feeds that answered with a readable document, even an empty one
       for (let i = 0; i < wanted.length; i += CHUNK) got.push(...((await api("news", { feeds: wanted.slice(i, i + CHUNK) })).feeds || []));
       const items = [];
       for (const f of got) {
         const feed = byId(f.id);
         const r = f.status === "ok" && feed ? parse(f.xml, feed) : null;
-        if (r && !r.error) { items.push(...r.items.filter((s) => !s.time || Date.now() - s.time < 14 * 86400000)); st.at = Math.max(st.at, f.fetchedAt || Date.now()); }
+        if (r && !r.error) { read++; items.push(...r.items.filter((s) => !s.time || Date.now() - s.time < 14 * 86400000)); st.at = Math.max(st.at, f.fetchedAt || Date.now()); }
       }
-      st.stories = items;
-      st.error = items.length ? "" : GENERIC;
+      st.error = read ? "" : GENERIC;
+      if (read) st.stories = items;
     } catch (err) {
       st.error = ERRORS[err && err.code] || GENERIC;
     }
+    if (st.error && !st.stories.length) useKept();
     await Promise.all([indexReady, styled]);   // the first paint of the stories knows each picture slot and heading size, so nothing jumps
     st.busy = false;
     if (root.isConnected) { paint(); loadPics(); }

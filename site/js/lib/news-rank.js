@@ -18,6 +18,7 @@ export function normalise(p) {
     if (src && typeof src === "object") for (const [key, n] of Object.entries(src)) if (Number.isFinite(n) && n !== 0) out.w[k][key] = Math.max(-LIMIT, Math.min(LIMIT, n));
   }
   if (Array.isArray(p.hidden)) out.hidden = p.hidden.filter((x) => typeof x === "string");
+  if (p.learned === true) out.learned = true;
   return out;
 }
 
@@ -65,6 +66,11 @@ export function rank(groups, prefs, ctx = {}) {
     .map((x) => x.g);
 }
 
+// The order unless the person switched the learned one on (DS-2B): newest first, hidden sources still left out.
+export function newest(groups, prefs) {
+  return groups.filter((g) => !prefs.hidden.includes(outletKey(g.lead))).sort((a, b) => (b.lead.time || 0) - (a.lead.time || 0));
+}
+
 // More (+1) or Less (-1) like this: the source, the topic, the places and the two strongest keywords.
 export function feedback(prefs, g, delta, ctx = {}) {
   const next = normalise(prefs);
@@ -88,8 +94,9 @@ export function unhide(prefs, outlet) {
   return next;
 }
 // Resets one weight (bucket, key) or everything (no arguments). Hidden sources stay unless all is reset.
+// The learned-order switch is a setting, not something learned: it stays.
 export function reset(prefs, bucket, key) {
-  if (!bucket) return emptyPrefs();
+  if (!bucket) return prefs && prefs.learned ? { ...emptyPrefs(), learned: true } : emptyPrefs();
   const next = normalise(prefs);
   if (next.w[bucket]) delete next.w[bucket][key];
   return next;
