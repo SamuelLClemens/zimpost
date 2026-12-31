@@ -221,8 +221,7 @@ def run(width, dark, he, full):
             six = ["weather", "calendar", "todo", "shopping", "stocks", "news"]
             c.ok(all(counts["t"].get(t, 0) >= 1 for t in six), "after Add all every one of the six cards is on the layout", str(counts["t"]))
             c.ok(all(counts["t"].get(t, 0) == before["t"].get(t, 0) for t in six) and counts["n"] == before["n"], "Add all on a layout that has them adds none and removes none", f"{before['n']} -> {counts['n']}")
-            c.ok([x for x in counts["cards"] if x["type"] in six] == [x for x in before["cards"] if x["type"] in six], "every picked card is the same, field for field")
-            c.ok(all(x.get("hidden") is True for x in counts["cards"] if x["type"] not in six), "on a fresh install every card that was not picked is switched off, not removed", str(counts["cards"]))
+            c.ok(counts["cards"] == before["cards"], "Add all hides nothing: every card is the same, field for field")
             # typed text survives a tab switch
             type_in(cdp, "#fr-city", "Sampleville")
             type_in(cdp, "#fr-tickers", "samplea, SAMPLEB")
@@ -259,7 +258,7 @@ def run(width, dark, he, full):
         h.settle(cdp, 600, 8000)
         types = cdp.value("[...document.querySelectorAll('.page:not([hidden]) .wcard')].map(e => e.dataset.type)")
         six = ["weather", "calendar", "todo", "shopping", "stocks", "news"]
-        c.ok(set(types) == set(six), "Today shows the six picked cards and no other", str(types))
+        c.ok(all(t in types for t in six), "Today shows all six cards", str(types))
         c.ok(taps <= 4, "from clean storage that took four taps or fewer", str(taps))
         if not full:
             return c

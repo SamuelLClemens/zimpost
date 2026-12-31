@@ -177,10 +177,10 @@ export function checkCalendarLink(value, allowedHosts) {
   return { host, link: text };
 }
 
-// A fresh install only (MP-4): after "Add", Today shows the picked cards and no other. The rest are switched off
+// A fresh install only (MP-4): after unticking a tile, Today shows the picked cards and no other. The rest are switched off
 // (`hidden`, the same field Settings uses), never removed, so their data stays and one tick brings each back.
-// Nothing picked, or a type this build does not know: left as it is.
+// "Add all", nothing picked, or a type this build does not know: left as it is.
 export function onlyPicked(cards, picked) {
-  if (!picked.length) return cards;
+  if (!picked.length || FIRST_RUN_TILES.every((t) => picked.includes(t.id))) return cards;
   return cards.map((c) => (c && CARD_TYPES.includes(c.type) && !picked.includes(c.type) && !c.removed && !c.hidden ? { ...c, hidden: true } : c));
 }

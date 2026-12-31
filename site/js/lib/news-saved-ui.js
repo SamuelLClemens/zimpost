@@ -49,7 +49,7 @@ export function savedHtml(list, state, archiveOn) {
     <label class="nw-switch"><input type="checkbox" id="nw-arch"${archiveOn ? " checked" : ""}> <span>Look for an Internet Archive copy when I save</span></label>
     <p class="nw-fine" role="status">${state.undo ? `Removed. <button class="btn-quiet nw-act" type="button" data-sv="undo" data-id="${esc(state.undo.id)}">Undo</button>` : esc(state.message || "")}</p>
     ${items.length ? `<ol class="nw-list">${items.map((r) => itemHtml(r, state.editing === r.id)).join("")}</ol>` : `<p class="nw-note">${total ? "Nothing matches." : "Nothing saved yet. Tap Save on a story."}</p>`}
-    <p class="nw-fine">Saved stories stay on this phone until you remove them. Export is your backup.</p>
+    <p class="nw-fine">Saved stories are kept on this phone until you remove them. Export is your backup.</p>
   </div>`;
 }
 

@@ -52,7 +52,7 @@ export const QUESTIONS = [
   },
   {
     id: "q2", kind: "text", text: "Where do you live, and which other places matter?",
-    hint: "Each place gets a weather card. Places stay on this phone only. You can leave this empty.",
+    hint: "Each place gets a weather card. Places are saved on this phone. A town you type goes to our server, which keeps it for up to 24 hours. You can leave this empty.",
     fields: [{ id: "home", label: "Where you live", placeholder: "For example, Tel Aviv" }, { id: "other", label: "Other places (separate with commas)", placeholder: "For example, Haifa, Eilat" }],
   },
   {
@@ -92,7 +92,7 @@ export const QUESTIONS = [
     ],
   },
   {
-    id: "q7", kind: "choice", text: "Who is this for?", hint: "Sharing comes later. Today everything stays private to you.",
+    id: "q7", kind: "choice", text: "Who is this for?", hint: "Sharing comes later. Today nothing is shared with other people.",
     options: [
       { value: "me", label: "Just me", fx: {} },
       { value: "family", label: "My family, later", score: { household: 2 }, fx: {} },

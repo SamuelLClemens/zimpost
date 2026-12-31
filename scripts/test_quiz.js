@@ -81,6 +81,7 @@ eq("fresh install: only the picked cards stay shown", only.map((c) => Boolean(c.
 eq("fresh install: nothing is removed or lost", only.map((c) => [c.cid, c.removed]), many.map((c) => [c.cid, c.removed]));
 eq("fresh install: the input cards are not changed", many.some((c) => c.hidden), false);
 eq("fresh install: nothing picked hides nothing", onlyPicked(many, []), many);
+eq("fresh install: Add all hides nothing", onlyPicked(many, SIX), many);
 eq("tickers split on commas and spaces", parseTickers("aapl, msft;  goog").symbols, ["AAPL", "MSFT", "GOOG"]);
 eq("tickers: duplicates dropped, bad kept apart", (() => { const p = parseTickers("AAPL aapl $$ BRK.B"); return [p.symbols, p.bad]; })(), [["AAPL", "BRK.B"], ["$$"]]);
 eq("tickers: at most five", parseTickers("A B C D E F G").symbols.length, 5);

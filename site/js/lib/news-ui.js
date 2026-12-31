@@ -54,7 +54,7 @@ export function whyHtml(g, prefs, ctx) {
   const s = g.lead;
   return `<h3 class="nw-sheet-title">Why this story</h3>
     <ul class="nw-why">${[...(prefs.learned ? [] : ["The list is newest first"]), ...why(g, prefs, ctx)].map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
-    <p class="nw-fine">Worked out on this phone. What you read never leaves it.</p>
+    <p class="nw-fine">This order is worked out on this phone.</p>
     <div class="nw-sheet-row">
       <button class="btn-quiet" type="button" data-act="less-sheet" data-link="${esc(s.link)}">Less like this</button>
       <button class="btn-quiet" type="button" data-act="hide" data-outlet="${esc(byId(s.feed).key)}">Hide ${esc(byId(s.feed).outlet)}</button>
