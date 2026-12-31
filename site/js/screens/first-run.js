@@ -139,7 +139,8 @@ export function renderFirstRun(root) {
       want("stocks") ? field("tickers", t("firstrun.fill.tickers"), t("firstrun.fill.tickersPlaceholder"), t("firstrun.fill.tickersHint"), "text") : "",
       want("calendar") ? field("link", t("firstrun.fill.link"), t("firstrun.fill.linkPlaceholder"), t("firstrun.fill.linkHint"), "password") : "",
     ].filter(Boolean).join("");
-    frame(t("firstrun.fill.title"), parts ? t("firstrun.fill.hint") : t("firstrun.fill.nothing"), `<div class="fr-fields">${parts}</div>`, failed ? t("firstrun.fill.go") : t("firstrun.fill.done"));
+    // After a problem the intro line (already read) makes way, so the main button stays in view.
+    frame(t("firstrun.fill.title"), failed ? "" : parts ? t("firstrun.fill.hint") : t("firstrun.fill.nothing"), `<div class="fr-fields">${parts}</div>`, failed ? t("firstrun.fill.go") : t("firstrun.fill.done"));
     const status = root.querySelector("#fr-status");
     const main = root.querySelector("[data-main]");
     root.querySelectorAll("input[data-f]").forEach((i) => {

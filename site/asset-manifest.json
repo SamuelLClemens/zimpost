@@ -1,5 +1,5 @@
 {
- "version": "491e15a52d",
+ "version": "d3b6b3bf3e",
  "files": {
   "index.html": "36bec93951be",
   "sw.js": "4be8185d6140",
@@ -170,7 +170,7 @@
   "js/lib/wx-units-tap.js": "baf995e3375f",
   "js/screens/bin.js": "42157abeb8e3",
   "js/screens/card-page.js": "8ebce7eaae61",
-  "js/screens/first-run.js": "f55c1e9c7a98",
+  "js/screens/first-run.js": "13f23da102ec",
   "js/screens/games.js": "520ef4a8a4cf",
   "js/screens/news.js": "a55d3a8e76b0",
   "js/screens/not-found.js": "896776c2f263",
