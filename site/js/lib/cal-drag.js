@@ -3,7 +3,7 @@
 // the small grip at the foot of a block stretches it at once. Moves snap to 15 minutes; dropping
 // on another day column in the Week view moves the event to that day. Nothing is saved until the
 // pointer is released, and one drop makes exactly one change through onDrop.
-import { ROW, toMin } from "./cal-week.js";
+import { ROW, toMin, MIN_LEN } from "./cal-week.js";
 
 const SNAP = 15;
 const HOLD_MS = 350;
@@ -82,7 +82,7 @@ export function wireDrag(root, getItem, onDrop, signal) {
     const out = applyDelta(g.mode, g.startMin, g.endMin, dy);
     g.out = out;
     g.el.style.top = `${(toMin(out.time) / 60) * ROW}px`;
-    g.el.style.height = `${(Math.max(toMin(out.end) - toMin(out.time), 20) / 60) * ROW}px`;
+    g.el.style.height = `${(Math.max(toMin(out.end) - toMin(out.time), MIN_LEN) / 60) * ROW}px`;
     if (g.mode === "move") {
       const col = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.classList && n.classList.contains("cw-col")) : null;
       if (col && col.dataset.day) g.day = col.dataset.day;

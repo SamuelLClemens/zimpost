@@ -74,19 +74,20 @@ CAL = """(() => {
   const strip = [...p.querySelectorAll('.cal-strip .cal-sd')];
   const panel = p.querySelector('.cal-day-panel'), grid = p.querySelector('.cw');
   const items = [...p.querySelectorAll('.cal-day-panel .cal-list > li')].map((l) => l.className.split(' ')[0]);
-  const hrs = [...p.querySelectorAll('.cw-hr')].filter((e) => e.textContent.trim());
+  const hrs = [...p.querySelectorAll('.cw-hr, .cw-nowt')].filter((e) => e.textContent.trim()).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
   const gut = p.querySelector('.cw-hours').getBoundingClientRect();
   const lh = (e) => parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.2;
   const rects = hrs.map((e) => e.getBoundingClientRect());
   let hrOverlap = 0; for (let i = 1; i < rects.length; i++) if (rects[i].top < rects[i - 1].bottom - 1) hrOverlap++;
   const text = [...p.querySelectorAll('.cw *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
   const now = p.querySelector('.cal-now');
+  const nowt = p.querySelector('.cw-nowt'), h12 = !!nowt && /[AP]M$/.test(nowt.textContent.trim());   // AM or PM does not fit on one line
   return {
     strip: strip.map(__t.box), pressed: strip.filter((b) => b.getAttribute('aria-pressed') === 'true').length,
     dots: strip.map((b) => b.querySelectorAll('.cal-dot').length),
     sheetAfter: !!(panel && grid && (grid.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING)),
     items, nowText: now ? now.textContent.trim() : null, nowColor: now ? __t.ratio(getComputedStyle(now).color, __t.bg(now)) : 0,
-    hrCount: hrs.length, hrWrapped: hrs.filter((e) => e.getBoundingClientRect().height > lh(e) * 1.5).length, hrOutside: hrs.filter((e) => { const r = e.getBoundingClientRect(); return r.left < gut.left - 1 || r.right > gut.right + 1; }).length, hrOverlap,
+    hrCount: hrs.length, hrWrapped: hrs.filter((e) => e.getBoundingClientRect().height > lh(e) * (h12 && e === nowt ? 2.5 : 1.5)).length, nowTime: nowt ? nowt.dataset.time : null, h12, hrOutside: hrs.filter((e) => { const r = e.getBoundingClientRect(); return r.left < gut.left - 1 || r.right > gut.right + 1; }).length, hrOverlap,
     hrLabels: hrs.slice(0, 3).map((e) => e.textContent.trim()), hrSize: hrs.length ? getComputedStyle(hrs[0]).fontSize : null,
     gridSizes: [...new Set(text.map((e) => getComputedStyle(e).fontSize))],
     scrollW: document.documentElement.scrollWidth, W: innerWidth,
@@ -265,7 +266,10 @@ def main():
         c.ok(m["sheetAfter"], "the day sheet comes under the hour grid (CAL-G)")
         c.ok(m["items"] == ["cal-item", "cal-now", "cal-item"], "the Now line sits between the two events", str(m["items"]))
         c.ok(bool(m["nowText"]) and m["nowText"].startswith("Now ") and m["nowColor"] >= 4.5, "the Now line reads Now and keeps 4.5:1", f"{m['nowText']} {m['nowColor']}")
-        c.ok(m["hrCount"] == 23 and m["hrWrapped"] == 0 and m["hrOutside"] == 0 and m["hrOverlap"] == 0, "hour labels: 23, none wrapped, none outside the hour column, none overlapping", str(m))
+        # 23 hour labels (1 to 23) and the time now, less the hours it covers: one, or two at half past on the 12-hour clock.
+        at = sum(int(x) * u for x, u in zip((m["nowTime"] or "0:0").split(":"), (60, 1)))
+        want = 24 - sum(abs(hr * 60 - at) < (31 if m["h12"] else 20) for hr in range(1, 24))
+        c.ok(m["nowTime"] and m["hrCount"] == want and m["hrWrapped"] == 0 and m["hrOutside"] == 0 and m["hrOverlap"] == 0, f"hour column: {want} labels counting the time now (it stands in for the hours it covers), none wrapped (12-hour time now: two lines at most), none outside the hour column, none overlapping", str(m))
         c.ok(set(m["gridSizes"]) <= {"13px", "15px"} and m["hrSize"] == "13px", "all text in the week grid uses token sizes (13 px; 15 px only for the day numbers)", str(m["gridSizes"]))
         c.ok(m["scrollW"] <= m["W"], "no sideways scroll on Calendar", f"{m['scrollW']} > {m['W']}")
         shoot(cdp, shots, f"{tag}-calendar")
