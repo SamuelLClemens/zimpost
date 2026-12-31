@@ -7,7 +7,6 @@ import * as log from "../lib/cal-log.js";
 import * as rem from "../lib/reminders.js";
 import { openForm, blank, ICON } from "../lib/cal-form.js";
 import { moonOn } from "../lib/lunar.js";
-import { line } from "../lib/line-icons.js";
 import { hebrewOn, hebrewSpan } from "../lib/hebrew-date.js";
 import { localHolidays } from "../lib/holidays-local.js";
 import * as hebcal from "../lib/hebcal.js";
@@ -17,7 +16,7 @@ import { saveText, stamp } from "../lib/download.js";
 import { timeGrid, toMin, ROW, nowSlot, startScroll, maxCols, clockText, shabbatTexts } from "../lib/cal-week.js";
 import * as snack from "../lib/snack.js";
 import { weekBars, daySegments, spans } from "../lib/cal-layout.js";
-import { fillMonth, fitGrid, fillHeight, fitLayers, holdTyped, putTyped } from "../lib/cal-view.js";
+import { fillMonth, fitGrid, fillHeight, holdTyped, putTyped } from "../lib/cal-view.js";
 import { wireDrag } from "../lib/cal-drag.js";
 import { createPrivate } from "../lib/cal-private.js";
 import { prefs as fmtPrefs } from "../lib/fmt-tap.js";
@@ -63,7 +62,7 @@ export async function render(host, ctx) {
     weekBelow: cfg.weekBelow === true, scroll: null,
     show: { mine: true, ...(cfg.show || {}) },
     groups: Array.isArray(cfg.groups) ? cfg.groups : [], saved: Array.isArray(cfg.saved) ? cfg.saved : [],
-    moon: cfg.moon !== false, hebrew: cfg.hebrew !== false,
+    moon: cfg.moon !== false, hebrew: cfg.hebrew !== false, holidays: cfg.holidays !== false,
     sets: { ...DEFAULT_SETS, ...(cfg.sets || {}) },
     il: typeof cfg.il === "boolean" ? cfg.il : /israel/i.test((cfg.place && cfg.place.country) || ""),
     heb: {}, hebError: "",
@@ -100,6 +99,9 @@ export async function render(host, ctx) {
   // Text typed in the layers boxes is carried over a repaint; a late refresh still waits while one has the cursor.
   const held = {};
   const typing = () => pv.dirty(root) || [...root.querySelectorAll("input[type=text][data-lin]")].some((i) => i.value && i === document.activeElement);
+
+  // Today and its ring read the same choice (lib/calendar-sources.js shown).
+  const saveLayers = (patch) => { ctx.setConfig(patch); window.dispatchEvent(new Event("zim:layers")); };
 
   async function reload() {
     const data = await ctx.piece.read();
@@ -160,10 +162,11 @@ export async function render(host, ctx) {
   }
 
   const place = cfg.place && Number.isFinite(cfg.place.lat) && Number.isFinite(cfg.place.lon) ? cfg.place : null;
-  const hebOn = () => st.sets.jewish || st.sets.israel || st.sets.parsha;
+  const hebOn = () => st.holidays && (st.sets.jewish || st.sets.israel || st.sets.parsha);
 
   // Holiday entries of the switched-on sets for one day, major first.
   function entriesOn(ds) {
+    if (!st.holidays) return []; // the Holidays chip hides every set and keeps the choice of sets
     const y = Number(ds.slice(0, 4));
     const seen = new Set();
     const out = [];
@@ -175,7 +178,7 @@ export async function render(host, ctx) {
 
   // Candle lighting on Friday or the eve of a Yom Tov, Havdalah on Saturday night or when one ends.
   function shabbatOn(ds) {
-    if (!st.sets.shabbat || !place) return null;
+    if (!st.holidays || !st.sets.shabbat || !place) return null;
     const yom = (d) => (((st.heb[Number(d.slice(0, 4))] || {})[d]) || []).some((e) => e.yomtov);
     const wd = log.dateOf(ds).getDay();
     const next = log.addDays(ds, 1);
@@ -369,10 +372,10 @@ export async function render(host, ctx) {
   function chips() {
     const shown = [MINE, ...active, ...local];
     const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="${esc(tr("cal.showOn"))}">${shown.map(layerChip).join("")}</div>` : "";
-    // The same chips on one line above the grid; cal-view.js counts the ones that do not fit.
-    const row = shown.length > 1 ? `<div class="cal-chips cal-layer-row" role="group" aria-label="${esc(tr("cal.showOn"))}">${shown.map(layerChip).join("")}<button class="cal-chip" type="button" data-act="more-src" hidden></button></div>` : "";
+    // LAYER-1: one row above the grid switches every calendar, the holidays and the moon; it scrolls sideways.
+    const opt = (k, colour, label) => `<button class="cal-chip cal-lc cw-e-${colour}" type="button" data-act="opt" data-opt="${k}" aria-pressed="${st[k]}"><span class="cal-box" aria-hidden="true"></span>${label}</button>`;
+    const row = `<div class="cal-chips cal-onerow" role="group" aria-label="${esc(tr("cal.showOn"))}">${shown.map(layerChip).join("")}${opt("holidays", "purple", "Holidays")}${opt("moon", "slate", "Moon")}</div>`;
     const show = `<div class="cal-chips" role="group" aria-label="${esc(tr("cal.alsoShow"))}">
-      <button class="cal-chip" type="button" data-act="opt" data-opt="moon" aria-pressed="${st.moon}"><span aria-hidden="true">${line("moon")}</span>Moon</button>
       <button class="cal-chip" type="button" data-act="opt" data-opt="hebrew" aria-pressed="${st.hebrew}"><span aria-hidden="true">\u05D0</span>Hebrew dates</button></div>`;
     const sets = `<details class="cal-sets"><summary>${esc(tr("cal.holidaysMore"))}</summary><div class="cal-chips" role="group" aria-label="${esc(tr("cal.holidaysMore"))}">${Object.keys(SET_LABEL).map((k) =>
       `<button class="cal-chip" type="button" data-act="set" data-set="${k}" aria-pressed="${st.sets[k]}"><span class="cal-mk-sw set-${k}" aria-hidden="true"></span>${esc(SET_LABEL[k])}</button>`).join("")}
@@ -426,7 +429,6 @@ export async function render(host, ctx) {
   function fit() {
     drawn = ""; // a folded or hidden card is drawn when it gets a size again
     if (main.hidden || !root.clientWidth) return;
-    fitLayers(main, (n) => tr("cal.moreLayers", { n }));
     const h = fillHeight(main, onPage());
     const month = main.querySelector(".cal-grid");
     if (month) fillMonth(month, monthRows, { colour: (it) => meta(it.source).colour, clock: clockPref() });
@@ -499,9 +501,15 @@ export async function render(host, ctx) {
     keepScroll(main.querySelector("[data-scroll='grid']"));
     const page = window.scrollY;
     const [top, opts] = chips();
+    const oldRow = main.querySelector(".cal-onerow");
+    const rowAt = oldRow ? oldRow.scrollLeft : 0;
+    const chipAt = oldRow ? [...oldRow.children].indexOf(document.activeElement) : -1;
     holdTyped(main, held);
     main.innerHTML = `${top}${body}${notes}${comingUp()}${opts}${exp}${pv.chip()}${setup}${seen}`;
     putTyped(main, held);
+    const newRow = main.querySelector(".cal-onerow");
+    if (chipAt >= 0 && newRow.children[chipAt]) newRow.children[chipAt].focus({ preventScroll: true });
+    newRow.scrollLeft = rowAt;
     if (focusDay) { const b = [...main.querySelectorAll(".cal-grid [data-day]")].find((x) => x.dataset.day === focusDay); if (b) b.focus({ preventScroll: true }); }
     applyCss(main); // the grid height comes from --row, so it is set before the scroll position
     fit();
@@ -654,7 +662,7 @@ export async function render(host, ctx) {
     const act = el.dataset.act;
     if (act.startsWith("pv-")) { await pv.act(el); return; }
     if (act === "view") { st.view = el.dataset.view; ctx.setConfig({ view: st.view }); paint(); refreshRemote(); }
-    else if (act === "src") { st.show[el.dataset.id] = st.show[el.dataset.id] === false; ctx.setConfig({ show: st.show }); paint(); }
+    else if (act === "src") { st.show[el.dataset.id] = st.show[el.dataset.id] === false; saveLayers({ show: st.show }); paint(); }
     else if (act === "grp-add") {
       const name = String((root.querySelector("#cal-gname") || {}).value || "").trim().slice(0, 30);
       const ids = [...root.querySelectorAll("[data-member]:checked")].map((b) => b.dataset.member);
@@ -669,7 +677,7 @@ export async function render(host, ctx) {
     else if (act === "grp-del") { st.groups = st.groups.filter((g) => g.id !== el.dataset.gid); ctx.setConfig({ groups: st.groups }); paint(); }
     else if (act === "grp-on" || act === "grp-off") {
       const g = st.groups.find((x) => x.id === el.dataset.gid);
-      if (g) { g.ids.forEach((i) => { st.show[i] = act === "grp-on"; }); ctx.setConfig({ show: st.show }); paint(); }
+      if (g) { g.ids.forEach((i) => { st.show[i] = act === "grp-on"; }); saveLayers({ show: st.show }); paint(); }
     }
     else if (act === "set-save") {
       const name = String((root.querySelector("#cal-sname") || {}).value || "").trim().slice(0, 30);
@@ -680,10 +688,10 @@ export async function render(host, ctx) {
     }
     else if (act === "set-apply") {
       const x = st.saved.find((y) => y.id === el.dataset.sid);
-      if (x) { st.show = { mine: true, ...x.show }; ctx.setConfig({ show: st.show }); paint(); }
+      if (x) { st.show = { mine: true, ...x.show }; saveLayers({ show: st.show }); paint(); }
     }
     else if (act === "set-del") { st.saved = st.saved.filter((y) => y.id !== el.dataset.sid); ctx.setConfig({ saved: st.saved }); paint(); }
-    else if (act === "opt") { const k = el.dataset.opt; st[k] = !st[k]; ctx.setConfig({ [k]: st[k] }); paint(); }
+    else if (act === "opt") { const k = el.dataset.opt; st[k] = !st[k]; saveLayers({ [k]: st[k] }); paint(); if (k === "holidays") refreshHeb(); }
     else if (act === "set") { const k = el.dataset.set; st.sets[k] = !st.sets[k]; ctx.setConfig({ sets: st.sets }); paint(); refreshHeb(); }
     else if (act === "il") { st.il = !st.il; ctx.setConfig({ il: st.il }); st.heb = {}; paint(); refreshHeb(); }
     else if (act === "wb") { st.weekBelow = !st.weekBelow; ctx.setConfig({ weekBelow: st.weekBelow }); paint(); refreshRemote(); }
@@ -691,11 +699,6 @@ export async function render(host, ctx) {
       st.sel = el.dataset.day;
       // A day of the month before or after, tapped in the grid, turns to that month.
       if (el.classList.contains("cal-out")) { st.y = Number(st.sel.slice(0, 4)); st.m = Number(st.sel.slice(5, 7)) - 1; st.focusDay = st.sel; paint(); refreshRemote(); refreshHeb(); } else paint();
-    }
-    else if (act === "more-src") {
-      st.optsOpen = true; paint();
-      const s = main.querySelector(".cal-opts > summary");
-      if (s) { s.scrollIntoView({ block: "start" }); s.focus({ preventScroll: true }); }
     }
     else if (act === "prev" || act === "next") {
       const dir = act === "next" ? 1 : -1;

@@ -1,5 +1,5 @@
 // CAL-G on the screen: what needs a measured box. It draws the names and bars into the month cells, picks the
-// text of week and day blocks, gives the Calendar page's grid the free height and keeps the layer row to one line.
+// text of week and day blocks, and gives the Calendar page's grid the free height.
 // Sizes are set through the CSSOM (the policy allows no style attribute). Nothing is stored and nothing is sent.
 import { laneRoom, stackDay, nameOr, blockText } from "./cal-layout.js";
 import { toMin, hourLabel, blockClock, nowText } from "./cal-week.js";
@@ -125,24 +125,6 @@ export function fillHeight(root, onPage) {
   const h = Math.min(960, Math.max(200, window.innerHeight - foot - PEEK - docTop(scroll)));
   scroll.style.height = `${h}px`;
   return h;
-}
-
-// The layer chips at the top stay on one line; the ones that do not fit are counted on the last chip.
-export function fitLayers(root, label) {
-  const row = root.querySelector(".cal-layer-row");
-  if (!row || !row.clientWidth) return;
-  const chips = [...row.querySelectorAll("[data-act='src']")];
-  const more = row.querySelector("[data-act='more-src']");
-  chips.forEach((c) => { c.hidden = false; });
-  more.hidden = true;
-  const wraps = (el) => el.offsetTop > chips[0].offsetTop + 4;
-  let n = 0;
-  while (n < chips.length - 1 && (wraps(chips[chips.length - 1 - n]) || (n && wraps(more)))) {
-    n++;
-    chips[chips.length - n].hidden = true;
-    more.textContent = label(n);
-    more.hidden = false;
-  }
 }
 
 // Text and ticks typed in the Layers boxes are kept over a repaint (a view switch, a picked day).

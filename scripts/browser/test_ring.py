@@ -404,6 +404,13 @@ def main():
             cdp.value(f"document.querySelector('.rg-c{n} .rg-body').click(); true")
             c.ok(cdp.value(read)["seen"] is False, "a second tap hides them")
         c.ok(cdp.value("!!document.querySelector('.rg-c4 .rg-body .rg-lit')"), "the moon shows its phase")
+        # LAYER-1: the Calendar's Moon chip also takes the moon off the ring.
+        had = store("st.get('layout')")
+        store("(st.set('layout', {...st.get('layout'), cards: [...st.get('layout').cards.filter((x) => x.type !== 'calendar'), {cid: 'c-moonoff', pieceId: null, type: 'calendar', collapsed: false, size: 'compact', span: 1, config: {moon: false}}]}), true)")
+        open_at(f"{DATE}T11:40:00Z")
+        moon = cdp.value("[document.querySelector('.rg-c4').hidden, document.querySelectorAll('.rg-moonline, .rg-under .rg-lit').length, !!document.querySelector('.rg-sunline')]")
+        c.ok(moon == [True, 0, True], "Moon chip off: no moon on the ring, the sun stays", str(moon))
+        store(f"(st.set('layout', {json.dumps(had)}), true)")
 
         # 4. 31 plans with overlaps, and a name that looks like markup.
         plans(MANY)

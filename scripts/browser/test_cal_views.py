@@ -62,6 +62,50 @@ SAVED = """(async () => {
   return JSON.stringify([layout, await pieces.handle('p-c-calendar', 'calendar', 'log').read()]);
 })()"""
 
+# LAYER-1: a card saved before the chips (no holidays key), with one holiday set on.
+OLD = """(async () => {
+  const st = await import('/js/lib/store.js'), layout = st.get('layout');
+  layout.cards[0].config.sets.christian = true;
+  delete layout.cards[0].config.holidays; delete layout.cards[0].config.show;
+  layout.cards.push({cid: 'c-todo', pieceId: null, type: 'todo', collapsed: false, size: 'compact', span: 1, config: {}});
+  st.set('layout', layout);
+  const pieces = await import('/js/lib/pieces.js'), log = await import('/js/lib/cal-log.js');
+  await pieces.handle('p-c-todo', 'todo', 'log').update(() => log.append(log.emptyLog(), {op: 'add', id: 'tk', item: {text: 'Water the fern', due: '2026-12-16', done: false}}));
+  return true;
+})()"""
+ROW = "document.querySelector('.page:not([hidden]) .cal-onerow')"
+STATE = f"(() => {{ const p = document.querySelector('.page:not([hidden])'); return {{chips: [...{ROW}.children].map((b) => [b.textContent, b.getAttribute('aria-pressed'), b.getBoundingClientRect().height]), holidays: p.querySelectorAll('.cal-mk.set-christian').length, moon: p.querySelector('.cal-astro') ? p.querySelector('.cal-astro').textContent.includes('lit') : false, sheet: p.querySelector('.cal-day-panel').textContent}}; }})()"
+# What Today shows of the plans, and the file a layout export writes.
+TODAY = """(() => { const p = location.hash === '#/' && document.querySelector('.today-top')?.closest('.page:not([hidden])');
+  if (!p) return null;
+  const copy = p.cloneNode(true);
+  copy.querySelector('.today-cards')?.remove();  // the cards keep their own lists
+  return copy.textContent; })()"""
+KEPT = """(async () => {
+  const x = await import('/js/lib/export.js'), layout = (await import('/js/lib/store.js')).get('layout');
+  return JSON.stringify(x.parse(x.build(layout.cards)));
+})()"""
+
+
+def today_text(cdp):
+    """Back to Today inside the app (no reload), its text, and back to the Calendar."""
+    cdp.value("location.hash = '#/'; true")
+    h.wait_for(cdp, TODAY, timeout=20)
+    h.settle(cdp, 700, 8000)
+    text = cdp.value(TODAY)
+    cdp.value("location.hash = '#/calendar'; true")
+    h.wait_for(cdp, f"!!{ROW}")
+    h.settle(cdp, 500, 8000)
+    return text
+
+
+def set_all(cdp, on):
+    for i in range(cdp.value(f"{ROW}.children.length")):
+        if cdp.value(f"{ROW}.children[{i}].getAttribute('aria-pressed')") != ("true" if on else "false"):
+            cdp.value(f"{ROW}.children[{i}].click(); true")
+    h.settle(cdp, 400, 5000)
+
+
 # The page's clock moved on to 23:50 of the test day.
 LATE = """(() => { const D = Date, off = D.parse('2026-12-16T23:50:00Z') - D.now();
   window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + off])); } static now() { return D.now() + off; } }; })()"""
@@ -177,7 +221,7 @@ def main():
         picked = cdp.value(f"{PAGE}.querySelector('.cal-cell[aria-pressed=true]').dataset.day")
         c.ok("2026-12-11" <= picked <= "2026-12-13", "a tap on a bar picks the day under it", picked)
         c.ok(cdp.value(f"{PAGE}.querySelector('.cal-day-panel').textContent.includes('Lisbon')"), "the sheet shows that day")
-        chip = f"{PAGE}.querySelector('.cal-layer-row [data-act=src]')"
+        chip = f"{PAGE}.querySelector('.cal-onerow [data-act=src]')"
         cdp.value(chip + ".click(); true")
         h.settle(cdp, 400, 5000)
         off = cdp.value(f"[{chip}.getAttribute('aria-pressed'), getComputedStyle({chip}).textDecorationLine]")
@@ -224,6 +268,45 @@ def main():
                 right = all(m.values()) and all(x.endswith(("AM", "PM")) == twelve for k in ("hours", "now", "head", "labels") for x in m[k]) and all(("M" in x) == twelve for x in m["blocks"] if " to " in x)
                 c.ok(right, f"week at {width} px: a tapped time turns the whole grid to {'12' if twelve else '24'} hours at once", str(m))
                 c.ok(cdp.value("document.activeElement.dataset.f === 'clock'"), f"week at {width} px: the focus stays on a time switch")
+
+        cdp.value(OLD, wait=True)
+        n += 1
+        open_view(cdp, srv, "month", FIVE, n)
+        m = cdp.value(STATE)
+        names = [x[0] for x in m["chips"]]
+        c.ok(names[0] == "Mine" and "Family" in names and names[-2:] == ["Holidays", "Moon"], "one row holds the calendars, holidays and moon", str(names))
+        c.ok(all(x[1] == "true" and x[2] >= 43.5 for x in m["chips"]) and m["holidays"] > 0 and m["moon"], "old saved data: every chip is on and 44 px", str(m["chips"]))
+        set_all(cdp, False)
+        m = cdp.value(STATE)
+        c.ok(m["holidays"] == 0 and not m["moon"] and "Post office" not in m["sheet"] and "Budget review" not in m["sheet"], "all off: no plan, holiday or moon", m["sheet"][:200])
+        text = today_text(cdp)
+        c.ok(not [x for x in ("Team call", "Post office", "Water the fern") if x in text], "all off: Today and its ring leave out Mine, the calendar and the tasks", text[:300])
+        n += 1
+        open_view(cdp, srv, "month", FIVE, n)
+        c.ok(all(x[1] == "false" for x in cdp.value(STATE)["chips"]), "all off survives a reload")
+        kept = json.dumps(cdp.value(KEPT, wait=True), separators=(",", ":")).replace("\\", "")
+        c.ok('"holidays":false' in kept and '"moon":false' in kept and '"mine":false' in kept, "an export keeps the choice", kept[:300])
+        cdp.value(f"{ROW}.children[{names.index('Family')}].click(); true")
+        h.settle(cdp, 500, 5000)
+        m = cdp.value(STATE)
+        c.ok("Budget review" in m["sheet"] and "Post office" not in m["sheet"], "one on: only that calendar, and nothing was deleted", m["sheet"][:200])
+        text = today_text(cdp)
+        c.ok("Team call" in text and "Post office" not in text, "Family on: Today shows it again, Mine stays off", text[:300])
+        set_all(cdp, True)
+        m = cdp.value(STATE)
+        c.ok("Post office" in m["sheet"] and m["holidays"] > 0 and m["moon"], "all on: everything is back", m["sheet"][:200])
+        text = today_text(cdp)
+        c.ok(all(x in text for x in ("Team call", "Post office", "Water the fern")), "all on: Today has them all, nothing was deleted", text[:400])
+        for width in (375, 1440):
+            for theme in ("light", "dark"):
+                if SHOTS:
+                    cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=812 if width < 800 else 900, deviceScaleFactor=1, mobile=width < 500)
+                    cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": theme}])
+                    n += 1
+                    open_view(cdp, srv, "month", FIVE, n)
+                    shoot(cdp, f"layers-{theme}-{width}{tag}")
+        cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=812, deviceScaleFactor=1, mobile=True)
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "light"}])
 
         # Near midnight the time now is in sight in the grid, on a fresh view and after a view switch.
         SEEN = f"(() => {{ const p = {PAGE}, b = p.querySelector('.cw-scroll').getBoundingClientRect(), r = p.querySelector('.cw-nowt').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), Math.round(r.top), Math.round(r.bottom)]; }})()"

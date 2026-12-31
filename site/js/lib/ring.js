@@ -14,6 +14,7 @@ import { t, d } from "./i18n.js";
 import { ymd } from "./cal-log.js";
 import { timeText, prefs } from "./fmt-tap.js";
 import { moonOn } from "./lunar.js";
+import { shown } from "./calendar-sources.js";
 import { weatherKey, sourceHour, asOfNow, describe } from "./weather.js";
 import { makeFmt, compass } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
@@ -108,7 +109,8 @@ export async function mount(hello, { alive, onFail }) {
       const m = skyMarks({ lat: place.lat, lon: place.lon, date });
       sky = { key: date, sun: { ...m.sun, alt: heights(date, place, sunAlt) }, moon: { ...m.moon, alt: heights(date, place, moonAlt) } };
     }
-    return sky;
+    // The Calendar's Moon chip: off, the moon has no path, no face, no times and no button.
+    return shown("moon") ? sky : { ...sky, moon: { rises: [], sets: [], allUp: false, off: true } };
   };
   const readWeather = (date, nowMs, now) => {
     const rec = stored && place && stored.key === weatherKey(place) ? stored.rec : null;
@@ -194,7 +196,8 @@ export async function mount(hello, { alive, onFail }) {
       go.setAttribute("href", weatherHref(place));
       go.setAttribute("aria-label", wx.word ? t("today.weatherLink", { what: wx.word }) : t("today.openWeather"));
     }
-    q(".rg-c3").hidden = q(".rg-c4").hidden = !hues;
+    q(".rg-c3").hidden = !hues;
+    q(".rg-c4").hidden = !hues || Boolean(hues.moon.off);
     if (hues) drawSkyFacts(date, hues);
   };
   // Under the date: the sky in words with what falls today on one line, and the wind between the sun and the moon. Each

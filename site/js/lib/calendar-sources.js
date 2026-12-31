@@ -1,10 +1,10 @@
-// The calendar capability (core, design 1.6). The core holds the secret links; the widget only ever
-// gets events and short notices. Which calendars exist, their names and colours come from the owner's
-// list (js/lib/cal-list.js). Remote events are cached on this device so the card opens at once and
-// works offline. One failing calendar never hides the others.
+// The calendar capability (core, design 1.6). The core holds the secret links; the widget only gets events and
+// short notices. Names and colours: js/lib/cal-list.js. Remote events are cached here, so the card opens at once
+// and works offline. One failing calendar never hides the others.
 import * as secrets from "./secrets.js";
 import * as store from "./store.js";
 import * as calList from "./cal-list.js";
+import * as layout from "./layout.js";
 import { api } from "./api.js";
 import { ymd, hhmm, addDays } from "./cal-log.js";
 import * as days from "./mycal-source.js";
@@ -103,6 +103,12 @@ export function load(from, to, onUpdate) {
   const emit = () => onUpdate(snapshot(from, to, active));
   emit();
   return Promise.all(active.map((s) => refresh(s, from, to).then(emit, emit)));
+}
+
+// Off means: off on every Calendar card.
+export function shown(key) {
+  const cards = layout.cards().filter((c) => c.type === "calendar" && !c.removed && !c.hidden);
+  return !cards.length || cards.some((c) => (key === "moon" ? c.config?.moon : c.config?.show?.[key]) !== false);
 }
 
 // What the widget receives as ctx.calendar.
