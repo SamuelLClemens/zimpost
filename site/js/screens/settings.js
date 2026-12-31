@@ -2,7 +2,8 @@ import * as store from "../lib/store.js";
 import * as places from "../lib/places.js";
 import { flag, unlink, clearOnInput } from "../lib/field-error.js";
 import { esc } from "../lib/dom.js";
-import { findPlace } from "../lib/weather.js";
+import { findPlace, weatherWhy } from "../lib/weather.js";
+import { t } from "../lib/i18n.js";
 import { secretsHtml, bindSecrets } from "./settings-secrets.js";
 import { foldGroups } from "../lib/fold-groups.js";
 import { homeListHtml, bindHomeList } from "../lib/home-list.js";
@@ -36,7 +37,7 @@ export function render(root) {
     ${indexHtml()}
     <form class="card" id="places" novalidate>
       <h2 class="pl-h">Weather places</h2>
-      <p class="hint">Each place gets its own weather card on Home. Places are stored on this phone only.</p>
+      <p class="hint">Each place gets its own weather card on Home. Places are saved on this phone. A town you look up goes to our server, which keeps it for up to 24 hours.</p>
       <div id="pl-rows">${placeRows()}</div>
       <div class="field pl-add">
         <label for="city">Add a place</label>
@@ -104,7 +105,7 @@ export function render(root) {
       rows.innerHTML = placeRows();
       status.textContent = `Added ${found.name}. It is on Home now.`;
     } catch (err) {
-      status.textContent = "Could not look up the place. Check your connection.";
+      status.textContent = `Could not look up the place. ${t(weatherWhy(err.code))}`;
     } finally {
       button.disabled = false;
     }

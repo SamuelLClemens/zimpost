@@ -11,6 +11,10 @@ const DAYS = 16; // as Mekonging: the list shows ten, the spare days keep an old
 
 const round = (n) => Math.round(n * 100) / 100;
 
+// Why a weather call was refused or failed, as the key of one plain line in strings/en.json.
+const WHY = { no_key: "wxwhy.noKey", unauthorized: "wxwhy.badKey", offline: "wxwhy.offline", rate_limited: "wxwhy.busy", fetch_failed: "wxwhy.provider", timeout: "wxwhy.slow", bad_request: "wxwhy.refused" };
+export const weatherWhy = (code) => WHY[code] || "wxwhy.server";
+
 export async function findPlace(name) {
   const got = await api("weather", { kind: "geo", name });
   const hit = got && got.place;
@@ -187,7 +191,7 @@ export function sourceHour(hour, source) {
 // A time limit keeps a slow server from holding the card; errors carry a short code from api.js.
 export async function getJson(kind, place) {
   let timer;
-  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), TIMEOUT_MS); });
+  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "timeout" })), TIMEOUT_MS); });
   try {
     return await Promise.race([api("weather", { kind, lat: round(place.lat), lon: round(place.lon) }), limit]);
   } finally {
@@ -279,6 +283,7 @@ export async function loadWeather(place, cached, force = false) {
   if (w.status !== "fulfilled") {
     const err = new Error("forecast failed");
     err.air = air;
+    err.code = w.reason && w.reason.code;
     throw err;
   }
   return { rec: w.value, air, changed: true };

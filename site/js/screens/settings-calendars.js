@@ -75,7 +75,7 @@ function addHtml() {
     ${paletteHtml(cals.freeColour())}
     <label for="add-link">Secret link</label>
     <input id="add-link" name="link" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the secret calendar link">
-    <p class="hint">Read only, and it can be a few hours behind. Anyone who has the link can read that calendar. It stays on this phone and is never shown again.</p>
+    <p class="hint">Read only, and it can be a few hours behind. Anyone who has the link can read that calendar. It is saved on this phone, sent to our server only to read the calendar, and never shown again.</p>
     <p class="hint" data-status role="status"></p>
     <p class="cal-form-actions"><button class="btn" type="submit">Save calendar</button> <button class="btn-quiet" type="button" data-act="add-cancel">Cancel</button></p>
   </form>`;
