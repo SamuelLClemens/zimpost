@@ -24,12 +24,17 @@ export function createPrivate(hooks) {
   const marks = (ds) => (data() ? layersOn(data(), ds) : []);
   const dirty = (root) => Boolean(root.querySelector("[data-pv][data-dirty='1']"));
 
+  const layerButton = (l, d) => `<button class="cal-chip" type="button" data-act="pv-layer" data-id="${l.id}" aria-pressed="${d.show[l.id] !== false}"><span class="cal-pv" aria-hidden="true"></span>${esc(l.label)}</button>`;
+
+  // LAYER-1: Habits in the chip row, only while the layers are open and not hidden.
+  const rowChip = () => (data() && !data().hide ? layerButton(layer("habits"), data()) : "");
+
   function chip() {
     if (s.vs.unsupported) return '<p class="hint">Private layers need a browser that can keep encrypted data on this device.</p>';
     const d = data();
     let inner;
     if (d) {
-      const sw = LAYERS.map((l) => `<button class="cal-chip" type="button" data-act="pv-layer" data-id="${l.id}" aria-pressed="${d.show[l.id] !== false}"><span class="cal-pv" aria-hidden="true"></span>${esc(l.label)}</button>`).join("");
+      const sw = LAYERS.map((l) => layerButton(l, d)).join("");
       inner = `<div class="cal-chips" role="group" aria-label="Private layers">${sw}</div>
         <div class="cal-chips"><button class="cal-chip" type="button" data-act="pv-hide">${d.hide ? "Show private layers" : "Hide private layers"}</button>
         <button class="cal-chip" type="button" data-act="pv-lock">Lock</button>
@@ -114,5 +119,5 @@ export function createPrivate(hooks) {
     });
   }
 
-  return { chip, dayHtml, marks, act, submit, dirty, watchInput, open: () => Boolean(data()), hidden: () => Boolean(data() && data().hide), names: (ids) => ids.map((i) => layer(i).short) };
+  return { chip, rowChip, dayHtml, marks, act, submit, dirty, watchInput, open: () => Boolean(data()), hidden: () => Boolean(data() && data().hide), names: (ids) => ids.map((i) => layer(i).short) };
 }

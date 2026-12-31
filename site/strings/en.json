@@ -30,7 +30,6 @@
  "cal.alsoShow": "Also show",
  "cal.entries": {"one": "{n} entry", "other": "{n} entries"},
  "cal.more": "More",
- "cal.moreLayers": "{n} more",
  "cal.timeRange": "{from} to {to}",
  "cal.toCome": "{n} still to come",
  "cal.holidaysMore": "Holidays and more",

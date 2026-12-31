@@ -1,12 +1,6 @@
-// Tap a unit to switch it, ported from Mekonging: every unit printed in a weather card is its own
-// switch (°C and °F, km/h and mph, hPa and inHg, mm or m and inches or feet). The card's text is
-// built as template strings, so the finished text is scanned instead: a number followed by a known
-// unit gets that unit wrapped in a small button. A MutationObserver re-runs the scan on every repaint.
-//
-// Temperature takes no space ("31°C"); every other unit needs exactly one ("12 km/h"), which is
-// what the formatters print. That rule keeps "21m" and "PM2.5" out of it. Text inside the ring
-// (SVG) and inside other controls (buttons, links, summaries) is left alone, so no switch sits
-// inside another control.
+// Tap a unit to switch it (from Mekonging). The finished text is scanned: a number before a known unit gets that
+// unit wrapped in a small button, again on every repaint. Temperature takes no space ("31°C"), other units exactly
+// one ("12 km/h"), so "21m" and "PM2.5" stay out. SVG and other controls are skipped: no switch inside a control.
 const UNIT_RE = /(\d)(°[CF])|(\d)[ \xa0](km\/h|mph|inHg|hPa|mm|cm|km|mi|ft|in|m)(?![A-Za-z0-9/²³])/g;
 const FAMILY = {
   "°C": "temp", "°F": "temp", "km/h": "wind", mph: "wind", hPa: "pres", inHg: "pres",
@@ -25,7 +19,7 @@ function split(n, now) {
   const p = n.parentElement;
   if (!p || !/\d/.test(n.nodeValue || "") || p.closest(SKIP)) return;
   const s = n.nodeValue;
-  const tile = p.closest("[data-tiles] .wcard-sum"); // on a Today tile only temperatures are switches
+  const tile = p.closest("[data-tiles] .wcard-sum"); // a Today tile: temperatures only
   const frag = document.createDocumentFragment();
   let last = 0;
   UNIT_RE.lastIndex = 0;

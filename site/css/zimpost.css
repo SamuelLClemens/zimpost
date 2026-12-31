@@ -633,7 +633,8 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 .cal-lc[aria-pressed="true"] .cal-box { background: var(--ev); }
 .cal-lc[aria-pressed="true"] .cal-box::after { content: ""; position: absolute; inset-inline-start: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--on-stripe); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .cal-lc.cw-e-days[aria-pressed="true"] .cal-box::after { border-color: var(--on-days); }
-.cal-layer-row > .cal-chip { max-width: 100%; }
+.cal-onerow { flex-wrap: nowrap; overflow-x: auto; padding: var(--sp-1); }
+.cal-onerow > .cal-chip { flex: none; max-width: none; white-space: nowrap; }
 .cal-sheet { background: var(--surface); border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: var(--sheet-lift); padding: var(--sp-3) var(--sp-2) 0; }
 .cal-sheet-head { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; margin-bottom: var(--sp-2); }
 .cal-sheet-t { flex: 1; min-width: 0; }
