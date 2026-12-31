@@ -6,6 +6,7 @@ import * as layout from "./layout.js";
 import * as pieces from "./pieces.js";
 import * as sd from "./stocks-data.js";
 import { t } from "./i18n.js";
+import { ageText } from "./fresh.js";
 
 // Pure: the tile's figures from a stocks doc, or null. Picks the first pick that has a price.
 export function figures(raw) {
@@ -16,7 +17,7 @@ export function figures(raw) {
     if (!it) continue;
     const ch = sd.fmtChange(it);
     const mk = sd.dirMark(ch.dir);
-    return { symbol, price: sd.fmtPrice(it.price), change: ch.text, dir: ch.dir, arrow: mk.arrow, word: mk.word.toLowerCase() };
+    return { symbol, price: sd.fmtPrice(it.price), change: ch.text, dir: ch.dir, arrow: mk.arrow, word: mk.word.toLowerCase(), at: it.at || doc.last.fetchedAt };
   }
   return null;
 }
@@ -32,7 +33,8 @@ export function bind({ tile, alive }) {
     const f = figures(raw);
     tile.hidden = !f;
     if (!f) return;
-    const full = t("today.stocksFull", { symbol: f.symbol, price: f.price, dir: f.word, change: f.change });
+    const age = f.at ? ageText(f.at) : "";
+    const full = t("today.stocksFull", { symbol: f.symbol, price: f.price, dir: f.word, change: f.change }) + (age && `, ${age}`);
     tile.setAttribute("title", full);
     tile.setAttribute("aria-label", full);
     tile.dataset.dir = f.dir;
@@ -43,7 +45,7 @@ export function bind({ tile, alive }) {
     arrow.className = "tile-arrow";
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = f.arrow;
-    label.append(arrow, ` ${f.symbol} ${f.change}`);
+    label.append(arrow, ` ${f.symbol} ${f.change}${age && ` · ${age}`}`);
   };
   const read = async () => { try { paint(await pieces.handle(pid, "stocks", "doc").read()); } catch (err) { tile.hidden = true; } };
   const stop = pieces.watch(pid, () => { if (alive()) read(); });

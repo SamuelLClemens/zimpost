@@ -8,6 +8,7 @@ News shows the stories kept on this device and says why; zero stories are said i
 """
 import base64
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -94,6 +95,11 @@ def run(width):
         shot(cdp, f"states-news-{width}.png")
 
         cdp.value("sessionStorage.setItem('zpOffline', '1'); true")
+        go("?saved=1#/news", "!!document.querySelector('.nws-story') && !!document.querySelector('.nws-end-t')")
+        text = cdp.value("document.querySelector('.nws-main').textContent")
+        c.ok(cdp.value("document.querySelectorAll('.nws-story').length") > 0 and re.search(r"Updated \d", text) is not None, "offline, inside 15 min: the saved news shows with its age", text[-200:])
+        # Past the floor the screen asks again, so drop what it kept: the failure and the card's copy are what is tested.
+        cdp.value("(async () => { (await import('/js/lib/store.js')).remove('device.newsScreen'); return true; })()", wait=True)
         go("?off=1#/news", "!!document.querySelector('.nws-story, .nws-note[role=alert]')")
         text = cdp.value("document.querySelector('.nws-main').textContent")
         c.ok(cdp.value("document.querySelectorAll('.nws-story').length") > 0, "offline: the stories kept on this device show", text[:120])
@@ -101,7 +107,7 @@ def run(width):
         shot(cdp, f"states-offline-{width}.png")
         cdp.value("sessionStorage.removeItem('zpOffline'); true")
 
-        cdp.value("(async () => { const st = await import('/js/lib/store.js'); sessionStorage.setItem('zpEmpty', '1'); st.remove('device.%s'); return true; })()" % cid, wait=True)
+        cdp.value("(async () => { const st = await import('/js/lib/store.js'); sessionStorage.setItem('zpEmpty', '1'); st.remove('device.%s'); st.remove('device.newsScreen'); return true; })()" % cid, wait=True)
         go(f"?z=1#/c/{cid}", f"!!document.querySelector('{CARD} .nw-status')")
         text = cdp.value(f"document.querySelector('{CARD}').textContent")
         c.ok("no stories" in text.lower(), "zero stories: the card says so", text[:200])

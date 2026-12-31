@@ -8,6 +8,7 @@
 import { esc } from "../lib/dom.js";
 import * as sd from "../lib/stocks-data.js";
 import { chartNote, isOld } from "../lib/stocks-note.js";
+import { once, stamp, isFresh, ageText } from "../lib/fresh.js";
 
 export const manifest = {
   id: "stocks",
@@ -36,6 +37,19 @@ const PROBLEMS = {
   rate_limited: "The data source is busy. Try again in a minute.",
   source_refused: "The data source refused the request. The key may need checking.",
 };
+
+// Merges a reply into the kept readings, symbol by symbol. A symbol that failed keeps its old price and time.
+export function mergeItems(old, got, oldAt = 0, now = Date.now()) {
+  const kept = new Map(old.map((i) => [i.symbol, i.at || !oldAt ? i : { ...i, at: oldAt }]));
+  for (const n of got) {
+    if (!n || !n.symbol) continue;
+    const o = kept.get(n.symbol);
+    if (n.error) { if (!o || typeof o.price !== "number") kept.set(n.symbol, n); continue; }
+    const { age, ...fields } = n;
+    kept.set(n.symbol, { ...(o && !o.error ? o : {}), ...fields, at: stamp(n.age === undefined ? null : n, now) });
+  }
+  return [...kept.values()];
+}
 
 export async function render(host, ctx) {
   const uid = `stk-${++seq}`;
@@ -118,7 +132,7 @@ export async function render(host, ctx) {
     const ch = sd.fmtChange(it);
     const more = full() ? detailHtml(it) : "";
     return `<li class="stk-row">${chip(ch.dir)}${label(sym)}<span class="stk-px">${esc(sd.fmtPrice(it.price))}</span>
-      <span class="stk-ch is-${ch.dir}">${esc(ch.text)}</span>${x}${more}</li>`;
+      <span class="stk-ch is-${ch.dir}">${esc(ch.text)}${it.at && fetchedAt - it.at > FRESH_MS ? ` · ${esc(ageText(it.at))}` : ""}</span>${x}${more}</li>`;
   }
 
   function indicatorHtml(symbol, days) {
@@ -153,6 +167,7 @@ export async function render(host, ctx) {
     const text = root.querySelector("input[type='text']");
     opened = new Set([...root.querySelectorAll("details[open]")].map((d) => d.dataset.sym));
     const draft = text ? text.value : "";
+    const caret = text ? [text.selectionStart, text.selectionEnd] : null;
     const hadFocus = text && document.activeElement === text;
     const map = byKey();
     const list = doc.picks.length ? `<ul class="stk-list lr-sheet">${doc.picks.map((s) => rowHtml(s, map.get(s))).join("")}</ul>` : '<p class="stk-cap">No picks yet. Type a company name, then tap it in the list.</p>';
@@ -170,7 +185,7 @@ export async function render(host, ctx) {
     const t2 = root.querySelector("input[type='text']");
     t2.value = draft;
     mark();
-    if (hadFocus) t2.focus();
+    if (hadFocus) { t2.focus(); t2.setSelectionRange(...caret); }
     ctx.summary(doc.picks.length ? `${doc.picks.length} pick${doc.picks.length === 1 ? "" : "s"}${fetchedAt ? `, as of ${sd.asOf(fetchedAt)}` : ""}` : "No picks yet", false, !doc.picks.length);
   }
 
@@ -229,15 +244,22 @@ export async function render(host, ctx) {
 
   async function refresh(force) {
     if (busy || !doc.picks.length) { paint(); return; }
-    if (!force && fetchedAt && Date.now() - fetchedAt < FRESH_MS) { paint(); return; }
+    if (!force && isFresh(fetchedAt, FRESH_MS)) { paint(); return; }
     busy = true;
     problem = "";
     paint();
     try {
-      const res = await ctx.api("stocks", { symbols: doc.picks, detail: full() });
-      items = Array.isArray(res.items) ? res.items : [];
-      fetchedAt = typeof res.fetchedAt === "number" ? res.fetchedAt : Date.now();
-      const next = sd.recordDay(doc, items, new Date().toLocaleDateString("en-CA"));
+      const asked = { symbols: doc.picks, detail: full() };
+      const res = await once(`stocks|${asked.detail}|${asked.symbols}`, async () => {
+        const r = await ctx.api("stocks", asked);
+        const list = r && Array.isArray(r.items) ? r.items : [];
+        // Every symbol failing is a failed request: the good readings stay and the next try waits.
+        if (list.every((i) => i && i.error === "fetch_failed")) throw Object.assign(new Error("fetch_failed"), { code: "fetch_failed" });
+        return r;
+      }, force);
+      items = mergeItems(items, res.items, fetchedAt).filter((i) => doc.picks.includes(i.symbol));
+      fetchedAt = stamp(res);
+      const next = sd.recordDay(doc, res.items, new Date().toLocaleDateString("en-CA"));
       next.last = { fetchedAt, items };
       await save(next);
     } catch (err) {
@@ -275,11 +297,17 @@ export async function render(host, ctx) {
     } else if (btn.dataset.act === "refresh") await refresh(true);
   });
 
-  const onVisible = () => {
-    if (!root.isConnected) { document.removeEventListener("visibilitychange", onVisible); return; }
-    if (document.visibilityState === "visible") refresh(false);
+  const onBack = () => {
+    if (!root.isConnected) {
+      document.removeEventListener("visibilitychange", onBack);
+      window.removeEventListener("online", onBack);
+      return;
+    }
+    // Never repaint under a typed or focused field.
+    if (document.visibilityState === "visible" && !root.dataset.dirty && !root.querySelector("input:focus, select:focus")) refresh(false);
   };
-  document.addEventListener("visibilitychange", onVisible);
+  document.addEventListener("visibilitychange", onBack);
+  window.addEventListener("online", onBack);
 
   paint();
   await refresh(false);

@@ -105,3 +105,16 @@ shows "unverified" for any ownership line not backed by this register.
   owner, or a session with the owner's yes, runs them. No key is read or stored here.
 - Two more readable links for R21 (NPR), R23 (France 24), R30, R32, R33 if the owner wants them to count.
 - Optional: compare Shabbat times for the owner's city with a published rabbinic table (R12, R13).
+
+## Provider limits and renewal (FRESH-1, 2026-12-31)
+
+The app never polls. A reading is asked for again on return or reconnect, only past its floor
+(`site/js/lib/fresh.js`), and waits longer after each refusal. The figures below were not re-checked in
+this slice.
+
+| Provider | Limit | Status | Floor in the app |
+|---|---|---|---|
+| Open-Meteo | under 10,000 calls a day, non-commercial use | ESTIMATED | weather 15 min; air and sea 60 min |
+| Finnhub | 60 calls a minute, 30 a second | ESTIMATED (provider's own pages only) | quotes 60 s; details 12 h on our server |
+| GDELT | 1 request per 5 s | ESTIMATED | one place at a time, 5.5 s apart |
+| News feeds (RSS) | unknown | ESTIMATED: 15 min is our own courtesy floor | 15 min |

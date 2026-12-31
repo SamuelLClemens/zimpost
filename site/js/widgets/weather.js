@@ -4,6 +4,7 @@
 // switches on a tap. Open-Meteo, no key. Touches only host and ctx.
 // The last reading is kept in its piece, so a reopen (or a failed fetch) paints at once.
 import { esc } from "../lib/dom.js";
+import { isFresh, ageText } from "../lib/fresh.js";
 import { t } from "../lib/i18n.js";
 import {
   loadWeather, weatherWhy, weatherKey, asOfNow, sourceDay, sourceHour, wmo, describe,
@@ -11,7 +12,7 @@ import {
 } from "../lib/weather.js";
 import { rainSection, hourAhead } from "../lib/wx-rain.js";
 import { makeFmt, compass, metricSeg, sourceSeg, next24h, ringSvg, hourDetail, calendar } from "../lib/wx-ui.js";
-import { wxAgo, wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
+import { wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
 import { fetchMarine, seaSection, SEA_FRESH_MS } from "../lib/wx-sea.js";
 
 export const manifest = {
@@ -114,7 +115,7 @@ function nowSection(view, today, place, fmt, air, fetchedAt) {
     ["Snow now", c.snow > 0 ? fmt.snow(c.snow) : null],
   ]);
   const age = c.fromForecast
-    ? `<p class="wx-age">📦 Forecast from ${esc(wxAgo(fetchedAt))}${online() ? "" : " · offline"}</p>` : "";
+    ? `<p class="wx-age">📦 Forecast from ${esc(ageText(fetchedAt))}${online() ? "" : " · offline"}</p>` : "";
   const uv = today ? uvBlock(today.uv) : "";
   return `<section class="wx-sec wx-now" aria-label="Right now">
     <div class="wx-now-row">
@@ -278,8 +279,8 @@ export async function render(host, ctx) {
       return;
     }
     const c = v.view.current || {};
-    const updated = `Last updated ${wxAgo(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
-    const stale = data.rec.fetchedAt && Date.now() - data.rec.fetchedAt > 3600000 ? `, ${wxAgo(data.rec.fetchedAt)}` : "";
+    const updated = `Last updated ${ageText(data.rec.fetchedAt)}${online() ? "" : " · offline"}`;
+    const stale = data.rec.fetchedAt && Date.now() - data.rec.fetchedAt > 3600000 ? `, ${ageText(data.rec.fetchedAt)}` : "";
     const sky = `${describe(c.code, c.isDay !== false).label}${stale}`;
     const today0 = v.daily[0];
     const range = today0 && today0.tmax != null && today0.tmin != null ? `High ${fmt.temp(today0.tmax)}, low ${fmt.temp(today0.tmin)}` : "";
@@ -333,8 +334,8 @@ export async function render(host, ctx) {
       btn.textContent = "Refreshing...";
     }
     // Sea and tides ride along, hourly; a failed or inland answer never fails the card.
-    const seaStale = force || !data || !data.sea || Date.now() - data.sea.fetchedAt >= SEA_FRESH_MS;
-    const seaCall = seaStale ? fetchMarine(place).catch(() => null) : Promise.resolve(null);
+    const seaStale = force || !data || !data.sea || !isFresh(data.sea.fetchedAt, SEA_FRESH_MS);
+    const seaCall = seaStale ? fetchMarine(place, force).catch(() => null) : Promise.resolve(null);
     try {
       const r = await loadWeather(place, data, force);
       const sea = await seaCall;
@@ -431,8 +432,16 @@ export async function render(host, ctx) {
     safePaint();
   }, { signal: ac.signal });
 
-  // The app re-renders the home screen when it comes back into view, so this render's refresh
-  // covers staleness; it runs in the background so a slow network never holds the card.
+  // Today is drawn again on return; on a card's own page, and on reconnect, the card asks for itself.
+  // Only stale parts are fetched (lib/fresh.js).
+  const onBack = () => {
+    if (!host.isConnected) { ac.abort(); return; }
+    if (document.visibilityState === "visible") refresh(false);
+  };
+  document.addEventListener("visibilitychange", onBack, { signal: ac.signal });
+  window.addEventListener("online", onBack, { signal: ac.signal });
+
+  // The first refresh runs in the background so a slow network never holds the card.
   safePaint();
   refresh(false);
 }

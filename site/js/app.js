@@ -105,11 +105,14 @@ window.addEventListener("hashchange", () => {
   vt.ready.catch(() => {});
   vt.finished.then(done, done);
 });
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") stampDate();
-  // Never re-render under unsaved input (an open note, a half-typed item).
-  if (document.visibilityState === "visible" && current() === "/" && clean()) route();
-});
+// On return or reconnect Today is drawn again, never under unsaved input or a field being typed in.
+const back = () => {
+  if (document.visibilityState !== "visible") return;
+  stampDate();
+  if (current() === "/" && clean() && !document.activeElement?.matches("textarea, select, input:not([type=checkbox], [type=radio])")) route();
+};
+document.addEventListener("visibilitychange", back);
+window.addEventListener("online", back);
 // The first screen waits for the secret store (app key, calendar links) at most 1.5 s, and for the strings at
 // most 4 s (a failed load answers at once, with readable words). A later answer from either draws the screen
 // again, unless something is being typed.
