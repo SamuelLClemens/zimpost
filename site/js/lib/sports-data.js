@@ -59,7 +59,32 @@ export function whenText(e) {
 }
 
 export function asOf(ms) {
-  return new Date(ms).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(ms).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+export const isOld = (fetchedAt, now = Date.now()) => fetchedAt > 0 && now - fetchedAt > 24 * 60 * 60 * 1000;
+
+// Short names for narrow rows, made from the source's own name. The full name stays for screen readers.
+const CLUB = /^(?:A?FC|CF|SC)\s+|\s+(?:A?FC|CF|SC)$/g;
+const TWO_WORDS = /(?:Red Sox|White Sox|Blue Jays|Maple Leafs|Trail Blazers|Red Wings|Blue Jackets|Golden Knights)$/;
+const AMERICAN = ["4387", "4391", "4424", "4380"];
+
+export function shortName(name, league) {
+  const full = String(name || "").trim();
+  if (AMERICAN.includes(league)) {
+    const two = full.match(TWO_WORDS);
+    return two ? two[0] : full.split(/\s+/).pop();
+  }
+  return full.replace(CLUB, "").replace(/^Manchester /, "Man ").replace(/ Wanderers$| Hotspur$/, "") || full;
+}
+
+// A steady colour for each team, picked from the app's own eight calendar colours by its name. It is not the
+// club's colour (the source sends none) and it never carries meaning alone: the name is always beside it.
+export const TEAM_COLOURS = 8;
+export function teamColour(name) {
+  let n = 0;
+  for (const ch of String(name || "")) n = (n * 31 + ch.codePointAt(0)) >>> 0;
+  return n % TEAM_COLOURS;
 }
 
 // The one line the collapsed card shows under its title: the newest final score of the first followed
@@ -72,7 +97,7 @@ export function headline(leagues, items, fetchedAt) {
     const e = it && !it.error && it.results && it.results[0];
     if (e && e.status === "Final") {
       const more = leagues.length > 1 ? ` +${leagues.length - 1} more` : "";
-      return `${e.home} ${scoreText(e)} ${e.away}${more}`;
+      return `${shortName(e.home, id)} ${scoreText(e)} ${shortName(e.away, id)}${more}`;
     }
   }
   return `${leagues.length} league${leagues.length === 1 ? "" : "s"}${fetchedAt ? `, as of ${asOf(fetchedAt)}` : ", no scores yet"}`;

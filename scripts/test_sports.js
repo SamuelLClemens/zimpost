@@ -129,5 +129,12 @@ eq("cap of four", sd.addLeague(d, "4380").error, "full");
 eq("remove keeps the others", sd.removeLeague(d, "4328").leagues, ["4387", "4391", "4424"]);
 eq("normalise drops junk", sd.normalise({ leagues: ["x", "4328", "4328"] }).leagues, ["4328"]);
 eq("score text", [sd.scoreText({ status: "Final", homeScore: 2, awayScore: 1 }), sd.scoreText({ status: "Scheduled" })], ["2 - 1", "vs"]);
+// DS-2C: short names and a steady colour per team.
+eq("club letters dropped", [sd.shortName("Arsenal FC", "4328"), sd.shortName("AFC Bournemouth", "4328")], ["Arsenal", "Bournemouth"]);
+eq("long city names shortened", [sd.shortName("Manchester United", "4328"), sd.shortName("Tottenham Hotspur", "4328")], ["Man United", "Tottenham"]);
+eq("American leagues use the nickname", [sd.shortName("Los Angeles Lakers", "4387"), sd.shortName("Boston Red Sox", "4424")], ["Lakers", "Red Sox"]);
+eq("nothing left keeps the name", sd.shortName("FC", "4328"), "FC");
+eq("a colour is steady and in range", [sd.teamColour("Northgate") === sd.teamColour("Northgate"), sd.teamColour("Northgate") < sd.TEAM_COLOURS, sd.teamColour("") >= 0], [true, true, true]);
+eq("scores older than a day are old", [sd.isOld(1, 90000000), sd.isOld(1, 2), sd.isOld(0, 90000000)], [true, false, false]);
 print(failed ? `${failed} FAILED` : "all passed");
 if (failed) throw new Error("test failures");

@@ -20,6 +20,7 @@ export const manifest = {
 };
 
 const TABS = [["tip", "tools.tab.tip"], ["units", "tools.tab.units"], ["timer", "tools.tab.timer"], ["dice", "tools.tab.dice"], ["pick", "tools.tab.pick"]];
+const DICE = [["coin", "Coin"], ["6", "D6"], ["20", "D20"], ["100", "1 to 100"]];
 let seq = 0;
 
 export async function render(host, ctx) {
@@ -32,7 +33,7 @@ export async function render(host, ctx) {
     bill: "", pct: 15, people: 1,
     cat: "length", from: "m", to: "ft", val: "1",
     mins: 5, end: 0, left: 0, running: false, timesUp: false,
-    roll: "", pickText: typeof saved.pickText === "string" ? saved.pickText : "", pick: "",
+    die: "coin", roll: "", pickText: typeof saved.pickText === "string" ? saved.pickText : "", pick: "",
   };
   let timer = null;
   const sum = () => ctx.summary(st.running ? `Timer running, ${clock(st.left)} left` : "Tip, units, timer, dice, picker", false, false,
@@ -84,16 +85,13 @@ export async function render(host, ctx) {
       return `<p class="tl-clock" role="timer" data-no-units>${clock(shown)}</p>
       ${st.timesUp ? '<p class="tl-out" role="status">Time is up.</p>' : ""}
       <div class="tl-row" role="group" aria-label="Minutes">${[1, 5, 10, 15].map((m) => `<button class="btn-quiet tl-b${m === st.mins ? " is-on" : ""}" type="button" data-min="${m}" aria-pressed="${m === st.mins}">${m} min</button>`).join("")}</div>
-      <div class="tl-row">${st.running ? '<button class="btn-quiet tl-b" type="button" data-act="pause">Pause</button>' : `<button class="btn tl-b" type="button" data-act="start">${st.left ? "Resume" : "Start"}</button>`}
+      <div class="tl-row">${st.running ? '<button class="btn tl-b" type="button" data-act="pause">Pause</button>' : `<button class="btn tl-b" type="button" data-act="start">${st.left ? "Resume" : "Start"}</button>`}
       <button class="btn-quiet tl-b" type="button" data-act="reset">Reset</button></div>`;
     },
     dice() {
-      return `<div class="tl-row">
-        <button class="btn tl-b" type="button" data-roll="coin">Coin</button>
-        <button class="btn-quiet tl-b" type="button" data-roll="6">D6</button>
-        <button class="btn-quiet tl-b" type="button" data-roll="20">D20</button>
-        <button class="btn-quiet tl-b" type="button" data-roll="100">1 to 100</button></div>
-      <p class="tl-big" aria-live="polite">${esc(st.roll) || "Tap one."}</p>`;
+      return `<div class="tl-row" role="group" aria-label="What to roll">${DICE.map(([k, n]) => `<button class="btn-quiet tl-b${k === st.die ? " is-on" : ""}" type="button" data-die="${k}" aria-pressed="${k === st.die}">${n}</button>`).join("")}</div>
+      <p class="tl-big" aria-live="polite">${esc(st.roll) || "Nothing rolled yet."}</p>
+      <div class="tl-row"><button class="btn tl-b" type="button" data-act="roll">${st.die === "coin" ? "Flip the coin" : "Roll"}</button></div>`;
     },
     pick() {
       return `<label for="${uid}-pick">Options, one per line</label>
@@ -106,7 +104,7 @@ export async function render(host, ctx) {
   function paint() {
     sum();
     root.innerHTML = `<div class="tl-tabs" role="tablist" aria-label="Tools">${TABS.map(([k, n]) => `<button class="btn-quiet tl-tab${k === st.tab ? " is-on" : ""}" type="button" role="tab" aria-selected="${k === st.tab}" data-tab="${k}"><span class="tl-chip" aria-hidden="true">${icon(k)}</span>${t(n)}</button>`).join("")}</div>
-      <div class="tl-panel" role="tabpanel">${panel[st.tab]()}</div>`;
+      <div class="tl-panel lr-sheet" role="tabpanel">${panel[st.tab]()}</div>`;
     setDirty();
   }
 
@@ -145,13 +143,12 @@ export async function render(host, ctx) {
     if (b.dataset.tab) { st.tab = b.dataset.tab; keep(); paint(); return; }
     if (b.dataset.pct) { st.pct = Number(b.dataset.pct); paint(); return; }
     if (b.dataset.min) { stopTimer(); st.mins = Number(b.dataset.min); st.left = 0; st.timesUp = false; paint(); return; }
-    if (b.dataset.roll) {
-      const r = b.dataset.roll;
-      st.roll = r === "coin" ? (randInt(2) ? "Heads" : "Tails") : String(randInt(Number(r)) + 1);
-      paint(); return;
-    }
+    if (b.dataset.die) { st.die = b.dataset.die; st.roll = ""; paint(); return; }
     const act = b.dataset.act;
-    if (act === "start") {
+    if (act === "roll") {
+      st.roll = st.die === "coin" ? (randInt(2) ? "Heads" : "Tails") : String(randInt(Number(st.die)) + 1);
+      paint();
+    } else if (act === "start") {
       st.timesUp = false;
       st.left = st.left || st.mins * 60;
       st.end = Date.now() + st.left * 1000;
