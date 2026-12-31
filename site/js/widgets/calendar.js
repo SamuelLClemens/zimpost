@@ -374,7 +374,7 @@ export async function render(host, ctx) {
     const src = shown.length > 1 ? `<div class="cal-chips" role="group" aria-label="${esc(tr("cal.showOn"))}">${shown.map(layerChip).join("")}</div>` : "";
     // LAYER-1: one row above the grid switches every calendar, the holidays and the moon; it scrolls sideways.
     const opt = (k, colour, label) => `<button class="cal-chip cal-lc cw-e-${colour}" type="button" data-act="opt" data-opt="${k}" aria-pressed="${st[k]}"><span class="cal-box" aria-hidden="true"></span>${label}</button>`;
-    const row = `<div class="cal-chips cal-onerow" role="group" aria-label="${esc(tr("cal.showOn"))}">${shown.map(layerChip).join("")}${opt("holidays", "purple", "Holidays")}${opt("moon", "slate", "Moon")}</div>`;
+    const row = `<div class="cal-chips cal-onerow" role="group" aria-label="${esc(tr("cal.showOn"))}">${shown.map(layerChip).join("")}${pv.rowChip()}${opt("holidays", "purple", "Holidays")}${opt("moon", "slate", "Moon")}</div>`;
     const show = `<div class="cal-chips" role="group" aria-label="${esc(tr("cal.alsoShow"))}">
       <button class="cal-chip" type="button" data-act="opt" data-opt="hebrew" aria-pressed="${st.hebrew}"><span aria-hidden="true">\u05D0</span>Hebrew dates</button></div>`;
     const sets = `<details class="cal-sets"><summary>${esc(tr("cal.holidaysMore"))}</summary><div class="cal-chips" role="group" aria-label="${esc(tr("cal.holidaysMore"))}">${Object.keys(SET_LABEL).map((k) =>

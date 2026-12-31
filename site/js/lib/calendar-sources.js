@@ -105,11 +105,11 @@ export function load(from, to, onUpdate) {
   return Promise.all(active.map((s) => refresh(s, from, to).then(emit, emit)));
 }
 
-// Off means: off on every Calendar card.
+// Off on every Calendar card.
 export function shown(key) {
   const cards = layout.cards().filter((c) => c.type === "calendar" && !c.removed && !c.hidden);
   return !cards.length || cards.some((c) => (key === "moon" ? c.config?.moon : c.config?.show?.[key]) !== false);
 }
 
 // What the widget receives as ctx.calendar.
-export const handle = { sources, load, days: days.handle, tasks: tasks.handle };
+export const handle = { sources, load, shown, days: days.handle, tasks: tasks.handle };

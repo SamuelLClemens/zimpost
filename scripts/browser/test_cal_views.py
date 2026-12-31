@@ -68,6 +68,7 @@ OLD = """(async () => {
   layout.cards[0].config.sets.christian = true;
   delete layout.cards[0].config.holidays; delete layout.cards[0].config.show;
   layout.cards.push({cid: 'c-todo', pieceId: null, type: 'todo', collapsed: false, size: 'compact', span: 1, config: {}});
+  layout.cards.push({cid: 'c-glance', pieceId: null, type: 'glance', collapsed: false, size: 'compact', span: 1, config: {}});
   st.set('layout', layout);
   const pieces = await import('/js/lib/pieces.js'), log = await import('/js/lib/cal-log.js');
   await pieces.handle('p-c-todo', 'todo', 'log').update(() => log.append(log.emptyLog(), {op: 'add', id: 'tk', item: {text: 'Water the fern', due: '2026-12-16', done: false}}));
@@ -79,7 +80,7 @@ STATE = f"(() => {{ const p = document.querySelector('.page:not([hidden])'); ret
 TODAY = """(() => { const p = location.hash === '#/' && document.querySelector('.today-top')?.closest('.page:not([hidden])');
   if (!p) return null;
   const copy = p.cloneNode(true);
-  copy.querySelector('.today-cards')?.remove();  // the cards keep their own lists
+  copy.querySelector('[data-cid="c-todo"]')?.remove();  // the To-do card keeps its own list
   return copy.textContent; })()"""
 KEPT = """(async () => {
   const x = await import('/js/lib/export.js'), layout = (await import('/js/lib/store.js')).get('layout');
@@ -276,11 +277,14 @@ def main():
         names = [x[0] for x in m["chips"]]
         c.ok(names[0] == "Mine" and "Family" in names and names[-2:] == ["Holidays", "Moon"], "one row holds the calendars, holidays and moon", str(names))
         c.ok(all(x[1] == "true" and x[2] >= 43.5 for x in m["chips"]) and m["holidays"] > 0 and m["moon"], "old saved data: every chip is on and 44 px", str(m["chips"]))
+        text = today_text(cdp)
+        c.ok("task due" in text and ("events today" in text or "event today" in text), "all on: At a glance counts the events and the task", text[-600:])
         set_all(cdp, False)
         m = cdp.value(STATE)
         c.ok(m["holidays"] == 0 and not m["moon"] and "Post office" not in m["sheet"] and "Budget review" not in m["sheet"], "all off: no plan, holiday or moon", m["sheet"][:200])
         text = today_text(cdp)
-        c.ok(not [x for x in ("Team call", "Post office", "Water the fern") if x in text], "all off: Today and its ring leave out Mine, the calendar and the tasks", text[:300])
+        left = [x for x in ("Team call", "Post office", "Water the fern", "Budget review", "task due", "events today", "event today", "Next:", "Tomorrow:") if x in text]
+        c.ok(not left, "all off: Today, its ring and At a glance leave out Mine, the calendar and the tasks", f"{left} {text[-600:]}")
         n += 1
         open_view(cdp, srv, "month", FIVE, n)
         c.ok(all(x[1] == "false" for x in cdp.value(STATE)["chips"]), "all off survives a reload")
@@ -307,6 +311,24 @@ def main():
                     shoot(cdp, f"layers-{theme}-{width}{tag}")
         cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=812, deviceScaleFactor=1, mobile=True)
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "light"}])
+
+        # The private Habits layer has a chip in the row only while the private layers are open.
+        n += 1
+        open_view(cdp, srv, "month", FIVE, n)
+        habits = f"{ROW}.querySelector('[data-act=pv-layer][data-id=habits]')"
+        c.ok(cdp.value(f"!{habits} && !{ROW}.textContent.includes('Habits')"), "locked: the row does not name a private layer")
+        cdp.value(f"{PAGE}.querySelector('[data-act=pv-open]').click(); true")
+        h.wait_for(cdp, f"!!{PAGE}.querySelector('#pv-pin2')")
+        cdp.value(f"(() => {{ const f = {PAGE}.querySelector('.cal-pvform'); f.elements.pin.value = f.elements.pin2.value = '0'.repeat(6); f.requestSubmit(); return true; }})()")
+        h.wait_for(cdp, f"!!{habits}", timeout=30)
+        was = cdp.value(f"{habits}.getAttribute('aria-pressed')")
+        cdp.value(f"{habits}.click(); true")
+        h.wait_for(cdp, f"{habits}.getAttribute('aria-pressed') === 'false'")
+        both = cdp.value(f"[...{PAGE}.querySelectorAll('[data-act=pv-layer][data-id=habits]')].map((b) => b.getAttribute('aria-pressed'))")
+        c.ok(was == "true" and both == ["false", "false"], "open: the Habits chip switches the private layer", f"{was} {both}")
+        cdp.value(f"{PAGE}.querySelector('[data-act=pv-lock]').click(); true")
+        h.wait_for(cdp, f"!{habits}")
+        c.ok(cdp.value(f"!{habits}"), "locked again: the chip is gone")
 
         # Near midnight the time now is in sight in the grid, on a fresh view and after a view switch.
         SEEN = f"(() => {{ const p = {PAGE}, b = p.querySelector('.cw-scroll').getBoundingClientRect(), r = p.querySelector('.cw-nowt').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), Math.round(r.top), Math.round(r.bottom)]; }})()"
