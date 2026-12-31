@@ -165,5 +165,6 @@ secrets.ready().then(() => arrive("secrets"), () => arrive("secrets"));
 stringsReady.then(() => arrive("strings"));
 
 initSaveBar();
+if (store.get("sunDark")) import("./lib/sun-dark.js").then((m) => m.start(), () => {});
 const chip = document.getElementById("update-chip");
 const updateBar = chip.closest(".update-bar");

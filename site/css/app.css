@@ -75,18 +75,12 @@ body[data-route="/quiz"] { padding-block-end: calc(env(safe-area-inset-bottom) +
 main { flex: 1; padding-top: var(--sp-4); padding-bottom: var(--sp-4); min-height: calc(100vh - env(safe-area-inset-top) - 40px); min-height: calc(100dvh - env(safe-area-inset-top) - 40px); }
 body[data-route="/quiz"] main { min-height: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--sp-4); margin: 0 0 var(--sp-3); }
-.hero { position: relative; overflow: hidden; border-radius: var(--r-hero); padding: calc(var(--sp-5) + var(--stripe-h)) var(--sp-4) var(--sp-5); }
-.hero::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--stripe-h); background: var(--stripes); }
-.hero h1 { margin: 0; font-size: var(--fs-xl); }
 .place { color: var(--muted); font-size: var(--fs-m); margin: 0 0 var(--sp-3); }
 .wx { display: flex; align-items: center; gap: var(--sp-4); }
 .wx svg { width: 88px; height: 88px; flex: none; }
 .temp, .hilo { font-variant-numeric: tabular-nums; }
 .temp { font-size: var(--fs-hero); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
-.cond { font-size: var(--fs-l); margin-top: var(--sp-1); }
 .meta { color: var(--muted); font-size: var(--fs-s); margin: var(--sp-3) 0 0; }
-.hilo { display: flex; gap: var(--sp-5); margin-top: var(--sp-4); font-size: var(--fs-l); }
-.hilo span { color: var(--muted); font-size: var(--fs-s); display: block; }
 .notice { color: var(--danger); font-size: var(--fs-s); margin: var(--sp-3) 0 0; }
 .sun-fill { fill: var(--accent-weather); } .sun-line { stroke: var(--accent-weather); stroke-width: 3; stroke-linecap: round; fill: none; }
 .cloud-fill { fill: var(--muted); opacity: 0.85; } .moon-fill { fill: var(--accent-news); }
@@ -115,7 +109,6 @@ input, select { width: 100%; font: inherit; font-size: 16px; color: var(--text);
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; }
 /* Link to the separate ZimplyTax app (PLAN "ZimplyTax link"). */
 .foot-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); color: var(--text); font-weight: 700; }
-.skeleton { color: var(--muted); }
 /* Loading placeholders (ZP-C12b): grey shapes where text will land, one status for a screen reader. Decoration only. */
 .skel { display: grid; gap: var(--sp-2); padding: var(--sp-2) 0; }
 .skel-line { display: block; height: 14px; border-radius: var(--r-chip); background: var(--skel); }
@@ -132,7 +125,6 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
   .btn:not([disabled]):active, .btn-quiet:not(:disabled):active, .chip:active, a.tile:active { transform: scale(0.98); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero { animation: rise var(--t-slow) ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
 /* Settings: weather places */

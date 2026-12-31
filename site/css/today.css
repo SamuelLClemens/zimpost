@@ -213,7 +213,9 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .now-body::after, .stack[data-single] .wcard::after { content: ""; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 64px; height: 64px; background: var(--accent); opacity: 0.5; transform: rotate(-12deg); pointer-events: none;
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat;
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
-.stack[data-single] .wcard::after { width: 56px; height: 56px; opacity: 0.4; }
+/* On a card page the ring stays inside the 56 px header, clear of the Add and Follow buttons under it. */
+.stack[data-single] .wcard::after { inset-block-start: 8px; width: 40px; height: 40px; opacity: 0.4; }
+.stack[data-single] .wcard-head { padding-inline-end: 56px; }
 .stack[data-tiles] .wcard[data-collapsed="1"] { min-height: 96px; }
 @media (max-width: 599px) {
   .now-body { padding: var(--sp-2) var(--sp-4); gap: var(--sp-1); }

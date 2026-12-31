@@ -444,6 +444,8 @@
  "settings.skySaved": "Saved. {light}: {name}.",
  "settings.skySunset": "Sunset",
  "settings.skyUsual": "Usual",
+ "settings.sunDark": "Dark by the sun",
+ "settings.sunDarkHint": "Dark from sunset to sunrise at your first weather place. When off, or with no place, the phone decides.",
  "settings.storage": "Storage on this phone",
  "settings.vChecking": "Checking",
  "settings.vDone": "Done",

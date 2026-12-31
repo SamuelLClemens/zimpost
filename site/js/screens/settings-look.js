@@ -1,6 +1,7 @@
 // "How Today looks" (Settings): the ring or the line at the top of Today. The choice is one small value on this phone
 // (lib/look.js); it is in the backup file and an update leaves it alone.
 import * as look from "../lib/look.js";
+import * as sunDark from "../lib/sun-dark.js";
 import { esc } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
 
@@ -13,11 +14,14 @@ export function lookHtml() {
   return `<section class="card" id="look"><h2 class="pl-h" id="look-h">${esc(t("settings.look"))}</h2>
     <p class="hint">${esc(t("settings.lookHint"))}</p>
     <div class="pl-add"><div class="cal-seg" role="group" aria-labelledby="look-h">${button("ring")}${button("line")}</div></div>
-    <p class="hint" id="look-status" role="status"></p></section>`;
+    <p class="hint" id="look-status" role="status"></p>
+    <label class="wl-show"><input type="checkbox" id="sun-dark"${sunDark.get() ? " checked" : ""}> <span>${esc(t("settings.sunDark"))}</span></label>
+    <p class="hint">${esc(t("settings.sunDarkHint"))}</p></section>`;
 }
 
 export function bindLook(root) {
   const card = root.querySelector("#look");
+  card.querySelector("#sun-dark").addEventListener("change", (e) => sunDark.set(e.target.checked));
   card.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-look-pick]");
     if (!btn) return;
