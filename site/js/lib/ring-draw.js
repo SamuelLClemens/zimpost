@@ -7,9 +7,9 @@ const f = (v) => v.toFixed(2);
 // All sizes from the width of the ring (375 is the drawing's own width). Without a sky there is no room for sun and moon.
 export function geometry(w, sky, inside) {
   const k = Math.min(1.7, w / 375);
-  const disc = 8 * k, lift = 10 * k, thick = 26 * k;
-  // As wide as the screen allows: beside the ring there is only room for a sun or a moon at the horizon (limit() below).
-  const R = sky ? w / 2 - 3 - disc : w / 2 - 5 * k;
+  const disc = 9 * k, lift = 18 * k, thick = 26 * k;
+  // As large as it can be with the whole arc inside the box: the sun and the moon stand their full height at every hour.
+  const R = sky ? w / 2 - 5 - disc - lift : w / 2 - 16 * k;
   const r = R - thick;
   return { C: w / 2, k, disc, lift, thick, R, r, inner: r - (inside ? 25 : 14) * k };
 }
@@ -31,7 +31,7 @@ export const bandMask = ({ r, R }) => `radial-gradient(circle closest-side, tran
 
 // ---- Sun and moon ----------------------------------------------------------------
 // marks as skyMarks gives them, to the stretches of the day the body is up: [[from, to]].
-export function upTimes({ rises, sets, allUp }) {
+function upTimes({ rises, sets, allUp }) {
   if (allUp) return [[0, DAY]];
   const all = [...rises.map((m) => [m, 1]), ...sets.map((m) => [m, 0])].sort((p, q) => p[0] - q[0]);
   const out = [];
@@ -40,7 +40,7 @@ export function upTimes({ rises, sets, allUp }) {
   if (from !== null) out.push([from, DAY]);
   return out;
 }
-// The furthest a body may stand from the middle at a minute: it rises above the ring at the top, never past the sides.
+// The furthest a body may stand from the middle at a minute, never past the sides: only a very high one on a wide ring.
 const limit = (g, m) => { const x = Math.abs(pointAt(m, 1)[0]); return x > 0.001 ? (g.C - g.disc - 1) / x : Infinity; };
 const high = (g, alt, m) => Math.min(limit(g, m), g.R + g.lift * (Math.max(0, alt) / 70) ** 0.6);
 

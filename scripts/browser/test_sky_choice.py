@@ -53,6 +53,8 @@ def main():
         cdp.value(fx.SETUP, wait=True)
         h.settle(cdp, 600, 8000)
         cdp.value(fx.SETUP, wait=True)
+        # One plan late in the day: with nothing planned the ring writes no words in its middle, and these are measured.
+        cdp.value(ring.PLANS + f"({json.dumps(DATE)}, {json.dumps([['23:00', '23:30', 'Made-up call']])})", wait=True)
         turn = [0]
 
         def store(expr):

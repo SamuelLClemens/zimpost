@@ -329,21 +329,25 @@ def main():
         lay = cdp.value("""(() => { const R = (e) => e.getBoundingClientRect(); const q = (s) => document.querySelector(s); const line = (s) => { const g = document.createRange(); g.selectNodeContents(q(s)); const b = g.getClientRects()[0]; return b.top + b.height / 2; };
           const ring = R(q('.rg-ring')), sun = R(q('.rg-c3 .rg-body')), moon = R(q('.rg-c4 .rg-body')), wind = R(q('.rg-wind'));
           const tops = ['.rg-c1 b', '.rg-c1 span', '.rg-word'].map((s) => R(q(s)).top);
-          const band = ring.top + ring.height / 2 - (ring.width / 2 - 3 - 8 * Math.min(1.7, ring.width / 375));
+          const band = ring.top + ring.height / 2 - (ring.width / 2 - 5 - 27 * Math.min(1.7, ring.width / 375));
           return {day: line('.rg-c1 b'), temp: line('.rg-unit'), shape: R(q('.rg-wx svg')).width, down: tops.every((t, i) => !i || t > tops[i - 1]),
             dx: ring.left + ring.width / 2 - document.documentElement.clientWidth / 2, gap: band - line('.rg-word'),
-            circle: (ring.width / 2 - 3 - 8 * Math.min(1.7, ring.width / 375)) * 2, pic: R(q('.rg-pic')).width,
+            circle: (ring.width / 2 - 5 - 27 * Math.min(1.7, ring.width / 375)) * 2, pic: R(q('.rg-pic')).width,
             one: Math.abs(line('.rg-word') - line('.rg-amount')), ink: [getComputedStyle(q('.rg-fall')).color, getComputedStyle(q('.rg-c1 span')).color, getComputedStyle(q('.rg-fall')).fontSize, getComputedStyle(q('.rg-c1 span')).fontSize],
             inside: wind.bottom <= R(q('.rg-stage')).bottom + 1, between: wind.left >= sun.right && wind.right <= moon.left, mid: wind.left + wind.width / 2 - (ring.left + ring.width / 2), under: wind.top + wind.height / 2 - (ring.top + ring.height / 2 + ring.width / 2),
             fall: q('.rg-fall').textContent, wind: q('.rg-wind').textContent}; })()""")
         c.ok(abs(lay["day"] - lay["temp"]) <= 3, "the temperature stands on the line of the weekday", str(lay))
-        c.ok(lay["shape"] == (100 if width >= 900 else 70), "the sky shape around it is small", str(lay["shape"]))
+        c.ok(lay["shape"] == (112 if width >= 900 else 80), "the sky shape around it is small", str(lay["shape"]))
+        # OWNER-FIX-1230: on a tall screen the sky word and the amount stand in the middle of the page.
+        if h_tall := cdp.value("innerWidth >= 360 && (innerHeight > 700 || innerWidth >= 900)"):
+            off = cdp.value("(() => { const b = document.querySelector('.rg-fall').getBoundingClientRect(), r = document.querySelector('.rg-stage').getBoundingClientRect(); return b.left + b.width / 2 - r.left - r.width / 2; })()")
+            c.ok(h_tall and abs(off) <= 1, "the sky word and the amount are centred", f"{off:.1f}")
         c.ok(lay["down"] and lay["one"] <= 1, "date, then the sky word and the amount on one line", str(lay))
         c.ok(lay["ink"][0] == lay["ink"][1] and lay["ink"][2] == lay["ink"][3], "that line has the font and colour of the date", str(lay["ink"]))
         c.ok(lay["fall"] == "Rain at 16:00 · 2.4 mm" and lay["wind"].startswith("Wind ") and "km/h" in lay["wind"], "today's amount and the wind", f"{lay['fall']} | {lay['wind']}")
         c.ok(lay["inside"] and lay["between"] and abs(lay["mid"]) <= 1 and lay["under"] > 0, "the wind stands under the ring, between the sun and the moon", str(lay))
         if width < 600:
-            c.ok(abs(lay["dx"]) <= 0.5 and lay["circle"] >= width - 24 and lay["pic"] >= width * 0.64, "the circle is nearly as wide as the phone, the picture two thirds of it", f"{lay['dx']:.1f} {lay['circle']:.0f} {lay['pic']:.0f}")
+            c.ok(abs(lay["dx"]) <= 0.5 and lay["circle"] >= width * 0.8 and lay["pic"] >= width * 0.5, "the circle is wide and leaves the arc its room, the picture half the phone", f"{lay['dx']:.1f} {lay['circle']:.0f} {lay['pic']:.0f}")
             c.ok(lay["gap"] <= 40, "the ring starts right under the words", f"{lay['gap']:.0f}")
         print(f"    circle {lay['circle']:.0f} px, picture {lay['pic']:.0f} px, gap {lay['gap']:.0f} px")
         if width < 600:
@@ -425,10 +429,9 @@ def main():
         # 6. Other days: empty, only all day, past midnight, a 12 hour clock, polar day and night.
         plans([])
         v = open_at(f"{DATE}T11:40:00Z")
-        c.ok(v["centre"][0] == "Nothing planned" and "of light" in v["centre"][1] and not v["ev"] and "nothing planned" in v["say"] and any("Add something" in n for n in v["notes"]), "an empty day says so", f"{v['centre']} {v['notes']}")
+        c.ok(not v["centre"] and not v["ev"] and "nothing planned" in v["say"] and not v["notes"] and cdp.value("!document.querySelector('.now').getClientRects().length"), "an empty day shows the picture and no sentence", f"{v['centre']} {v['notes']}")
         fits(v, "an empty day")
-        edge = cdp.value("getComputedStyle(document.querySelector('.rg-rows > :first-child')).borderBlockStartWidth")
-        c.ok(edge == "0px", "no line above the first words of an empty sheet", edge)
+        c.ok(cdp.value("getComputedStyle(document.querySelector('.rg-rows')).visibility") == "hidden", "no bare sheet under an empty day")
         shot("empty")
         # A dry day says so; a reading without the amounts says nothing about them.
         read = "(() => { const e = document.querySelector('.rg-fall'); return [e.hidden, e.textContent]; })()"
@@ -618,7 +621,7 @@ def main():
         todos([])
         open_at(f"{DATE}T11:42:00Z")
         v = cdp.value(LINE)
-        c.ok(v == ["Nothing planned today.", []], "an empty day in words", str(v))
+        c.ok(v == ["", []], "an empty day writes nothing", str(v))
         # A plan with no end runs now; an unticked task whose time passed stays the thing to do; a task with no time counts.
         plans([["15:00", "", "Doctor"]])
         open_at(f"{DATE}T13:05:00Z")

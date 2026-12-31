@@ -216,3 +216,8 @@ export function plansOnRing(timed) {
   if (group.length) close();
   return list;
 }
+
+// OWNER-FIX-1230. A clear sky is no weather to report: the figure stands alone, unless rain is still to come.
+export const skyShown = (icon, rain) => rain || (icon !== "sun" && icon !== "moon");
+// The words in the middle when no plan is named. "" with nothing planned: the picture stands alone.
+export const centreWords = (plans, failed, allDay) => (plans ? "ring.nothingMore" : failed ? "ring.notSeen" : allDay ? "ring.nothingTimed" : "");

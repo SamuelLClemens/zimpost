@@ -1,6 +1,6 @@
 // Runs with: jsc -m scripts/test_ring_calc.js. The sums of the ring: made-up days, zones written out, no network.
 import {
-  pointAt, minuteAt, minuteOn, skyMarks, skyColour, skyBand, hoursOf, values, cover, between, nextRain, rainHours, rainDuring, plansOnRing, isOver, fallToday,
+  pointAt, minuteAt, minuteOn, skyMarks, skyColour, skyBand, hoursOf, values, cover, between, nextRain, rainHours, rainDuring, plansOnRing, isOver, fallToday, skyShown, centreWords,
 } from "../site/js/lib/ring-calc.js";
 import { dayItems } from "../site/js/lib/dayline-calc.js";
 import { instantOf, shiftDate } from "../site/js/lib/places-time.js";
@@ -132,4 +132,9 @@ eq("a dry day", fallOf(() => ({ precip: 0, snow: 0 })), { rain: 0, snow: 0, dry:
 eq("one unknown hour: not called dry", fallOf((h) => (h === 5 ? { precip: null } : { precip: 0 })), { rain: 0, snow: 0, dry: false });
 eq("no hour known: not called dry", fallToday(hoursOf({ hourly: [], utcOffset: 3600, date: D, zone: PARIS })), { rain: 0, snow: 0, dry: false });
 eq("a trace under 0.2 mm is dry", fallOf((h) => ({ precip: h === 3 ? 0.1 : 0 })), { rain: 0, snow: 0, dry: true });
+// OWNER-FIX-1230: a clear sky draws no picture over the figure; with nothing planned the middle says nothing.
+eq("clear by day or night: no shape; weather: a shape", ["sun", "moon", "partly", "cloud", "fog", "rain", "snow", "storm"].map((i) => skyShown(i, false)), [false, false, true, true, true, true, true, true]);
+eq("clear now with rain to come is weather to report", ["sun", "moon"].map((i) => skyShown(i, true)), [true, true]);
+eq("nothing planned: no words", centreWords(0, false, 0), "");
+eq("what is still said", [centreWords(2, false, 0), centreWords(0, true, 0), centreWords(0, false, 1), centreWords(2, true, 1)], ["ring.nothingMore", "ring.notSeen", "ring.nothingTimed", "ring.nothingMore"]);
 if (failed) throw new Error(failed + " failed");

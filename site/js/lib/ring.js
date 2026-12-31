@@ -19,7 +19,7 @@ import { makeFmt, compass } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
 import { savedPlace, weatherPid, weatherHref, readingOf, clockWords, duration, zoneGap, own, calendarOf } from "./day-source.js";
-import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring, fallToday } from "./ring-calc.js";
+import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring, fallToday, skyShown, centreWords } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
 import { lightAt, addressOf, keepPictures } from "./sky-photo.js";
@@ -181,7 +181,9 @@ export async function mount(hello, { alive, onFail }) {
     }
     drawLines(wx, wait);
     // Drops under the sky shape, only while rain is still to come or falling.
-    q(".rg-c2").toggleAttribute("data-rain", Boolean(wx?.wet?.some((w, h) => w && h * 60 + 60 > now)));
+    const rain = Boolean(wx?.wet?.some((w, h) => w && h * 60 + 60 > now));
+    q(".rg-c2").toggleAttribute("data-rain", rain);
+    q(".rg-c2").toggleAttribute("data-clear", Boolean(wx?.temps) && !skyShown(wx.icon, rain));
     if (wx?.temps) {
       const fmt = makeFmt(units.get());
       const btn = q(".rg-unit");
@@ -265,9 +267,17 @@ export async function mount(hello, { alive, onFail }) {
     stage.style.setProperty("--rg-top", "0px");
     let [x, y, low] = middle();
     let top = Math.max(0, reach - geo.C);
+    // In the middle of the page the sky line stands over the top of the ring: its whole button, the empty part under the
+    // words too, keeps clear of the band, so that a finger on the ring there does not land on it.
+    const over = getComputedStyle(q(".rg-fall")).alignSelf === "center";
     for (const el of root.querySelectorAll(".rg-c1 > *, .rg-fall > *, .rg-c2 > *")) {
       if (!el.offsetWidth) continue;
       const b = inked(el);
+      if (over && el.parentElement.matches(".rg-fall")) {
+        const room = el.parentElement.getBoundingClientRect();
+        const dx = Math.max(room.left - x, x - room.right, 0);
+        if (dx < geo.R + 4) top = Math.max(top, Math.sqrt((geo.R + 4) ** 2 - dx ** 2) - (y - room.bottom));
+      }
       // While the reading is on the way its words are not known: the ring holds the room of the longest.
       const up = el.closest("[data-wait] .rg-fall") ? reach : arc(b, x);
       if (up) top = Math.max(top, up - (y - b.bottom));
@@ -304,7 +314,7 @@ export async function mount(hello, { alive, onFail }) {
     img.src = addressOf(light);
   };
 
-  const drawCentre = (star, now, hues) => {
+  const drawCentre = (star, now) => {
     const seen = data.loaded && ready;
     const p = (cls, text, big = false) => { const el = document.createElement("p"); el.className = cls; el.textContent = text; if (big) el.dataset.big = ""; return el; };
     let parts = [];
@@ -322,9 +332,8 @@ export async function mount(hello, { alive, onFail }) {
     } else if (data.loading) parts = [p("rg-when", t("day.loading"))];
     else {
       const all = dayItems({ tasks: data.tasks, events: data.events, today: ymd(new Date()) }).allDay.length;
-      parts = [p("rg-what", t(plans.length ? "ring.nothingMore" : data.failed ? "ring.notSeen" : all ? "ring.nothingTimed" : "ring.nothing"), true)];
-      const s = hues && !plans.length ? art.upTimes(hues.sun).reduce((n, [a, b]) => n + b - a, 0) : 0;
-      if (s) parts.push(p("rg-when", t("ring.light", { time: duration(s) })));
+      const key = centreWords(plans.length, data.failed, all);
+      parts = key ? [p("rg-what", t(key), true)] : [];
     }
     const small = parts.some((x) => x.querySelector("small"));
     const key = JSON.stringify([parts.map((x) => x.textContent), stage.clientWidth, drawn.fonts]);
@@ -415,7 +424,7 @@ export async function mount(hello, { alive, onFail }) {
       || tasks.some((x) => !x.done && x.due <= today && toMin(x.time) === null);
     const some = plans.length > 0 || tasks.some((x) => x.done && x.due === today);
     if (loose) return t(some ? "ring.lineUntimedMore" : "ring.lineUntimed");
-    return t(some ? "ring.lineDone" : "ring.lineNone");
+    return some ? t("ring.lineDone") : ""; // nothing planned: nothing is written
   };
 
   // A ticked task leaves the ring (dayItems skips it) and stays in the sheet, struck through.
@@ -462,9 +471,7 @@ export async function mount(hello, { alive, onFail }) {
     const link = (text) => notes.push(`<p class="rg-note">${esc(t(text))} <a href="#/settings">${esc(t("daywx.choosePlace"))}</a></p>`);
     const note = (text) => notes.push(`<p class="rg-note">${esc(text)}</p>`);
     if (!place) link("ring.addTown");
-    let html = "";
-    if (!all.length && !allDay.length && !data.loading && !data.failed) html += `<p class="rg-note">${esc(t("ring.hint"))}</p>`;
-    html += PARTS.map(group).join("");
+    let html = PARTS.map(group).join("");
     if (allDay.length) note(t("day.allDay", { titles: allDay.map(own).join(", ") }));
     if (data.loading && plans.length) note(t("day.loading"));
     if (data.failed) note(t("day.failed"));
@@ -552,7 +559,7 @@ export async function mount(hello, { alive, onFail }) {
     drawFacts(date, wx, hues, now);
     clear();
     drawPicture(nowMs, wx, now);
-    drawCentre(star, now, hues);
+    drawCentre(star, now);
     drawRows(now, wx, nowMs, today, allDay);
     view = { wx, hues, today, allDay, now, star };
     drawInfo();
