@@ -275,4 +275,7 @@
   .rg-rows h2:first-child { position: absolute; inline-size: 1px; block-size: 1px; min-block-size: 0; overflow: hidden; clip-path: inset(50%); }
   .rg-now p, .rg .rg-rows .rg-tt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
+/* The smallest phone: the sky line decides where the ring starts, so the date starts higher and the wind under the ring
+   stays clear of the tab bar, also with the wider letters of another system. */
+@media (max-width: 359px) and (max-height: 700px) { .rg-left { inset-block-start: var(--sp-1); } }
 @media (prefers-reduced-motion: reduce) { .rg-pic img, .rg-ev { transition: none; } }

@@ -55,7 +55,7 @@ const markup = () => `<div class="rg-now"><p></p><span></span></div><section cla
 
 // "2:05 PM" in two sizes, "14:05" in one.
 // The weather speaks of whole hours: "4 PM" on a 12 hour clock.
-const hourWords = (min) => clockWords(min).replace(":00 ", " ");
+const hourWords = (min) => clockWords(min).replace(":00 ", "\u00a0");
 const clockHtml = (min) => esc(clockWords(min)).replace(/\s([AP]M)$/, "<small> $1</small>");
 
 // The heights of the sun and the moon through the day, every 15 minutes, by the wall clock of this phone.
