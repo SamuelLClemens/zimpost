@@ -1,6 +1,6 @@
 // Reads one feed (RSS 2.0, RDF/RSS 1.0 or Atom) into plain stories. Text only: every value comes out
-// of textContent, nothing from a feed is ever inserted as HTML, and publisher images are ignored
-// (docs/news-design.md 1.4, T4). A link must be https and on the outlet's own domain, else the story
+// of textContent, nothing from a feed is ever inserted as HTML, and publisher images are ignored here
+// (docs/news-design.md 1.4, T4). The one exception, NASA's own photos, is picked by our server (functions/api/pic.js). A link must be https and on the outlet's own domain, else the story
 // is dropped and counted. The summary is the outlet's description with its markup removed and
 // trimmed to about 200 characters at a word boundary.
 import { t, d } from "./i18n.js";

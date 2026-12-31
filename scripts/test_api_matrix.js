@@ -8,6 +8,7 @@ import { onRequest as fx } from "../functions/api/fx.js";
 import { onRequest as holidays } from "../functions/api/holidays.js";
 import { onRequest as news } from "../functions/api/news.js";
 import { onRequest as oauth } from "../functions/api/oauth.js";
+import { onRequest as pic } from "../functions/api/pic.js";
 import { onRequest as placepic } from "../functions/api/placepic.js";
 import { onRequest as places } from "../functions/api/places.js";
 import { onRequest as search } from "../functions/api/search.js";
@@ -19,7 +20,7 @@ import { FEEDS } from "../functions/_lib/feeds.js";
 // name, handler, a body that must be 400 (null when the function accepts an empty object).
 const ALL = [
   ["calendar", calendar, {}], ["daily", daily, null], ["fx", fx, null], ["holidays", holidays, {}], ["news", news, {}],
-  ["oauth", oauth, {}], ["placepic", placepic, {}], ["places", places, {}], ["search", search, {}],
+  ["oauth", oauth, {}], ["pic", pic, {}], ["placepic", placepic, {}], ["places", places, {}], ["search", search, {}],
   ["stocks", stocks, {}], ["weather", weather, {}], ["archive", archive, {}],
 ];
 mockFetch(() => { throw new Error("no outside call is allowed for a refused request"); });

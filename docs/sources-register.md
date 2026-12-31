@@ -74,6 +74,15 @@ shows "unverified" for any ownership line not backed by this register.
 | R35 | Place photo and summary text from Wikipedia and Wikimedia Commons, credited, CC BY-SA | [Feed API docs](https://api.wikimedia.org/wiki/Feed_API); [CC BY-SA 4.0 text](https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License); [Featured articles](https://en.wikipedia.org/wiki/Wikipedia:Featured_articles) | 3 links for the terms. Each photo's own licence is read per file at runtime (not a register fact) |
 | R36 | "Daily" Wikipedia featured item (`/api/daily`) | [Feed API](https://api.wikimedia.org/wiki/Feed_API); [Featured articles](https://en.wikipedia.org/wiki/Wikipedia:Featured_articles); [Feed endpoint, 2026-12-08](https://api.wikimedia.org/feed/v1/wikipedia/en/featured/2026/12/08) | 3 links. Spot-check 2026-12-09: the endpoint answered HTTP 200 without a key |
 
+## D2. NASA news photos (PHOTOS-1, code: `functions/api/pic.js`)
+
+Not counted in the totals above. **ESTIMATED**: NASA's media guidelines
+([NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)) say NASA
+material is generally not subject to copyright in the United States, that third-party material keeps its own
+rights, and that logos and images of identifiable people carry extra limits. The page was not re-read in this
+slice and no second or third source was read. The app therefore shows a picture only with a NASA credit (rules in
+`docs/news-design.md` 5.3a).
+
 ## E. Weather (code: `functions/api/weather.js`, Open-Meteo, no key)
 
 | Id | Fact shipped | Sources (links) | Status |

@@ -11,6 +11,9 @@ the options below are listed neutrally. Wording with legal weight stays marked a
   - `/api/calendar`: calendar link, calendar id, first and last day (at most 62 days). The server fetches the link
     from an allowed host (Google, Outlook) and returns title, place, start, end, all-day. Code stores and logs nothing.
   - `/api/holidays`: year and an Israel flag, forwarded to Hebcal.
+  - `/api/pic` (PHOTOS-1): the link of a NASA story on screen. The server picks the picture from NASA's feed and
+    fetches it, so NASA sees our server, not the phone. The picture may be kept at the edge for 24 hours under a
+    digest of its address. No link is logged.
   - Other calls: weather (place rounded to about 1 km), news feeds and search, places, stocks, sports, fx, daily, archive.
   - `/api/oauth`: status and start only; returns public client values. No token exchange is built.
 - Rate limit (`functions/_lib/guard.js`): a SHA-256 digest of address, minute and app key in the edge cache, expiring with the minute.

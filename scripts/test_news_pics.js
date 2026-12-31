@@ -3,7 +3,7 @@
 // photo per place, the queue: one request per place, two at a time, ten at most, stop codes). No network request is made.
 import "./jsc_shims.js";
 import "./jsc_strings.js";
-import { placeFor, firstOfEach, createQueue, MAX_PLACE_PHOTOS, MAX_IN_FLIGHT, STOP_CODES } from "../site/js/lib/news-pics.js";
+import { placeFor, firstOfEach, createQueue, MAX_PLACE_PHOTOS, MAX_IN_FLIGHT, STOP_CODES, safeNasa, askPic } from "../site/js/lib/news-pics.js";
 const { sniff, fetchImage } = await import("../functions/api/daily.js");
 const { pick, showsPlace, OPEN_LICENCE } = await import("../functions/api/placepic.js");
 
@@ -146,6 +146,29 @@ eq("the 429 code is the one api.js passes on", STOP_CODES.includes("rate_limited
   const res = await Promise.all(ps);
   eq("cancel drops the waiting requests and starts no more", [asked, res.map((x) => !!x)], [["a", "b"], [true, true, false, false]]);
   eq("a cancelled place may be asked again", !!(await (async () => { const p = q.fetch("c", "c"); await drain(); release.splice(0).forEach((f) => f()); return p; })()), true);
+}
+
+// ---- PHOTOS-1: the NASA photo on the phone ----
+{
+  const page = "https://www.nasa.gov/missions/x/";
+  const ok = { image: "data:image/jpeg;base64,QQ==", credit: "NASA/John Kraus", page };
+  eq("a NASA picture with its credit and story link", safeNasa(ok), ok);
+  for (const [label, o] of [["no credit", { credit: "" }], ["another party's credit", { credit: "ESA/NASA" }], ["an SVG", { image: "data:image/svg+xml;base64,QQ==" }],
+    ["a web address as picture", { image: "https://www.nasa.gov/a.jpg" }], ["a foreign story link", { page: "https://evil.example/" }], ["a script link", { page: "javascript:alert(1)" }]]) {
+    eq(`not drawn: ${label}`, safeNasa({ ...ok, ...o }), null);
+  }
+  const sent = [];
+  const answer = (status, type, credit, body = [255, 216, 255]) => ({ status, ok: status < 300, headers: { get: (k) => (k === "content-type" ? type : k === "x-pic-credit" ? credit : null) }, arrayBuffer: async () => Uint8Array.from(body).buffer });
+  const deps = (res, key = "k", online = true) => ({ key: () => key, online: () => online, fetch: async (url, init) => { sent.push([url, init.body]); if (res instanceof Error) throw res; return res; } });
+  eq("the picture and credit come back", await askPic(page, deps(answer(200, "image/jpeg", "NASA%2FJohn%20Kraus"))), { ...ok, image: "data:image/jpeg;base64,/9j/" });
+  eq("only the story link is sent, to our server", sent, [["/api/pic", JSON.stringify({ link: page })]]);
+  for (const [label, res] of [["no picture", answer(200, "application/json", null)], ["a refusal", answer(502, "application/json", null)],
+    ["another type", answer(200, "image/svg+xml", "NASA")], ["no credit", answer(200, "image/jpeg", null)], ["an empty body", answer(200, "image/jpeg", "NASA", [])]]) {
+    eq(`falls back: ${label}`, await askPic(page, deps(res)), null);
+  }
+  const code = (d) => askPic(page, d).then(() => "no error", (e) => e.code);
+  eq("stop codes", [await code(deps(null, "")), await code(deps(null, "k", false)), await code(deps(new Error("down"))), await code(deps(answer(401, "", null))), await code(deps(answer(429, "", null)))],
+    ["no_key", "offline", "offline", "unauthorized", "rate_limited"]);
 }
 
 if (failed) throw new Error(`${failed} failed`);
