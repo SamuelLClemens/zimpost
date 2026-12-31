@@ -139,8 +139,9 @@ export function timeGrid(o) {
   // The time now stands in the hour column when today is shown; an hour label it would cover is left out.
   const isNow = o.days.includes(o.today);
   const hhmm = `${p2(Math.floor(o.nowMin / 60))}:${p2(o.nowMin % 60)}`;
+  const half = o.clock === "12" ? 15 : LABEL_HALF; // the label stays inside the day, at both ends
   const hours = Array.from({ length: 24 }, (_, h) => (isNow && Math.abs(h * 60 - o.nowMin) < (o.clock === "12" ? 31 : 20) ? "" : `<span class="cw-hr" data-hour="${h}" data-css="top:${h * ROW}px">${hourLabel(h, o.clock)}</span>`)).join("")
-    + (isNow ? `<span class="cw-nowt" data-time="${hhmm}" data-css="top:${Math.max(o.clock === "12" ? 15 : LABEL_HALF, (o.nowMin / 60) * ROW)}px">${nowText(hhmm, o.clock)}</span>` : "");
+    + (isNow ? `<span class="cw-nowt" data-time="${hhmm}" data-css="top:${Math.min(24 * ROW - half, Math.max(half, (o.nowMin / 60) * ROW))}px">${nowText(hhmm, o.clock)}</span>` : "");
   return `<div class="cw" data-css="--cols:${o.days.length};--row:${ROW}px">
     <div class="cw-row cw-heads"><span class="cw-gut"></span>${heads}</div>
     <div class="cw-row cw-alldays"><span class="cw-gut cw-gut-t">All day</span><div class="cw-ad">${allDay}</div></div>

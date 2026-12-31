@@ -29,6 +29,7 @@ STUB = """(() => {
   performance.setResourceTimingBufferSize(5000);   // the default 250 entries would fill up and hide a late request
   const rss = (id) => {
     const host = hosts[id.split('-')[0]];
+    if (sessionStorage.getItem('zpEmpty') === '1') return '<?xml version="1.0"?><rss><channel></channel></rss>';
     if (sessionStorage.getItem('zpSlow') === '1') {   // many places, one story each, for the queue check
       return `<?xml version="1.0"?><rss><channel>${['France', 'Japan', 'Brazil', 'Kenya', 'Canada', 'Egypt', 'Norway', 'Peru'].map((n, i) => `<item><title>${['Harvest', 'Election', 'Railway', 'Museum', 'Glacier', 'Festival', 'Budget', 'Vaccine'][i]} news from ${n}</title><link>https://${host}/news/${id}-${i}</link><pubDate>${new Date(Date.now() - i * 3600000).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
     }
@@ -51,6 +52,7 @@ STUB = """(() => {
     const u = String(url);
     window.__reqs.push([u, init && init.body ? String(init.body) : '']);
     if (u.startsWith('/api/news')) {
+      if (sessionStorage.getItem('zpOffline') === '1') throw new TypeError('offline');
       if (sessionStorage.getItem('zpNewsFail') === '1') return new Response(JSON.stringify({error: 'busy'}), {status: 503});
       const ids = JSON.parse(init.body).feeds;
       window.__calls.push('news');

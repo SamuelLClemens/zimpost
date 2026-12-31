@@ -76,13 +76,14 @@ export function manageHtml(prefs) {
 }
 
 // A bottom sheet as a modal dialog inside `host`. onClick gets every button press inside it and the dialog itself.
-export function openSheet(host, ariaLabel, html, onClick) {
+// onClose runs when the person closes it (Close, backdrop or Escape), to give the keyboard focus back.
+export function openSheet(host, ariaLabel, html, onClick, onClose) {
   host.querySelectorAll("dialog.nw-sheet").forEach((d) => { d.close?.(); d.remove(); });
   const dlg = document.createElement("dialog");
   dlg.className = "nw-sheet";
   dlg.setAttribute("aria-label", ariaLabel);
   dlg.innerHTML = `${html}<button class="btn-quiet nw-sheet-close" type="button">Close</button>`;
-  const done = () => { if (dlg.open) dlg.close(); dlg.remove(); };
+  const done = () => { if (dlg.open) dlg.close(); dlg.remove(); if (onClose) onClose(); };
   dlg.addEventListener("click", (e) => {
     if (e.target === dlg) { done(); return; }
     const b = e.target.closest("button");
@@ -90,7 +91,7 @@ export function openSheet(host, ariaLabel, html, onClick) {
     if (b.classList.contains("nw-sheet-close")) { done(); return; }
     if (onClick) onClick(b, dlg, done);
   });
-  dlg.addEventListener("cancel", () => dlg.remove());
+  dlg.addEventListener("cancel", (e) => { e.preventDefault(); done(); });
   host.appendChild(dlg);
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
   const first = dlg.querySelector("a, button");

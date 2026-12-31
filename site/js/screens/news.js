@@ -150,9 +150,10 @@ export function render(root) {
     const open = secs.filter((s) => !(s.heading && shut.has(s.id)));
     const bar = secs.some((s) => s.heading) ? folds.foldBarHtml(esc(t("home.foldAll")), esc(t("home.openAll"))) : "";
     let body;
+    const emptyTab = st.stories.length ? st.tab : "top";   // no story at all reads the same on every tab
     if (st.busy && !st.stories.length) body = `<p class="nws-note" role="status">${esc(t("news.loading"))}</p>`;
     else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(t(st.error))}</p>${NEEDS_SETTINGS.includes(st.error) ? `<a class="btn" href="#/settings">${esc(t("news.openSettings"))}</a>` : ""}${endLine(false)}`;
-    else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${st.tab}`))}</p>${endLine(false)}`;
+    else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${emptyTab}`))}</p>${endLine(false)}`;
     else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + bar + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top", planSlots(open), shut) + endLine(!searching);
     const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id] && !placeShut(p, shut)).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
     main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: clock(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
@@ -162,24 +163,38 @@ export function render(root) {
     side.innerHTML = g ? detailHtml(g, Date.now()) : `<p class="nws-note">${esc(t("news.detailHint"))}</p>`;
   }
 
+  // Offline or failed: the stories the News card already keeps on this device, only from the chosen sources.
+  function useKept() {
+    const kept = card ? (store.get(`device.${card.cid}`) || {}).feeds || {} : {};
+    for (const id of wanted) {
+      const f = kept[id];
+      const items = f && Array.isArray(f.items) ? f.items.filter((s) => s && s.feed === id && typeof s.title === "string" && String(s.link).startsWith("https://")) : [];
+      if (!items.length) continue;
+      st.stories.push(...items);
+      st.at = Math.max(st.at, f.at || 0);
+    }
+  }
+
   async function load() {
     if (st.busy && st.stories.length) return;
     st.busy = true;
     if (st.stories.length) paint();
     try {
       const got = [];
+      let read = 0;   // feeds that answered with a readable document, even an empty one
       for (let i = 0; i < wanted.length; i += CHUNK) got.push(...((await api("news", { feeds: wanted.slice(i, i + CHUNK) })).feeds || []));
       const items = [];
       for (const f of got) {
         const feed = byId(f.id);
         const r = f.status === "ok" && feed ? parse(f.xml, feed) : null;
-        if (r && !r.error) { items.push(...r.items.filter((s) => !s.time || Date.now() - s.time < 14 * 86400000)); st.at = Math.max(st.at, f.fetchedAt || Date.now()); }
+        if (r && !r.error) { read++; items.push(...r.items.filter((s) => !s.time || Date.now() - s.time < 14 * 86400000)); st.at = Math.max(st.at, f.fetchedAt || Date.now()); }
       }
-      st.stories = items;
-      st.error = items.length ? "" : GENERIC;
+      st.error = read ? "" : GENERIC;
+      if (read) st.stories = items;
     } catch (err) {
       st.error = ERRORS[err && err.code] || GENERIC;
     }
+    if (st.error && !st.stories.length) useKept();
     await Promise.all([indexReady, styled]);   // the first paint of the stories knows each picture slot and heading size, so nothing jumps
     st.busy = false;
     if (root.isConnected) { paint(); loadPics(); }

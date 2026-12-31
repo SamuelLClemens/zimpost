@@ -65,6 +65,7 @@ checks.push(
   ["the hour column says the time now", /cw-nowt"[^>]*>12:05 PM</.test(at(725, "12")) && /cw-nowt"[^>]*>14:05</.test(at(845, "24"))],
   ["no now label when today is not shown", !/cw-nowt/.test(timeGrid({ days: ["2026-12-05"], items: [], today: "2026-12-03", sel: "2026-12-05", nowMin: 600, dayExtras, dayLabel: (d) => d, dayName: () => "Sat", meta: () => ({}), shabbat: () => [] }))],
   ["an hour label under the now label is left out", !/>12 PM</.test(at(725, "12")) && />1 PM</.test(at(725, "12"))],
+  ["near midnight the time now label stays inside the grid", ["12", "24"].every((c) => { const half = c === "12" ? 15 : 9; const top = Number(at(1430, c).match(/cw-nowt"[^>]*?top:([\d.]+)px/)[1]); return top + half <= 24 * ROW; })],
   ["12 hour column and blocks agree", hourLabel(9, "12") === "9 AM" && hourLabel(12, "12") === "12 PM" && hourLabel(15, "12") === "3 PM" && blockClock("15:05", "12") === "3:05" && blockClock("12:00", "12") === "12:00"],
   ["24 hour column and blocks agree", hourLabel(15, "24") === "15:00" && blockClock("15:05", "24") === "15:05" && hourLabel(0, "24") === ""],
   ["hour labels are not turned into format switches", /cw-hours" data-no-units/.test(at(600, "24"))],

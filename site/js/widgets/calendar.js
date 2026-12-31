@@ -414,6 +414,15 @@ export async function render(host, ctx) {
   let drawn = "";
   const clockPref = () => fmtPrefs().clock;
   const fullTime = (v) => clockText(v, clockPref());
+  // Only a place the person scrolled to is kept; else the grid opens about now, for the height the box has.
+  const keepScroll = (box) => { if (box && box.clientHeight && box.zpSet != null && box.scrollTop !== box.zpSet) st.scroll = box.scrollTop; };
+  function placeGrid() {
+    const box = main.querySelector("[data-scroll='grid']");
+    if (!box || !box.clientHeight) return;
+    keepScroll(box);
+    box.scrollTop = st.scroll == null ? startScroll(nowMin(), box.clientHeight) : st.scroll;
+    box.zpSet = box.scrollTop;
+  }
   function fit() {
     drawn = ""; // a folded or hidden card is drawn when it gets a size again
     if (main.hidden || !root.clientWidth) return;
@@ -422,6 +431,7 @@ export async function render(host, ctx) {
     const month = main.querySelector(".cal-grid");
     if (month) fillMonth(month, monthRows, { colour: (it) => meta(it.source).colour, clock: clockPref() });
     fitGrid(main, { clock: clockPref(), range: (a, b) => (b ? tr("cal.timeRange", { from: fullTime(a), to: fullTime(b) }) : fullTime(a)) });
+    placeGrid(); // the box's height is final only now
     drawn = `${root.clientWidth}|${window.innerHeight}|${h}`;
   }
   let frame = 0;
@@ -486,8 +496,7 @@ export async function render(host, ctx) {
     const act = document.activeElement;
     const focusDay = st.focusDay || (act && main.contains(act) && act.closest(".cal-grid") && act.dataset ? act.dataset.day : "");
     st.focusDay = "";
-    const old = main.querySelector("[data-scroll='grid']");
-    if (old) st.scroll = old.scrollTop;
+    keepScroll(main.querySelector("[data-scroll='grid']"));
     const page = window.scrollY;
     const [top, opts] = chips();
     holdTyped(main, held);
@@ -496,8 +505,7 @@ export async function render(host, ctx) {
     if (focusDay) { const b = [...main.querySelectorAll(".cal-grid [data-day]")].find((x) => x.dataset.day === focusDay); if (b) b.focus({ preventScroll: true }); }
     applyCss(main); // the grid height comes from --row, so it is set before the scroll position
     fit();
-    const box = main.querySelector("[data-scroll='grid']");
-    if (box) box.scrollTop = st.scroll == null ? startScroll(nowMin(), box.clientHeight) : st.scroll;
+    placeGrid(); // also where fit() leaves early
     if (Math.abs(window.scrollY - page) > 1) window.scrollTo(0, page);
     summarise();
   }

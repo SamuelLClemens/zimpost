@@ -78,6 +78,7 @@ export async function render(host, ctx) {
   let status = "";
   let problem = null;
   let busy = false;
+  let tried = false;   // a load ended in this visit, so an empty list means "no stories", not "still loading"
   let placeBusy = false;
   host.innerHTML = '<div class="nw"><div class="nw-find"></div><div class="nw-main"></div></div>';
   const nw = host.firstChild;
@@ -199,8 +200,9 @@ export async function render(host, ctx) {
     const gl = searching() ? null : groups();
     const list = gl ? gl.map((g) => g.lead) : stories();
     const places = ctx.places();
-    ctx.summary(list[0] ? list[0].title : problem ? TODO[problem.code] || "No news: tap Refresh" : "Loading", false, false,
-      list[0] ? { as: "list", parts: [...new Set(list.map((s) => s.title))].slice(0, 3).map((title) => ["span", title]) } : problem ? null : { as: "wait", parts: [] });
+    const none = !list.length && !problem && !busy && (tried || lastAt() > 0);
+    ctx.summary(list[0] ? list[0].title : problem ? TODO[problem.code] || "No news: tap Refresh" : none ? "No stories" : "Loading", false, false,
+      list[0] ? { as: "list", parts: [...new Set(list.map((s) => s.title))].slice(0, 3).map((title) => ["span", title]) } : problem || none ? null : { as: "wait", parts: [] });
     const calm = problem && !list.length
       ? `<div class="nw-calm"><p class="nw-note">${esc(problem.text)}</p>${NEEDS_SETTINGS.has(problem.code) ? '<a class="btn" href="#/settings">Open Settings</a>' : ""}</div>`
       : "";
@@ -208,11 +210,12 @@ export async function render(host, ctx) {
     root.innerHTML = `
       <p class="nw-open"><a class="btn-quiet" href="#/news">Open News</a></p>
       <div class="nw-bar">
-        <p class="nw-status" role="status">${list.length || !problem ? esc(line) : ""}</p>
         <button class="btn-quiet nw-manage" type="button" data-act="saved">Saved (${sv.live(saved).length})</button>
         <button class="btn-quiet" type="button" data-act="manage">Manage</button>
         <button class="btn-quiet nw-refresh" type="button" data-act="refresh"${busy ? " disabled" : ""}>Refresh</button>
       </div>
+      <p class="nw-status" role="status">${list.length || !problem ? esc(line) : ""}</p>
+      ${none && !searching() ? '<p class="nw-note">There are no stories from your sources right now.</p>' : ""}
       ${calm}
       ${!list.length && !problem && busy && !searching() ? '<div class="skel" aria-hidden="true"><span class="skel-line skel-head"></span><span class="skel-line"></span><span class="skel-line skel-short"></span><span class="skel-line skel-head"></span><span class="skel-line"></span></div>' : ""}
       ${searching() ? liveHtml() : ""}
@@ -268,6 +271,7 @@ export async function render(host, ctx) {
       status = stories().length ? `Showing stories from ${clock(lastAt())}.` : "";
     }
     busy = false;
+    tried = true;
     if (!root.isConnected) return;
     paint();
     if (again) { again = false; refresh(); return; }
@@ -336,7 +340,7 @@ export async function render(host, ctx) {
   };
   function paintSaved() {
     ctx.summary(`${sv.live(saved).length} saved`);
-    root.innerHTML = `<div class="nw-bar"><p class="nw-status" role="status"></p><button class="btn-quiet" type="button" data-act="saved">Back to the news</button></div>${savedHtml(saved, sstate, archiveOn)}`;
+    root.innerHTML = `<div class="nw-bar"><button class="btn-quiet" type="button" data-act="saved">Back to the news</button></div>${savedHtml(saved, sstate, archiveOn)}`;
   }
   const repaintSaved = () => { if (view === "saved") paintSaved(); };
   // Looks for Archive copies: new items and the one re-check after 24 hours, one request at a time.
@@ -436,24 +440,33 @@ export async function render(host, ctx) {
   });
   ctx.piece.onChange(loadSaved);
 
+  // The Why and Manage sheets. The card repaints under them, so the button that opened one is found again by name.
+  let opener = null;
+  const backToOpener = () => {
+    if (!opener) return;
+    const b = [...root.querySelectorAll("button")].find((x) => x.dataset.act === opener.act && x.dataset.link === opener.link);
+    if (b) b.focus({ preventScroll: true });
+  };
+  const sheet = (label, html) => openSheet(host, label, html, sheetAct, backToOpener);
+
   // Buttons inside the Why and Manage sheets.
   function sheetAct(b, dlg, done) {
     const a = b.dataset.act;
     const c = { now: Date.now(), places: ctx.places().map((p) => p.name) };
-    if (a === "hide") { prefs = rank.hide(prefs, b.dataset.outlet); savePrefs(); done(); paint(); return; }
+    if (a === "hide") { prefs = rank.hide(prefs, b.dataset.outlet); savePrefs(); paint(); done(); return; }
     if (a === "less-sheet") {
       const g = group(everything(), { places: c.places }).find((x) => x.lead.link === b.dataset.link);
       if (g) { prefs = rank.feedback(prefs, g, -1, c); fb[b.dataset.link] = "less"; savePrefs(); }
-      done(); paint(); return;
+      paint(); done(); return;
     }
     if (a === "learned") { prefs = { ...prefs, learned: !prefs.learned }; if (!prefs.learned) delete prefs.learned; }
-    else if (a === "manage") { openSheet(host, "What Zimpost has learned", manageHtml(prefs), sheetAct); return; }
+    else if (a === "manage") { sheet("What Zimpost has learned", manageHtml(prefs)); return; }
     else if (a === "reset-one") prefs = rank.reset(prefs, b.dataset.bucket, b.dataset.key);
     else if (a === "reset-all") { prefs = rank.reset(prefs); for (const k of Object.keys(fb)) delete fb[k]; } else if (a === "unhide") prefs = rank.unhide(prefs, b.dataset.outlet);
     else return;
     savePrefs();
-    openSheet(host, "What Zimpost has learned", manageHtml(prefs), sheetAct);
     paint();
+    sheet("What Zimpost has learned", manageHtml(prefs));
   }
 
   function paintFind() { find.innerHTML = findHtml(); }
@@ -510,9 +523,11 @@ export async function render(host, ctx) {
       paint();
     } else if (b.dataset.act === "why") {
       const g = find2(b.dataset.link);
-      if (g) openSheet(host, "Why am I seeing this?", whyHtml(g, prefs, sheetCtx()), sheetAct);
+      opener = { ...b.dataset };
+      if (g) sheet("Why am I seeing this?", whyHtml(g, prefs, sheetCtx()));
     } else if (b.dataset.act === "manage") {
-      openSheet(host, "What Zimpost has learned", manageHtml(prefs), sheetAct);
+      opener = { ...b.dataset };
+      sheet("What Zimpost has learned", manageHtml(prefs));
     } else if (b.dataset.feed) {
       const feed = byId(b.dataset.feed);
       if (feed) openLabel(host, feed, feedCache[feed.id] ? feedCache[feed.id].at : 0);
