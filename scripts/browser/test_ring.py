@@ -678,6 +678,16 @@ def main():
                 v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); return [R('.rg-ring').width, Math.max(...['.rg-c3 .rg-body', '.rg-c4 .rg-body', '.rg-wind'].map((s) => R(s).bottom)), R('.tabbar').top]; })()")
                 c.ok(v[0] >= least and v[1] <= v[2], f"{wide} x {tall}: a ring of at least {least} px, the sun, the moon and the wind above the tab bar", str(v))
             shot("short")
+            # Nothing planned: the smallest phone has no sheet to hold room for, so the ring takes it, with a few px to spare.
+            plans([])
+            for tasks, least, label in (([], 300, "nothing planned"), ([["", "Call home"]], 280, "only a task with no time")):
+                todos(tasks)
+                open_at(f"{DATE}T11:40:00Z")
+                v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); return [R('.rg-ring').width, Math.max(...['.rg-c3 .rg-body', '.rg-c4 .rg-body', '.rg-wind'].map((s) => R(s).bottom)), R('.tabbar').top]; })()")
+                c.ok(v[0] >= least and v[1] <= v[2] - 4, f"320 x 568, {label}: a ring of at least {least} px, the sun, the moon and the wind clear of the tab bar", str(v))
+                shot(f"short-{least}")
+            todos([])
+            plans(USUAL)
             # One thing on the first screen is in the largest type.
             v = cdp.value("""(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 1 && b.top < innerHeight && b.bottom > 0 && !e.closest('.sr-only, svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); });
               const sizes = all.map((e) => parseFloat(getComputedStyle(e).fontSize)), top = Math.max(...sizes); return [top, all.filter((e, i) => sizes[i] === top).map((e) => e.className)]; })()""")

@@ -277,5 +277,10 @@
 }
 /* The smallest phone: the sky line decides where the ring starts, so the date starts higher and the wind under the ring
    stays clear of the tab bar, also with the wider letters of another system. */
-@media (max-width: 359px) and (max-height: 700px) { .rg-left { inset-block-start: var(--sp-1); } }
+@media (max-width: 359px) and (max-height: 700px) {
+  .rg-left { inset-block-start: var(--sp-1); }
+  /* Nothing planned: no sheet needs room, so the ring takes it, short of the wider letters' tab bar. */
+  .rg:has(.rg-rows:empty:not([hidden])) { --rg-short: max(260px, 100vh - 282px); }
+  .rg:has(.rg-now p:empty):has(.rg-rows:empty:not([hidden])) { --rg-short: max(260px, 100vh - 262px); } /* no sentence either */
+}
 @media (prefers-reduced-motion: reduce) { .rg-pic img, .rg-ev { transition: none; } }

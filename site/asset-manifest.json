@@ -1,5 +1,5 @@
 {
- "version": "3e3cebc35d",
+ "version": "2959e9ba25",
  "files": {
   "index.html": "04ed3fbeaee2",
   "sw.js": "4be8185d6140",
@@ -23,7 +23,7 @@
   "css/postmark.css": "c5c4c058f243",
   "css/quickadd.css": "56fe153813b1",
   "css/quiz.css": "ccbe1d9234de",
-  "css/ring.css": "cbb603463f37",
+  "css/ring.css": "77cdc7ac33d9",
   "css/settings.css": "437c8d556b94",
   "css/sports.css": "2aea483f6124",
   "css/stocks.css": "90f4774a929a",
@@ -46,7 +46,7 @@
   "js/lib/cal-log.js": "ae97efb0fb79",
   "js/lib/cal-private.js": "e81b23fb2371",
   "js/lib/cal-view.js": "2e3220ea87a4",
-  "js/lib/cal-week.js": "23111d6c36f8",
+  "js/lib/cal-week.js": "c0b474fd98e5",
   "js/lib/calendar-sources.js": "73adf71281b3",
   "js/lib/calm-data.js": "bff22699931d",
   "js/lib/calm-run.js": "07d93ca48365",
@@ -184,7 +184,7 @@
   "js/screens/settings.js": "90c2c0175d9a",
   "js/screens/today.js": "af19dfe63344",
   "js/widgets/budget.js": "9d58be945506",
-  "js/widgets/calendar.js": "29bb2cc172d8",
+  "js/widgets/calendar.js": "e9119b80a948",
   "js/widgets/calm.js": "828f765cc5b7",
   "js/widgets/glance.js": "13cd95222805",
   "js/widgets/habits.js": "d1dd10d9fddf",
