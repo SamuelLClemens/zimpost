@@ -38,6 +38,13 @@ BREAK = """(() => { const real = IDBObjectStore.prototype.put;
   IDBObjectStore.prototype.put = function (...a) { if (this.name === 'pieces' && sessionStorage.getItem('zpBreak')) throw new DOMException('full', 'QuotaExceededError'); return real.apply(this, a); }; })()"""
 
 
+# A half restore as the app writes it: the copy and the marker under one lock. The page's own daily tidy (a moment after
+# the first paint) removes a "next" that has no marker, so seeded in two steps it could take the copy away.
+HALF_DONE = """(async (at, extra) => { const m = await import('/js/lib/safety-copy.js'), s = await import('/js/lib/store.js');
+  await m.locked(async () => { await %s('next', at); Object.entries(extra).forEach(([k, v]) => s.set(k, v)); s.set('restoring', {yes: true, at}); });
+  sessionStorage.setItem('zpBreak', '1'); return true; })""" % PUT_COPY
+
+
 def booted(cdp, srv, tag, path=""):
     cdp.call("Page.navigate", url=srv.url + f"?{tag}{path}")
     return h.wait_for(cdp, "location.search === '?%s' && document.getElementById('version') && document.querySelector('#screen').children.length > 0" % tag, timeout=25)
@@ -114,8 +121,7 @@ def main():
         # F2: a repair that fails leaves a page with Try again, and the app does not start.
         booted(cdp, srv, "b")
         seed(cdp, "HALF")
-        cdp.value(PUT_COPY + "('next', 5000)", wait=True)
-        cdp.value("(async () => { const s = await import('/js/lib/store.js'); s.set('units', 'f'); s.set('restoring', {yes: true, at: 5000}); sessionStorage.setItem('zpBreak', '1'); return true; })()", wait=True)
+        cdp.value(HALF_DONE + "(5000, {units: 'f'})", wait=True)
         cdp.call("Page.navigate", url=srv.url + "?c")
         c.ok(h.wait_for(cdp, "location.search === '?c' && !!document.querySelector('[data-repair-again]')", timeout=25), "F2: the Try again page shows")
         stored = cdp.value("localStorage.getItem('myday.store')")
@@ -139,8 +145,7 @@ def main():
 
         # R5: a second failure in a row offers to keep what is here, with a warning, and every copy stays.
         seed(cdp, "STUCK")
-        cdp.value(PUT_COPY + "('next', 6000)", wait=True)
-        cdp.value("(async () => { const s = await import('/js/lib/store.js'); s.set('restoring', {yes: true, at: 6000}); sessionStorage.setItem('zpBreak', '1'); return true; })()", wait=True)
+        cdp.value(HALF_DONE + "(6000, {})", wait=True)
         cdp.call("Page.navigate", url=srv.url + "?r1")
         c.ok(h.wait_for(cdp, "location.search === '?r1' && !!document.querySelector('[data-repair-again]')", timeout=25) and cdp.value("!document.querySelector('[data-repair-keep]')"), "R5: the first failure offers Try again only")
         cdp.value("window.__old = true; true")
