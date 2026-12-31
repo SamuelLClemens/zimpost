@@ -5,7 +5,6 @@ under its byte guard. Older history (slices 1 to 21, quick wins, calendar, daily
 `docs/PLAN-history.md`. Nothing here is open work except the residue lines kept in `docs/PLAN.md`.
 
 ## Shipped since the 2026-12-08 reconcile (each with proof)
-Shipped since the last reconcile, each with proof:
 - Slice 9b: verification and ranking. Merged (PR 81): `news-group.js`, `news-rank.js`, `news-label.js`, `scripts/test_news_group.js`. Still open: the 400-story timing on the iPhone.
 - Slice 9c: search. Merged as N1 (PR 65) and N2, live search (PR 66): `news-search.js`, `functions/api/search.js`, `scripts/test_news_search.js`, `scripts/test_news_live.js`. Built under other file names than the old entry named. Still open: the 100 ms on 3,000 stories measurement and the "no query in any URL or log" check, both to be recorded.
 - Slice 9d: saved articles. Merged (PR 82): `news-saved.js`, `news-saved-ui.js`, `functions/api/archive.js`, `scripts/test_news_saved.js`, `scripts/test_archive.js`.
@@ -214,3 +213,5 @@ Shipped widget specs and settled decisions, moved to keep the plan under its byt
 - ZP-DONE-FEEL (2026-12-17, this PR): the Postmark: a stamp and Undo on a tick, a failed save keeps the task open. `lib/postmark.js`, `test_postmark.py`.
 
 - ZP-SKYLINE (2026-12-17): the Sky line on Today. `lib/skyline.js`, `skyline-calc.js`, `test_skyline.js` and `.py`.
+- CLOSE-1 (PR 236): evening close.
+- CAL-G-FIX (PR 237): 7 faults.

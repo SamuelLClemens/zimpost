@@ -538,3 +538,9 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 - TEMP-1 (owner request, relayed by the CEO chat): the temperature stands inside every weather icon on the Today ring. Branch `feat/temp-1-in-icon`; pictures wait for the owner.
 - UNDO-COVER (app fault, found during ENG-4): the backup reminder (`.bar-card`, `css/postmark.css`) sits over the Undo bar (`.snack`, `css/lists.css`), so Undo cannot be tapped after a Drop at 375 px when no backup exists. `test_mp3` fails on it; CI does not run that test. Not fixed; not part of the current plan order.
 - ENG-4 stays open: the `test_font` cause is fixed (`zimpost#230`); the 20-run proof for the other named tests is incomplete (2 runs each). Likely cause of the older single failures: the test server's listen queue of 5, raised by ENG-2.
+
+## Open, found 2026-12-31
+- At 320x568 the tab bar partly hides the first plan row in rain.
+- At 320 px the long snow line under the date takes three lines.
+- The rain drops under the cloud are barely visible.
+- At 1440 px the right half of Today is blank.

@@ -62,6 +62,10 @@ SAVED = """(async () => {
   return JSON.stringify([layout, await pieces.handle('p-c-calendar', 'calendar', 'log').read()]);
 })()"""
 
+# The page's clock moved on to 23:50 of the test day.
+LATE = """(() => { const D = Date, off = D.parse('2026-12-16T23:50:00Z') - D.now();
+  window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + off])); } static now() { return D.now() + off; } }; })()"""
+
 PAGE = "document.querySelector('.page:not([hidden])')"
 
 SHABBAT = """(async () => {
@@ -220,6 +224,19 @@ def main():
                 right = all(m.values()) and all(x.endswith(("AM", "PM")) == twelve for k in ("hours", "now", "head", "labels") for x in m[k]) and all(("M" in x) == twelve for x in m["blocks"] if " to " in x)
                 c.ok(right, f"week at {width} px: a tapped time turns the whole grid to {'12' if twelve else '24'} hours at once", str(m))
                 c.ok(cdp.value("document.activeElement.dataset.f === 'clock'"), f"week at {width} px: the focus stays on a time switch")
+
+        # Near midnight the time now is in sight in the grid, on a fresh view and after a view switch.
+        SEEN = f"(() => {{ const p = {PAGE}, b = p.querySelector('.cw-scroll').getBoundingClientRect(), r = p.querySelector('.cw-nowt').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), Math.round(r.top), Math.round(r.bottom)]; }})()"
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=LATE)
+        for width in (375, 1440):
+            cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=812 if width < 800 else 900, deviceScaleFactor=1, mobile=width < 500)
+            n += 1
+            open_view(cdp, srv, "day", FIVE, n)
+            for view in ("day", "week", "day", "week"):
+                cdp.value(f"{PAGE}.querySelector('[data-view={view}]').click(); true")
+                h.settle(cdp, 500, 8000)
+                v = cdp.value(SEEN)
+                c.ok(v[0] <= v[2] and v[3] <= v[1], f"23:50, {view} at {width} px: the time now is inside the grid", str(v))
 
         if SHOTS:
             for width, theme in ((375, "dark"), (1440, "light"), (1440, "dark")):
