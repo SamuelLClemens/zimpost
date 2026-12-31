@@ -6,9 +6,9 @@
 .myc-ic-mark { fill: var(--src-days); }
 
 /* Month header */
-.myc-nav { display: flex; align-items: center; gap: var(--sp-2); }
+.myc-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .myc-nav .btn-quiet { padding: 0 var(--sp-3); min-width: 44px; }
-.myc-month { flex: 1; margin: 0; font-size: var(--fs-l); text-align: center; }
+.myc-month { flex: 1 1 6rem; margin: 0; font-size: var(--fs-l); text-align: center; }
 
 /* Month strip: one row of days that scrolls inside the card, never the page. */
 .myc-strip { display: flex; gap: var(--sp-2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: var(--sp-2) 0 var(--sp-3); margin-top: var(--sp-2); }

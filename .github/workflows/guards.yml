@@ -284,6 +284,11 @@ jobs:
         run: python3 -I scripts/browser/test_sky_choice.py
   # The name `browser` is the check that `main` requires. It passes only when every part ended in success:
   # a failed, cancelled or skipped part fails it, and it runs even then (`always()`), so it is never skipped itself.
+      - name: Card pages, More and Settings (DS-2D, ring clear of the buttons, dark by the sun, 375 and 1440 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_ds2d.py
+          WIDTH=1440 python3 -I scripts/browser/test_ds2d.py
   browser:
     needs: [browser-1, browser-2, browser-3, browser-4]
     if: ${{ always() }}

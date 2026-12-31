@@ -1,7 +1,7 @@
 /* Today: Now, Next, Later and the tiles. Tokens only, controls 44 px or more, rooms reserved from the first paint (audit F2). */
 .li { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .li-lit { fill: currentColor; }
-.cal-badge .li, .wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
+.wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
 /* The day: the date on the sky, then Now, Next and Later, then the cards. */
 .today-hello { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin: 0 0 var(--sp-4); }
 .today-when { min-width: 0; display: block; color: inherit; text-decoration: none; }
@@ -91,6 +91,7 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 /* Tile view (cards.js opts.tiles). */
 .stack[data-tiles] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); align-items: start; }
 .stack[data-tiles] .wcard[data-collapsed="0"] { grid-column: 1 / -1; }
+@media (max-width: 19.9em) { .stack[data-tiles] .wcard { grid-column: 1 / -1; } } /* large text: one tile a row */
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-head { align-items: flex-start; padding: var(--sp-3); }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-card); color: transparent; }
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-fold:hover { background: transparent; }
@@ -107,12 +108,14 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-tiles] .wcard[data-collapsed="1"]:is([data-group="home"], [data-group="me"]) { background: var(--tint-home); }
 .stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { background: linear-gradient(170deg, var(--sky-day-a), var(--sky-end)); border-color: var(--line); }
 [data-face="sky"] .wcard-sum b { display: block; color: var(--text); font: 600 var(--fs-hero)/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
-[data-face="sky"] .wcard-sum span { display: block; color: var(--text); font: 600 var(--fs-title)/var(--lh-tight) var(--font-display); }
+[data-face="sky"] .wcard-sum span:not(.u-tap) { display: block; color: var(--text); font: 600 var(--fs-title)/var(--lh-tight) var(--font-display); }
 [data-face="sky"] .wcard-sum em { display: block; font-style: normal; color: var(--muted); }
 [data-face="checks"] .wcard-sum > b { font: 600 30px/1 var(--font-display); color: var(--text); font-variant-numeric: lining-nums; }
 /* MP-1c, docs/mp1c-card-shapes.md: nothing on a tile is cut. */
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-sum { display: block; min-height: 1.3em; overflow: visible; }
 .stack[data-tiles] .wcard-sum :is(b, span, em) { font-style: normal; }
+.stack[data-tiles] .wcard-sum .u-tap { z-index: 1; font-size: .6em; vertical-align: top; } /* above the button that covers the tile */
+.stack[data-tiles] .wcard-sum em .u-tap { font-size: inherit; vertical-align: baseline; }
 [data-face="big"] .wcard-sum b { display: block; color: var(--text); font: 600 30px/var(--lh-tight) var(--font-display); }
 [data-face="pair"] .wcard-sum b { display: block; color: var(--text); font-size: var(--fs-title); line-height: var(--lh-tight); }
 [data-face="list"] .wcard-sum > :is(span, em) { display: block; color: var(--text); padding-block: var(--sp-1); }
@@ -213,7 +216,9 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .now-body::after, .stack[data-single] .wcard::after { content: ""; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 64px; height: 64px; background: var(--accent); opacity: 0.5; transform: rotate(-12deg); pointer-events: none;
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat;
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><circle cx='32' cy='32' r='28'/><circle cx='32' cy='32' r='21'/><path d='M20 38c4-8 8 8 12 0s8 8 12 0'/></svg>") center / contain no-repeat; }
-.stack[data-single] .wcard::after { width: 56px; height: 56px; opacity: 0.4; }
+/* On a card page the ring stays inside the 56 px header, clear of the Add and Follow buttons under it. */
+.stack[data-single] .wcard::after { inset-block-start: 8px; width: 40px; height: 40px; opacity: 0.4; }
+.stack[data-single] .wcard-head { padding-inline-end: 56px; }
 .stack[data-tiles] .wcard[data-collapsed="1"] { min-height: 96px; }
 @media (max-width: 599px) {
   .now-body { padding: var(--sp-2) var(--sp-4); gap: var(--sp-1); }

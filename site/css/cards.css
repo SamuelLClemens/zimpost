@@ -72,3 +72,6 @@
 .bk-code { font-family: ui-monospace, monospace; font-size: 1.25rem; text-align: center; overflow-wrap: anywhere; user-select: text; }
 .bk-show { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; }
 #bk-undo .wl-tools { margin-block: var(--sp-3); }
+/* DS-2D: the main button of the More cards is the design's button (48 px, corner 16, an edge it sinks into). */
+.wcard:is([data-type="calm"], [data-type="budget"], [data-type="habits"], [data-type="people"], [data-type="meals"]) .wcard-body .btn { min-height: 48px; border-radius: var(--sp-4); margin-block-end: var(--edge-press); box-shadow: 0 var(--edge-press) 0 var(--accent-edge); }
+.wcard:is([data-type="calm"], [data-type="budget"], [data-type="habits"], [data-type="people"], [data-type="meals"]) .wcard-body .btn:active { translate: 0 var(--edge-press); box-shadow: none; }
