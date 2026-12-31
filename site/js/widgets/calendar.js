@@ -439,6 +439,12 @@ export async function render(host, ctx) {
   const watch = new ResizeObserver(refit);
   watch.observe(root);
   window.addEventListener("resize", refit);
+  // A tapped time or date: headers, blocks and the hour column are not switches, so the card is drawn again.
+  const onFmt = () => {
+    if (!root.isConnected) { window.removeEventListener("zim:fmt", onFmt); return; }
+    if (formZone.hidden && !typing()) paint();
+  };
+  window.addEventListener("zim:fmt", onFmt);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (root.isConnected) fit(); });
 
   function paint() {

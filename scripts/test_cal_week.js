@@ -93,6 +93,7 @@ checks.push(
   ["the time now says AM or PM", nowText("00:05", "12") === "12:05 AM" && nowText("15:05", "12") === "3:05 PM" && nowText("15:05", "24") === "15:05"],
   ["an hour label under the two line now label is left out", !/>1 PM</.test(at(755, "12")) && />13:00</.test(at(755, "24"))],
 );
+checks.push(["a narrow midnight block says AM", blockClock("00:00", "12") === "12 AM" && blockClock("00:00", "24") === "00:00"]);
 let failed = 0;
 for (const [label, pass] of checks) { if (!pass) failed++; print(pass ? "ok  " : "FAIL", label); }
 if (failed) throw new Error(`${failed} failed`);

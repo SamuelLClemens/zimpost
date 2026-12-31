@@ -64,6 +64,20 @@ SAVED = """(async () => {
 
 PAGE = "document.querySelector('.page:not([hidden])')"
 
+SHABBAT = """(async () => {
+  const st = await import('/js/lib/store.js'), layout = st.get('layout');
+  layout.cards[0].config.sets.shabbat = true;
+  layout.cards[0].config.place = {name: 'Testville', lat: 40, lon: 0, country: ''};
+  st.set('layout', layout);
+  return true;
+})()"""
+
+# Every place of the week view that writes a time without being a switch itself.
+CLOCKS = """(() => { const p = document.querySelector('.page:not([hidden])');
+  const all = (s) => [...p.querySelectorAll(s)].map((e) => e.textContent).filter((t) => /\\d/.test(t));
+  return {hours: all('.cw-hr'), now: all('.cw-nowt'), head: all('.cw-h .cal-mk-t'), blocks: all('.cw-ev .cw-tm, .cw-ev .cw-et').filter((t) => /\\d:\\d\\d/.test(t)),
+    labels: [...p.querySelectorAll('.cw-ev[aria-label]')].map((e) => e.getAttribute('aria-label').split(',')[0])}; })()"""
+
 LOOK = """(() => { const p = document.querySelector('.page:not([hidden])'), d = document.documentElement;
   const vis = (e) => e.getClientRects().length > 0;
   const texts = [...p.querySelectorAll('.cal-p, .cw-ev .cw-et, .cw-pill .cw-et')].filter(vis);
@@ -191,6 +205,21 @@ def main():
             wide = cdp.value(f"{PAGE}.querySelector('.cal-grid, .cw').getBoundingClientRect().width")
             c.ok(wide > 900 and m["side"] <= 0, f"{view} at 1440 px fills the page with no sideways scroll", str(wide))
             c.ok(m["cut"] == [] and m["errs"] == [], f"{view} at 1440 px: no name is cut and no script error", str(m["cut"][:5] + m["errs"]))
+
+        cdp.value(SHABBAT, wait=True)
+        for width in (375, 1440):
+            cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=812 if width < 800 else 900, deviceScaleFactor=1, mobile=width < 500)
+            n += 1
+            open_view(cdp, srv, "week", FIVE, n)
+            tap = f"{PAGE}.querySelector('.cal-day-panel .f-tap[data-f=clock]')"
+            was = cdp.value(tap + ".textContent").endswith("M")
+            for twelve in (not was, was):
+                cdp.value(tap + ".click(); true")
+                h.settle(cdp, 400, 5000)
+                m = cdp.value(CLOCKS)
+                right = all(m.values()) and all(x.endswith(("AM", "PM")) == twelve for k in ("hours", "now", "head", "labels") for x in m[k]) and all(("M" in x) == twelve for x in m["blocks"] if " to " in x)
+                c.ok(right, f"week at {width} px: a tapped time turns the whole grid to {'12' if twelve else '24'} hours at once", str(m))
+                c.ok(cdp.value("document.activeElement.dataset.f === 'clock'"), f"week at {width} px: the focus stays on a time switch")
 
         if SHOTS:
             for width, theme in ((375, "dark"), (1440, "light"), (1440, "dark")):

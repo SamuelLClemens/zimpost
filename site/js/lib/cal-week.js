@@ -61,6 +61,7 @@ const p2 = (n) => String(n).padStart(2, "0");
 export const hourLabel = (h, clock) => (h === 0 ? "" : clock === "12" ? `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}` : `${p2(h)}:00`);
 export function blockClock(hhmm, clock) {
   const [h, m] = hhmm.split(":").map(Number);
+  if (clock === "12" && !h && !m) return "12 AM"; // "12:00" alone reads as noon
   return `${clock === "12" ? h % 12 || 12 : p2(h)}:${p2(m)}`;
 }
 

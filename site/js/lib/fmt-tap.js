@@ -144,8 +144,11 @@ export function tapFormats(root, signal) {
     const i = [...root.querySelectorAll(".f-tap")].indexOf(t);
     flip(t.dataset.f);
     repaint();
-    const again = root.querySelectorAll(".f-tap")[i];
-    if (again) again.focus({ preventScroll: true });
+    window.dispatchEvent(new CustomEvent("zim:fmt")); // a card that writes times inside controls draws itself again
+    queueMicrotask(() => { // after the observer above has wrapped what was drawn again
+      const again = root.querySelectorAll(".f-tap")[i];
+      if (again) again.focus({ preventScroll: true });
+    });
   };
   root.addEventListener("click", act, { capture: true, signal });
   root.addEventListener("keydown", (e) => {
