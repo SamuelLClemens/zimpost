@@ -8,6 +8,7 @@ import * as places from "../lib/places.js";
 import { plan } from "../lib/today-rank.js";
 import * as tp from "../lib/today-plan.js";
 import * as log from "../lib/cal-log.js";
+import * as store from "../lib/store.js";
 import { line } from "../lib/line-icons.js";
 import { bind as bindStocks, hasCard as hasStocks } from "../lib/today-stocks.js";
 import { mount as mountQuickAdd } from "../lib/quickadd.js";
@@ -106,6 +107,8 @@ function row(it, today, more, brief) {
 
 export function render(root) {
   root.dataset.screen = "today";
+  const kept = store.get("device.dayClosed"); // a closed day stays closed: nothing shows first (lib/today-close.js)
+  if (kept?.day === log.todayYmd() && !kept.open) root.dataset.closed = "1";
   if (look.get() === "ring") loadRing().catch(() => {}); // ahead of the cards' own files
   let touched = false; // a late ring takes the Line's place only on a page nobody has used
   for (const type of ["pointerdown", "keydown", "input", "click", "wheel"]) window.addEventListener(type, () => { touched = true; }, { once: true, capture: true, passive: true });
@@ -129,6 +132,7 @@ export function render(root) {
     <section class="now" aria-labelledby="now-t" data-state="loading"><div class="now-body"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="day-host"></div></div></section>
     <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><p class="nx-hint" hidden>${esc(t("today.tickHint"))}</p><ul class="card nx"></ul></section>
     <div class="day day-under" data-no-units></div>
+    <div class="close-day"${now0.getHours() < 18 ? " hidden" : ""}></div>
     <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section>
     <section class="sec" hidden><details class="later eve"><summary><span class="later-n">${esc(t("today.tonight"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section></div>`;
   const cardsHead = document.createElement("h2");
@@ -237,6 +241,7 @@ export function render(root) {
   let last = { tasks: [], events: [], loaded: false };
   const eve = top.querySelector(".eve");
   let acts = null; // the answers on a task (lib/today-day.js), loaded after the first paint
+  let closer = null; // "Close the day" in the evening (lib/today-close.js), the same
 
   const paint = (data) => {
     if (!alive()) return;
@@ -245,6 +250,7 @@ export function render(root) {
     const acted = held ? `[data-act="${held.dataset.act}"]` : "";
     const nth = fold ? [...fold.querySelectorAll(acted)].indexOf(held) : -1;
     if (data) last = { ...data, loaded: true };
+    closer?.sync(last);
     const now = new Date();
     const today = log.ymd(now);
     // Today's timed events stand in the ring's sheet: not said twice.
@@ -295,6 +301,11 @@ export function render(root) {
     paint();
     return acts;
   }, () => null);
+  import("../lib/today-close.js").then((m) => {
+    if (!alive()) return;
+    closer = m.mount({ root, host: top.querySelector(".close-day"), alive, paint });
+    closer.sync(last);
+  }, () => { delete root.dataset.closed; });
   const tap = (event) => {
     const btn = event.target.closest("button[data-act]");
     if (btn) ready.then((m) => m && m.click(btn));
