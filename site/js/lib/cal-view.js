@@ -96,7 +96,10 @@ export function fitGrid(scope, { clock, range }) {
     const name = el.querySelector(".cw-et");
     if (el.dataset.fit === "bar") { name.textContent = nameOr(it, width, bar, short, 1).text; continue; }
     const label = blockText(it, { width, height: el.clientHeight, measure, clock: short, lineH: parseFloat(s.lineHeight) || LINE });
-    name.textContent = label.text;
+    // At large text a name that does not fit is cut with an ellipsis, so the block still says what it is.
+    const cut = label.kind !== "name" && parseFloat(getComputedStyle(document.documentElement).fontSize) > 20;
+    name.textContent = cut ? it.title : label.text;
+    name.classList.toggle("cw-cut", cut);
     const line = el.querySelector(".cw-tm");
     const long = el.dataset.end && toMin(el.dataset.end) > toMin(el.dataset.t) ? range(el.dataset.t, el.dataset.end) : "";
     line.textContent = !label.showTime ? "" : [long, range(el.dataset.t)].find((x) => x && measure(x) <= width) || "";

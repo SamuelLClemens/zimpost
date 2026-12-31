@@ -6,7 +6,8 @@ Checks: on the Stocks and Sports card pages the ring stays inside the card heade
 sun" is off at first, darkens the page after sunset at the first weather place, stays after a reload, and hands the
 look back to the phone when switched off; no light frame on a dark reload; Phone Checkup follows; a search for "dark"
 finds the switch; each temperature on the Today tile is its own switch; at 200% text a place name stays readable, a calendar entry has room and
-the view and month buttons stay inside the card. Places are invented; every /api call fails in the page.
+the view and month buttons stay inside the card, a time-grid title stays in its block; at 100% the Budget
+month buttons share one row. Places are invented; every /api call fails in the page.
 """
 import os
 import shutil
@@ -129,11 +130,19 @@ def main():
         cdp.value(f"{TEMPS}[0].click(); true")
         h.wait_for(cdp, f"{TEMPS}.length >= 3 && {TEMPS}.every((e) => e.textContent === '°F')")
         c.ok(cdp.value("document.querySelector('.wcard[data-type=weather]').dataset.collapsed") == "1", "a tap switches the unit and leaves the tile closed")
+        cdp.value(TILE.replace("mk('weather')", "mk('budget')"), wait=True)
+        go("c/c-budget", "!!document.querySelector('.bud-month')")
+        got = cdp.value("[...document.querySelectorAll('.bud-month button')].map((e) => Math.round(e.getBoundingClientRect().top))")
+        c.ok(len(got) == 2 and got[0] == got[1], "Budget: Prev and Next share one row", str(got))
         cdp.value(TILE.replace("mk('weather')", "mk('calendar')"), wait=True)
         cdp.call("Page.setFontSizes", fontSizes={"standard": 32, "fixed": 26})
         go("c/c-calendar", "!!document.querySelector('.cal-day-panel .cal-body')")
         got = cdp.value(ROWS)
         c.ok(got[0] >= 150 and got[1] == [], "200% text: a calendar entry has room and every calendar button stays in the card", str(got))
+        h.wait_for(cdp, "[...document.querySelectorAll('.cw-ev .cw-et')].some((e) => e.textContent)")
+        got = cdp.value("""[...document.querySelectorAll('.cw-ev .cw-et')].map((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(), b = e.closest('.cw-ev').getBoundingClientRect();
+          return parseFloat(s.lineHeight) >= parseFloat(s.fontSize) && r.bottom <= b.bottom + 1 && r.right <= b.right + 1 && (e.scrollWidth <= e.clientWidth || s.textOverflow === 'ellipsis'); })""")
+        c.ok(got and all(got), "200% text: a time-grid title stays in its block, cut with an ellipsis", str(got))
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()
