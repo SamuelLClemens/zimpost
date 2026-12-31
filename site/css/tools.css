@@ -1,6 +1,7 @@
 /* Tools card (slice E4). Colours from tokens.css only. */
 .tl-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-.tl-tab.is-on, .tl-b.is-on { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent); }
+/* DS-2C: orange is only the one main button. An open tab or a chosen value has a tint and a dark edge. */
+.tl-tab.is-on, .tl-b.is-on { background: var(--tint-today); color: var(--text); border: 2px solid var(--text); }
 .tl-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-2) var(--sp-3); align-items: center; margin-bottom: var(--sp-3); }
 .tl input, .tl select, .tl textarea { box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }
 .tl textarea { padding: var(--sp-2) var(--sp-3); margin-top: var(--sp-1); resize: vertical; }
@@ -14,5 +15,5 @@
 .tl-chip { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-chip); background: var(--text); color: var(--on-stripe); }
 .tl-chip svg { width: 16px; height: 16px; }
 .tl-chip svg * { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
-.tl-panel { padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-ctl); }
-.tl-out { padding: var(--sp-2) var(--sp-3); background: var(--surface); border-radius: var(--r-ctl); }
+.tl-panel { padding: var(--sp-3); }
+.tl-out { padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-ctl); }

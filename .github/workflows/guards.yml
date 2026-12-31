@@ -232,6 +232,11 @@ jobs:
           python3 -I scripts/browser/test_sports_card.py
           RTL=1 python3 -I scripts/browser/test_sports_card.py
           WIDTH=1280 python3 -I scripts/browser/test_sports_card.py
+      - name: Stocks, Sports and Tools (DS-2C, fresh, old and missing data, one sheet, one main button per tool, 375 and 1440 px, light and dark)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_more_cards.py
+          WIDTH=1440 python3 -I scripts/browser/test_more_cards.py
       - name: App search (375 px, right to left, 1280 px)
         if: always()
         run: |

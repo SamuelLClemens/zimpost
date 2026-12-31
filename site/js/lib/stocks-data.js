@@ -95,8 +95,9 @@ export function fmtChange(item) {
 }
 
 export function asOf(ms) {
-  return new Date(ms).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(ms).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
+
 
 // Today's range as a bar: low to high, with marks for open and now. Plain data, labelled.
 export function rangeSvg(item) {
