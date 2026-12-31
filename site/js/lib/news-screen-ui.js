@@ -7,12 +7,17 @@ import { label } from "./news-group.js";
 import { typeOf } from "./news-sections.js";
 import { ago } from "./news-feed.js";
 import { safePicture } from "./daily.js";
+import { drawnSvg, drawnKind } from "./news-pics.js";
 
 const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
 
+// Our own drawn picture, in the same box as a photo or a map, with a caption that says what it is.
+const drawn = (feedId) => `<div class="nws-slot" data-state="drawn">${drawnSvg(drawnKind(feedId))}</div>`;
+const drawnCap = (noPlace) => `<p class="nws-cap"><span class="nws-cap-l"><span class="nws-cap-e">${esc(t("news.pic.drawnCap"))}</span></span>${noPlace ? `<span class="nws-cap-l"><span class="nws-cap-e">${esc(t("news.pic.none"))}</span></span>` : ""}</p>`;
+
 // lead: the first story of the Top list is drawn larger (look D, 22 px); the others keep the body size.
-// slot (ZP-NEWS-IMG): undefined draws no picture area (text-only, or the place index did not load); "none" draws the
-// quiet note of a story that names no place; an object { key, owner } draws a picture slot of its final size with its
+// slot (ZP-NEWS-IMG): undefined draws no picture area (text-only); "none" (names no place) and "plain" (the place
+// index did not load) draw our own picture; an object { key, owner } draws a picture slot of its final size with its
 // two-line caption below it, which news-pics.js fills. The lead's picture sits above its text, full width; the
 // others sit right of it, and the caption runs under the whole row.
 export function rowHtml(g, now = Date.now(), hasMap = false, lead = false, slot = undefined) {
@@ -21,16 +26,16 @@ export function rowHtml(g, now = Date.now(), hasMap = false, lead = false, slot 
   const lb = label(g);
   const type = typeOf(s);
   const count = lb.kind === "reported" ? t("news.reportedBy", { n: lb.n }) : t("news.singleSource");
-  const box = slot && slot !== "none" ? `<div class="nws-slot" data-state="wait" data-owner="${slot.owner ? "1" : "0"}"></div>` : "";
-  const cap = box ? `<p class="nws-cap"></p>` : "";
-  const note = slot === "none" ? `<p class="nws-nopic">${esc(t("news.pic.none"))}</p>` : "";
+  const own = typeof slot === "string";
+  const box = own ? drawn(s.feed) : slot ? `<div class="nws-slot" data-state="wait" data-owner="${slot.owner ? "1" : "0"}"></div>` : "";
+  const cap = own ? drawnCap(slot === "none") : box ? `<p class="nws-cap"></p>` : "";
   return `<li class="nws-story${lead ? " nws-lead" : ""}" data-link="${esc(s.link)}">
     ${lead ? box + cap : ""}<div class="nws-row"><div class="nws-txt">
     <p class="nws-meta"><button class="nws-outlet" type="button" data-feed="${esc(s.feed)}" aria-label="${esc(t("news.about", { outlet: f.outlet }))}">${esc(f.outlet)}</button>${s.time ? `<span>${esc(ago(s.time, now))}</span>` : ""}<span>${esc(count)}</span>${type ? `<span class="nws-type">${esc(type)}</span>` : ""}</p>
     <h3 class="nws-title">${link(s.link, s.title)}</h3>
     ${s.summary ? `<p class="nws-sum" title="${esc(s.summary)}">${esc(s.summary)}</p>` : ""}
     <p class="nws-acts"><button class="btn-quiet nws-detail-btn" type="button" data-detail="${esc(s.link)}">${esc(t("news.details"))}</button>${hasMap ? `<button class="btn-quiet nws-map-btn" type="button" data-map="${esc(s.link)}" aria-expanded="false">${esc(t("news.map"))}</button>` : ""}</p>
-    </div>${lead ? "" : box}</div>${lead ? "" : cap}${note}
+    </div>${lead ? "" : box}</div>${lead ? "" : cap}
     <div class="nws-map" hidden></div>
   </li>`;
 }
@@ -61,7 +66,8 @@ export function placePicHtml(raw, name) {
   return `<figure class="nws-pic"><img src="${esc(p.image)}" alt="${esc(t("news.photoAlt", { name }))}"><figcaption>${esc(t("news.photoCaption", { name }))} ${esc(credit)}${p.page ? ` . ${link(p.page, t("news.commons"))}` : ""}</figcaption></figure>`;
 }
 
-export function savedHtml(list) {
+// A saved story keeps no summary or place, so its picture is always our own drawing.
+export function savedHtml(list, pictures = true) {
   if (!list.length) return `<p class="nws-note">${esc(t("news.savedEmpty"))}</p>`;
-  return `<ol class="nws-list">${list.map((r) => `<li class="nws-story"><p class="nws-meta">${esc(r.outlet || "")}</p><h3 class="nws-title">${link(r.url, r.title)}</h3>${r.note ? `<p class="nws-sum">${esc(t("news.yourNote", { note: r.note }))}</p>` : ""}</li>`).join("")}</ol>`;
+  return `<ol class="nws-list">${list.map((r) => `<li class="nws-story"><div class="nws-row"><div class="nws-txt"><p class="nws-meta">${esc(r.outlet || "")}</p><h3 class="nws-title">${link(r.url, r.title)}</h3>${r.note ? `<p class="nws-sum">${esc(t("news.yourNote", { note: r.note }))}</p>` : ""}</div>${pictures ? drawn("") : ""}</div>${pictures ? drawnCap(false) : ""}</li>`).join("")}</ol>`;
 }

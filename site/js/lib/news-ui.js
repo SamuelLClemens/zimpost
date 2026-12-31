@@ -53,7 +53,7 @@ export function tipHtml(kind, g, updated) {
 export function whyHtml(g, prefs, ctx) {
   const s = g.lead;
   return `<h3 class="nw-sheet-title">Why this story</h3>
-    <ul class="nw-why">${why(g, prefs, ctx).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+    <ul class="nw-why">${[...(prefs.learned ? [] : ["The list is newest first"]), ...why(g, prefs, ctx)].map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
     <p class="nw-fine">Worked out on this phone. What you read never leaves it.</p>
     <div class="nw-sheet-row">
       <button class="btn-quiet" type="button" data-act="less-sheet" data-link="${esc(s.link)}">Less like this</button>
@@ -66,6 +66,8 @@ export function manageHtml(prefs) {
   const list = rows(prefs);
   const hidden = prefs.hidden;
   return `<h3 class="nw-sheet-title">What Zimpost has learned</h3>
+    <p class="nw-fine">The News card shows the newest stories first. Switch this on to order it by what you liked.</p>
+    <div class="nw-sheet-row"><button class="btn-quiet nw-act" type="button" data-act="learned" aria-pressed="${prefs.learned === true}">Order by what I liked: ${prefs.learned ? "on" : "off"}</button></div>
     ${list.length ? `<ul class="nw-learn">${list.map((r) => `<li><span>${esc(r.kind)}: <strong>${esc(r.name)}</strong> <span class="nw-fine">${r.weight > 0 ? "more" : "less"} (${r.weight > 0 ? "+" : ""}${r.weight})</span></span>
       <button class="btn-quiet nw-act" type="button" data-act="reset-one" data-bucket="${esc(r.bucket)}" data-key="${esc(r.key)}" aria-label="Reset ${esc(r.name)}">Reset</button></li>`).join("")}</ul>` : '<p class="nw-note">Nothing learned yet. Use More and Less on a story.</p>'}
     ${hidden.length ? `<h3 class="nw-sub">Hidden sources</h3><ul class="nw-learn">${hidden.map((k) => `<li><span>${esc((OUTLETS[k] || { outlet: k }).outlet)}</span>
@@ -74,13 +76,14 @@ export function manageHtml(prefs) {
 }
 
 // A bottom sheet as a modal dialog inside `host`. onClick gets every button press inside it and the dialog itself.
-export function openSheet(host, ariaLabel, html, onClick) {
+// onClose runs when the person closes it (Close, backdrop or Escape), to give the keyboard focus back.
+export function openSheet(host, ariaLabel, html, onClick, onClose) {
   host.querySelectorAll("dialog.nw-sheet").forEach((d) => { d.close?.(); d.remove(); });
   const dlg = document.createElement("dialog");
   dlg.className = "nw-sheet";
   dlg.setAttribute("aria-label", ariaLabel);
   dlg.innerHTML = `${html}<button class="btn-quiet nw-sheet-close" type="button">Close</button>`;
-  const done = () => { if (dlg.open) dlg.close(); dlg.remove(); };
+  const done = () => { if (dlg.open) dlg.close(); dlg.remove(); if (onClose) onClose(); };
   dlg.addEventListener("click", (e) => {
     if (e.target === dlg) { done(); return; }
     const b = e.target.closest("button");
@@ -88,7 +91,7 @@ export function openSheet(host, ariaLabel, html, onClick) {
     if (b.classList.contains("nw-sheet-close")) { done(); return; }
     if (onClick) onClick(b, dlg, done);
   });
-  dlg.addEventListener("cancel", () => dlg.remove());
+  dlg.addEventListener("cancel", (e) => { e.preventDefault(); done(); });
   host.appendChild(dlg);
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
   const first = dlg.querySelector("a, button");

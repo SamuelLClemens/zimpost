@@ -6,14 +6,14 @@ The server side is stood in by a fetch stub (feeds and /api/placepic, no network
 multi-colour PNGs made here with zlib; the map files are the real ones in site/data/maps.
 Fixture: 14 stories name 13 different places (Kenya twice, Ukraine with a disputed area) and one names none.
 Checks (each width, light): every story with a place shows a photo (author, licence, Commons link, "not of the event")
-or a map; the story with no place shows the quiet tile; a null picture falls back to the map; a place asked once, at
+or a map; the story with no place shows our own drawing; newest first; a null picture falls back to the map; a place asked once, at
 most 10 requests (My places counts); one slot per story of its final size and a caption of a fixed height; the lead
 is 16:9 and the others are thumbnails with the caption under the row; the second story of a place shows the map;
 focus survives a picture arriving; search and tab changes make no request and keep the pictures; no sideways scroll,
 no request to another origin, no console or CSP error.
 Other page loads: delayed answers with scrolling (layout shift 0.001 or less; an unsized slot measures 0.003), a 429 (the queue stops and every story
 still shows its map), text-only (no slot, no placepic, no country map file; turning it off brings pictures back), and
-no place index (the stories still show, with no pictures). Dark mode runs the main load again for the proof picture.
+no place index (the stories show with our drawings). Dark mode runs the main load again for the proof picture.
 """
 import base64
 import json
@@ -156,7 +156,8 @@ def main_checks(cdp, srv, c, width, dark, shots):
     c.ok(bool(ok), "stories show on #/news")
     n_story = cdp.value("document.querySelectorAll('.nws-story').length")
     c.ok(n_story == len(ITEMS), "every story of the fixture shows", str(n_story))
-    c.ok(cdp.value("document.querySelectorAll('.nws-slot').length") == len(ITEMS) - 1, "every story with a place has a picture slot (the one without has none)")
+    c.ok(cdp.value("document.querySelectorAll('.nws-slot').length") == len(ITEMS), "every story has a picture slot")
+    c.ok(cdp.value("document.querySelectorAll('.nws-slot[data-state=drawn] svg.nws-draw').length") == 1, "only the story with no place shows our own drawing")
     # Pictures arrive as the screen is scrolled.
     h.wait_for(cdp, "window.__pp.length > 0", timeout=10)
     first_focus = cdp.value("(() => { const b = document.querySelector('.nws-outlet'); window.__f = b; b.focus(); return document.activeElement === b; })()")
@@ -164,7 +165,7 @@ def main_checks(cdp, srv, c, width, dark, shots):
     scroll_through(cdp)
     c.ok(bool(filled(cdp)), "every slot ends as a photo or a map (none stays blank)", str(cdp.value(STATES)))
     states = cdp.value(STATES)
-    c.ok(set(states) <= {"photo", "map"}, "slot states are photo or map only", str(states))
+    c.ok(set(states) <= {"photo", "map", "drawn"} and states.count("drawn") == 1, "slot states are photo, map or our own drawing", str(states))
     c.ok(states.count("photo") >= 5 and states.count("map") >= 3, "a mix of photos and maps", f"{states.count('photo')} photos, {states.count('map')} maps")
     c.ok(cdp.value("document.activeElement === window.__f && window.__f.isConnected") is True, "focus on a story button survived the pictures arriving")
     # Requests: one per place, ten at most, My places counted.
@@ -194,10 +195,13 @@ def main_checks(cdp, srv, c, width, dark, shots):
     c.ok(ukr and ukr[2] is True, "the Map button is kept beside the picture", str(ukr))
     kenya = cdp.value("[...document.querySelectorAll('.nws-story')].filter((l) => l.textContent.includes('Kenya')).map((l) => l.querySelector('.nws-slot').dataset.state)")
     c.ok(len(kenya) == 2 and kenya.count("map") >= 1 and kenya.count("photo") <= 1, "the second story of a place shows the map, not a second photo", str(kenya))
-    # No place: the quiet tile, no slot.
-    tile = cdp.value("[...document.querySelectorAll('.nws-nopic')].map((e) => e.textContent)")
-    c.ok(tile == ["No place named in this story, so no picture."], "the story with no place shows the quiet tile", str(tile))
-    c.ok(cdp.value("(() => { const li = [...document.querySelectorAll('.nws-story')].find((l) => l.textContent.includes('Central bank')); return li.querySelector('.nws-slot') === null && li.querySelector('.nws-cap') === null; })()") is True, "...and no slot or caption")
+    # No place: our own drawing, and the caption says what it is.
+    own = cdp.value("(() => { const li = [...document.querySelectorAll('.nws-story')].find((l) => l.textContent.includes('Central bank')); return [li.querySelector('.nws-slot').dataset.state, li.querySelector('.nws-cap').textContent]; })()")
+    c.ok(own == ["drawn", "Drawing by Zimpost, not a photo.No place named in this story."], "the story with no place shows our drawing and says so", str(own))
+    # Newest first: the fixture's dates run down the list, one hour apart.
+    order = cdp.value("[...document.querySelectorAll('.nws-title a')].map((a) => +a.href.split('/a').pop())")
+    c.ok(order == sorted(order), "stories are newest first", str(order))
+    c.ok(cdp.value("document.querySelector('.nws-end-t').textContent").startswith("That is today's news."), "the list ends with its end line")
     # Layout: the lead is 16:9 and full width, thumbnails are 112 px (160 on a wide screen), captions never overlap.
     lay = cdp.value("""(() => {
       const r = (e) => { const b = e.getBoundingClientRect(); return {l: b.left, t: b.top + scrollY, w: b.width, h: b.height, b: b.bottom + scrollY}; };
@@ -294,12 +298,12 @@ def run(width, dark, shots, full):
             # No place index: stories show, no pictures, no request.
             go(cdp, srv, "noindex", tag="n")
             h.settle(cdp, 600, 8000)
-            c.ok(cdp.value("document.querySelectorAll('.nws-story').length") == len(ITEMS) and cdp.value("document.querySelectorAll('.nws-slot, .nws-nopic, .nws-cap').length") == 0, "no place index: the stories show with no pictures and no tile")
+            c.ok(cdp.value("document.querySelectorAll('.nws-story').length") == len(ITEMS) and cdp.value("document.querySelectorAll('.nws-slot[data-state=drawn]').length") == len(ITEMS), "no place index: every story shows our own drawing")
             c.ok(cdp.value("window.__pp.filter((p) => p !== 'Geneva').length") == 0, "no place index: no story photo is asked for", str(cdp.value("window.__pp")))
             # Text-only: nothing asked for; turning it off brings the pictures back.
             go(cdp, srv, "", text_only=True, tag="t")
             scroll_through(cdp, 200)
-            c.ok(cdp.value("document.querySelectorAll('.nws-slot, .nws-nopic, .nws-cap, img').length") == 0, "text-only: no slot, no tile, no picture")
+            c.ok(cdp.value("document.querySelectorAll('.nws-slot, .nws-cap, img').length") == 0, "text-only: no slot, no tile, no picture")
             bad = cdp.value("window.__reqs.filter((r) => r[0].startsWith('/api/placepic') || /\\/data\\/maps\\/[a-z]{2}\\.json/.test(r[0])).length + performance.getEntriesByType('resource').filter((e) => /\\/data\\/maps\\/[a-z]{2}\\.json/.test(e.name)).length")
             c.ok(bad == 0, "text-only: no placepic request and no country map file", str(bad))
             cdp.value("document.querySelector('.nws-text').click(); true")
