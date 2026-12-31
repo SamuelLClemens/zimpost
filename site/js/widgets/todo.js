@@ -76,7 +76,8 @@ export async function render(host, ctx) {
     const open = items.filter((t) => !t.done);
     const dueNow = open.filter((t) => t.due && t.due <= now).length;
     const extra = (x) => (x.due && !x.done ? `<span class="td-due">${esc(dueLabel(x, now))}</span>` : "");
-    const body = items.length ? listHtml("td", list, extra, openId, foldOpen) : '<p class="wcard-note">No tasks yet. Type one and tap Add.</p>';
+    const empty = !items.length ? "No tasks yet. Type one and tap Add." : open.length ? "" : "All done. Type a new task and tap Add.";
+    const body = (empty ? `<p class="wcard-note">${empty}</p>` : "") + listHtml("td", list, extra, openId, foldOpen);
     const done = items.filter((t) => t.done).length;
     const bell = notifySupported() ? `<label class="td-bell"><input type="checkbox" data-act="bell"${ctx.device.get("notify") && notifyGranted() ? " checked" : ""}> <span>Notify me when tasks are due</span></label>` : "";
     root.innerHTML = `<form class="td-add${fresh ? " is-fresh" : ""}" autocomplete="off">

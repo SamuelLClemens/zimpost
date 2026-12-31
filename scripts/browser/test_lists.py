@@ -122,6 +122,35 @@ SNACK = """(() => {
     bottom: Math.round(r.bottom), barTop: Math.round(bar.top), W: innerWidth, left: Math.round(r.left), right: Math.round(r.right), role: s.getAttribute('role') };
 })()"""
 
+# DS-2A: the rows, ticks and sheet of Today on the three lists.
+DS = """(() => {
+  const p = __t.page();
+  const row = p.querySelector('[data-cid=c-todo] .lr:not(.is-done)');
+  const sheet = p.querySelector('[data-cid=c-todo] .lr-sheet');
+  const chip = row.querySelector('.lr-chip'), t = row.querySelector('.lr-t').getBoundingClientRect(), box = row.querySelector('.lr-box').getBoundingClientRect(), c = chip && chip.getBoundingClientRect();
+  const probe = document.createElement('i'); probe.style.color = 'var(--up)'; document.body.append(probe); const up = getComputedStyle(probe).color; probe.remove();
+  const done = p.querySelector('[data-cid=c-todo] .lr.is-done .lr-box');
+  return { chip: chip ? __t.box(chip) : null, order: c ? (document.documentElement.dir === 'rtl' ? c.left >= t.right - 1 && t.left >= box.right - 1 : c.right <= t.left + 1 && t.right <= box.left + 1) : false,
+    size: getComputedStyle(row.querySelector('.lr-t')).fontSize, radius: sheet ? getComputedStyle(sheet).borderTopLeftRadius : '', lift: sheet ? getComputedStyle(sheet).boxShadow : '',
+    done: done ? getComputedStyle(done, '::before').backgroundColor === up : null };
+})()"""
+
+FILL = """(async (cid, words) => {
+  const host = () => __t.page().querySelector('[data-cid=' + cid + ']');
+  for (const w of words) {
+    const n = host().querySelectorAll('.lr').length;
+    const f = host().querySelector('form'), i = f.querySelector('input[type=text]');
+    i.value = w; i.dispatchEvent(new Event('input', {bubbles: true}));
+    f.requestSubmit();
+    for (let k = 0; k < 200 && host().querySelectorAll('.lr').length === n; k++) await __t.sleep(20);
+  }
+  return host().querySelectorAll('.lr').length;
+})"""
+
+# Parts of a row that stick out of their card (long words, many rows).
+OUT = """(() => [...__t.page().querySelectorAll('.lr *, .nts-item *')].filter((e) => { const r = e.getBoundingClientRect(), c = e.closest('.wcard').getBoundingClientRect(); return r.width && (r.left < c.left - 1 || r.right > c.right + 1); }).map((e) => e.className).slice(0, 5))()"""
+
+
 def key(cdp, name, code, vk, text=""):
     cdp.call("Input.dispatchKeyEvent", type="keyDown", key=name, code=code, windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk, text=text)
     cdp.call("Input.dispatchKeyEvent", type="keyUp", key=name, code=code, windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk)
@@ -288,6 +317,7 @@ def main():
 
         # ---- Lists ----
         go(cdp, "/lists", 1100)
+        shoot(cdp, shots, f"{tag}-lists-empty")
         for word in ("Alpha task", "Beta task", "Gamma task"):
             cdp.value(f"({ADD_ITEM})('c-todo', {word!r})", wait=True)
         for word in ("Milk", "Bread"):
@@ -327,6 +357,11 @@ def main():
         c.ok(cdp.value("__t.page().querySelector('.lr-fold').open") is True, "the fold stays open across a repaint")
         m = cdp.value(LISTS)
         c.ok(m["doneContrast"] >= 4.5, "a finished item keeps 4.5:1", str(m["doneContrast"]))
+        d = cdp.value(DS)
+        c.ok(d["chip"] == [40, 40] and d["order"], "a row is a 40 px round chip, then the words, then the tick", str(d))
+        c.ok(d["size"] == "17px" and d["radius"] == "24px" and d["lift"] != "none", "title 17 px on one lifted sheet with 24 px top corners", str(d))
+        c.ok(d["done"] is True, "a done tick is filled with the done colour", str(d))
+        shoot(cdp, shots, f"{tag}-lists-5")
 
         # Remove, then Undo (Delete by keyboard, Undo by tap).
         n0 = cdp.value("__t.page().querySelectorAll('[data-cid=c-shopping] .lr').length")
@@ -470,6 +505,41 @@ def main():
         c.ok(cdp.value("[...__t.page().querySelectorAll('input')].some((i) => i.value === 'half-typed-task')"), "text typed in the add line is still there after a tab switch")
         c.ok(cdp.value("!!__t.page().querySelector('[data-cid=c-todo] [data-dirty]')"), "the add line counts as unsaved for the update check")
         shoot(cdp, shots, f"{tag}-lists")
+
+        # ---- DS-2A: all done says what to do; 100 rows, long words, Hebrew; notes rows and Undo ----
+        for n in range(8):
+            if not cdp.value("(() => { const b = __t.page().querySelector('[data-cid=c-todo] .lr:not(.is-done) .lr-box'); if (b) b.click(); return !!b; })()"):
+                break
+            cdp.sleep(350)
+        c.ok("Type a new task" in cdp.value("__t.page().querySelector('[data-cid=c-todo]').textContent"), "with every task done the card says what to do")
+        words = ["W" * 90, "\u05dc\u05e7\u05e0\u05d5\u05ea \u05d7\u05dc\u05d1 \u05d5\u05dc\u05d7\u05dd"] + [f"Item {i}" for i in range(95)]
+        n = cdp.value(f"({FILL})('c-shopping', {words!r})", wait=True)
+        c.ok(n == 100, "100 shopping rows", str(n))
+        c.ok(cdp.value("document.documentElement.scrollWidth") <= cdp.value("innerWidth") and cdp.value(OUT) == [], "100 rows, long words and Hebrew stay inside the card", str(cdp.value(OUT)))
+        cdp.value("__t.page().querySelector('[data-cid=c-shopping]').scrollIntoView(); true")
+        shoot(cdp, shots, f"{tag}-lists-100")
+        cdp.value("""(async () => { const st = await import('/js/lib/store.js'); const l = st.get('layout'); l.cards.unshift({cid: 'c-notes', pieceId: null, type: 'notes', collapsed: false, size: 'compact', span: 1, config: {}}); st.set('layout', l); return true; })()""", wait=True)
+        cdp.call("Page.navigate", url=srv.url + "?s=4#/lists")
+        h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) [data-cid=c-notes] [data-act=new]')")
+        cdp.value(HELP)
+        notes = "__t.page().querySelector('[data-cid=c-notes] %s')"
+        c.ok("Tap New note" in cdp.value("__t.page().querySelector('[data-cid=c-notes]').textContent"), "an empty notes card says what to do")
+        c.ok(cdp.value("__t.page().querySelector('[data-cid=c-notes] .nts [data-act]').dataset.act") == "new", "New note leads the card")
+        click(cdp, notes % "[data-act=new]")
+        until(cdp, "!!" + notes % "textarea")
+        cdp.value("(() => { const a = %s; a.value = 'Plumber\\n' + 'x'.repeat(120); a.dispatchEvent(new Event('input', {bubbles: true})); return true; })()" % (notes % "textarea"))
+        click(cdp, notes % "[data-act=done]")
+        c.ok(until(cdp, "!!" + notes % ".nts-item .lr-chip") and cdp.value("getComputedStyle(%s).fontSize" % (notes % ".nts-t")) == "17px" and bool(cdp.value("!!" + notes % ".lr-sheet")), "a note is a plan row on the sheet")
+        c.ok(cdp.value(OUT) == [] and cdp.value("document.documentElement.scrollWidth") <= cdp.value("innerWidth"), "a long note line stays inside the card", str(cdp.value(OUT)))
+        cdp.value("__t.page().querySelector('[data-cid=c-notes]').scrollIntoView(); true")
+        shoot(cdp, shots, f"{tag}-notes")
+        click(cdp, notes % ".nts-item")
+        until(cdp, "!!" + notes % "[data-act=del]")
+        click(cdp, notes % "[data-act=del]")
+        click(cdp, notes % "[data-act=del]")
+        c.ok(until(cdp, "!!" + notes % "[data-act=undo]"), "a deleted note offers Undo")
+        click(cdp, notes % "[data-act=undo]")
+        c.ok(until(cdp, "!!" + notes % ".nts-item") and "Plumber" in cdp.value("__t.page().querySelector('[data-cid=c-notes]').textContent"), "Undo brings the note back")
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

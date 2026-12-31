@@ -6,6 +6,7 @@ import { esc } from "../lib/dom.js";
 import * as nd from "../lib/note-doc.js";
 import { saveText, stamp } from "../lib/download.js";
 import * as rc from "../lib/recorder.js";
+import { chipHtml } from "../lib/list-row.js";
 
 export const manifest = {
   id: "notes",
@@ -79,8 +80,8 @@ export async function render(host, ctx) {
       const voice = nc ? `<span class="nts-tag">${nc} voice note${nc === 1 ? "" : "s"}</span>` : "";
       const head = n.text.trim() ? nd.title(n.text) : (nc ? "Voice note" : "Empty note");
       return `<li><button class="nts-item" type="button" data-act="open" data-id="${esc(n.id)}">
-        ${copy}${voice}<strong class="nts-t">${esc(head)}</strong>${pre ? `<span class="nts-p">${esc(pre)}</span>` : ""}
-        <span class="nts-when">${esc(nd.when(n.updated))}</span></button></li>`;
+        ${chipHtml}<span class="nts-main">${copy}${voice}<strong class="nts-t" dir="auto">${esc(head)}</strong>${pre ? `<span class="nts-p" dir="auto">${esc(pre)}</span>` : ""}
+        <span class="nts-when">${esc(nd.when(n.updated))}</span></span></button></li>`;
     }).join("");
     const more = notes.length > SHORT
       ? `<button class="btn-quiet nts-more" type="button" data-act="all">${st.all ? "Show fewer" : `Show all ${notes.length}`}</button>` : "";
@@ -95,9 +96,10 @@ export async function render(host, ctx) {
     const rm = cur && !cur.preset
       ? `<button class="btn-quiet" type="button" data-act="rmfolder">${st.rmFolder ? "Tap to remove (notes move to Notes)" : "Remove folder"}</button>` : "";
     const undo = st.undo ? `<p class="nts-undo" role="status">Note deleted. <button class="btn-quiet" type="button" data-act="undo">Undo</button></p>` : "";
-    root.innerHTML = `${bar}${form}${info}<div class="nts-top"><button class="btn" type="button" data-act="new">New note</button>
-      <button class="btn-quiet" type="button" data-act="export"${notes.length ? "" : " disabled"}>Export</button>${rm}</div>${undo}
-      ${rows ? `<ul class="nts-list">${rows}</ul>${more}` : '<p class="wcard-note">No notes here yet. Tap New note to write one.</p>'}`;
+    // New note leads; Export and the folder's remove button are the quiet tools under the list.
+    root.innerHTML = `<div class="nts-top"><button class="btn" type="button" data-act="new">New note</button></div>${bar}${form}${info}${undo}
+      ${rows ? `<div class="lr-sheet"><ul class="nts-list">${rows}</ul>${more}</div>` : '<p class="wcard-note">No notes here yet. Tap New note to write one.</p>'}
+      <div class="nts-tools"><button class="btn-quiet" type="button" data-act="export"${notes.length ? "" : " disabled"}>Export</button>${rm}</div>`;
     dirty(false);
     if (st.adding) { const f = root.querySelector(".nts-fform input"); if (f) f.focus(); }
   }
