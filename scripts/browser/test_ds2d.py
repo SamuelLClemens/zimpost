@@ -4,7 +4,8 @@
 Run: python3 -I scripts/browser/test_ds2d.py   (needs Chrome; WIDTH=1440)
 Checks: on the Stocks and Sports card pages the ring stays inside the card header and touches no control; "Dark by the
 sun" is off at first, darkens the page after sunset at the first weather place, stays after a reload, and hands the
-look back to the phone when switched off. Places are invented; every /api call fails in the page.
+look back to the phone when switched off; no light frame on a dark reload; Phone Checkup follows; a search for "dark"
+finds the switch; each temperature on the Today tile is its own switch; at 200% text a place name stays readable. Places are invented; every /api call fails in the page.
 """
 import os
 import shutil
@@ -14,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness as h
+import today_fixture as fx
 
 STUB = """(() => {
   const real = window.fetch.bind(window);
@@ -45,6 +47,19 @@ BG = "getComputedStyle(document.body).backgroundColor"
 LIGHT, DARK = "rgb(247, 246, 242)", "rgb(11, 15, 24)"
 
 
+# Every body colour painted while the page loads.
+FRAMES = """window.__bg = []; (function f() {
+  if (document.body && document.styleSheets.length) { const b = getComputedStyle(document.body).backgroundColor; if (window.__bg.at(-1) !== b) window.__bg.push(b); }
+  if (performance.now() < 3000) requestAnimationFrame(f);
+})()"""
+
+TILE = fx.SETUP.split("  const mk")[0] + """
+  const mk = (t) => ({cid: 'c-' + t, pieceId: null, type: t, collapsed: false, size: 'full', span: 1, config: {placeId: 'pl-1'}});
+  st.set('layout', {schema: 1, mode: 'stack', cards: [mk('weather')]});
+  return true; })()"""
+TEMPS = "[...document.querySelectorAll('.wcard[data-type=weather] .wcard-sum .u-tap')]"
+
+
 def main():
     width = int(os.environ.get("WIDTH", "375"))
     c = h.Checks(f"ds2d-{width}")
@@ -74,6 +89,16 @@ def main():
         c.ok(cdp.value("!document.querySelector('#sun-dark').checked") and cdp.value(BG) == LIGHT, "dark by the sun is off at first")
         cdp.value("document.querySelector('#sun-dark').click(); true")
         c.ok(cdp.value(BG) == DARK, "switched on at night: the page is dark", cdp.value(BG))
+        cdp.value("(() => { const q = document.querySelector('#set-q'); q.value = 'dark'; q.dispatchEvent(new Event('input')); return 1; })()")
+        c.ok(cdp.value("!!document.querySelector('#sun-dark').getClientRects().length && document.querySelectorAll('.set-li:not([hidden])').length === 1"), 'a search for "dark" finds the switch')
+        watch = cdp.call("Page.addScriptToEvaluateOnNewDocument", source=FRAMES)["identifier"]
+        go("more", "!!document.querySelector('.more-links')")
+        frames = cdp.value("window.__bg")
+        c.ok(frames == [DARK], "no light frame while a dark page reloads", str(frames))
+        cdp.call("Page.removeScriptToEvaluateOnNewDocument", identifier=watch)
+        cdp.call("Page.navigate", url=srv.url + "checkup/")
+        h.wait_for(cdp, "!!document.querySelector('#ck') && document.readyState === 'complete'", timeout=30)
+        c.ok(cdp.value(BG) == DARK, "Phone Checkup is dark too", cdp.value(BG))
         go("more", "!!document.querySelector('.more-links')")
         h.wait_for(cdp, f"{BG} === '{DARK}'")
         c.ok(cdp.value(BG) == DARK, "still dark after a reload", cdp.value(BG))
@@ -81,6 +106,21 @@ def main():
         cdp.value("document.querySelector('#sun-dark').click(); true")
         c.ok(cdp.value(BG) == LIGHT, "switched off: the phone decides again", cdp.value(BG))
         c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll")
+        cdp.call("Page.setFontSizes", fontSizes={"standard": 32, "fixed": 26})
+        go("settings", "!!document.querySelector('.pl-name')")
+        got = cdp.value("[document.querySelector('.pl-name').getBoundingClientRect().width, document.documentElement.scrollWidth <= innerWidth]")
+        c.ok(got[0] >= 200 and got[1], "200% text: a place name has room and nothing scrolls sideways", str(got))
+        cdp.call("Page.setFontSizes", fontSizes={"standard": 16, "fixed": 13})
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=fx.STUB)
+        go("more", "!!document.querySelector('.more-links')")
+        cdp.value(TILE, wait=True)
+        go("", f"{TEMPS}.length >= 3")
+        was = cdp.value(f"{TEMPS}.map((e) => e.textContent)")
+        hit = cdp.value(f"{TEMPS}.every((e) => {{ e.scrollIntoView({{block: 'center'}}); const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.u-tap') !== null; }})")
+        c.ok(hit and set(was) == {"°C"}, "every temperature on the Today tile is a switch that a tap reaches", str(was))
+        cdp.value(f"{TEMPS}[0].click(); true")
+        h.wait_for(cdp, f"{TEMPS}.length >= 3 && {TEMPS}.every((e) => e.textContent === '°F')")
+        c.ok(cdp.value("document.querySelector('.wcard[data-type=weather]').dataset.collapsed") == "1", "a tap switches the unit and leaves the tile closed")
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

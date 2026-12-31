@@ -12,7 +12,7 @@ const FAMILY = {
   "°C": "temp", "°F": "temp", "km/h": "wind", mph: "wind", hPa: "pres", inHg: "pres",
   mm: "len", cm: "len", in: "len", m: "len", ft: "len", km: "len", mi: "len",
 };
-const SKIP = "svg, button, a, summary, label, .u-tap, .f-tap, input, select, textarea, option, script, style, [data-no-units], [data-tiles] .wcard-sum";
+const SKIP = "svg, button, a, summary, label, .u-tap, .f-tap, input, select, textarea, option, script, style, [data-no-units]";
 
 function target(fam, now) {
   if (fam === "temp") return now.temp === "f" ? "°C" : "°F";
@@ -25,12 +25,14 @@ function split(n, now) {
   const p = n.parentElement;
   if (!p || !/\d/.test(n.nodeValue || "") || p.closest(SKIP)) return;
   const s = n.nodeValue;
+  const tile = p.closest("[data-tiles] .wcard-sum"); // on a Today tile only temperatures are switches
   const frag = document.createDocumentFragment();
   let last = 0;
   UNIT_RE.lastIndex = 0;
   for (let m = UNIT_RE.exec(s); m; m = UNIT_RE.exec(s)) {
     const unit = m[2] || m[4];
     const fam = FAMILY[unit];
+    if (tile && fam !== "temp") continue;
     const at = m.index + m[0].length - unit.length;
     const to = target(fam, now);
     const span = document.createElement("span");

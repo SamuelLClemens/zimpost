@@ -1,7 +1,7 @@
 /* Today: Now, Next, Later and the tiles. Tokens only, controls 44 px or more, rooms reserved from the first paint (audit F2). */
 .li { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .li-lit { fill: currentColor; }
-.cal-badge .li, .wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
+.wx-moon-line .li, .cal-chip .li { width: 18px; height: 18px; vertical-align: -4px; }
 /* The day: the date on the sky, then Now, Next and Later, then the cards. */
 .today-hello { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin: 0 0 var(--sp-4); }
 .today-when { min-width: 0; display: block; color: inherit; text-decoration: none; }
@@ -107,12 +107,14 @@ select { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; m
 .stack[data-tiles] .wcard[data-collapsed="1"]:is([data-group="home"], [data-group="me"]) { background: var(--tint-home); }
 .stack[data-tiles] .wcard[data-type="weather"][data-collapsed="1"] { background: linear-gradient(170deg, var(--sky-day-a), var(--sky-end)); border-color: var(--line); }
 [data-face="sky"] .wcard-sum b { display: block; color: var(--text); font: 600 var(--fs-hero)/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
-[data-face="sky"] .wcard-sum span { display: block; color: var(--text); font: 600 var(--fs-title)/var(--lh-tight) var(--font-display); }
+[data-face="sky"] .wcard-sum span:not(.u-tap) { display: block; color: var(--text); font: 600 var(--fs-title)/var(--lh-tight) var(--font-display); }
 [data-face="sky"] .wcard-sum em { display: block; font-style: normal; color: var(--muted); }
 [data-face="checks"] .wcard-sum > b { font: 600 30px/1 var(--font-display); color: var(--text); font-variant-numeric: lining-nums; }
 /* MP-1c, docs/mp1c-card-shapes.md: nothing on a tile is cut. */
 .stack[data-tiles] .wcard[data-collapsed="1"] .wcard-sum { display: block; min-height: 1.3em; overflow: visible; }
 .stack[data-tiles] .wcard-sum :is(b, span, em) { font-style: normal; }
+.stack[data-tiles] .wcard-sum .u-tap { z-index: 1; font-size: .6em; vertical-align: top; } /* above the button that covers the tile */
+.stack[data-tiles] .wcard-sum em .u-tap { font-size: inherit; vertical-align: baseline; }
 [data-face="big"] .wcard-sum b { display: block; color: var(--text); font: 600 30px/var(--lh-tight) var(--font-display); }
 [data-face="pair"] .wcard-sum b { display: block; color: var(--text); font-size: var(--fs-title); line-height: var(--lh-tight); }
 [data-face="list"] .wcard-sum > :is(span, em) { display: block; color: var(--text); padding-block: var(--sp-1); }

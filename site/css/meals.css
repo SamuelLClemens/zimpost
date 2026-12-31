@@ -3,13 +3,13 @@
 .mls-ic-mark { fill: var(--stripe-home); }
 .mls-tabs, .mls-nav, .mls-tools { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .mls-tabs { margin-bottom: var(--sp-3); }
-.mls-tabs .btn-quiet[aria-pressed="true"] { background: var(--surface-2); border-color: var(--border-strong); font-weight: 700; }
+.mls-tabs .btn-quiet[aria-pressed="true"] { background: var(--tint-home); border: 2px solid var(--text); font-weight: 700; }
 .mls-nav { justify-content: space-between; margin-bottom: var(--sp-2); }
 .mls-range { font-weight: 700; text-align: center; flex: 1; }
 .mls-days, .mls-list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; }
 .mls-day { padding: var(--sp-2) 0; border-top: 1px solid var(--line); display: grid; gap: var(--sp-2); }
-.mls-day.is-today { background: var(--surface-2); border-radius: var(--r-card); padding: var(--sp-2) var(--sp-3); border-top-color: transparent; }
-.mls-dh { margin: 0; font-size: var(--fs-m); }
+.mls-day.is-today { background: var(--tint-home); border-radius: var(--r-card); padding: var(--sp-2) var(--sp-3); border-top-color: transparent; }
+.mls-dh, .mls-range { margin: 0; font: 600 var(--fs-body) var(--font-display); }
 .mls-slot { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: var(--sp-2); }
 .mls-slot label { font-size: var(--fs-s); color: var(--muted); }
 .mls-slot input, .mls-form input, .mls-form textarea { min-width: 0; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }

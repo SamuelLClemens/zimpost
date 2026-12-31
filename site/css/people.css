@@ -10,7 +10,8 @@
 .ppl-acts { grid-column: 1 / -1; display: flex; gap: var(--sp-2); }
 .ppl-acts .btn-quiet { min-height: 44px; }
 .ppl-form { display: flex; flex-direction: column; gap: var(--sp-1); }
-.ppl-h { margin: 0 0 var(--sp-1); font-size: var(--fs-m, 1rem); }
+.ppl-h { margin: var(--sp-2) 0 var(--sp-1); font: 600 var(--fs-body) var(--font-display); }
+.ppl-main > :first-child { font-size: var(--fs-body); font-weight: 600; }
 .ppl-l { display: block; font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-2); }
 .ppl-form input, .ppl-form select { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }
 .ppl-trio { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: var(--sp-2); }

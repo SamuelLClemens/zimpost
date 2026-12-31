@@ -23,12 +23,12 @@
 /* Month header and total */
 .bud-month { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .bud-month .btn-quiet { min-width: 64px; font-size: var(--fs-s); }
-.bud-mh { margin: 0; font-size: var(--fs-l); text-align: center; }
-.bud-total { margin: var(--sp-3) 0 0; font-size: var(--fs-m); color: var(--text); }
-.bud-total strong { font-size: var(--fs-xl); }
+.bud-mh { margin: 0; font: 600 var(--fs-title) var(--font-display); text-align: center; }
+.bud-total { margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-card); background: var(--tint-money); font-size: var(--fs-small); color: var(--text); }
+.bud-total strong { display: block; font: 700 var(--fs-display) var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 .bud-line { margin: var(--sp-2) 0 0; font-size: var(--fs-m); color: var(--text); }
 .bud-err { color: var(--danger); font-weight: 700; }
-.bud-h { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-m); }
+.bud-h { margin: var(--sp-5) 0 var(--sp-2); font: 600 var(--fs-body) var(--font-display); }
 
 /* Target bar */
 .bud-bar { display: block; width: 100%; height: 10px; margin-top: var(--sp-3); }

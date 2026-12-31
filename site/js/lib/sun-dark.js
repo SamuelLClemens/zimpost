@@ -9,29 +9,36 @@ import { sunTimes } from "./sun.js";
 export const KEY = "sunDark";
 export const get = () => store.get(KEY, false) === true;
 
-// true: dark, false: light, null: leave it to the phone.
-export function darkAt(ms, place, sun = sunTimes) {
+// The sunrise and sunset of the day at the place, or null.
+function sunAt(ms, place, sun = sunTimes) {
   if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon)) return null;
   // The date at the place, by its longitude, so a place far from the phone's zone gets its own day.
   const day = new Date(ms + place.lon * 240000).toISOString().slice(0, 10);
   const { sunrise, sunset } = sun(day, place.lat, place.lon);
-  if (sunrise === null || sunset === null) return null;
-  return ms < sunrise || ms >= sunset;
+  return sunrise === null || sunset === null ? null : [sunrise, sunset];
+}
+
+// true: dark, false: light, null: leave it to the phone.
+export function darkAt(ms, place, sun = sunTimes) {
+  const at = sunAt(ms, place, sun);
+  return at && (ms < at[0] || ms >= at[1]);
 }
 
 const asked = /\(prefers-color-scheme:\s*(dark|light)\)/;
-const before = new WeakMap(); // what each query said at first
-
 export function media(text, dark) {
   const m = dark === null ? null : asked.exec(text);
   return m ? ((m[1] === "dark") === dark ? "all" : "not all") : text;
 }
 
 export function apply() {
-  const dark = get() ? darkAt(Date.now(), places.list()[0]) : null;
+  const now = Date.now();
+  const place = places.list()[0];
+  const sun = get() ? sunAt(now, place) : null;
+  const dark = sun && darkAt(now, place);
+  if (String(store.get("sunDarkSun", null)) !== String(sun)) store.set("sunDarkSun", sun); // for js/early-dark.js
   const turn = (holder, read, write) => {
-    if (!before.has(holder)) before.set(holder, read());
-    const next = media(before.get(holder), dark);
+    holder.zpAsked ??= read(); // what the query said at first
+    const next = media(holder.zpAsked, dark);
     if (read() !== next) write(next);
   };
   for (const sheet of document.styleSheets) {

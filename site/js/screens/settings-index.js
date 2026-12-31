@@ -1,6 +1,6 @@
 // Settings overview (ZP-UI7): grouped rows in look D, each with its current value, and a search box that
 // filters the rows (and the sections they open) by their visible label text. The search reads label text
-// only: no stored value is ever matched, nothing is sent, nothing is written to storage, and the typed
+// only (and the name of a switch inside a section): no stored value is ever matched, nothing is sent, nothing is written to storage, and the typed
 // text goes nowhere but the field (it only marks the page as holding unsaved text, so an update waits).
 // A row that belongs to a secret (the app key, a calendar link) shows only "Set" or "Not set".
 import * as places from "../lib/places.js";
@@ -18,7 +18,7 @@ import { watchKept } from "../lib/storage-card.js";
 // id: the section the row opens. group picks the chip colour. value() is read at draw time.
 const ROWS = [
   { id: "places", group: "home", icon: "partly", label: "settings.places", value: () => { const n = places.list().length; return n ? t("settings.vPlaces", { n }) : t("settings.vNone"); } },
-  { id: "look", group: "home", icon: "glance", label: "settings.look", value: lookName },
+  { id: "look", group: "home", icon: "glance", label: "settings.look", also: "settings.sunDark", value: lookName },
   { id: "skypic", group: "home", icon: "moon", label: "settings.sky", value: skyName },
   { id: "whatshows", group: "home", icon: "tasks", label: "settings.whatShows", value: () => { const all = layout.cards().filter((c) => !c.removed); return t("settings.vShown", { shown: all.filter((c) => !c.hidden).length, total: all.length }); } },
   { id: "quiz-card", group: "home", icon: "calm", label: "settings.quiz", value: () => { const s = (store.get("quiz") || {}).state; return t(s === "done" ? "settings.vDone" : s === "skipped" ? "settings.vSkipped" : "settings.vNotTaken"); } },
@@ -74,7 +74,7 @@ export function bindIndex(root) {
     const open = new Set();
     let seen = 0;
     for (const { li, row } of items) {
-      const hit = !q || norm(t(row.label)).includes(q);
+      const hit = !q || [row.label, row.also].some((k) => k && norm(t(k)).includes(q));
       li.hidden = !hit;
       if (hit) { open.add(row.id); seen++; }
     }

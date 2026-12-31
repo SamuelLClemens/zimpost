@@ -49,7 +49,7 @@ html[data-grow] .tabbar { view-transition-name: zp-tabs; }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-block-size: var(--tab-h); min-inline-size: 44px;
   color: var(--muted); font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
 /* Large text: a long tab word breaks inside its tab and never widens the page. */
-.tab-label { max-inline-size: 100%; text-align: center; overflow-wrap: anywhere; }
+.tab-label { font-size: min(1em, max(4vw, 13px)); max-inline-size: 100%; text-align: center; overflow-wrap: anywhere; }
 /* The date stays on one line: with large text it stops growing where the tab ends. */
 .tab [data-i18n="shell.today"] { white-space: nowrap; font-size: min(1em, 4.8vw); }
 .tab-ic { display: inline-flex; box-sizing: content-box; padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); }
@@ -78,7 +78,7 @@ body[data-route="/quiz"] main { min-height: 0; }
 .place { color: var(--muted); font-size: var(--fs-m); margin: 0 0 var(--sp-3); }
 .wx { display: flex; align-items: center; gap: var(--sp-4); }
 .wx svg { width: 88px; height: 88px; flex: none; }
-.temp, .hilo { font-variant-numeric: tabular-nums; }
+.temp { font-variant-numeric: tabular-nums; }
 .temp { font-size: var(--fs-hero); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
 .meta { color: var(--muted); font-size: var(--fs-s); margin: var(--sp-3) 0 0; }
 .notice { color: var(--danger); font-size: var(--fs-s); margin: var(--sp-3) 0 0; }
@@ -130,8 +130,8 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 /* Settings: weather places */
 .pl-h { font-size: var(--fs-l); margin: 0 0 var(--sp-2); }
 .pl-list { list-style: none; margin: var(--sp-3) 0 var(--sp-4); padding: 0; border-top: 1px solid var(--line); }
-.pl-row { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
-.pl-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.pl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
+.pl-name { flex: 1 1 8rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .pl-name .hint { margin: 0; }
 .pl-acts { flex: none; display: flex; gap: var(--sp-1); }
 .pl-btn { min-width: 44px; padding: 0 var(--sp-3); }
