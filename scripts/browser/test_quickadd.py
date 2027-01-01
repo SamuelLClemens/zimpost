@@ -141,6 +141,84 @@ def kinds(c, cdp, width):
     c.ok("spending" not in have and len(have) == 4 and "Task" in cdp.value("document.querySelector('.qa-chips').textContent"), "without a Budget card there is no Spending kind", str(have))
 
 
+FULL = """(() => { window.__tx = window.__tx || IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (s, mode) {
+  if (mode === 'readwrite') throw new DOMException('full', 'QuotaExceededError'); return window.__tx.apply(this, arguments); }; return true; })()"""
+FREE = "(() => { IDBDatabase.prototype.transaction = window.__tx; return true; })()"
+# What is on the disk itself, not what the app still holds in memory.
+DISK = """(async () => { const log = await import('/js/lib/cal-log.js'); const db = await new Promise((r) => { const o = indexedDB.open('zimpost'); o.onsuccess = () => r(o.result); });
+  const rec = await new Promise((r) => { const q = db.transaction('pieces').objectStore('pieces').get('p-c-%s'); q.onsuccess = () => r(q.result); });
+  db.close(); return log.fold((rec && rec.data) || log.emptyLog()).map((x) => x.text || x.title || x.note); })()"""
+RETRY = "(() => { const b = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /retry/i.test(e.textContent)); if (b) b.click(); return !!b; })()"
+# Is every kind button the thing a finger would hit, also with the row where the fixed Undo bar sits?
+HIT = """(() => { const row = document.querySelector('.page:not([hidden]) .qa-kinds'); let r = row.getBoundingClientRect(); window.scrollBy(0, (r.top + r.height / 2) - (innerHeight - 100));
+  return [...row.children].filter((b) => { const q = b.getBoundingClientRect(); const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !hit || hit.closest('.qa-kind') !== b; }).map((b) => b.dataset.kind); })()"""
+
+
+def review(c, cdp):
+    """The review of PR 252: nothing saved is ever purged, the same words can be added again, the Undo bar covers no
+    control of the box, and an event is not called a task."""
+    def fresh(q):
+        cdp.call("Page.navigate", url=cdp.value("location.origin") + "/?%s=1#/" % q)
+        h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .qa-text')")
+        cdp.value("document.querySelector('.page:not([hidden]) .qa-text').focus(); true")
+        h.wait_for(cdp, "!!document.querySelector('.qa-kinds') && !document.querySelector('.qa-kinds').hidden")
+        h.settle(cdp, 600, 8000)
+
+    def send(line, wait=800):
+        cdp.value(TYPE + "(%r)" % line)
+        h.settle(cdp, 300, 8000)
+        cdp.value(SUBMIT)
+        h.settle(cdp, wait, 8000)
+
+    def disk(card):
+        return cdp.value(DISK % card, wait=True) or []
+
+    def value():
+        return cdp.value("document.querySelector('.page:not([hidden]) .qa-text').value")
+
+    cdp.value("(async () => { (await import('/js/lib/layout.js')).update('c-budget', { hidden: false }); return true; })()", wait=True)
+    fresh("loss")
+    cdp.value(FULL)
+    send("buy LOSSMILK")
+    cdp.value(FREE)
+    c.ok(cdp.value(RETRY), "a failed add shows Retry")
+    h.settle(cdp, 1200, 8000)
+    c.ok(disk("shopping").count("LOSSMILK") == 1 and value() == "", "Retry saves it and the line is done", str([disk("shopping"), value()]))
+    send("buy LOSSEGGS")
+    c.ok(disk("shopping").count("LOSSMILK") == 1 and disk("shopping").count("LOSSEGGS") == 1, "the next add keeps the saved one", str(disk("shopping")))
+    fresh("dup")
+    cdp.value(FULL)
+    send("spent 4 on DUP")
+    cdp.value(FREE)
+    cdp.value(RETRY)
+    h.settle(cdp, 1200, 8000)
+    cdp.value(TYPE + "('')")
+    send("spent 4 on DUP")
+    c.ok(disk("budget").count("DUP") == 2, "the same words again are a second expense", str(disk("budget")))
+    # a changed line after Retry, with the words edited before it saved
+    fresh("edit")
+    cdp.value(FULL)
+    send("buy KEEPA")
+    cdp.value(TYPE + "('buy KEEPAB')")
+    cdp.value(FREE)
+    cdp.value(RETRY)
+    h.settle(cdp, 1200, 8000)
+    cdp.value(SUBMIT)
+    h.settle(cdp, 800, 8000)
+    c.ok(disk("shopping").count("KEEPA") == 1 and disk("shopping").count("KEEPAB") == 1, "a saved item stays when the line was edited", str(disk("shopping")))
+    fresh("cover")
+    send("Ring mum")
+    cdp.value(TYPE + "('Optician')")
+    h.settle(cdp, 400, 8000)
+    c.ok(cdp.value("!!document.querySelector('.snack-undo')"), "the Undo bar is still there")
+    covered = cdp.value(HIT)
+    c.ok(covered == [], "the Undo bar covers no kind button", str(covered))
+    cdp.value(TAP % "event")
+    send("Optician tomorrow 3pm", 600)
+    said = cdp.value(SAID)
+    c.ok("Calendar" in said and "due" not in said and "Optician" in said, "an event is said to be on the Calendar", said)
+
+
 def main():
     width = int(os.environ.get("WIDTH", "375"))
     c = h.Checks(f"quickadd-{width}")
@@ -243,6 +321,7 @@ def main():
         h.settle(cdp, 300, 8000)
         c.ok(cdp.value("document.activeElement.classList.contains('qa-text')"), "an empty add puts the focus back on the line")
         kinds(c, cdp, width)
+        review(c, cdp)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close() if hasattr(srv, "close") else None

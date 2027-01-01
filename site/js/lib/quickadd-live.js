@@ -7,6 +7,7 @@ import * as store from "./store.js";
 import * as kinds from "./add-kinds.js";
 import * as money from "./money.js";
 import * as snack from "./snack.js";
+import { onChange as onSaveState } from "./save-state.js";
 import { lookup } from "./budget-data.js";
 import { leadLabel } from "./reminders.js";
 import * as log from "./cal-log.js";
@@ -40,7 +41,21 @@ const clockWords = (time) => (HM.test(time || "") ? timeText(+time.slice(0, 2), 
 const quoted = (list) => list.map((u) => `"${u}"`).join(", ");
 
 const KIND = "draft.quickKind";       // the tapped kind, kept with the typed line
-const PENDING = "draft.quickPending"; // { sig, id } of an add that did not reach the device: a retry uses the same id
+
+// The last add that reached memory only: a retry of the same words uses its id, and changed words replace it. It is
+// held by the module, not by one drawing of the bar, and it lasts as long as the piece store's own memory does. It is
+// dropped as soon as the piece is saved (the Retry button, the retry timer) or the line is emptied, so a saved item
+// is never purged and the same words can be added again.
+let pending = null;
+let landed = () => {}; // the bar on screen says that a waiting add is saved now
+let watching = false;
+function settled() {
+  if (!pending || pieces.isUnsaved(pending.pid)) return;
+  const done = pending;
+  pending = null;
+  if (store.get(DRAFT) === done.typed) { store.set(DRAFT, ""); store.set(KIND, ""); }
+  landed(done);
+}
 
 const warn = (text) => `<span class="qa-warn">${line("help")}<span>${esc(text)}</span></span>`;
 const errorText = (p) => (p.error ? t(`quickadd.err.${p.error}`, { cur: p.cur }) : "");
@@ -89,7 +104,6 @@ export function wire(form, choices, { alive = () => true } = {}) {
   let manual = false;     // the person set the date field by hand: the typed words no longer change it
   let manualTime = false; // the same for the time field
   let asked = "";         // the text whose unread part was already pointed out at Add: a second Add saves it as typed
-  let pending = null;     // the last add that reached memory only
   let busy = false;
   let held = "";          // the hour dragged to on the Dayline (ZP-RD2-2)
   let heldDay = "";       // and the day it was dragged to on
@@ -174,7 +188,7 @@ export function wire(form, choices, { alive = () => true } = {}) {
     cat.value = list.some((c) => c.id === now) ? now : "other";
     if (text.value.trim()) refresh();
   });
-  const onText = () => { touched = true; keep(); since = text.value.trim() ? since || log.hhmm(new Date()) : ""; form.classList.remove("is-done", "is-asking"); refresh(); };
+  const onText = () => { if (!text.value.trim()) pending = null; touched = true; keep(); since = text.value.trim() ? since || log.hhmm(new Date()) : ""; form.classList.remove("is-done", "is-asking"); refresh(); };
   text.addEventListener("input", onText);
   date.addEventListener("input", () => { touched = true; manual = Boolean(date.value); refresh(); });
   // Emptying the time field also lets go of the dragged hour.
@@ -237,44 +251,53 @@ export function wire(form, choices, { alive = () => true } = {}) {
     const list = p.kind === "task" ? choices[Number(pick.value)] || choices[0] : null;
     const pid = list ? list.pid : kinds.pidOf(kinds.cardOf(p.kind));
     const sig = JSON.stringify([p.kind, pid, value]);
-    const last = pending || store.get(PENDING);
-    let id = last && last.sig === sig ? last.id : "";
-    let done;
-    try {
-      // A changed line replaces what never reached the device, so the old words do not arrive beside the new ones.
-      if (pending && pending.sig !== sig) await pending.retract();
-      if (!id) id = kinds.newId(p.kind);
-      done = await kinds.add(p.kind, pid, value, id);
-    } catch (err) {
-      say(t("quickadd.notSaved"));
-      return;
-    }
-    // The same add again changed nothing this time: what it made the first time is what Undo takes back.
-    if (pending && pending.sig === sig) done = { ...done, already: pending.already, undo: pending.undo, retract: pending.retract };
-    if (!done.saved) {
-      pending = { ...done, sig, id };
-      store.set(PENDING, { sig, id });
-      say(t("quickadd.notSaved"));
-      return;
-    }
-    pending = null;
-    store.set(PENDING, null);
-    if (!alive()) return;
     const where = t(`quickadd.kind.${p.kind}`);
-    if (done.already) { say(t("quickadd.already", { title })); return; } // nothing changed: the words stay
-    if (text.value === typed) { text.value = ""; tapped = ""; manual = false; manualTime = false; since = ""; date.value = ""; clock.value = ""; asked = ""; cat.value = "other"; keep(); form.classList.add("is-done"); }
-    refresh();
     // Say where it went: the list, the day and the time (or that it has none), so the person sees it land.
     const when = p.due ? [dayWords(p.due, today, true), clockWords(value.time)].filter(Boolean).join(", ") : "";
     let msg = t("quickadd.added", { title, where });
     if (p.kind === "task") msg = p.due ? t("quickadd.addedTo", { title, list: list.name, day: when }) : t("quickadd.addedNoDate", { title, list: list.name });
-    if (p.kind === "event") msg = t("quickadd.addedTo", { title, list: where, day: when });
+    if (p.kind === "event") msg = t("quickadd.addedEvent", { title, day: when });
     if (p.kind === "spending") msg = t("quickadd.addedSpend", { amount: money.format(p.minor, p.cur), cat: p.catName, day: when });
-    say(msg);
     const short = title.length > 30 ? `${title.slice(0, 30)}...` : title;
-    snack.show(t("quickadd.added", { title: short, where }), done.undo, { after: form });
+    const words = { sig, pid, typed, msg, note: t("quickadd.added", { title: short, where }) };
+    // Taken out before saving, so that the save's own notice does not answer for it a second time.
+    const prior = pending;
+    pending = null;
+    const same = Boolean(prior) && prior.sig === sig;
+    let done;
+    try {
+      // A changed line replaces what never reached the device, so the old words do not arrive beside the new ones.
+      // Only that: what has been saved since stays.
+      if (prior && !same && pieces.isUnsaved(prior.pid)) await prior.retract();
+      const id = same ? prior.id : kinds.newId(p.kind);
+      done = { ...(await kinds.add(p.kind, pid, value, id)), ...words, id };
+    } catch (err) {
+      pending = prior;
+      say(t("quickadd.notSaved"));
+      return;
+    }
+    // The same add again changed nothing this time: what it made the first time is what Undo takes back.
+    if (same) done = { ...done, already: prior.already, undo: prior.undo, retract: prior.retract };
+    if (!done.saved) {
+      pending = done;
+      say(t("quickadd.notSaved"));
+      return;
+    }
+    if (!alive()) return;
+    if (done.already) { say(t("quickadd.already", { title })); return; } // nothing changed: the words stay
+    finish(done);
     text.focus();
   };
+
+  // Clears the line it came from (never words typed since), says where it went and offers Undo.
+  function finish(done) {
+    if (text.value === done.typed) { text.value = ""; tapped = ""; manual = false; manualTime = false; since = ""; date.value = ""; clock.value = ""; asked = ""; cat.value = "other"; keep(); form.classList.add("is-done"); }
+    refresh();
+    say(done.msg);
+    snack.show(done.note, done.undo, { after: form });
+  }
+  landed = (done) => { if (alive() && !done.already) finish(done); };
+  if (!watching) { watching = true; onSaveState(settled); }
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

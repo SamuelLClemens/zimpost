@@ -759,6 +759,7 @@
  "quickadd.unsure": "Not read: {part}. Set the day or time below, or reword it.",
  "quickadd.unsureAsk": "Not read: {part}. Set it below, or tap Add again to save it as typed.",
  "quickadd.addedTo": "Added \"{title}\" to {list}, due {day}",
+ "quickadd.addedEvent": "Added \"{title}\" to Calendar: {day}",
  "quickadd.addedNoDate": "Added \"{title}\" to {list}, no due date",
  "eventform.discardAsk": "Discard what you typed?",
  "quickadd.empty": "Type something first, then tap Add.",
