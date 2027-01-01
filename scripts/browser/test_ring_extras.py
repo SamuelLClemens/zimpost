@@ -77,12 +77,14 @@ def main():
         def places(items):
             store(f"(st.set('places', {json.dumps(items)}), true)")
 
-        def go(at, off=3600, extra="", hash_="#/", ready="document.querySelector('.rg-rows:not([hidden])')"):
+        def go(at, off=3600, extra="", hash_="#/", ready="document.querySelector('.rg-rows:not([hidden])')", rows=0):
             turn[0] += 1
             cdp.call("Page.navigate", url=srv.url + f"?at={at}&off={off}{extra}&r={turn[0]}{hash_}")
             c.ok(h.wait_for(cdp, f"location.search.includes('&r={turn[0]}') && !!{ready}", timeout=60), f"the page is drawn ({hash_} {at})")
             h.settle(cdp, 700, 8000)
             cdp.sleep(450)
+            if rows:
+                h.wait_for(cdp, f"document.querySelectorAll('.rg-place time').length === {rows}", timeout=20)
 
         def today(at, rows=0, **kw):
             go(at, **kw)
@@ -117,6 +119,23 @@ def main():
         before = cdp.value("Number(sessionStorage.getItem('calls'))")
         v = today(f"{DATE}T11:45:00Z", rows=3)
         c.ok(cdp.value("Number(sessionStorage.getItem('calls'))") == before, "within 15 minutes nothing is asked again", f"{before}")
+
+        # The rows of other places follow the plans: the first plan row stands where it stands without them.
+        first = "(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(); const row = q('.rg-row'); const ring = q('.rg-ring'); const rows = q('.rg-rows');" \
+                " return {top: Math.round(row.top + scrollY), bottom: Math.round(row.bottom), ring: Math.round(ring.width), left: Math.round(rows.left), ringRight: Math.round(ring.right), H: innerHeight}; })()"
+        for w, tall in ((375, 812), (375, 667), (320, 568), (1440, 900)):
+            cdp.call("Emulation.setDeviceMetricsOverride", width=w, height=tall, deviceScaleFactor=1, mobile=w < 900)
+            store("(st.set('ringPlaces', false), true)")
+            today(f"{DATE}T11:40:00Z")
+            without = cdp.value(first)
+            store("(st.remove('ringPlaces'), true)")
+            today(f"{DATE}T11:40:00Z", rows=3)
+            got = cdp.value(first)
+            c.ok(got["top"] == without["top"] and got["ring"] == without["ring"], f"{w}x{tall}: the places move neither the first plan row nor the ring", f"{without} {got}")
+            if w >= 900:
+                c.ok(got["left"] >= got["ringRight"] and got["bottom"] <= got["H"], "wide: plans beside the ring, the first row on screen", str(got))
+            shot(f"layout-{w}x{tall}")
+        cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=812, deviceScaleFactor=1, mobile=True)
 
         # 3. Offline: the kept readings, with their age.
         cdp.call("Page.addScriptToEvaluateOnNewDocument", source="if (location.search.includes('off_line=1')) Object.defineProperty(navigator, 'onLine', {get: () => false});")
@@ -168,6 +187,22 @@ def main():
         c.ok(len(asked) == 1 and asked[0]["enableHighAccuracy"] is False, "asked once, without high accuracy", str(asked))
         c.ok(not cdp.value("Object.values(localStorage).some((x) => x.includes('51.123') || x.includes('0.9876'))"), "the exact position is stored nowhere")
         shot("settings")
+        # News never looks up My location: neither the News screen nor the News card.
+        for hash_, ready in (("#/news", "document.querySelector('[data-tab=places]')"), ("#/c/c-news", "document.querySelector('.wcard')")):
+            go(f"{DATE}T11:40:00Z", hash_=hash_, ready=ready)
+            if hash_ == "#/news":
+                cdp.value("document.querySelector('[data-tab=places]').click(); true")
+            asked_for = "window.__reqs.filter((r) => r[0].startsWith('/api/place')).map((r) => JSON.parse(r[1]).place)"
+            c.ok(h.wait_for(cdp, f"{asked_for}.includes('Geneva')", timeout=20), f"control: {hash_} looks up a typed town", str(cdp.value(asked_for)))
+            cdp.sleep(7000)
+            c.ok("My location" not in cdp.value(asked_for), f"{hash_} never looks up My location", str(cdp.value(asked_for)))
+        # Removing it takes its weather reading off the phone.
+        keys = "(async () => JSON.stringify(await (await import('/js/lib/pieces.js')).allRecords()) + (localStorage.getItem('myday.placewx') || ''))()"
+        go(f"{DATE}T11:40:00Z", rows=1)
+        h.wait_for(cdp, "(localStorage.getItem('myday.placewx') || '').includes('51.12')", timeout=20)
+        c.ok("51.12,-0.99" in cdp.value(keys, wait=True), "control: its reading is on the phone")
+        cdp.value("(async () => { const p = await import('/js/lib/places.js'); await p.remove(p.list().find((x) => x.here).id); return true; })()", wait=True)
+        c.ok("51.12,-0.99" not in cdp.value(keys, wait=True), "a removed place leaves no reading")
         go(f"{DATE}T11:40:00Z", hash_="#/privacy", ready="document.body.textContent.includes('Add my location')")
         errors = cdp.value("window.__err")
         c.ok(errors == [], "no console errors", str(errors))

@@ -53,7 +53,7 @@ function warm() {
   if (warmed) return;
   warmed = true;
   const files = () => performance.getEntriesByType("resource").length;
-  const wait = (n) => setTimeout(() => { if (files() !== n) wait(files()); else for (const file of LATER_FILES) import(`../lib/${file}`).catch(() => {}); }, QUIET);
+  const wait = (n) => setTimeout(() => { if (files() !== n) wait(files()); else { for (const file of LATER_FILES) import(`../lib/${file}`).catch(() => {}); places.sweep().catch(() => {}); } }, QUIET); // a reading written late, or left by an older version
   wait(files());
 }
 // The part of the day, a quiet word over the date (hours 5-10, 11-16, 17-22, else night).

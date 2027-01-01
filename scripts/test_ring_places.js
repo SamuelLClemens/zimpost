@@ -80,6 +80,37 @@ eq([sw.on("ringMoon"), sw.on("ringSun")], [false, true], "one off, the others st
 const { CONFIG_KEYS } = await import("../site/js/lib/safety-copy.js");
 for (const k of [...sw.SWITCHES, "sunDark"]) ok(CONFIG_KEYS.includes(k), "safety copies keep " + k);
 
+// ---------- a removed or replaced place takes its readings with it (they hold the rounded position)
+const places = await import("../site/js/lib/places.js");
+const pieces = await import("../site/js/lib/pieces.js");
+const { weatherKey } = await import("../site/js/lib/weather.js");
+const card = (cid, placeId) => ({ cid, pieceId: "p-" + cid, type: "weather", config: { placeId } });
+const reading = (place) => ({ key: weatherKey(place), rec: { fetchedAt: 1 } });
+const dataOf = (cid) => pieces.handle("p-" + cid, "weather", "doc").read();
+const stay = town("pl-s", "Stay", 10.11, 20.22);
+const gone = town("pl-g", "Gone", 30.33, 40.44);
+const mine = { ...town("pl-h", "My location", 50.55, 60.66), here: true };
+store.set("places", [stay, gone, mine]);
+store.set("layout", { cards: [card("c-s", "pl-s"), card("c-g", "pl-g"), card("c-h", "pl-h")] });
+for (const [cid, p] of [["c-s", stay], ["c-g", gone], ["c-h", mine], ["c-old", town("x", "x", 70.77, 80.88)]]) await pieces.handle("p-" + cid, "weather", "doc").write(reading(p));
+for (const p of [stay, gone, mine]) cache.write(p.id, { key: weatherKey(p), at: 1 }, ["pl-s", "pl-g", "pl-h"]);
+eq(places.towns().map((p) => p.id), ["pl-s", "pl-g"], "news never gets the My location place");
+await places.remove("pl-g");
+eq(await dataOf("c-g"), null, "a removed place: its weather reading goes");
+eq(await dataOf("c-old"), null, "and one left by an earlier removal");
+ok((await dataOf("c-s"))?.key === weatherKey(stay), "the other place keeps its reading");
+eq(Object.keys(JSON.parse(disk[cache.KEY])).sort(), ["pl-h", "pl-s"], "and the ring's copy");
+places.addHere({ name: "My location", lat: 1.11, lon: 2.22 });
+await places.sweep();
+const left = JSON.stringify(await pieces.allRecords()) + disk[cache.KEY];
+ok(!left.includes("50.55") && !left.includes("30.33"), "a replaced position is nowhere in the readings");
+// The last card stays without a place; its reading still goes.
+store.set("places", [stay]);
+store.set("layout", { cards: [card("c-s", "pl-s")] });
+await places.remove("pl-s");
+eq(await dataOf("c-s"), null, "the last card keeps no reading");
+ok(!(cache.KEY in disk), "no ring copy left");
+
 if (bad) throw new Error(bad + " failed");
 print("test_ring_places OK");
 quit(0); // pieces.js keeps a channel open under Node

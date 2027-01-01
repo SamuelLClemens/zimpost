@@ -58,6 +58,20 @@ export function addHere(found) {
   return add({ ...found, region: "", country: "", here: true });
 }
 
+// The places a news look-up may name: never "My location".
+export const towns = () => list().filter((p) => !p.here);
+
+// A weather card and the ring keep a reading under a key that holds the rounded position. A reading of a place that is
+// no longer in the list goes. Safety copies are left as they are: they hold the list of places too.
+export async function sweep() {
+  const [pieces, cache, { weatherKey }] = await Promise.all([import("./pieces.js"), import("./place-cache.js"), import("./weather.js")]);
+  cache.prune(list().map((p) => p.id));
+  const stale = (d) => Boolean(d && d.key) && !list().some((p) => weatherKey(p) === d.key);
+  for (const rec of await pieces.allRecords()) {
+    if (rec.type === "weather" && stale(rec.data)) await pieces.handle(rec.pid, rec.type, rec.kind).update((d) => (stale(d) ? null : d));
+  }
+}
+
 // Removes a place and its card. The last weather card stays, without a place, so Home still
 // shows where to add one.
 export function remove(id) {
@@ -77,6 +91,7 @@ export function remove(id) {
     }
   }
   if (layout) store.set("layout", layout);
+  return sweep();
 }
 
 // Moves a place one step up or down; its card moves to the same spot among the weather cards.

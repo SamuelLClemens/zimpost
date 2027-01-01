@@ -56,7 +56,7 @@ const markup = () => `<div class="rg-now"><p></p><span></span></div><section cla
     <div class="rg-centre"></div>
     <div class="rg-bodies">${body("sun", 3)}${body("moon", 4)}<div class="rg-mid"><button class="rg-line rg-wind" type="button" hidden></button><button class="rg-open" type="button" aria-haspopup="dialog">${esc(t("ring.infoOpen"))}</button></div></div>
     <div class="rg-info" role="dialog" aria-labelledby="rg-info-h" hidden></div>
-  </section><ul class="rg-places" aria-label="${esc(t("ring.places"))}" hidden></ul><section class="rg-rows" aria-label="${esc(t("ring.plans"))}" hidden></section>`;
+  </section><section class="rg-rows" aria-label="${esc(t("ring.plans"))}" hidden></section><ul class="rg-places" aria-label="${esc(t("ring.places"))}" hidden></ul>`;
 
 // "2:05 PM" in two sizes, "14:05" in one.
 // The weather speaks of whole hours: "4 PM" on a 12 hour clock.

@@ -55,9 +55,9 @@ export function render(root) {
   const toggle = wrap.querySelector(".nws-text");
   const box = wrap.querySelector(".nws-search input");
 
-  const names = () => places.list().map((p) => p.name);
+  const names = () => places.towns().map((p) => p.name);
   // Places with the same name share one heading (the first one's id), so they fold together.
-  const placeShut = (p, shut) => shut.has(`places:${places.list().find((x) => x.name.toLowerCase() === p.name.toLowerCase()).id}`);
+  const placeShut = (p, shut) => shut.has(`places:${places.towns().find((x) => x.name.toLowerCase() === p.name.toLowerCase()).id}`);
   // Search works only on the stories already loaded on this phone (news-search.js is pure: no network, no storage).
   const shown = () => (st.q.trim() ? search(st.stories, { q: st.q }) : st.stories);
   const groups = () => rank.newest(group(shown(), { places: names() }), rank.emptyPrefs());
@@ -165,7 +165,7 @@ export function render(root) {
     const searching = !!st.q.trim();
     wrap.classList.toggle("nws-searching", searching);
     tabs.querySelectorAll(".nws-tab").forEach((b) => b.setAttribute("aria-pressed", String(!searching && st.tab === b.dataset.tab)));
-    const placeIds = new Map([...places.list()].reverse().map((p) => [p.name, p.id]));
+    const placeIds = new Map([...places.towns()].reverse().map((p) => [p.name, p.id]));
     const secs = searching ? [{ heading: "", groups: all }] : build(st.tab, all, { places: names(), placeIds });
     const shut = folds.folded("news");
     const open = secs.filter((s) => !(s.heading && shut.has(s.id)));
@@ -176,7 +176,7 @@ export function render(root) {
     else if (st.error && !st.stories.length) body = `<p class="nws-note" role="alert">${esc(t(st.error))}</p>${NEEDS_SETTINGS.includes(st.error) ? `<a class="btn" href="#/settings">${esc(t("news.openSettings"))}</a>` : ""}${endLine(false)}`;
     else if (!secs.some((s) => s.groups.length)) body = `<p class="nws-note" role="status">${esc(searching ? t("news.search.none") : t(`news.empty.${emptyTab}`))}</p>${endLine(false)}`;
     else body = (searching ? `<p class="nws-note" role="status">${esc(t("news.search.count", { n: all.length }))}</p>` : "") + bar + sectionHtml(secs, Date.now(), (g) => !st.textOnly && !!hit(g), !searching && st.tab === "top", planSlots(open), shut) + endLine(!searching);
-    const pics = st.tab === "places" && !st.textOnly ? places.list().filter((p) => st.pics[p.id] && !placeShut(p, shut)).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
+    const pics = st.tab === "places" && !st.textOnly ? places.towns().filter((p) => st.pics[p.id] && !placeShut(p, shut)).map((p) => placePicHtml(st.pics[p.id], p.name)).join("") : "";
     main.innerHTML = `${st.error && st.stories.length ? `<p class="nws-note" role="status">${esc(t(st.error))} ${esc(t("news.showingFrom", { time: when(st.at) }))}</p>` : ""}${pics}${body}<p class="nws-fine">${esc(t("news.fine"))}</p>`;
     const g = st.detail && all.find((x) => x.lead.link === st.detail);
     mountMaps(all);
@@ -242,7 +242,7 @@ export function render(root) {
     if (picBusy) { picAgain = true; return; }
     if (st.textOnly || st.error) return;
     picBusy = true;
-    for (const p of places.list()) {
+    for (const p of places.towns()) {
       if (st.pics[p.id] !== undefined || !root.isConnected || st.textOnly || placeShut(p, folds.folded("news"))) continue;
       const before = drops;
       const pic = await queue.fetch(p.name.toLowerCase(), p.name);
