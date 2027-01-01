@@ -18,8 +18,8 @@ the options below are listed neutrally. Wording with legal weight stays marked a
   - `/api/oauth`: status and start only; returns public client values. No token exchange is built.
 - Rate limit (`functions/_lib/guard.js`): a SHA-256 digest of address, minute and app key in the edge cache, expiring with the minute.
 - Weather without a key (`functions/_lib/open-guard.js`, D1 `zimpost-limits`, tables in `db/open-weather.sql`): per day a random value and, per
-  address, a SHA-256 digest with request and unit counts; no address, place or town. Deleted with the first weather request of a later
-  day. D1 Time Travel keeps a recovery history (7 days on the free plan), so "deleted" is not "gone at once".
+  address, a SHA-256 digest with request and unit counts; no address, place or town. Deleted at the next keyless request or keyed cache miss
+  after midnight UTC. D1 Time Travel keeps a recovery history (7 days on the free plan), so "deleted" is not "gone at once".
 - Not known from code: the hosting platform's own technical records, their retention and where they are kept.
   Confirm from the platform settings before the page makes any claim about them.
 

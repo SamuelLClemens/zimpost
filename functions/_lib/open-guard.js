@@ -3,8 +3,8 @@
 // It fails CLOSED: no D1 binding LIMITS_DB, no switch row, the switch off or any database fault means
 // no answer and no outside call. The tables are in db/open-weather.sql.
 // Privacy: the network address is never stored, logged or returned. Only SHA-256(random value of the
-// day, day, address) is kept, and it is deleted with that random value on the first weather request of
-// a later day. No place or place name enters the database.
+// day, day, address) is kept. It is deleted with that random value at the next keyless request or keyed
+// cache miss after midnight UTC. No place or place name enters the database.
 import { json } from "./guard.js";
 
 const MAX_BODY = 512;
@@ -54,11 +54,16 @@ export const SQL = {
     "minute_units = (CASE WHEN minute >= ?3 THEN minute_units ELSE 0 END) + ?4, " +
     "day = MAX(day, ?1), hour = MAX(hour, ?2), minute = MAX(minute, ?3) WHERE id = 1",
   pause: "UPDATE open_total SET paused_until = ?1 WHERE id = 1",
+  // Read only after a refusal, to say whether to try again in a minute, an hour or the next day.
+  readCaller: "SELECT requests, units FROM open_caller WHERE day = ?1 AND digest = ?2",
+  readTotal: "SELECT day, day_units, hour, hour_units FROM open_total WHERE id = 1",
 };
 
 const windows = (now) => ({ day: Math.floor(now / DAY_MS), hour: Math.floor(now / HOUR_MS), minute: Math.floor(now / MINUTE_MS) });
 const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 const refuse = (error, status) => ({ response: json({ error }, status) });
+// A limit: which one it is, never how much is left. retry is "minute", "hour" or "day".
+export const limited = (error, status, retry) => json({ error, retry }, status);
 const run = (db, sql, ...args) => db.prepare(sql).bind(...args).run();
 const first = (db, sql, ...args) => db.prepare(sql).bind(...args).first();
 
@@ -129,9 +134,12 @@ export async function openGuard(request, env) {
     await sweep(db, w.day); // first, so old days go even while the switch is off
     const state = await first(db, SQL.state);
     if (!state || state.open_on !== 1) return refuse("weather_off", 503);
-    if (state.paused_until > now) return refuse("weather_full", 503);
+    if (state.paused_until > now) return { response: limited("weather_full", 503, "minute") };
     digest = await digestOf(`${await saltFor(db, w.day)}|${w.day}|${callerOf(ip)}`);
-    if (!(await first(db, SQL.takeRequest, w.day, digest, w.minute, CAPS.callerPerDay, CAPS.callerPerMinute))) return refuse("rate_limited", 429);
+    if (!(await first(db, SQL.takeRequest, w.day, digest, w.minute, CAPS.callerPerDay, CAPS.callerPerMinute))) {
+      const used = await first(db, SQL.readCaller, w.day, digest);
+      return { response: limited("rate_limited", 429, used && used.requests >= CAPS.callerPerDay ? "day" : "minute") };
+    }
   } catch (err) {
     return refuse("server", 503);
   }
@@ -139,8 +147,16 @@ export async function openGuard(request, env) {
     try {
       const at = Date.now();
       const t = windows(at);
-      if (!(await first(db, SQL.takeMiss, w.day, digest, units, t.hour, CAPS.callerUnits, CAPS.callerMissesPerHour))) return json({ error: "rate_limited" }, 429);
-      if (!(await first(db, SQL.takeTotal, t.day, t.hour, t.minute, units, at, CAPS.day, CAPS.hour, CAPS.minute))) return json({ error: "weather_full" }, 503);
+      if (!(await first(db, SQL.takeMiss, w.day, digest, units, t.hour, CAPS.callerUnits, CAPS.callerMissesPerHour))) {
+        const used = await first(db, SQL.readCaller, w.day, digest);
+        return limited("rate_limited", 429, used && used.units + units > CAPS.callerUnits ? "day" : "hour");
+      }
+      if (!(await first(db, SQL.takeTotal, t.day, t.hour, t.minute, units, at, CAPS.day, CAPS.hour, CAPS.minute))) {
+        const sum = await first(db, SQL.readTotal);
+        const day = sum && sum.day >= t.day && sum.day_units + units > CAPS.day;
+        const hour = sum && sum.hour >= t.hour && sum.hour_units + units > CAPS.hour;
+        return limited("weather_full", 503, day ? "day" : hour ? "hour" : "minute");
+      }
       return null;
     } catch (err) {
       return json({ error: "server" }, 503);

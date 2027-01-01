@@ -68,7 +68,7 @@ def together(path, sql, rows_of_args):
 def limits():
     errs = []
     sql = statements()
-    want = {"state", "sweepCallers", "sweepSalts", "readSalt", "addSalt", "takeRequest", "takeMiss", "takeTotal", "addKeyed", "pause"}
+    want = {"state", "sweepCallers", "sweepSalts", "readSalt", "addSalt", "takeRequest", "takeMiss", "takeTotal", "addKeyed", "pause", "readCaller", "readTotal"}
     if set(sql) != want:
         return [f"open-guard.js statements read: {sorted(sql)}, expected {sorted(want)}"]
 
@@ -107,6 +107,7 @@ def limits():
         q("addSalt", day, "x")
         q("addSalt", day, "y")
         same("one random value a day", q("readSalt", day), [("x",)])
+        same("the refusal reads", (len(q("readCaller", day, "a")[0]), len(q("readTotal")[0])), (2, 4))
         q("sweepCallers", day + 1)
         q("sweepSalts", day + 1)
         same("old days are deleted", db.execute("SELECT (SELECT COUNT(*) FROM open_caller) + (SELECT COUNT(*) FROM open_salt)").fetchone(), (0,))

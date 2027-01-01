@@ -3,7 +3,7 @@
 
 Run: python3 -I scripts/browser/test_open_weather.py   (needs Chrome; SHOTS=dir saves screenshots)
 A clean profile, a made-up town and key and a stand-in for /api/weather; no network. Checks: a town typed in Settings is
-looked up with no app key header; switched off, busy, offline and a refused key each say so; with an answer Today and the
+looked up with no app key header; switched off, each limit (minute, hour, next day), offline and a refused key each say so; with an answer Today and the
 weather card show the weather from one model; the privacy page says what the server keeps; no sideways scroll.
 """
 import base64
@@ -30,6 +30,8 @@ KEYLESS = """(() => { const real = window.fetch;
     const mode = sessionStorage.getItem('wxmode') || 'ok';
     if (keyed) return say(401, {error: 'unauthorized'});
     if (mode === 'offline') throw new TypeError('offline');
+    const limit = {minute: [429, 'rate_limited'], hour: [429, 'rate_limited'], day: [503, 'weather_full']}[mode];
+    if (limit) return say(limit[0], {error: limit[1], retry: mode});
     if (mode !== 'ok') return say(503, {error: 'weather_' + mode});
     if (body.kind === 'geo') return say(200, {place: {name: 'Sampleville', region: 'Testland', country: 'Nowhere', lat: 10.12, lon: 20.43}});
     if (body.kind !== 'forecast') return say(200, {});
@@ -86,7 +88,7 @@ def main():
         c.ok(cdp.value("window.__wx.some((x) => x[0] === 'geo') && window.__wx.every((x) => !x[1])"), "the lookup carries no app key header", str(cdp.value("window.__wx")))
 
         # 2. Faults first: an answer would store a reading.
-        for mode, words, gap in (("off", "switched off", "switched off"), ("full", "busy today", "busy today"), ("offline", "offline", None)):
+        for mode, words, gap in (("off", "switched off", "switched off"), ("minute", "in a minute", "in a minute"), ("hour", "in an hour", "in an hour"), ("day", "tomorrow", "tomorrow"), ("offline", "offline", None)):
             go(mode, "/", f"{CARD}.toLowerCase().includes('{words}')")
             c.ok(words in cdp.value(CARD).lower(), f"{mode}: the weather card says why", cdp.value(CARD))
             if gap:

@@ -17,7 +17,7 @@ const DAYS = 16; // as Mekonging: the list shows ten, the spare days keep an old
 const round = (n) => Math.round(n * 100) / 100;
 
 // Why a weather call was refused or failed, as the key of one plain line in strings/en.json.
-const WHY = { weather_off: "wxwhy.off", weather_full: "wxwhy.full", unauthorized: "wxwhy.badKey", offline: "wxwhy.offline", rate_limited: "wxwhy.busy", fetch_failed: "wxwhy.provider", timeout: "wxwhy.slow", bad_request: "wxwhy.refused" };
+const WHY = { weather_off: "wxwhy.off", limit_minute: "wxwhy.limitMinute", limit_hour: "wxwhy.limitHour", limit_day: "wxwhy.limitDay", unauthorized: "wxwhy.badKey", offline: "wxwhy.offline", fetch_failed: "wxwhy.provider", timeout: "wxwhy.slow", bad_request: "wxwhy.refused" };
 export const weatherWhy = (code) => WHY[code] || "wxwhy.server";
 
 // Why Today has no weather for a place: its strings and the Settings section that helps, or null. Only in memory: the
@@ -28,13 +28,15 @@ const told = () => { if (typeof window !== "undefined") window.dispatchEvent(new
 Promise.resolve(keyReady()).then(() => { keyRead = true; told(); });
 const GAPS = {
   off: { text: "wxgap.off", link: "wxgap.offLink", section: "appkey" },
-  full: { text: "wxgap.full", link: "wxgap.fullLink", section: "appkey" },
+  limit_minute: { text: "wxgap.limitMinute", link: "wxgap.downLink", section: "places" },
+  limit_hour: { text: "wxgap.limitHour", link: "wxgap.limitLink", section: "appkey" },
+  limit_day: { text: "wxgap.limitDay", link: "wxgap.limitLink", section: "appkey" },
   badKey: { text: "wxgap.badKey", link: "wxgap.badKeyLink", section: "appkey" },
   down: { text: "wxgap.down", link: "wxgap.downLink", section: "places" },
 };
 export function weatherGap(place) {
   const code = failed.get(weatherKey(place));
-  const kind = !keyRead || !code || code === "offline" ? null : code === "unauthorized" ? "badKey" : code === "weather_off" ? "off" : code === "weather_full" ? "full" : "down";
+  const kind = !keyRead || !code || code === "offline" ? null : code === "unauthorized" ? "badKey" : code === "weather_off" ? "off" : GAPS[code] ? code : "down";
   return kind && GAPS[kind];
 }
 

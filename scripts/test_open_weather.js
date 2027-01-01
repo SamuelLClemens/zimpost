@@ -51,6 +51,8 @@ function fakeDb() {
       return { day_units: t.day_units };
     },
     addKeyed: (day, hour, minute, units) => { if (db.total) add(day, hour, minute, units); },
+    readCaller: (day, digest) => db.caller.get(`${day}|${digest}`) || null,
+    readTotal: () => db.total,
     pause: (until) => { if (db.total) db.total.paused_until = until; },
   };
   const byText = new Map(Object.entries(SQL).map(([name, text]) => [text, ops[name]]));
@@ -198,6 +200,28 @@ db.total.day = today(); db.total.day_units = CAPS.day - 10;
 await send(db, ask(fore(), { key: KEY }));
 await Promise.all(waits);
 eq("keyed calls use up the total, so keyless stops first", await said(db, ask(fore(7, 7))), [503, "weather_full"]);
+
+// ---- What a limit says about when to come back -----------------------------------
+const when = async (d, request) => { const r = await send(d, request); return [r.body.error, r.body.retry]; };
+db = fresh();
+for (let i = 0; i < CAPS.callerPerMinute; i++) await send(db, ask(air()));
+eq("too many a minute: a minute", await when(db, ask(air())), ["rate_limited", "minute"]);
+[...db.caller.values()][0].requests = CAPS.callerPerDay;
+eq("too many a day: the next day", await when(db, ask(air())), ["rate_limited", "day"]);
+db = fresh();
+await send(db, ask(air()));
+Object.assign([...db.caller.values()][0], { hour: Math.floor(Date.now() / 3600000), hour_misses: CAPS.callerMissesPerHour });
+eq("too many misses: an hour", await when(db, ask(air(1))), ["rate_limited", "hour"]);
+[...db.caller.values()][0].units = CAPS.callerUnits;
+eq("own units used up: the next day", await when(db, ask(air(2))), ["rate_limited", "day"]);
+for (const [set, retry] of [[{ day_units: CAPS.day }, "day"], [{ hour_units: CAPS.hour }, "hour"], [{ minute_units: CAPS.minute }, "minute"]]) {
+  const d = fresh();
+  Object.assign(d.total, { day: today(), hour: Math.floor(Date.now() / 3600000), minute: Math.floor(Date.now() / 60000) }, set);
+  eq(`total full: ${retry}`, await when(d, ask(fore())), ["weather_full", retry]);
+}
+db = fresh(() => upstream("slow down", 429));
+eq("provider 429: a minute", await when(db, ask(fore())), ["weather_full", "minute"]);
+eq("and while resting: a minute", await when(db, ask(fore(1, 1))), ["weather_full", "minute"]);
 
 // ---- The provider says 429 ----------------------------------------------------------
 db = fresh(() => upstream("slow down", 429));

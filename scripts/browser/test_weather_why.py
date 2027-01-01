@@ -22,9 +22,9 @@ import today_fixture as fx
 
 # sessionStorage.wxfail holds the fault every weather call is answered with; empty: the fixture answers.
 FAULT = """(() => { const real = window.fetch;
-  const FAULTS = {off: [503, 'weather_off'], full: [503, 'weather_full'], badkey: [401, 'unauthorized'], down: [502, 'fetch_failed']};
+  const FAULTS = {off: [503, 'weather_off'], full: [503, 'weather_full', 'day'], badkey: [401, 'unauthorized'], down: [502, 'fetch_failed']};
   window.fetch = async (url, init) => { const f = FAULTS[sessionStorage.getItem('wxfail')];
-    if (f && String(url).startsWith('/api/weather')) return new Response(JSON.stringify({error: f[1]}), {status: f[0]});
+    if (f && String(url).startsWith('/api/weather')) return new Response(JSON.stringify({error: f[1], retry: f[2]}), {status: f[0]});
     return real(url, init); }; })()"""
 SEE = """((sel) => { const el = document.querySelector(sel); const seen = !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
   const all = document.querySelector('.today-hello').innerText + ' ' + [...document.querySelectorAll('.day-wx')].map((e) => e.innerText).join(' ');
@@ -38,7 +38,7 @@ SEE = """((sel) => { const el = document.querySelector(sel); const seen = !!el &
     sw: document.documentElement.scrollWidth, W}; })"""
 LANDED = """((id) => { const c = document.getElementById(id); if (!c || !c.getClientRects().length) return false; const b = c.getBoundingClientRect();
   return location.hash === '#/settings' && b.top > -2 && b.top < innerHeight / 2 && !c.querySelector('.fold-h[aria-expanded=false]'); })"""
-WANT = {"off": ("without an app key is switched off", "appkey"), "full": ("weather is busy today", "appkey"), "badkey": ("did not accept the app key", "appkey"), "down": ("weather service is not answering", "places")}
+WANT = {"off": ("without an app key is switched off", "appkey"), "full": ("Try again tomorrow", "appkey"), "badkey": ("did not accept the app key", "appkey"), "down": ("weather service is not answering", "places")}
 
 
 def main():

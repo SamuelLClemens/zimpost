@@ -28,7 +28,7 @@ export const passed = (key) => bad.delete(key);
 export function failed(key, code, now = Date.now()) {
   if (QUIET.includes(code)) return;
   const n = bad.has(key) ? bad.get(key).n + 1 : 0;
-  bad.set(key, { n, code, until: now + Math.min(MAX_WAIT, (code === "rate_limited" ? 60000 : 30000) * 2 ** n) });
+  bad.set(key, { n, code, until: now + Math.min(MAX_WAIT, (code === "rate_limited" || code.startsWith("limit_") ? 60000 : 30000) * 2 ** n) });
 }
 
 // One request per key at a time. `force` (a tap) skips the pause, not the sharing.

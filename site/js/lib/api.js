@@ -30,6 +30,8 @@ export async function api(name, body) {
   let data = null;
   try { data = await res.json(); } catch (err) { data = null; }
   if (res.status === 401) throw fail("unauthorized");
+  // A weather limit carries when to try again in its code: limit_minute, limit_hour or limit_day.
+  if (name === "weather" && (res.status === 429 || (data && data.error === "weather_full"))) throw fail(`limit_${["hour", "day"].includes(data && data.retry) ? data.retry : "minute"}`);
   if (!res.ok) throw fail(data && typeof data.error === "string" ? data.error : "server");
   return data;
 }

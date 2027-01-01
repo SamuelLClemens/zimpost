@@ -9,7 +9,7 @@
 // one forecast model, its own cache, daily caps. A header that is there, even empty or wrong, goes to guard().
 import { guard, json } from "../_lib/guard.js";
 import { fetchText, edgeCache, digest } from "../_lib/upstream.js";
-import { openGuard, countKeyed, pauseOpen } from "../_lib/open-guard.js";
+import { openGuard, countKeyed, pauseOpen, limited } from "../_lib/open-guard.js";
 
 const KEY = "https://zimpost-cache.invalid/weather/v2/";
 const OPEN_KEY = "https://zimpost-cache.invalid/weather/open/v1/";
@@ -142,7 +142,7 @@ export async function onRequest({ request, env, waitUntil }) {
   const got = await fetchText(url, (u) => u.hostname === host, { accept: "application/json", max: MAX_BYTES });
   if (got.status === 429 && env.LIMITS_DB) {
     await pauseOpen(env.LIMITS_DB);
-    if (open) return json({ error: "weather_full" }, 503);
+    if (open) return limited("weather_full", 503, "minute");
   }
   if (got.error || got.status !== 200) return json({ error: "fetch_failed" }, 502);
   let data = null;
