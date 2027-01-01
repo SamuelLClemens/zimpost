@@ -208,8 +208,6 @@ export function mount({ top, hello, nowEl, paint, alive }) {
         (hello.querySelector(`.rg-rows [data-key="${CSS.escape(after)}"]`) || hello.querySelector(".rg-rows h2"))?.focus({ preventScroll: true });
         return;
       }
-      // The step above the ring stays the place: drawLine hands the focus to the next one when it draws it.
-      if (el.classList.contains("rg-step")) { el.disabled = false; el.focus({ preventScroll: true }); return; }
       // In a fold the person stays on the same answer of the row that took this place; else the Now title, which
       // later repaints leave alone.
       const same = list && list.matches(".later-list") ? list.querySelectorAll(at)[index] : null;

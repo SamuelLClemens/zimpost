@@ -5,7 +5,7 @@
 // Calm rules: no streak, no loss counter, no red "missed" state; nothing fades or slides with reduced motion.
 import { renderStack } from "../lib/cards.js";
 import * as places from "../lib/places.js";
-import { plan } from "../lib/today-rank.js";
+import { plan, ahead as notYet, follows } from "../lib/today-rank.js";
 import * as tp from "../lib/today-plan.js";
 import * as log from "../lib/cal-log.js";
 import * as store from "../lib/store.js";
@@ -131,7 +131,7 @@ export function render(root) {
   top.className = "today-top";
   top.innerHTML = `<div class="tl">
     <section class="now" aria-labelledby="now-t" data-state="loading"><div class="now-body"><h2 class="now-lab">${esc(t("today.now"))}</h2><h3 id="now-t" class="now-title" tabindex="-1"></h3><p class="now-sub"></p><div class="day-host"></div></div></section>
-    <section class="sec"><h2>${esc(t("today.nextHead"))}</h2><p class="nx-hint" hidden>${esc(t("today.tickHint"))}</p><ul class="card nx"></ul></section>
+    <section class="sec"><h2 class="nx-head">${esc(t("today.nextHead"))}</h2><p class="nx-hint" hidden>${esc(t("today.tickHint"))}</p><ul class="card nx"></ul></section>
     <div class="day day-under" data-no-units></div>
     <div class="close-day"${now0.getHours() < 18 ? " hidden" : ""}></div>
     <section class="sec"><details class="later" data-empty="1"><summary><span class="later-n">${esc(t("today.later"))}</span><span class="later-cnt"></span>${line("chev", "later-chev")}</summary><ul class="card later-list"></ul></details></section>
@@ -203,7 +203,7 @@ export function render(root) {
     hello.replaceChildren();
     hello.dataset.look = "ring";
     under?.remove(); // the ring has the weather in it
-    hello.style.setProperty("min-height", window.innerWidth >= 900 ? "min(100vh - 136px, 640px)" : window.innerHeight <= 700 ? "505px" : "calc(min(100vw, 560px) + 202px)");
+    hello.style.setProperty("min-height", window.innerWidth >= 900 ? "min(100vh - 136px, 640px)" : window.innerHeight <= 700 ? "461px" : "calc(min(100vw, 560px) + 158px)");
     // Whatever goes wrong with the ring, now or later, the Line takes its place; the person's choice stays as it is.
     // When it does not come in time the Line stands in, and the ring follows without moving anything in use.
     const toLine = () => { if (wanted()) { asLine("ring.failed"); queueMicrotask(paint); } };
@@ -264,6 +264,10 @@ export function render(root) {
     // Nothing for now: if something is dated later (even past the week Later holds), say so instead of "A clear day".
     const ahead = n ? null : upcoming(last, today);
     nowEl.dataset.state = n ? n.kind : "clear";
+    // What has not started is not called "Now"; the list under it then is what follows.
+    const soon = Boolean(n) && notYet(n, today, log.hhmm(now));
+    nowEl.querySelector(".now-lab").textContent = t(soon ? "today.nextHead" : "today.now");
+    top.querySelector(".nx-head").textContent = t(!soon ? "today.nextHead" : follows(p.next, n, today, log.hhmm(now)) ? "today.thenHead" : "today.alsoHead");
     nowEl.hidden = !n && events.length < last.events.length;
     const waits = !n && p.evening.length;
     // Under the ring, a day with nothing planned shows the picture and no sentence about it (OWNER-FIX-1230).

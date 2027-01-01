@@ -407,9 +407,6 @@ def main():
         if width < 600:
             c.ok(abs(lay["dx"]) <= 0.5 and lay["circle"] >= width * 0.8 and lay["pic"] >= width * 0.5, "the circle is wide and leaves the arc its room, the picture half the phone", f"{lay['dx']:.1f} {lay['circle']:.0f} {lay['pic']:.0f}")
             c.ok(lay["gap"] - lay["edge"] <= 40, "the ring and its rim start right under the words", f"{lay['gap']:.0f} - {lay['edge']:.0f}")
-        if width >= 900:
-            apart = cdp.value("document.querySelector('.rg-wx svg path, .rg-wx svg circle').getBoundingClientRect().top - document.querySelector('.rg-step').getBoundingClientRect().bottom")
-            c.ok(apart >= 0, "the sky shape stands clear of the button above it", f"{apart:.1f}")
         # OWNER-FIX-1230: a long sky line breaks inside its words, never leaving the dot and the amount on their own.
         long = cdp.value("""(() => { const w = document.querySelector('.rg-word'), a = document.querySelector('.rg-amount'), was = [w.textContent, a.innerHTML];
           w.textContent = 'Rain until midnight'; a.innerHTML = '<span class="rg-qty">28.8 <em>mm</em></span>';
@@ -681,45 +678,13 @@ def main():
         todos([])
         open_at(f"{DATE}T11:40:00Z")
 
-        # 7c. Above the ring: what is on and next in one sentence, and one next step.
-        LINE = """(() => { const l = document.querySelector('.rg-now'), b = [...document.querySelectorAll('.rg-step')];
-          return [l.querySelector('p').textContent, b.map((x) => x.tagName + ':' + x.textContent + ':' + (x.getAttribute('aria-label') || x.getAttribute('href')))]; })()"""
-        v = cdp.value(LINE)
-        c.ok(v == ["Free until 15:00. Next: Collect the parcel.", ["A:Open calendar:#/calendar"]], "between plans: free until the next one, its time said once", str(v))
+        # 7c. Owner, 2027-01-01: nothing above the ring says what is on or next, and no calendar button stands there.
+        # The middle and the plan rows say it, in text a screen reader reads.
+        ABOVE = "[document.querySelectorAll('.rg-now, .rg-step').length, document.querySelectorAll('.today-hello a[href=\"#/calendar\"]:not(.rg-c1)').length]"
         open_at(f"{DATE}T14:40:00Z")
-        v = cdp.value(LINE)
-        c.ok(isinstance(v, list) and v[0] == "Now: Piano lesson to 17:30. Next: Dinner with Maya and Tom 19:00.", "during a plan: what is on and what is next", str(v))
-        plans([])
-        todos([["17:00", "Post the form"]])
-        open_at(f"{DATE}T14:42:00Z")  # a tick is never older than the task it ticks
-        v = cdp.value(LINE)
-        c.ok(v == ["Free until 17:00. Next: Post the form.", ["BUTTON:Done:Mark done: Post the form"]], "a task next: the step ticks it", str(v))
-        big = cdp.value("(() => { const b = document.querySelector('.rg-step').getBoundingClientRect(); return [b.width, b.height]; })()")
-        c.ok(big[0] >= 44 and big[1] >= 44, "the step is a 44 px target", str(big))
-        cdp.value("document.querySelector('.rg-step').click(); true")
-        until("!!document.querySelector('.rg-item[data-s=done]')")
-        v = cdp.value(LINE)
-        c.ok(sheet()["struck"] == ["Post the form"] and v == ["Nothing more today.", []], "the step marks the task done; nothing more, no step", str(v))
-        todos([])
-        open_at(f"{DATE}T11:42:00Z")
-        v = cdp.value(LINE)
-        c.ok(v == ["", []], "an empty day writes nothing", str(v))
-        # A plan with no end runs now; an unticked task whose time passed stays the thing to do; a task with no time counts.
-        plans([["15:00", "", "Doctor"]])
-        open_at(f"{DATE}T13:05:00Z")
-        v = cdp.value(LINE)
-        c.ok(isinstance(v, list) and v[0] == "Now: Doctor.", "a plan with no end is on now", str(v))
-        plans([])
-        todos([["09:00", "Water the plants"]])
-        open_at(f"{DATE}T14:44:00Z")
-        v = cdp.value(LINE)
-        c.ok(v == ["Still open: Water the plants.", ["BUTTON:Done:Mark done: Water the plants"]], "a passed task is not 'nothing more'", str(v))
-        title = cdp.value("document.querySelector('.rg-step').dataset.title")
-        c.ok(title == "Water the plants", "the step carries its title for the Done message", str(title))
-        todos([["", "Call home"]])
-        open_at(f"{DATE}T11:44:00Z")
-        v = cdp.value(LINE)
-        c.ok(v == ["Nothing at a set time today.", []], "a task with no time is not 'nothing planned'", str(v))
+        v, above = cdp.value(SEE), cdp.value(ABOVE)
+        c.ok(above == [0, 0], "no sentence and no calendar button above the ring", str(above))
+        c.ok(any("|now, to " in r for r in v["rows"]), "during a plan the rows say it runs now", str(v["rows"]))
 
         # The hand sweeps to the hour once, and stands still under less motion.
         plans(USUAL)
@@ -737,11 +702,11 @@ def main():
         cdp.call("Emulation.setEmulatedMedia", features=[])
 
         if width == 375:
-            # The smallest phone in use: the sentence and the first plan are seen without scrolling.
+            # The smallest phone in use: the first plan is seen without scrolling.
             cdp.call("Emulation.setDeviceMetricsOverride", width=375, height=667, deviceScaleFactor=2, mobile=True)
             open_at(f"{DATE}T11:40:00Z")
-            v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const nav = R('.tabbar, nav.tabs, nav'); return [R('.rg-now').bottom, R('.rg-item').top, R('.rg-item').bottom, Math.min(nav.top, innerHeight)]; })()")
-            c.ok(v[0] < v[3] and v[2] <= v[3], "375 x 667: the line and the first plan row without scrolling", str(v))
+            v = cdp.value("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const nav = R('.tabbar, nav.tabs, nav'); return [R('.rg-item').top, R('.rg-item').bottom, Math.min(nav.top, innerHeight)]; })()")
+            c.ok(v[1] <= v[2], "375 x 667: the first plan row without scrolling", str(v))
             # OWNER-FIX-1230: the ring is as large as each short screen holds, with the sun, moon and wind above the tab bar.
             for wide, tall, least in ((375, 667, 285), (320, 568, 256)):
                 cdp.call("Emulation.setDeviceMetricsOverride", width=wide, height=tall, deviceScaleFactor=2, mobile=True)
