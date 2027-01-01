@@ -3,7 +3,7 @@
 // Colours come only from tokens: each cell carries a class per metric and a --p (0 to 100) that
 // css/weather.css mixes between token colours. Every cell also prints its value, so colour is never the only cue.
 import { esc } from "./dom.js";
-import { wmo, cityNowIso, WX_MODELS, WX_MODEL_LABELS } from "./weather.js";
+import { wmo, cityNowIso, phoneIso, WX_MODELS, WX_MODEL_LABELS } from "./weather.js";
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const NA = "N/A";
@@ -57,16 +57,12 @@ export function compass(deg) {
   return deg == null ? "" : POINTS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 }
 
-function fmtClock(hr) {
-  const h = ((Math.round(hr) % 24) + 24) % 24;
-  if (h === 0) return "12am";
-  if (h === 12) return "noon";
-  return h < 12 ? `${h}am` : `${h - 12}pm`;
-}
-
-// Hour of an ISO wall-clock string, read without a time zone.
-function hourOf(iso) {
-  return Number(iso.slice(11, 13));
+// "8pm", "noon", or "8:30pm" for a town half an hour off. Reads an ISO wall-clock string without a time zone.
+function fmtClock(iso) {
+  const h = Number(iso.slice(11, 13));
+  const m = iso.slice(14, 16);
+  if (m === "00" && h % 12 === 0) return h ? "noon" : "12am";
+  return `${h % 12 || 12}${m === "00" ? "" : `:${m}`}${h < 12 ? "am" : "pm"}`;
 }
 
 // ---- Metrics -------------------------------------------------------------------
@@ -143,7 +139,8 @@ export function next24h(rec) {
   const hourly = rec.hourly || [];
   const from = `${cityNowIso(rec.utcOffset).slice(0, 13)}:00`;
   const i = hourly.findIndex((x) => x.t >= from);
-  return i < 0 ? [] : hourly.slice(i, i + 24);
+  // `local` is the hour on this phone's clock, which is what the ring and the detail write.
+  return i < 0 ? [] : hourly.slice(i, i + 24).map((x) => ({ ...x, local: phoneIso(x.t, rec.utcOffset) }));
 }
 
 function arcWedge(cx, cy, rIn, rOut, a0, a1) {
@@ -171,7 +168,7 @@ export function ringSvg(hours, metric, sel, fmt, placeName) {
     const v = m.hourly(x);
     const a0 = start + i * step + gap;
     const a1 = start + (i + 1) * step - gap;
-    const clock = fmtClock(hourOf(x.t));
+    const clock = fmtClock(x.local);
     const s = shade(metric, v, lo, hi);
     out += `<path class="wx-wedge ${s.cls}${i === sel ? " wx-wedge-sel" : ""}" data-css="--p:${s.p}" data-i="${i}" ` +
       `d="${arcWedge(cx, cy, rIn, rOut, a0, a1)}"><title>${esc(clock)}: ${esc(m.fmt(fmt, v))}</title></path>`;
@@ -188,7 +185,7 @@ export function ringSvg(hours, metric, sel, fmt, placeName) {
   const pick = sel == null ? 0 : sel;
   const x = hours[pick];
   const val = x ? m.fmt(fmt, m.hourly(x)) : NA;
-  const when = sel == null ? "now" : fmtClock(hourOf(x.t));
+  const when = sel == null ? "now" : fmtClock(x.local);
   return `<svg class="wx-ring" viewBox="0 0 280 280" role="img" aria-label="Next 24 hours, ${esc(m.long || m.label)}">` +
     out +
     `<circle class="wx-ring-now" cx="${cx}" cy="${(cy - rOut - 3).toFixed(1)}" r="3.4"/>` +
@@ -217,7 +214,7 @@ export function hourDetail(x, fmt) {
   rows += row("🌬 Gusts", fmt.wind(x.gust));
   rows += row("☁️ Cloud", fmt.pct(x.cloud));
   rows += row("👁 Visibility", fmt.dist(x.vis));
-  return `<div class="wx-hour-detail"><div class="wx-detail-head"><strong>${esc(fmtClock(hourOf(x.t)))}</strong> · ${emo} ${esc(label)}</div>${rows}</div>`;
+  return `<div class="wx-hour-detail"><div class="wx-detail-head"><strong>${esc(fmtClock(x.local))}</strong> · ${emo} ${esc(label)}</div>${rows}</div>`;
 }
 
 // ---- Forecast calendar ---------------------------------------------------------

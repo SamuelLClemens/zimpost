@@ -6,7 +6,7 @@
 // value null. That answer is kept as { none: true }, so an inland place shows no sea card and is
 // asked again only when the reading goes stale.
 import { esc } from "./dom.js";
-import { getJson, cityNowIso } from "./weather.js";
+import { getJson, cityNowIso, phoneIso } from "./weather.js";
 import { compass } from "./wx-ui.js";
 import { wxTime } from "./wx-sky.js";
 import { stamp, ageText } from "./fresh.js";
@@ -91,8 +91,11 @@ function distKm(a, b) {
 
 const shortDay = (date) => new Date(`${date}T00:00`).toLocaleDateString(undefined, { weekday: "short" });
 
-function tideWhen(iso, nowIso) {
-  return iso.slice(0, 10) === nowIso.slice(0, 10) ? wxTime(iso) : `${shortDay(iso.slice(0, 10))} ${wxTime(iso)}`;
+// The day is named by this phone's date too, as the time is.
+function tideWhen(iso, nowIso, utcOffset) {
+  const day = phoneIso(iso, utcOffset).slice(0, 10);
+  const time = wxTime(iso, utcOffset);
+  return day === phoneIso(nowIso, utcOffset).slice(0, 10) ? time : `${shortDay(day)} ${time}`;
 }
 
 // The card's HTML, or "" when there is no sea reading for this place.
@@ -117,11 +120,11 @@ export function seaSection(rec, place, fmt) {
   if (next.length) {
     const up = next[0].type === "high";
     html += `<div class="wx-now-div"></div>
-      <p class="wx-tide-now">Tide ${up ? "rising" : "falling"} · ${up ? "high" : "low"} water ${esc(tideWhen(next[0].t, nowIso))}</p>
+      <p class="wx-tide-now">Tide ${up ? "rising" : "falling"} · ${up ? "high" : "low"} water ${esc(tideWhen(next[0].t, nowIso, rec.utcOffset))}</p>
       <div class="wx-tides">${next.map((x) => `<div class="wx-tide ${x.type}">
         <span class="wx-tide-ic" aria-hidden="true">${x.type === "high" ? "▲" : "▼"}</span>
         <span class="wx-tide-lbl">${x.type === "high" ? "High" : "Low"}</span>
-        <span class="wx-tide-t">${esc(tideWhen(x.t, nowIso))}</span>
+        <span class="wx-tide-t">${esc(tideWhen(x.t, nowIso, rec.utcOffset))}</span>
         <span class="wx-tide-h">${esc(fmt.height(x.h))}</span></div>`).join("")}</div>`;
   }
 

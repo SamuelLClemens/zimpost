@@ -127,7 +127,7 @@ function nowSection(view, today, place, fmt, air, fetchedAt) {
     </div>
     <div class="wx-muted wx-now-place">${esc(place.name)}${today ? ` · ${esc(wxDayDate(today.date))}` : ""}</div>
     ${age}${stats}
-    <div class="wx-now-div"></div>${sunMoon(today)}
+    <div class="wx-now-div"></div>${sunMoon(today, view.utcOffset)}
     <div class="wx-now-div"></div>${airBlock(air, online())}
     ${uv ? `<div class="wx-now-div"></div>${uv}` : ""}
   </section>`;
@@ -158,7 +158,7 @@ function wheelSection(view, state, fmt, place) {
     ${sel != null ? hourDetail(hours[sel], fmt) : '<p class="wx-muted wx-small wx-center">Tap an hour on the ring for its detail.</p>'}`;
 }
 
-function dayRow(d, hourly, state, fmt) {
+function dayRow(d, hourly, state, fmt, utcOffset) {
   const [dl, de] = wmo(d.code);
   const open = state.open.has(d.date);
   const segs = daySegments(hourly, d.date);
@@ -177,8 +177,8 @@ function dayRow(d, hourly, state, fmt) {
     ["UV", d.uv != null ? String(Math.round(d.uv)) : null],
     ["Wind", d.windMax != null ? `up to ${fmt.wind(d.windMax)}${ddir ? ` from ${ddir}` : ""}` : null],
     ["Gusts", d.gustMax != null ? `up to ${fmt.wind(d.gustMax)}` : null],
-    ["Sunrise", d.sunrise ? wxTime(d.sunrise) : null],
-    ["Sunset", d.sunset ? `${wxTime(d.sunset)}${d.daylight ? ` · ${fmtDaylight(d.daylight)}` : ""}` : null],
+    ["Sunrise", d.sunrise ? wxTime(d.sunrise, utcOffset) : null],
+    ["Sunset", d.sunset ? `${wxTime(d.sunset, utcOffset)}${d.daylight ? ` · ${fmtDaylight(d.daylight)}` : ""}` : null],
   ], "wx-day-stats");
   if (segs.length) {
     detail += segs.map((s) => {
@@ -203,13 +203,13 @@ function dayRow(d, hourly, state, fmt) {
 // The models a reading holds. Without an app key there is only one (WX-OPEN): then there is nothing to switch.
 const modelsIn = (daily) => WX_MODELS.filter((m) => daily.some((d) => d.bySource && d.bySource[m]));
 
-function daysSection(daily, hourly, state, fmt) {
+function daysSection(daily, hourly, state, fmt, utcOffset) {
   const held = modelsIn(daily);
   const note = held.length === 1 ? `Forecast from one model, ${WX_MODEL_LABELS[held[0]]}.` : sourceNote(state.source);
   return `<h3 class="wx-h">${SHOW_DAYS}-day forecast</h3>
     ${held.length === 1 ? "" : sourceSeg(state.source)}
     <p class="wx-muted wx-small wx-note">${esc(note)}</p>
-    <div class="wx-days">${daily.slice(0, SHOW_DAYS).map((d) => dayRow(d, hourly, state, fmt)).join("")}</div>`;
+    <div class="wx-days">${daily.slice(0, SHOW_DAYS).map((d) => dayRow(d, hourly, state, fmt, utcOffset)).join("")}</div>`;
 }
 
 function hintSection(open) {
@@ -311,7 +311,7 @@ export async function render(host, ctx) {
       ${nowSection(v.view, v.daily[0], place, fmt, data.air, data.rec.fetchedAt)}
       ${sea ? `<section class="wx-sec wx-sea" aria-label="Sea and tides">${sea}</section>` : ""}
       <section class="wx-sec" data-slot="viz">${vizSection(v.src, state, fmt, place)}</section>
-      <section class="wx-sec" data-slot="days">${daysSection(v.daily, v.hourly, state, fmt)}</section>
+      <section class="wx-sec" data-slot="days">${daysSection(v.daily, v.hourly, state, fmt, v.view.utcOffset)}</section>
       <div class="wx-foot">
         ${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
         <p class="wx-muted wx-center">${esc(updated)}</p>
@@ -394,7 +394,7 @@ export async function render(host, ctx) {
       const v = views();
       if (v) {
         slot("viz", viz(v));
-        const el = slot("days", daysSection(v.daily, v.hourly, state, fmt));
+        const el = slot("days", daysSection(v.daily, v.hourly, state, fmt, v.view.utcOffset));
         const again = el && el.querySelector(`[data-source="${state.source}"]`);
         if (again) again.focus();
       }

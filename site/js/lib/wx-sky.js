@@ -3,10 +3,12 @@
 import { esc } from "./dom.js";
 import { moonIcon } from "./line-icons.js";
 import { ageText } from "./fresh.js";
+import { phoneIso } from "./weather.js";
 
-export function wxTime(iso) {
+// A time of the place's wall clock, written on this phone's clock.
+export function wxTime(iso, utcOffset) {
   if (!iso) return "N/A";
-  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return new Date(phoneIso(iso.slice(0, 16), utcOffset)).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 export function wxDayDate(date) {
@@ -69,11 +71,11 @@ function moonNow(ms) {
   };
 }
 
-export function sunMoon(today) {
+export function sunMoon(today, utcOffset) {
   let sun = "";
   if (today && today.sunrise && today.sunset) {
     const day = today.daylight ? `<span class="wx-muted"> · ${esc(fmtDaylight(today.daylight))} of daylight</span>` : "";
-    sun = `<p class="wx-sun-line">🌅 Sunrise ${esc(wxTime(today.sunrise))} · 🌇 Sunset ${esc(wxTime(today.sunset))}${day}</p>`;
+    sun = `<p class="wx-sun-line">🌅 Sunrise ${esc(wxTime(today.sunrise, utcOffset))} · 🌇 Sunset ${esc(wxTime(today.sunset, utcOffset))}${day}</p>`;
   }
   const m = moonNow(Date.now());
   const next = m.name === "Full moon" ? "" :

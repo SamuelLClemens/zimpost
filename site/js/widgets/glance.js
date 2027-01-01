@@ -74,7 +74,7 @@ export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, 
   if (show.showRain && rec) {
     let out = null;
     // The stamps are the town's wall clock; Today writes every time on this phone's.
-    try { out = rainOutlook(rec, undefined, (wall) => clock(wall - (rec.utcOffset || 0) * 1000)); } catch (err) { out = null; }
+    try { out = rainOutlook(rec); } catch (err) { out = null; }
     if (out) parts.push({ id: "rain", text: out.line });
   }
   if (show.showNext && hasCalendars && eventsLoaded) {

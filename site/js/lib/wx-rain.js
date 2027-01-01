@@ -6,7 +6,7 @@
 // says "about". Slot labels are the END of their period, so a slot labelled 15:30 is 15:15 to 15:30.
 // Returns HTML strings; no events, no inline styles (bars are SVG attributes, colours are tokens).
 import { esc } from "./dom.js";
-import { cityNowIso } from "./weather.js";
+import { cityNowIso, phoneIso } from "./weather.js";
 
 const WET_MM_H = 0.2; // light rain and up; drizzle below this stays "dry"
 const SLOT_MS = 15 * 60 * 1000;
@@ -25,7 +25,8 @@ export function hourAhead(hours) {
 }
 
 const ms = (iso) => Date.parse(`${iso}:00Z`);
-const clock = (t) => new Date(t).toISOString().slice(11, 16);
+// A stamp of the place's wall clock (ms), written on this phone's clock.
+const clock = (t, utcOffset) => phoneIso(new Date(t).toISOString().slice(0, 16), utcOffset).slice(11, 16);
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
 // True when, inside any complete hour block, one model's four slots are not all equal.
@@ -44,9 +45,10 @@ function varies(arr, hourKey) {
 }
 
 // The strip's bars, the mode and the one plain line; null when the data is missing or too short.
-// nowIso (the place's local "YYYY-MM-DDTHH:MM") is only for tests; the card uses the clock. `say` writes a time of the
-// line from the place's wall clock; without it the line keeps the place's time, as its weather card does.
-export function rainOutlook(rec, nowIso, say = clock) {
+// nowIso (the place's local "YYYY-MM-DDTHH:MM") is only for tests; the card uses the clock. The line's times are on this
+// phone's clock.
+export function rainOutlook(rec, nowIso) {
+  const say = (t) => clock(t, rec.utcOffset);
   const m = rec && rec.minutely;
   if (!m || !Array.isArray(m.t) || !m.t.length || !m.p) return null;
   const models = Object.keys(m.p).filter((k) => Array.isArray(m.p[k]));
@@ -111,7 +113,7 @@ const H = 84;
 const BASE = 60;
 const TOP = 6;
 
-function bars(out, fmt) {
+function bars(out, fmt, utcOffset) {
   const n = out.items.length;
   const pad = 6;
   const slotW = (W - pad * 2) / n;
@@ -120,13 +122,14 @@ function bars(out, fmt) {
   out.items.forEach((it, i) => {
     const x = pad + i * slotW;
     const h = it.rate >= WET_MM_H ? Math.max(4, (it.rate / out.scaleMax) * (BASE - TOP)) : 0;
-    const when = `${clock(it.start)} to ${clock(it.end)}`;
+    const when = `${clock(it.start, utcOffset)} to ${clock(it.end, utcOffset)}`;
     if (h) {
       g += `<rect class="wx-rain-bar" x="${(x + gap / 2).toFixed(1)}" y="${(BASE - h).toFixed(1)}" width="${(slotW - gap).toFixed(1)}" height="${h.toFixed(1)}" rx="2">` +
         `<title>${esc(when)}: ${esc(fmt.precip(Math.round(it.rate * 10) / 10))} per hour</title></rect>`;
     }
-    const full = new Date(it.start).getUTCMinutes() === 0;
-    const label = i === 0 ? "Now" : (out.mode === "hour" || (full && i >= 2)) ? clock(it.start) : "";
+    const at = clock(it.start, utcOffset);
+    const full = at.endsWith(":00");
+    const label = i === 0 ? "Now" : (out.mode === "hour" || (full && i >= 2)) ? at : "";
     if (label) g += `<text class="wx-rain-lbl" x="${(x + gap / 2).toFixed(1)}" y="${H - 8}">${esc(label)}</text>`;
   });
   return `<line class="wx-rain-base" x1="${pad}" y1="${BASE + 0.5}" x2="${W - pad}" y2="${BASE + 0.5}"/>${g}`;
@@ -143,7 +146,7 @@ export function rainSection(rec, fmt) {
   const label = `Expected rain, ${out.mode === "quarter" ? "15-minute" : "hourly"} bars. ${out.line}.`;
   return `<section class="wx-rain" aria-label="Rain in the next hour">
     <p class="wx-rain-line"><span aria-hidden="true">🌧️</span> ${esc(out.line)}</p>
-    <svg class="wx-rain-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${bars(out, fmt)}</svg>
+    <svg class="wx-rain-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${bars(out, fmt, rec.utcOffset)}</svg>
     <p class="wx-muted wx-small wx-rain-cap">${esc(out.caption)}</p>
   </section>`;
 }
