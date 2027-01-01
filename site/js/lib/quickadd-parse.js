@@ -224,3 +224,41 @@ export function parse(text, now = new Date()) {
   // Once a time is read, an earlier "at 7" is no longer a doubt about the time.
   return { title: title || raw, date, time, found, unsure: time ? unsure.filter((u) => !/^at \S+( o'?clock)?$/i.test(u)) : unsure };
 }
+
+// Spending looks back (MP-5a): the day money was spent. Reads days only, never a time. A weekday or a date
+// without a year means the latest one that has come (today counts; "last" means before today). A day still to
+// come is returned as read, so the caller can refuse it. "last week" and repeats are not read.
+export function parsePast(text, now = new Date()) {
+  const tokens = String(text || "").trim().split(/\s+/).filter(Boolean).map((s) => ({ s, word: s.toLowerCase().replace(/[.,;!?]+$/, ""), used: false }));
+  const today = ymd(now);
+  const unsure = [];
+  let date = "";
+  const take = (from, len, back) => {
+    for (let k = from; k < from + len; k += 1) tokens[k].used = true;
+    for (let k = from - 1; k >= 0 && !tokens[k].used && back.includes(tokens[k].word); k -= 1) tokens[k].used = true;
+  };
+  for (let i = 0; i < tokens.length && !date; i += 1) {
+    const [w, n1, n2, n3] = [0, 1, 2, 3].map((k) => word(tokens, i + k));
+    if (has(REPEAT, w) || (w === "last" && /^(week|month|year)$/.test(n1))) { unsure.push(tokens[i].s); continue; }
+    if (w === "yesterday") { date = plus(now, -1); take(i, 1, []); continue; }
+    if (w === "day" && n1 === "before" && n2 === "yesterday") { date = plus(now, -2); take(i, 3, ["the"]); continue; }
+    if (count(w) && /^(day|days|week|weeks)$/.test(n1) && n2 === "ago") { date = plus(now, -count(w) * (n1[0] === "w" ? 7 : 1)); take(i, 3, []); continue; }
+    const hit = dateAt(tokens, i, now);
+    if (!hit) continue;
+    if (hit.unsure) { unsure.push(tokens.slice(i, i + hit.len).map((x) => x.s).join(" ")); i += hit.len - 1; continue; }
+    date = hit.date;
+    const prev = word(tokens, i - 1);
+    const typed = tokens.slice(i, i + hit.len).map((x) => x.word);
+    if (has(DAYS, w) && prev !== "next") {
+      date = plus(now, -(((now.getDay() - DAYS[w] + 7) % 7) || (prev === "last" ? 7 : 0)));
+    } else if (date > today && !["tomorrow", "in", "next", "day"].includes(w) && !typed.some((x) => ISO.test(x) || YEAR.test(x) || /\/\d{4}$/.test(x))) {
+      // a day and a month, or a day alone: the one before
+      const [y, m, d] = date.split("-").map(Number);
+      const monthNamed = typed.some((x) => has(MONTHS, x) || SLASH.test(x));
+      date = real(monthNamed ? y - 1 : y, monthNamed ? m - 1 : m - 2, d) || "";
+      if (!date) unsure.push(tokens[i].s);
+    }
+    if (date) take(i, hit.len, has(DAYS, w) ? [...hit.back, "last"] : hit.back);
+  }
+  return { title: tokens.filter((x) => !x.used).map((x) => x.s).join(" "), date, unsure };
+}

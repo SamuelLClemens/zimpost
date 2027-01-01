@@ -8,7 +8,8 @@ clears the line; a typed line makes the page unsaved (an update waits), an empty
 in the date field wins over the words; the page does not scroll sideways. ZP-QUICKADD-2: the reading shows as
 chips (day, time, list) before saving; a part that was not read is named and stops the first Add, the title stays
 whole; a time set by hand answers the doubt; the saved time shows on Today, in the Calendar card (not "All day")
-and in Search.
+and in Search. MP-5a: each of the five kinds is previewed, saved once, undone, binned and restored; a kind without
+its card is not offered; a save that does not reach the device keeps the line.
 """
 import base64
 import os
@@ -25,7 +26,197 @@ BAR = """(() => { const q = document.querySelector('.page:not([hidden]) .qa'); i
   return {go: r(q.querySelector('.plus')), text: r(q.querySelector('.qa-text')), date: r(q.querySelector('.qa-date')), time: r(q.querySelector('.qa-time')), list: r(q.querySelector('.qa-list')),
     goRadius: getComputedStyle(q.querySelector('.plus')).borderRadius, sw: document.documentElement.scrollWidth, W: innerWidth, top: Math.round(q.getBoundingClientRect().top),
     hiddenAtRest, inlineStyles: q.querySelectorAll('[style]').length}; })()"""
+PIECE = """(async () => { const log = await import('/js/lib/cal-log.js'), pieces = await import('/js/lib/pieces.js');
+  const type = '%s', data = await pieces.handle('p-c-' + type, type, type === 'notes' ? 'doc' : 'log').read();
+  if (type === 'notes') return ((data && data.notes) || []).filter((n) => !n.deleted).map((n) => n.text);
+  return log.fold(data || log.emptyLog()); })()"""
+SUBMIT = "document.querySelector('.page:not([hidden]) .qa').requestSubmit(); true"
+SAID = "document.querySelector('.page:not([hidden]) .qa-preview').textContent"
+TAP = "(() => { document.querySelector('.page:not([hidden]) .qa-kind[data-kind=%s]').click(); return true; })()"
 TYPE = """((v) => { const i = document.querySelector('.page:not([hidden]) .qa-text'); i.focus(); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })"""
+
+
+def kinds(c, cdp, width):
+    """MP-5a: shopping, note, spending, event and a second task through the one line."""
+    def piece(kind):
+        return cdp.value(PIECE % kind, wait=True) or []
+
+    def add(line, tap=None):
+        cdp.value(TYPE + "(%r)" % line)
+        if tap:
+            cdp.value(TAP % tap)
+        h.settle(cdp, 400, 8000)
+        chips = cdp.value("(document.querySelector('.qa-chips') || {}).textContent || ''")
+        cdp.value(SUBMIT)
+        h.settle(cdp, 600, 8000)
+        return chips
+
+    def undo():
+        cdp.value("document.querySelector('.snack-undo').click(); true")
+        h.settle(cdp, 600, 8000)
+
+    cdp.value("""(async () => { const st = await import('/js/lib/store.js'), l = st.get('layout');
+      for (const type of ['shopping', 'notes', 'budget']) l.cards.push({cid: 'c-' + type, pieceId: null, type, collapsed: false, size: 'compact', span: 1, config: type === 'budget' ? {home: 'USD'} : {}});
+      st.set('layout', l); return true; })()""", wait=True)
+    cdp.call("Page.navigate", url=cdp.value("location.origin") + "/?kinds=1#/")
+    h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .qa-text')")
+    cdp.value("document.querySelector('.page:not([hidden]) .qa-text').focus(); true")   # the working part comes on the first touch
+    h.wait_for(cdp, "document.querySelectorAll('.qa-kind').length === 5 && !document.querySelector('.qa-kinds').hidden")
+    h.settle(cdp, 600, 8000)
+    row = cdp.value("[...document.querySelectorAll('.qa-kind')].map((b) => { const r = b.getBoundingClientRect(); b.closest('form').querySelector('.qa-text').focus(); const s = b.getBoundingClientRect(); return [b.dataset.kind, Math.round(s.width), Math.round(s.height), !!b.getAttribute('aria-label')]; })")
+    c.ok([x[0] for x in row] == ["task", "shopping", "note", "spending", "event"] and all(x[1:] == [44, 44, True] for x in row), "five named 44 px kind buttons", str(row))
+    cases = [
+        ("shopping", "buy oat milk", None, "shopping", lambda d: [x.get("text") for x in d].count("oat milk"), "Shopping"),
+        ("note", "note: gate code 4411", None, "notes", lambda d: d.count("gate code 4411"), "Note"),
+        ("spending", "spent 12 on lunch", None, "budget", lambda d: sum(1 for x in d if x.get("note") == "lunch" and x.get("minor") == 1200 and x.get("cat") == "other"), "Other"),
+        ("event", "Optician tomorrow 3pm", "event", "calendar", lambda d: sum(1 for x in d if x.get("title") == "Optician" and x.get("time") == "15:00" and x.get("end") == "16:00"), "Reminder"),
+    ]
+    for kind, line, tap, card, found, chip in cases:
+        chips = add(line, tap)
+        c.ok(chip in chips, f"{kind}: the reading names the kind and what is filled in", chips)
+        c.ok(found(piece(card)) == 1 and cdp.value("document.querySelector('.qa-text').value") == "", f"{kind}: saved once and the line is clear", str(piece(card))[:300])
+        if os.environ.get("SHOTS"):
+            Path(os.environ["SHOTS"], f"quickadd-{kind}-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+        undo()
+        c.ok(found(piece(card)) == 0, f"{kind}: Undo takes it away", str(piece(card))[:300])
+    # two fast Enters
+    cdp.value(TYPE + "('Water plants')")
+    cdp.value("(() => { const f = document.querySelector('.page:not([hidden]) .qa'); f.requestSubmit(); f.requestSubmit(); return true; })()")
+    h.settle(cdp, 800, 8000)
+    c.ok([x.get("text") for x in piece("todo")].count("Water plants") == 1, "two fast Adds save one task")
+    # an event without a day is asked for, not guessed
+    add("Haircut", "event")
+    c.ok("Which day" in cdp.value(SAID) and cdp.value("document.querySelector('.qa-text').value") == "Haircut" and not [x for x in piece("calendar") if x.get("title") == "Haircut"], "an event without a day is not saved", cdp.value(SAID))
+    # a long note line does not fit another kind: refused, never cut
+    long = "x" * 200
+    cdp.value(TAP % "note")
+    cdp.value(TYPE + "(%r)" % long)
+    cdp.value(TAP % "task")
+    c.ok(cdp.value("document.querySelector('.qa-text').value.length") == 200 and "Only a note" in cdp.value(SAID), "switching kind keeps a long line", cdp.value(SAID))
+    cdp.value(TYPE + "('')")
+    cdp.value(TAP % "task")
+    # a save that does not reach the device keeps the words, and the retry does not make a copy
+    cdp.value("(() => { window.__tx = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (s, mode) { if (mode === 'readwrite') throw new DOMException('full', 'QuotaExceededError'); return window.__tx.apply(this, arguments); }; return true; })()")
+    add("spent 7 on parking", "spending")
+    said = cdp.value(SAID)
+    c.ok(cdp.value("document.querySelector('.qa-text').value") == "spent 7 on parking" and "Added" not in said, "a save that failed keeps the line and does not say Added", said)
+    cdp.value("(() => { IDBDatabase.prototype.transaction = window.__tx; return true; })()")
+    cdp.value(SUBMIT)
+    h.settle(cdp, 800, 8000)
+    c.ok(sum(1 for x in piece("budget") if x.get("note") == "parking") == 1 and cdp.value("document.querySelector('.qa-text').value") == "", "the retry saves it once", str(piece("budget"))[:300])
+    # the bin: the undone items wait there; restore and delete for good leave the other notes alone
+    add("note: keep this one")
+    cdp.value("location.hash = '#/bin'; true")
+    h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .bin-row')")
+    names = cdp.value("[...document.querySelectorAll('.page:not([hidden]) .bin-name')].map((e) => e.textContent)")
+    c.ok(any("oat milk" in n for n in names) and any("gate code" in n for n in names) and any(n.startswith("lunch, ") for n in names) and "Optician" in names, "the bin lists the four kinds", str(names))
+
+    def press(name, act):
+        cdp.value("(() => { const li = [...document.querySelectorAll('.page:not([hidden]) .bin-row')].find((e) => e.querySelector('.bin-name').textContent.includes(%r)); li.querySelector('[data-act=%s]').click(); return true; })()" % (name, act))
+        h.settle(cdp, 600, 8000)
+
+    press("lunch", "restore")
+    c.ok(sum(1 for x in piece("budget") if x.get("note") == "lunch") == 1, "an expense comes back from the bin")
+    press("gate code", "restore")
+    c.ok(sorted(piece("notes")) == ["gate code 4411", "keep this one"], "restoring a note keeps every note", str(piece("notes")))
+    cdp.value("location.hash = '#/'; true")
+    h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .qa-text')")
+    cdp.value("(async () => { const p = await import('/js/lib/pieces.js'), nd = await import('/js/lib/note-doc.js'); await p.handle('p-c-notes', 'notes', 'doc').update((d) => nd.remove(d, d.notes.find((n) => n.text === 'gate code 4411').id)); return true; })()", wait=True)
+    cdp.value("location.hash = '#/bin'; true")
+    h.wait_for(cdp, "[...document.querySelectorAll('.page:not([hidden]) .bin-name')].some((e) => e.textContent.includes('gate code'))")
+    press("gate code", "ask-one")
+    cdp.value("document.querySelector('.page:not([hidden]) [data-act=yes-one]').click(); true")
+    h.settle(cdp, 1000, 8000)
+    names = cdp.value("[...document.querySelectorAll('.page:not([hidden]) .bin-name')].map((e) => e.textContent)")
+    c.ok(piece("notes") == ["keep this one"] and not any("gate code" in n for n in names), "delete for good empties that note only", str([piece("notes"), names]))
+    cdp.value("location.hash = '#/'; true")
+    h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .qa-text')")
+    # a kind whose card is gone is not offered, and its words stay a task
+    cdp.value("(async () => { const l = await import('/js/lib/layout.js'); l.update('c-budget', { hidden: true }); return true; })()", wait=True)
+    cdp.call("Page.navigate", url=cdp.value("location.origin") + "/?third=1#/")
+    h.wait_for(cdp, "document.querySelectorAll('.qa-kind').length > 0")
+    cdp.value(TYPE + "('spent 5 on gum')")
+    h.settle(cdp, 600, 8000)
+    have = cdp.value("[...document.querySelectorAll('.qa-kind')].map((b) => b.dataset.kind)")
+    c.ok("spending" not in have and len(have) == 4 and "Task" in cdp.value("document.querySelector('.qa-chips').textContent"), "without a Budget card there is no Spending kind", str(have))
+
+
+FULL = """(() => { window.__tx = window.__tx || IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (s, mode) {
+  if (mode === 'readwrite') throw new DOMException('full', 'QuotaExceededError'); return window.__tx.apply(this, arguments); }; return true; })()"""
+FREE = "(() => { IDBDatabase.prototype.transaction = window.__tx; return true; })()"
+# What is on the disk itself, not what the app still holds in memory.
+DISK = """(async () => { const log = await import('/js/lib/cal-log.js'); const db = await new Promise((r) => { const o = indexedDB.open('zimpost'); o.onsuccess = () => r(o.result); });
+  const rec = await new Promise((r) => { const q = db.transaction('pieces').objectStore('pieces').get('p-c-%s'); q.onsuccess = () => r(q.result); });
+  db.close(); return log.fold((rec && rec.data) || log.emptyLog()).map((x) => x.text || x.title || x.note); })()"""
+RETRY = "(() => { const b = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /retry/i.test(e.textContent)); if (b) b.click(); return !!b; })()"
+# Is every kind button the thing a finger would hit, also with the row where the fixed Undo bar sits?
+HIT = """(() => { const row = document.querySelector('.page:not([hidden]) .qa-kinds'); let r = row.getBoundingClientRect(); window.scrollBy(0, (r.top + r.height / 2) - (innerHeight - 100));
+  return [...row.children].filter((b) => { const q = b.getBoundingClientRect(); const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !hit || hit.closest('.qa-kind') !== b; }).map((b) => b.dataset.kind); })()"""
+
+
+def review(c, cdp):
+    """The review of PR 252: nothing saved is ever purged, the same words can be added again, the Undo bar covers no
+    control of the box, and an event is not called a task."""
+    def fresh(q):
+        cdp.call("Page.navigate", url=cdp.value("location.origin") + "/?%s=1#/" % q)
+        h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .qa-text')")
+        cdp.value("document.querySelector('.page:not([hidden]) .qa-text').focus(); true")
+        h.wait_for(cdp, "!!document.querySelector('.qa-kinds') && !document.querySelector('.qa-kinds').hidden")
+        h.settle(cdp, 600, 8000)
+
+    def send(line, wait=800):
+        cdp.value(TYPE + "(%r)" % line)
+        h.settle(cdp, 300, 8000)
+        cdp.value(SUBMIT)
+        h.settle(cdp, wait, 8000)
+
+    def disk(card):
+        return cdp.value(DISK % card, wait=True) or []
+
+    def value():
+        return cdp.value("document.querySelector('.page:not([hidden]) .qa-text').value")
+
+    cdp.value("(async () => { (await import('/js/lib/layout.js')).update('c-budget', { hidden: false }); return true; })()", wait=True)
+    fresh("loss")
+    cdp.value(FULL)
+    send("buy LOSSMILK")
+    cdp.value(FREE)
+    c.ok(cdp.value(RETRY), "a failed add shows Retry")
+    h.settle(cdp, 1200, 8000)
+    c.ok(disk("shopping").count("LOSSMILK") == 1 and value() == "", "Retry saves it and the line is done", str([disk("shopping"), value()]))
+    send("buy LOSSEGGS")
+    c.ok(disk("shopping").count("LOSSMILK") == 1 and disk("shopping").count("LOSSEGGS") == 1, "the next add keeps the saved one", str(disk("shopping")))
+    fresh("dup")
+    cdp.value(FULL)
+    send("spent 4 on DUP")
+    cdp.value(FREE)
+    cdp.value(RETRY)
+    h.settle(cdp, 1200, 8000)
+    cdp.value(TYPE + "('')")
+    send("spent 4 on DUP")
+    c.ok(disk("budget").count("DUP") == 2, "the same words again are a second expense", str(disk("budget")))
+    # a changed line after Retry, with the words edited before it saved
+    fresh("edit")
+    cdp.value(FULL)
+    send("buy KEEPA")
+    cdp.value(TYPE + "('buy KEEPAB')")
+    cdp.value(FREE)
+    cdp.value(RETRY)
+    h.settle(cdp, 1200, 8000)
+    cdp.value(SUBMIT)
+    h.settle(cdp, 800, 8000)
+    c.ok(disk("shopping").count("KEEPA") == 1 and disk("shopping").count("KEEPAB") == 1, "a saved item stays when the line was edited", str(disk("shopping")))
+    fresh("cover")
+    send("Ring mum")
+    cdp.value(TYPE + "('Optician')")
+    h.settle(cdp, 400, 8000)
+    c.ok(cdp.value("!!document.querySelector('.snack-undo')"), "the Undo bar is still there")
+    covered = cdp.value(HIT)
+    c.ok(covered == [], "the Undo bar covers no kind button", str(covered))
+    cdp.value(TAP % "event")
+    send("Optician tomorrow 3pm", 600)
+    said = cdp.value(SAID)
+    c.ok("Calendar" in said and "due" not in said and "Optician" in said, "an event is said to be on the Calendar", said)
 
 
 def main():
@@ -63,7 +254,7 @@ def main():
         c.ok(bool(cdp.value("/^\\d{4}-\\d{2}-\\d{2}$/.test(document.querySelector('.qa-date').value)")), "the date field follows the words")
         c.ok(cdp.value("document.querySelector('.qa').dataset.dirty === '1'"), "typed text makes the page unsaved (an update waits)")
         chips = cdp.value("[...document.querySelectorAll('.qa-chip')].map((e) => [e.textContent, e.classList.contains('is-set')])")
-        c.ok(len(chips) == 3 and chips[0][1] and chips[1][1] and not chips[2][1] and not cdp.value("!!document.querySelector('.qa-warn')"), "day, time and list show as chips, no warning", str(chips))
+        c.ok([x[1] for x in chips] == [False, True, True, False] and not cdp.value("!!document.querySelector('.qa-warn')"), "kind, day, time and list show as chips, no warning", str(chips))
         c.ok(cdp.value("document.querySelector('.qa-time').value") == "09:00", "the time field follows the words")
         if os.environ.get("SHOTS"):
             Path(os.environ["SHOTS"], f"quickadd-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
@@ -77,12 +268,12 @@ def main():
           return log.fold((await pieces.handle('p-c-todo', 'todo', 'log').read()) || log.emptyLog()).filter((x) => x.text === 'Dentist'); })()""", wait=True)
         c.ok(len(item) == 1 and item[0]["time"] == "09:00" and item[0]["due"] > "2000" and item[0]["done"] is False, "stored as one open task with a due date and time", str(item))
         # a date typed by hand wins over the words; unknown words stay in the title
-        cdp.value(TYPE + "('Buy milk tomorrow')")
+        cdp.value(TYPE + "('Get milk tomorrow')")
         cdp.value("""(() => { const d = document.querySelector('.page:not([hidden]) .qa-date'); d.value = '2031-01-02'; d.dispatchEvent(new Event('input', {bubbles: true})); return true; })()""")
         cdp.value("document.querySelector('.page:not([hidden]) .qa').requestSubmit(); true")
         h.settle(cdp, 600, 8000)
         item = cdp.value("""(async () => { const log = await import('/js/lib/cal-log.js'), pieces = await import('/js/lib/pieces.js');
-          return log.fold((await pieces.handle('p-c-todo', 'todo', 'log').read()) || log.emptyLog()).filter((x) => x.text === 'Buy milk'); })()""", wait=True)
+          return log.fold((await pieces.handle('p-c-todo', 'todo', 'log').read()) || log.emptyLog()).filter((x) => x.text === 'Get milk'); })()""", wait=True)
         c.ok(len(item) == 1 and item[0]["due"] == "2031-01-02", "a date set by hand wins", str(item))
         c.ok(cdp.value("document.querySelector('.qa-date').value === ''"), "the date field is empty again after adding")
         # ZP-QUICKADD-2: a part that was not read is named, and the first Add saves nothing
@@ -129,6 +320,8 @@ def main():
         cdp.value("document.querySelector('.page:not([hidden]) .qa').requestSubmit(); true")
         h.settle(cdp, 300, 8000)
         c.ok(cdp.value("document.activeElement.classList.contains('qa-text')"), "an empty add puts the focus back on the line")
+        kinds(c, cdp, width)
+        review(c, cdp)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close() if hasattr(srv, "close") else None

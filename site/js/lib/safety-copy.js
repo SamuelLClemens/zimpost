@@ -12,6 +12,7 @@
 import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
 import { purge } from "./cal-log.js";
+import { purge as purgeNotes } from "./note-doc.js";
 import { stamp } from "./download.js";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -411,7 +412,8 @@ export function forget(pid, ids, deps = {}) {
         const copy = await copies.get(id);
         const rec = copy && copy.pieces.find((p) => p.pid === pid);
         if (!rec) continue;
-        rec.data = purge(rec.data, ids);
+        // A notes piece is not a log: the log's purge would return an empty one and lose every note.
+        rec.data = Array.isArray(rec.data && rec.data.notes) ? purgeNotes(rec.data, ids) : purge(rec.data, ids);
         await copies.put(copy);
       } catch (err) {
         try { await copies.del(id); } catch (err2) { done = false; }

@@ -1,0 +1,8 @@
+/* The kind row of the add box (MP-5a). Loaded by lib/quickadd-live.js, not with the app (CSS budget). */
+.qa-kinds { grid-column: 1 / -1; display: flex; gap: var(--sp-2); }
+.qa-kind { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-pill); background: var(--surface); color: var(--muted); cursor: pointer; }
+.qa-kind .li { width: 22px; height: 22px; }
+.qa-kind[aria-pressed="true"] { background: var(--chip-bg); color: var(--text); border-width: 2px; border-color: var(--accent-fill); }
+.qa-fields [hidden], .qa-kinds[hidden] { display: none; }
+/* The Undo bar of an add sits under the box, in the page: fixed above the tabs it covered the kind buttons. */
+.qa + .snack { position: static; }

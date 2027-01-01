@@ -65,6 +65,14 @@ export function restore(doc, id, now = Date.now()) {
   return { ...d, notes: d.notes.map((n) => (n.id === id ? { ...n, deleted: false, rev: n.rev + 1, updated: now } : n)) };
 }
 
+// "Delete for good" (the bin): the deleted notes named are emptied of text, recordings and folder. The tombstone
+// stays, so a later merge cannot bring them back. Every other note is untouched.
+export function purge(doc, ids, now = Date.now()) {
+  const d = norm(doc);
+  const gone = new Set(ids);
+  return { ...d, notes: d.notes.map((n) => (gone.has(n.id) ? { id: n.id, text: "", rev: n.rev + 1, created: n.created, updated: now, deleted: true } : n)) };
+}
+
 // Voice notes (slice 8b) hang on a note as `audio: [ { id, type, ms, created, blob } ]`. The blob is
 // stored in the piece on this device and leaves it only inside a backup file the person saves. `save` keeps them (it spreads the note).
 export function clips(n) {

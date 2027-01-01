@@ -103,6 +103,9 @@ export async function render(host, ctx) {
   // Today and its ring read the same choice (lib/calendar-sources.js shown).
   const saveLayers = (patch) => { ctx.setConfig(patch); window.dispatchEvent(new Event("zim:layers")); };
 
+  // Every change is one atomic update, so the add box or another tab saving at the same moment loses nothing.
+  const change = (fn) => ctx.piece.update((cur) => fn(cur && Array.isArray(cur.ops) ? cur : log.emptyLog()));
+
   async function reload() {
     const data = await ctx.piece.read();
     st.log = data && Array.isArray(data.ops) ? data : log.emptyLog();
@@ -583,19 +586,15 @@ export async function render(host, ctx) {
         if (typed) snack.show("Draft discarded", async () => { showForm({ fields: typed, restored: true }); }, { after: host.closest(".wcard") || host });
       },
       onSave: async (fields, editId) => {
-        const fresh = await ctx.piece.read();
-        const base = fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog();
         const newId = editId ? null : log.newId();
-        const next = editId ? log.append(base, { op: "edit", id: editId, patch: fields }) : log.append(base, { op: "add", id: newId, item: fields });
-        await ctx.piece.write(next);
+        await change((base) => log.append(base, editId ? { op: "edit", id: editId, patch: fields } : { op: "add", id: newId, item: fields }));
         await reload();
         st.sel = fields.date;
         closeForm();
         if (newId) { // like Google Calendar's "Event saved": say so and offer Undo (the event goes to the bin, nothing is erased)
           const t = fields.title.length > 30 ? fields.title.slice(0, 30) + "..." : fields.title;
           snack.show(`Saved "${t}"`, async () => {
-            const cur = await ctx.piece.read();
-            await ctx.piece.write(log.append(cur && Array.isArray(cur.ops) ? cur : log.emptyLog(), { op: "del", id: newId }));
+            await change((cur) => log.append(cur, { op: "del", id: newId }));
             await reload();
             paint();
           }, { after: host.closest(".wcard") || host });
@@ -730,13 +729,11 @@ export async function render(host, ctx) {
       // Delete at once, with an Undo bar for 10 seconds; the event stays in the stored log and in the bin screen.
       const it = st.own.find((o) => o.id === el.dataset.id);
       if (!it) return;
-      const fresh = await ctx.piece.read();
-      await ctx.piece.write(log.append(fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog(), { op: "del", id: it.id }));
+      await change((cur) => log.append(cur, { op: "del", id: it.id }));
       await reload();
       paint();
       snack.show(`Deleted "${it.title.length > 30 ? it.title.slice(0, 30) + "..." : it.title}"`, async () => {
-        const cur = await ctx.piece.read();
-        await ctx.piece.write(log.restore(cur, [it.id]));
+        await change((cur) => log.restore(cur, [it.id]));
         await reload();
         paint();
       }, { after: host.closest(".wcard") || host });
@@ -749,9 +746,7 @@ export async function render(host, ctx) {
   // Drag to move and stretch own events (slice B2): one edit op per drop.
   const dragAbort = new AbortController();
   wireDrag(main, (id) => st.own.find((o) => o.id === id) || null, async (id, patch) => {
-    const fresh = await ctx.piece.read();
-    const base = fresh && Array.isArray(fresh.ops) ? fresh : log.emptyLog();
-    await ctx.piece.write(log.append(base, { op: "edit", id, patch }));
+    await change((base) => log.append(base, { op: "edit", id, patch }));
     await reload();
     paint();
   }, dragAbort.signal);
