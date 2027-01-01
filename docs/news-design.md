@@ -273,15 +273,17 @@ news, notes and calendar together. Not part of these slices.
 ### 5.3a NASA photos (PHOTOS-1)
 - The phone sends `POST /api/pic` with the story link only, never a picture address. The server finds the story in
   the NASA feed it parsed and picks the picture and the credit there.
-- Fail closed. A picture needs its own credit beginning "NASA", with no partner, company or copyright marker in the
-  credit, caption or alternative text. No credit, no photo. The credit shown is the feed's own text.
+- Fail closed. A picture needs its own credit to be exactly "NASA", "NASA/<NASA centre>" or "NASA/<staff
+  photographer>" from the checked list in `pic.js` (empty until a name is proven, `docs/sources-register.md` D2),
+  with no partner, company or copyright marker in the caption or alternative text. "JPL-Caltech" is refused. No credit, no photo. The credit shown is the feed's own text.
 - Skipped: APOD, award stories, portraits, tables and charts. First qualifying landscape JPEG only.
 - Exact hosts `assets.science.nasa.gov`, `www.nasa.gov`, `images-assets.nasa.gov`; https; every redirect checked;
   at most 600 KB; kept at the edge for 24 hours under a digest of the address, refusals too.
 - On the phone: shares the queue of place photos (10 a screen, two at once, stop on 429), shown as a data URL, the
   CSP unchanged. Any failure shows the place photo, map or drawing in the same box. Text-only asks for nothing.
 - Expect few qualifying photos (1 of 10 in the feed read on 2026-12-31).
-- Residual risk: a third-party photographer credited as "NASA/Name" cannot be told from NASA staff by the text.
+- Any other "NASA/Name" is refused, so an outside or contractor photographer credited that way gets no picture.
+  Residual risk: a picture by another party that the feed credits only "NASA" cannot be told apart.
 
 ### 5.3 The sheet
 Superseded on 2026-12-08 by part 14: the map is drawn by Zimpost from Natural Earth shapes and

@@ -6,14 +6,16 @@ import { onRequest as pic, creditOf, firstPicture, pick, MAX_PIC, MAX_ITEM } fro
 // The shared mock has no binary read; a cached picture is read back with one.
 globalThis.Response.prototype.arrayBuffer = async function () { return Uint8Array.from(this.body).buffer; };
 
-// ---- the credit: it is "NASA" or "NASA/<NASA centre>", nothing else ----
-for (const good of ["NASA", "Credit: NASA/GSFC", "Image Credit: NASA/Goddard", "NASA/JPL", "NASA/JPL-Caltech", "NASA/JSC", "NASA/KSC"]) {
+// ---- the credit: "NASA", "NASA/<NASA centre>" or "NASA/<checked staff photographer>", nothing else ----
+for (const good of ["NASA", "Credit: NASA/GSFC", "Image Credit: NASA/Goddard", "NASA/JPL", "NASA/JSC", "NASA/KSC"]) {
   eq(`credit accepted: ${good}`, creditOf(good) !== null, true);
 }
 for (const bad of ["", "<br>", "CSA/Joshua Kutryk", "Mike Lewinski via Flickr, CC BY", "BEATRIZ SM via Adobe Stock", "ESA/NASA",
   "NASA, ESA, CSA, STScI", "NASA/ESA", "NASA/John Kraus", "NASA/Kim Shiflett", "NASA/Goddard/Chris Gunn", "NASA/Virgin Galactic", "NASA/Sierra Nevada",
   "NASA/Sierra Space", "NASA/European Space Agency", "NASA/Associated Press", "NASA/Boeing", "NASA/JAXA", "NASA/CSA", "NASA/JPL-Caltech/MSSS", "NASA/SpaceX", "NASA/Blue Origin", "NASA/Intuitive Machines",
-  "NASA/Planet Labs", "NASA/Johns Hopkins APL", "NASA/John Kraus &copy; 2026", "NASA/courtesy of a friend", "NASAX", "NASA and Boeing"]) {
+  "NASA/Planet Labs", "NASA/Johns Hopkins APL", "NASA/John Kraus &copy; 2026", "NASA/courtesy of a friend", "NASAX", "NASA and Boeing", "NASA/JPL-Caltech", "NASA/Caltech",
+  // Contractors, or staff status not proven (docs/sources-register.md D2).
+  "NASA/Bill Ingalls", "NASA/Aubrey Gemignani", "NASA/Joel Kowsky", "NASA/Keegan Barber", "NASA/Robert Markowitz", "NASA/James Blair", "NASA/Bridget Caswell"]) {
   eq(`credit refused: ${bad || "(none)"}`, creditOf(bad), null);
 }
 

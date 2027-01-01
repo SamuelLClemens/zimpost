@@ -83,6 +83,21 @@ rights, and that logos and images of identifiable people carry extra limits. The
 slice and no second or third source was read. The app therefore shows a picture only with a NASA credit (rules in
 `docs/news-design.md` 5.3a).
 
+Staff photographers (`NASA/<name>` credit), checked 2027-01-01 by web search; several pages were read only as
+search summaries. A name needs 3 sources, one on nasa.gov, that agree the person is a NASA employee. **No name
+passes, so the list is empty.** A "NASA photographer" title proves nothing: NASA Johnson has had both civil servant
+and contractor photographers ([NASA podcast](https://www.nasa.gov/podcasts/houston-we-have-a-podcast/nasa-photographers)).
+
+| Name | Result and reason | Sources |
+|---|---|---|
+| Bill Ingalls | Rejected: contract photographer | [NASA APPEL](https://appel.nasa.gov/podcast/episode-147-nasa-photography-visual-storytelling); [National Geographic](https://www.nationalgeographic.com/science/article/best-space-pictures-by-bill-ingalls-nasa-photographer); [Space.com](https://www.space.com/bill-ingalls-nasa-photographer) |
+| Aubrey Gemignani | Rejected: named with contractor Mori Associates | [NASA](https://www.nasa.gov/image-article/photo-archivist-photographer-aubrey-gemignani) |
+| Joel Kowsky | Rejected: only photo credits found, employer not stated | none states it |
+| Keegan Barber | Rejected: only photo credits found, employer not stated | none states it |
+| Robert Markowitz, James Blair, Bill Stafford, David DeHoyos, Helen Arase Vargas, Luna Posadas Nava, Morgan Gridley | Rejected: title "NASA Photographer" only, civil servant or contractor not stated | [NASA Johnson](https://www.nasa.gov/centers-and-facilities/johnson/behind-the-lens-meet-nasa-johnsons-photographers/) |
+| Josh Valcarcel | Rejected: former photographer, status not stated | same page |
+| Bridget Caswell | Rejected: Glenn photo credits only, employer not stated | none states it |
+
 ## E. Weather (code: `functions/api/weather.js`, Open-Meteo, no key)
 
 | Id | Fact shipped | Sources (links) | Status |

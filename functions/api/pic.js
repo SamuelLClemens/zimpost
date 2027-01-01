@@ -1,7 +1,7 @@
 // POST /api/pic: the publisher's own photo for one NASA story (PHOTOS-1, docs/news-design.md 5.3).
 // Body { link }: the story link, never a picture address. The server finds that story in the NASA feed as it
 // parsed it and picks the picture and its credit there. A picture goes out only when its own credit is "NASA"
-// or "NASA/<NASA centre>" and nothing in its caption or alternative text names another party. No credit, no photo.
+// "NASA/<NASA centre>" or "NASA/<checked staff photographer>" and nothing in its caption or alternative text names another party. No credit, no photo.
 // Answers the JPEG bytes with the credit in x-pic-credit, or { picture: null }. The bytes are kept at the edge
 // for 24 hours under a digest of the picture address, refusals too. Nothing is logged.
 import { guard, json } from "../_lib/guard.js";
@@ -24,8 +24,11 @@ const PARTY_NAMES = /\b(ESA|CSA|JAXA|ISRO|KARI|CNES|DLR|ASI|NOAA|USGS|USAF|ULA|A
 const PARTY_WORDS = /\b(virgin galactic|virgin orbit|sierra nevada|sierra space|space agency|japan aerospace|associated press|agence france|united launch alliance|roscosmos|spacex|boeing|lockheed|northrop|airbus|maxar|blue origin|axiom|astrobotic|firefly|intuitive machines|rocket lab|caltech|university|institute|getty|reuters|adobe|shutterstock|alamy|flickr|wikimedia|courtesy|copyright|all rights|with permission|creative commons|cc[ -]by|(?:image|photo|photograph|illustration) by)\b|©|\(c\)/i;
 // Not a picture for a story: portraits, award pictures, tables and charts.
 const NOT_A_PHOTO = /(^|[^a-z])(portraits?|headshots?|awards?|awardees?|honou?rees?|honou?r|ceremony|table|chart|graph|diagram|infographic|logo)([^a-z]|$)/i;
-// The only credits accepted: "NASA", or "NASA/" and one of these centres.
-const CENTRES = new Set(["GSFC", "JSC", "KSC", "MSFC", "GRC", "LaRC", "ARC", "AFRC", "SSC", "JPL", "JPL-Caltech", "Goddard", "Johnson", "Kennedy", "Marshall", "Glenn", "Langley", "Ames", "Armstrong", "Stennis", "Michoud", "Wallops"]);
+// The only credits accepted: "NASA", or "NASA/" and one of these centres or staff photographers.
+const CENTRES = new Set(["GSFC", "JSC", "KSC", "MSFC", "GRC", "LaRC", "ARC", "AFRC", "SSC", "JPL", "Goddard", "Johnson", "Kennedy", "Marshall", "Glenn", "Langley", "Ames", "Armstrong", "Stennis", "Michoud", "Wallops"]);
+// NASA's own staff photographers, by full name. A name needs 3 sources (one on nasa.gov) that agree the person is a
+// NASA employee; contractors never qualify. None is proven yet (docs/sources-register.md D2).
+const STAFF = new Set([]);
 
 const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const entities = (s) => String(s).replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, code) => {
@@ -40,7 +43,8 @@ const otherParty = (s) => PARTY_NAMES.test(s) || PARTY_WORDS.test(s);
 export function creditOf(raw) {
   const text = words(raw).replace(/^(?:(?:image|photo)\s+)?credits?\s*:\s*/i, "");
   if (text === "NASA") return text;
-  return text.startsWith("NASA/") && CENTRES.has(text.slice(5)) ? text : null;
+  const by = text.startsWith("NASA/") ? text.slice(5) : "";
+  return CENTRES.has(by) || STAFF.has(by) ? text : null;
 }
 
 const attr = (tag, name) => { const m = new RegExp(`\\s${name}="([^"]*)"`).exec(tag); return m ? entities(m[1]) : ""; };
