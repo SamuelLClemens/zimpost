@@ -7,7 +7,7 @@ the options below are listed neutrally. Wording with legal weight stays marked a
 ## 1. What the code does today (read from the code, 2026-12-18)
 - Device only: pieces (IndexedDB), layout, the app key and secret calendar links (`js/lib/secrets.js`,
   separate store, not in backup or export), private layers (`js/lib/private-vault.js`, encrypted with a PIN).
-- Sent to our server (`js/lib/api.js`): POST, app key header, JSON body, never a URL.
+- Sent to our server (`js/lib/api.js`): POST, app key header, JSON body, never a URL. Weather alone also works without a key.
   - `/api/calendar`: calendar link, calendar id, first and last day (at most 62 days). The server fetches the link
     from an allowed host (Google, Outlook) and returns title, place, start, end, all-day. Code stores and logs nothing.
   - `/api/holidays`: year and an Israel flag, forwarded to Hebcal.
@@ -17,6 +17,9 @@ the options below are listed neutrally. Wording with legal weight stays marked a
   - Other calls: weather (place rounded to about 1 km), news feeds and search, places, stocks, sports, fx, daily, archive.
   - `/api/oauth`: status and start only; returns public client values. No token exchange is built.
 - Rate limit (`functions/_lib/guard.js`): a SHA-256 digest of address, minute and app key in the edge cache, expiring with the minute.
+- Weather without a key (`functions/_lib/open-guard.js`, D1 `zimpost-limits`, tables in `db/open-weather.sql`): per day a random value and, per
+  address, a SHA-256 digest with request and unit counts; no address, place or town. Deleted with the first weather request of a later
+  day. D1 Time Travel keeps a recovery history (7 days on the free plan), so "deleted" is not "gone at once".
 - Not known from code: the hosting platform's own technical records, their retention and where they are kept.
   Confirm from the platform settings before the page makes any claim about them.
 

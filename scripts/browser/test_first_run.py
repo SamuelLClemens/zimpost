@@ -42,6 +42,8 @@ STUB = """(() => {
     const u = String(url);
     window.__reqs.push([u, (init && init.method) || 'GET', init && init.body ? String(init.body) : '']);
     if (u.startsWith('/api/weather')) {
+      // Without the app key header the stand-in answers as the server does with its keyless switch off.
+      if (!init.headers['x-app-key']) return new Response(JSON.stringify({error: 'weather_off'}), {status: 503});
       const body = JSON.parse(init.body);
       if (body.kind === 'geo') return new Response(JSON.stringify({place: {name: 'Sampleville', region: 'Testland', country: 'Nowhere', lat: 10.1234, lon: 20.4321}}), {status: 200});
       return new Response(JSON.stringify({}), {status: 200});
@@ -140,7 +142,7 @@ def keyless(cdp, c, tag, url, insets, shoot):
     click(cdp, "[data-main]")
     h.settle(cdp, 400, 8000)
     lists = cdp.value("[...document.querySelectorAll('.fr-list')].map(u => [...u.querySelectorAll('.fr-name')].map(n => n.textContent))")
-    c.ok(lists == [["Calendar", "To-dos", "Shopping"], ["Weather", "Stocks", "News"]], "no key: ready now and needs a key are listed apart", str(lists))
+    c.ok(lists == [["Weather", "Calendar", "To-dos", "Shopping"], ["Stocks", "News"]], "no key: ready now and needs a key are listed apart", str(lists))
     measure(cdp, c, tag, "step 4 with no key", insets)
     shoot("4-no-key")
     click(cdp, "[data-skip]")

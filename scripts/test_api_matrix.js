@@ -38,6 +38,17 @@ for (const [name, fn, bad] of ALL) {
   if (bad) eq(`${name}: a body with no usable parameter is 400`, (await ask(fn, bad)).status, 400);
 }
 eq("no refused request reached the outside", calls.length, 0);
+// WX-OPEN: weather alone answers without a key. Even with its database open and our own Origin, no other route does.
+const OWN = { url: "https://zimpost.example/api/x", method: "POST", text: async () => "{}",
+  headers: { get: (n) => ({ origin: "https://zimpost.example", "content-type": "application/json", "cf-connecting-ip": "203.0.113.7" })[n] ?? null } };
+const yes = { open_on: 1, paused_until: 0, salt: "x", requests: 1, units: 1, day_units: 1 };
+const DB = { prepare: () => ({ bind: () => ({ first: async () => yes, run: async () => ({}) }) }) };
+for (const [name, fn] of ALL) {
+  if (name === "weather") continue;
+  clearCache(); // the refusals above already filled the per-address minute count
+  eq(`${name}: no key header is 401 even with keyless weather open`, (await call(fn, OWN, { ...env, LIMITS_DB: DB })).status, 401);
+}
+eq("none of those reached the outside", calls.length, 0);
 
 // weather
 const WX = JSON.stringify({ current: { temperature_2m: 20 }, hourly: { time: [] }, daily: { time: [] }, utc_offset_seconds: 3600, secret_extra: "drop-me" });

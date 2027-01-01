@@ -57,7 +57,9 @@
   {"name": "Fresh data (returns, provider down, offline, the News screen floor, typing through a return, 375 px)",
    "run": ["python3 -I scripts/browser/test_fresh.py"]},
   {"name": "Month grid semantics and keys, error links on forms, labels, 44 px label rows (ZP2-2, 375 and 1440 px)",
-   "run": ["python3 -I scripts/browser/test_a11y_forms.py", "WIDTH=1440 python3 -I scripts/browser/test_a11y_forms.py"]}
+   "run": ["python3 -I scripts/browser/test_a11y_forms.py", "WIDTH=1440 python3 -I scripts/browser/test_a11y_forms.py"]},
+  {"name": "Weather without an app key (WX-OPEN, town to weather, switched off, busy, offline, refused key, 375 and 1440 px)",
+   "run": ["python3 -I scripts/browser/test_open_weather.py", "WIDTH=1440 python3 -I scripts/browser/test_open_weather.py"]}
  ]},
  {"title": "update delivery, storage and cards", "steps": [
   {"name": "Update delivery (old copy gets the new release, typed text is never reloaded away)",

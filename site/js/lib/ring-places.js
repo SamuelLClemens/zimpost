@@ -6,7 +6,7 @@ import * as units from "./units.js";
 import * as cache from "./place-cache.js";
 import { t, d } from "./i18n.js";
 import { esc } from "./dom.js";
-import { weatherKey, fetchForecast, asOfNow, FRESH_MS } from "./weather.js";
+import { weatherKey, fetchForecast, asOfNow, freshMs } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
 import { wall, zoneOk } from "./places-time.js";
 import { isFresh } from "./fresh.js";
@@ -49,7 +49,7 @@ export function mountPlaces(ringPlace, changed) {
     const stored = pid ? await readingOf(pid) : null;
     const card = stored && stored.key === key && stored.rec ? stored.rec : null;
     let entry = card ? entryOf(key, card) : null;
-    if (!(entry && entry.zone && isFresh(entry.at, FRESH_MS)) && navigator.onLine !== false) {
+    if (!(entry && entry.zone && isFresh(entry.at, freshMs())) && navigator.onLine !== false) {
       try { entry = entryOf(key, await fetchForecast(place, false)); } catch (err) { /* the older reading stays, with its age */ }
     }
     const old = held.get(place.id);
@@ -69,8 +69,8 @@ export function mountPlaces(ringPlace, changed) {
     const online = navigator.onLine !== false;
     for (const p of list) {
       const entry = held.get(p.id);
-      if (entry && entry.zone && isFresh(entry.at, FRESH_MS, nowMs)) continue;
-      if (isFresh(tried.get(p.id), online ? FRESH_MS : 60000, nowMs)) continue;
+      if (entry && entry.zone && isFresh(entry.at, freshMs(), nowMs)) continue;
+      if (isFresh(tried.get(p.id), online ? freshMs() : 60000, nowMs)) continue;
       tried.set(p.id, nowMs);
       load(p);
     }
