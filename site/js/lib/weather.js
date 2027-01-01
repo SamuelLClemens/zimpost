@@ -329,6 +329,12 @@ export function cityNowIso(utcOffset) {
   return new Date(Date.now() + (utcOffset || 0) * 1000).toISOString().slice(0, 16);
 }
 
+// A time on the place's wall clock, written on this phone's clock (same form): what the card shows (SUN-2).
+export function phoneIso(iso, utcOffset) {
+  const d = new Date(Date.parse(`${iso}:00Z`) - (utcOffset || 0) * 1000);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 // Drops past days and hours. When the reading is an hour old or more, the "now" values come
 // from the forecast for this hour instead of the old live reading.
 export function asOfNow(rec) {

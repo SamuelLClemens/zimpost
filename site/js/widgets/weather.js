@@ -4,6 +4,8 @@
 // switches on a tap. Open-Meteo, no key. Touches only host and ctx.
 // The last reading is kept in its piece, so a reopen (or a failed fetch) paints at once.
 import { esc } from "../lib/dom.js";
+import { phoneIso } from "../lib/weather.js";
+import { sunTimes } from "../lib/sun.js";
 import { isFresh, ageText } from "../lib/fresh.js";
 import { t } from "../lib/i18n.js";
 import {
@@ -12,7 +14,7 @@ import {
 } from "../lib/weather.js";
 import { rainSection, hourAhead } from "../lib/wx-rain.js";
 import { makeFmt, compass, metricSeg, sourceSeg, next24h, ringSvg, hourDetail, calendar } from "../lib/wx-ui.js";
-import { wxDayDate, wxTime, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
+import { wxDayDate, sunClock, fmtDaylight, sunMoon, airBlock, uvBlock } from "../lib/wx-sky.js";
 import { fetchMarine, seaSection, SEA_FRESH_MS } from "../lib/wx-sea.js";
 
 export const manifest = {
@@ -127,7 +129,7 @@ function nowSection(view, today, place, fmt, air, fetchedAt) {
     </div>
     <div class="wx-muted wx-now-place">${esc(place.name)}${today ? ` · ${esc(wxDayDate(today.date))}` : ""}</div>
     ${age}${stats}
-    <div class="wx-now-div"></div>${sunMoon(today)}
+    <div class="wx-now-div"></div>${sunMoon(today, place)}
     <div class="wx-now-div"></div>${airBlock(air, online())}
     ${uv ? `<div class="wx-now-div"></div>${uv}` : ""}
   </section>`;
@@ -158,7 +160,11 @@ function wheelSection(view, state, fmt, place) {
     ${sel != null ? hourDetail(hours[sel], fmt) : '<p class="wx-muted wx-small wx-center">Tap an hour on the ring for its detail.</p>'}`;
 }
 
-function dayRow(d, hourly, state, fmt) {
+function dayRow(d, hourly, state, fmt, utcOffset, place) {
+  // A town in another zone keeps its own days: the row then reads on the town's clock and says so (SUN-2).
+  const away = phoneIso(`${d.date}T12:00`, utcOffset) !== `${d.date}T12:00`;
+  const st = sunTimes(d.date, place.lat, place.lon);
+  const sunAt = (ms) => (ms === null ? null : sunClock(ms, away ? utcOffset : undefined));
   const [dl, de] = wmo(d.code);
   const open = state.open.has(d.date);
   const segs = daySegments(hourly, d.date);
@@ -169,6 +175,7 @@ function dayRow(d, hourly, state, fmt) {
   if (state.source !== "average" && d.fallback) {
     detail += `<p class="wx-muted wx-small">${esc(WX_MODEL_LABELS[state.source])} has no forecast this far out - showing the multi-model average for this day.</p>`;
   }
+  if (away) detail += `<p class="wx-muted wx-small">${esc(place.name)} local time</p>`;
   detail += statGrid([
     ["Feels like", `${fmt.temp(d.appMin)} – ${fmt.temp(d.appMax)}`],
     ["Rain", d.precip != null ? fmt.precip(d.precip) : null],
@@ -177,8 +184,8 @@ function dayRow(d, hourly, state, fmt) {
     ["UV", d.uv != null ? String(Math.round(d.uv)) : null],
     ["Wind", d.windMax != null ? `up to ${fmt.wind(d.windMax)}${ddir ? ` from ${ddir}` : ""}` : null],
     ["Gusts", d.gustMax != null ? `up to ${fmt.wind(d.gustMax)}` : null],
-    ["Sunrise", d.sunrise ? wxTime(d.sunrise) : null],
-    ["Sunset", d.sunset ? `${wxTime(d.sunset)}${d.daylight ? ` · ${fmtDaylight(d.daylight)}` : ""}` : null],
+    ["Sunrise", sunAt(st.sunrise)],
+    ["Sunset", st.sunset === null ? null : `${sunAt(st.sunset)}${d.daylight ? ` · ${fmtDaylight(d.daylight)}` : ""}`],
   ], "wx-day-stats");
   if (segs.length) {
     detail += segs.map((s) => {
@@ -203,13 +210,15 @@ function dayRow(d, hourly, state, fmt) {
 // The models a reading holds. Without an app key there is only one (WX-OPEN): then there is nothing to switch.
 const modelsIn = (daily) => WX_MODELS.filter((m) => daily.some((d) => d.bySource && d.bySource[m]));
 
-function daysSection(daily, hourly, state, fmt) {
+export function daysSection(daily, hourly, state, fmt, utcOffset, place) {
   const held = modelsIn(daily);
   const note = held.length === 1 ? `Forecast from one model, ${WX_MODEL_LABELS[held[0]]}.` : sourceNote(state.source);
+  const noon = daily.length ? `${daily[0].date}T12:00` : "";
+  const whose = noon && phoneIso(noon, utcOffset) !== noon ? `Days are ${place.name}'s. ` : "";
   return `<h3 class="wx-h">${SHOW_DAYS}-day forecast</h3>
     ${held.length === 1 ? "" : sourceSeg(state.source)}
-    <p class="wx-muted wx-small wx-note">${esc(note)}</p>
-    <div class="wx-days">${daily.slice(0, SHOW_DAYS).map((d) => dayRow(d, hourly, state, fmt)).join("")}</div>`;
+    <p class="wx-muted wx-small wx-note">${esc(whose + note)}</p>
+    <div class="wx-days">${daily.slice(0, SHOW_DAYS).map((d) => dayRow(d, hourly, state, fmt, utcOffset, place)).join("")}</div>`;
 }
 
 function hintSection(open) {
@@ -311,7 +320,7 @@ export async function render(host, ctx) {
       ${nowSection(v.view, v.daily[0], place, fmt, data.air, data.rec.fetchedAt)}
       ${sea ? `<section class="wx-sec wx-sea" aria-label="Sea and tides">${sea}</section>` : ""}
       <section class="wx-sec" data-slot="viz">${vizSection(v.src, state, fmt, place)}</section>
-      <section class="wx-sec" data-slot="days">${daysSection(v.daily, v.hourly, state, fmt)}</section>
+      <section class="wx-sec" data-slot="days">${daysSection(v.daily, v.hourly, state, fmt, v.view.utcOffset, place)}</section>
       <div class="wx-foot">
         ${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
         <p class="wx-muted wx-center">${esc(updated)}</p>
@@ -394,7 +403,7 @@ export async function render(host, ctx) {
       const v = views();
       if (v) {
         slot("viz", viz(v));
-        const el = slot("days", daysSection(v.daily, v.hourly, state, fmt));
+        const el = slot("days", daysSection(v.daily, v.hourly, state, fmt, v.view.utcOffset, place));
         const again = el && el.querySelector(`[data-source="${state.source}"]`);
         if (again) again.focus();
       }

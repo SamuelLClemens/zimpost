@@ -56,7 +56,7 @@
 .wx-wedge { fill: var(--wx-c); stroke: var(--surface); stroke-width: 1; cursor: pointer; }
 .wx-wedge-sel { stroke: var(--text); stroke-width: 2.5; }
 .wx-ring-tick { stroke: var(--border-strong); stroke-width: 1; }
-.wx-ring-lbl { fill: var(--muted); font-size: 10px; text-anchor: middle; dominant-baseline: middle; }
+.wx-ring-lbl { fill: var(--muted); font-size: 10px; dominant-baseline: middle; }
 .wx-ring-lbl-now { fill: var(--text); font-weight: 700; }
 .wx-ring-now { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
 .wx-ring-val { fill: var(--text); font-size: 30px; font-weight: 700; text-anchor: middle; }

@@ -3,6 +3,7 @@
 // the left, noon at the top. Numbers and lists only: the page part is lib/ring.js.
 import { wall, instantOf, dayStart, shiftDate, MINUTE } from "./places-time.js";
 import { moonDay, sunDay, sunAlt } from "./moon-calc.js";
+import { sunTimes } from "./sun.js";
 
 export const DAY = 24 * 60;
 const HOUR_MS = 60 * MINUTE;
@@ -35,12 +36,16 @@ export function skyMarks({ lat, lon, date, zone = "" }) {
   if (!finite(lat) || !finite(lon)) return null;
   const from = dayStart(date, zone);
   const to = dayStart(shiftDate(date, 1), zone);
+  // A sun time takes the minute of sun.js, the one calculation the Line, At a glance and the weather card write (SUN-2).
+  const { sunrise, sunset } = Object.fromEntries(["sunrise", "sunset"].map((k) => [k, [-1, 0, 1].map((n) => sunTimes(shiftDate(date, n), lat, lon)[k])]));
+  const snap = (list, known) => list.map((ms) => known.find((x) => x !== null && Math.abs(x - ms) < 30 * MINUTE) ?? ms);
+  const sun = sunDay(lat, lon, from, to);
   const read = (d) => ({
     rises: d.rises.map((ms) => minuteOn(ms, date, zone)).filter((m) => m !== null),
     sets: d.sets.map((ms) => minuteOn(ms, date, zone)).filter((m) => m !== null),
     allUp: d.allUp, neverUp: d.neverUp,
   });
-  return { sun: read(sunDay(lat, lon, from, to)), moon: read(moonDay(lat, lon, from, to)) };
+  return { sun: read({ ...sun, rises: snap(sun.rises, sunrise), sets: snap(sun.sets, sunset) }), moon: read(moonDay(lat, lon, from, to)) };
 }
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
