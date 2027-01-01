@@ -25,7 +25,9 @@ STUB = """(() => {
       const body = {provider: 'TheSportsDB', delayed: true, fetchedAt: Date.now(), items: [{league: '4328', name: 'English Premier League', sport: 'Soccer', label: 'Round 16',
         results: [{home: 'Arsenal', away: 'Liverpool', homeScore: 2, awayScore: 1, status: 'Final', start: null, day: '2026-12-13'},
                   {home: 'Harbour Town', away: 'Westfield Rovers', homeScore: 0, awayScore: 0, status: 'Final', start: null, day: '2026-12-13'}],
-        fixtures: [{home: 'Riverside Athletic', away: 'Harbour Town', homeScore: null, awayScore: null, status: 'Scheduled', start: '2026-12-20T15:00Z', day: '2026-12-20'}]}]};
+        fixtures: [{home: 'Riverside Athletic', away: 'Harbour Town', homeScore: null, awayScore: null, status: 'Scheduled', start: '2026-12-20T15:00Z', day: '2026-12-20'}]},
+        {league: '4391', name: 'NFL', sport: 'American Football', label: 'Round 16', fixtures: [],
+        results: [{home: 'Green Bay Packers', away: 'Chicago Bears', homeScore: 24, awayScore: 17, status: 'Final', start: null, day: '2026-12-13'}]}]};
       return Promise.resolve(new Response(JSON.stringify(body), {status: 200, headers: {'content-type': 'application/json'}}));
     }
     return real.call(window, u, o);
@@ -135,6 +137,15 @@ def main():
         c.ok(tap(cdp, "document.querySelector('.spt-x')"), "Remove is tapped")
         c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.spt-box').length === 0", timeout=10)), "the league is gone")
         c.ok(cdp.value("document.querySelector('.spt [data-foldall]') === null"), "no league: no Fold all or Open all")
+        # A second league with drawings, followed while the first league's drawings are already in.
+        cdp.value("(() => { const s = document.querySelector('.spt-add select'); s.value = '4391'; s.dispatchEvent(new Event('change', {bubbles: true})); return true; })()")
+        c.ok(tap(cdp, "document.querySelector('.spt-add button')"), "NFL is followed")
+        c.ok(bool(h.wait_for(cdp, "document.querySelectorAll('.spt-ev .spt-helmet').length === 2", timeout=20)), "both NFL teams get a helmet")
+        c.ok(cdp.value("[...document.querySelectorAll('.spt-ev .spt-helmet')].every((e) => { const q = e.getBoundingClientRect(); return q.width === 33 && q.height === 28; })"), "the helmets are 33 x 28 px")
+        c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll with helmets")
+        if shots:
+            cdp.value("document.querySelector('.spt-ev').scrollIntoView({block: 'center'}); true")
+            (Path(shots) / f"sports-nfl-{tag}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

@@ -46,9 +46,10 @@ export async function render(host, ctx) {
   let art = null;
   // The drawings load only when their league is followed. If they cannot, the colour marks stay.
   const loadArt = async () => {
-    if (art || !sd.TEAM_ART || !doc.leagues.includes("4328")) return;
+    if (!sd.TEAM_ART || !doc.leagues.some((id) => sd.ART_LEAGUES.includes(id))) return;
     try {
-      const m = await import("../lib/team-art.js");
+      const m = art || await import("../lib/team-art.js");
+      await m.load(doc.leagues);
       await m.loadStyle();
       art = m;
     } catch (err) { art = null; }

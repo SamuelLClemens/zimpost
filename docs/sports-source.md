@@ -39,6 +39,9 @@ API-Football was not measured: its pricing page returned 403 to an automated req
   (`site/js/lib/team-art.js`): everyday objects with no link to a club's badge, mascot or nickname. No
   logo or badge is shown. `TEAM_ART = false` in `js/lib/sports-data.js` turns all of it off. A promoted
   club has no drawing until one is added and keeps the colour mark.
+- NFL team art (`site/js/art/nfl.js`, 2027-01-02): our own helmet shape with an everyday object on the side.
+  The 32 names match TheSportsDB league 4391 answers read on 2027-01-02. Nobody has compared the drawings
+  with the clubs' official marks, and this is not a trademark check.
 - The league or team the owner follows is typed on the phone and sent in a POST body, never a
   query string or file (PLAN data rule).
 
