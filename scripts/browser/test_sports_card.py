@@ -23,7 +23,7 @@ STUB = """(() => {
     if (/\\/api\\/sports/.test(String(u))) {
       window.__sports.push(String(u));
       const body = {provider: 'TheSportsDB', delayed: true, fetchedAt: Date.now(), items: [{league: '4328', name: 'English Premier League', sport: 'Soccer', label: 'Round 16',
-        results: [{home: 'Northgate United', away: 'Riverside Athletic', homeScore: 2, awayScore: 1, status: 'Final', start: null, day: '2026-12-13'},
+        results: [{home: 'Arsenal', away: 'Liverpool', homeScore: 2, awayScore: 1, status: 'Final', start: null, day: '2026-12-13'},
                   {home: 'Harbour Town', away: 'Westfield Rovers', homeScore: 0, awayScore: 0, status: 'Final', start: null, day: '2026-12-13'}],
         fixtures: [{home: 'Riverside Athletic', away: 'Harbour Town', homeScore: null, awayScore: null, status: 'Scheduled', start: '2026-12-20T15:00Z', day: '2026-12-20'}]}]};
       return Promise.resolve(new Response(JSON.stringify(body), {status: 200, headers: {'content-type': 'application/json'}}));
@@ -83,6 +83,8 @@ def main():
         c.ok(tap(cdp, "document.querySelector('.spt-add button')"), "Follow is tapped")
         h.wait_for(cdp, "document.querySelectorAll('.spt-ev').length >= 3", timeout=20)
         c.ok(cdp.value("document.querySelectorAll('.spt-ev').length === 3"), "two results and one next fixture are drawn")
+        c.ok(cdp.value("document.querySelectorAll('.spt-ev .spt-art').length === 2 && document.querySelectorAll('.spt-ev .spt-mark').length === 4"), "known teams get a drawing, the others keep the colour mark")
+        c.ok(cdp.value("[...document.querySelectorAll('.spt-ev .spt-art')].every((e) => e.getBoundingClientRect().width === 24)"), "the drawings are 24 px wide (their stylesheet is in)")
         c.ok(cdp.value("document.querySelector('.spt-lg').textContent === 'English Premier League'"), "the league name is shown")
         c.ok(cdp.value("/not live/i.test(document.querySelector('.spt-info').textContent) && /TheSportsDB/.test(document.querySelector('.spt-info').textContent)"), "the card says scores are not live and names the source")
         c.ok(cdp.value("window.__sports.length >= 1"), "the scores came from /api/sports")
@@ -94,7 +96,8 @@ def main():
         # The whole title line folds and opens the card (not only the chevron), and the folded card shows a score.
         c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-title')"), "the title text is tapped")
         c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '1' && document.querySelector('.wcard[data-type=sports] .wcard-body').hidden", timeout=5)), "a tap on the title folds the card")
-        c.ok(cdp.value("document.querySelector('.wcard-sum').textContent === 'Northgate United 2 - 1 Riverside Athletic'"), "the folded card shows the newest score")
+        c.ok(cdp.value("document.querySelector('.wcard-sum').textContent === 'Arsenal 2 - 1 Liverpool'"), "the folded card shows the newest score")
+        c.ok(cdp.value("document.querySelectorAll('.wcard-sum svg.spt-art').length === 2"), "the folded card draws both teams")
         c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-sum')"), "the summary line is tapped")
         c.ok(bool(h.wait_for(cdp, "document.querySelector('.wcard[data-type=sports]').dataset.collapsed === '0' && !document.querySelector('.wcard[data-type=sports] .wcard-body').hidden", timeout=5)), "a tap on the summary opens the card")
         c.ok(tap(cdp, "document.querySelector('.wcard[data-type=sports] .wcard-fold')"), "the chevron is tapped")

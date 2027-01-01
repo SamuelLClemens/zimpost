@@ -1,0 +1,7 @@
+/* Team art (js/lib/team-art.js). Loaded with the drawings, never in the start bundle. Colours from tokens.css only. */
+.spt-art { width: 24px; height: 24px; flex: none; color: var(--cal-slate); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.spt-art .f { fill: currentColor; fill-opacity: .2; }
+.spt-art .s { fill: currentColor; }
+.spt-a0 { color: var(--cal-sun); } .spt-a1 { color: var(--cal-navy); } .spt-a2 { color: var(--cal-sky); } .spt-a3 { color: var(--cal-purple); }
+.spt-a4 { color: var(--cal-green); } .spt-a5 { color: var(--cal-teal); } .spt-a6 { color: var(--cal-pink); } .spt-a7 { color: var(--cal-slate); }
+.wcard-sum .spt-art { display: inline-block; width: 16px; height: 16px; margin-inline-end: 3px; vertical-align: -3px; }

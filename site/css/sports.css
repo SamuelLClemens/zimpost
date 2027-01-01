@@ -1,4 +1,4 @@
-/* Sports card (slice E1; DS-2C: one sheet per league, a colour mark per team). Colours from tokens.css only. Text only, no badges. Targets at least 44 px. */
+/* Sports card (slice E1; DS-2C: one sheet per league, a colour mark per team). Colours from tokens.css only. Text only, no badges. Targets at least 44 px. Team drawings: sports-art.css. */
 .spt-ic-ball { stroke: var(--text); stroke-width: 3; fill: none; }
 .spt-ic-seam { stroke: var(--stripe-world); stroke-width: 3; fill: none; stroke-linecap: round; }
 .spt-add { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
@@ -10,7 +10,7 @@
 .spt-cap { margin: var(--sp-1) 0; color: var(--muted); font-size: var(--fs-s); }
 .spt-list { list-style: none; margin: 0; padding: 0; }
 .spt-ev { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-1) var(--sp-2); padding: var(--sp-2) 0; border-top: 1px solid var(--line); font-size: var(--fs-body); }
-.spt-mark { width: 6px; height: 20px; border-radius: var(--r-pill); }
+.spt-mark { justify-self: center; width: 6px; height: 20px; border-radius: var(--r-pill); }
 .spt-c0 { background: var(--cal-sun); } .spt-c1 { background: var(--cal-navy); } .spt-c2 { background: var(--cal-sky); } .spt-c3 { background: var(--cal-purple); }
 .spt-c4 { background: var(--cal-green); } .spt-c5 { background: var(--cal-teal); } .spt-c6 { background: var(--cal-pink); } .spt-c7 { background: var(--cal-slate); }
 .spt-t { overflow-wrap: anywhere; }
