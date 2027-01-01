@@ -3,7 +3,10 @@
 // A town in the phone's own zone reads as before. Made-up readings; no network.
 import { rainSection } from "../site/js/lib/wx-rain.js";
 import { makeFmt, next24h, ringSvg, hourDetail } from "../site/js/lib/wx-ui.js";
-import { sunMoon, wxTime } from "../site/js/lib/wx-sky.js";
+import { sunMoon } from "../site/js/lib/wx-sky.js";
+import { daysSection } from "../site/js/widgets/weather.js";
+import { sunTimes, nearestMinute } from "../site/js/lib/sun.js";
+import { skyMarks } from "../site/js/lib/ring-calc.js";
 import { seaSection } from "../site/js/lib/wx-sea.js";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -44,11 +47,30 @@ for (const h of [0, 8, -5, 5.5]) {
   const detail = hourDetail(hours[1], fmt);
   ok(`${name}: hour detail`, detail.includes(`<strong>${h12(nextHour + HOUR)}</strong>`), detail);
 
-  const rise = now + HOUR, set = now + 9 * HOUR;
-  const sun = sunMoon({ sunrise: town(rise), sunset: town(set) }, utcOffset);
-  const at = (ms) => long(Math.floor(ms / 60000) * 60000);
-  ok(`${name}: sunrise and sunset`, sun.includes(`Sunrise ${at(rise)}`) && sun.includes(`Sunset ${at(set)}`), sun);
-  ok(`${name}: day row time`, wxTime(town(rise), utcOffset) === at(rise), wxTime(town(rise), utcOffset));
+  // Sunrise and sunset: one calculation and one rounding, as the ring and the Line. The Now line is on this phone's
+  // clock; a day row is the town's day, so another zone's row is in the town's time and says so.
+  const place = { name: "Testville", lat: 35.68, lon: 139.69 };
+  const date = "2026-12-17";
+  const st = sunTimes(date, place.lat, place.lon);
+  const sun = sunMoon({ date }, place);
+  const day = (ms) => new Date(nearestMinute(ms)).getDate() === 17 ? "" : `${new Date(nearestMinute(ms)).toLocaleDateString(undefined, { weekday: "short" })} `;
+  const at = (ms) => long(nearestMinute(ms));
+  ok(`${name}: Now line sunrise and sunset`, sun.includes(`Sunrise ${day(st.sunrise)}${at(st.sunrise)}`) && sun.includes(`Sunset ${day(st.sunset)}${at(st.sunset)}`), sun);
+  const days = daysSection([{ date, code: 1 }], [], { open: new Set([date]), source: "average" }, fmt, utcOffset, place);
+  const there = (ms) => new Date(nearestMinute(ms) + (h ? utcOffset * 1000 : 0)).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...(h ? { timeZone: "UTC" } : {}) });
+  ok(`${name}: day row sun times`, days.includes(`>${there(st.sunrise)}<`) && days.includes(`>${there(st.sunset)}`), days);
+  ok(`${name}: day row says whose time it is`, days.includes("Testville local time") === (h !== 0), days);
+  ok(`${name}: the day list says whose days it lists`, days.includes("Days are Testville") === (h !== 0), days);
+
+  // Ring labels stay clear of the wedges (radius 106) and within 20 of the drawing (it overflows into the card margin), also "8:30am" for a half-hour town.
+  const box = ring.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+  const bad = [...ring.matchAll(/class="wx-ring-lbl[^"]*" x="([\d.-]+)" y="([\d.-]+)" text-anchor="(start|middle|end)">([^<]+)</g)].filter((m) => {
+    const x = Number(m[1]), y = Number(m[2]), w = m[4].length * 5.6 / 2, mid = x + ({ start: 1, middle: 0, end: -1 })[m[3]] * w;
+    const dx = Math.max(mid - w - 140, 0, 140 - mid - w), dy = Math.max(y - 5 - 140, 0, 140 - y - 5);
+    return Math.hypot(dx, dy) < 106 || mid - w < box[0] - 20 || mid + w > box[0] + box[2] + 20 || y - 5 < box[1] || y + 5 > box[1] + box[3];
+  });
+  ok(`${name}: the style sheet leaves the label anchor to the drawing`, !/\.wx-ring-lbl \{[^}]*text-anchor/.test(read("site/css/weather.css")));
+  ok(`${name}: ring labels clear of the wedges`, !bad.length, bad.map((m) => m[4]).join(" "));
 
   // One high water three hours from the town's hour now running.
   const sea = seaSection({
@@ -56,5 +78,19 @@ for (const h of [0, 8, -5, 5.5]) {
     hourly: [0.1, 0.5, 0.8, 1, 0.8, 0.5].map((sl, i) => ({ t: town(nextHour + i * HOUR), sl })),
   }, { lat: 0, lon: 0 }, fmt);
   ok(`${name}: high water`, sea.includes(long(nextHour + 3 * HOUR)), sea);
+}
+// A year of sunrises and sunsets: the ring writes the same minute as the Line, the card and At a glance.
+for (const [name, lat, lon] of [["Tokyo", 35.68, 139.69], ["Geneva", 46.2, 6.14], ["Delhi", 28.61, 77.21]]) {
+  const bad = [];
+  for (let i = 0; i < 365; i++) {
+    const date = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    const near = [-1, 0, 1].map((k) => sunTimes(new Date(Date.UTC(2026, 0, 1 + i + k)).toISOString().slice(0, 10), lat, lon));
+    const m = skyMarks({ lat, lon, date }).sun;
+    for (const [k, list] of [["sunrise", m.rises], ["sunset", m.sets]]) {
+      const want = near.map((d) => { const x = new Date(nearestMinute(d[k])); return x.getHours() * 60 + x.getMinutes(); });
+      if (list.some((min) => !want.includes(min))) bad.push(`${date} ${k} ${list}`);
+    }
+  }
+  ok(`${name}: the ring's minute is the Line's`, !bad.length, `${bad.length}: ${bad.slice(0, 3).join("; ")}`);
 }
 if (failed) throw new Error(`${failed} failed`);

@@ -178,8 +178,10 @@ export function ringSvg(hours, metric, sel, fmt, placeName) {
       const t1 = [cx + (rOut + 7) * Math.cos(a), cy + (rOut + 7) * Math.sin(a)];
       const lx = cx + (rOut + 13) * Math.cos(a);
       const ly = cy + (rOut + 13) * Math.sin(a) + 4;
+      // Labels at the sides grow outward, so a long one ("8:30am", a half-hour town) stays off the wedges.
+      const anchor = Math.cos(a) > 0.3 ? "start" : Math.cos(a) < -0.3 ? "end" : "middle";
       out += `<line class="wx-ring-tick" x1="${t0[0].toFixed(1)}" y1="${t0[1].toFixed(1)}" x2="${t1[0].toFixed(1)}" y2="${t1[1].toFixed(1)}"/>`;
-      out += `<text class="wx-ring-lbl${i === 0 ? " wx-ring-lbl-now" : ""}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle">${esc(clock)}</text>`;
+      out += `<text class="wx-ring-lbl${i === 0 ? " wx-ring-lbl-now" : ""}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}">${esc(clock)}</text>`;
     }
   });
   const pick = sel == null ? 0 : sel;

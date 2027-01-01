@@ -4,11 +4,19 @@ import { esc } from "./dom.js";
 import { moonIcon } from "./line-icons.js";
 import { ageText } from "./fresh.js";
 import { phoneIso } from "./weather.js";
+import { sunTimes, nearestMinute } from "./sun.js";
 
 // A time of the place's wall clock, written on this phone's clock.
 export function wxTime(iso, utcOffset) {
   if (!iso) return "N/A";
   return new Date(phoneIso(iso.slice(0, 16), utcOffset)).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+// A sun time, by the calculation and rounding of the ring and the Line (sun.js). With utcOffset: the place's clock.
+export function sunClock(ms, utcOffset) {
+  const there = Number.isFinite(utcOffset);
+  return new Date(nearestMinute(ms) + (there ? utcOffset * 1000 : 0))
+    .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...(there ? { timeZone: "UTC" } : {}) });
 }
 
 export function wxDayDate(date) {
@@ -71,11 +79,18 @@ function moonNow(ms) {
   };
 }
 
-export function sunMoon(today, utcOffset) {
+export function sunMoon(today, place) {
   let sun = "";
-  if (today && today.sunrise && today.sunset) {
+  const st = today && place ? sunTimes(today.date, place.lat, place.lon) : null;
+  if (st && st.sunrise !== null && st.sunset !== null) {
+    // On this phone's clock; the weekday is added when that falls on another day than the town's date above.
+    const here = (ms) => {
+      const d = new Date(nearestMinute(ms));
+      const same = d.getDate() === Number(today.date.slice(8));
+      return `${same ? "" : `${d.toLocaleDateString(undefined, { weekday: "short" })} `}${sunClock(ms)}`;
+    };
     const day = today.daylight ? `<span class="wx-muted"> · ${esc(fmtDaylight(today.daylight))} of daylight</span>` : "";
-    sun = `<p class="wx-sun-line">🌅 Sunrise ${esc(wxTime(today.sunrise, utcOffset))} · 🌇 Sunset ${esc(wxTime(today.sunset, utcOffset))}${day}</p>`;
+    sun = `<p class="wx-sun-line">🌅 Sunrise ${esc(here(st.sunrise))} · 🌇 Sunset ${esc(here(st.sunset))}${day}</p>`;
   }
   const m = moonNow(Date.now());
   const next = m.name === "Full moon" ? "" :
