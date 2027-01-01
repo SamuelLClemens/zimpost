@@ -88,6 +88,7 @@ for (const [name, lat, lon] of [["Tokyo", 35.68, 139.69], ["Geneva", 46.2, 6.14]
     const m = skyMarks({ lat, lon, date }).sun;
     for (const [k, list] of [["sunrise", m.rises], ["sunset", m.sets]]) {
       const want = near.map((d) => { const x = new Date(nearestMinute(d[k])); return x.getHours() * 60 + x.getMinutes(); });
+      if (want.includes(0)) want.push(1439); // a time that rounds up to midnight stays on its day as 23:59
       if (list.some((min) => !want.includes(min))) bad.push(`${date} ${k} ${list}`);
     }
   }
