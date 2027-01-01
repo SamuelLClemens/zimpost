@@ -7,6 +7,9 @@ import { sunTimes } from "../site/js/lib/sun.js";
 i18n.setStrings(JSON.parse(read("site/strings/en.json")));
 const fmt24 = (h, m) => String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
 const GVA = { lat: 46.2, lon: 6.14 }, TRO = { lat: 69.65, lon: 18.96 }, SYD = { lat: -33.87, lon: 151.21 };
+// What this phone's clock says at an instant, to the nearest minute, as the ring writes a sun time (ring-calc.js).
+const phone = (ms) => { const d = new Date(Math.round(ms / 60000) * 60000); return fmt24(d.getHours(), d.getMinutes()); };
+const ownOffset = (ms) => -new Date(ms).getTimezoneOffset() * 60;
 const utc = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h, mi);
 let failed = 0;
 function ok(label, pass, extra) { if (!pass) failed++; print(pass ? "ok  " : "FAIL", label, pass ? "" : String(extra)); }
@@ -19,8 +22,8 @@ ok("Geneva winter day is short and has both times", gday.sunrise !== null && (gd
 const noon = model({ ...GVA, utcOffset: 3600, now: utc(2026, 12, 17, 11, 0) });
 ok("noon in Geneva is day, about the middle of the band", noon.kind === "day" && noon.frac > 0.4 && noon.frac < 0.6, JSON.stringify(noon));
 const wn = words(noon, fmt24);
-ok("day words: sunrise left, sunset right, now in the middle", /^Sunrise 08:\d\d$/.test(wn.l) && /^Sunset 16:\d\d$/.test(wn.r) && wn.c === "Now 12:00", JSON.stringify(wn));
-ok("day text alternative holds both times and the share", /Sunrise 08:\d\d, sunset 16:\d\d\. Now 12:00, \d+ percent/.test(wn.aria), wn.aria);
+ok("day words: sunrise left, sunset right, now in the middle", wn.l === "Sunrise " + phone(noon.rise) && wn.r === "Sunset " + phone(noon.set) && wn.c === "Now " + phone(noon.now), JSON.stringify(wn));
+ok("day text alternative holds both times and the share", wn.aria.includes(`Sunrise ${phone(noon.rise)}, sunset ${phone(noon.set)}. Now ${phone(noon.now)}, `) && / \d+ percent/.test(wn.aria), wn.aria);
 // Just after sunrise and just before sunset: the ends of the band.
 const early = model({ ...GVA, utcOffset: 3600, now: gday.sunrise + 60000 });
 const late = model({ ...GVA, utcOffset: 3600, now: gday.sunset - 60000 });
@@ -31,7 +34,7 @@ ok("a minute before sunset: day near 1", late.kind === "day" && late.frac > 0.99
 const dusk = model({ ...GVA, utcOffset: 3600, now: utc(2026, 12, 17, 19, 0) });
 ok("evening is night, the sunset side of the band", dusk.kind === "night" && dusk.frac > 0.1 && dusk.frac < 0.4 && dusk.set < dusk.now && dusk.rise > dusk.now, JSON.stringify(dusk));
 const wd = words(dusk, fmt24);
-ok("night words: sunset left, sunrise right, a moon phase named in the text", /^Sunset 16:\d\d$/.test(wd.l) && /^Sunrise 08:\d\d$/.test(wd.r) && /Moon: /.test(wd.aria), JSON.stringify(wd));
+ok("night words: sunset left, sunrise right, a moon phase named in the text", wd.l === "Sunset " + phone(dusk.set) && wd.r === "Sunrise " + phone(dusk.rise) && /Moon: /.test(wd.aria), JSON.stringify(wd));
 // Over midnight: 00:30 local on the 18th is still the night that began on the 17th, and the day moves on.
 const mid = model({ ...GVA, utcOffset: 3600, now: utc(2026, 12, 17, 23, 30) });
 const aft = model({ ...GVA, utcOffset: 3600, now: utc(2026, 12, 18, 3, 0) });
@@ -44,7 +47,17 @@ ok("the next morning is day again", model({ ...GVA, utcOffset: 3600, now: utc(20
 const syd = model({ ...SYD, utcOffset: 39600, now: utc(2026, 12, 17, 1, 0) });
 ok("Sydney at its own noon is day", syd.kind === "day" && syd.frac > 0.4 && syd.frac < 0.65, JSON.stringify(syd));
 const ws = words(syd, fmt24);
-ok("Sydney words are in Sydney time (sunrise about 05:40, sunset about 20:05)", /^Sunrise 05:[3-5]\d$/.test(ws.l) && /^Sunset 20:\d\d$/.test(ws.r) && ws.c === "Now 12:00", JSON.stringify(ws));
+const hourAt = (ms) => new Date(ms + 39600000).getUTCHours();
+ok("the sun times are Sydney's sun (rises about 05:40, sets about 20:05 there)", hourAt(syd.rise) === 5 && hourAt(syd.set) === 20, hourAt(syd.rise) + " " + hourAt(syd.set));
+ok("and are written on this phone's clock", ws.l === "Sunrise " + phone(syd.rise) && ws.r === "Sunset " + phone(syd.set) && ws.c === "Now " + phone(syd.now), JSON.stringify(ws));
+// A town an hour, and six hours, off this phone's clock: every written time still follows the phone.
+for (const h of [-6, -1, 1, 6]) {
+  const now = utc(2027, 1, 1, 11, 0);
+  const far = model({ ...GVA, utcOffset: ownOffset(now) + h * 3600, now });
+  const w = words(far, fmt24);
+  const ends = far.kind === "day" ? [far.rise, far.set] : [far.set, far.rise];
+  ok(`a town ${h} h off: both ends and now on the phone's clock`, w.l.endsWith(" " + phone(ends[0])) && w.r.endsWith(" " + phone(ends[1])) && w.c === "Now " + phone(now), JSON.stringify(w));
+}
 // The same instant, read as Geneva's zone label, names a different local day near midnight UTC: the place's day is used.
 const edge = model({ ...SYD, utcOffset: 39600, now: utc(2026, 12, 17, 14, 30) }); // 01:30 on the 18th in Sydney
 ok("Sydney 01:30 is night", edge.kind === "night", edge.kind);
@@ -54,7 +67,7 @@ ok("sunTimes is null in Tromso in December", sunTimes("2026-12-17", TRO.lat, TRO
 const pn = model({ ...TRO, utcOffset: 3600, now: utc(2026, 12, 17, 11, 0) });
 ok("polar night: moon shown, no end times", pn.kind === "polar-night" && pn.rise === null && pn.set === null, JSON.stringify(pn));
 const wpn = words(pn, fmt24);
-ok("polar night words say so, give the moon and the time", /Polar night/.test(wpn.l) && wpn.r === pn.moon.name && /does not rise/.test(wpn.aria) && /Now 12:00/.test(wpn.c), JSON.stringify(wpn));
+ok("polar night words say so, give the moon and the time", /Polar night/.test(wpn.l) && wpn.r === pn.moon.name && /does not rise/.test(wpn.aria) && wpn.c === "Now " + phone(pn.now), JSON.stringify(wpn));
 const pd = model({ ...TRO, utcOffset: 7200, now: utc(2026, 6, 21, 10, 0) });
 ok("polar day: the sun stays up", pd.kind === "polar-day" && /does not set/.test(words(pd, fmt24).aria) && pd.frac > 0.45 && pd.frac < 0.55, JSON.stringify(pd));
 // The southern hemisphere flips it: Antarctic base in December is polar day.

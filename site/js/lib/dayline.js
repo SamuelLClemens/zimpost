@@ -3,7 +3,7 @@
 // place the sun or the moon rides an arc from sunrise to sunset (at night sunset to sunrise). It replaces the Sky line
 // band; the sun and moon sums stay in lib/skyline-calc.js and the day sums in lib/dayline-calc.js. Everything is worked
 // out on the phone: no network call, no location request, nothing stored. The rail and its times follow this phone's
-// clock; sunrise and sunset are written in the saved place's zone. Calm rules: no streak, no alarm colour, still.
+// clock, and so do the written sunrise and sunset of a town in another zone. Calm rules: no streak, no alarm colour, still.
 // Under it (ZP-MP-1b) the day's weather as a picture and a sentence, from the reading the place's weather card already
 // holds (lib/daywx.js): no network call of its own.
 import { moonIcon, line } from "./line-icons.js";

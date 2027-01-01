@@ -1,5 +1,5 @@
 {
- "version": "1c1a1fddb1",
+ "version": "29b9f794d7",
  "files": {
   "index.html": "36bec93951be",
   "sw.js": "4be8185d6140",
@@ -61,7 +61,7 @@
   "js/lib/day-log.js": "0913a9c4bb83",
   "js/lib/day-source.js": "7d8cabfdeac3",
   "js/lib/dayline-calc.js": "c77b352a52d6",
-  "js/lib/dayline.js": "920b113f6c3b",
+  "js/lib/dayline.js": "b37828f37376",
   "js/lib/daywx-calc.js": "13e5590310cb",
   "js/lib/daywx.js": "00eff6b3d4e2",
   "js/lib/dom.js": "25d83840430e",
@@ -146,7 +146,7 @@
   "js/lib/sky-choice.js": "f77fd9d02abf",
   "js/lib/sky-head.js": "222c9f44984f",
   "js/lib/sky-photo.js": "b7c9dcce0f00",
-  "js/lib/skyline-calc.js": "dea5209fc482",
+  "js/lib/skyline-calc.js": "e190ae92c65f",
   "js/lib/snack.js": "4101f05919b7",
   "js/lib/sports-data.js": "4d4f0f9da56c",
   "js/lib/steady.js": "6a89b87e437b",
