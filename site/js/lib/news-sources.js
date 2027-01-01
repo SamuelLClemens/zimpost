@@ -24,12 +24,6 @@ export const OUTLETS = {
   abc: { outlet: "ABC News Australia", country: "AU", ownership: "Public (ABC Act)",
     ownershipSource: "https://www.abc.net.au/about", correctionsUrl: "",
     domains: ["abc.net.au"] },
-  rnz: { outlet: "RNZ", country: "NZ", ownership: "Public (Crown entity)",
-    ownershipSource: "https://www.rnz.co.nz/about", correctionsUrl: "",
-    domains: ["rnz.co.nz"] },
-  alj: { outlet: "Al Jazeera English", country: "QA", ownership: "State funded network",
-    ownershipSource: "https://www.aljazeera.com/about-us", correctionsUrl: "",
-    domains: ["aljazeera.com"] },
   who: { outlet: "World Health Organization", country: "INT", ownership: "UN agency (primary source)",
     ownershipSource: "https://www.who.int/about", correctionsUrl: "",
     domains: ["who.int"] },
@@ -48,6 +42,10 @@ export const OUTLETS = {
   conv: { outlet: "The Conversation", country: "INT", ownership: "Non-profit, academic authors",
     ownershipSource: "https://theconversation.com/us/who-we-are", correctionsUrl: "https://theconversation.com/uk/corrections",
     domains: ["theconversation.com"] },
+  // headlinesOnly: the feed's description is a whole page with picture captions and credits, so no summary.
+  noaa: { outlet: "NOAA", country: "US", ownership: "US government agency (primary source)",
+    ownershipSource: "", correctionsUrl: "", headlinesOnly: true,
+    domains: ["noaa.gov"] },
 };
 
 // id, outlet key, topic, feed URL.
@@ -83,20 +81,51 @@ const ROWS = [
   ["cbc-world", "cbc", "world", "https://www.cbc.ca/webfeed/rss/rss-world"],
   ["cbc-tech", "cbc", "technology", "https://www.cbc.ca/webfeed/rss/rss-technology"],
   ["abc-top", "abc", "top", "https://www.abc.net.au/news/feed/51120/rss.xml"],
-  ["rnz-world", "rnz", "world", "https://www.rnz.co.nz/rss/world.xml"],
-  ["rnz-national", "rnz", "national", "https://www.rnz.co.nz/rss/national.xml"],
-  ["alj-all", "alj", "all", "https://www.aljazeera.com/xml/rss/all.xml"],
   ["who-news", "who", "health", "https://www.who.int/rss-feeds/news-english.xml"],
   ["nasa-releases", "nasa", "science", "https://www.nasa.gov/news-release/feed/"],
   ["cb-all", "cb", "climate", "https://www.carbonbrief.org/feed/"],
   ["nature-news", "nature", "science", "https://www.nature.com/nature.rss"],
   ["ars-all", "ars", "technology", "https://feeds.arstechnica.com/arstechnica/index"],
   ["conv-global", "conv", "analysis", "https://theconversation.com/global/articles.atom"],
+  ["noaa-news", "noaa", "climate", "https://www.noaa.gov/rss.xml"],
 ];
 
 export const FEEDS = ROWS.map(([id, key, topic, url]) => ({ id, key, topic, url, ...OUTLETS[key] }));
 
 export const byId = (id) => FEEDS.find((f) => f.id === id) || null;
 
-// The feeds a new card starts with: six outlets, six countries, general news.
-export const DEFAULT_FEEDS = ["bbc-world", "npr-1004", "dw-top", "cbc-world", "abc-top", "alj-all"];
+// The feeds a new card starts with: six outlets, five countries.
+export const DEFAULT_FEEDS = ["bbc-world", "npr-1004", "dw-top", "cbc-world", "abc-top", "noaa-news"];
+// The list a card started with before 2027-01-01. A saved copy of it was never a choice of the person's own.
+const OLD_DEFAULT_FEEDS = ["bbc-world", "npr-1004", "dw-top", "cbc-world", "abc-top", "alj-all"];
+
+// The feeds to show for a saved list, for the card and the screen alike. Storage is not rewritten here.
+export function chosenFeeds(saved) {
+  if (!Array.isArray(saved)) return DEFAULT_FEEDS;
+  const old = saved.length === OLD_DEFAULT_FEEDS.length && OLD_DEFAULT_FEEDS.every((id) => saved.includes(id));
+  const alive = saved.filter((id) => byId(id));
+  return old || !alive.length ? DEFAULT_FEEDS : alive;
+}
+
+// Outlets no longer built in: their names stay for a hidden-source list made earlier.
+const RETIRED_OUTLETS = { rnz: "RNZ", alj: "Al Jazeera English" };
+export const outletName = (key) => (OUTLETS[key] ? OUTLETS[key].outlet : RETIRED_OUTLETS[key] || key);
+
+// Place and search results kept on the phone or in an old answer: only outlets still built in.
+export const liveArticles = (list) => (Array.isArray(list) ? list : []).filter((a) => {
+  const host = String((a && a.host) || "").toLowerCase();
+  return Object.values(OUTLETS).some((o) => o.domains.some((d) => host === d || host.endsWith(`.${d}`)));
+});
+
+// The stored { placeId: { at, articles } }. An entry that lost stories is asked again (at 0); one that lost
+// all of them is forgotten, so it does not read as "no stories".
+export function livePlaceCache(cache) {
+  const out = {};
+  for (const [id, c] of Object.entries(cache || {})) {
+    const all = c && Array.isArray(c.articles) ? c.articles : [];
+    const articles = liveArticles(all);
+    if (articles.length === all.length) out[id] = c;
+    else if (articles.length) out[id] = { at: 0, articles };
+  }
+  return out;
+}

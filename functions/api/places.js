@@ -11,7 +11,7 @@ import { CATALOGUE_DOMAINS } from "../_lib/feeds.js";
 import { fetchText, edgeCache, digest } from "../_lib/upstream.js";
 
 export const TTL_S = 15 * 60;
-const KEY = "https://zimpost-cache.invalid/places/v1/";
+const KEY = "https://zimpost-cache.invalid/places/v2/";
 const HOST = "api.gdeltproject.org";
 const MAX_ARTICLES = 10;
 

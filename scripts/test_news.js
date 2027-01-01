@@ -4,8 +4,10 @@
 import "./jsc_shims.js";
 import { onRequest as news, MAX_IDS } from "../functions/api/news.js";
 import { onRequest as placesFn, cleanPlace, queryFor, clean as cleanArticles } from "../functions/api/places.js";
-import { FEEDS as SERVER, FEED_HOSTS, CATALOGUE_DOMAINS } from "../functions/_lib/feeds.js";
-import { FEEDS as CLIENT, OUTLETS } from "../site/js/lib/news-sources.js";
+import { FEEDS as SERVER, FEED_HOSTS, CATALOGUE_DOMAINS, RETIRED, ARCHIVE_DOMAINS } from "../functions/_lib/feeds.js";
+import { FEEDS as CLIENT, OUTLETS, DEFAULT_FEEDS, chosenFeeds, outletName, liveArticles, livePlaceCache } from "../site/js/lib/news-sources.js";
+import { queryFor as searchQuery } from "../functions/api/search.js";
+import { cleanUrl } from "../functions/api/archive.js";
 
 class Headers_ {
   constructor(init) { this.m = new Map(Object.entries(init || {}).map(([k, v]) => [k.toLowerCase(), v])); }
@@ -107,13 +109,60 @@ eq("a redirect inside the allowlist is followed", (await ask(news, { feeds: ["bb
 reply = () => feedRes("<html>blocked</html>");
 eq("an answer that is not a feed is a failure", (await ask(news, { feeds: ["abc-top"] })).body.feeds[0].status, "fetch_failed");
 reply = () => feedRes("", 500);
-eq("an upstream error is a failure", (await ask(news, { feeds: ["alj-all"] })).body.feeds[0].status, "fetch_failed");
+eq("an upstream error is a failure", (await ask(news, { feeds: ["cb-all"] })).body.feeds[0].status, "fetch_failed");
 reply = () => feedRes("<rss>" + "x".repeat(1024 * 1024 + 10));
 eq("an answer over 1 MB is refused", (await ask(news, { feeds: ["who-news"] })).body.feeds[0].status, "too_big");
 reply = () => { throw new Error("down"); };
 const part = await ask(news, { feeds: ["cbc-top"] });
 eq("a network error is one failed feed, not a failed request", [part.status, part.body.feeds[0].status, part.body.feeds[0].xml], [200, "fetch_failed", ""]);
 eq("failures are not cached", [...store.keys()].filter((k) => k.endsWith("cbc-top")).length, 0);
+
+// Retired publishers (owner, 2027-01-01). A phone that has not updated sends the old default list.
+const OLD = ["bbc-world", "npr-1004", "dw-top", "cbc-world", "abc-top", "alj-all"];
+const retiredHost = (url) => /(^|\.)(aljazeera\.com|rnz\.co\.nz)$/.test(new URL(url).hostname);
+reply = () => feedRes();
+calls = []; store.clear();
+// A copy left in the edge cache from before the change must not come back.
+store.set("https://zimpost-cache.invalid/news/v1/alj-all", new Res(JSON.stringify({ fetchedAt: Date.now(), xml: "<rss>old</rss>" })));
+const old = await ask(news, { feeds: OLD });
+const byFeed = Object.fromEntries((old.body.feeds || []).map((f) => [f.id, f]));
+eq("retired: the old default list is still 200", old.status, 200);
+eq("retired: BBC and DW stories arrive", [byFeed["bbc-world"].status, byFeed["dw-top"].status, byFeed["bbc-world"].xml.startsWith("<rss>")], ["ok", "ok", true]);
+eq("retired: a retired id says so and carries no text", [byFeed["alj-all"].status, byFeed["alj-all"].xml], ["retired", ""]);
+eq("retired: no call to a retired host", [calls.length, calls.some((c) => retiredHost(c.url))], [5, false]);
+calls = [];
+const gone = await ask(news, { feeds: RETIRED });
+eq("retired: a list of only retired ids is 200 and fetches nothing", [gone.status, gone.body.feeds.map((f) => f.status), calls.length], [200, ["retired", "retired", "retired"], 0]);
+eq("retired: an unknown id beside a retired one is still 400", (await ask(news, { feeds: ["alj-all", "evil-site"] })).status, 400);
+eq("retired: no retired id or host is in the catalogue", [RETIRED.filter((id) => SERVER[id]), Object.values(SERVER).filter(retiredHost)], [[], []]);
+const query = queryFor("Oslo") + searchQuery("flood", "");
+eq("retired: domains absent from place and search queries", /aljazeera|rnz\.co/.test(query), false);
+eq("retired: a saved link still gets its Archive lookup", ["https://www.rnz.co.nz/a", "https://www.aljazeera.com/b", "https://www.noaa.gov/c"].map((u) => cleanUrl(u) === u), [true, true, true]);
+eq("retired: the Archive list holds the whole catalogue", CATALOGUE_DOMAINS.every((d) => ARCHIVE_DOMAINS.includes(d)), true);
+
+// The saved list, as the card and the screen read it.
+eq("new defaults keep no retired id", DEFAULT_FEEDS.every((id) => SERVER[id]), true);
+eq("NOAA is a default and shows headlines only", [DEFAULT_FEEDS.includes("noaa-news"), OUTLETS.noaa.headlinesOnly], [true, true]);
+eq("chosen: no saved list gives the defaults", chosenFeeds(undefined), DEFAULT_FEEDS);
+eq("chosen: the old default list gives the new one", chosenFeeds(OLD), DEFAULT_FEEDS);
+eq("chosen: the old default in another order too", chosenFeeds([...OLD].reverse()), DEFAULT_FEEDS);
+eq("chosen: a mixed list keeps only what the person chose", chosenFeeds(["bbc-tech", "rnz-world", "npr-1019"]), ["bbc-tech", "npr-1019"]);
+eq("chosen: all retired gives the defaults, not an empty screen", chosenFeeds(["alj-all", "rnz-national"]), DEFAULT_FEEDS);
+const many = [...Object.keys(SERVER).slice(0, 21), ...RETIRED];
+eq("chosen: 24 saved feeds lose only the retired three", chosenFeeds(many), Object.keys(SERVER).slice(0, 21));
+const mine = ["bbc-tech", "alj-all"];
+chosenFeeds(mine);
+eq("chosen: the saved list is not rewritten", mine, ["bbc-tech", "alj-all"]);
+eq("hidden retired outlets keep their names", [outletName("alj"), outletName("rnz"), outletName("bbc")], ["Al Jazeera English", "RNZ", "BBC News"]);
+
+// Place stories kept on the phone.
+const bbc = { title: "a", url: "https://www.bbc.com/a", host: "www.bbc.com" };
+const rnz = { title: "b", url: "https://www.rnz.co.nz/b", host: "www.rnz.co.nz" };
+eq("kept results lose retired outlets", liveArticles([bbc, rnz, null]), [bbc]);
+eq("kept place stories: partly retired is asked again, all retired is forgotten, the rest stays",
+  livePlaceCache({ a: { at: 5, articles: [bbc, rnz] }, b: { at: 5, articles: [rnz] }, c: { at: 5, articles: [] }, d: { at: 5, articles: [bbc] } }),
+  { a: { at: 0, articles: [bbc] }, c: { at: 5, articles: [] }, d: { at: 5, articles: [bbc] } });
+eq("no kept place stories is empty", livePlaceCache(undefined), {});
 
 // places.js
 reply = () => feedRes("{}");
@@ -155,7 +204,7 @@ eq("places: timespan follows days", u.searchParams.get("timespan"), "2d");
 const p2 = await pcall({ place: "tel  aviv", days: 2 });
 eq("places: a repeat (any spacing or case) is served from the cache", [p2.body.cached, calls.length], [true, 1]);
 eq("places: the cache key never holds the place name", [...store.keys()].every((k) => !/tel|aviv/i.test(k)), true);
-eq("places: the cache key is under the places prefix", [...store.keys()].every((k) => k.startsWith("https://zimpost-cache.invalid/places/v1/")), true);
+eq("places: the cache key is under the places prefix", [...store.keys()].every((k) => k.startsWith("https://zimpost-cache.invalid/places/v2/")), true);
 store.clear();
 reply = () => feedRes("Please limit requests to one every 5 seconds.", 429);
 const busy = await pcall({ place: "Tel Aviv" });

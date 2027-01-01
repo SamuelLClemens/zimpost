@@ -2,7 +2,7 @@
 // the More, Less and Why buttons, the "Why am I seeing this?" sheet and the Manage sheet.
 // Text comes from the outlet or from this file and always goes through esc().
 import { esc } from "./dom.js";
-import { byId, OUTLETS } from "./news-sources.js";
+import { byId, outletName } from "./news-sources.js";
 import { label, isAnalysis } from "./news-group.js";
 import { why, rows } from "./news-rank.js";
 
@@ -70,7 +70,7 @@ export function manageHtml(prefs) {
     <div class="nw-sheet-row"><button class="btn-quiet nw-act" type="button" data-act="learned" aria-pressed="${prefs.learned === true}">Order by what I liked: ${prefs.learned ? "on" : "off"}</button></div>
     ${list.length ? `<ul class="nw-learn">${list.map((r) => `<li><span>${esc(r.kind)}: <strong>${esc(r.name)}</strong> <span class="nw-fine">${r.weight > 0 ? "more" : "less"} (${r.weight > 0 ? "+" : ""}${r.weight})</span></span>
       <button class="btn-quiet nw-act" type="button" data-act="reset-one" data-bucket="${esc(r.bucket)}" data-key="${esc(r.key)}" aria-label="Reset ${esc(r.name)}">Reset</button></li>`).join("")}</ul>` : '<p class="nw-note">Nothing learned yet. Use More and Less on a story.</p>'}
-    ${hidden.length ? `<h3 class="nw-sub">Hidden sources</h3><ul class="nw-learn">${hidden.map((k) => `<li><span>${esc((OUTLETS[k] || { outlet: k }).outlet)}</span>
+    ${hidden.length ? `<h3 class="nw-sub">Hidden sources</h3><ul class="nw-learn">${hidden.map((k) => `<li><span>${esc(outletName(k))}</span>
       <button class="btn-quiet nw-act" type="button" data-act="unhide" data-outlet="${esc(k)}">Show again</button></li>`).join("")}</ul>` : ""}
     <div class="nw-sheet-row"><button class="btn-quiet" type="button" data-act="reset-all"${list.length || hidden.length ? "" : " disabled"}>Reset everything</button></div>`;
 }

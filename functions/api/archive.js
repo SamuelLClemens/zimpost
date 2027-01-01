@@ -4,11 +4,11 @@
 // Cloudflare, never from the phone. The answer is { found: true, url, at } with an archive.org address, or
 // { found: false }. Nothing is cached and nothing is logged. This Function never asks the Archive to save a page.
 import { guard, json } from "../_lib/guard.js";
-import { CATALOGUE_DOMAINS } from "../_lib/feeds.js";
+import { ARCHIVE_DOMAINS } from "../_lib/feeds.js";
 import { fetchText } from "../_lib/upstream.js";
 
 const HOST = "archive.org";
-const onCatalogue = (host) => CATALOGUE_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
+const onCatalogue = (host) => ARCHIVE_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
 const onArchive = (host) => host === HOST || host.endsWith(`.${HOST}`);
 
 // The story address, or null when it is not an https address on a catalogue outlet's domain.

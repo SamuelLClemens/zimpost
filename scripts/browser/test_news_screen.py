@@ -23,7 +23,7 @@ import harness as h
 
 PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 STUB = """(() => {
-  const hosts = {bbc: 'www.bbc.co.uk', npr: 'www.npr.org', dw: 'www.dw.com', cbc: 'www.cbc.ca', abc: 'www.abc.net.au', alj: 'www.aljazeera.com'};
+  const hosts = {bbc: 'www.bbc.co.uk', npr: 'www.npr.org', dw: 'www.dw.com', cbc: 'www.cbc.ca', abc: 'www.abc.net.au', noaa: 'www.noaa.gov'};
   window.__calls = [];
   window.__reqs = [];   // every fetch the page makes: [url, body]
   performance.setResourceTimingBufferSize(5000);   // the default 250 entries would fill up and hide a late request
@@ -37,6 +37,8 @@ STUB = """(() => {
     if (sessionStorage.getItem('zpSlow') === '1') {   // many places, one story each, for the queue check
       return `<?xml version="1.0"?><rss><channel>${['France', 'Japan', 'Brazil', 'Kenya', 'Canada', 'Egypt', 'Norway', 'Peru'].map((n, i) => `<item><title>${['Harvest', 'Election', 'Railway', 'Museum', 'Glacier', 'Festival', 'Budget', 'Vaccine'][i]} news from ${n}</title><link>https://${host}/news/${id}-${i}</link><pubDate>${new Date(base() - i * 3600000).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
     }
+    // NOAA's description is a whole page (invented here): none of it may become a summary.
+    if (id === 'noaa-news') return `<?xml version="1.0"?><rss><channel><item><title>Invented coast outlook for next season</title><link>https://${host}/news/noaa-1</link><description>&lt;h2&gt;A subtitle&lt;/h2&gt;&lt;p&gt;(Image credit: A. Example/Invented Agency)&lt;/p&gt;&lt;a&gt;Download Image&lt;/a&gt;&lt;time&gt;December 29, 2026&lt;/time&gt;</description><pubDate>${new Date(base() - 5400000).toUTCString()}</pubDate></item></channel></rss>`;
     if (id === 'bbc-asia') return `<?xml version="1.0"?><rss><channel><item><title>Trade envoys gather in Geneva</title><link>https://${host}/news/asia-1</link><description>Envoys are meeting this week.</description><pubDate>${new Date(base() - 7200000).toUTCString()}</pubDate></item></channel></rss>`;
     const item = (n, t, d, path) => `<item><title>${t}</title><link>https://${host}/${path || 'news'}/${id}-${n}</link><description>${d}</description><pubDate>${new Date(base() - n * 3600000).toUTCString()}</pubDate></item>`;
     return `<?xml version="1.0"?><rss><channel>${item(1, 'Geneva talks resume after a pause', 'Delegations met for a second day in Geneva.')}${item(2, 'Floods close the main road into ' + id, 'Heavy rain cut the road.')}${item(3, 'Live: storm update from ' + id, 'Updates as they come.', 'news/live')}</channel></rss>`;
@@ -102,7 +104,7 @@ def look_d(cdp, c, width):
     c.ok(cdp.value("document.querySelector('.nws-story').classList.contains('nws-lead')") is True, "the first story is the lead")
     c.ok(cdp.value("getComputedStyle(document.querySelector('.nws-lead .nws-title')).fontSize") == "22px", "lead headline is 22 px")
     c.ok(cdp.value("getComputedStyle(document.querySelectorAll('.nws-story')[1].querySelector('.nws-title')).fontSize") == "17px", "other headlines are 17 px")
-    c.ok(cdp.value("[...document.querySelectorAll('.nws-story')].every(li => li.querySelector('.nws-sum'))") is True, "every story has a summary line under the headline")
+    c.ok(cdp.value("[...document.querySelectorAll('.nws-story')].every(li => li.dataset.link.includes('noaa.gov') || li.querySelector('.nws-sum'))") is True, "every story but NOAA's has a summary line under the headline")
     c.ok(cdp.value("document.querySelector('.nws-title').nextElementSibling.classList.contains('nws-sum')") is True, "the summary sits right under the headline")
     r = cdp.value("(() => { const b = document.querySelector('.nws-refresh'); const r = b.getBoundingClientRect(); return [r.width, r.height, b.textContent, b.tagName]; })()")
     c.ok(r[3] == "BUTTON" and r[1] >= 43.5 and r[0] >= 43.5, "Refresh is a button of at least 44 px", str(r))
@@ -249,6 +251,32 @@ def folding(cdp, c, url, width):
     cdp.value("sessionStorage.removeItem('zpSlow'); true")
 
 
+def upgraded(cdp, c, url):
+    """A saved copy of the old default list (it holds a retired feed) becomes the new one, NOAA shows its headline
+    only, and an outlet hidden on the card stays hidden on the screen."""
+    def fresh(q):
+        cdp.call("Page.navigate", url="about:blank")
+        cdp.call("Page.navigate", url=url + q + "#/news")
+        h.wait_for(cdp, "document.querySelectorAll('.nws-story').length > 0", timeout=15)
+        h.settle(cdp, 800, 10000)
+
+    old = ["bbc-world", "npr-1004", "dw-top", "cbc-world", "abc-top", "alj-all"]
+    cdp.value("(async () => { const st = await import('/js/lib/store.js'); st.remove('device.newsScreen'); st.remove('foldN'); const l = st.get('layout');"
+              " st.set('layout', {...l, cards: l.cards.map((k) => k.type === 'news' ? {...k, config: {feeds: %s}} : k)}); return true; })()" % json.dumps(old), wait=True)
+    fresh("?upgraded=1")
+    asked = cdp.value("window.__reqs.filter(r => r[0].startsWith('/api/news')).flatMap(r => JSON.parse(r[1]).feeds)")
+    c.ok(asked == old[:-1] + ["noaa-news"], "an old default list asks for the new one, no retired feed", str(asked))
+    saved = cdp.value("(async () => (await import('/js/lib/store.js')).get('layout').cards.find((k) => k.type === 'news').config.feeds)()", wait=True)
+    c.ok(saved == old, "the saved list is not rewritten", str(saved))
+    text = cdp.value("document.querySelector('.nws-main').textContent") or ""
+    c.ok("Invented coast outlook" in text, "the NOAA headline shows")
+    c.ok(not any(x in text for x in ("Image credit", "Download Image", "December 29", "A subtitle")), "NOAA shows no summary from its page")
+    cdp.value("(async () => { const p = await import('/js/lib/pieces.js'); const k = (await import('/js/lib/layout.js')).cards().find((x) => x.type === 'news');"
+              " await p.handle(k.pieceId || `p-${k.cid}`, 'news', 'doc').update((d) => ({...(d || {}), prefs: {v: 1, w: {src: {}, topic: {}, place: {}, kw: {}}, hidden: ['noaa']}})); return true; })()", wait=True)
+    fresh("?hidden=1")
+    c.ok("Invented coast outlook" not in (cdp.value("document.querySelector('.nws-main').textContent") or ""), "a hidden outlet stays off the News screen")
+
+
 def run(width, shots):
     tmp = tempfile.mkdtemp(prefix="zp-news-")
     c = h.Checks(f"news-screen-{width}")
@@ -309,6 +337,7 @@ def run(width, shots):
         if shots:
             data = cdp.call("Page.captureScreenshot", format="png")["data"]
             Path(shots, f"news-{width}.png").write_bytes(base64.b64decode(data))
+        upgraded(cdp, c, srv.url)
         folding(cdp, c, srv.url, width)
         # ENG-4: headline times must not carry the second they were asked at, or the order (and the stored picture) changes at random.
         same = cdp.value("(async () => { const ask = async () => (await (await fetch('/api/news', {method: 'POST', body: JSON.stringify({feeds: ['bbc-world', 'bbc-asia']})})).json()).feeds.map((f) => f.xml).join();"

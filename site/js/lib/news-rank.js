@@ -4,7 +4,7 @@
 //   freshness = 6 * 0.5 ^ (age_hours / 8); coverage = min(outlets - 1, 4);
 //   match = 3 (saved place in the story), else 2 (a topic with a positive weight), else 0;
 //   learned = the sum of the weights for source, topic, places and keywords, each kept in [-3, +3].
-import { byId, OUTLETS } from "./news-sources.js";
+import { byId, outletName } from "./news-sources.js";
 import { wordSet, names } from "./news-group.js";
 
 export const LIMIT = 3;
@@ -107,7 +107,7 @@ export function rows(prefs) {
   const out = [];
   const label = { src: "Source", topic: "Topic", place: "Place", kw: "Word" };
   for (const bucket of Object.keys(prefs.w)) for (const [key, n] of Object.entries(prefs.w[bucket])) {
-    const nice = bucket === "src" && OUTLETS[key] ? OUTLETS[key].outlet : key;
+    const nice = bucket === "src" ? outletName(key) : key;
     out.push({ bucket, key, name: nice, kind: label[bucket], weight: n });
   }
   return out.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight) || a.name.localeCompare(b.name));

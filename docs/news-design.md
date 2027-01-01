@@ -89,14 +89,19 @@ an allowlist in `functions/_lib/feeds.js`. A feed that is not in the allowlist i
 | `f24` | France 24 | France | Public, France Medias Monde | top (`www.france24.com/en/rss`), europe (`/en/europe/rss`) |
 | `cbc` | CBC News | Canada | Public Crown corporation | top (`www.cbc.ca/webfeed/rss/rss-topstories`), world (`rss-world`), tech (`rss-technology`) |
 | `abc` | ABC News | Australia | Public, ABC Act | top (`www.abc.net.au/news/feed/51120/rss.xml`) |
-| `rnz` | RNZ | New Zealand | Public, Crown entity | world (`www.rnz.co.nz/rss/world.xml`), national (`national.xml`) |
-| `alj` | Al Jazeera English | Qatar | State funded network | all (`www.aljazeera.com/xml/rss/all.xml`) |
 | `who` | World Health Organization | International | UN agency (primary source) | news (`www.who.int/rss-feeds/news-english.xml`) |
 | `nasa` | NASA | US | US government agency (primary source) | releases (`www.nasa.gov/news-release/feed/`) |
 | `cb` | Carbon Brief | UK | Non-profit, foundation funded | all (`www.carbonbrief.org/feed/`) |
 | `nature` | Nature | UK | Springer Nature, commercial | news (`www.nature.com/nature.rss`) |
 | `ars` | Ars Technica | US | Conde Nast, commercial | all (`feeds.arstechnica.com/arstechnica/index`) |
 | `conv` | The Conversation | International | Non-profit, academic authors | global (`theconversation.com/global/articles.atom`) |
+| `noaa` | NOAA | US | US government agency (primary source) | news (`www.noaa.gov/rss.xml`), headlines only |
+
+Changed 2027-01-01 (owner): RNZ (`rnz-world`, `rnz-national`) and Al Jazeera (`alj-all`) are no longer built in.
+Their ids are on the server's `RETIRED` list, answered `status: "retired"` and never fetched, for phones that have
+not updated. The Archive lookup still accepts their links, so saved stories keep working. A saved feed list equal
+to the old default, or with no feed left, shows the new default; storage is not rewritten. NOAA's feed description
+is a whole page with picture credits, so its stories carry no summary and no picture.
 
 Ownership lines other than BBC and NPR are from general knowledge and are marked **unverified**
 until slice 9 fills `ownershipSource` with a link to each outlet's own "about" page.

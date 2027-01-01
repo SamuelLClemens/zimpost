@@ -11,7 +11,7 @@ import { fetchText, edgeCache, digest } from "../_lib/upstream.js";
 import { cleanPlace, clean } from "./places.js";
 
 export const TTL_S = 5 * 60;
-const KEY = "https://zimpost-cache.invalid/search/v1/";
+const KEY = "https://zimpost-cache.invalid/search/v2/";
 const HOST = "api.gdeltproject.org";
 const MAX_ARTICLES = 20;
 

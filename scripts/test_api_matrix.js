@@ -97,7 +97,7 @@ eq("news: a body that is not a feed is fetch_failed", (await ask(news, { feeds: 
 mockFetch(() => redirect("https://evil.example/x")); clearCache();
 eq("news: a redirect off the feed hosts is not_allowed", (await ask(news, { feeds: ["cbc-top"] })).body.feeds[0].status, "not_allowed");
 mockFetch(() => upstream("<rss>" + "x".repeat(1024 * 1024 + 10), 200, {}, 65536)); clearCache();
-eq("news: a feed over 1 MiB is too_big", (await ask(news, { feeds: ["alj-all"] })).body.feeds[0].status, "too_big");
+eq("news: a feed over 1 MiB is too_big", (await ask(news, { feeds: ["cb-all"] })).body.feeds[0].status, "too_big");
 
 // search and places (GDELT)
 const GD = JSON.stringify({ articles: [

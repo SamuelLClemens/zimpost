@@ -5,7 +5,7 @@
 // this device so the card opens at once and works offline. Touches only host and ctx.
 import { esc } from "../lib/dom.js";
 import { once, stamp as readAt, isFresh, ageText, waiting, failed as noteFail, passed } from "../lib/fresh.js";
-import { DEFAULT_FEEDS, OUTLETS, FEEDS, byId } from "../lib/news-sources.js";
+import { DEFAULT_FEEDS, OUTLETS, FEEDS, byId, chosenFeeds, liveArticles, livePlaceCache } from "../lib/news-sources.js";
 import { search, facets } from "../lib/news-search.js";
 import { safePicture } from "../lib/daily.js";
 import { parse, ago } from "../lib/news-feed.js";
@@ -60,10 +60,10 @@ const hostOutlet = (host) => {
 };
 
 export async function render(host, ctx) {
-  let wanted = (Array.isArray(ctx.config.feeds) ? ctx.config.feeds : DEFAULT_FEEDS).filter((id) => byId(id)).slice(0, MAX_FEEDS);
+  let wanted = chosenFeeds(ctx.config.feeds).slice(0, MAX_FEEDS);
   const q = { text: "", place: "", outlet: "", topic: "", days: 14 };
   const feedCache = { ...(ctx.device.get("feeds") || {}) };
-  const placeCache = { ...(ctx.device.get("placeStories") || {}) };
+  const placeCache = livePlaceCache(ctx.device.get("placeStories"));
   const placeErr = {};
   const picCache = {};
   const live = { key: "", articles: [], busy: false, error: "" };
@@ -196,7 +196,7 @@ export async function render(host, ctx) {
       if (q.text.trim()) body.q = q.text.trim();
       if (q.place) body.place = q.place;
       const r = await ctx.api("search", body);
-      live.articles = Array.isArray(r.articles) ? r.articles : [];
+      live.articles = liveArticles(r.articles);
     } catch (err) {
       const code = err && err.code ? err.code : "server";
       live.error = ERRORS[code] || (code === "bad_request" ? "Use at least one word of three letters or more." : "The wider search did not load. Try again in a moment.");
@@ -305,7 +305,7 @@ export async function render(host, ctx) {
       asked = true;
       try {
         const r = await once(`places|${p.name}`, () => ctx.api("places", { place: p.name, days: 3 }), force);
-        placeCache[p.id] = { at: Date.now(), articles: Array.isArray(r.articles) ? r.articles : [] };
+        placeCache[p.id] = { at: Date.now(), articles: liveArticles(r.articles) };
         delete placeErr[p.id];
       } catch (err) {
         placeErr[p.id] = err && err.code ? err.code : "server";
