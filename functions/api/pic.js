@@ -1,7 +1,7 @@
 // POST /api/pic: the publisher's own photo for one NASA story (PHOTOS-1, docs/news-design.md 5.3).
 // Body { link }: the story link, never a picture address. The server finds that story in the NASA feed as it
-// parsed it and picks the picture and its credit there. A picture goes out only when its own credit begins
-// "NASA" and nothing in the credit, caption or alternative text names another party. No credit, no photo.
+// parsed it and picks the picture and its credit there. A picture goes out only when its own credit is "NASA"
+// or "NASA/<NASA centre>" and nothing in its caption or alternative text names another party. No credit, no photo.
 // Answers the JPEG bytes with the credit in x-pic-credit, or { picture: null }. The bytes are kept at the edge
 // for 24 hours under a digest of the picture address, refusals too. Nothing is logged.
 import { guard, json } from "../_lib/guard.js";
@@ -11,20 +11,21 @@ import { plain, fetchText, fetchBytes, edgeCache, bytesCache, digest } from "../
 export const TTL_S = 24 * 60 * 60;
 export const MAX_PIC = 600 * 1024;
 const FEED_TTL_S = 15 * 60;
+const FEED_FAIL_S = 60;
+// One story's markup, in characters. A longer story gets no picture, which bounds the work of the scans below.
+export const MAX_ITEM = 128 * 1024;
 const FEED_KEY = "https://zimpost-cache.invalid/pic-feed/v1/nasa-releases";
 const KEY = "https://zimpost-cache.invalid/pic/v1/";
 // Exact host names only: no subdomain or suffix match.
 export const PIC_HOSTS = new Set(["assets.science.nasa.gov", "www.nasa.gov", "images-assets.nasa.gov"]);
 
-// Another party in a credit, caption or alternative text. Acronyms are case sensitive, words are not.
+// Another party in a caption or alternative text. Acronyms are case sensitive, words are not.
 const PARTY_NAMES = /\b(ESA|CSA|JAXA|ISRO|KARI|CNES|DLR|ASI|NOAA|USGS|USAF|ULA|APL|JHUAPL|SwRI|STScI|MSSS|ASU|CXC|SAO|AFP|AP)\b/;
-const PARTY_WORDS = /\b(roscosmos|spacex|boeing|lockheed|northrop|airbus|maxar|blue origin|axiom|astrobotic|firefly|intuitive machines|rocket lab|caltech|university|institute|getty|reuters|adobe|shutterstock|alamy|flickr|wikimedia|courtesy|copyright|all rights|with permission|creative commons|cc[ -]by|(?:image|photo|photograph|illustration) by)\b|©|\(c\)/i;
+const PARTY_WORDS = /\b(virgin galactic|virgin orbit|sierra nevada|sierra space|space agency|japan aerospace|associated press|agence france|united launch alliance|roscosmos|spacex|boeing|lockheed|northrop|airbus|maxar|blue origin|axiom|astrobotic|firefly|intuitive machines|rocket lab|caltech|university|institute|getty|reuters|adobe|shutterstock|alamy|flickr|wikimedia|courtesy|copyright|all rights|with permission|creative commons|cc[ -]by|(?:image|photo|photograph|illustration) by)\b|©|\(c\)/i;
 // Not a picture for a story: portraits, award pictures, tables and charts.
 const NOT_A_PHOTO = /(^|[^a-z])(portraits?|headshots?|awards?|awardees?|honou?rees?|honou?r|ceremony|table|chart|graph|diagram|infographic|logo)([^a-z]|$)/i;
-// What may follow "NASA/": a NASA centre, or a person's name with no word that marks an organisation.
-const CENTRES = new Set(["GSFC", "JSC", "KSC", "MSFC", "GRC", "LaRC", "ARC", "AFRC", "SSC", "JPL", "Goddard", "Johnson", "Kennedy", "Marshall", "Glenn", "Langley", "Ames", "Armstrong", "Stennis", "Michoud", "Wallops"]);
-const PERSON = /^\p{Lu}[\p{Ll}'’-]+(?: \p{Lu}\.)?(?: (?:(?:de|van|von|da|del) )?\p{Lu}[\p{L}'’-]+){1,2}$/u;
-const ORG_WORD = /\b(space|aerospace|machines|labs?|laboratory|technolog\w*|robotics|observatory|origin|systems|scienc\w*|research|agency|studios?|media|group|company|foundation|museum|cent(?:er|re)|orbital|planet\w*|rocket\w*|motors|industries|dynamics|aviation|aeronautics|telescope|imaging|team|office)\b/i;
+// The only credits accepted: "NASA", or "NASA/" and one of these centres.
+const CENTRES = new Set(["GSFC", "JSC", "KSC", "MSFC", "GRC", "LaRC", "ARC", "AFRC", "SSC", "JPL", "JPL-Caltech", "Goddard", "Johnson", "Kennedy", "Marshall", "Glenn", "Langley", "Ames", "Armstrong", "Stennis", "Michoud", "Wallops"]);
 
 const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const entities = (s) => String(s).replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, code) => {
@@ -32,15 +33,14 @@ const entities = (s) => String(s).replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, cod
   const n = code[1] === "x" || code[1] === "X" ? parseInt(code.slice(2), 16) : Number(code.slice(1));
   return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : " ";
 });
-const words = (html) => entities(String(html).replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+const words = (html) => entities(String(html).replace(/<[^<>]*>/g, " ")).replace(/\s+/g, " ").trim();
 const otherParty = (s) => PARTY_NAMES.test(s) || PARTY_WORDS.test(s);
 
 // The credit to show, or null when the picture may not be used.
 export function creditOf(raw) {
   const text = words(raw).replace(/^(?:(?:image|photo)\s+)?credits?\s*:\s*/i, "");
-  if (text.length > 80 || !/^NASA(\/|$)/.test(text) || otherParty(text)) return null;
-  const rest = text.split("/").slice(1).map((s) => s.trim());
-  return rest.every((s) => CENTRES.has(s) || (PERSON.test(s) && !ORG_WORD.test(s))) ? text : null;
+  if (text === "NASA") return text;
+  return text.startsWith("NASA/") && CENTRES.has(text.slice(5)) ? text : null;
 }
 
 const attr = (tag, name) => { const m = new RegExp(`\\s${name}="([^"]*)"`).exec(tag); return m ? entities(m[1]) : ""; };
@@ -57,26 +57,42 @@ function rendition(src) {
   return url.href;
 }
 
+// The markup without its tables, in one pass. A table that never closes takes the rest with it.
+function withoutTables(html) {
+  const low = html.replace(/[A-Z]+/g, (s) => s.toLowerCase());
+  let out = "";
+  let from = 0;
+  for (let at = low.indexOf("<table"); at >= 0; at = low.indexOf("<table", at + 6)) {
+    if (at < from || /\w/.test(low.charAt(at + 6))) continue;
+    out += `${html.slice(from, at)} `;
+    const close = low.indexOf("</table>", at);
+    if (close < 0) return out;
+    from = close + 8;
+  }
+  return out + html.slice(from);
+}
+
+// Every pattern here stops at the next tag, so broken markup costs one pass, not one per tag.
 // The first qualifying picture of one story's markup: a landscape JPEG whose own caption block holds a NASA
 // credit. { src, credit } or null.
 export function firstPicture(html) {
-  const content = String(html).replace(/<table\b[\s\S]*?<\/table>/gi, " ");
-  const figure = /<figure\b[^>]*>((?:(?!<figure\b)[\s\S])*?)<\/figure>/gi;
+  const content = withoutTables(String(html));
+  const figure = /<figure\b[^<>]*>((?:(?!<figure\b)[\s\S])*?)<\/figure>/gi;
   // Sticky: the caption must follow its own figure at once, so a credit is never borrowed from another picture.
-  const caption = /\s*<figcaption\b[^>]*class="[^"]*\bhds-caption\b[^"]*"[^>]*>([\s\S]*?)<\/figcaption>/iy;
+  const caption = /\s*<figcaption\b([^<>]*)>([\s\S]*?)<\/figcaption>/iy;
   for (let m = figure.exec(content); m; m = figure.exec(content)) {
     caption.lastIndex = figure.lastIndex;
     const cap = caption.exec(content);
-    const img = /<img\b[^>]*>/i.exec(m[1]);
-    if (!cap || !img) continue;
-    const credits = [...cap[1].matchAll(/<div class="hds-credits">([\s\S]*?)<\/div>/g)];
+    const img = /<img\b[^<>]*>/i.exec(m[1]);
+    if (!cap || !/\bhds-caption\b/.test(attr(cap[1], "class")) || !img) continue;
+    const credits = [...cap[2].matchAll(/<div class="hds-credits">((?:(?!<div\b)[\s\S])*?)<\/div>/g)];
     const credit = credits.length === 1 ? creditOf(credits[0][1]) : null;
     const width = Number(attr(img[0], "width"));
     const height = Number(attr(img[0], "height"));
     if (!credit || !(width >= 400) || !(height > 0) || width < height) continue;
     const src = rendition(attr(img[0], "src"));
     if (!src) continue;
-    const said = `${words(cap[1].replace(credits[0][0], " "))} ${attr(img[0], "alt")}`;
+    const said = `${words(cap[2].replace(credits[0][0], " "))} ${attr(img[0], "alt")}`;
     if (otherParty(said) || NOT_A_PHOTO.test(said) || NOT_A_PHOTO.test(new URL(src).pathname)) continue;
     return { src, credit };
   }
@@ -93,6 +109,7 @@ export function pick(xml, link) {
     if (hrefOf(entities(between(item, "<link>", "</link>"))) !== link) continue;
     const head = `${between(item, "<title>", "</title>")} ${link} ${[...item.matchAll(/<category>(?:<!\[CDATA\[)?([^<\]]*)/g)].map((c) => c[1]).join(" ")}`;
     if (/(^|[^a-z])(apod|awards?|awardees?|honou?rs?|portraits?)([^a-z]|$)/i.test(head)) return null;
+    if (item.length > MAX_ITEM) return null;
     return firstPicture(between(item, "<content:encoded><![CDATA[", "]]></content:encoded>"));
   }
   return null;
@@ -111,8 +128,13 @@ async function feed() {
   const cache = edgeCache();
   const hit = await cache.get(FEED_KEY, FEED_TTL_S * 1000);
   if (hit && typeof hit.xml === "string") return hit.xml;
+  // A failed fetch is remembered for a minute, so a feed that is down is not asked once per picture.
+  if (hit && hit.failed && Date.now() - hit.fetchedAt < FEED_FAIL_S * 1000) return null;
   const got = await fetchText(FEEDS["nasa-releases"], (u) => FEED_HOSTS.has(u.hostname), { accept: "application/rss+xml, application/xml, text/xml" });
-  if (got.error || got.status !== 200 || !/<rss[\s>]/.test(got.text.slice(0, 4096))) return null;
+  if (got.error || got.status !== 200 || !/<rss[\s>]/.test(got.text.slice(0, 4096))) {
+    await cache.put(FEED_KEY, { fetchedAt: Date.now(), failed: true }, FEED_FAIL_S);
+    return null;
+  }
   await cache.put(FEED_KEY, { fetchedAt: Date.now(), xml: got.text }, FEED_TTL_S);
   return got.text;
 }
