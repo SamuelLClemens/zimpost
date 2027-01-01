@@ -1664,6 +1664,7 @@ body[data-route="/"]:has([data-screen="today"][data-closed]:not([hidden])) main 
 .day-add { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .day-wx { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 .day-wx p { margin: 0; overflow-wrap: anywhere; }
+.day-wx .wx-gap-go { display: flex; align-items: center; inline-size: fit-content; min-block-size: 44px; color: var(--accent); font-weight: 650; }
 .day-wx-say { display: flow-root; color: var(--text); }
 .day-wx-say:has(.day-wx-go) { padding-block-start: calc(22px - 0.75em); }
 .day-wx-go { margin-block-start: calc(0.75em - 22px); float: inline-start; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-inline-end: var(--sp-2); color: var(--text); }

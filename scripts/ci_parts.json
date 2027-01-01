@@ -18,6 +18,8 @@
    "run": ["python3 -I scripts/browser/test_c12b.py"]},
   {"name": "The weather of the day on Today (ZP-MP-1b, 375 px, fixed clock and zone)",
    "run": ["python3 -I scripts/browser/test_daywx.py"]},
+  {"name": "Today says why there is no weather (no key, key refused, provider down, ring and line, 320 and 375 px)",
+   "run": ["python3 -I scripts/browser/test_weather_why.py", "WIDTH=320 python3 -I scripts/browser/test_weather_why.py"]},
   {"name": "Back up, then restore on an emptied phone (MP-3, a second new profile)",
    "run": ["python3 -I scripts/browser/test_backup_empty.py"]},
   {"name": "Ring extras (place rows with their own time, switches, My location only on tap and rounded, 320 and 375 px)",

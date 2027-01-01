@@ -19,7 +19,7 @@ import { weatherKey, sourceHour, asOfNow, describe } from "./weather.js";
 import { makeFmt, compass } from "./wx-ui.js";
 import { dayItems, toMin } from "./dayline-calc.js";
 import { line } from "./line-icons.js";
-import { savedPlace, weatherPid, weatherHref, readingOf, clockWords, duration, zoneGap, own, calendarOf } from "./day-source.js";
+import { savedPlace, weatherPid, weatherHref, readingOf, clockWords, duration, zoneGap, own, calendarOf, gapFor, gapHtml, openSection } from "./day-source.js";
 import { DAY, minuteAt, skyMarks, skyBand, skyColour, hoursOf, values, cover, between, nextRain, plansOnRing, isOver, rainHours, rainDuring, fallToday, skyShown, centreWords } from "./ring-calc.js";
 import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
@@ -47,7 +47,7 @@ const SKY = { sun: "ring.clear", moon: "ring.clear", partly: "ring.someCloud", c
 const isSnow = (mm, cm) => cm > 0 && (!finite(mm) || (cm * 10) / 7 >= mm / 2); // the rule of lib/daywx-calc.js
 
 // The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
-const markup = () => `<div class="rg-now"><p></p><span></span></div><section class="rg-stage" aria-labelledby="rg-h">
+const markup = () => `<div class="rg-now"><p></p><span></span></div><p class="rg-gap" role="status" hidden></p><section class="rg-stage" aria-labelledby="rg-h">
     <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
     <div class="rg-left"><a class="rg-c rg-c1" href="#/calendar" data-grow></a><button class="rg-line rg-fall" type="button" hidden></button></div>
     <div class="rg-c rg-c2" hidden><a class="rg-wx"><i></i></a><button class="rg-unit" type="button"></button></div>
@@ -177,12 +177,17 @@ export async function mount(hello, { alive, onFail }) {
 
   // ---- The parts -------------------------------------------------------------------
   const drawFacts = (date, wx, hues, now) => {
+    // No reading to show: the reason stands where the weather would, over the ring.
+    const gap = wx?.temps || !ready ? null : gapFor(place);
+    const why = q(".rg-gap");
+    why.hidden = !gap;
+    put("gap", gap ? gapHtml(gap) : "", why);
     const day = d(date, { weekday: "long" });
     const month = d(date, { day: "numeric", month: "long" });
     put("c1", `<b>${esc(day)}</b><span>${esc(month)}</span>`, q(".rg-c1"));
     q(".rg-c1").setAttribute("aria-label", t("today.dateLink", { date: `${day} ${month}` }));
     // With a weather card for the town, the shape holds its room (unseen) until the reading is in, so the ring does not move.
-    const wait = !wx?.temps && Boolean(place && pid);
+    const wait = !wx?.temps && !gap && Boolean(place && pid);
     q(".rg-c2").hidden = !wx?.temps && !wait;
     q(".rg-c2").toggleAttribute("data-wait", wait);
     if (wait) {
@@ -492,6 +497,7 @@ export async function mount(hello, { alive, onFail }) {
     if (data.failed) note(t("day.failed"));
     const online = navigator.onLine !== false;
     if (place && !pid) note(t("daywx.noCard"));
+    else if (place && !wx && gapFor(place)) { /* the line over the ring says why */ }
     else if (place && !wx) note(t(online ? "daywx.noReading" : "daywx.noReadingOffline"));
     else if (wx?.none) note(t("daywx.noToday"));
     else if (wx) {
@@ -686,7 +692,7 @@ export async function mount(hello, { alive, onFail }) {
     try { redraw(); } catch (err) { fail(err); }
   };
   const onShow = () => { if (document.visibilityState === "visible") draw(); };
-  const WINDOW_EVENTS = ["online", "offline", "resize", "zim:units"];
+  const WINDOW_EVENTS = ["online", "offline", "resize", "zim:units", "zim:weather"];
   hello.replaceChildren(root);
   hello.style.removeProperty("min-height");
   live += 1;
@@ -783,6 +789,8 @@ export async function mount(hello, { alive, onFail }) {
     // soon at that place does nothing, and Today (which listens further out) never hears of it.
     if (last && e.timeStamp - last.timeStamp < (last.target.closest("button.rg-step") ? 1000 : 400) && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 30) { e.stopPropagation(); return; }
     if (e.target.closest(".rg-tick, button.rg-step")) last = e;
+    const go = e.target.closest(".wx-gap-go");
+    if (go) openSection(go.dataset.section);
     const tick = e.target.closest('.rg-tick[data-act="done"]');
     if (tick) ticked = tick.dataset.id; // the write itself is Today's (lib/today-day.js)
     const b = e.target.closest(".rg-row");

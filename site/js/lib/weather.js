@@ -4,6 +4,7 @@
 // Ported from Mekonging: four forecast models are fetched in one call and averaged per hour and per day,
 // and each model is kept so the card can show one source on its own.
 import { api } from "./api.js";
+import { appKey, ready as keyReady } from "./secrets.js";
 import { once, stamp, isFresh } from "./fresh.js";
 import { zoneOk } from "./places-time.js";
 export const FRESH_MS = 15 * 60 * 1000;
@@ -16,6 +17,23 @@ const round = (n) => Math.round(n * 100) / 100;
 // Why a weather call was refused or failed, as the key of one plain line in strings/en.json.
 const WHY = { no_key: "wxwhy.noKey", unauthorized: "wxwhy.badKey", offline: "wxwhy.offline", rate_limited: "wxwhy.busy", fetch_failed: "wxwhy.provider", timeout: "wxwhy.slow", bad_request: "wxwhy.refused" };
 export const weatherWhy = (code) => WHY[code] || "wxwhy.server";
+
+// Why Today has no weather for a place: its strings and the Settings section that helps, or null. Only in memory: the
+// code of the last forecast that failed, by place. Offline has its own words; before the key is read nothing is said.
+const failed = new Map();
+let keyRead = false;
+const told = () => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("zim:weather")); };
+Promise.resolve(keyReady()).then(() => { keyRead = true; told(); });
+const GAPS = {
+  noKey: { text: "wxgap.noKey", link: "wxgap.noKeyLink", section: "appkey" },
+  badKey: { text: "wxgap.badKey", link: "wxgap.badKeyLink", section: "appkey" },
+  down: { text: "wxgap.down", link: "wxgap.downLink", section: "places" },
+};
+export function weatherGap(place) {
+  const code = failed.get(weatherKey(place));
+  const kind = !keyRead ? null : !appKey() ? "noKey" : !code || code === "offline" || code === "no_key" ? null : code === "unauthorized" ? "badKey" : "down";
+  return kind && GAPS[kind];
+}
 
 export async function findPlace(name) {
   const got = await api("weather", { kind: "geo", name });
@@ -285,6 +303,11 @@ export async function loadWeather(place, cached, force = false) {
     airFresh ? Promise.resolve(cached.air) : fetchAir(place, force),
   ]);
   const air = a.status === "fulfilled" ? a.value : (cached && cached.air) || null;
+  if (!recFresh) {
+    if (w.status === "fulfilled") failed.delete(weatherKey(place));
+    else failed.set(weatherKey(place), (w.reason && w.reason.code) || "server");
+    told();
+  }
   if (w.status !== "fulfilled") {
     const err = new Error("forecast failed");
     err.air = air;
