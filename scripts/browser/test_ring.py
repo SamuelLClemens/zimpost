@@ -264,7 +264,7 @@ def main():
         still = cdp.value("getComputedStyle(document.querySelector('.wxs-drop')).animationName")
         cdp.call("Emulation.setEmulatedMedia", features=[])
         c.ok(still == "none", "the drops stand still under less motion", still)
-        c.ok("07:5" in v["c3"] and "18:4" in v["c3"] and ":" in v["c4"], "sunrise, sunset and the moon in words", f"{v['c3']} | {v['c4']}")
+        c.ok("07:52" in v["c3"] and "18:50" in v["c3"] and ":" in v["c4"], "sunrise, sunset and the moon in words", f"{v['c3']} | {v['c4']}")
         c.ok(any("Library books due" in n for n in v["notes"]) and v["light"] == "day" and v["pic"], "the all-day plan is written; the day picture is in", f"{v['notes']} {v['light']}")
         c.ok("13:40" in v["say"] and "7 plans" in v["say"], "one sentence for a screen reader", v["say"])
         fits(v, "a usual day")
