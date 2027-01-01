@@ -14,7 +14,5 @@
 .nws-detail .nws-key { padding-block: var(--sp-3); }
 .nws-tab { border-radius: var(--r-pill); }
 .nws-draw { display: block; width: 100%; height: 100%; }
-.nws-draw .d-fill { fill: var(--surface); stroke: var(--border-strong); stroke-width: 2; }
-.nws-draw .d-line { fill: none; stroke: var(--stripe-world); stroke-width: 3; stroke-linecap: round; }
-.nws-draw .d-dot { fill: var(--stripe-today); }
+@media (prefers-color-scheme: dark) { .nws-draw { filter: brightness(0.84); } }
 .nws-slot[data-state="drawn"] { background: var(--tint-world); }

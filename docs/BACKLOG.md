@@ -544,3 +544,7 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 - At 320 px the long snow line under the date takes three lines.
 - The rain drops under the cloud are barely visible.
 - At 1440 px the right half of Today is blank.
+
+## TEAM-ART (new 2027-01-01, `docs/MASTER-PLAN.md` part D)
+- Batches 1 and 2 (record and news drawings): built on branch `feat/team-art-1-news`, not yet merged.
+- Open: batches 3 to 5 (team helmets and marks). Each needs the items under "Before team art" in the slice block; the rights question goes to Omer Hanegbi or Omri Siri first.
