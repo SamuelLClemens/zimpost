@@ -5,6 +5,7 @@
 // and each model is kept so the card can show one source on its own.
 import { api } from "./api.js";
 import { once, stamp, isFresh } from "./fresh.js";
+import { zoneOk } from "./places-time.js";
 export const FRESH_MS = 15 * 60 * 1000;
 const AIR_FRESH_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 10000;
@@ -24,9 +25,9 @@ export async function findPlace(name) {
 }
 
 // Data is fetched in metric and converted for display, so the key holds no units.
-// "v2" keeps the slice 3 reading (a different shape) from ever being painted.
+// "v3" (RING-3) asks once more for a reading that holds the town's time zone.
 export function weatherKey(place) {
-  return `v2:${round(place.lat)},${round(place.lon)}`;
+  return `v3:${round(place.lat)},${round(place.lon)}`;
 }
 
 export const WX_MODELS = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless", "ukmo_seamless"];
@@ -246,7 +247,7 @@ function processForecast(d, now = Date.now()) {
       bySource: bySourceHourly(H, i),
     });
   });
-  return { fetchedAt: now, utcOffset: d.utc_offset_seconds || 0, current, daily, hourly, minutely: minutelyOf(d) };
+  return { fetchedAt: now, utcOffset: d.utc_offset_seconds || 0, timezone: zoneOk(d.timezone) ? d.timezone : "", current, daily, hourly, minutely: minutelyOf(d) };
 }
 
 // The 15-minute rain, kept per model so wx-rain.js can pick the one with real 15-minute detail.
@@ -262,7 +263,7 @@ function minutelyOf(d) {
   return Object.keys(p).length ? { t: M.time, p } : null;
 }
 
-async function fetchForecast(place, force) {
+export async function fetchForecast(place, force) {
   const got = await getJson("forecast", place, force);
   return processForecast(got, stamp(got));
 }

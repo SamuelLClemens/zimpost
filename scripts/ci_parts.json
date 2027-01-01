@@ -19,7 +19,9 @@
   {"name": "The weather of the day on Today (ZP-MP-1b, 375 px, fixed clock and zone)",
    "run": ["python3 -I scripts/browser/test_daywx.py"]},
   {"name": "Back up, then restore on an emptied phone (MP-3, a second new profile)",
-   "run": ["python3 -I scripts/browser/test_backup_empty.py"]}
+   "run": ["python3 -I scripts/browser/test_backup_empty.py"]},
+  {"name": "Ring extras (place rows with their own time, switches, My location only on tap and rounded, 320 and 375 px)",
+   "run": ["python3 -I scripts/browser/test_ring_extras.py", "WIDTH=320 python3 -I scripts/browser/test_ring_extras.py"]}
  ]},
  {"title": "steady pages, the dayline and Today", "steps": [
   {"name": "Pages do not jump while they load (six screens, fast and slow files, 375 and 1440 px)",

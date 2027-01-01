@@ -191,7 +191,7 @@ function context(el, card, manifest, piece) {
     // The names of the owner's places, only for widgets that ask for it (manifest.needs). Read-only: ids and
     // names, nothing else of a place (no coordinates), as a fresh frozen list each time.
     places: (manifest.needs || []).includes("places")
-      ? () => Object.freeze(places.list().map((p) => Object.freeze({ id: String(p.id), name: String(p.name || "") })).filter((p) => p.name))
+      ? () => Object.freeze(places.towns().map((p) => Object.freeze({ id: String(p.id), name: String(p.name || "") })).filter((p) => p.name))
       : () => Object.freeze([]),
     // Device-only state of this card (never part of a piece): reminder fired map, form draft.
     device: {

@@ -3,12 +3,14 @@
 # connect-src is 'self' only (owner rule of 2026-12-08: the device talks only to our own server);
 # weather, news, rates and the rest go through /api/*. Inline scripts and style attributes are blocked: see
 # applyCss in js/lib/dom.js. A new outside host needs a line here.
+# Location (RING-3) is for the app's own pages only, and only after a tap. The other page sets take it away: "!" drops
+# the header the /* rule set, and the line after it sets the stricter one.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
+  Permissions-Policy: camera=(), geolocation=(self), payment=(), usb=(), microphone=(self)
   Strict-Transport-Security: max-age=15552000
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-site
@@ -22,13 +24,19 @@
 /
   Cache-Control: no-cache
 /oauth/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=()
   Cache-Control: no-store
   Referrer-Policy: no-referrer
   Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
 /checkup/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=()
   Referrer-Policy: no-referrer
   Content-Security-Policy: default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
 /tales/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=()
   Referrer-Policy: no-referrer
   Cache-Control: no-cache
 /tales/asset-manifest.json

@@ -1354,6 +1354,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .wl-show input, .wl-wide input { appearance: none; -webkit-appearance: none; display: grid; place-items: center; min-height: 0; width: 28px; height: 28px; margin: 0; padding: 0; background: var(--surface); border: 2px solid var(--border-strong); border-radius: 50%; }
 .wl-show input:checked, .wl-wide input:checked { background: var(--up); border-color: var(--up); }
 .wl-show input:checked::after, .wl-wide input:checked::after { content: ""; width: 6px; height: 12px; margin-block-start: -3px; border: solid var(--surface); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.look-ring { display: flex; flex-wrap: wrap; column-gap: var(--sp-4); min-width: 0; margin: 0; padding: 0; border: 0; }
 /* ---- today.css ---- */
 .li { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .li-lit { fill: currentColor; }

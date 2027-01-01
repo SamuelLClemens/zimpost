@@ -17,6 +17,12 @@ function format(zone) {
   return formats.get(zone);
 }
 
+// True for a zone name this browser knows. A reply or a stored value may hold anything.
+export function zoneOk(zone) {
+  if (typeof zone !== "string" || !zone) return false;
+  try { format(zone); return true; } catch (err) { return false; }
+}
+
 // { date, min, wd (0 is Sunday), offset (minutes ahead of UTC) } of an instant in a zone.
 // This phone's own zone is read from Date each time: a kept formatter would stay in the old zone after a journey.
 export function wall(ms, zone = "") {

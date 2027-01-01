@@ -311,6 +311,19 @@ def page_tags(site, head):
                 errs.append(f"{rel(page)}: the /{folder}/* referrer setting is not set at the start of the head, or is overridden")
     return errs
 
+def location_rule(head):
+    """RING-3: the app's own pages may ask for the location; /oauth/, /checkup/ and /tales/ may not. Cloudflare merges
+    matching rules, so each of the three drops the /* header ("! Permissions-Policy") before it sets its own."""
+    block = lambda path: "".join(re.findall(rf"^{re.escape(path)}\n((?:  .*\n)+)", head, re.M))
+    errs = []
+    if "geolocation=(self)" not in block("/*"):
+        errs.append("site/_headers: the /* rule must allow geolocation=(self) and no other site")
+    for path in ("/oauth/*", "/checkup/*", "/tales/*"):
+        rules = block(path)
+        if "! Permissions-Policy\n" not in rules or not re.search(r"^  Permissions-Policy: .*geolocation=\(\)", rules, re.M):
+            errs.append(f"site/_headers: {path} must drop Permissions-Policy and set geolocation=()")
+    return errs
+
 def check_csp():
     """The main-app policy in site/_headers stays strict, and nothing shipped needs it loosened:
     no 'unsafe-inline' or 'unsafe-eval', and no style attribute or inline handler in site HTML or JS
@@ -332,6 +345,7 @@ def check_csp():
     cs = re.search(r"connect-src ([^;]*)", policy.group(1))
     if not cs or cs.group(1).strip() != "'self'":
         errs.append("site/_headers: the main policy connect-src must be exactly 'self' (outside calls go through /api/*)")
+    errs += location_rule(head)
     errs += page_tags(SITE, head)
     files = [f for f in js_files() if SITE in f.parents and "vendor" not in f.parts] + sorted(SITE.rglob("*.html"))
     for f in files:

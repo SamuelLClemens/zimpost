@@ -65,9 +65,9 @@ eq("bad coords 400", (await post({ kind: "forecast", lat: "x", lon: 2 })).status
 eq("bad name 400", (await post({ kind: "geo", name: "" })).status, 400);
 eq("nothing fetched for refused requests", calls.length, 0);
 
-reply = () => new Res(JSON.stringify({ current: { temperature_2m: 20 }, hourly: { time: [] }, daily: { time: [] }, utc_offset_seconds: 3600, generationtime_ms: 1, elevation: 9 }));
+reply = () => new Res(JSON.stringify({ current: { temperature_2m: 20 }, hourly: { time: [] }, daily: { time: [] }, utc_offset_seconds: 3600, timezone: "Asia/Bangkok", generationtime_ms: 1, elevation: 9 }));
 const f = await post({ kind: "forecast", lat: 13.756331, lon: 100.501765 });
-eq("forecast ok, fields only", [f.status, Object.keys(f.body).sort()], [200, ["age", "cached", "current", "daily", "fetchedAt", "hourly", "utc_offset_seconds"]]);
+eq("forecast ok, fields only", [f.status, Object.keys(f.body).sort()], [200, ["age", "cached", "current", "daily", "fetchedAt", "hourly", "timezone", "utc_offset_seconds"]]);
 const u = new URL(calls[0].url);
 eq("asks the fixed host with rounded place", [u.hostname, u.pathname, u.searchParams.get("latitude"), u.searchParams.get("longitude")], ["api.open-meteo.com", "/v1/forecast", "13.76", "100.5"]);
 eq("four models asked", u.searchParams.get("models"), "ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless");

@@ -318,3 +318,19 @@
   .rg:has(.rg-now p:empty):has(.rg-rows:empty:not([hidden])) { --rg-short: max(260px, 100vh - 262px); } /* no sentence either */
 }
 @media (prefers-reduced-motion: reduce) { .rg-pic img, .rg-ev { transition: none; } }
+
+/* ---- The other places (RING-3): colour, name in words, their own time and temperature ---- */
+.rg-places { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1) var(--sp-4); margin: 0; padding: var(--sp-1) 0; list-style: none; font-size: var(--fs-small); }
+.rg .rg-places[hidden] { display: none; }
+.rg-place { display: flex; align-items: baseline; gap: var(--sp-2); min-inline-size: 0; max-inline-size: 100%; }
+.rg-place i { flex: none; inline-size: var(--sp-2); block-size: var(--sp-2); border-radius: 50%; background: var(--ev); }
+.rg-pname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-inline-size: 0; }
+.rg-place time, .rg-place b { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rg-place small { flex: none; color: var(--muted); }
+/* They follow the plans, so the first plan row does not move. Wide: under the ring, and the plans keep the side. */
+@media (min-width: 900px) {
+  .rg { grid-template-rows: auto auto 1fr; }
+  .rg-stage { grid-column: 1; grid-row: 2; }
+  .rg-rows { grid-column: 2; grid-row: 2 / span 2; }
+  .rg-places { grid-column: 1; grid-row: 3; align-self: start; }
+}
