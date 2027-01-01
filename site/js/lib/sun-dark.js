@@ -55,6 +55,8 @@ export function start() {
   if (watching) return;
   watching = true;
   setInterval(apply, 60000);
+  // A stylesheet that loads later (news-media.css, through folds.js) still asks the phone, so it is switched as it arrives.
+  document.addEventListener("load", (e) => { if (e.target.rel === "stylesheet") apply(); }, true);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") apply(); });
 }
 

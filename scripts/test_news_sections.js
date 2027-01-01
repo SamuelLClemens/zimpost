@@ -50,8 +50,12 @@ eq("the learned order is off at the start", normalise(null).learned, undefined);
 eq("the switch is kept", normalise({ learned: true }).learned, true);
 eq("only true switches it on", normalise({ learned: "yes" }).learned, undefined);
 eq("reset everything keeps the switch", reset({ ...emptyPrefs(), learned: true }).learned, true);
-for (const kind of ["globe", "science", "paper"]) eq(`own drawing ${kind} has no text, link or inline style`, /^<svg class="nws-draw"[^>]*aria-hidden="true"/.test(drawnSvg(kind)) && !/style=|href|<text|url\(/.test(drawnSvg(kind)), true);
-eq("drawing by topic", [drawnKind("bbc-world"), drawnKind("bbc-science"), drawnKind("bbc-business")], ["globe", "science", "paper"]);
+const KINDS = ["globe", "science", "paper", "business"];
+for (const kind of KINDS) eq(`own drawing ${kind} has no text, link, inline style or id`, /^<svg class="nws-draw"[^>]*aria-hidden="true"/.test(drawnSvg(kind)) && !/style=|<style|href|<text|url\(|\sid=|Gradient|\son[a-z]+=/i.test(drawnSvg(kind)), true);
+eq("the four drawings differ", new Set(KINDS.map(drawnSvg)).size, 4);
+eq("each drawing fills the box it is given", KINDS.every((k) => drawnSvg(k).includes('viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"') && drawnSvg(k).includes('<rect width="320" height="200" fill="#')), true);
+eq("an unknown kind draws the paper", drawnSvg("nothing"), drawnSvg("paper"));
+eq("drawing by topic", ["bbc-world", "bbc-science", "bbc-business", "bbc-politics", "bbc-health", ""].map(drawnKind), ["globe", "science", "business", "paper", "science", "paper"]);
 
 // The fixture: how many stories carry a type, and every section builds without error.
 const fx = JSON.parse(read("scripts/fixtures/news-stories.json"));

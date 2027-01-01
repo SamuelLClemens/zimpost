@@ -1,6 +1,7 @@
 // The News screen (ZP-N1, docs/news-design.md 14.6): route #/news. Sections (Top, World, My places, Topics,
 // Saved), a text-only mode, type labels, an end line, and three columns on a wide screen. The phone talks
-// only to Zimpost's own server: feeds come through /api/news, a place photo through /api/placepic. Stories are
+// only to Zimpost's own server: feeds come through /api/news, a place photo through /api/placepic, the photo
+// of a NASA story through /api/pic (PHOTOS-1; only the story link is sent). Stories are
 // parsed with DOMParser and shown through esc(); nothing is inserted as HTML from outside.
 import * as store from "../lib/store.js";
 import * as layout from "../lib/layout.js";
@@ -9,6 +10,7 @@ import * as pieces from "../lib/pieces.js";
 import * as sv from "../lib/news-saved.js";
 import * as rank from "../lib/news-rank.js";
 import { api } from "../lib/api.js";
+import * as secrets from "../lib/secrets.js";
 import { esc } from "../lib/dom.js";
 import { once, stamp, isFresh, ageText } from "../lib/fresh.js";
 import { t } from "../lib/i18n.js";
@@ -72,24 +74,36 @@ export function render(root) {
     return hitCache.get(key);
   };
 
-  // Pictures (ZP-NEWS-IMG, news-pics.js): one photo request per place through one queue, shared with My places.
-  const queue = npics.createQueue(async (ask) => { const r = await api("placepic", { place: ask }); return r && r.picture ? r.picture : null; });
+  // Pictures (ZP-NEWS-IMG and PHOTOS-1, news-pics.js): one request per place or NASA story through one queue, shared
+  // with My places, so the cap of 10, two at once and the stop on 429 hold for all of them together.
+  const picDeps = { key: () => secrets.appKey(), online: () => navigator.onLine !== false, fetch: (url, init) => fetch(url, init) };
+  const queue = npics.createQueue(async (ask) => {
+    if (ask.nasa) { await secrets.ready(); return npics.askPic(ask.nasa, picDeps); }
+    const r = await api("placepic", { place: ask });
+    return r && r.picture ? r.picture : null;
+  });
   let indexReady = Promise.resolve();
   let picCtl = null;
   const slotInfo = new Map();
   // Each story's picture slot for this paint: undefined (text-only), "plain" (no place index), "none" (names no
   // place), or { key, owner }. The first story of a place in list order owns the photo; later ones get the map.
+  // A NASA story is always such an object, with `nasa` (its link), so NASA's own photo can be asked for first.
+  const nasaInfo = (g, noPlace) => ({ nasa: g.lead.link, drawn: npics.drawnKind(g.lead.feed), noPlace });
+  const isNasa = (g) => g.lead.feed === npics.NASA_FEED;
   function planSlots(secs) {
     slotInfo.clear();
     if (st.textOnly) return () => undefined;
-    if (!st.index) return () => "plain";
+    if (!st.index) {
+      for (const g of secs.flatMap((sec) => sec.groups)) if (isNasa(g)) slotInfo.set(g.lead.link, nasaInfo(g, false));
+      return (g) => slotInfo.get(g.lead.link) || "plain";
+    }
     const all = secs.flatMap((sec) => sec.groups);
     const found = all.map((g) => { const h = hit(g); return h ? npics.placeFor(h, st.index) : null; });
     const first = npics.firstOfEach(found.map((p) => (p ? p.key : null)));
     const plan = new Map();
     all.forEach((g, i) => {
-      if (!found[i]) { plan.set(g.lead.link, "none"); return; }
-      const info = { ...found[i], owner: first[i] };
+      if (!found[i] && !isNasa(g)) { plan.set(g.lead.link, "none"); return; }
+      const info = { ...(found[i] ? { ...found[i], owner: first[i] } : {}), ...(isNasa(g) ? nasaInfo(g, !found[i]) : {}) };
       slotInfo.set(g.lead.link, info);
       plan.set(g.lead.link, info);
     });

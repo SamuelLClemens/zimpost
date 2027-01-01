@@ -169,7 +169,11 @@ def main():
         def open_at(at, off=7200, extra="", ready="document.querySelector('.rg-rows:not([hidden])')", seen=True):
             turn[0] += 1
             cdp.call("Page.navigate", url=srv.url + f"?at={at}&off={off}{extra}&r={turn[0]}#/")
-            h.wait_for(cdp, f"location.search.endsWith('&r={turn[0]}') && !!{ready}", timeout=25)
+            came = h.wait_for(cdp, f"location.search.endsWith('&r={turn[0]}') && !!{ready}", timeout=60)
+            if not came:
+                print(f"     not ready after 60 s: {at} {ready}", cdp.value("[location.href, document.readyState, scrollY, document.querySelector('.today-hello')?.innerHTML.slice(0, 400) ?? document.body?.innerText.slice(0, 300), window.__err, navigator.serviceWorker.controller?.state ?? null]"))
+                urls = {e["params"]["requestId"]: e["params"]["request"]["url"] for e in cdp.events if e.get("method") == "Network.requestWillBeSent"}
+                print("     failed loads:", [(urls.get(e["params"]["requestId"], "?"), e["params"].get("errorText")) for e in cdp.events if e.get("method") == "Network.loadingFailed"][-8:])
             if seen:
                 h.wait_for(cdp, "document.querySelector('.rg-pic').hidden || !!document.querySelector('.rg-pic img[data-on]')", timeout=10)
             h.settle(cdp, 700, 8000)
@@ -634,30 +638,34 @@ def main():
         # A double tap: the sheet is drawn anew and another tick can come under the finger. It completes one task.
         struck = "[...document.querySelectorAll('.rg-item[data-s=done] .rg-tt')].map((e) => e.textContent)"
 
-        later = iter(range(41, 60))
+        later = iter(range(45, 60, 4))  # minutes apart: the page that wrote the tasks may have been open for minutes on a slow machine
 
         def fresh(items):
             todos(items)
-            open_at(f"{DATE}T11:{next(later)}:00Z")  # a later minute each time: a tick is never older than the task it ticks
+            open_at(f"{DATE}T11:{next(later)}:00Z")  # a later time each time: a tick is never older than the task it ticks
             return cdp.value(f"(() => {{ const e = document.querySelector('[aria-label=\\'Done: {items[0][1]}\\']'); e.scrollIntoView({{block: 'center', behavior: 'instant'}}); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }})()")
 
-        def twice(at, gap):
-            for n in (0, 1):
-                mouse("mousePressed", at)
-                mouse("mouseReleased", at)
-                if not n:
-                    cdp.sleep(gap)
+        # The two taps carry their own input times, so the gap the app sees is exact on a slow machine too; the second is
+        # sent when the rows are drawn anew, so another tick can be under the finger. What is struck is read when the
+        # expected rows are there, not after a guess at how long the write takes.
+        def twice(at, gap, done):
+            t0 = time.time()
+            for when, rows in ((t0, 1), (t0 + gap / 1000, done)):
+                cdp.sleep(max(0, (when - time.time()) * 1000))
+                for kind in ("mousePressed", "mouseReleased"):
+                    cdp.call("Input.dispatchMouseEvent", type=kind, x=at[0], y=at[1], button="left", buttons=int(kind == "mousePressed"), clickCount=1, timestamp=when)
+                h.wait_for(cdp, f"{struck}.length >= {rows}", timeout=15)
             h.settle(cdp, 600, 6000)
             return cdp.value(struck)
 
         plans([])
         three = [["15:00", "Task one"], ["15:30", "Task two"], ["16:00", "Task three"]]
         for gap in (60, 150):
-            got = twice(fresh(three), gap)
+            got = twice(fresh(three), gap, 1)
             c.ok(got == ["Task one"], f"a double tap {gap} ms apart completes exactly one task", str(got))
-        got = twice(fresh(three[:1]), 100)
+        got = twice(fresh(three[:1]), 100, 1)
         c.ok(got == ["Task one"], "a double tap on the only task of its group does not open it again", str(got))
-        got = twice(fresh(three), 700)
+        got = twice(fresh(three), 700, 2)
         c.ok(got == ["Task one", "Task two"], "two ticks a moment apart complete two tasks", str(got))
         chips = cdp.value("(() => { const d = (s) => document.querySelector(s + ' .rg-chip path')?.getAttribute('d'); return [d('.rg-item[data-s=done]'), d('.rg-item:not([data-s=done])')]; })()")
         c.ok(chips[0] != chips[1], "an open task does not wear the check of a done one", str(chips))
@@ -794,7 +802,8 @@ def main():
         line = "document.querySelector('.day-title') && document.querySelector('.day-title').textContent"
         for n in (1, 2):
             open_at(f"{DATE}T11:40:00Z", ready=line, seen=False)
-            c.ok(cdp.value("!!document.querySelector('.skyhead') && !!document.querySelector('.day-range') && !document.querySelector('.rg')") is True and store("st.get('look')") == "line", f"Line stays after a reload ({n})")
+            got = [cdp.value("[!!document.querySelector('.skyhead'), !!document.querySelector('.day-range'), !!document.querySelector('.rg')]"), store("st.get('look')")]
+            c.ok(got == [[True, True, False], "line"], f"Line stays after a reload ({n})", str(got))
         asked = cdp.value("performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\\/ring[^/]*$/.test(n))")
         c.ok(asked == [], "with the Line no ring file is asked for", str(asked))
         s = choose("ring")

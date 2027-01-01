@@ -6,13 +6,13 @@
 .sec-fold[aria-expanded="false"]::before { transform: rotate(-45deg); }
 [dir="rtl"] .sec-fold[aria-expanded="false"]::before { transform: rotate(135deg); }
 .spt-head > .spt-lg { flex: 1; min-width: 0; }
+/* PHOTOS-1: the NASA credit is the link to the story; only its words are shortened, so the 44 px tap area stays. */
+.nws-cap a.nws-cap-credit { flex: 0 1 auto; min-width: 0; }
 /* DS-2B: the News list on the lifted sheet of Today and of the lists, and our own drawn pictures. */
 .nws-list, .nws-detail .nws-key { margin-top: var(--sp-3); padding: 0 var(--sp-3); background: var(--surface); border-radius: var(--r-card); box-shadow: var(--sheet-lift); }
 .nws-list > .nws-story:first-child { border-top: 0; }
 .nws-detail .nws-key { padding-block: var(--sp-3); }
 .nws-tab { border-radius: var(--r-pill); }
 .nws-draw { display: block; width: 100%; height: 100%; }
-.nws-draw .d-fill { fill: var(--surface); stroke: var(--border-strong); stroke-width: 2; }
-.nws-draw .d-line { fill: none; stroke: var(--stripe-world); stroke-width: 3; stroke-linecap: round; }
-.nws-draw .d-dot { fill: var(--stripe-today); }
+@media (prefers-color-scheme: dark) { .nws-draw { filter: brightness(0.84); } }
 .nws-slot[data-state="drawn"] { background: var(--tint-world); }
