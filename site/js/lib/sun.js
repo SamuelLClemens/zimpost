@@ -50,6 +50,9 @@ export function sunTimes(ds, lat, lon, candleMinutes = 18) {
   };
 }
 
+// A sun time is written to the nearest minute (the Line, At a glance; ring-calc.js minuteOn rounds the same way).
+export const nearestMinute = (ms) => Math.round(ms / 60000) * 60000;
+
 // utcOffset (seconds) shows the time in a place's own zone; without it, the device zone.
 export function clock(ms, utcOffset) {
   if (ms === null || ms === undefined) return "";

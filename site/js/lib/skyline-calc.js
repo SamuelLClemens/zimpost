@@ -1,6 +1,6 @@
 // The Sky line, the sums and the words (ZP-SKYLINE). Pure: no page, no storage, no clock of its own, so a test can fix
 // the date and the place. The page part is lib/dayline.js.
-import { sunTimes } from "./sun.js";
+import { sunTimes, nearestMinute } from "./sun.js";
 import { moonOn } from "./lunar.js";
 import { t } from "./i18n.js";
 
@@ -62,16 +62,19 @@ export function model({ lat, lon, utcOffset = null, now }) {
 const pct = (f) => Math.round(f * 100);
 
 // The words, from strings/en.json, for one model; fmt(hour, minute) writes a time the way the person chose (12 or 24 h). `parts` are the visible end labels; `aria` is the one text alternative.
+// Every time is on this phone's clock, as Today says and as the ring writes it, also for a town in another zone. A time is
+// rounded to the nearest minute, as the ring rounds it (ring-calc.js minuteOn); "now" is the clock's own minute.
 export function words(m, fmt) {
-  const at = (ms) => { const [h, mi] = partsOf(ms, m.off); return fmt(h, mi); };
+  const at = (ms) => { const [h, mi] = partsOf(ms, null); return fmt(h, mi); };
+  const sunAt = (ms) => at(nearestMinute(ms));
   const nowT = at(m.now);
   let l; let r; let aria;
   if (m.kind === "day") {
-    l = t("sky.sunrise", { time: at(m.rise) }); r = t("sky.sunset", { time: at(m.set) });
-    aria = t("sky.ariaDay", { rise: at(m.rise), set: at(m.set), now: nowT, pct: pct(m.frac) });
+    l = t("sky.sunrise", { time: sunAt(m.rise) }); r = t("sky.sunset", { time: sunAt(m.set) });
+    aria = t("sky.ariaDay", { rise: sunAt(m.rise), set: sunAt(m.set), now: nowT, pct: pct(m.frac) });
   } else if (m.kind === "night") {
-    l = t("sky.sunset", { time: at(m.set) }); r = t("sky.sunrise", { time: at(m.rise) });
-    aria = t("sky.ariaNight", { set: at(m.set), rise: at(m.rise), now: nowT, moon: m.moon.name.toLocaleLowerCase() });
+    l = t("sky.sunset", { time: sunAt(m.set) }); r = t("sky.sunrise", { time: sunAt(m.rise) });
+    aria = t("sky.ariaNight", { set: sunAt(m.set), rise: sunAt(m.rise), now: nowT, moon: m.moon.name.toLocaleLowerCase() });
   } else if (m.kind === "polar-day") {
     l = t("sky.polarDay"); r = "";
     aria = t("sky.ariaPolarDay", { now: nowT });

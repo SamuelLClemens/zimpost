@@ -7,7 +7,7 @@ Europe/Zurich, and the saved place and its weather zone are made-up test values 
 shows the arc with sunrise and sunset, the sun about halfway, one text alternative (role img), the rail with "Now, 12:00"
 and a labelled slider; dragging says the hour, keeps it through a repaint and leaves the sky photo alone; "Add at" and
 quick add use the dragged hour, never over typed words, never for a past hour; "Back to now" returns; night, polar night
-and polar day; a place in another zone writes sunrise in its own zone; a calendar that does not load is said so; no
+and polar day; a place in another zone writes sunrise on the phone's clock; a calendar that does not load is said so; no
 saved place keeps the rail without the arc; contrast in light and dark; reduced motion; no sideways scroll, also with the
 dot at both ends (the WIDTH=320 run is also what 200 percent zoom of a 640 px window gives); leaving Today leaves no timer behind.
 The sky header (ZP-RD2-1): the photo behind the weekday is the day, sunset, night or sunrise one for the same clock and
@@ -297,7 +297,7 @@ def main():
         show(GVA, "2026-12-17T07:30:00Z", 3600)
         head(cdp, c, "sunrise", "08:30, just after sunrise")
         sy = show(SYD, "2026-12-17T01:00:00Z", 39600)
-        c.ok(sy["kind"] == "day" and sy["l"].startswith("Sunrise 05:") and sy["r"].startswith("Sunset 20:") and sy["when"] == "Now, 02:00", "a place in Sydney: its own sunrise and sunset; the line keeps the phone's clock", f"{sy['l']} {sy['r']} {sy['when']}")
+        c.ok(sy["kind"] == "day" and sy["l"].startswith("Sunrise 19:") and sy["r"].startswith("Sunset 10:") and sy["when"] == "Now, 02:00", "a place in Sydney: its sunrise and sunset written on the phone's clock", f"{sy['l']} {sy['r']} {sy['when']}")
         p1 = show(TRO, "2026-12-17T11:00:00Z", 3600)
         c.ok(p1["kind"] == "polar-night" and p1["l"].startswith("Polar night") and p1["moon"] and "does not rise" in p1["aria"], "Tromso in December: polar night, in words, a moon", p1["aria"])
         fits(p1, "polar night")
