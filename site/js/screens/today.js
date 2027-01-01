@@ -26,7 +26,7 @@ import { whenText } from "../lib/when-text.js";
 const ORDER = ["weather", "news", "stocks", "budget", "people", "habits", "todo", "calendar", "mycal", "shopping", "notes", "tools", "calm", "glance"];
 const RING_WAIT = 4000; // ms for the ring's code and styles, then the Line stands in
 // All the ring needs, asked for in one go (test_ring.py keeps the list whole).
-const RING_FILES = ["day-source.js", "dayline-calc.js", "fresh.js", "moon-calc.js", "places-time.js", "ring-calc.js", "ring-draw.js", "sky-photo.js", "weather.js", "wx-ui.js"];
+const RING_FILES = ["day-source.js", "dayline-calc.js", "fresh.js", "moon-calc.js", "places-time.js", "ring-calc.js", "ring-draw.js", "ring-skin.js", "sky-photo.js", "weather.js", "wx-ui.js"];
 let ringLoad = null; // resolves with lib/ring.js once its code and styles are in
 function loadRing() {
   return (ringLoad ||= Promise.all([
@@ -35,7 +35,8 @@ function loadRing() {
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = new URL("../../css/ring.css", import.meta.url).href;
-      link.onload = resolve;
+      // "Dark by the sun" rewrites the media rules of the styles that are in: these came after it ran.
+      link.onload = () => { if (store.get("sunDark")) import("../lib/sun-dark.js").then((m) => m.apply(), () => {}); resolve(); };
       link.onerror = () => { link.remove(); reject(new Error("ring styles")); };
       document.head.appendChild(link);
     }),

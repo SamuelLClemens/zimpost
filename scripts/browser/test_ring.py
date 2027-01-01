@@ -9,7 +9,8 @@ time; a plan name with markup in it stays text; the sheet's
 groups, ticks, lengths, Undo and focus, and no event said twice; a tap and a moving finger name the plan; a finger that starts on the ring
 still scrolls the page; the temperature is its own switch; words on each of the five pictures keep 4.5:1 (measured under
 and around the letters, the words hidden); an empty day, only all-day plans, no town, a failed calendar, polar day and night;
-offline with the pictures saved, in a store of their own; Ring or Line in Settings holds over a reload; when the ring's
+offline with the pictures saved, in a store of their own; Ring or Line in Settings holds over a reload; the porcelain look in both themes, its rim,
+its numbers at 4.5:1, each of its pictures blocked, more contrast and "Dark by the sun"; when the ring's
 code or its styles cannot load the Line shows and the choice is untouched, and with the Line chosen no ring file is
 asked for; all ring files are asked for at once; a ring that comes late takes the Line's place only on a page nobody has
 touched, else it shows on the next visit, with typed words kept; nothing stored is changed by opening Today; no console errors; no sideways scroll; no timer left behind.
@@ -50,7 +51,7 @@ SEE = """(() => { const r = document.querySelector('.rg'); if (!r) return null; 
   const over = q('.rg-over'), ring = R(q('.rg-ring')); const mid = [ring.left + ring.width / 2, ring.top + ring.height / 2];
   const words = [...r.querySelectorAll('.rg-c, .rg-c span, .rg-c b, .rg-word, .rg-line span, .rg-centre p, .rg-rows time, .rg-rows small, .rg-tt, .rg-note, .rg-rows h2')].filter((e) => R(e).width > 1 && !e.closest('.sr-only'));
   const corners = [...r.querySelectorAll('.rg-c')].filter((e) => !e.hidden).map((e) => R(e));
-  const reach = Math.max(...[...over.querySelectorAll('.rg-ev, .rg-hand'), ...r.querySelectorAll('.rg-under circle, .rg-under path')].map((e) => { const b = R(e); return Math.max(b.right - mid[0], mid[0] - b.left, b.bottom - mid[1], mid[1] - b.top); }));
+  const reach = Math.max(...[...over.querySelectorAll('.rg-ev, .rg-hand'), ...[...r.querySelectorAll('.rg-under circle, .rg-under path')].filter((e) => !e.closest('mask'))].map((e) => { const b = R(e); return Math.max(b.right - mid[0], mid[0] - b.left, b.bottom - mid[1], mid[1] - b.top); }));
   const bits = [...r.querySelectorAll('.rg-c > *, .rg-unit small, .rg-word, .rg-line')].filter((e) => R(e).width > 1 && !e.closest('.sr-only')).map((e) => { let b = R(e); if (!e.matches('svg')) { const g = document.createRange(); g.selectNodeContents(e); b = g.getBoundingClientRect(); } return Math.hypot(Math.max(b.left - mid[0], mid[0] - b.right, 0), Math.max(b.top - mid[1], mid[1] - b.bottom, 0)); });
   const touch = Math.round(Math.min(...bits) - reach);
   const disc = q('.rg-pic').hidden ? null : R(q('.rg-pic')); const spill = disc && !r.hasAttribute('data-flow') ? Math.round(Math.max(0, ...[...r.querySelectorAll('.rg-centre p')].flatMap((p) => { const g = document.createRange(); g.selectNodeContents(p); return [...g.getClientRects()].flatMap((b) => [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([x, y]) => Math.hypot(x - mid[0], y - mid[1]) - disc.width / 2)); }))) : 0;
@@ -111,6 +112,14 @@ def finger_up(cdp, x, y, far=300, steps=15):
     cdp.call("Input.dispatchTouchEvent", type="touchEnd", touchPoints=[])
 
 
+SKIN_FILES = ["body", "body-night", "light", "sun", "moon"]
+# The porcelain look: whether it is on, which of its pictures and which of the two drawings are seen.
+SKIN = """(() => { const r = document.querySelector('.rg'); const seen = (s) => [...r.querySelectorAll(s)].filter((e) => getComputedStyle(e).visibility === 'visible' && getComputedStyle(e).display !== 'none').length;
+  const b = r.querySelector('.rg-ring').getBoundingClientRect(), mid = [b.left + b.width / 2, b.top + b.height / 2];
+  const near = Math.min(...[...r.querySelectorAll('.rg-c > *, .rg-unit small, .rg-word')].filter((e) => e.getBoundingClientRect().width > 1 && !e.closest('.sr-only')).map((e) => { let x = e.getBoundingClientRect(); if (!e.matches('svg')) { const g = document.createRange(); g.selectNodeContents(e); x = g.getBoundingClientRect(); } return Math.hypot(Math.max(x.left - mid[0], mid[0] - x.right, 0), Math.max(x.top - mid[1], mid[1] - x.bottom, 0)); }));
+  return {on: r.hasAttribute('data-skin'), day: seen('.rg-skin-day'), night: seen('.rg-skin-night'), light: seen('.rg-light'), faces: seen('.rg-face'), flat: seen('.rg-flat') + seen('.rg-sun'), lift: seen('.rg-lift'), clear: Math.round((near - parseFloat(r.querySelector('.rg-ring').style.getPropertyValue('--rg-rim')) / 2) * 10) / 10}; })()"""
+
+
 def behind(dark, light, bare, near=2):
     """The brightest pixel of `bare` (the words hidden) under the letters and up to `near` px around them. The letters are
     where the same words in black and in white differ, on any ground. No letters found: white, so the check fails."""
@@ -160,7 +169,11 @@ def main():
         def open_at(at, off=7200, extra="", ready="document.querySelector('.rg-rows:not([hidden])')", seen=True):
             turn[0] += 1
             cdp.call("Page.navigate", url=srv.url + f"?at={at}&off={off}{extra}&r={turn[0]}#/")
-            h.wait_for(cdp, f"location.search.endsWith('&r={turn[0]}') && !!{ready}", timeout=25)
+            came = h.wait_for(cdp, f"location.search.endsWith('&r={turn[0]}') && !!{ready}", timeout=60)
+            if not came:
+                print(f"     not ready after 60 s: {at} {ready}", cdp.value("[location.href, document.readyState, scrollY, document.querySelector('.today-hello')?.innerHTML.slice(0, 400) ?? document.body?.innerText.slice(0, 300), window.__err, navigator.serviceWorker.controller?.state ?? null]"))
+                urls = {e["params"]["requestId"]: e["params"]["request"]["url"] for e in cdp.events if e.get("method") == "Network.requestWillBeSent"}
+                print("     failed loads:", [(urls.get(e["params"]["requestId"], "?"), e["params"].get("errorText")) for e in cdp.events if e.get("method") == "Network.loadingFailed"][-8:])
             if seen:
                 h.wait_for(cdp, "document.querySelector('.rg-pic').hidden || !!document.querySelector('.rg-pic img[data-on]')", timeout=10)
             h.settle(cdp, 700, 8000)
@@ -202,6 +215,36 @@ def main():
             cdp.value("for (const e of document.querySelectorAll('.rg-centre p, .rg-centre small')) e.style.removeProperty('color'); true")
             c.ok(worst >= 4.5 and set(ink) == {"rgb(255, 255, 255)"}, f"{label}: white words keep 4.5:1 on the brightest pixel behind the letters", f"{worst:.2f} {ink}")
 
+        def dressed(label, night):
+            h.wait_for(cdp, "!!document.querySelector('.rg[data-skin]')", timeout=10)
+            s = cdp.value(SKIN)
+            c.ok(s["on"] and (s["day"], s["night"]) == ((0, 1) if night else (1, 0)) and s["light"] == 1 and s["faces"] >= 2 and s["flat"] == 0 and s["lift"] > 0, f"{label}: porcelain, the {'night' if night else 'day'} body, pictured sun and moon", str(s))
+            c.ok(s["clear"] >= 0, f"{label}: the corner words clear the rim", str(s["clear"]))
+
+        def numbers(label):
+            """The numbers on the porcelain: every pixel behind the letters, in both directions of contrast."""
+            cdp.value("window.scrollTo(0, 0); true")
+            found = cdp.value("[...document.querySelectorAll('.rg-num')].map((p) => { const b = p.getBoundingClientRect(); return [{x: b.left, y: b.top + scrollY, width: b.width, height: b.height, scale: 1}, getComputedStyle(p).fill.match(/[\\d.]+/g).slice(0, 3).map(Number)]; })")
+            seen = []
+            for colour in ("black", "white", "transparent"):
+                cdp.value(f"for (const e of document.querySelectorAll('.rg-num')) e.style.setProperty('fill', '{colour}', 'important'); true")
+                cdp.sleep(120)
+                seen.append([pixels.decode(base64.b64decode(cdp.call("Page.captureScreenshot", format="png", clip=b)["data"])) for b, _ in found])
+            cdp.value("for (const e of document.querySelectorAll('.rg-num')) e.style.removeProperty('fill'); true")
+            worst = 99
+            for (_, rgb), (w, bpp, a), (_, _, b), (_, _, ground) in zip(found, *seen):
+                ink = pixels.luminance(*rgb)
+                for y in range(len(a)):
+                    for x in range(w):
+                        if any(abs(a[y][x * bpp + k] - b[y][x * bpp + k]) > 60 for k in range(3)):
+                            under = pixels.luminance(*ground[y][x * bpp:x * bpp + 3])
+                            worst = min(worst, (max(ink, under) + 0.05) / (min(ink, under) + 0.05))
+            c.ok(len(found) >= 4 and 4.5 <= worst < 99, f"{label}: the numbers on the ring keep 4.5:1 on every pixel behind them", f"{worst:.2f} of {len(found)}")
+
+        weight = {n: (h.ROOT / "site/img/ring" / f"{n}.webp").stat().st_size for n in SKIN_FILES}
+        c.ok(sum(weight.values()) < 153600, "the ring's pictures weigh under 153,600 bytes together", str(weight))
+        c.ok(not [n for n in SKIN_FILES if any(t in (h.ROOT / "site/img/ring" / f"{n}.webp").read_bytes() for t in (b"EXIF", b"XMP ", b"ICCP"))], "and carry no metadata")
+
         store("(st.set('fmt', {clock: '24', date: 'dm', units: 'metric'}), true)")
 
         # 1. A usual day, half past one in October. Nobody chose a look: the ring.
@@ -230,13 +273,26 @@ def main():
           const out = ['-12<small>°C</small>', '104<small>°F</small>', was].map((w) => { u.innerHTML = w; const g = document.createRange(); g.selectNodeContents(u); const b = g.getBoundingClientRect(); return [b.left >= s.left, b.right <= s.right, b.top >= s.top - 4, b.bottom <= s.bottom]; });
           const b = u.getBoundingClientRect(); return [out.every((x) => x.every(Boolean)), b.width >= 44 && b.height >= 44, document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('.rg-unit') === u, JSON.stringify(out)]; })()""")
         c.ok(inside[:3] == [True, True, True], "the temperature stands inside the sky shape and is still the unit switch", str(inside))
+        scheme("light")
+        dressed("day", False)
         shot("light")
         shot("light-full", True)
         contrast("day")
+        numbers("day")
         scheme("dark")
+        dressed("day, dark", True)
         shot("dark")
         shot("dark-full", True)
         contrast("day, dark")
+        numbers("day, dark")
+        scheme("light")
+        # The minute's redraw writes the drawing anew and leaves the pictures where they are.
+        cdp.value("window.__skin = [...document.querySelectorAll('img.rg-skin')]; window.dispatchEvent(new CustomEvent('zim:units')); true")
+        c.ok(cdp.value("__skin.length === 3 && __skin.every((e) => e.isConnected) && document.querySelector('.rg').hasAttribute('data-skin')"), "a redraw keeps the pictures")
+        cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "light"}, {"name": "prefers-contrast", "value": "more"}])
+        h.settle(cdp, 300, 4000)
+        s = cdp.value(SKIN)
+        c.ok(not s["on"] and s["day"] + s["night"] + s["light"] + s["faces"] == 0 and s["flat"] >= 2, "more contrast asked for: the flat ring and moon", str(s))
         scheme("light")
         after = cdp.value(STORED, wait=True)
         gone = {k for k, _ in json.loads(before)[0]} ^ {k for k, _ in json.loads(after)[0]}
@@ -331,7 +387,8 @@ def main():
           const ring = R(q('.rg-ring')), sun = R(q('.rg-c3 .rg-body')), moon = R(q('.rg-c4 .rg-body')), wind = R(q('.rg-wind'));
           const tops = ['.rg-c1 b', '.rg-c1 span', '.rg-word'].map((s) => R(q(s)).top);
           const band = ring.top + ring.height / 2 - (ring.width / 2 - 5 - 27 * Math.min(1.7, ring.width / 375));
-          return {day: line('.rg-c1 b'), temp: line('.rg-unit'), shape: R(q('.rg-wx svg')).width, down: tops.every((t, i) => !i || t > tops[i - 1]),
+          const edge = parseFloat(q('.rg-ring').style.getPropertyValue('--rg-rim')) / 2 - (ring.width / 2 - 5 - 27 * Math.min(1.7, ring.width / 375));
+          return {edge, day: line('.rg-c1 b'), temp: line('.rg-unit'), shape: R(q('.rg-wx svg')).width, down: tops.every((t, i) => !i || t > tops[i - 1]),
             dx: ring.left + ring.width / 2 - document.documentElement.clientWidth / 2, gap: band - line('.rg-word'),
             circle: (ring.width / 2 - 5 - 27 * Math.min(1.7, ring.width / 375)) * 2, pic: R(q('.rg-pic')).width,
             one: Math.abs(line('.rg-word') - line('.rg-amount')), ink: [getComputedStyle(q('.rg-fall')).color, getComputedStyle(q('.rg-c1 span')).color, getComputedStyle(q('.rg-fall')).fontSize, getComputedStyle(q('.rg-c1 span')).fontSize],
@@ -349,7 +406,7 @@ def main():
         c.ok(lay["inside"] and lay["between"] and abs(lay["mid"]) <= 1 and lay["under"] > 0, "the wind stands under the ring, between the sun and the moon", str(lay))
         if width < 600:
             c.ok(abs(lay["dx"]) <= 0.5 and lay["circle"] >= width * 0.8 and lay["pic"] >= width * 0.5, "the circle is wide and leaves the arc its room, the picture half the phone", f"{lay['dx']:.1f} {lay['circle']:.0f} {lay['pic']:.0f}")
-            c.ok(lay["gap"] <= 40, "the ring starts right under the words", f"{lay['gap']:.0f}")
+            c.ok(lay["gap"] - lay["edge"] <= 40, "the ring and its rim start right under the words", f"{lay['gap']:.0f} - {lay['edge']:.0f}")
         if width >= 900:
             apart = cdp.value("document.querySelector('.rg-wx svg path, .rg-wx svg circle').getBoundingClientRect().top - document.querySelector('.rg-step').getBoundingClientRect().bottom")
             c.ok(apart >= 0, "the sky shape stands clear of the button above it", f"{apart:.1f}")
@@ -581,30 +638,34 @@ def main():
         # A double tap: the sheet is drawn anew and another tick can come under the finger. It completes one task.
         struck = "[...document.querySelectorAll('.rg-item[data-s=done] .rg-tt')].map((e) => e.textContent)"
 
-        later = iter(range(41, 60))
+        later = iter(range(45, 60, 4))  # minutes apart: the page that wrote the tasks may have been open for minutes on a slow machine
 
         def fresh(items):
             todos(items)
-            open_at(f"{DATE}T11:{next(later)}:00Z")  # a later minute each time: a tick is never older than the task it ticks
+            open_at(f"{DATE}T11:{next(later)}:00Z")  # a later time each time: a tick is never older than the task it ticks
             return cdp.value(f"(() => {{ const e = document.querySelector('[aria-label=\\'Done: {items[0][1]}\\']'); e.scrollIntoView({{block: 'center', behavior: 'instant'}}); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }})()")
 
-        def twice(at, gap):
-            for n in (0, 1):
-                mouse("mousePressed", at)
-                mouse("mouseReleased", at)
-                if not n:
-                    cdp.sleep(gap)
+        # The two taps carry their own input times, so the gap the app sees is exact on a slow machine too; the second is
+        # sent when the rows are drawn anew, so another tick can be under the finger. What is struck is read when the
+        # expected rows are there, not after a guess at how long the write takes.
+        def twice(at, gap, done):
+            t0 = time.time()
+            for when, rows in ((t0, 1), (t0 + gap / 1000, done)):
+                cdp.sleep(max(0, (when - time.time()) * 1000))
+                for kind in ("mousePressed", "mouseReleased"):
+                    cdp.call("Input.dispatchMouseEvent", type=kind, x=at[0], y=at[1], button="left", buttons=int(kind == "mousePressed"), clickCount=1, timestamp=when)
+                h.wait_for(cdp, f"{struck}.length >= {rows}", timeout=15)
             h.settle(cdp, 600, 6000)
             return cdp.value(struck)
 
         plans([])
         three = [["15:00", "Task one"], ["15:30", "Task two"], ["16:00", "Task three"]]
         for gap in (60, 150):
-            got = twice(fresh(three), gap)
+            got = twice(fresh(three), gap, 1)
             c.ok(got == ["Task one"], f"a double tap {gap} ms apart completes exactly one task", str(got))
-        got = twice(fresh(three[:1]), 100)
+        got = twice(fresh(three[:1]), 100, 1)
         c.ok(got == ["Task one"], "a double tap on the only task of its group does not open it again", str(got))
-        got = twice(fresh(three), 700)
+        got = twice(fresh(three), 700, 2)
         c.ok(got == ["Task one", "Task two"], "two ticks a moment apart complete two tasks", str(got))
         chips = cdp.value("(() => { const d = (s) => document.querySelector(s + ' .rg-chip path')?.getAttribute('d'); return [d('.rg-item[data-s=done]'), d('.rg-item:not([data-s=done])')]; })()")
         c.ok(chips[0] != chips[1], "an open task does not wear the check of a done one", str(chips))
@@ -741,7 +802,8 @@ def main():
         line = "document.querySelector('.day-title') && document.querySelector('.day-title').textContent"
         for n in (1, 2):
             open_at(f"{DATE}T11:40:00Z", ready=line, seen=False)
-            c.ok(cdp.value("!!document.querySelector('.skyhead') && !!document.querySelector('.day-range') && !document.querySelector('.rg')") is True and store("st.get('look')") == "line", f"Line stays after a reload ({n})")
+            got = [cdp.value("[!!document.querySelector('.skyhead'), !!document.querySelector('.day-range'), !!document.querySelector('.rg')]"), store("st.get('look')")]
+            c.ok(got == [[True, True, False], "line"], f"Line stays after a reload ({n})", str(got))
         asked = cdp.value("performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\\/ring[^/]*$/.test(n))")
         c.ok(asked == [], "with the Line no ring file is asked for", str(asked))
         s = choose("ring")
@@ -797,6 +859,8 @@ def main():
         v = open_at(f"{DATE}T20:30:00Z")  # a picture this page did not show yet
         c.ok(v is not None and v["light"] == "night" and v["pic"] and len(v["ev"]) == 7, "offline: the ring, its plans and the night picture", str([v["light"], v["pic"], len(v["ev"])] if v else cdp.value("[location.href, document.readyState, document.body ? document.body.innerText.slice(0, 300) : '']")))
         fits(v, "offline")
+        scheme("light")
+        dressed("offline", False)
         shot("offline")
         cdp.call("Network.emulateNetworkConditions", offline=False, latency=0, downloadThroughput=-1, uploadThroughput=-1)
         srv = h.Server(Path(tmp) / "site")
@@ -905,6 +969,21 @@ def main():
         c.ok(v is not None and not v["pic"] and not cdp.value("!!document.querySelector('.rg-pic img')"), "a picture that cannot load: the colour of the sky, no broken picture")
         contrast("no picture")
         cdp.call("Network.setBlockedURLs", urls=[])
+        # Each of the porcelain pictures in turn cannot load: the flat ring and the flat moon, whole.
+        for name in SKIN_FILES:
+            cdp.call("Network.setBlockedURLs", urls=[f"*/img/ring/{name}.webp*"])
+            open_at(f"{DATE}T11:40:00Z")
+            cdp.sleep(500)
+            s = cdp.value(SKIN)
+            c.ok(not s["on"] and s["day"] + s["night"] + s["light"] + s["faces"] + s["lift"] == 0 and s["flat"] >= 2, f"{name}.webp cannot load: the flat ring and moon", str(s))
+        cdp.call("Network.setBlockedURLs", urls=[])
+        # "Dark by the sun" switches the media rules before ring.css is in: the night body all the same, on a light phone.
+        scheme("light")
+        store("(st.set('sunDark', true), true)")
+        open_at(f"{DATE}T18:40:00Z")
+        dressed("dark by the sun, on a light phone", True)
+        numbers("dark by the sun")
+        store("(st.set('sunDark', false), true)")
 
         # 13. No town: a plain ring, the plans still on it, and the way to add one.
         cdp.value(day.NOPLACE, wait=True)

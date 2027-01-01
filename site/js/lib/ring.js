@@ -25,6 +25,7 @@ import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
 import { lightAt, addressOf, keepPictures } from "./sky-photo.js";
 import * as art from "./ring-draw.js";
+import * as skin from "./ring-skin.js";
 
 const MIN = 60 * 1000;
 const EM = 16;
@@ -35,6 +36,7 @@ const finite = (x) => typeof x === "number" && Number.isFinite(x);
 const PARTS = [["morning", "today.partMorning", "sun"], ["afternoon", "today.partAfternoon", "sun"], ["evening", "today.partEvening", "moon"], ["earlier", "ring.earlier", "clock"]];
 const partOf = (start) => (start < 12 * 60 ? "morning" : start < 18 * 60 ? "afternoon" : "evening");
 
+let serial = 0; // makes the ids in a ring its own
 let live = 0; // rings drawn and not yet gone; the browser test reads it to prove no timer is left behind
 export const active = () => live;
 
@@ -48,7 +50,7 @@ const markup = () => `<div class="rg-now"><p></p><span></span></div><section cla
     <div class="rg-left"><a class="rg-c rg-c1" href="#/calendar" data-grow></a><button class="rg-line rg-fall" type="button" hidden></button></div>
     <div class="rg-c rg-c2" hidden><a class="rg-wx"><i></i></a><button class="rg-unit" type="button"></button></div>
     <p class="sr-only rg-say"></p><p class="sr-only rg-chances"></p><p class="sr-only rg-picked" role="status"></p>
-    <div class="rg-ring" dir="ltr" aria-hidden="true"><svg class="rg-under" focusable="false"></svg><div class="rg-band"></div><div class="rg-pic" hidden></div><svg class="rg-over" focusable="false"></svg></div>
+    <div class="rg-ring" dir="ltr" aria-hidden="true">${skin.under()}<svg class="rg-under" focusable="false"></svg><div class="rg-band"></div><div class="rg-pic" hidden></div>${skin.over()}<svg class="rg-over" focusable="false"></svg></div>
     <div class="rg-centre"></div>
     <div class="rg-bodies">${body("sun", 3)}${body("moon", 4)}<div class="rg-mid"><button class="rg-line rg-wind" type="button" hidden></button><button class="rg-open" type="button" aria-haspopup="dialog">${esc(t("ring.infoOpen"))}</button></div></div>
     <div class="rg-info" role="dialog" aria-labelledby="rg-info-h" hidden></div>
@@ -79,6 +81,8 @@ export async function mount(hello, { alive, onFail }) {
   root.className = "rg";
   root.setAttribute("data-no-units", ""); // the times are written the way the person chose; the temperature is its own switch
   root.innerHTML = markup();
+  const undress = skin.dress(root);
+  const face = (serial += 1);
   const q = (s) => root.querySelector(s);
   const stage = q(".rg-stage");
   const ring = q(".rg-ring");
@@ -244,8 +248,9 @@ export async function mount(hello, { alive, onFail }) {
     };
     const icon = (shape) => `<svg viewBox="-10 -10 20 20" aria-hidden="true" focusable="false">${shape}</svg>`;
     const phase = phaseOf(date);
-    put("sun", icon('<circle class="rg-sun" r="8.5"/>'), q(".rg-c3 .rg-body"));
-    put("moon", icon(art.moonFace(8.5, phase)), q(".rg-c4 .rg-body"));
+    const faces = skin.faces(`rg-moon-${face}`);
+    put("sun", icon(art.sunDisc(0, 0, 8.5, faces, "")), q(".rg-c3 .rg-body"));
+    put("moon", icon(art.moonFace(8.5, phase, faces)), q(".rg-c4 .rg-body"));
     put("c3", times(hues.sun, t("ring.sunrise"), t("ring.sunset")), q(".rg-c3 .rg-times"));
     put("c4", times(hues.moon, t("ring.moonrise"), t("ring.moonset")), q(".rg-c4 .rg-times"));
     q(".rg-c3 .rg-body").setAttribute("aria-label", t("ring.sunTimes"));
@@ -280,7 +285,8 @@ export async function mount(hello, { alive, onFail }) {
       if (over && el.parentElement.matches(".rg-fall")) {
         const room = el.parentElement.getBoundingClientRect();
         const dx = Math.max(room.left - x, x - room.right, 0);
-        if (dx < geo.R + 4) top = Math.max(top, Math.sqrt((geo.R + 4) ** 2 - dx ** 2) - (y - room.bottom));
+        const edge = (root.hasAttribute("data-pic") ? skin.rim(geo) : geo.R + 2) + 2; // the rim of the porcelain
+        if (dx < edge) top = Math.max(top, Math.sqrt(edge ** 2 - dx ** 2) - (y - room.bottom));
       }
       // While the reading is on the way its words are not known: the ring holds the room of the longest.
       const up = el.closest("[data-wait] .rg-fall") ? reach : arc(b, x);
@@ -542,11 +548,12 @@ export async function mount(hello, { alive, onFail }) {
     root.toggleAttribute("data-plain", !hues);
     geo = art.geometry(ring.clientWidth, Boolean(hues), Boolean(place));
 
+    skin.size(ring, geo);
     const band = q(".rg-band");
     band.toggleAttribute("data-plain", !hues);
     if (hues) band.style.setProperty("background-image", art.bandColours(skyBand({ lat: place.lat, lon: place.lon, date: today, cloud: wx?.cloud || null, step: 10 })));
     for (const name of ["mask-image", "-webkit-mask-image"]) band.style.setProperty(name, art.bandMask(geo));
-    put("under", hues ? art.sky(geo, { sun: hues.sun, moon: hues.moon, now, phase: phaseOf(date) }) : "", q(".rg-under"));
+    put("under", hues ? art.sky(geo, { sun: hues.sun, moon: hues.moon, now, phase: phaseOf(date), face: skin.faces(`rg-moon-${face}`) }) : "", q(".rg-under"));
 
     const mine = plans.find((p) => p.key === picked) || null;
     const star = mine || nextUp(now) || plans.find((p) => !p.over) || null;
@@ -560,6 +567,7 @@ export async function mount(hello, { alive, onFail }) {
     const likely = (wx?.chance || []).map((x, h) => (x?.p > 0 ? t(x.snow ? "ring.chanceSnow" : "ring.chanceRain", { time: clockWords(h * 60), pct: x.p }) : "")).filter(Boolean);
     q(".rg-chances").textContent = likely.length ? t("ring.chances", { list: likely.join(", ") }) : "";
 
+    root.toggleAttribute("data-pic", Boolean(place));
     drawFacts(date, wx, hues, now);
     clear();
     drawPicture(nowMs, wx, now);
@@ -655,6 +663,7 @@ export async function mount(hello, { alive, onFail }) {
     gone = true; live -= 1;
     clearInterval(timer);
     unwatch?.();
+    undress();
     watch.disconnect();
     document.removeEventListener("visibilitychange", onShow);
     document.removeEventListener("keydown", onKey);

@@ -83,5 +83,21 @@ ok((lines.match(/data-snow/g) || []).length === 1 && (lines.match(/data-past/g) 
 
 const inked = draw.blocks(g, plansOnRing([{ start: 600, end: 660, title: "Secret", colour: "teal" }]), null, false, 0);
 ok(inked.includes('data-c="teal"') && !inked.includes("Secret"), "a piece carries its calendar colour and no name");
+// RING-2, the look "Porcelain": the ring keeps its size, the pictures of the sun and the moon stand beside the flat
+// drawing with ids of their own, and each plan has the shadow and the light line the skin shows.
+ok(draw.geometry(375, true, true).R === 155.5, "the ring's radius is unchanged");
+{
+  const g3 = draw.geometry(375, true, true);
+  const up = { rises: [], sets: [], allUp: true, alt: () => 30 };
+  const phase = { lit: 0.3, waxing: true };
+  const flat = draw.sky(g3, { sun: up, moon: up, now: 600, phase });
+  const both = draw.sky(g3, { sun: up, moon: up, now: 600, phase, face: { sun: "s.webp", moon: "m.webp", id: "rg-a" } });
+  ok(!/<image|<mask/.test(flat), "no pictures asked for: the flat drawing alone");
+  ok((both.match(/class="rg-sun"/g) || []).length === 1 && both.includes('href="s.webp"') && both.includes('href="m.webp"'), "the flat sun and both pictures");
+  ok(both.includes('class="rg-flat"') && both.includes('class="rg-face"') && both.includes('id="rg-a-sky"') && both.includes("url(#rg-a-sky)"), "the flat moon and the pictured moon, masked by its phase");
+  ok(draw.moonFace(8.5, phase, { moon: "m.webp", id: "rg-b" }).includes('id="rg-b"') && !/NaN|undefined/.test(both), "the corner moon has an id of its own");
+  const pieces = draw.blocks(g3, plansOnRing(day(3, (i) => 200 + i * 400, (i) => 260 + i * 400)), null, false, 620);
+  ok((pieces.match(/rg-shadow/g) || []).length === 3 && (pieces.match(/rg-shine/g) || []).length === 3 && !/filter|NaN/.test(pieces), "a shadow and a light line for each plan, no filter");
+}
 if (bad) { print(`${bad} FAILED`); throw new Error("test_ring_draw failed"); }
 print("ring draw ok");
