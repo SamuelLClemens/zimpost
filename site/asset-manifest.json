@@ -1,5 +1,5 @@
 {
- "version": "ff49ee2a4b",
+ "version": "1bd129405f",
  "files": {
   "index.html": "36bec93951be",
   "sw.js": "4be8185d6140",
@@ -161,7 +161,7 @@
   "js/lib/today-empty.js": "54d8c7eef270",
   "js/lib/today-more.js": "eea406f348b1",
   "js/lib/today-plan.js": "3ed23c76ecea",
-  "js/lib/today-rank.js": "5a076b03e5a8",
+  "js/lib/today-rank.js": "a9c242b5050d",
   "js/lib/today-shape.js": "d921259432a1",
   "js/lib/today-stocks.js": "bf7d99b20d7d",
   "js/lib/todo-source.js": "d73ca1659cdc",
@@ -193,7 +193,7 @@
   "js/screens/settings-secrets.js": "385db108fa74",
   "js/screens/settings-sky.js": "03ee183c5824",
   "js/screens/settings.js": "57f640929d76",
-  "js/screens/today.js": "14f9db94e3e7",
+  "js/screens/today.js": "994f1592d15f",
   "js/widgets/budget.js": "9d58be945506",
   "js/widgets/calendar.js": "6d6e09fbbc55",
   "js/widgets/calm.js": "828f765cc5b7",
@@ -456,7 +456,7 @@
   "fonts/OFL.txt": "bdf4c22802ea",
   "fonts/fraunces-latin-ext.woff2": "5a2abd49b2fa",
   "fonts/fraunces-latin.woff2": "a13be4a47809",
-  "strings/en.json": "31daf2da769e",
+  "strings/en.json": "e46e9550d4ef",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",

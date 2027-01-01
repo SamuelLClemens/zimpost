@@ -1,5 +1,5 @@
 // Runs with: jsc -m scripts/test_today_rank.js. Today ranking (ZP-TODAY-B): pure, no storage and no clock.
-import { plan, bucket, ahead } from "../site/js/lib/today-rank.js";
+import { plan, bucket, ahead, follows } from "../site/js/lib/today-rank.js";
 
 let failed = 0;
 function eq(label, got, want) {
@@ -45,5 +45,12 @@ eq("all day today is now", ahead(at("x", T, ""), T, "15:14"), false);
 eq("an overdue task with a clock time is now", ahead({ kind: "task", date: "2026-12-10", time: "", at: "17:00" }, T, "09:00"), false);
 eq("a task timed later today is ahead", ahead({ kind: "task", date: T, time: "", at: "17:00" }, T, "09:00"), true);
 eq("a task with no date is now", ahead({ kind: "task", date: "", time: "", at: "" }, T, "09:00"), false);
+const due = (title, date, time = "") => ({ kind: "task", title, date, time: "", at: time });
+const dentist = at("Dentist", T, "14:10");
+eq("only later things follow", follows([at("Dinner", T, "19:00"), due("Post", "2026-12-17")], dentist, T, "13:45"), true);
+eq("a task open since earlier today does not follow", follows([due("Call", T, "13:41")], dentist, T, "13:45"), false);
+eq("an untimed task does not follow", follows([due("Call", T)], due("Post", T, "17:00"), T, "13:45"), false);
+eq("an undated task does not follow", follows([due("Call", "")], dentist, T, "13:45"), false);
+eq("a task timed before the card does not follow it", follows([due("Call", T, "15:00")], due("Post", T, "17:00"), T, "13:45"), false);
 if (failed) { print(failed + " failed"); throw new Error("today rank tests failed"); }
 print("today rank: all ok");

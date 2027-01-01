@@ -5,7 +5,7 @@
 // Calm rules: no streak, no loss counter, no red "missed" state; nothing fades or slides with reduced motion.
 import { renderStack } from "../lib/cards.js";
 import * as places from "../lib/places.js";
-import { plan, ahead as notYet } from "../lib/today-rank.js";
+import { plan, ahead as notYet, follows } from "../lib/today-rank.js";
 import * as tp from "../lib/today-plan.js";
 import * as log from "../lib/cal-log.js";
 import * as store from "../lib/store.js";
@@ -267,7 +267,7 @@ export function render(root) {
     // What has not started is not called "Now"; the list under it then is what follows.
     const soon = Boolean(n) && notYet(n, today, log.hhmm(now));
     nowEl.querySelector(".now-lab").textContent = t(soon ? "today.nextHead" : "today.now");
-    top.querySelector(".nx-head").textContent = t(soon ? "today.thenHead" : "today.nextHead");
+    top.querySelector(".nx-head").textContent = t(!soon ? "today.nextHead" : follows(p.next, n, today, log.hhmm(now)) ? "today.thenHead" : "today.alsoHead");
     nowEl.hidden = !n && events.length < last.events.length;
     const waits = !n && p.evening.length;
     // Under the ring, a day with nothing planned shows the picture and no sentence about it (OWNER-FIX-1230).

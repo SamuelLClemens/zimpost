@@ -737,6 +737,7 @@
  "today.stocksName": "Stocks",
  "today.tomorrow": "Tomorrow",
  "today.thenHead": "After that",
+ "today.alsoHead": "Also to do",
  "today.tonight": "This evening",
   "today.allEvening": "Nothing until this evening",
   "today.eveCount": {"one": "{n} waiting", "other": "{n} waiting"},
