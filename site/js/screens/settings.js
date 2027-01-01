@@ -13,6 +13,7 @@ import { indexHtml, bindIndex } from "./settings-index.js";
 import { persistCardHtml, showPersist } from "../lib/storage-card.js";
 import { lookHtml, bindLook } from "./settings-look.js";
 import { skyHtml, bindSky } from "./settings-sky.js";
+import { locate } from "../lib/my-location.js";
 
 // Weather places (2026-12-03): type a place, add it, and Home gets a weather card named after it.
 function placeRows() {
@@ -44,6 +45,8 @@ export function render(root) {
         <input id="city" name="city" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="For example, Tel Aviv">
       </div>
       <button class="btn" type="submit">Add place</button>
+      <button class="btn-quiet" type="button" id="pl-here">${esc(t("settings.here"))}</button>
+      <p class="hint">${esc(t("settings.hereHint"))}</p>
       <p class="hint" id="status" role="status"></p>
     </form>
     ${lookHtml()}
@@ -85,6 +88,24 @@ export function render(root) {
     const again = mv && (rows.querySelector(`[data-move="${mv.dataset.move}"][data-id="${id}"]:not([disabled])`) ||
       rows.querySelector(`[data-move][data-id="${id}"]:not([disabled])`));
     (again || city).focus();
+  });
+
+  // The phone is asked for the position only here, after a tap.
+  const here = root.querySelector("#pl-here");
+  here.addEventListener("click", async () => {
+    unlink(city);
+    here.disabled = true;
+    status.textContent = t("settings.hereAsking");
+    try {
+      const added = places.addHere({ name: t("settings.hereName"), ...(await locate()) });
+      if (added) { store.remove("weather"); rows.innerHTML = placeRows(); }
+      status.textContent = t(added ? "settings.hereAdded" : "settings.hereSame");
+    } catch (err) {
+      const why = { denied: "settings.hereDenied", timeout: "settings.hereTimeout", none: "settings.hereNone" };
+      status.textContent = t(why[err && err.code] || "settings.hereUnavailable");
+    } finally {
+      here.disabled = false;
+    }
   });
 
   clearOnInput(form);

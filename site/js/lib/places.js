@@ -48,6 +48,16 @@ export function add(found) {
   return true;
 }
 
+// "My location" (lib/my-location.js) is one entry: a new position takes the old one's place. False when the position is
+// already in the list.
+export function addHere(found) {
+  const all = list();
+  if (all.some((x) => same(x, found))) return false;
+  const old = all.find((x) => x.here);
+  if (old) remove(old.id);
+  return add({ ...found, region: "", country: "", here: true });
+}
+
 // Removes a place and its card. The last weather card stays, without a place, so Home still
 // shows where to add one.
 export function remove(id) {

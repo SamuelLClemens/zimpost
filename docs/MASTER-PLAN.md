@@ -443,7 +443,7 @@ In sections 1 to 11 a plain slice number is an MP number: 7 means MP-7. Where th
 ### The owner's decisions (form, 2026-12-23)
 1. This plan and this order: yes.
 2. Calendars stay, with sign-in, and people stay signed in where possible. This overrules the council, which voted to stop Gmail and Outlook sign-in. It is now MP-8b and MP-8c.
-3. Weather without a key: yes, town only, through our server, never the exact location; the page says so plainly.
+3. Weather without a key: yes, town only, through our server, never the exact location; the page says so plainly. Changed 2027-01-01 (owner, relayed, RING-3): a button may add the phone's own position as a place, asked only on tap, rounded to about 1 km on the phone, the exact one never kept or logged. Same decision: the switches start on (not off).
 4. Reminders with the app closed: yes, with limits. The server keeps the phone's notification address and the times, never the reminder text, and deletes them when the person switches reminders off. Tested on the owner's iPhone first.
 5. Habits month grid, stamp and Sunday postcard, paper and sage look, outside chart library: the council proposed to stop them, the owner did not drop them. They are PARKED: kept in the backlog, not scheduled.
 6. Every feature from before and every feature named on 2026-12-23 has a place: section 4b. The bigger stocks section left the parked list.

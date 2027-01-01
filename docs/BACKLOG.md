@@ -548,3 +548,14 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 ## TEAM-ART (new 2027-01-01, `docs/MASTER-PLAN.md` part D)
 - Batches 1 and 2 (record and news drawings): built on branch `feat/team-art-1-news`, not yet merged.
 - Open: batches 3 to 5 (team helmets and marks). Each needs the items under "Before team art" in the slice block; the rights question goes to Omer Hanegbi or Omri Siri first.
+
+## Carried from the manager hand-over, 2027-01-01 (unbuilt, not listed above)
+- Backup and safety: the "No backup yet" message covers Replace and Cancel on restore at 375 px; MP-7's private layers switch (D4) is not built; a weak passphrase is accepted (low).
+- CAL-G: check 375x667 and real Hebrew text; narrow 12-hour blocks omit AM/PM; reminder notifications still use 24-hour times.
+- CLOSE-1: a very long title scrolls the closed page at 375 px; the closed page ignores a 200% root font.
+- DS-1B: the first group heading is hidden at 667 px high; the sun and moon start under the tab bar at 812 px; the step button is an icon only.
+- DS-2A: one generic row icon; dark unticked circles look filled; a tick by Space drops focus; the font size setting does nothing.
+- Today: the ring is 240 px at 375x667; SVG labels ignore 200% text; the Glance empty-state wording; To-dos and Shopping fold into "Not set up yet" although step 4 says "Ready now"; air quality shows no age; diary, holidays and photos are fetched again on open; dotted unit marks on the weather tile.
+- News at 200% text overflows 448 px and captions are cut off.
+- Watch: a blank Today screen in 2 of 4 trial runs, not seen again in 135 loads.
+- RING-3 follow-up: the News "places" tab treats "My location" as a town name (its photo search asks for those words). The place rows at 320 and 375 px had no mock-up approval before the build.

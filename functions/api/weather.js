@@ -8,7 +8,7 @@
 import { guard, json } from "../_lib/guard.js";
 import { fetchText, edgeCache, digest } from "../_lib/upstream.js";
 
-const KEY = "https://zimpost-cache.invalid/weather/v1/";
+const KEY = "https://zimpost-cache.invalid/weather/v2/";
 const MAX_BYTES = 1024 * 1024;
 const MODELS = "ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless";
 const DAYS = 16;
@@ -26,7 +26,7 @@ const DAILY = "weather_code,temperature_2m_max,temperature_2m_min,apparent_tempe
 export const KINDS = {
   forecast: {
     host: "api.open-meteo.com", path: "/v1/forecast", ttl: 15 * 60,
-    keep: ["current", "hourly", "daily", "minutely_15", "utc_offset_seconds"],
+    keep: ["current", "hourly", "daily", "minutely_15", "utc_offset_seconds", "timezone"],
     query: (p) => `${p}&current=${CURRENT}&hourly=${HOURLY}&daily=${DAILY}&minutely_15=precipitation` +
       `&forecast_minutely_15=${MINUTELY_SLOTS}&timezone=auto&forecast_days=${DAYS}&models=${MODELS}`,
   },

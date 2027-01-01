@@ -76,7 +76,7 @@ export function unpackClips(rec) {
 export const unpackKept = (records) => { for (const rec of records) { try { unpackClips(rec); } catch (err) { /* left as it is */ } } return records; };
 
 // The setup a copy holds, next to the pieces.
-export const CONFIG_KEYS = ["layout", "places", "place", "calendars", "units", "fmt", "quiz", "foldN", "lang", "wxUnits", "newsTextOnly", "foldS", "look", "skyPick"];
+export const CONFIG_KEYS = ["layout", "places", "place", "calendars", "units", "fmt", "quiz", "foldN", "lang", "wxUnits", "newsTextOnly", "foldS", "look", "skyPick", "sunDark", "ringSun", "ringMoon", "ringTemp", "ringPlaces"];
 const DB = "zimpost-safety";
 const STORE = "copies";
 const BEFORE_MS = 7 * 24 * 3600 * 1000;

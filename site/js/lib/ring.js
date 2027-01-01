@@ -3,8 +3,8 @@
 // and the sun, the moon, the temperature and the rain stand around and inside it. The middle says what is next, over a
 // picture that fits the light. Under it every plan stands in words: nothing is left out, however many there are.
 // A tap anywhere on the circle shows everything about that hour in a sheet over the page.
-// It reads what the Line reads (lib/day-source.js): no network call of its own but the app's own pictures, no location
-// request, nothing stored but those pictures (lib/sky-photo.js). Times follow this phone's clock.
+// It reads what the Line reads (lib/day-source.js): no location request, no network call of its own but the app's own
+// pictures and the weather of the other places (lib/ring-places.js), nothing stored but those. Times follow this phone's clock.
 // If anything here fails, mount() rejects or calls onFail, and Today shows the Line (screens/today.js, which also loads
 // css/ring.css: mount() is called once the styles are in).
 import * as pieces from "./pieces.js";
@@ -25,6 +25,8 @@ import { sunAlt, moonAlt } from "./moon-calc.js";
 import { instantOf, dayStart, shiftDate } from "./places-time.js";
 import { lightAt, addressOf, keepPictures } from "./sky-photo.js";
 import * as art from "./ring-draw.js";
+import { on } from "./ring-switches.js";
+import { mountPlaces } from "./ring-places.js";
 import * as skin from "./ring-skin.js";
 
 const MIN = 60 * 1000;
@@ -54,7 +56,7 @@ const markup = () => `<div class="rg-now"><p></p><span></span></div><section cla
     <div class="rg-centre"></div>
     <div class="rg-bodies">${body("sun", 3)}${body("moon", 4)}<div class="rg-mid"><button class="rg-line rg-wind" type="button" hidden></button><button class="rg-open" type="button" aria-haspopup="dialog">${esc(t("ring.infoOpen"))}</button></div></div>
     <div class="rg-info" role="dialog" aria-labelledby="rg-info-h" hidden></div>
-  </section><section class="rg-rows" aria-label="${esc(t("ring.plans"))}" hidden></section>`;
+  </section><ul class="rg-places" aria-label="${esc(t("ring.places"))}" hidden></ul><section class="rg-rows" aria-label="${esc(t("ring.plans"))}" hidden></section>`;
 
 // "2:05 PM" in two sizes, "14:05" in one.
 // The weather speaks of whole hours: "4 PM" on a 12 hour clock.
@@ -102,6 +104,7 @@ export async function mount(hello, { alive, onFail }) {
   let view = null;       // what the last drawing was made from, for the hour's sheet
   let info = null;       // the hour the sheet shows, or null
   let unwatch = null;
+  const towns = mountPlaces(place, () => draw());
   let saved = false;
   const drawn = {};      // what each part shows now: a part is written only when it changes
   const put = (name, html, el) => { if (drawn[name] === html) return false; drawn[name] = html; el.innerHTML = html; return true; };
@@ -113,8 +116,9 @@ export async function mount(hello, { alive, onFail }) {
       const m = skyMarks({ lat: place.lat, lon: place.lon, date });
       sky = { key: date, sun: { ...m.sun, alt: heights(date, place, sunAlt) }, moon: { ...m.moon, alt: heights(date, place, moonAlt) } };
     }
-    // The Calendar's Moon chip: off, the moon has no path, no face, no times and no button.
-    return shown("moon") ? sky : { ...sky, moon: { rises: [], sets: [], allUp: false, off: true } };
+    // Switched off (Settings; the moon also by the Calendar's Moon chip), a body has no path, face, times or button.
+    const off = { rises: [], sets: [], allUp: false, off: true };
+    return { ...sky, sun: on("ringSun") ? sky.sun : off, moon: on("ringMoon") && shown("moon") ? sky.moon : off };
   };
   const readWeather = (date, nowMs, now) => {
     const rec = stored && place && stored.key === weatherKey(place) ? stored.rec : null;
@@ -189,7 +193,8 @@ export async function mount(hello, { alive, onFail }) {
     // Drops under the sky shape, only while rain is still to come or falling.
     const rain = Boolean(wx?.wet?.some((w, h) => w && h * 60 + 60 > now));
     q(".rg-c2").toggleAttribute("data-rain", rain);
-    q(".rg-c2").toggleAttribute("data-clear", Boolean(wx?.temps) && !skyShown(wx.icon, rain));
+    q(".rg-unit").hidden = !on("ringTemp");
+    q(".rg-c2").toggleAttribute("data-clear", on("ringTemp") && Boolean(wx?.temps) && !skyShown(wx.icon, rain));
     if (wx?.temps) {
       const fmt = makeFmt(units.get());
       const btn = q(".rg-unit");
@@ -200,7 +205,7 @@ export async function mount(hello, { alive, onFail }) {
       go.setAttribute("href", weatherHref(place));
       go.setAttribute("aria-label", wx.word ? t("today.weatherLink", { what: wx.word }) : t("today.openWeather"));
     }
-    q(".rg-c3").hidden = !hues;
+    q(".rg-c3").hidden = !hues || Boolean(hues.sun.off);
     q(".rg-c4").hidden = !hues || Boolean(hues.moon.off);
     if (hues) drawSkyFacts(date, hues);
   };
@@ -562,7 +567,7 @@ export async function mount(hello, { alive, onFail }) {
     const hourText = (h) => (clock === "24" ? String(h) : h % 12 ? String(h % 12) : timeText(h, 0, clock).replace(":00", ""));
     const fmt = makeFmt(units.get());
     put("over", art.past(geo, now) + (hues ? art.horizons(geo, hues.sun) : "") + art.blocks(geo, plans, star, Boolean(mine), now)
-      + art.inside(geo, { temps: wx?.temps || [], wet: (wx?.chance || []).map((x) => x?.p > 0), now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.chances(geo, wx?.chance || [], now) + `<g class="rg-handg">${art.hand(geo, now)}</g>`, q(".rg-over"));
+      + art.inside(geo, { temps: (on("ringTemp") && wx?.temps) || [], wet: (wx?.chance || []).map((x) => x?.p > 0), now, em: EM, large: flow, tempText: (c) => `${fmt.num(c)}°`, hourText }) + art.chances(geo, wx?.chance || [], now) + `<g class="rg-handg">${art.hand(geo, now)}</g>`, q(".rg-over"));
     // The lines in words, for a screen reader: one entry for each hour that has a line.
     const likely = (wx?.chance || []).map((x, h) => (x?.p > 0 ? t(x.snow ? "ring.chanceSnow" : "ring.chanceRain", { time: clockWords(h * 60), pct: x.p }) : "")).filter(Boolean);
     q(".rg-chances").textContent = likely.length ? t("ring.chances", { list: likely.join(", ") }) : "";
@@ -572,6 +577,8 @@ export async function mount(hello, { alive, onFail }) {
     clear();
     drawPicture(nowMs, wx, now);
     drawCentre(star, now);
+    const beside = q(".rg-places");
+    if (on("ringPlaces")) towns.draw(beside, nowMs, today); else towns.none(beside);
     drawRows(now, wx, nowMs, today, allDay);
     view = { wx, hues, today, allDay, now, star };
     drawInfo();
