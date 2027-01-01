@@ -1,5 +1,5 @@
 {
- "version": "417d3a97de",
+ "version": "fef778fabd",
  "files": {
   "index.html": "36bec93951be",
   "sw.js": "4be8185d6140",
@@ -147,7 +147,7 @@
   "js/lib/stocks-note.js": "0a01277b3c48",
   "js/lib/storage-card.js": "71e09ae698f5",
   "js/lib/store.js": "82d09fa47767",
-  "js/lib/sun-dark.js": "ead07f361bcb",
+  "js/lib/sun-dark.js": "6d1d6864c927",
   "js/lib/sun.js": "025991baa8f7",
   "js/lib/today-close.js": "932b590fb162",
   "js/lib/today-day.js": "1985f15fce01",
