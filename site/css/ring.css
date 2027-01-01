@@ -9,6 +9,8 @@
 .rg-ring { position: relative; inline-size: 100%; aspect-ratio: 1; touch-action: pan-y pinch-zoom; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .rg-ring > svg, .rg-band { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
 .rg-ring > svg { overflow: visible; }
+/* The porcelain's pictures have empty edges that may be a hair wider than a large phone: they widen no page. */
+.rg-ring { overflow-x: clip; }
 .rg-band { border-radius: 50%; }
 .rg-band[data-plain] { background: var(--border-strong); opacity: 0.32; }
 
@@ -18,6 +20,38 @@
 .rg-pic img[data-on] { opacity: 1; }
 .rg-pic::after { content: ""; position: absolute; inset: 0; background: rgba(11, 15, 24, 0.6); }
 .rg[data-flow] .rg-pic::after { background: none; }
+
+/* The look "Porcelain" (lib/ring-skin.js): pictures under and over the drawn day, shown once all of them are decoded
+   and only where there is a town (the pictures fit the ring with its sky). Flat drawing and pictures take turns. */
+.rg-skin { position: absolute; inset-block-start: 50%; left: 50%; inline-size: var(--rg-skin, 100%); max-inline-size: none; aspect-ratio: 1; translate: -50% -50%; visibility: hidden; pointer-events: none; }
+.rg-shade { inline-size: var(--rg-rim, 100%); border-radius: 50%; box-shadow: 3px 6px 12px rgba(5, 8, 16, 0.34), 1px 2px 3px rgba(5, 8, 16, 0.28); }
+.rg-skin-night { display: none; }
+.rg-face, .rg-lift { visibility: hidden; }
+.rg path.rg-mask { fill: #FFFFFF; }
+.rg-shadowside { fill: #39446B; stroke: var(--bg); stroke-width: 2; }
+.rg path.rg-shadow { fill: rgba(5, 7, 13, 0.4); }
+.rg path.rg-shine { stroke: rgba(255, 255, 255, 0.6); stroke-linecap: round; }
+.rg[data-skin][data-pic] :is(.rg-skin, .rg-face, .rg-lift) { visibility: visible; }
+.rg[data-skin][data-pic] :is(.rg-flat, .rg-sun) { visibility: hidden; }
+.rg[data-skin][data-pic] .rg-num { fill: #4A4F5E; }
+.rg[data-skin][data-pic] .rg-num-t { fill: #14171F; }
+.rg[data-skin][data-pic] .rg-temp { stroke: #6A7080; }
+.rg[data-skin][data-pic] path.rg-chance { stroke: #1D6FA8; }
+.rg[data-skin][data-pic] .rg-hand { stroke: #14171F; }
+.rg[data-skin][data-pic] .rg-halo { stroke: #FFFDF6; }
+@media (prefers-color-scheme: dark) {
+  .rg-skin-day { display: none; }
+  .rg-skin-night { display: block; }
+  .rg-light { opacity: 0.8; }
+  .rg-shade { box-shadow: 3px 6px 12px rgba(5, 8, 16, 0.7), 1px 2px 3px rgba(5, 8, 16, 0.6); }
+  .rg-shadowside { fill: #2C3454; }
+  .rg[data-skin][data-pic] .rg-num { fill: #DDD3C8; }
+  .rg[data-skin][data-pic] .rg-num-t { fill: #FFF6E8; }
+  .rg[data-skin][data-pic] .rg-temp { stroke: #C3B6AA; }
+  .rg[data-skin][data-pic] path.rg-chance { stroke: #6FC3FF; }
+  .rg[data-skin][data-pic] .rg-hand { stroke: #FFFFFF; }
+  .rg[data-skin][data-pic] .rg-halo { stroke: #1A1310; }
+}
 
 /* Now and next in words, above the ring, with one button. Room for two lines is held so nothing jumps. */
 .rg-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); min-block-size: 3.25rem; margin-block-end: var(--sp-2); }

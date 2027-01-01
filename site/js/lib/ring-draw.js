@@ -62,10 +62,20 @@ function place(g, body, now) {
   return next === undefined ? null : [next, g.R];
 }
 
-export function moonFace(q, { lit, waxing }) {
+// `face` (lib/ring-skin.js) adds the picture of each beside the flat drawing: css/ring.css shows one of the two.
+export function moonFace(q, { lit, waxing }, face) {
   const side = waxing ? 1 : 0;
   const x = f(q * Math.abs(1 - 2 * lit));
-  return `<circle class="rg-dark" r="${f(q)}"/><path class="rg-lit" d="M0 ${f(-q)}A${f(q)} ${f(q)} 0 0 ${side} 0 ${f(q)}A${x} ${f(q)} 0 0 ${lit > 0.5 ? side : 1 - side} 0 ${f(-q)}Z"/><circle class="rg-rim" r="${f(q)}"/>`;
+  const d = `M0 ${f(-q)}A${f(q)} ${f(q)} 0 0 ${side} 0 ${f(q)}A${x} ${f(q)} 0 0 ${lit > 0.5 ? side : 1 - side} 0 ${f(-q)}Z`;
+  const flat = `<circle class="rg-dark" r="${f(q)}"/><path class="rg-lit" d="${d}"/><circle class="rg-rim" r="${f(q)}"/>`;
+  if (!face) return flat;
+  const box = `x="${f(-q)}" y="${f(-q)}" width="${f(2 * q)}" height="${f(2 * q)}"`;
+  return `<g class="rg-flat">${flat}</g><g class="rg-face"><mask id="${face.id}" maskUnits="userSpaceOnUse" ${box}><path class="rg-mask" d="${d}"/></mask><circle class="rg-shadowside" r="${f(q)}"/><image href="${face.moon}" ${box} mask="url(#${face.id})"/><circle class="rg-rim" r="${f(q)}"/></g>`;
+}
+// The sun: its picture, with the glow, is 3.2 across for a radius of 1.
+export function sunDisc(x, y, q, face, at = `cx="${f(x)}" cy="${f(y)}" `) {
+  const flat = `<circle class="rg-sun" ${at}r="${f(q)}"/>`;
+  return face ? `${flat}<image class="rg-face" href="${face.sun}" x="${f(x - 1.6 * q)}" y="${f(y - 1.6 * q)}" width="${f(3.2 * q)}" height="${f(3.2 * q)}"/>` : flat;
 }
 
 // The moon never covers the sun: where the two would touch, the moon moves along the circle, away from the sun, until
@@ -78,14 +88,14 @@ function clearOfSun(g, [sm, sr], [mm, mr]) {
 }
 
 // Under the band, so a body at the horizon is half hidden: { sun, moon } with rises, sets, allUp and alt(min).
-export function sky(g, { sun, moon, now, phase }) {
+export function sky(g, { sun, moon, now, phase, face }) {
   let out = path(g, moon, "rg-moonline", 2 * g.k) + path(g, sun, "rg-sunline", 1.4 * g.k);
   const s = place(g, sun, now);
   const m = place(g, moon, now);
   // Twice: a body moved toward a side may have to come in, and then needs a little more room along the circle.
   if (s && m) for (let i = 0; i < 2; i++) { m[0] = clearOfSun(g, s, m); m[1] = Math.min(m[1], limit(g, m[0])); }
-  if (m) out += `<g transform="translate(${at(g, ...m)})">${moonFace(g.disc, phase)}</g>`;
-  if (s) { const [x, y] = at(g, ...s).split(" "); out += `<circle class="rg-sun" cx="${x}" cy="${y}" r="${f(g.disc)}"/>`; }
+  if (m) out += `<g transform="translate(${at(g, ...m)})">${moonFace(g.disc, phase, face && { ...face, id: `${face.id}-sky` })}</g>`;
+  if (s) { const [x, y] = at(g, ...s).split(" "); out += sunDisc(Number(x), Number(y), g.disc, face); }
   return out;
 }
 
@@ -105,6 +115,14 @@ export function laneOf(g, plan, big) {
   return [hi - each, hi, gap];
 }
 
+// A thin light line inside a piece, along its outer side where that side faces the top left, else along its inner side.
+function shine(g, a, b, lo, hi) {
+  const [x, y] = pointAt((a + b) / 2, 1);
+  const d = x + y < 0 ? hi - Math.min(1.1 * g.k, (hi - lo) / 3) : lo + Math.min(1.1 * g.k, (hi - lo) / 3);
+  const end = Math.min(b, a + DAY / 2);
+  return `<path class="rg-lift rg-shine" d="M${at(g, a, d)}A${f(d)} ${f(d)} 0 0 1 ${at(g, end, d)}" stroke-width="${f(g.k)}"/>`;
+}
+
 // Every plan of the day, one piece each, whatever their number. The one the words speak of comes last, so it is on top,
 // and is never thinner than a line that can be seen.
 export function blocks(g, plans, star, picked, now) {
@@ -117,7 +135,9 @@ export function blocks(g, plans, star, picked, now) {
     const turn = (q / ((lo + hi) / 2)) * (DAY / (2 * Math.PI));
     const edge = p.of > 1 && !big ? Math.min(0.7, gap / 2) : 0.7;
     const state = big ? "star" : picked ? "dim" : isOver(p, now) ? "gone" : "";
-    return `<g class="rg-ev" data-n="${i}" data-s="${state}"${p.colour ? ` data-c="${p.colour}"` : ""}><path class="rg-edge" d="${sector(g, p.a, p.b, lo - edge, hi + edge)}"/><path class="rg-bone" d="${sector(g, p.a + turn, Math.max(p.a + turn + 0.1, p.b - turn), lo + q, hi - q)}" stroke-width="${f(q * 2)}"/></g>`;
+    const to = Math.max(p.a + turn + 0.1, p.b - turn);
+    const outline = sector(g, p.a, p.b, lo - edge, hi + edge);
+    return `<g class="rg-ev" data-n="${i}" data-s="${state}"${p.colour ? ` data-c="${p.colour}"` : ""}><path class="rg-lift rg-shadow" d="${outline}" transform="translate(${f(0.8 * g.k)} ${f(1.4 * g.k)})"/><path class="rg-edge" d="${outline}"/><path class="rg-bone" d="${sector(g, p.a + turn, to, lo + q, hi - q)}" stroke-width="${f(q * 2)}"/>${shine(g, p.a + turn, to, lo, hi)}</g>`;
   };
   const all = plans.map((p, i) => [p, piece(p, i)]);
   return [...all.filter(([p]) => p !== star), ...all.filter(([p]) => p === star)].map(([, html]) => html).join("");
