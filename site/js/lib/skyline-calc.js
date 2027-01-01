@@ -1,6 +1,6 @@
 // The Sky line, the sums and the words (ZP-SKYLINE). Pure: no page, no storage, no clock of its own, so a test can fix
 // the date and the place. The page part is lib/dayline.js.
-import { sunTimes } from "./sun.js";
+import { sunTimes, nearestMinute } from "./sun.js";
 import { moonOn } from "./lunar.js";
 import { t } from "./i18n.js";
 
@@ -66,7 +66,7 @@ const pct = (f) => Math.round(f * 100);
 // rounded to the nearest minute, as the ring rounds it (ring-calc.js minuteOn); "now" is the clock's own minute.
 export function words(m, fmt) {
   const at = (ms) => { const [h, mi] = partsOf(ms, null); return fmt(h, mi); };
-  const sunAt = (ms) => at(Math.round(ms / MIN) * MIN);
+  const sunAt = (ms) => at(nearestMinute(ms));
   const nowT = at(m.now);
   let l; let r; let aria;
   if (m.kind === "day") {

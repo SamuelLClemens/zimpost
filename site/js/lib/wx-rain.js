@@ -44,8 +44,9 @@ function varies(arr, hourKey) {
 }
 
 // The strip's bars, the mode and the one plain line; null when the data is missing or too short.
-// nowIso (the place's local "YYYY-MM-DDTHH:MM") is only for tests; the card uses the clock.
-export function rainOutlook(rec, nowIso) {
+// nowIso (the place's local "YYYY-MM-DDTHH:MM") is only for tests; the card uses the clock. `say` writes a time of the
+// line from the place's wall clock; without it the line keeps the place's time, as its weather card does.
+export function rainOutlook(rec, nowIso, say = clock) {
   const m = rec && rec.minutely;
   if (!m || !Array.isArray(m.t) || !m.t.length || !m.p) return null;
   const models = Object.keys(m.p).filter((k) => Array.isArray(m.p[k]));
@@ -95,9 +96,9 @@ export function rainOutlook(rec, nowIso) {
   } else if (wet[0]) {
     const j = wet.findIndex((w) => !w);
     const lead = mode === "quarter" ? "Raining now" : "Rain this hour";
-    line = j < 0 ? `${lead}, no dry spell in the next ${span}` : `${lead}, dry from ${about}${clock(items[j].start)}`;
+    line = j < 0 ? `${lead}, no dry spell in the next ${span}` : `${lead}, dry from ${about}${say(items[j].start)}`;
   } else {
-    line = `Rain from ${about}${clock(items[wet.findIndex(Boolean)].start)}`;
+    line = `Rain from ${about}${say(items[wet.findIndex(Boolean)].start)}`;
   }
   const caption = mode === "quarter"
     ? "Each bar is 15 minutes."

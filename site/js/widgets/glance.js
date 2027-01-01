@@ -7,7 +7,7 @@ import { esc } from "../lib/dom.js";
 import * as cal from "../lib/cal-log.js";
 import { loadWeather, weatherKey, asOfNow } from "../lib/weather.js";
 import { rainOutlook } from "../lib/wx-rain.js";
-import { sunTimes, clock } from "../lib/sun.js";
+import { sunTimes, clock, nearestMinute } from "../lib/sun.js";
 import { loadDaily, safePicture, safeHistory } from "../lib/daily.js";
 
 export const manifest = {
@@ -64,7 +64,7 @@ function nextEvent(events, now) {
 }
 
 // The parts that have something to say, in a fixed order. show holds the three switches.
-function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0, place = null, eventsLoaded = true }) {
+export function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDue = 0, place = null, eventsLoaded = true }) {
   const parts = [];
   if (show.showTemp && rec) {
     const view = asOfNow(rec);
@@ -73,7 +73,8 @@ function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDu
   }
   if (show.showRain && rec) {
     let out = null;
-    try { out = rainOutlook(rec); } catch (err) { out = null; }
+    // The stamps are the town's wall clock; Today writes every time on this phone's.
+    try { out = rainOutlook(rec, undefined, (wall) => clock(wall - (rec.utcOffset || 0) * 1000)); } catch (err) { out = null; }
     if (out) parts.push({ id: "rain", text: out.line });
   }
   if (show.showNext && hasCalendars && eventsLoaded) {
@@ -83,11 +84,11 @@ function glanceParts({ rec, fahrenheit, events, hasCalendars, show, now, tasksDu
   if (show.showTasks && tasksDue > 0) parts.push({ id: "tasks", text: `${tasksDue} task${tasksDue === 1 ? "" : "s"} due` });
   if (show.showSun && place) {
     try {
-      // The place's own day and zone when the weather record knows its offset; else this device's.
+      // The place's own day when the weather record knows its offset, else this device's; written on this device's clock.
       const off = rec && Number.isFinite(rec.utcOffset) ? rec.utcOffset : null;
       const day = off === null ? cal.ymd(now) : new Date(now.getTime() + off * 1000).toISOString().slice(0, 10);
       const t = sunTimes(day, place.lat, place.lon);
-      if (t.sunrise !== null && t.sunset !== null) parts.push({ id: "sun", text: `Sunrise ${clock(t.sunrise, off)} · Sunset ${clock(t.sunset, off)}` });
+      if (t.sunrise !== null && t.sunset !== null) parts.push({ id: "sun", text: `Sunrise ${clock(nearestMinute(t.sunrise))} · Sunset ${clock(nearestMinute(t.sunset))}` });
     } catch (err) { /* no sun times for this place */ }
   }
   return parts;
