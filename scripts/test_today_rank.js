@@ -1,5 +1,5 @@
 // Runs with: jsc -m scripts/test_today_rank.js. Today ranking (ZP-TODAY-B): pure, no storage and no clock.
-import { plan, bucket } from "../site/js/lib/today-rank.js";
+import { plan, bucket, ahead } from "../site/js/lib/today-rank.js";
 
 let failed = 0;
 function eq(label, got, want) {
@@ -37,5 +37,13 @@ eq("Tonight shows it again at 18:00", plan({ tasks: [task("a", "Call", T)], even
 eq("an old Tonight does not hide it today", plan({ tasks: [task("a", "Call", T)], events: [], today: T, hm: "10:00", snooze: { a: "2026-12-15" } }).now.title, "Call");
 eq("ties break by title", titles(plan({ tasks: [task("a", "Zed", T), task("b", "Abe", T)], events: [], today: T, hm: "09:00" }).next), ["Zed"]);
 eq("bucket numbers", [bucket({ kind: "task", date: T }, T, "09:00"), bucket({ kind: "task", date: "" }, T, "09:00"), bucket({ kind: "event", date: "2026-12-18", time: "" }, T, "09:00")], [1, 4, 3]);
+const at = (title, date, time) => ({ kind: "event", title, date, time });
+eq("a later event today is still ahead", ahead(at("x", T, "17:44"), T, "15:14"), true);
+eq("an event that starts this minute is now", ahead(at("x", T, "15:14"), T, "15:14"), false);
+eq("a later day is ahead", ahead(at("x", "2026-12-17", ""), T, "15:14"), true);
+eq("all day today is now", ahead(at("x", T, ""), T, "15:14"), false);
+eq("an overdue task with a clock time is now", ahead({ kind: "task", date: "2026-12-10", time: "", at: "17:00" }, T, "09:00"), false);
+eq("a task timed later today is ahead", ahead({ kind: "task", date: T, time: "", at: "17:00" }, T, "09:00"), true);
+eq("a task with no date is now", ahead({ kind: "task", date: "", time: "", at: "" }, T, "09:00"), false);
 if (failed) { print(failed + " failed"); throw new Error("today rank tests failed"); }
 print("today rank: all ok");

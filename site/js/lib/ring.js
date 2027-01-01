@@ -47,7 +47,7 @@ const SKY = { sun: "ring.clear", moon: "ring.clear", partly: "ring.someCloud", c
 const isSnow = (mm, cm) => cm > 0 && (!finite(mm) || (cm * 10) / 7 >= mm / 2); // the rule of lib/daywx-calc.js
 
 // The unseen heading is the first of the page: the shell sends the focus there when a kept Today is shown again.
-const markup = () => `<div class="rg-now"><p></p><span></span></div><p class="rg-gap" role="status" hidden></p><section class="rg-stage" aria-labelledby="rg-h">
+const markup = () => `<p class="rg-gap" role="status" hidden></p><section class="rg-stage" aria-labelledby="rg-h">
     <h2 class="sr-only" id="rg-h" tabindex="-1">${esc(t("ring.label"))}</h2>
     <div class="rg-left"><a class="rg-c rg-c1" href="#/calendar" data-grow></a><button class="rg-line rg-fall" type="button" hidden></button></div>
     <div class="rg-c rg-c2" hidden><a class="rg-wx"><i></i></a><button class="rg-unit" type="button"></button></div>
@@ -401,52 +401,6 @@ export async function mount(hello, { alive, onFail }) {
     if (cut) size(...cut);
   };
 
-  // Now and next in words above the ring, with one button for the thing named first: a task is ticked, a plan opens.
-  const drawLine = (now, today) => {
-    if (!data.loaded || !ready) return;
-    // What runs now: the one that ends soonest; one that lasts for days gives way to what happens inside it.
-    const on = plans.filter((p) => p.start <= now && (p.end !== null ? p.end > now : !p.over))
-      .sort((a, b) => long(a, now) - long(b, now) || (a.end ?? a.b) - (b.end ?? b.b))[0] || null;
-    const next = nextUp(now);
-    const at = (p) => clockWords(startOf(p));
-    const words = [];
-    if (on) words.push(t(on.end === null || long(on, now) ? "ring.lineAt" : "ring.lineNow", { title: on.title, time: clockWords(on.end) }));
-    else if (next) words.push(t("ring.lineFree", { time: at(next) }));
-    // "Free until" already says when the next plan starts, so the time is not said twice.
-    if (next) words.push(t(on ? "ring.lineNext" : "ring.lineThen", { title: next.title, time: at(next) }));
-    // Nothing runs and nothing follows: an unticked task whose time passed is still the thing to do.
-    const late = !words.length ? plans.filter((p) => p.task && p.over).pop() : null;
-    if (late) words.push(t("ring.lineOpen", { title: late.title }));
-    if (!words.length) words.push(quiet(today));
-    const text = words.join(" ");
-    const x = on || next || late;
-    const step = !x ? "" : x.task
-      ? `<button type="button" class="rg-step" data-act="done" data-id="${esc(x.task.id)}" data-pid="${esc(x.task.pid)}" data-key="step">${line("check")}${esc(t("today.done"))}</button>`
-      : `<a class="rg-step" href="#/calendar" data-key="step">${line("calendar")}${esc(t("today.openCalendar"))}</a>`;
-    const el = q(".rg-now");
-    if (drawn.say !== text) { drawn.say = text; el.firstChild.textContent = text; el.firstChild.dir = "auto"; }
-    const held = el.lastChild.contains(document.activeElement);
-    put("step", step, el.lastChild);
-    const btn = el.querySelector("button.rg-step");
-    if (btn) {
-      btn.dataset.title = x.title;
-      btn.setAttribute("aria-label", t("today.markDone", { title: x.title }));
-    }
-    if (held) el.querySelector(".rg-step")?.focus({ preventScroll: true });
-  };
-
-  // What the line says with no timed thing left. It must stay true with tasks that have no time, all-day plans and a
-  // calendar that did not load.
-  const quiet = (today) => {
-    if (data.failed) return t("day.failed");
-    const tasks = (Array.isArray(data.tasks) ? data.tasks : []).filter((x) => x && x.text && x.due);
-    const loose = dayItems({ tasks: data.tasks, events: data.events, today }).allDay.length > 0
-      || tasks.some((x) => !x.done && x.due <= today && toMin(x.time) === null);
-    const some = plans.length > 0 || tasks.some((x) => x.done && x.due === today);
-    if (loose) return t(some ? "ring.lineUntimedMore" : "ring.lineUntimed");
-    return some ? t("ring.lineDone") : ""; // nothing planned: nothing is written
-  };
-
   // A ticked task leaves the ring (dayItems skips it) and stays in the sheet, struck through.
   const doneToday = (today) => (Array.isArray(data.tasks) ? data.tasks : [])
     .filter((x) => x && x.done && x.due === today && typeof x.text === "string" && x.text && toMin(x.time) !== null)
@@ -588,7 +542,6 @@ export async function mount(hello, { alive, onFail }) {
     drawRows(now, wx, nowMs, today, allDay);
     view = { wx, hues, today, allDay, now, star };
     drawInfo();
-    drawLine(now, today);
     sweep(now);
     const time = clockWords(now);
     q(".rg-say").textContent = !data.loaded || !ready ? "" : plans.length ? t("ring.say", { time, n: plans.length }) : t("ring.sayNone", { time });
@@ -787,8 +740,8 @@ export async function mount(hello, { alive, onFail }) {
   root.addEventListener("click", (e) => {
     // A double tap: the rows are drawn anew between its two taps and another tick can be under the finger. A click that
     // soon at that place does nothing, and Today (which listens further out) never hears of it.
-    if (last && e.timeStamp - last.timeStamp < (last.target.closest("button.rg-step") ? 1000 : 400) && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 30) { e.stopPropagation(); return; }
-    if (e.target.closest(".rg-tick, button.rg-step")) last = e;
+    if (last && e.timeStamp - last.timeStamp < 400 && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 30) { e.stopPropagation(); return; }
+    if (e.target.closest(".rg-tick")) last = e;
     const go = e.target.closest(".wx-gap-go");
     if (go) openSection(go.dataset.section);
     const tick = e.target.closest('.rg-tick[data-act="done"]');
