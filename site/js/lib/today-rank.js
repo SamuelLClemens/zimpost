@@ -31,6 +31,18 @@ export function bucket(it, today, hm) {
   return 4;
 }
 
+// Not yet under way: dated after today, or timed later today. Such an item is not called "Now".
+export function ahead(it, today, hm) {
+  if (it.date > today) return true;
+  return it.date === today && (it.time || it.at || "") > hm;
+}
+
+// True when every item is still to come and none is timed before `first`: only then do they come "after" it.
+export function follows(items, first, today, hm) {
+  const when = (it) => `${it.date} ${it.time || it.at || ""}`;
+  return items.every((it) => ahead(it, today, hm) && when(it) >= when(first));
+}
+
 export function plan({ tasks, events, today, hm, snooze }) {
   const last = addDays(today, HORIZON_DAYS);
   const asleep = snooze && typeof snooze === "object" ? snooze : {};
