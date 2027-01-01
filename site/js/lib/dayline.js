@@ -20,7 +20,7 @@ import * as units from "./units.js";
 import { appKey } from "./secrets.js";
 import { dayWeather } from "./daywx-calc.js";
 import { picture, sentence, readout, share, xPct } from "./daywx.js";
-import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own } from "./day-source.js";
+import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own, gapFor, gapHtml, openSection } from "./day-source.js";
 import { dayItems, firstMinute, at, toHm, STEP, LAST } from "./dayline-calc.js";
 
 const MIN = 60 * 1000;
@@ -122,8 +122,9 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     const note = qw(".day-wx-note");
     const online = navigator.onLine !== false;
     const reading = stored && place && stored.key === weatherKey(place) && stored.rec ? stored.rec : null;
+    const gapWhy = ready && !reading ? gapFor(place) : null;
     // Keeps the room until the reading is here (stored, or on its way for a new town): the page does not jump.
-    const waiting = !ready || (online && !reading && !!appKey() && !!place && !!weatherPid(place));
+    const waiting = !ready || (online && !reading && !gapWhy && !!appKey() && !!place && !!weatherPid(place));
     for (const el of [host, under]) el?.toggleAttribute("data-wait", waiting);
     wx = null;
     let text = "";
@@ -132,6 +133,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     if (!place) { text = t("daywx.noPlace"); link = true; }
     else if (!weatherPid(place)) text = t("daywx.noCard");
     else if (!ready) text = "";
+    else if (gapWhy) text = "";
     else if (!reading) text = t(online ? "daywx.noReading" : "daywx.noReadingOffline");
     else {
       const [y, mo, d] = today.split("-").map(Number);
@@ -162,9 +164,10 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     // With a reading, the weather icon leads the sentence and opens the weather card's page (HEAD-1).
     const now_ = wx ? asOfNow(reading)?.current : null;
     const icon = wx ? `<a class="day-wx-go" href="${esc(weatherHref(place))}" aria-label="${esc(t("today.openWeather"))}">${skyIcon(describe(now_?.code, now_?.isDay !== false).icon)}</a>` : "";
-    if (line_.dataset.text !== icon + text) {
-      line_.dataset.text = icon + text;
-      line_.innerHTML = `${icon}${esc(text)}${link ? ` <a href="#/settings">${esc(t("daywx.choosePlace"))}</a>` : ""}`;
+    const html = gapWhy ? gapHtml(gapWhy) : `${icon}${esc(text)}${link ? ` <a href="#/settings">${esc(t("daywx.choosePlace"))}</a>` : ""}`;
+    if (line_.dataset.text !== html) {
+      line_.dataset.text = html;
+      line_.innerHTML = html;
     }
     note.hidden = !notes.length;
     note.textContent = notes.join(" ");
@@ -229,6 +232,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     range.value = String(Math.round((lo + part * (LAST - lo)) / STEP) * STEP);
     range.dispatchEvent(new Event("input"));
   });
+  box.addEventListener("click", (e) => { const go = e.target.closest(".wx-gap-go"); if (go) openSection(go.dataset.section); });
   q(".day-back").addEventListener("click", () => { release(); draw(); range.focus({ preventScroll: true }); });
   q(".day-add").addEventListener("click", () => { if (onAdd) { if (onHold && held !== null) onHold(toHm(held)); onAdd(); } });
 
@@ -245,7 +249,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     if (document.visibilityState === "visible") draw();
   };
   document.addEventListener("visibilitychange", onShow);
-  const WINDOW_EVENTS = ["online", "offline", "zim:units"];
+  const WINDOW_EVENTS = ["online", "offline", "zim:units", "zim:weather"];
   const onWindow = () => { if (!host.isConnected) end(); else draw(); };
   for (const name of WINDOW_EVENTS) window.addEventListener(name, onWindow);
   const timer = setInterval(() => { if (!host.isConnected) end(); else draw(); }, MIN);

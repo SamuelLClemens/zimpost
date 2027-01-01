@@ -6,6 +6,8 @@ import * as pieces from "./pieces.js";
 import * as calList from "./cal-list.js";
 import { t } from "./i18n.js";
 import { timeText, prefs } from "./fmt-tap.js";
+import { weatherGap } from "./weather.js";
+import { esc } from "./dom.js";
 
 const finite = (x) => typeof x === "number" && Number.isFinite(x);
 
@@ -21,6 +23,25 @@ export function weatherPid(place) {
 export function weatherHref(place) {
   const card = weatherCard(place);
   return card ? `#/c/${card.cid}` : "";
+}
+// The reason Today shows in place of the weather (lib/weather.js), and nothing when its card is hidden from Home.
+export function gapFor(place) {
+  const card = place && weatherCard(place);
+  return card && !card.hidden ? weatherGap(place) : null;
+}
+export const gapHtml = (gap) => `${esc(t(gap.text))} <a class="wx-gap-go" href="#/settings" data-section="${gap.section}">${esc(t(gap.link))}</a>`;
+// A tap on that link: Settings opens, and its section is unfolded and brought to the top once it is on screen.
+export function openSection(id) {
+  const until = Date.now() + 5000;
+  const step = () => {
+    const card = document.getElementById(id);
+    if (!card || !card.getClientRects().length) { if (Date.now() < until) requestAnimationFrame(step); return; }
+    card.querySelector('.fold-h[aria-expanded="false"]')?.click();
+    card.scrollIntoView({ block: "start" });
+    const head = card.querySelector("h2");
+    if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
+  };
+  requestAnimationFrame(step);
 }
 const CLOUD = '<path d="M7 16a4 4 0 0 1-.5-8A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 9z"/>';
 const SKY = {

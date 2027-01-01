@@ -56,6 +56,10 @@
 /* Now and next in words, above the ring, with one button. Room for two lines is held so nothing jumps. */
 .rg-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); min-block-size: 3.25rem; margin-block-end: var(--sp-2); }
 .rg-now p { flex: 1 1 12em; margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-snug); overflow-wrap: anywhere; }
+/* Why there is no weather, with the way to the Settings section that helps. Never clipped. */
+.rg-gap { margin: 0 0 var(--sp-2); font-size: var(--fs-ui); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.rg-gap[hidden] { display: none; }
+.rg-gap .wx-gap-go { display: flex; align-items: center; inline-size: fit-content; min-block-size: 44px; color: var(--accent); font-weight: 650; }
 .rg-step { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-block-size: 44px; margin: 0 0 var(--edge-press); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--accent-fill); color: var(--on-accent); box-shadow: 0 var(--edge-press) 0 var(--accent-edge); font: 700 var(--fs-ui) var(--font); text-decoration: none; cursor: pointer; }
 .rg-step svg { inline-size: 18px; block-size: 18px; }
 .rg-step:active { translate: 0 var(--edge-press); box-shadow: none; }
@@ -329,8 +333,9 @@
 .rg-place small { flex: none; color: var(--muted); }
 /* They follow the plans, so the first plan row does not move. Wide: under the ring, and the plans keep the side. */
 @media (min-width: 900px) {
-  .rg { grid-template-rows: auto auto 1fr; }
-  .rg-stage { grid-column: 1; grid-row: 2; }
-  .rg-rows { grid-column: 2; grid-row: 2 / span 2; }
-  .rg-places { grid-column: 1; grid-row: 3; align-self: start; }
+  .rg { grid-template-rows: auto auto auto 1fr; }
+  .rg-gap { grid-column: 1 / -1; grid-row: 2; }
+  .rg-stage { grid-column: 1; grid-row: 3; }
+  .rg-rows { grid-column: 2; grid-row: 3 / span 2; }
+  .rg-places { grid-column: 1; grid-row: 4; align-self: start; }
 }
