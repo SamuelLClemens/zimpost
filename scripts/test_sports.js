@@ -4,6 +4,7 @@
 import "./jsc_shims.js";
 import { onRequest, validLeagues, cleanEvent, MAX_LEAGUES, HOST } from "../functions/api/sports.js";
 import * as sd from "../site/js/lib/sports-data.js";
+import * as ta from "../site/js/lib/team-art.js";
 
 class Res {
   constructor(body, init) { this.body = body; this.status = (init && init.status) || 200; this.ok = this.status < 300; this.headers = { get: () => null }; }
@@ -136,5 +137,13 @@ eq("American leagues use the nickname", [sd.shortName("Los Angeles Lakers", "438
 eq("nothing left keeps the name", sd.shortName("FC", "4328"), "FC");
 eq("a colour is steady and in range", [sd.teamColour("Northgate") === sd.teamColour("Northgate"), sd.teamColour("Northgate") < sd.TEAM_COLOURS, sd.teamColour("") >= 0], [true, true, true]);
 eq("scores older than a day are old", [sd.isOld(1, 90000000), sd.isOld(1, 2), sd.isOld(0, 90000000)], [true, false, false]);
+// Team art: one drawing per club, none for anyone else, nothing the page policy refuses.
+const clubs = ta.DRAWINGS.map((d) => d[0]);
+eq("20 clubs, each with its own drawing", [clubs.length, new Set(clubs).size, new Set(ta.DRAWINGS.map((d) => d[2])).size], [20, 20, 20]);
+eq("every club is found by its full and short name", clubs.filter((n) => !ta.art("4328", n, 0) || !ta.art("4328", sd.shortName(n, "4328"), 0)), []);
+eq("source spellings are found", ["AFC Bournemouth", "Brighton & Hove Albion", "Brighton", "Arsenal FC"].filter((n) => !ta.art("4328", n, 0)), []);
+eq("an unknown team or another league has none", [ta.art("4328", "Northgate United", 0), ta.art("4335", "Arsenal", 0), ta.art("4328", "", 0), ta.art("4328", "constructor", 0)], ["", "", "", ""]);
+eq("shapes only: no style, handler, link, script or text", ta.DRAWINGS.filter((d) => /style=|\son[a-z]+=|href|<script|<text|<image|url\(/i.test(d[2])).map((d) => d[0]), []);
+eq("the one switch is on or off", typeof sd.TEAM_ART, "boolean");
 print(failed ? `${failed} FAILED` : "all passed");
 if (failed) throw new Error("test failures");

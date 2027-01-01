@@ -1,6 +1,7 @@
 // Sports card (slice E1): results of the last round and the next fixtures for up to four leagues the
 // owner follows. Source: TheSportsDB free tier through /api/sports (docs/sports-source.md). Scores are
-// not live: rows say "Final" or "Scheduled" and the card says so. Text only, no badges. The followed
+// not live: rows say "Final" or "Scheduled" and the card says so. No badges or logos; the only pictures are our own
+// drawings (lib/team-art.js). The followed
 // leagues live in this card's doc piece and travel in a POST body. Touches only host and ctx, except that which
 // league headings are folded is a per-device choice kept by lib/folds.js, never in the piece.
 import { esc } from "../lib/dom.js";
@@ -42,6 +43,18 @@ export async function render(host, ctx) {
   let note = "";
   let problem = "";
   let busy = false;
+  let art = null;
+  // The drawings load only when their league is followed. If they cannot, the colour marks stay.
+  const loadArt = async () => {
+    if (art || !sd.TEAM_ART || !doc.leagues.includes("4328")) return;
+    try {
+      const m = await import("../lib/team-art.js");
+      await m.loadStyle();
+      art = m;
+    } catch (err) { art = null; }
+  };
+  await loadArt();
+  const drawing = (league, name) => (art ? art.art(league, name, sd.teamColour(name)) : "");
   host.innerHTML = '<div class="spt"></div>';
   const root = host.firstChild;
   const full = () => ctx.size !== "compact";
@@ -57,14 +70,15 @@ export async function render(host, ctx) {
     }
   };
 
-  // Two team lines, home first: a colour mark, the short name and, when final, the score.
+  // Two team lines, home first: the team's drawing or a colour mark, the short name and, when final, the score.
   function eventHtml(e, league) {
     const scored = e.status === "Final" && e.homeScore !== null;
     const team = (cls, name, score, other) => {
       const short = sd.shortName(name, league);
       const shown = short === name ? esc(name) : `<span aria-hidden="true">${esc(short)}</span><span class="lst-sr">${esc(name)}</span>`;
       const won = scored && Number(score) > Number(other) ? " is-won" : "";
-      return `<span class="spt-mark spt-c${sd.teamColour(name)}" aria-hidden="true"></span><span class="spt-t ${cls}${won}" dir="auto">${shown}</span><span class="spt-sc${won}">${scored ? esc(String(score)) : ""}</span>`;
+      const mark = drawing(league, name) || `<span class="spt-mark spt-c${sd.teamColour(name)}" aria-hidden="true"></span>`;
+      return `${mark}<span class="spt-t ${cls}${won}" dir="auto">${shown}</span><span class="spt-sc${won}">${scored ? esc(String(score)) : ""}</span>`;
     };
     return `<li class="spt-ev">${team("spt-home", e.home, e.homeScore, e.awayScore)}${team("spt-away", e.away, e.awayScore, e.homeScore)}<span class="spt-st">${e.status === "Final" ? "Final" : esc(sd.whenText(e))}</span></li>`;
   }
@@ -104,7 +118,9 @@ export async function render(host, ctx) {
     root.innerHTML = `${add}${note ? `<p class="hint" role="alert">${esc(note)}</p>` : ""}${problem ? `<p class="hint" role="alert">${esc(problem)}</p>` : ""}${doc.leagues.length ? folds.foldBarHtml(esc(t("home.foldAll")), esc(t("home.openAll"))) : ""}${list}
       <div class="spt-foot"><button class="btn-quiet" type="button" data-act="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing..." : "Refresh"}</button>
       <p class="spt-info">${DISCLAIMER}${fetchedAt ? `${sd.isOld(fetchedAt) ? " These scores are old." : ""} Source: TheSportsDB, as of ${esc(sd.asOf(fetchedAt))}.` : ""}</p></div>`;
-    ctx.summary(sd.headline(doc.leagues, items, fetchedAt), false, !doc.leagues.length);
+    const top = art && sd.headlineEvent(doc.leagues, items);
+    const dress = top ? (node) => art.dress(node, [top.e.home, top.e.away].map((n) => [sd.shortName(n, top.league), drawing(top.league, n)])) : undefined;
+    ctx.summary(sd.headline(doc.leagues, items, fetchedAt), false, !doc.leagues.length, undefined, dress);
   }
 
   async function refresh(force) {
@@ -135,6 +151,7 @@ export async function render(host, ctx) {
     if (res.error === "full") { note = `The list holds at most ${sd.MAX_LEAGUES} leagues.`; paint(); return; }
     note = "";
     await save(res.doc);
+    await loadArt();
     paint();
     await refresh(true);
   });

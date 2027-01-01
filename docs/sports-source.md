@@ -35,6 +35,10 @@ API-Football was not measured: its pricing page returned 403 to an automated req
 - Team and league badges: artwork carries a `strCreativeCommons` flag. Unknown or empty means it
   must not be shown publicly. v1 shows text only (team names, scores), no badges, until a
   cleared-image rule is written.
+- Team art: the card shows our own hand-written drawings for the English Premier League clubs of 2026-27
+  (`site/js/lib/team-art.js`): everyday objects with no link to a club's badge, mascot or nickname. No
+  logo or badge is shown. `TEAM_ART = false` in `js/lib/sports-data.js` turns all of it off. A promoted
+  club has no drawing until one is added and keeps the colour mark.
 - The league or team the owner follows is typed on the phone and sent in a POST body, never a
   query string or file (PLAN data rule).
 

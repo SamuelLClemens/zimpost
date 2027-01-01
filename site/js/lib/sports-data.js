@@ -2,6 +2,8 @@
 // live on this phone only (the card's doc piece) and travel to /api/sports in a POST body.
 // League ids are TheSportsDB ids, checked on 2026-12-04 with lookupleague.php. Text only: no badges.
 export const MAX_LEAGUES = 4;
+// The one switch for the team drawings (lib/team-art.js). false: nothing of them loads and the card looks as before.
+export const TEAM_ART = true;
 export const PRESETS = [
   { id: "4328", name: "English Premier League", sport: "Soccer" },
   { id: "4335", name: "Spanish La Liga", sport: "Soccer" },
@@ -89,16 +91,22 @@ export function teamColour(name) {
 
 // The one line the collapsed card shows under its title: the newest final score of the first followed
 // league that has one, so the score is visible without opening the card.
-export function headline(leagues, items, fetchedAt) {
-  if (!leagues.length) return "No leagues yet";
+export function headlineEvent(leagues, items) {
   const byId = new Map((items || []).map((i) => [i.league, i]));
   for (const id of leagues) {
     const it = byId.get(id);
     const e = it && !it.error && it.results && it.results[0];
-    if (e && e.status === "Final") {
-      const more = leagues.length > 1 ? ` +${leagues.length - 1} more` : "";
-      return `${shortName(e.home, id)} ${scoreText(e)} ${shortName(e.away, id)}${more}`;
-    }
+    if (e && e.status === "Final") return { league: id, e };
+  }
+  return null;
+}
+
+export function headline(leagues, items, fetchedAt) {
+  if (!leagues.length) return "No leagues yet";
+  const top = headlineEvent(leagues, items);
+  if (top) {
+    const more = leagues.length > 1 ? ` +${leagues.length - 1} more` : "";
+    return `${shortName(top.e.home, top.league)} ${scoreText(top.e)} ${shortName(top.e.away, top.league)}${more}`;
   }
   return `${leagues.length} league${leagues.length === 1 ? "" : "s"}${fetchedAt ? `, as of ${asOf(fetchedAt)}` : ", no scores yet"}`;
 }
