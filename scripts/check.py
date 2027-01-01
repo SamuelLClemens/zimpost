@@ -15,6 +15,7 @@ Each check exists because the failure it catches actually shipped in an earlier 
   - tales:     the tales section keeps one name constant, stays in its own folder, and its own release list is current.
   - strings:   Home, News and Checkup words live in site/strings/en.json (ZP-I18N1); a hard-coded visible
                literal there, or a key that is not in the file, fails (scripts/check_strings.py).
+  - open-weather: weather without an app key opens that one route, and its caps hold on SQLite (scripts/check_open_weather.py).
   - tests:     20 unit test files existed but nothing ran them (audit 2026-12-04), so a red test could merge.
   - ci-parts:  the browser tests run in parallel CI parts (ENG-3); five test files were found that no job ran, so
                a test file in no part, or a last job that does not wait for a part, fails (scripts/check_ci_parts.py).
@@ -199,6 +200,9 @@ def check_dead_code():
     """ZP-C13: no exported name in site/js that nothing else mentions, and no file nothing mentions (scripts/measure/dead_exports.py)."""
     unused, orphans, _, _ = _load("scripts/measure/dead_exports.py", "dead_exports").scan()
     return [f"{f}: export {n} is used nowhere else (drop the export, or delete it if nothing uses it)" for f, n in unused] + [f"{f}: no file mentions it" for f in orphans]
+
+def check_open_weather():
+    return _load("scripts/check_open_weather.py", "check_open_weather").check_open_weather()
 
 def check_notes():
     """ZP-T16: docs/what-leaves-your-phone.md names every /api route (scripts/check_notes.py)."""
@@ -387,7 +391,7 @@ def check_tests():
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("css-bundle", check_css_bundle), ("manifest", check_manifest), ("secrets", check_secrets), ("contrast", check_contrast), ("console", check_console), ("advice", check_advice), ("spacing", check_spacing), ("dead-code", check_dead_code), ("notes", check_notes), ("budget", check_budget),
-          ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("ci-parts", check_ci_parts), ("clock", check_clock), ("tests", check_tests)]
+          ("csp", check_csp), ("strings", check_strings), ("tales", check_tales), ("open-weather", check_open_weather), ("ci-parts", check_ci_parts), ("clock", check_clock), ("tests", check_tests)]
 
 def main():
     failed = 0

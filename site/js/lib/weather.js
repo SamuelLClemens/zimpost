@@ -8,6 +8,8 @@ import { appKey, ready as keyReady } from "./secrets.js";
 import { once, stamp, isFresh } from "./fresh.js";
 import { zoneOk } from "./places-time.js";
 export const FRESH_MS = 15 * 60 * 1000;
+const OPEN_FRESH_MS = 60 * 60 * 1000; // without a key, as long as the server keeps an answer (WX-OPEN)
+export const freshMs = () => (appKey() ? FRESH_MS : OPEN_FRESH_MS);
 const AIR_FRESH_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 10000;
 const DAYS = 16; // as Mekonging: the list shows ten, the spare days keep an older reading full
@@ -15,7 +17,7 @@ const DAYS = 16; // as Mekonging: the list shows ten, the spare days keep an old
 const round = (n) => Math.round(n * 100) / 100;
 
 // Why a weather call was refused or failed, as the key of one plain line in strings/en.json.
-const WHY = { no_key: "wxwhy.noKey", unauthorized: "wxwhy.badKey", offline: "wxwhy.offline", rate_limited: "wxwhy.busy", fetch_failed: "wxwhy.provider", timeout: "wxwhy.slow", bad_request: "wxwhy.refused" };
+const WHY = { weather_off: "wxwhy.off", limit_minute: "wxwhy.limitMinute", limit_hour: "wxwhy.limitHour", limit_day: "wxwhy.limitDay", unauthorized: "wxwhy.badKey", offline: "wxwhy.offline", fetch_failed: "wxwhy.provider", timeout: "wxwhy.slow", bad_request: "wxwhy.refused" };
 export const weatherWhy = (code) => WHY[code] || "wxwhy.server";
 
 // Why Today has no weather for a place: its strings and the Settings section that helps, or null. Only in memory: the
@@ -25,13 +27,16 @@ let keyRead = false;
 const told = () => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("zim:weather")); };
 Promise.resolve(keyReady()).then(() => { keyRead = true; told(); });
 const GAPS = {
-  noKey: { text: "wxgap.noKey", link: "wxgap.noKeyLink", section: "appkey" },
+  off: { text: "wxgap.off", link: "wxgap.offLink", section: "appkey" },
+  limit_minute: { text: "wxgap.limitMinute", link: "wxgap.downLink", section: "places" },
+  limit_hour: { text: "wxgap.limitHour", link: "wxgap.limitLink", section: "appkey" },
+  limit_day: { text: "wxgap.limitDay", link: "wxgap.limitLink", section: "appkey" },
   badKey: { text: "wxgap.badKey", link: "wxgap.badKeyLink", section: "appkey" },
   down: { text: "wxgap.down", link: "wxgap.downLink", section: "places" },
 };
 export function weatherGap(place) {
   const code = failed.get(weatherKey(place));
-  const kind = !keyRead ? null : !appKey() ? "noKey" : !code || code === "offline" || code === "no_key" ? null : code === "unauthorized" ? "badKey" : "down";
+  const kind = !keyRead || !code || code === "offline" ? null : code === "unauthorized" ? "badKey" : code === "weather_off" ? "off" : GAPS[code] ? code : "down";
   return kind && GAPS[kind];
 }
 
@@ -295,7 +300,7 @@ async function fetchAir(place, force) {
 // Fetches what is stale. Air quality failing never fails the card; the forecast failing throws.
 // Returns { rec, air, changed }.
 export async function loadWeather(place, cached, force = false) {
-  const recFresh = !force && cached && cached.rec && isFresh(cached.rec.fetchedAt, FRESH_MS);
+  const recFresh = !force && cached && cached.rec && isFresh(cached.rec.fetchedAt, freshMs());
   const airFresh = !force && cached && cached.air && isFresh(cached.air.fetchedAt, AIR_FRESH_MS);
   if (recFresh && airFresh) return { rec: cached.rec, air: cached.air, changed: false };
   const [w, a] = await Promise.allSettled([

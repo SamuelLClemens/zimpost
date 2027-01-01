@@ -200,10 +200,15 @@ function dayRow(d, hourly, state, fmt) {
     <div class="wx-day-detail"${open ? "" : " hidden"}>${detail}</div>`;
 }
 
+// The models a reading holds. Without an app key there is only one (WX-OPEN): then there is nothing to switch.
+const modelsIn = (daily) => WX_MODELS.filter((m) => daily.some((d) => d.bySource && d.bySource[m]));
+
 function daysSection(daily, hourly, state, fmt) {
+  const held = modelsIn(daily);
+  const note = held.length === 1 ? `Forecast from one model, ${WX_MODEL_LABELS[held[0]]}.` : sourceNote(state.source);
   return `<h3 class="wx-h">${SHOW_DAYS}-day forecast</h3>
-    ${sourceSeg(state.source)}
-    <p class="wx-muted wx-small wx-note">${esc(sourceNote(state.source))}</p>
+    ${held.length === 1 ? "" : sourceSeg(state.source)}
+    <p class="wx-muted wx-small wx-note">${esc(note)}</p>
     <div class="wx-days">${daily.slice(0, SHOW_DAYS).map((d) => dayRow(d, hourly, state, fmt)).join("")}</div>`;
 }
 
@@ -257,8 +262,9 @@ export async function render(host, ctx) {
   function views() {
     const view = asOfNow(data.rec);
     if (!view) return null;
-    const daily = view.daily.map((d) => sourceDay(d, state.source));
-    const hourly = hourAhead(view.hourly.map((x) => sourceHour(x, state.source)));
+    const source = modelsIn(view.daily).length === 1 ? "average" : state.source; // the choice is kept for later
+    const daily = view.daily.map((d) => sourceDay(d, source));
+    const hourly = hourAhead(view.hourly.map((x) => sourceHour(x, source)));
     return { view, daily, hourly, src: { ...view, daily, hourly } };
   }
 

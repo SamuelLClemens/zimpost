@@ -70,6 +70,7 @@ Pages Functions do not run locally: test `/api/*` on a Pages preview deploy.
   - 2026-12-23 (owner, form): `docs/MASTER-PLAN.md` is the plan and the order (MP-1 to MP-19); one week of real use after MP-4. New order written 2026-12-27, parts A to I of the same file; approved 2026-12-27 (relayed); no week of use blocks a later slice. Newest order the same day (part J): faster checks second, safety net, evening close and locked backup early; one owner iPhone check when the plan is built (owner, form, same day).
   - 2026-12-23 (owner): calendars stay, with Gmail and Outlook sign-in, and people stay signed in across updates where possible (MP-8b, MP-8c). This overrules the council.
   - 2026-12-23 (owner): weather without a key may send the town, never the exact location, through our server (MP-4). Changed 2027-01-01 (owner, relayed, RING-3): "Add my location" may save and send the phone's position, asked only on tap, rounded to about 1 km on the phone, the exact one never kept or logged.
+  - 2027-01-01 (owner, form, relayed, WX-OPEN): weather works without an app key, capped, with one free D1 database holding daily counts only; `docs/ops.md` section 3.
   - 2026-12-23 (owner): closed-phone reminders may store the phone's notification address and times, never the text; deleted when switched off (MP-12).
   - 2026-12-18: every project has this playbook; the owner has the final say on every decision (global rules).
   - 2026-12-10: D-S11, a PR touching share routes or crypto merges only after an independent security review and the owner's written yes.

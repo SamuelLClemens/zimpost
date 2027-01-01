@@ -336,7 +336,7 @@ def main():
         h.wait_for(cdp, "document.querySelector('.day').textContent.includes('Retreat')", timeout=15)
         c.ok("Retreat" in cdp.value(DAY)["title"] + cdp.value(DAY)["sub"], "a timed event in its third day is still on the line", str(cdp.value(DAY)))
 
-        # A phone without the app key never gets a reading, so the line must not hold room for one.
+        # A phone that is refused (no key, weather switched off) gets no reading, so the line must not keep room for one.
         cdp.value("(async () => { await (await import('/js/lib/secrets.js')).setAppKey(''); return true; })()", wait=True)
         show((35.68, 139.69), "2026-12-17T11:00:00Z", 32400, "&nowx=1")
         c.ok(cdp.value("!document.querySelector('.day').hasAttribute('data-wait')"), "no key: the line holds no empty room")

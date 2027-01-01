@@ -17,7 +17,6 @@ import { sunTimes } from "./sun.js";
 import { weatherKey, sourceHour, asOfNow, describe } from "./weather.js";
 import { makeFmt } from "./wx-ui.js";
 import * as units from "./units.js";
-import { appKey } from "./secrets.js";
 import { dayWeather } from "./daywx-calc.js";
 import { picture, sentence, readout, share, xPct } from "./daywx.js";
 import { savedPlace, weatherPid, weatherHref, skyIcon, readingOf, clockWords, duration, zoneGap, own, gapFor, gapHtml, openSection } from "./day-source.js";
@@ -124,7 +123,7 @@ export function mount(host, { now = () => Date.now(), onModel = null, onHold = n
     const reading = stored && place && stored.key === weatherKey(place) && stored.rec ? stored.rec : null;
     const gapWhy = ready && !reading ? gapFor(place) : null;
     // Keeps the room until the reading is here (stored, or on its way for a new town): the page does not jump.
-    const waiting = !ready || (online && !reading && !gapWhy && !!appKey() && !!place && !!weatherPid(place));
+    const waiting = !ready || (online && !reading && !gapWhy && !!place && !!weatherPid(place));
     for (const el of [host, under]) el?.toggleAttribute("data-wait", waiting);
     wx = null;
     let text = "";

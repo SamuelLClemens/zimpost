@@ -2,8 +2,8 @@
 """Headless Chrome: Today says why there is no weather, at 375 x 812 (WIDTH=320), in the ring and the line looks.
 
 Run: python3 -I scripts/browser/test_weather_why.py   (needs Chrome; SHOTS=dir saves screenshots)
-A made-up place and key and a stand-in weather answer; no network. Checks: with no app key, a refused key (401) and a
-provider fault (502) each look shows its own plain line with a link to the right Settings section, whole, uncovered and
+A made-up place and key and a stand-in weather answer; no network. Checks: without an app key, weather switched off or
+busy (503), a refused key (401) and a provider fault (502) each look shows its own plain line with a link to the right Settings section, whole, uncovered and
 44 px high; the tap lands on that section; temperature off brings no temperature back; a weather card hidden from Home
 says nothing; a working answer shows no line.
 """
@@ -20,10 +20,11 @@ import test_news_screen as news
 import test_ring as ring
 import today_fixture as fx
 
-# sessionStorage.wxfail holds the status every weather call is answered with; empty: the fixture answers.
+# sessionStorage.wxfail holds the fault every weather call is answered with; empty: the fixture answers.
 FAULT = """(() => { const real = window.fetch;
-  window.fetch = async (url, init) => { const s = Number(sessionStorage.getItem('wxfail') || 0);
-    if (s && String(url).startsWith('/api/weather')) return new Response(JSON.stringify({error: s === 401 ? 'unauthorized' : 'fetch_failed'}), {status: s});
+  const FAULTS = {off: [503, 'weather_off'], full: [503, 'weather_full', 'day'], badkey: [401, 'unauthorized'], down: [502, 'fetch_failed']};
+  window.fetch = async (url, init) => { const f = FAULTS[sessionStorage.getItem('wxfail')];
+    if (f && String(url).startsWith('/api/weather')) return new Response(JSON.stringify({error: f[1], retry: f[2]}), {status: f[0]});
     return real(url, init); }; })()"""
 SEE = """((sel) => { const el = document.querySelector(sel); const seen = !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
   const all = document.querySelector('.today-hello').innerText + ' ' + [...document.querySelectorAll('.day-wx')].map((e) => e.innerText).join(' ');
@@ -37,7 +38,7 @@ SEE = """((sel) => { const el = document.querySelector(sel); const seen = !!el &
     sw: document.documentElement.scrollWidth, W}; })"""
 LANDED = """((id) => { const c = document.getElementById(id); if (!c || !c.getClientRects().length) return false; const b = c.getBoundingClientRect();
   return location.hash === '#/settings' && b.top > -2 && b.top < innerHeight / 2 && !c.querySelector('.fold-h[aria-expanded=false]'); })"""
-WANT = {"nokey": ("no app key", "appkey"), "badkey": ("did not accept the app key", "appkey"), "down": ("weather service is not answering", "places")}
+WANT = {"off": ("without an app key is switched off", "appkey"), "full": ("Try again tomorrow", "appkey"), "badkey": ("did not accept the app key", "appkey"), "down": ("weather service is not answering", "places")}
 
 
 def main():
@@ -53,7 +54,7 @@ def main():
             cdp.call("Page.addScriptToEvaluateOnNewDocument", source=src)
         cdp.call("Page.navigate", url=srv.url)
         h.wait_for(cdp, "!!document.querySelector('.qz') || document.querySelectorAll('.wcard').length > 0")
-        cdp.value("sessionStorage.setItem('wxfail', '502')")
+        cdp.value("sessionStorage.setItem('wxfail', 'down')")
         cdp.value(fx.SETUP, wait=True)
         h.settle(cdp, 600, 8000)
         cdp.value(fx.SETUP, wait=True)
@@ -64,9 +65,9 @@ def main():
 
         def today(look, state):
             run(f"(await import('/js/lib/store.js')).set('look', '{look}')")
-            key = "" if state == "nokey" else "k-test"
+            key = "" if state in ("off", "full") else "k-test"
             run(f"const s = await import('/js/lib/secrets.js'); await s.ready(); await s.setAppKey('{key}')")
-            cdp.value("sessionStorage.setItem('wxfail', '%s')" % {"badkey": "401", "down": "502"}.get(state, ""))
+            cdp.value("sessionStorage.setItem('wxfail', '%s')" % state)
             turn[0] += 1
             cdp.call("Page.navigate", url=srv.url + f"?r={turn[0]}#/")
             drawn = ".rg-rows:not([hidden])" if look == "ring" else ".today-hello .day"
@@ -93,7 +94,7 @@ def main():
                 c.ok("No weather reading yet" not in v["all"], f"{look}, {state}: no second, vaguer note", v["all"])
                 cdp.value(f"document.querySelector('{sel[look]} a').click()")
                 c.ok(h.wait_for(cdp, f"{LANDED}('{section}')", timeout=20), f"{look}, {state}: the link lands on Settings, {section}")
-        c.ok(len(set(texts.values())) == 3, "three different reasons", str(texts))
+        c.ok(len(set(texts.values())) == 4, "four different reasons", str(texts))
 
         # The switches. Temperature off: the reason stays, no temperature comes back. Card hidden: nothing is said.
         run("(await import('/js/lib/store.js')).set('ringTemp', false)")
@@ -103,9 +104,9 @@ def main():
         run("(await import('/js/lib/store.js')).remove('ringTemp')")
         run("const l = await import('/js/lib/layout.js'); l.update('c-weather', {hidden: true})")
         for look in ("ring", "line"):
-            today(look, "nokey")
+            today(look, "off")
             v = cdp.value(f"{SEE}('{sel[look]}')")
-            c.ok("no app key" not in v["all"], f"{look}: a hidden weather card says nothing", str(v))
+            c.ok("switched off" not in v["all"], f"{look}: a hidden weather card says nothing", str(v))
         run("const l = await import('/js/lib/layout.js'); l.update('c-weather', {hidden: false})")
 
         # A working answer: no reason, the weather is there.

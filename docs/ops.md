@@ -69,6 +69,12 @@ shows "Update ready" instead.
   client secrets (see `docs/PLAN.md`, decisions 5 and 13a). Never write a value into the
   repository, an issue or chat. A lost secret is replaced by creating a new one at the provider and
   pasting it into Pages; the phones then need the new `APP_KEY`.
+- Weather without an app key (WX-OPEN): D1 database `zimpost-limits`. Set up once: run the whole of `db/open-weather.sql` in its
+  console; bind it in Pages as `LIMITS_DB` for Production only (previews get none, so keyless is off there); redeploy. No secret and
+  no variable. Switch on: `UPDATE open_total SET open_on = 1 WHERE id = 1;`. Switch off (the rollback): the same with `0`.
+  Caps in units (`CAPS` in `functions/_lib/open-guard.js`; forecast 5 without a key, 20 with one; ESTIMATED from the provider's
+  formula): 200 a minute, 1,200 an hour, 6,000 a UTC day for everyone; 300 a day per address. Calls with the app key are counted
+  and never refused. A restore needs only a new database and the same four steps.
 - Sync storage (Cloudflare KV, only after the owner enables sync, slice 17): holds encrypted
   blobs only, so a lost namespace loses the server copy but not the plain data on the devices. Restore:
   create a new namespace, bind it in Pages, and let each device upload again (export and import

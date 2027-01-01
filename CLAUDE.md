@@ -72,7 +72,7 @@ Rollback, restore and running cost: `docs/ops.md`. Daily live check: `.github/wo
   typed on the phone and stored on the device only (`js/lib/store.js`, IndexedDB for pieces).
 - Personal values travel to `/api/*` in a POST body, never a query string.
 - `/api/*` functions: host allowlist, no logging of request bodies, an app-key header checked
-  against `env.APP_KEY`, edge caching of public feeds.
+  against `env.APP_KEY` (weather alone also answers without one, capped), edge caching of public feeds.
 - No new data collection (location, analytics, accounts) without the owner's decision.
 - A calendar link is a secret. Sharing a calendar shares events, never the link.
 - AI text is labelled "AI note, may be wrong". Wikipedia text keeps its attribution.

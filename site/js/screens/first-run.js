@@ -20,7 +20,7 @@ import { FIRST_RUN_TILES } from "../lib/presets.js";
 import { addAll, onlyPicked, parseTickers, checkCalendarLink } from "../lib/quiz-plan.js";
 
 const TOTAL = 4;
-const NEEDS_KEY = ["weather", "stocks", "news"]; // these cards are empty until the app key is in Settings
+const NEEDS_KEY = ["stocks", "news"]; // these cards are empty until the app key is in Settings
 const LABEL = { weather: "firstrun.tile.weather", calendar: "firstrun.tile.calendar", todo: "firstrun.tile.todo", shopping: "firstrun.tile.shopping", stocks: "firstrun.tile.stocks", news: "firstrun.tile.news" };
 
 export function renderFirstRun(root) {
