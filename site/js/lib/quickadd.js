@@ -2,7 +2,8 @@
 // button, and date, time and list fields as the manual fallback (ZP-QUICKADD-2: chips show what was read, and a part
 // that was not read is named before anything is saved). It adds a task to a To-do card's own log piece
 // through the same handle the card uses; it stores nothing else and sends nothing anywhere.
-// mount(root, { alive }) puts the bar at the top of `root`. The bar is left out when there is no live To-do card.
+// mount(root, { alive }) puts the bar at the top of `root`. MP-5a: the same line also adds a shopping item, a note,
+// spending or an event (lib/add-kinds.js); the bar is left out when none of those five cards is live.
 // This file only draws the bar. What it does is in quickadd-live.js, which comes with the first touch of the bar, with a
 // kept draft, or when the page is idle (ENG-1, boot budget): nothing of it is needed to draw Today.
 import * as layout from "./layout.js";
@@ -25,7 +26,7 @@ export const chip = (icon, text, cls = "") => `<span class="qa-chip${cls}">${lin
 
 export function mount(root, { alive = () => true } = {}) {
   const choices = lists();
-  if (!choices.length) return null;
+  if (!layout.cards().some((c) => /^(todo|shopping|notes|budget|calendar)$/.test(c.type) && !c.removed && !c.hidden)) return null;
   const uid = `qa-${++seq}`;
   const form = document.createElement("form");
   form.className = "qa";
@@ -48,7 +49,7 @@ export function mount(root, { alive = () => true } = {}) {
   // Until the working part is here the line shows as it was typed, with no day and its list: never a guess.
   const typed = () => {
     const title = text.value.replace(/\s+/g, " ").trim();
-    if (title) preview.innerHTML = `<span class="qa-title" dir="auto">${esc(title)}</span><span class="qa-chips">${chip("calendar", t("quickadd.noDay"))}${chip("list", choices[Number(pick.value)].name)}</span>`;
+    if (title) preview.innerHTML = `<span class="qa-title" dir="auto">${esc(title)}</span><span class="qa-chips">${chip("calendar", t("quickadd.noDay"))}${choices[0] ? chip("list", choices[Number(pick.value)].name) : ""}</span>`;
     else preview.textContent = t("quickadd.hint");
     preview.classList.toggle("is-read", Boolean(title));
   };
