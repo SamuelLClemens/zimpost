@@ -4,6 +4,7 @@
 Run: python3 -I scripts/browser/test_news_img.py   (needs Chrome; CHROME=path to override; WIDTHS=375,1440; SHOTS=dir saves proof pictures)
 The server side is stood in by a fetch stub (feeds and /api/placepic, no network). The pictures are small real
 multi-colour PNGs made here with zlib; the map files are the real ones in site/data/maps.
+NASA feed (PHOTOS-1): /api/pic stubbed. A credited photo, no picture, a broken picture, a 429 and text-only.
 Fixture: 14 stories name 13 different places (Kenya twice, Ukraine with a disputed area) and one names none.
 Checks (each width, light): every story with a place shows a photo (author, licence, Commons link, "not of the event")
 or a map; the story with no place shows our own drawing; newest first; a null picture falls back to the map; a place asked once, at
@@ -83,6 +84,25 @@ STUB = """(() => {
     const u = String(url);
     const mode = sessionStorage.getItem('zpMode') || '';
     window.__reqs.push([u, init && init.body ? String(init.body) : '']);
+    if (u.startsWith('/api/news') && mode.includes('nasa')) {
+      const titles = %s;
+      const xml = `<?xml version="1.0"?><rss><channel>${titles.map((title, n) => `<item><title>${title}</title><link>https://www.nasa.gov/news-release/s${n}/</link><pubDate>${new Date(Date.now() - (n + 1) * 3600000).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
+      return new Response(JSON.stringify({feeds: [{id: 'nasa-releases', status: 'ok', fetchedAt: Date.now(), xml}]}), {status: 200});
+    }
+    if (u === '/api/pic') {
+      const link = JSON.parse(init.body).link;
+      if (mode.includes('nasa429')) return new Response(JSON.stringify({error: 'rate_limited'}), {status: 429});
+      const head = {'content-type': 'image/jpeg', 'x-pic-credit': encodeURIComponent('NASA/John Kraus')};
+      if (link.endsWith('/s0/')) {
+        const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180;
+        const g = cv.getContext('2d'); g.fillStyle = '#1b2a4a'; g.fillRect(0, 0, 320, 180); g.fillStyle = '#e8e0d0'; g.fillRect(140, 30, 40, 130); g.fillStyle = '#c8502a'; g.fillRect(150, 160, 20, 20);
+        const bytes = Uint8Array.from(atob(cv.toDataURL('image/jpeg').split(',')[1]), (ch) => ch.charCodeAt(0));
+        await new Promise((r) => setTimeout(r, 300));
+        return new Response(bytes, {status: 200, headers: head});
+      }
+      if (link.endsWith('/s2/')) return new Response(new Uint8Array([255, 216, 255, 0, 1, 2]), {status: 200, headers: head});
+      return new Response(JSON.stringify({picture: null}), {status: 200, headers: {'content-type': 'application/json'}});
+    }
     if (u.startsWith('/api/news')) {
       const ids = JSON.parse(init.body).feeds.filter((id) => id === 'bbc-world');
       return new Response(JSON.stringify({feeds: ids.map((id) => ({id, status: 'ok', fetchedAt: Date.now(), xml: rss()}))}), {status: 200});
@@ -114,6 +134,14 @@ SETUP = """(async () => {
   st.set('newsTextOnly', %s);
   st.set('quiz', {state: 'skipped', at: Date.now()});
   return true;
+})()"""
+
+NASA_ITEMS = ["The Artemis rocket rolls out to the pad", "Engineers test a new parachute", "A picture that arrives broken", "Satellites watch floods in Kenya"]
+
+NASA_CARD = """(async () => {
+  const layout = await import('/js/lib/layout.js');
+  const card = layout.cards().find((c) => c.type === 'news') || layout.add('news');
+  return !!layout.update(card.cid, {config: {feeds: ['nasa-releases']}});
 })()"""
 
 STATES = "[...document.querySelectorAll('.nws-slot')].map((s) => s.dataset.state)"
@@ -250,6 +278,45 @@ def main_checks(cdp, srv, c, width, dark, shots):
         shot(cdp, Path(shots) / f"news-img-{width}-{'dark' if dark else 'light'}.jpg")
 
 
+def nasa_checks(cdp, srv, c, width, dark, shots):
+    """PHOTOS-1: NASA's own photo with its credit; every failure shows the drawing, photo or map as before."""
+    go(cdp, srv, "nasa", tag="m")
+    c.ok(cdp.value(NASA_CARD, wait=True) is True, "NASA: the news card follows the NASA feed")
+    c.ok(bool(go(cdp, srv, "nasa", tag="p")), "NASA: stories show")
+    cdp.value("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))", wait=True)
+    base = cdp.value("window.__clsNow()")
+    size = "[...document.querySelectorAll('.nws-slot')].map((s) => [Math.round(s.getBoundingClientRect().width), Math.round(s.getBoundingClientRect().height)])"
+    before = cdp.value(size)
+    scroll_through(cdp, 300)
+    c.ok(bool(filled(cdp)), "NASA: every slot is filled", str(cdp.value(STATES)))
+    cdp.sleep(500)
+    shift = cdp.value("window.__clsNow()") - base
+    c.ok(shift <= 0.001 and cdp.value(size) == before, "NASA: no layout shift and every box keeps its size", f"{shift:.4f} {before}")
+    states = cdp.value(STATES)
+    c.ok(states[:3] == ["photo", "drawn", "drawn"] and len(states) == 4 and states[3] in ("photo", "map"), "NASA: photo, no picture, broken picture, place fallback", str(states))
+    got = cdp.value("""(() => { const li = document.querySelector('.nws-story'); const a = li.querySelector('.nws-cap a'); return [li.querySelector('.nws-cap').textContent, a && a.href, a && a.rel, li.querySelector('.nws-slot img').src.slice(0, 23), li.querySelector('.nws-slot img').naturalWidth, a && getComputedStyle(a, '::after').height]; })()""")
+    c.ok(got == ["Photo: NASA/John Kraus", "https://www.nasa.gov/news-release/s0/", "noopener noreferrer", "data:image/jpeg;base64,", 320, "44px"], "NASA: the credit is shown, linked to the story, 44 px tap area", str(got))
+    sent = cdp.value("window.__reqs.filter((r) => r[0] === '/api/pic').map((r) => r[1])")
+    c.ok(len(sent) == 4 and all(list(json.loads(b)) == ["link"] and json.loads(b)["link"].startswith("https://www.nasa.gov/news-release/") for b in sent), "NASA: only the story link is sent, once per story", str(sent))
+    foreign = cdp.value("performance.getEntriesByType('resource').map((e) => new URL(e.name).origin).filter((o) => o !== location.origin && o !== 'null')")
+    c.ok(foreign == [] and cdp.value("window.__reqs.every((r) => new URL(r[0], location.href).origin === location.origin || r[0].startsWith('data:'))") is True, "NASA: 0 requests to another origin", str(foreign))
+    c.ok(cdp.value("document.documentElement.scrollWidth <= window.innerWidth") is True, "NASA: no sideways scroll")
+    errs = cdp.value("window.__errs")
+    c.ok(not errs, "NASA: no console or CSP error", str(errs))
+    if shots:
+        cdp.value("window.scrollTo(0, 0); true")
+        h.settle(cdp, 300, 8000)
+        shot(cdp, Path(shots) / f"news-nasa-{width}-{'dark' if dark else 'light'}.jpg")
+    go(cdp, srv, "nasa429", tag="q")
+    scroll_through(cdp, 300)
+    c.ok(bool(filled(cdp)) and "photo" not in cdp.value(STATES)[:3], "NASA 429: every story still shows a drawing or map", str(cdp.value(STATES)))
+    n = cdp.value("window.__reqs.filter((r) => r[0] === '/api/pic').length")
+    c.ok(n <= 2, "NASA 429: the queue stops", str(n))
+    go(cdp, srv, "nasa", text_only=True, tag="u")
+    scroll_through(cdp, 200)
+    c.ok(cdp.value("window.__reqs.filter((r) => r[0] === '/api/pic').length + document.querySelectorAll('.nws-slot, img').length") == 0, "NASA text-only: nothing asked, no picture")
+
+
 def run(width, dark, shots, full):
     tmp = tempfile.mkdtemp(prefix="zp-newsimg-")
     c = h.Checks(f"news-img-{width}{'-dark' if dark else ''}")
@@ -261,7 +328,7 @@ def run(width, dark, shots, full):
             cdp.call("Emulation.setSafeAreaInsetsOverride", insets={"top": 47, "bottom": 34, "left": 0, "right": 0})
         cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
         cdp.call("Log.enable")
-        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=STUB % (json.dumps(PICS), json.dumps(ITEMS)))
+        cdp.call("Page.addScriptToEvaluateOnNewDocument", source=STUB % (json.dumps(PICS), json.dumps(ITEMS), json.dumps(NASA_ITEMS)))
         cdp.call("Page.navigate", url=srv.url)
         main_checks(cdp, srv, c, width, dark, shots)
         if full:
@@ -315,6 +382,7 @@ def run(width, dark, shots, full):
             pp = len(cdp.value("window.__pp"))
             cdp.sleep(500)
             c.ok(cdp.value("document.querySelectorAll('.nws-slot, img').length") == 0 and len(cdp.value("window.__pp")) == pp, "turning text-only on again removes the pictures and asks for no more")
+        nasa_checks(cdp, srv, c, width, dark, shots)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

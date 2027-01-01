@@ -262,6 +262,11 @@ The owner checks the real iPhone once, when the plan is built: installed, offlin
 - **Done when:** each source has a written limit from `docs/sources-register.md`; old data shows its age; no source is called more often than its limit; no reload while something is being typed.
 - **Proof (375 px):** return after 5 minutes, 1 hour and 1 day; provider down; offline.
 
+### PHOTOS-1 NASA photos (built 2026-12-31)
+- **Goal:** a NASA story shows NASA's own photo with its credit, through our server.
+- **Done when:** a real photo with its credit on a Pages preview, light and dark; no layout shift; no third-party request from the phone; forced failures show the drawing or map; `check.py` green; security review passed.
+- **Open:** preview check, iPhone check, security review. Design: `docs/news-design.md` 5.3a.
+
 ### 22. RING-2 The 3D ring trial
 - **Goal:** find out whether a realistic ring is better than the flat one, before building it.
 - **Tools:** Blender 4.5 without a window READY; oxipng READY; WebP through headless Chrome READY; fresh critic READY. Own local picture generation is a GAP on this Mac.

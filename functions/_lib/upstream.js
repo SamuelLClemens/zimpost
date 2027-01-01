@@ -1,4 +1,4 @@
-// Fetching from the outside for /api/news and /api/places: https only, a host check on EVERY hop
+// Fetching from the outside for /api/news, /api/places, /api/pic and others: https only, a host check on EVERY hop
 // (redirects are followed by hand), one 8 second timeout for the whole fetch, a hard size cap, and
 // a generic User-Agent that names no person and no project detail. Nothing here logs anything.
 export const TIMEOUT_MS = 8000;
@@ -37,10 +37,10 @@ function decode(bytes, type) {
   return new TextDecoder().decode(bytes);
 }
 
-// Fetches `link`. `allowed(url)` is asked about the first URL and about every redirect target.
-// Returns { status, text } for any answer that is not a redirect, or { error } with one of
-// "not_allowed", "fetch_failed", "too_big".
-export async function fetchText(link, allowed, { accept = "*/*", max = MAX_BYTES, timeout = TIMEOUT_MS, headers = null } = {}) {
+// Follows `link` by hand. `allowed(url)` is asked about the first URL and about every redirect target.
+// `read(response)` turns the first answer that is not a redirect into the result. Returns that result, or
+// { error } with "not_allowed" or "fetch_failed".
+async function follow(link, allowed, { accept, timeout, headers }, read) {
   let url;
   try { url = new URL(link); } catch (err) { return { error: "not_allowed" }; }
   if (!plain(url) || !allowed(url)) return { error: "not_allowed" };
@@ -58,10 +58,7 @@ export async function fetchText(link, allowed, { accept = "*/*", max = MAX_BYTES
         if (!plain(url) || !allowed(url)) return { error: "not_allowed" };
         continue;
       }
-      if (!res.body) return { status: res.status, text: "" };
-      const bytes = await readCapped(res, max);
-      if (bytes === null) return { error: "too_big" };
-      return { status: res.status, text: decode(bytes, res.headers.get("content-type")) };
+      return await read(res);
     }
     return { error: "fetch_failed" };
   } catch (err) {
@@ -69,6 +66,58 @@ export async function fetchText(link, allowed, { accept = "*/*", max = MAX_BYTES
   } finally {
     clearTimeout(stop);
   }
+}
+
+// Returns { status, text } for any answer that is not a redirect, or { error } with one of
+// "not_allowed", "fetch_failed", "too_big".
+export function fetchText(link, allowed, { accept = "*/*", max = MAX_BYTES, timeout = TIMEOUT_MS, headers = null } = {}) {
+  return follow(link, allowed, { accept, timeout, headers }, async (res) => {
+    if (!res.body) return { status: res.status, text: "" };
+    const bytes = await readCapped(res, max);
+    if (bytes === null) return { error: "too_big" };
+    return { status: res.status, text: decode(bytes, res.headers.get("content-type")) };
+  });
+}
+
+// The same rules for a binary answer: { status, type, bytes } or { error }. https only, the host check on
+// every hop, and a size cap that holds for the declared length and again while the body is read.
+export function fetchBytes(link, allowed, { accept = "*/*", max, timeout = TIMEOUT_MS } = {}) {
+  return follow(link, allowed, { accept, timeout }, async (res) => {
+    const type = String(res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (Number(res.headers.get("content-length")) > max) return { error: "too_big" };
+    if (!res.body) return { status: res.status, type, bytes: new Uint8Array(0) };
+    const bytes = await readCapped(res, max);
+    return bytes === null ? { error: "too_big" } : { status: res.status, type, bytes };
+  });
+}
+
+// The edge cache for binary answers, with refusals kept too. get: { type, bytes }, { refused: true } or null.
+export function bytesCache() {
+  const cache = typeof caches !== "undefined" && caches.default ? caches.default : null;
+  return {
+    async get(key, ttlMs) {
+      if (!cache) return null;
+      try {
+        const hit = await cache.match(new Request(key));
+        if (!hit || !(Date.now() - Number(hit.headers.get("x-fetched-at")) < ttlMs)) return null;
+        if (hit.headers.get("x-refused")) return { refused: true };
+        return { type: hit.headers.get("content-type"), bytes: new Uint8Array(await hit.arrayBuffer()) };
+      } catch (err) {
+        return null;
+      }
+    },
+    // value: { type, bytes }, or null for a refusal.
+    async put(key, value, ttlSeconds) {
+      if (!cache) return;
+      try {
+        const headers = { "cache-control": `public, max-age=${ttlSeconds}`, "x-fetched-at": String(Date.now()) };
+        if (value) headers["content-type"] = value.type; else headers["x-refused"] = "1";
+        await cache.put(new Request(key), new Response(value ? value.bytes : "", { headers }));
+      } catch (err) {
+        // Not cached: the next request fetches again.
+      }
+    },
+  };
 }
 
 // SHA-256 as hex, for cache keys that must not hold what the owner typed.

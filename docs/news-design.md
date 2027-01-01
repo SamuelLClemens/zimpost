@@ -140,6 +140,8 @@ Tapping the outlet name opens a small sheet:
 - No outlet logos. BBC's RSS terms ask for attribution and do not allow use of the logo [F1];
   the other outlets are treated the same way until legal answers.
 - Publisher images (`media:thumbnail`, `socialimage`) are **off** by default (owner choice 4).
+  One exception (PHOTOS-1, 2026-12-31): NASA's own photo with a NASA story, under the rules of 5.3a. No
+  other outlet's picture and no logo is shown.
 
 ## 2. Verification (part b)
 
@@ -267,6 +269,21 @@ news, notes and calendar together. Not part of these slices.
 - Whole-word, case-sensitive match on the original headline and summary.
 - GDELT `sourcecountry` is where the outlet is based, not where the story happens, so it is not
   used for places.
+
+### 5.3a NASA photos (PHOTOS-1)
+- The phone sends `POST /api/pic` with the story link only, never a picture address. The server finds the story in
+  the NASA feed it parsed and picks the picture and the credit there.
+- Fail closed. A picture needs its own credit to be exactly "NASA", "NASA/<NASA centre>" or "NASA/<staff
+  photographer>" from the checked list in `pic.js` (empty until a name is proven, `docs/sources-register.md` D2),
+  with no partner, company or copyright marker in the caption or alternative text. "JPL-Caltech" is refused. No credit, no photo. The credit shown is the feed's own text.
+- Skipped: APOD, award stories, portraits, tables and charts. First qualifying landscape JPEG only.
+- Exact hosts `assets.science.nasa.gov`, `www.nasa.gov`, `images-assets.nasa.gov`; https; every redirect checked;
+  at most 600 KB; kept at the edge for 24 hours under a digest of the address, refusals too.
+- On the phone: shares the queue of place photos (10 a screen, two at once, stop on 429), shown as a data URL, the
+  CSP unchanged. Any failure shows the place photo, map or drawing in the same box. Text-only asks for nothing.
+- Expect few qualifying photos (1 of 10 in the feed read on 2026-12-31).
+- Any other "NASA/Name" is refused, so an outside or contractor photographer credited that way gets no picture.
+  Residual risk: a picture by another party that the feed credits only "NASA" cannot be told apart.
 
 ### 5.3 The sheet
 Superseded on 2026-12-08 by part 14: the map is drawn by Zimpost from Natural Earth shapes and
@@ -769,12 +786,12 @@ slice 9b. If it fails, slice 9b records the number and option B becomes an owner
 | T1 | The server is used as an open proxy | Feed id allowlist, host allowlist, app key, POST only, size cap |
 | T2 | Personal values (places, searches) in URLs or logs | POST bodies only to Zimpost; no body logging; check.py secrets guard |
 | T3 | Search terms reach GDELT | Only on "Search all news"; first-use note; owner choice 7 can turn it off |
-| T4 | Hostile feed content (script, tracking pixels, bad links) | `DOMParser`, `textContent` only, no `innerHTML`; links must be https and on the outlet's own domain |
+| T4 | Hostile feed content (script, tracking pixels, bad links) | `DOMParser`, `textContent` only, no `innerHTML`; links must be https and on the outlet's own domain. NASA photos are picked on the server with a regular expression, exact hosts and a fail-closed credit check (5.3a) |
 | T5 | A fake feed pretends to be an outlet | Feeds come only from the catalogue URLs; the label sheet shows the feed URL host |
 | T6 | "Reported by N" read as "true" | Wording in 2.4; no "verified" word anywhere; wire copies count once (6c.3) |
 | T7 | AI text read as fact | AI off by default; label "AI note, may be wrong" |
 | T8 | Rights of outlets and photographers | Safe default (1.4); credits on every image; section 11 |
-| T9 | Third-party tracking through images or audio | Publisher images off; no outlet scripts. Superseded 2026-12-08: nothing loads from a third-party host (14.4, T20) |
+| T9 | Third-party tracking through images or audio | Publisher images off (NASA photos come through the server, 5.3a); no outlet scripts. Superseded 2026-12-08: nothing loads from a third-party host (14.4, T20) |
 | T13 | A future Content Security Policy blocks maps or photos | Superseded 2026-12-08: the CSP in `site/_headers` exists and stays strict; maps are self-drawn and photos arrive as data URLs (14.4) |
 | T10 | Stories, saved items and preferences lost when Safari clears storage | Stories are re-fetchable; saved items are not, so: `navigator.storage.persist()` on the first save, "Export saved" (Markdown and JSON) with import, additive storage changes only, never lost by an update (6a.2); `news.prefs`, `news.saved` and `news.threads` are normal pieces under the PLAN 9.4 storage and sync rules; Safari eviction risk per [P15] |
 | T11 | Voice note audio leaves the phone | Recording stays in the piece; keyboard dictation is the owner's iOS setting |
@@ -1049,7 +1066,7 @@ Cost is free for everything chosen. Nothing here needs an account unless it says
      in the United States", with credit to NASA and a check for third-party credit on each image
      [R2].
   3. The country map from W2, always available.
-- Publisher photos from the feeds stay **off** (section 13 choice 4, 2026-12-03). If the owner
+- Publisher photos from the feeds stay **off** (section 13 choice 4, 2026-12-03), except NASA's own (5.3a). If the owner
   picks N-4 B after legal item 16, they come through the server too, never straight to the phone.
 - Rejected:
   - Unsplash requires that "image URLs returned by the API to be directly used or embedded",

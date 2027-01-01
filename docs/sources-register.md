@@ -74,6 +74,30 @@ shows "unverified" for any ownership line not backed by this register.
 | R35 | Place photo and summary text from Wikipedia and Wikimedia Commons, credited, CC BY-SA | [Feed API docs](https://api.wikimedia.org/wiki/Feed_API); [CC BY-SA 4.0 text](https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License); [Featured articles](https://en.wikipedia.org/wiki/Wikipedia:Featured_articles) | 3 links for the terms. Each photo's own licence is read per file at runtime (not a register fact) |
 | R36 | "Daily" Wikipedia featured item (`/api/daily`) | [Feed API](https://api.wikimedia.org/wiki/Feed_API); [Featured articles](https://en.wikipedia.org/wiki/Wikipedia:Featured_articles); [Feed endpoint, 2026-12-08](https://api.wikimedia.org/feed/v1/wikipedia/en/featured/2026/12/08) | 3 links. Spot-check 2026-12-09: the endpoint answered HTTP 200 without a key |
 
+## D2. NASA news photos (PHOTOS-1, code: `functions/api/pic.js`)
+
+Not counted in the totals above. **ESTIMATED**: NASA's media guidelines
+([NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)) say NASA
+material is generally not subject to copyright in the United States, that third-party material keeps its own
+rights, and that logos and images of identifiable people carry extra limits. The page was not re-read in this
+slice and no second or third source was read. The app therefore shows a picture only with a NASA credit (rules in
+`docs/news-design.md` 5.3a).
+
+Staff photographers (`NASA/<name>` credit), checked 2027-01-01 by web search; several pages were read only as
+search summaries. A name needs 3 sources, one on nasa.gov, that agree the person is a NASA employee. **No name
+passes, so the list is empty.** A "NASA photographer" title proves nothing: NASA Johnson has had both civil servant
+and contractor photographers ([NASA podcast](https://www.nasa.gov/podcasts/houston-we-have-a-podcast/nasa-photographers)).
+
+| Name | Result and reason | Sources |
+|---|---|---|
+| Bill Ingalls | Rejected: contract photographer | [NASA APPEL](https://appel.nasa.gov/podcast/episode-147-nasa-photography-visual-storytelling); [National Geographic](https://www.nationalgeographic.com/science/article/best-space-pictures-by-bill-ingalls-nasa-photographer); [Space.com](https://www.space.com/bill-ingalls-nasa-photographer) |
+| Aubrey Gemignani | Rejected: named with contractor Mori Associates | [NASA](https://www.nasa.gov/image-article/photo-archivist-photographer-aubrey-gemignani) |
+| Joel Kowsky | Rejected: only photo credits found, employer not stated | none states it |
+| Keegan Barber | Rejected: only photo credits found, employer not stated | none states it |
+| Robert Markowitz, James Blair, Bill Stafford, David DeHoyos, Helen Arase Vargas, Luna Posadas Nava, Morgan Gridley | Rejected: title "NASA Photographer" only, civil servant or contractor not stated | [NASA Johnson](https://www.nasa.gov/centers-and-facilities/johnson/behind-the-lens-meet-nasa-johnsons-photographers/) |
+| Josh Valcarcel | Rejected: former photographer, status not stated | same page |
+| Bridget Caswell | Rejected: Glenn photo credits only, employer not stated | none states it |
+
 ## E. Weather (code: `functions/api/weather.js`, Open-Meteo, no key)
 
 | Id | Fact shipped | Sources (links) | Status |
