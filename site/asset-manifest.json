@@ -1,5 +1,5 @@
 {
- "version": "c7183d6ea6",
+ "version": "fef778fabd",
  "files": {
   "index.html": "36bec93951be",
   "sw.js": "4be8185d6140",
@@ -17,7 +17,7 @@
   "css/lists.css": "1ac7f2f67928",
   "css/meals.css": "96674cbfe29a",
   "css/mycal.css": "a4f6db0b6a90",
-  "css/news-media.css": "dc3229cb6018",
+  "css/news-media.css": "28921e979c45",
   "css/news.css": "269241c6f30e",
   "css/people.css": "079d41fc50f2",
   "css/postmark.css": "c5c4c058f243",
@@ -94,7 +94,7 @@
   "js/lib/news-group.js": "791abe1c736e",
   "js/lib/news-label.js": "d19fd399e0f2",
   "js/lib/news-map.js": "0b50eb8ff334",
-  "js/lib/news-pics.js": "1801fd44ebd5",
+  "js/lib/news-pics.js": "0c89ae5444fa",
   "js/lib/news-rank.js": "eb8c4a00b84a",
   "js/lib/news-saved-ui.js": "bcfb26364bed",
   "js/lib/news-saved.js": "739badab89b8",
@@ -147,7 +147,7 @@
   "js/lib/stocks-note.js": "0a01277b3c48",
   "js/lib/storage-card.js": "71e09ae698f5",
   "js/lib/store.js": "82d09fa47767",
-  "js/lib/sun-dark.js": "ead07f361bcb",
+  "js/lib/sun-dark.js": "6d1d6864c927",
   "js/lib/sun.js": "025991baa8f7",
   "js/lib/today-close.js": "932b590fb162",
   "js/lib/today-day.js": "1985f15fce01",

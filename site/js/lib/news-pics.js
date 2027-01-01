@@ -127,21 +127,51 @@ export function createQueue(fetchOne, opts = {}) {
   };
 }
 
-// ---- our own drawings (DS-2B): static shapes from this file only; colours come from news-media.css ----
+// ---- our own drawings (DS-2B, TEAM-ART): original, static shapes from this file only. Colours are SVG attributes,
+// so they are the same in light and dark (news-media.css dims them a little in dark). No gradient, clip or id: one
+// screen holds many copies of the same drawing. ----
 
 const SHAPES = {
-  globe: '<circle class="d-fill" cx="80" cy="45" r="30"/><path class="d-line" d="M50 45h60M80 15c-22 17-22 43 0 60M80 15c22 17 22 43 0 60M56 28h48M56 62h48"/><circle class="d-dot" cx="119" cy="22" r="6"/>',
-  science: '<circle class="d-dot" cx="80" cy="45" r="8"/><ellipse class="d-line" cx="80" cy="45" rx="40" ry="14"/><ellipse class="d-line" cx="80" cy="45" rx="40" ry="14" transform="rotate(60 80 45)"/><ellipse class="d-line" cx="80" cy="45" rx="40" ry="14" transform="rotate(120 80 45)"/>',
-  paper: '<rect class="d-fill" x="48" y="17" width="64" height="56" rx="6"/><path class="d-line" d="M58 30h44M58 42h18M58 52h18M58 62h44"/><rect class="d-dot" x="82" y="39" width="20" height="16" rx="3"/>',
+  globe: '<rect width="320" height="200" fill="#DCEEF6"/>'
+    + '<path fill="#fff" d="M36 58a16 16 0 0 1 28-8a20 20 0 0 1 34 10q0 8-10 8H46q-12 0-10-10ZM224 160a14 14 0 0 1 24-8a18 18 0 0 1 32 8q1 9-9 9h-37q-12 0-10-9Z"/>'
+    + '<ellipse cx="160" cy="186" rx="62" ry="6" fill="#0F1420" opacity=".12"/><circle cx="160" cy="102" r="74" fill="#2B6CC4"/>'
+    + '<path fill="#5FB36A" d="M102 60L130 40L158 46L150 68L128 74L134 94L112 100L92 84ZM132 112L156 106L170 122L154 142L148 168L132 148ZM184 40L208 50L230 82L216 96L196 88L200 70ZM190 114L214 108L227 128L208 150L188 136Z"/>'
+    + '<g fill="none" stroke="#fff" stroke-width="1.5" opacity=".45"><ellipse cx="160" cy="102" rx="32" ry="74"/><path d="M160 28V176M86 102H234M97 64H223M97 140H223"/></g>'
+    + '<path fill="#0B2A5B" opacity=".2" d="M212.3 49.7A74 74 0 0 1 107.7 154.3A92 92 0 0 0 212.3 49.7Z"/>'
+    + '<ellipse cx="160" cy="102" rx="112" ry="30" transform="rotate(-16 160 102)" fill="none" stroke="#D45F00" stroke-width="2.5" stroke-dasharray="190 150 240 0"/>'
+    + '<path fill="#D45F00" d="M262 66l22-12-9 24-4-8Z"/>',
+  science: '<rect width="320" height="200" fill="#171E4C"/><path fill="#252763" d="M0 62Q160 44 320 70V200H0Z"/><path fill="#352F76" d="M0 106Q170 86 320 112V200H0Z"/><path fill="#453787" d="M0 136Q150 120 320 134V200H0Z"/>'
+    + '<g fill="#FFF3D6"><circle cx="44" cy="28" r="1.6"/><circle cx="54" cy="60" r="1"/><circle cx="90" cy="22" r="1.2"/><circle cx="128" cy="48" r="1.8"/><circle cx="206" cy="22" r="1"/><circle cx="286" cy="92" r="1.2"/><circle cx="38" cy="104" r="1.1"/><circle cx="164" cy="18" r="1"/><circle cx="212" cy="88" r="1.5"/></g>'
+    + '<circle cx="244" cy="46" r="24" fill="#FFE3A1"/><g fill="#EBC97A"><circle cx="236" cy="40" r="5"/><circle cx="253" cy="55" r="3.5"/></g>'
+    + '<ellipse cx="244" cy="46" rx="44" ry="12" transform="rotate(-20 244 46)" fill="none" stroke="#6EC1FF" stroke-width="1.5" stroke-dasharray="3 5"/>'
+    + '<path fill="#2A2560" d="M0 164Q70 128 150 158T320 146V200H0Z"/><path fill="#D9DCEB" d="M84 150V112H176V150Z"/><path fill="#F4F5FB" d="M80 114A50 46 0 0 1 180 114Z"/><path fill="#C3C7DF" d="M130 68A50 46 0 0 1 180 114H150Q150 86 130 68Z"/>'
+    + '<path fill="#F58220" d="M126 100L178 58L190 72L138 112Z"/><path fill="#FFB266" d="M175 55L184 48L198 65L190 72Z"/><rect x="118" y="126" width="22" height="24" rx="11" fill="#2A2560"/>'
+    + '<path fill="#17153A" d="M0 184Q90 150 190 178T320 172V200H0Z"/>',
+  paper: '<rect width="320" height="200" fill="#EEE8F8"/><circle cx="262" cy="50" r="26" fill="#FFD77A"/>'
+    + '<rect y="162" width="320" height="38" fill="#C9935F"/><rect y="162" width="320" height="6" fill="#B07B4A"/>'
+    + '<ellipse cx="134" cy="170" rx="100" ry="8" fill="#0F1420" opacity=".14"/>'
+    + '<g transform="rotate(-5 134 104)"><rect x="58" y="40" width="152" height="126" rx="6" fill="#C3C7DF"/><rect x="50" y="34" width="152" height="128" rx="6" fill="#FFFDF7"/>'
+    + '<rect x="62" y="46" width="128" height="14" rx="3" fill="#141B45"/><path stroke="#D45F00" stroke-width="3" d="M62 68H190"/>'
+    + '<rect x="62" y="78" width="66" height="52" rx="4" fill="#A9D8EE"/><circle cx="110" cy="92" r="8" fill="#F2B632"/><path fill="#3FA796" d="M62 130V114q18-18 34 0q16-14 32-2v18Z"/>'
+    + '<path fill="none" stroke="#8C89A6" stroke-width="4" stroke-linecap="round" d="M138 81h50M138 93h50M138 105h38M138 117h50M138 128h30M64 141h122M64 151h92"/></g>'
+    + '<path fill="none" stroke="#00796B" stroke-width="8" d="M268 128q22 0 18 17t-24 15"/><path fill="#3FA796" d="M222 116h48v34q0 20-24 20t-24-20Z"/><path fill="#00796B" d="M254 116h16v34q0 18-18 20q10-8 10-24Z"/><ellipse cx="246" cy="116" rx="24" ry="6" fill="#5A3A22" stroke="#7FC7B8" stroke-width="3"/>'
+    + '<path fill="none" stroke="#8C89A6" stroke-width="4" stroke-linecap="round" opacity=".6" d="M236 102q-9-10 0-20t0-18M256 100q-8-9 0-17t0-14"/>',
+  business: '<rect width="320" height="200" fill="#FBEFD9"/><path stroke="#EBDAB8" stroke-width="1.5" d="M0 60H320M0 100H320M0 140H320"/>'
+    + '<rect x="40" y="128" width="34" height="42" rx="5" fill="#7FC7B8"/><rect x="62" y="128" width="12" height="42" rx="5" fill="#0F1420" opacity=".12"/><rect x="86" y="104" width="34" height="66" rx="5" fill="#3FA796"/><rect x="108" y="104" width="12" height="66" rx="5" fill="#0F1420" opacity=".12"/>'
+    + '<rect x="132" y="112" width="34" height="58" rx="5" fill="#7FC7B8"/><rect x="154" y="112" width="12" height="58" rx="5" fill="#0F1420" opacity=".12"/><rect x="178" y="74" width="34" height="96" rx="5" fill="#00796B"/><rect x="200" y="74" width="12" height="96" rx="5" fill="#0F1420" opacity=".12"/>'
+    + '<path fill="none" stroke="#D45F00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M34 106L100 78L146 88L232 38"/><path fill="#D45F00" d="M214 30L244 30L238 59Z"/>'
+    + '<g fill="#F2B632" stroke="#9C6A00" stroke-width="2"><ellipse cx="258" cy="164" rx="30" ry="10"/><ellipse cx="258" cy="152" rx="30" ry="10"/><ellipse cx="258" cy="140" rx="30" ry="10"/><ellipse cx="258" cy="128" rx="30" ry="10"/></g>'
+    + '<rect y="170" width="320" height="30" fill="#0F1420"/>',
 };
 const GLOBE = ["world", "top", "europe", "asia", "africa", "middle east", "us and canada", "latin america", "uk", "national"];
 export function drawnKind(feedId) {
   const f = byId(feedId);
   const topic = f ? f.topic : "";
   if (GLOBE.includes(topic)) return "globe";
-  return /science|health|climate|environment|tech|space/.test(topic) ? "science" : "paper";
+  if (/science|health|climate|environment|tech|space/.test(topic)) return "science";
+  return /business|econom|money|market/.test(topic) ? "business" : "paper";
 }
-export const drawnSvg = (kind) => `<svg class="nws-draw" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${SHAPES[kind] || SHAPES.paper}</svg>`;
+export const drawnSvg = (kind) => `<svg class="nws-draw" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${SHAPES[kind] || SHAPES.paper}</svg>`;
 
 // ---- markup (strings only; every value goes through esc by the caller's template) ----
 
