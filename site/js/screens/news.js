@@ -14,7 +14,7 @@ import * as secrets from "../lib/secrets.js";
 import { esc } from "../lib/dom.js";
 import { once, stamp, isFresh, ageText } from "../lib/fresh.js";
 import { t } from "../lib/i18n.js";
-import { DEFAULT_FEEDS, byId } from "../lib/news-sources.js";
+import { chosenFeeds, byId } from "../lib/news-sources.js";
 import { parse } from "../lib/news-feed.js";
 import { group } from "../lib/news-group.js";
 import { search } from "../lib/news-search.js";
@@ -43,9 +43,8 @@ export function render(root) {
   root.dataset.screen = "news";
   const styled = folds.loadStyle();
   const card = newsCard();
-  const cfg = card && card.config && Array.isArray(card.config.feeds) ? card.config.feeds : DEFAULT_FEEDS;
-  const wanted = cfg.filter((id) => byId(id)).slice(0, MAX_FEEDS);
-  const st = { tab: "top", textOnly: store.get("newsTextOnly") === true, stories: [], per: {}, q: "", at: 0, busy: true, error: "", saved: [], detail: "", pics: {}, index: null, maps: new Set(), files: {} };
+  const wanted = chosenFeeds(card && card.config && card.config.feeds).slice(0, MAX_FEEDS);
+  const st = { tab: "top", textOnly: store.get("newsTextOnly") === true, stories: [], per: {}, q: "", at: 0, busy: true, error: "", saved: [], hidden: [], detail: "", pics: {}, index: null, maps: new Set(), files: {} };
 
   root.innerHTML = `<div class="nws"><header class="nws-head"><a class="btn-quiet" href="#/">${esc(t("news.home"))}</a><h2 class="nws-name">${esc(t("news.title"))}</h2><button class="btn-quiet nws-text" type="button" aria-pressed="false">${esc(t("news.textOnly"))}</button></header><nav class="nws-tabs" aria-label="${esc(t("news.sectionsLabel"))}"></nav><div class="nws-col"><form class="nws-search" role="search" autocomplete="off"><label class="nw-sr" for="nws-q">${esc(t("news.search.label"))}</label><input id="nws-q" type="search" maxlength="80" placeholder="${esc(t("news.search.label"))}" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false"></form><div class="nws-main"></div></div><aside class="nws-detail" aria-label="${esc(t("news.detailLabel"))}"></aside></div>`;
   const wrap = root.querySelector(".nws");
@@ -59,7 +58,9 @@ export function render(root) {
   // Places with the same name share one heading (the first one's id), so they fold together.
   const placeShut = (p, shut) => shut.has(`places:${places.towns().find((x) => x.name.toLowerCase() === p.name.toLowerCase()).id}`);
   // Search works only on the stories already loaded on this phone (news-search.js is pure: no network, no storage).
-  const shown = () => (st.q.trim() ? search(st.stories, { q: st.q }) : st.stories);
+  // Outlets the person hid on the News card stay hidden here too.
+  const visible = () => st.stories.filter((s) => { const f = byId(s.feed); return !f || !st.hidden.includes(f.key); });
+  const shown = () => (st.q.trim() ? search(visible(), { q: st.q }) : visible());
   const groups = () => rank.newest(group(shown(), { places: names() }), rank.emptyPrefs());
   // The end of the list: the end line, when it was fetched, and the Refresh button (a button, never a pull gesture).
   const when = (at) => (Date.now() - at < 86400000 ? clock(at) : ageText(at));
@@ -83,6 +84,7 @@ export function render(root) {
     return r && r.picture ? r.picture : null;
   });
   let indexReady = Promise.resolve();
+  let prefsReady = Promise.resolve();
   let picCtl = null;
   const slotInfo = new Map();
   // Each story's picture slot for this paint: undefined (text-only), "plain" (no place index), "none" (names no
@@ -229,7 +231,7 @@ export function render(root) {
       st.error = ERRORS[err && err.code] || GENERIC;
     }
     useKept();
-    await Promise.all([indexReady, styled]);   // the first paint of the stories knows each picture slot and heading size, so nothing jumps
+    await Promise.all([indexReady, styled, prefsReady]);   // the first paint of the stories knows each picture slot and heading size, so nothing jumps
     st.busy = false;
     if (root.isConnected) { paint(); loadPics(); }
   }
@@ -269,8 +271,9 @@ export function render(root) {
     try {
       const d = await pieces.handle(card.pieceId || `p-${card.cid}`, "news", "doc").read();
       st.saved = Array.isArray(d && d.saved) ? d.saved : [];
+      st.hidden = rank.normalise(d && d.prefs).hidden;
     } catch (err) { st.saved = []; }
-    if (root.isConnected && st.tab === "saved") paint();
+    if (root.isConnected && (st.tab === "saved" || (st.hidden.length && !st.busy))) paint();
   }
 
   wrap.addEventListener("click", (e) => {
@@ -304,7 +307,7 @@ export function render(root) {
   window.addEventListener("online", onBack);
 
   paint();
-  loadSaved();
+  prefsReady = loadSaved();
   indexReady = loadIndex();
   return load();
 }

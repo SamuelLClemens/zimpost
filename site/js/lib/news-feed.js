@@ -70,7 +70,7 @@ export function parse(xml, feed) {
     if (!title || !link) { dropped++; continue; }
     const body = firstText(n, ["description", "summary"]) || firstText(n, ["encoded", "content"]);
     const when = Date.parse(clean(firstText(n, ["pubDate", "date", "published", "updated"])));
-    items.push({ feed: feed.id, title: title.slice(0, 300), summary: trim(plainText(body)), link, time: Number.isFinite(when) ? when : 0 });
+    items.push({ feed: feed.id, title: title.slice(0, 300), summary: feed.headlinesOnly ? "" : trim(plainText(body)), link, time: Number.isFinite(when) ? when : 0 });
   }
   return { items, dropped, error: "" };
 }
