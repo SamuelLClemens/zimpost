@@ -18,6 +18,7 @@ function paint() {
   $("wish-label").textContent = t("wish_label");
   $("wish-note").textContent = t("wish_note");
   $("update-chip").textContent = t("update");
+  $("privacy-link").textContent = t("priv_title");
   const lang = $("lang");
   lang.textContent = t("lang_switch");
   lang.setAttribute("aria-label", t("lang_switch_label"));
@@ -25,13 +26,33 @@ function paint() {
   if (version) $("version").textContent = t("version", { v: version });
 }
 
-// Routes: "#/" is the library, "#/read/<id>" the reader. Any other hash (later: a link with a key
+// What this section stores and loads. Draft wording; every line is a fact about the code in this folder.
+const PRIVACY = ["priv_draft", "priv_files", "priv_stored", "priv_typed", "priv_perm", "priv_host"];
+function renderPrivacy(host) {
+  const back = document.createElement("a");
+  back.className = "chip back";
+  back.href = "#/";
+  back.textContent = t("back");
+  const title = document.createElement("h2");
+  title.textContent = t("priv_title");
+  const lines = PRIVACY.map((key) => {
+    const p = document.createElement("p");
+    p.textContent = t(key);
+    return p;
+  });
+  host.replaceChildren(back, title, ...lines);
+}
+
+// Routes: "#/" is the library, "#/read/<id>" the reader, "#/privacy" the privacy text. Any other hash (later: a link with a key
 // in its fragment) shows the library and is left alone.
 function route() {
   const m = /^#\/read\/([^/]+)$/.exec(location.hash);
   const id = m && validId(m[1]) ? m[1] : null;
-  $("screen").hidden = Boolean(id);
+  const privacy = location.hash === "#/privacy";
+  $("screen").hidden = Boolean(id) || privacy;
   $("reader").hidden = !id;
+  $("privacy").hidden = !privacy;
+  if (privacy) renderPrivacy($("privacy"));
   if (id) renderReader($("reader"), id);
   else { leaveReader(); renderLibrary($("library")); }
 }
