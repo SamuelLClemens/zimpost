@@ -18,6 +18,11 @@ function addOp(cur, text, id) {
   return { log: log.append(cur, { op: "add", id: fresh, item: { text } }), added: true, made: { id: fresh, revived: false } };
 }
 
+// Several items in one change (the usual shop), with the same rules.
+export function addMany(cur, texts) {
+  return texts.reduce((next, text) => addOp(next, text).log, cur);
+}
+
 // Returns { ok: false, reason: "no-card" } when the owner has no Shopping list card,
 // otherwise { ok: true, added, skipped, made }. The add box passes the card's `pid`, the `id` of its one item
 // (the same on a retry) and `io`.

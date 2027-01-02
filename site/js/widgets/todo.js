@@ -9,6 +9,7 @@ import * as snack from "../lib/snack.js";
 import { listHtml, escapeMenu } from "../lib/list-row.js";
 import { whenText } from "../lib/when-text.js";
 import { t, d } from "../lib/i18n.js";
+import { swipe, unsaved } from "../lib/row-swipe.js";
 
 export const manifest = {
   id: "todo",
@@ -65,7 +66,7 @@ export async function render(host, ctx) {
   const change = async (fn) => {
     try {
       items = log.fold(await ctx.piece.update((cur) => fn(cur || log.emptyLog())));
-      note = "";
+      note = unsaved(host) ? t("list.unsaved") : ""; // kept in memory only: never called saved
       return true;
     } catch (err) {
       note = "Not saved. Check the phone's storage and try again.";
@@ -74,10 +75,10 @@ export async function render(host, ctx) {
   };
 
   // Every tick goes through lib/repeat.js, which loads on the first one (not with Today).
-  const tick = async (id, done) => {
+  const tick = async (id, done, made = []) => {
     let repeat;
     try { repeat = await import("../lib/repeat.js"); } catch (err) { note = "Not saved. Check the phone's storage and try again."; return false; }
-    return change((cur) => repeat.tickLog(cur, id, done));
+    return change((cur) => { const next = repeat.tickLog(cur, id, done); made.push(...next.ops.slice(cur.ops.length)); return next; });
   };
 
   function paint() {
@@ -199,11 +200,29 @@ export async function render(host, ctx) {
     const ok = await change((cur) => gone.reduce((acc, t) => log.append(acc, { op: "del", id: t.id }), cur));
     if (!ok) return;
     // Undo is a restore: the item comes back whole and in its first position (lib/cal-log.js).
-    snack.show(text, async () => {
-      await change((cur) => log.restore(cur, gone.map((x) => x.id)));
+    offerUndo(text, (cur) => log.restore(cur, gone.map((x) => x.id)));
+  }
+  // The Undo bar; after a save that reached memory only it says so instead of what was done.
+  function offerUndo(text, back) {
+    snack.show(note || text, async () => {
+      await change(back);
       paint();
     }, { after: host.closest(".wcard") || host });
   }
+  const short = (text) => (text.length > 30 ? text.slice(0, 30) + "..." : text);
+
+  swipe(root, async (what, id) => {
+    const task = items.find((x) => x.id === id);
+    if (!task) return;
+    openId = null;
+    if (what === "del") await removeItems([task], `Removed "${short(task.text)}"`);
+    else {
+      const made = [];
+      const { undoTick: undo } = await import("../lib/repeat.js").catch(() => ({})); // tick() says so if it cannot load
+      if (await tick(id, !task.done, made) && made.length) offerUndo(t(task.done ? "list.isNotDone" : "list.isDone", { text: short(task.text) }), (cur) => undo(cur, id, made));
+    }
+    paint();
+  });
   // After a remove the focus goes to the next row's "..." button, else to the add line, so Undo is a few Tabs away.
   const refocus = () => { const t = root.querySelector(".lr-more") || root.querySelector("input[type='text']"); if (t) t.focus(); };
 
@@ -229,7 +248,7 @@ export async function render(host, ctx) {
     } else if (btn.dataset.act === "del") {
       const t = items.find((x) => x.id === id);
       openId = null;
-      if (t) await removeItems([t], `Removed "${t.text.length > 30 ? t.text.slice(0, 30) + "..." : t.text}"`);
+      if (t) await removeItems([t], `Removed "${short(t.text)}"`);
       paint();
       refocus();
       return;

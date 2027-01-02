@@ -52,6 +52,11 @@ jobs:
       - name: Calendar and Lists (look D, week strip, Now line, round ticks, ... menu, Undo bar, bin, typed text kept)
         if: always()
         run: python3 -I scripts/browser/test_lists.py
+      - name: Usual shop and swipe on rows (MP-13 A and B, real touch, Undo, failed save, 375 and 1440 px)
+        if: always()
+        run: |
+          python3 -I scripts/browser/test_usual_swipe.py
+          WIDTH=1440 python3 -I scripts/browser/test_usual_swipe.py
       - name: Calendar month, week and day (CAL-G, 375 px, 0, 5 and 40 plans, whole names, long and overnight events, drag, nothing saved by looking; also right to left)
         if: always()
         run: |

@@ -8,6 +8,9 @@ import * as log from "../lib/cal-log.js";
 import { saveText, stamp } from "../lib/download.js";
 import * as snack from "../lib/snack.js";
 import { listHtml, escapeMenu } from "../lib/list-row.js";
+import { usual } from "../lib/usual-shop.js";
+import { addMany } from "../lib/shopping-add.js";
+import { swipe, takeBack, unsaved } from "../lib/row-swipe.js";
 
 export const manifest = {
   id: "shopping",
@@ -47,17 +50,22 @@ export async function render(host, ctx) {
   let note = "";
   let openId = null; // the row whose "..." menu is open
   let foldOpen = false; // the "N done" fold
+  let raw = log.emptyLog(); // the stored log: the usual shop reads its history
+  let usualOpen = false;
+  const skipped = new Set(); // usual items the person unticked
   host.innerHTML = '<div class="shp"></div>';
   const root = host.firstChild;
 
   async function load() {
-    items = log.fold((await ctx.piece.read()) || log.emptyLog());
+    raw = (await ctx.piece.read()) || log.emptyLog();
+    items = log.fold(raw);
   }
 
   const change = async (fn) => {
     try {
-      items = log.fold(await ctx.piece.update((cur) => fn(cur || log.emptyLog())));
-      note = "";
+      raw = await ctx.piece.update((cur) => fn(cur || log.emptyLog()));
+      items = log.fold(raw);
+      note = unsaved(host) ? t("list.unsaved") : ""; // kept in memory only: never called saved
       return true;
     } catch (err) {
       note = "Not saved. Check the phone's storage and try again.";
@@ -73,6 +81,12 @@ export async function render(host, ctx) {
     const done = items.filter((i) => i.done);
     const empty = !items.length ? "The list is empty. Type an item and tap Add." : open.length ? "" : "All ticked. Type an item and tap Add.";
     const list = (empty ? `<p class="wcard-note">${empty}</p>` : "") + listHtml("shp", [...open, ...done], null, openId, foldOpen);
+    const often = usual(raw);
+    if (!often.length) { usualOpen = false; skipped.clear(); }
+    const picked = often.filter((x) => !skipped.has(x)).length;
+    const shop = !often.length ? "" : !usualOpen ? `<button class="btn-quiet shp-usual" type="button" data-act="usual">${esc(t("shp.usual"))}</button>`
+      : `<div class="shp-sheet" role="group" aria-label="${esc(t("shp.usual"))}">${often.map((x, i) => `<label><input type="checkbox" data-pick="${i}"${skipped.has(x) ? "" : " checked"}> <span dir="auto">${esc(x)}</span></label>`).join("")}
+        <div class="shp-tools"><button class="btn" type="button" data-act="usual-add"${picked ? "" : " disabled"}>${esc(t("shp.addN", { n: picked }))}</button><button class="btn-quiet" type="button" data-act="usual">${esc(t("sheet.cancel"))}</button></div></div>`;
     const tools = items.length ? `<div class="shp-tools">
       ${done.length ? `<button class="btn-quiet" type="button" data-act="clear">Clear ticked (${done.length})</button>` : ""}
       <button class="btn-quiet" type="button" data-act="export">Export</button></div>` : "";
@@ -80,7 +94,7 @@ export async function render(host, ctx) {
       <label class="lst-sr" for="${uid}">Item to buy</label>
       <input id="${uid}" type="text" maxlength="${MAX}" placeholder="Milk, bread..." enterkeyhint="done"${note ? ` aria-invalid="true" aria-describedby="${uid}-err"` : ""}>
       <button class="btn" type="submit">Add</button></form>
-      ${note ? `<p class="hint shp-note" id="${uid}-err" role="alert">${esc(note)}</p>` : ""}${list}${tools}`;
+      ${note ? `<p class="hint shp-note" id="${uid}-err" role="alert">${esc(note)}</p>` : ""}${shop}${list}${tools}`;
     const input = root.querySelector("input[type='text']");
     input.value = draft;
     mark(input);
@@ -114,6 +128,14 @@ export async function render(host, ctx) {
 
   root.addEventListener("change", async (event) => {
     const box = event.target;
+    if (box.dataset.pick !== undefined) {
+      const text = box.parentNode.textContent.trim();
+      if (box.checked) skipped.delete(text); else skipped.add(text);
+      paint();
+      const back = root.querySelector(`[data-pick="${box.dataset.pick}"]`);
+      if (back) back.focus();
+      return;
+    }
     if (box.dataset.act !== "tick") return;
     await change((cur) => log.append(cur, { op: "edit", id: box.dataset.id, patch: { done: box.checked } }));
     paint();
@@ -125,11 +147,31 @@ export async function render(host, ctx) {
     const ok = await change((cur) => gone.reduce((l, i) => log.append(l, { op: "del", id: i.id }), cur));
     if (!ok) return;
     // Undo is a restore: the item comes back whole and in its first position (lib/cal-log.js).
-    snack.show(text, async () => {
-      await change((cur) => log.restore(cur, gone.map((x) => x.id)));
+    offerUndo(text, (cur) => log.restore(cur, gone.map((x) => x.id)));
+  }
+  // The Undo bar; after a save that reached memory only it says so instead of what was done.
+  function offerUndo(text, back) {
+    snack.show(note || text, async () => {
+      await change(back);
       paint();
     }, { after: host.closest(".wcard") || host });
   }
+  // Runs one change and offers to take back exactly what it wrote.
+  async function undoable(fn, text) {
+    let made = [];
+    const ok = await change((cur) => { const next = fn(cur); made = next.ops.slice(cur.ops.length); return next; });
+    if (ok && made.length) offerUndo(text, (cur) => takeBack(cur, made));
+  }
+  const short = (text) => (text.length > 30 ? text.slice(0, 30) + "..." : text);
+
+  swipe(root, async (what, id) => {
+    const i = items.find((x) => x.id === id);
+    if (!i) return;
+    openId = null;
+    if (what === "del") await removeItems([i], `Removed "${short(i.text)}"`);
+    else await undoable((cur) => log.append(cur, { op: "edit", id, patch: { done: !i.done } }), t(i.done ? "list.isNotDone" : "list.isDone", { text: short(i.text) }));
+    paint();
+  });
   // After a remove the focus goes to the next row's "..." button, else to the add line, so Undo is a few Tabs away.
   const refocus = () => { const t = root.querySelector(".lr-more") || root.querySelector("input[type='text']"); if (t) t.focus(); };
 
@@ -141,7 +183,19 @@ export async function render(host, ctx) {
     if (!btn || !root.contains(btn)) return;
     const act = btn.dataset.act;
     const id = btn.dataset.id;
-    if (act === "menu") {
+    if (act === "usual") {
+      usualOpen = !usualOpen;
+      skipped.clear();
+      paint();
+      const next = root.querySelector('[data-act="usual-add"]') || root.querySelector('[data-act="usual"]');
+      if (next) next.focus();
+    } else if (act === "usual-add") {
+      const texts = usual(raw).filter((x) => !skipped.has(x));
+      usualOpen = false;
+      await undoable((cur) => addMany(cur, texts), t("shp.added", { n: texts.length }));
+      paint();
+      refocus();
+    } else if (act === "menu") {
       openId = openId === id ? null : id;
       paint();
       const back = [...root.querySelectorAll(".lr-more")].find((b) => b.dataset.id === id);
@@ -155,7 +209,7 @@ export async function render(host, ctx) {
     } else if (act === "del") {
       const i = items.find((x) => x.id === id);
       openId = null;
-      if (i) await removeItems([i], `Removed "${i.text.length > 30 ? i.text.slice(0, 30) + "..." : i.text}"`);
+      if (i) await removeItems([i], `Removed "${short(i.text)}"`);
       paint();
       refocus();
     } else if (act === "clear") {
