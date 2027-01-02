@@ -736,12 +736,12 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 .lr-hint:empty { display: none; }
 .lr-hint.is-del { inset-inline: auto 48px; color: var(--danger); }
 @media (prefers-reduced-motion: no-preference) { .is-sw .lr-main { transform: translateX(var(--sw)); } }
-.snack { position: fixed; inset-inline: var(--sp-3); inset-block-end: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--sp-3)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+.snack { position: fixed; inset-inline: var(--sp-3); inset-block-end: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--sp-3) + var(--bar-room, 0px)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
   max-inline-size: 520px; margin-inline: auto; padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-4); color: var(--inv-text); background: var(--inv-bg); border-radius: var(--r-ctl); font-size: var(--fs-ui); }
 .snack-t { min-width: 0; overflow-wrap: anywhere; }
 .snack-undo { flex: none; min-width: 64px; min-height: 44px; padding: 0 var(--sp-3); font: inherit; font-weight: 700; color: var(--inv-accent); background: transparent; border: 0; border-radius: var(--r-ctl); cursor: pointer; }
 .snack-undo:focus-visible { outline: 2px solid var(--inv-accent); }
-@media (min-width: 1024px) { .snack { inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom)); inset-inline-start: calc(var(--rail-w) + var(--sp-3)); } }
+@media (min-width: 1024px) { .snack { inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom) + var(--bar-room, 0px)); inset-inline-start: calc(var(--rail-w) + var(--sp-3)); } }
 .bin-list { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
 .bin-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) 0; border-block-end: 1px solid var(--line, currentColor); }
 .bin-main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 12rem; }

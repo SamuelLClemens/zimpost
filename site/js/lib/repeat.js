@@ -51,3 +51,12 @@ export function tickLog(log, id, done, today = todayYmd()) {
   const { id: _, ...item } = task;
   return append(out, { op: "add", id: nextId, item: { ...item, due, done: false } });
 }
+
+// Undo of a swipe tick that wrote the operations in `made`. They are taken out without a trace, but not when the next
+// task they added has been moved, ticked or deleted since: then the task is only un-ticked and the next one stays.
+export function undoTick(log, id, made) {
+  const added = new Set(made.filter((o) => o.op === "add" || o.op === "restore").map((o) => o.id));
+  const gone = new Set(made.map((o) => JSON.stringify(o)));
+  if (log.ops.some((o) => added.has(o.id) && !gone.has(JSON.stringify(o)))) return tickLog(log, id, false);
+  return { ...log, ops: log.ops.filter((o) => !gone.has(JSON.stringify(o))) };
+}

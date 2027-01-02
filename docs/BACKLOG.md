@@ -520,6 +520,7 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 - ENG-4 20-run proof (open, 2026-12-30): the browser tests once reported flaky are not yet shown to pass 20 times in a row.
 - Voice backup limits (2026-12-30): a file is capped at 100 MB (iPhone memory use unmeasured); an export can still be partial without saying so if the database cannot be read.
 - Voice backup follow-ups (2026-12-30): measure 20, 50 and 90 MB files on a real iPhone; after a restore a kept recording can sit in a second Notes card that the file's layout does not show; the unlocked file holds audio of deleted and private notes (MP-7 locks it).
+- Fault, Budget target in the layout export (2027-01-02, found in MP-13 planning): `lib/export.js` writes each card's `config` into the layout file, so the Budget target (a money value) is in a file that is meant to carry layout only. Move the target out of `config`, or strip it on export.
 - MP-7 review follow-up (2026-12-30): backups carry no store schema number, so a later migration would not rerun on restoring an older file.
 - Gravitiest link (CEO chat, relayed from the Gravitiest manager, 2026-12-30): finish line 3 of Gravitiest needs a visible link to its own free address. Today the link is only under More, Games (PR 228). Take any more visible link in plan order, and not before the CEO chat says the five levels are live.
 - Live check of PR 232 (2026-12-30), not fixed: (1) at 375 px the moon times wrap to four lines and leave "AM" and "PM" alone; (2) fog and thunderstorm shapes read "Cloudy" under the date.

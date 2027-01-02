@@ -9,7 +9,7 @@ import * as snack from "../lib/snack.js";
 import { listHtml, escapeMenu } from "../lib/list-row.js";
 import { whenText } from "../lib/when-text.js";
 import { t, d } from "../lib/i18n.js";
-import { swipe, takeBack, unsaved } from "../lib/row-swipe.js";
+import { swipe, unsaved } from "../lib/row-swipe.js";
 
 export const manifest = {
   id: "todo",
@@ -218,7 +218,8 @@ export async function render(host, ctx) {
     if (what === "del") await removeItems([task], `Removed "${short(task.text)}"`);
     else {
       const made = [];
-      if (await tick(id, !task.done, made) && made.length) offerUndo(t(task.done ? "list.isNotDone" : "list.isDone", { text: short(task.text) }), (cur) => takeBack(cur, made));
+      const { undoTick: undo } = await import("../lib/repeat.js").catch(() => ({})); // tick() says so if it cannot load
+      if (await tick(id, !task.done, made) && made.length) offerUndo(t(task.done ? "list.isNotDone" : "list.isDone", { text: short(task.text) }), (cur) => undo(cur, id, made));
     }
     paint();
   });

@@ -1,7 +1,7 @@
 // Runs with: jsc -m scripts/test_repeat.js. Repeats (MP-5b): the next day of a rule, one next task for one tick, and an
 // un-tick that takes back only a next task nobody has changed.
 import "./jsc_shims.js";
-import { nextDay, tickLog, ruleFor } from "../site/js/lib/repeat.js";
+import { nextDay, tickLog, ruleFor, undoTick } from "../site/js/lib/repeat.js";
 import { emptyLog, append, fold, binned, ymd, dateOf } from "../site/js/lib/cal-log.js";
 
 let failed = 0;
@@ -80,6 +80,16 @@ const dailyNext = tickLog(start(task({ repeat: DAY })), "ev-1", true, TODAY);
 eq("daily, moved earlier", open(tickLog(append(dailyNext, { op: "edit", id: "ev-1-r20270105", patch: { due: TODAY } }), "ev-1-r20270105", true, TODAY)), ["ev-1-r20270106 2027-01-06"]);
 const gone = append(third, { op: "del", id: "ev-1-r20270118" });
 eq("a done later one is passed over", open(tickLog(tickLog(gone, "ev-1", false, TODAY), "ev-1", true, TODAY)), ["ev-1-r20270118 2027-01-18"]);
+
+// ---------- Undo of a swipe tick
+const made = ticked.ops.slice(start().ops.length);
+eq("undo of an untouched tick leaves no trace", undoTick(ticked, "ev-1", made).ops.length, 1);
+for (const [label, op] of [["moved", { op: "edit", id: NEXT, patch: { due: "2027-01-07" } }], ["ticked", { op: "edit", id: NEXT, patch: { done: true } }]]) {
+  const later = undoTick(append(ticked, op), "ev-1", made);
+  eq(`undo keeps a next task that was ${label}`, [fold(later).find((x) => x.id === "ev-1").done, fold(later).some((x) => x.id === NEXT)], [false, true]);
+}
+const thrown = undoTick(append(ticked, { op: "del", id: NEXT }), "ev-1", made);
+eq("undo keeps a deleted next task in the bin", [binned(thrown).map((x) => x.id), fold(thrown).map((x) => x.done)], [[NEXT], [false]]);
 
 if (failed) { print(`${failed} failed`); throw new Error("repeat tests failed"); }
 print("all passed");

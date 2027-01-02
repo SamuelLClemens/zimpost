@@ -38,6 +38,8 @@ HISTORY = """(async () => {
     ops.push({op: 'add', id, at: at - 1000, item: {text}}, {op: 'edit', id, at, patch: {done: true}}, {op: 'del', id, at: at + 1000});
   }
   await p.handle('p-c-shopping', 'shopping', 'log').write({schema: 1, ops});
+  // An old export day: the backup reminder is due on every later load, so Undo is tested with it up.
+  (await import('/js/lib/store.js')).set('lastExport', '2020-01-01');
   return true;
 })()"""
 
@@ -46,6 +48,18 @@ CARD = "document.querySelector('.page:not([hidden]) [data-cid=c-%s]')"
 NAMES = "[...document.querySelectorAll('.page:not([hidden]) [data-cid=c-%s] .lr-list > li:not(.is-done) .lr-t')].map((e) => e.firstChild.textContent.trim())"
 BREAK = """(() => { window.__put = IDBObjectStore.prototype.put;
   IDBObjectStore.prototype.put = function () { throw new DOMException('test', 'QuotaExceededError'); }; return true; })()"""
+
+
+REPEAT = """(async () => {
+  const p = await import('/js/lib/pieces.js');
+  await p.handle('p-c-todo', 'todo', 'log').write({schema: 1, ops: [{op: 'add', id: 'ev-1', at: 1, item: {text: 'Bins', done: false, repeat: {every: 'day'}}}]});
+  return true;
+})()"""
+MOVE = """(async () => {
+  const p = await import('/js/lib/pieces.js');
+  await p.handle('p-c-todo', 'todo', 'log').update((log) => ({...log, ops: [...log.ops, {op: 'edit', id: log.ops.find((o) => o.op === 'add' && o.id !== 'ev-1').id, at: Date.now(), patch: {due: '2099-01-01'}}]}));
+  return true;
+})()"""
 
 
 def stored(cdp, card):
@@ -118,6 +132,12 @@ def main():
         cdp.call("Page.navigate", url=srv.url + f"?s={n}#/lists")
         c.ok(until(cdp, "document.body.dataset.route === '/lists' && !!%s.querySelector('.shp-add') && !!%s.querySelector('.td-add')" % (CARD % "shopping", CARD % "todo")), "the Lists page is drawn")
 
+    def clear_of_bar(label):
+        # The backup reminder is up (saved items, no backup yet): Undo must sit above it and take the tap.
+        up = until(cdp, "!!document.querySelector('.bar-card[data-bar=backup]:not([hidden])')")
+        top = cdp.value("(() => { const b = document.querySelector('.snack-undo'), r = b.getBoundingClientRect(); return [document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b, r.bottom <= document.querySelector('.bar-card:not([hidden])').getBoundingClientRect().top]; })()")
+        c.ok(up and top == [True, True], label, f"bar up {up}; {top}")
+
     def undo(card, before, label):
         cdp.value("window.__seen = []; for (const t of ['pointerdown', 'pointercancel', 'click']) addEventListener(t, (e) => __seen.push(t + ':' + e.target.className), {capture: true}); true")
         tap(cdp, "document.querySelector('.snack-undo')")
@@ -151,6 +171,7 @@ def main():
         c.ok(sorted(cdp.value(NAMES % "shopping")) == ["Bread", "Eggs", "Milk"], "each once")
         c.ok(snack(cdp) == "Added 3", "the bar says Added 3", snack(cdp))
         c.ok(cdp.value("!" + button), "all usual items are on the list: the button is gone")
+        clear_of_bar("usual shop: the backup reminder does not cover Undo")
         undo("shopping", before, "Undo restores the stored list exactly")
 
         # A write that does not reach the disk is never called a success.
@@ -184,8 +205,20 @@ def main():
             x, y = centre(cdp, row(card, word))
             drag(cdp, x, y, -170, 0)
             c.ok(until(cdp, f"(document.querySelector('.snack-t') || {{}}).textContent === 'Removed \"{word}\"'") and word not in cdp.value(NAMES % card), f"[{card}] a swipe to the left deletes it", snack(cdp))
+            clear_of_bar(f"[{card}] the backup reminder does not cover Undo after a delete")
             tap(cdp, "document.querySelector('.snack-undo')")
             c.ok(until(cdp, "(%s).includes(%r)" % (NAMES % card, word)), f"[{card}] Undo brings it back")
+
+        # A repeating task: the next one is moved before Undo, and stays.
+        cdp.value(REPEAT, wait=True)
+        open_lists(4)
+        x, y = centre(cdp, row("todo", "Bins"))
+        drag(cdp, x, y, 170, 0)
+        until(cdp, """(document.querySelector('.snack-t') || {}).textContent === 'Done: "Bins"'""")
+        cdp.value(MOVE, wait=True)
+        tap(cdp, "document.querySelector('.snack-undo')")
+        until(cdp, "!document.querySelector('.snack')")
+        c.ok(until(cdp, "(%s).filter((t) => t === 'Bins').length === 2" % (NAMES % "todo")), "Undo un-ticks and keeps the moved next task", str(cdp.value(NAMES % "todo")))
 
         before = stored(cdp, "shopping")
         x, y = centre(cdp, row("shopping", "Soap"))
