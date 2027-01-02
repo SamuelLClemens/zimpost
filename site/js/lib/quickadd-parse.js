@@ -1,7 +1,7 @@
 // Quick add reader (ZP-QUICKADD-1, rewritten in ZP-QUICKADD-2). Pure: no network, no AI, no storage, English only.
 // parse("Dentist Friday 9am", now) -> { title, date, time, found, unsure }
 //   date "YYYY-MM-DD" or "", time "HH:MM" or "", found lists what was read: ["date", "time"].
-//   unsure lists the typed parts that look like a day or a time but were NOT read ("at 7", "3/4", "every Monday").
+//   unsure lists the typed parts that look like a day or a time but were NOT read ("at 7", "3/4", "every other day").
 //   They stay in the title, and the form says so before it saves. The rule: never guess a day or a time.
 // Only words that were understood leave the title; every other word stays, in the order typed. When nothing
 // would be left, the whole text stays as the title, so typed text is never dropped.
@@ -11,7 +11,9 @@
 //   (the coming one, today counts), 24/12 and 12/24 when only one order is possible.
 // Times read: 9am, 9:30pm, 9 am, 7:00 pm, 7 p.m., 14:30, noon, midnight, "7 in the evening", "seven in the
 //   evening", "8 at night", and "at 7" only together with "tonight". "at" before a time goes.
-// Not read on purpose: "at 7" alone (morning or evening?), 3/4 (March or April?), repeats ("every Monday").
+// Repeats (MP-5b): "every day", "every week" and "every <weekday>" give repeat { every, day? }, else null. With no day
+//   typed the first one is today, or for a weekday the coming one. Every other repeat wording is not read.
+// Not read on purpose: "at 7" alone (morning or evening?), 3/4 (March or April?), "every other Monday", "monthly".
 // Short weekdays that are also common words (mon, sat, sun) are not read.
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -168,21 +170,34 @@ function timeAt(tokens, i, tonight) {
   return { unsure: true, len: 1 + oclock, back: 1 };
 }
 
+// A word after "every Monday" that changes what it means ("and Thursday", "until May", "for 3 weeks").
+const MORE = /^(and|or|&|\+|-|to|until|till|except|but|of|through)$/;
+function repeatAt(words, i) {
+  const unit = words[i + 1];
+  const [a, b] = [words[i + 2] || "", words[i + 3] || ""];
+  if (words[i] !== "every" || !(unit === "day" || unit === "week" || has(DAYS, unit))) return null;
+  if (words.some((w, k) => k !== i && has(REPEAT, w))) return null;
+  if (has(DAYS, a) || (a === "for" && count(b)) || (MORE.test(a) && (a !== "to" || has(DAYS, b)))) return null;
+  return unit === "day" ? { every: "day" } : unit === "week" ? { every: "week" } : { every: "week", day: DAYS[unit] };
+}
+
 export function parse(text, now = new Date()) {
   const raw = typeof text === "string" ? text.trim() : "";
   const tokens = raw ? raw.split(/\s+/).map((s) => ({ s, word: s.toLowerCase().replace(/[.,;!?]+$/, "").replace(/([ap])\.m$/, "$1m"), used: false })) : [];
   const words = tokens.map((x) => x.word);
   const phrase = (from, len) => tokens.slice(from, from + len).map((x) => x.s.replace(/[.,;!?]+$/, "")).join(" ");
-  // A repeat cannot be stored yet: read nothing, keep every word, and say so.
+  // A repeat that cannot be stored: read nothing, keep every word, and say so.
   const rep = words.findIndex((w) => has(REPEAT, w));
-  if (rep >= 0) {
+  const repeat = rep >= 0 ? repeatAt(words, rep) : null;
+  if (rep >= 0 && !repeat) {
     const len = (words[rep] === "every" || words[rep] === "each") && tokens[rep + 1] ? 2 : 1;
-    return { title: raw, date: "", time: "", found: [], unsure: [phrase(rep, len)] };
+    return { title: raw, date: "", time: "", found: [], unsure: [phrase(rep, len)], repeat };
   }
+  if (repeat) tokens[rep].used = tokens[rep + 1].used = true;
   const tonight = words.includes("tonight");
   let date = "";
   let time = "";
-  const found = [];
+  const found = repeat ? ["repeat"] : [];
   const unsure = [];
   const skip = new Set(); // words already reported as not read
   const takeBack = (i, list) => {
@@ -220,9 +235,11 @@ export function parse(text, now = new Date()) {
       }
     }
   }
+  // A repeat starts today, or on its weekday, when no day was typed.
+  if (repeat && !date) date = plus(now, repeat.day === undefined ? 0 : ((repeat.day - now.getDay() + 6) % 7) + 1);
   const title = tokens.filter((x) => !x.used).map((x) => x.s).join(" ").trim();
   // Once a time is read, an earlier "at 7" is no longer a doubt about the time.
-  return { title: title || raw, date, time, found, unsure: time ? unsure.filter((u) => !/^at \S+( o'?clock)?$/i.test(u)) : unsure };
+  return { title: title || raw, date, time, found, unsure: time ? unsure.filter((u) => !/^at \S+( o'?clock)?$/i.test(u)) : unsure, repeat };
 }
 
 // Spending looks back (MP-5a): the day money was spent. Reads days only, never a time. A weekday or a date

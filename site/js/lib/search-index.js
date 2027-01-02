@@ -49,7 +49,7 @@ export async function collect() {
     } else if (c.type === "todo" || c.type === "shopping") {
       const data = await read(c);
       for (const t of log.fold(data && Array.isArray(data.ops) ? data : log.emptyLog())) {
-        items.push({ kind: c.type === "todo" ? "task" : "shopping", title: clip(t.text, 200), body: "", page, cid: c.cid, id: t.id, sort: t.done ? 1 : 0, done: !!t.done, due: t.due || "", time: t.time || "" });
+        items.push({ kind: c.type === "todo" ? "task" : "shopping", title: clip(t.text, 200), body: clip(t.promise && t.promise.who, 60), page, cid: c.cid, id: t.id, sort: t.done ? 1 : 0, done: !!t.done, due: t.due || "", time: t.time || "" });
       }
     }
   }

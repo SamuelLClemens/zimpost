@@ -69,6 +69,15 @@ const again = await backup.build({ store: s2, pieces: p2 });
 eq(JSON.parse(again).pieces, JSON.parse(text).pieces, "second backup has the same pieces");
 eq(JSON.parse(again).layout, JSON.parse(text).layout, "second backup has the same layout");
 
+// ---------- a repeating, promised task (MP-5b) keeps both fields through a backup
+{
+  const todo = [rec("p-todo", "todo", { schema: 1, ops: [{ op: "add", id: "ev-1", at: 1, item: { text: "Bins", due: "2027-01-04", done: false, repeat: { every: "week", day: 1 }, promise: { who: "Sam" } } }] })];
+  const made = await backup.build({ store: mkStore(seed), pieces: mkPieces(todo) });
+  const target = mkPieces([]);
+  ok((await backup.restore(backup.parse(made).data, { store: mkStore(seed), pieces: target, copies: mkCopies() })).ok, "restore with a repeat");
+  eq(target.all, todo, "repeat and promise restored exactly");
+}
+
 // ---------- the chosen sky pictures go with the backup; a value of another shape is left out
 {
   const pick = { night: "night-joshua", sunset: "sunset-lake" };

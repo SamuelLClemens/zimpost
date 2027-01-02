@@ -16,6 +16,7 @@ import { esc } from "./dom.js";
 import { line } from "./line-icons.js";
 import { timeText, prefs } from "./fmt-tap.js";
 import { chip, MAX, DRAFT } from "./quickadd.js";
+import { ruleFor } from "./repeat.js";
 
 // The reader of typed words loads with this file, not with the app (boot budget). Until it is here, and if it
 // cannot load, the line is taken as typed: a title with no day and no time, never a guess.
@@ -41,6 +42,8 @@ const clockWords = (time) => (HM.test(time || "") ? timeText(+time.slice(0, 2), 
 const quoted = (list) => list.map((u) => `"${u}"`).join(", ");
 
 const KIND = "draft.quickKind";       // the tapped kind, kept with the typed line
+const WHO = "draft.quickWho";         // the name a task is promised to (MP-5b), kept the same way
+const WHO_MAX = 60;
 
 // The last add that reached memory only: a retry of the same words uses its id, and changed words replace it. It is
 // held by the module, not by one drawing of the bar, and it lasts as long as the piece store's own memory does. It is
@@ -53,11 +56,12 @@ function settled() {
   if (!pending || pieces.isUnsaved(pending.pid)) return;
   const done = pending;
   pending = null;
-  if (store.get(DRAFT) === done.typed) { store.set(DRAFT, ""); store.set(KIND, ""); }
+  if (store.get(DRAFT) === done.typed) { store.set(DRAFT, ""); store.set(KIND, ""); if (done.who) store.set(WHO, ""); }
   landed(done);
 }
 
 const warn = (text) => `<span class="qa-warn">${line("help")}<span>${esc(text)}</span></span>`;
+const repeatWords = (rule) => (rule.every === "day" ? t("td.everyDay") : t("td.everyWeek", { day: d(new Date(2027, 0, 3 + rule.day), { weekday: "long" }) }));
 const errorText = (p) => (p.error ? t(`quickadd.err.${p.error}`, { cur: p.cur }) : "");
 
 // What was read, before saving: the title, then a chip each for the kind and for everything that will be saved,
@@ -66,8 +70,10 @@ const errorText = (p) => (p.error ? t(`quickadd.err.${p.error}`, { cur: p.cur })
 function previewHtml(p, listName, today) {
   const day = p.due ? chip("calendar", dayWords(p.due, today), " is-set") : chip("calendar", t("quickadd.noDay"));
   const time = p.time ? chip("clock", p.end ? t("cal.timeRange", { from: clockWords(p.time), to: clockWords(p.end) }) : clockWords(p.time), " is-set") : "";
+  const again = p.repeat && p.kind === "task" && p.due ? chip("clock", repeatWords(ruleFor(p.repeat, p.due)), " is-set") : "";
+  const who = p.who ? chip("check", t("td.promised", { who: p.who }), " is-set") : "";
   const parts = {
-    task: () => [day, time, chip("list", listName)],
+    task: () => [day, time, again, who, chip("list", listName)],
     event: () => [day, time, chip("clock", t("quickadd.remind", { lead: leadLabel(p.lead) }))],
     spending: () => [day, p.minor ? chip("coin", money.format(p.minor, p.cur), " is-set") : chip("coin", p.cur), chip("list", p.catName)],
     shopping: () => [],
@@ -123,17 +129,24 @@ export function wire(form, choices, { alive = () => true } = {}) {
   catBox.innerHTML = `<span class="sr-only">${esc(t("quickadd.category"))}</span><select class="f qa-cat"></select>`;
   fields.append(catBox);
   const cat = catBox.querySelector("select");
+  const whoBox = document.createElement("label");
+  whoBox.className = "qa-who";
+  whoBox.innerHTML = `<span class="sr-only">${esc(t("quickadd.who"))}</span><input class="f qa-promise" type="text" maxlength="${WHO_MAX}" placeholder="${esc(t("quickadd.who"))}" enterkeyhint="done" dir="auto">`;
+  fields.append(whoBox);
+  const who = whoBox.querySelector("input");
+  who.value = String(store.get(WHO, "") || "");
   loadStyles().then(() => { row.hidden = false; });
 
   const keep = () => {
     const typed = text.value.trim();
     store.set(DRAFT, typed ? text.value : "");
+    store.set(WHO, who.value.trim() ? who.value : "");
     store.set(KIND, typed ? tapped : "");
   };
   const reading = () => {
     const { kind, body, prefixed } = kinds.resolve(text.value, tapped, live);
     const today = log.todayYmd();
-    const base = { kind, body: body.trim(), title: body.replace(/\s+/g, " ").trim(), date: "", time: "", end: "", due: "", unsure: [], error: "" };
+    const base = { kind, body: body.trim(), title: body.replace(/\s+/g, " ").trim(), date: "", time: "", end: "", due: "", unsure: [], error: "", repeat: null, who: "" };
     if (kind === "shopping" || kind === "note") return base;
     if (kind === "spending") {
       const p = kinds.readSpend(body, { home: kinds.homeCurrency(), prefixed });
@@ -151,11 +164,12 @@ export function wire(form, choices, { alive = () => true } = {}) {
       out.time = held;
       if (kind === "event") out.date = today;
     }
-    if (kind === "task") return { ...out, due: dueOf(out, today) };
+    if (kind === "task") return { ...out, due: dueOf(out, today), who: who.value.replace(/\s+/g, " ").trim() };
     // An event needs a day that was read or set; it is never assumed.
     const lead = kinds.reminderLead();
     const item = kinds.eventItem(out.title, out.date, out.time, lead);
-    return { ...out, due: DAY.test(out.date) ? out.date : "", end: item.end, lead };
+    // Events do not repeat from this box yet: say so instead of saving one day only.
+    return { ...out, due: DAY.test(out.date) ? out.date : "", end: item.end, lead, error: out.repeat ? "repeatEvent" : "" };
   };
   const say = (msg) => { preview.textContent = msg; preview.classList.remove("is-read"); };
   // Which fields and which length belong to the kind.
@@ -166,13 +180,14 @@ export function wire(form, choices, { alive = () => true } = {}) {
     clock.parentNode.hidden = kind !== "task" && kind !== "event";
     pick.parentNode.hidden = kind !== "task";
     catBox.hidden = kind !== "spending";
+    whoBox.hidden = kind !== "task";
     text.maxLength = kind === "note" ? kinds.NOTE_LINE : MAX;
   };
   const refresh = () => {
     const p = reading();
     const typed = Boolean(text.value.trim());
     dress(p.kind);
-    if (typed && touched) form.dataset.dirty = "1"; else delete form.dataset.dirty;
+    if ((typed || who.value.trim()) && touched) form.dataset.dirty = "1"; else delete form.dataset.dirty;
     // Nothing typed, nothing filled in: a filled field would count as unsaved and hold back an update.
     if (!manual) date.value = typed ? p.due || p.date : "";
     if (!manualTime) clock.value = typed ? p.time : "";
@@ -193,6 +208,7 @@ export function wire(form, choices, { alive = () => true } = {}) {
   date.addEventListener("input", () => { touched = true; manual = Boolean(date.value); refresh(); });
   // Emptying the time field also lets go of the dragged hour.
   clock.addEventListener("input", () => { touched = true; manualTime = Boolean(clock.value); if (!clock.value) held = ""; refresh(); });
+  who.addEventListener("input", () => { touched = true; keep(); form.classList.remove("is-done", "is-asking"); refresh(); });
   pick.addEventListener("change", refresh);
   cat.addEventListener("change", refresh);
   // A press on a kind keeps the cursor in the line: on a phone the fields would close before the tap lands.
@@ -214,7 +230,7 @@ export function wire(form, choices, { alive = () => true } = {}) {
   if (date.value || clock.value) { touched = true; manual = Boolean(date.value); manualTime = Boolean(clock.value); }
   if (live.includes("spending")) fillCats();
   dress(kinds.resolve(text.value, tapped, live).kind);
-  if (form.dataset.dirty) onText(); else if (text.value || manual || manualTime) refresh();
+  if (form.dataset.dirty) onText(); else if (text.value || who.value || manual || manualTime) refresh();
   const ready = loadParser().then(() => { if (alive() && text.value.trim()) refresh(); });
   form.holdHour = (hm) => {
     held = HM.test(hm || "") && hm >= log.hhmm(new Date()) ? hm : "";
@@ -241,11 +257,12 @@ export function wire(form, choices, { alive = () => true } = {}) {
       return;
     }
     form.classList.remove("is-asking");
-    if (p.kind === "event" && !p.due) { say(t("quickadd.needDay")); form.classList.remove("is-done"); text.focus(); return; }
+    // An event needs a day, and so does a promise: it is never assumed.
+    if ((p.kind === "event" || p.who) && !p.due) { say(t("quickadd.needDay")); form.classList.remove("is-done"); text.focus(); return; }
     const today = log.todayYmd();
     const title = p.title.slice(0, p.kind === "note" ? kinds.NOTE_LINE : MAX);
     let value = { text: p.kind === "note" ? p.body : title };
-    if (p.kind === "task") { value = { text: title, due: p.due, done: false }; if (HM.test(p.time || "")) value.time = p.time; }
+    if (p.kind === "task") { value = { text: title, due: p.due, done: false }; if (HM.test(p.time || "")) value.time = p.time; if (p.repeat && p.due) value.repeat = ruleFor(p.repeat, p.due); if (p.who) value.promise = { who: p.who }; }
     if (p.kind === "event") value = kinds.eventItem(title, p.due, p.time, p.lead);
     if (p.kind === "spending") value = { kind: "exp", date: p.date, minor: p.minor, cur: p.cur, cat: p.cat, note: p.note, monthly: false };
     const list = p.kind === "task" ? choices[Number(pick.value)] || choices[0] : null;
@@ -259,7 +276,7 @@ export function wire(form, choices, { alive = () => true } = {}) {
     if (p.kind === "event") msg = t("quickadd.addedEvent", { title, day: when });
     if (p.kind === "spending") msg = t("quickadd.addedSpend", { amount: money.format(p.minor, p.cur), cat: p.catName, day: when });
     const short = title.length > 30 ? `${title.slice(0, 30)}...` : title;
-    const words = { sig, pid, typed, msg, note: t("quickadd.added", { title: short, where }) };
+    const words = { sig, pid, typed, who: p.who, msg, note: t("quickadd.added", { title: short, where }) };
     // Taken out before saving, so that the save's own notice does not answer for it a second time.
     const prior = pending;
     pending = null;
@@ -291,7 +308,7 @@ export function wire(form, choices, { alive = () => true } = {}) {
 
   // Clears the line it came from (never words typed since), says where it went and offers Undo.
   function finish(done) {
-    if (text.value === done.typed) { text.value = ""; tapped = ""; manual = false; manualTime = false; since = ""; date.value = ""; clock.value = ""; asked = ""; cat.value = "other"; keep(); form.classList.add("is-done"); }
+    if (text.value === done.typed) { text.value = ""; tapped = ""; manual = false; manualTime = false; since = ""; date.value = ""; clock.value = ""; asked = ""; cat.value = "other"; if (done.who) who.value = ""; keep(); form.classList.add("is-done"); }
     refresh();
     say(done.msg);
     snack.show(done.note, done.undo, { after: form });

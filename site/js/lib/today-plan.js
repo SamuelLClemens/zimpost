@@ -19,7 +19,7 @@ async function readTasks() {
   const out = [];
   for (const c of live("todo")) {
     try {
-      for (const t of log.fold((await todoPiece(pid(c)).read()) || log.emptyLog())) out.push({ id: t.id, pid: pid(c), text: t.text, due: t.due || "", time: t.time || "", done: Boolean(t.done) });
+      for (const t of log.fold((await todoPiece(pid(c)).read()) || log.emptyLog())) out.push({ id: t.id, pid: pid(c), text: t.text, due: t.due || "", time: t.time || "", done: Boolean(t.done), repeat: t.repeat, promise: t.promise });
     } catch (err) { /* a damaged piece adds nothing here; the card shows its own message */ }
   }
   return out;
@@ -62,10 +62,14 @@ export function bind({ alive, paint }) {
   loadDiary();
 }
 
-const change = (id, op) => todoPiece(id).update((cur) => log.append(cur || log.emptyLog(), op));
-export const complete = (task) => change(task.pid, { op: "edit", id: task.id, patch: { done: true } });
-// Undo of complete: the task is open again, as it was (the same edit, the other way).
-export const reopen = (task) => change(task.pid, { op: "edit", id: task.id, patch: { done: false } });
+// Every tick goes through lib/repeat.js, which loads on first use (boot budget).
+const tick = async (task, done) => {
+  const { tickLog } = await import("./repeat.js");
+  await todoPiece(task.pid).update((cur) => tickLog(cur, task.id, done));
+};
+export const complete = (task) => tick(task, true);
+// Undo of complete: the task is open again, as it was; an unchanged next repeat goes.
+export const reopen = (task) => tick(task, false);
 export const isUnsaved = (task) => pieces.isUnsaved(task.pid);
 
 // Tonight: the task waits until 18:00 today (written by lib/today-day.js).

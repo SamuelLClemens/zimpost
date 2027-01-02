@@ -46,7 +46,7 @@ function loadRing() {
 // Code that Today draws without (the working part of quick add and its reader of words, long-press reorder, adding
 // to the shopping list) comes with its first use. It is also asked for once the page has gone quiet, so that the
 // first use does not wait (ENG-1; scripts/browser/test_start_room.py keeps the list).
-const LATER_FILES = ["quickadd-live.js", "quickadd-parse.js", "add-kinds.js", "drag.js", "shopping-add.js"];
+const LATER_FILES = ["quickadd-live.js", "quickadd-parse.js", "add-kinds.js", "drag.js", "shopping-add.js", "repeat.js"];
 const QUIET = 1500; // ms without a new file
 let warmed = false;
 function warm() {
