@@ -12,7 +12,7 @@
 import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
 import { purge } from "./cal-log.js";
-import { purge as purgeNotes } from "./note-doc.js";
+import { purge as purgeNotes, unmarked } from "./note-doc.js";
 import { stamp } from "./download.js";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -23,8 +23,13 @@ export const notesOf = (rec) => (rec && isObj(rec.data) && Array.isArray(rec.dat
 export const clipsOf = (n) => (n && Array.isArray(n.audio) ? n.audio : []);
 export const recorded = (n) => clipsOf(n).filter((c) => c && isBlob(c.blob));
 
+// `deletedAt` marks a deleted recording (note-doc.js). One that is not deleted on either side stays not deleted.
+function eitherLive(mine, theirs) {
+  return theirs.deletedAt || !mine.deletedAt ? mine : unmarked(mine);
+}
+
 // The pieces to be written plus every recording on this device that they lack: the clip, and where needed
-// the note, folder or piece that holds it. Recordings never change, so the device copy wins.
+// the note, folder or piece that holds it. A recording's sound never changes, so the device copy wins.
 export function keepRecordings(filePieces, devicePieces) {
   const out = filePieces.slice();
   for (const dev of devicePieces) {
@@ -44,7 +49,7 @@ export function keepRecordings(filePieces, devicePieces) {
         continue;
       }
       const left = new Map(recorded(mine).map((c) => [c.id, c]));
-      const audio = clipsOf(notes[j]).map((c) => { const d = c && left.get(c.id); if (d) left.delete(c.id); return d || c; });
+      const audio = clipsOf(notes[j]).map((c) => { const d = c && left.get(c.id); if (d) left.delete(c.id); return d ? eitherLive(d, c) : c; });
       const flagged = "deleted" in notes[j] || "deleted" in mine;
       notes[j] = { ...notes[j], audio: [...audio, ...left.values()], ...(flagged ? { deleted: notes[j].deleted === true && mine.deleted === true } : {}) };
     }

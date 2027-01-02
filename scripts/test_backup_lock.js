@@ -119,6 +119,15 @@ ok(/more than 10000 saved pieces/.test(await code(() => backup.buildLocked(PHRAS
 const big = await backup.buildLocked(PHRASE, PHRASE, { ...deps, max: 1024 * 1024 + 100 });
 eq(big.leftOut, 2, "recordings over the size limit are left out and counted");
 ok(/too large/.test(await code(() => backup.buildLocked(PHRASE, PHRASE, { ...deps, max: 400 }))), "too large even without recordings stops the save");
+// MP-5c: a deleted recording never pushes a live one out of the file
+const binRec = note({ audio: [{ ...clip("cl-1", 1), deletedAt: 1700000000000 }, clip("cl-2", 2)] });
+const withBin = (max) => backup.buildLocked(PHRASE, PHRASE, { store, pieces: mkPieces([binRec]), ...(max ? { max } : {}) });
+const audioIds = async (made) => (await backup.readFile(made.bytes, PHRASE)).data.pieces[0].data.notes[0].audio.map((c) => c.id).join();
+eq(await audioIds(await withBin()), "cl-1,cl-2", "with room, a deleted recording is saved too");
+const tight = await withBin(1024 * 1024 + 5000);
+eq([tight.leftOut, await audioIds(tight)], [0, "cl-2"], "near the limit the deleted one is left out, the live one stays");
+const tiny = await withBin(1024 * 1024 + 100);
+eq(tiny.leftOut, 1, "only live recordings are counted as left out");
 // T6: a private calendar link stops the save and names the card
 const fake = "https://calendar.google.com/calendar/" + "ical/x/priv" + "ate-test/basic.ics";
 const linked = mkStore(seedStore());
