@@ -1,5 +1,5 @@
 {
- "version": "ece592f9d4",
+ "version": "1c9a8681c8",
  "files": {
   "index.html": "36bec93951be",
   "sw.js": "4be8185d6140",
@@ -35,7 +35,7 @@
   "css/weather.css": "4a2c5e091e80",
   "css/zimpost.css": "e6d8aef89e63",
   "js/app.js": "e7e30606495d",
-  "js/art/nfl.js": "2ef27eda2e00",
+  "js/art/nfl.js": "ada871d54cc0",
   "js/early-dark.js": "f4aea54c3743",
   "js/early.js": "adbfb05d9b7a",
   "js/lib/add-kinds.js": "9e3e3d7a1b50",

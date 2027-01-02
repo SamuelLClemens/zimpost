@@ -9,15 +9,16 @@ const BARS = "M135 108L182 103L189 128L178 160L146 162M130 130H188M164 106L166 1
 // Mid grey: at least 3:1 against the light and the dark card, so a dark or a white shell keeps its outline.
 export const EDGE = "#767d8c";
 
-export function helmet([, , shell, trim, mask, ink, emblem]) {
+export function helmet([, , shell, trim, mask, ink, emblem, marks]) {
   return `<path d="${SHELL}" fill="${shell}" stroke="${EDGE}" stroke-width="8" stroke-linejoin="round"/>`
-    + `<path d="M38 72C58 40 124 28 170 70" fill="none" stroke="${trim}" stroke-width="13"/>`
+    + `<path d="${marks || "M38 72C58 40 124 28 170 70"}" fill="none" stroke="${trim}" stroke-width="${marks ? 8 : 13}" stroke-linecap="round"/>`
     + `<g transform="translate(48 66) scale(3)" color="${ink}" fill="none" stroke="${ink}" stroke-width="2.2">${emblem.replaceAll("%", shell)}</g>`
     + `<path d="${BARS}" fill="none" stroke="${EDGE}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`
     + `<path d="${BARS}" fill="none" stroke="${mask}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
-// [team, what it shows, shell, stripe, face mask, emblem colour, emblem shapes in a 24 x 24 box; % in them is the shell colour]
+// [team, what it shows, shell, stripe, face mask, emblem colour, emblem shapes in a 24 x 24 box; % in them is the shell colour, then
+// optionally the team's own trim lines in place of the stripe over the top]
 export const DRAWINGS = [
   ["Arizona Cardinals", "perched bird", "#b3202f", "#ffffff", "#c3c7cf", "#ffffff", '<path class="s" d="M9 3l3 4c4 1 6 4 6 8l4 6-7-3c-6 2-10-2-9-8L2 9l5-2z"/><circle cx="9" cy="8" r="1" fill="%" stroke="none"/><path d="M10 18v4M14 18v4M4 22h15"/>'],
   ["Atlanta Falcons", "letter F", "#b3202f", "#14161c", "#14161c", "#ffffff", '<path d="M17 4H8v16M8 12h7" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
@@ -32,7 +33,7 @@ export const DRAWINGS = [
   ["Detroit Lions", "lion face", "#14161c", "#1f55b0", "#c3c7cf", "#ffffff", '<path class="s" d="M12 1l3 3 4 0 0 4 3 3-2 3 1 5-5 0-4 4-4-4-5 0 1-5-2-3 3-3 0-4 4 0z"/><circle cx="12" cy="12.500" r="5.500" fill="%" stroke="none"/><g class="s"><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/><path d="M10.500 14h3L12 16z"/></g>'],
   ["Green Bay Packers", "packing crate", "#1f5c43", "#f2b21b", "#f2b21b", "#f2b21b", '<path class="f" d="M3 5h18v15H3z"/><path d="M3 9h18M3 16h18M7 9l10 7M7 5v4M17 5v4"/>'],
   ["Houston Texans", "cowboy boot", "#ffffff", "#b3202f", "#1b2a4a", "#1b2a4a", '<path class="s" d="M7 2h9v11c0 2 6 3 6 6v3h-8v-2l-3 0v2H6c1-5 2-7 1-12z"/><path d="M9 6c1 2 4 2 5 0" stroke="%" stroke-width="1.400"/>'],
-  ["Indianapolis Colts", "letter C", "#1f55b0", "#ffffff", "#ffffff", "#ffffff", '<path d="M18 7a8 8 0 1 0 0 10" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Indianapolis Colts", "foal head", "#1f55b0", "#ffffff", "#ffffff", "#ffffff", '<path class="s" d="M6 1l3 5h6l3-5 1 9-2 5v5c0 4-8 4-8 0v-5l-4-5z"/><g fill="%" stroke="none"><circle cx="9" cy="11" r="1.200"/><circle cx="15" cy="11" r="1.200"/><circle cx="10.500" cy="20" r="1"/><circle cx="13.500" cy="20" r="1"/><path d="M11 7h2l-.500 8h-1z"/></g>', "M36 74V132M47 64V142"],
   ["Jacksonville Jaguars", "letter J", "#0a6e72", "#f2b21b", "#14161c", "#ffffff", '<path d="M10 4h6v11a5 5 0 0 1-10 1" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
   ["Kansas City Chiefs", "letter C", "#f2b21b", "#b3202f", "#ffffff", "#14161c", '<path d="M18 7a8 8 0 1 0 0 10" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
   ["Las Vegas Raiders", "letter R", "#14161c", "#c3c7cf", "#c3c7cf", "#ffffff", '<path d="M7 20V4h6a4.500 4.500 0 0 1 0 9H7M13 13l5 7" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
@@ -43,7 +44,7 @@ export const DRAWINGS = [
   ["New England Patriots", "letter P", "#1b2a4a", "#b3202f", "#ffffff", "#ffffff", '<path d="M7 20V4h6a4.500 4.500 0 0 1 0 9H7" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
   ["New Orleans Saints", "halo", "#14161c", "#f2b21b", "#f2b21b", "#f2b21b", '<ellipse cx="12" cy="5" rx="7" ry="2.500"/><circle class="s" cx="12" cy="12.500" r="3.500"/><path class="s" d="M5 22c0-8 14-8 14 0z"/>'],
   ["New York Giants", "giant footprint", "#b3202f", "#1f55b0", "#ffffff", "#ffffff", '<path class="s" d="M8 9c4-2 9 0 8 4s-2 4-2 7-6 4-7 0 0-3-1-6 0-4 2-5z"/><g class="s"><circle cx="7" cy="5" r="2.200"/><circle cx="11.500" cy="3.500" r="1.700"/><circle cx="15" cy="4.500" r="1.500"/><circle cx="18" cy="7" r="1.300"/></g>'],
-  ["New York Jets", "jet plane", "#ffffff", "#1f5c43", "#1f5c43", "#1f5c43", '<path class="s" d="M12 1l2 3v5l9 6v2l-9-3v5l3 2v2l-5-1-5 1v-2l3-2v-5l-9 3v-2l9-6V4z"/>'],
+  ["New York Jets", "letter J", "#1f5c43", "#ffffff", "#ffffff", "#ffffff", '<path d="M10 4h6v11a5 5 0 0 1-10 1" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>', "M32 88H62M36 102H66M44 116H60"],
   ["Philadelphia Eagles", "letter E", "#c3c7cf", "#1f5c43", "#1f5c43", "#14161c", '<path d="M17 4H7v16h10M7 12h8" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
   ["Pittsburgh Steelers", "steel beam", "#f2b21b", "#14161c", "#14161c", "#14161c", '<path class="s" d="M3 3h18v4h-7v10h7v4H3v-4h7V7H3z"/>'],
   ["San Francisco 49ers", "pickaxe", "#b3202f", "#f2b21b", "#ffffff", "#ffffff", '<path d="M3 10C8 2 17 2 22 9M13 5 7 22" stroke-width="3"/>'],
