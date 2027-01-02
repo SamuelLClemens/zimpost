@@ -5,6 +5,7 @@ import "./jsc_shims.js";
 import { onRequest, validLeagues, cleanEvent, MAX_LEAGUES, HOST } from "../functions/api/sports.js";
 import * as sd from "../site/js/lib/sports-data.js";
 import * as ta from "../site/js/lib/team-art.js";
+import * as nfl from "../site/js/art/nfl.js";
 
 class Res {
   constructor(body, init) { this.body = body; this.status = (init && init.status) || 200; this.ok = this.status < 300; this.headers = { get: () => null }; }
@@ -145,5 +146,21 @@ eq("source spellings are found", ["AFC Bournemouth", "Brighton & Hove Albion", "
 eq("an unknown team or another league has none", [ta.art("4328", "Northgate United", 0), ta.art("4335", "Arsenal", 0), ta.art("4328", "", 0), ta.art("4328", "constructor", 0)], ["", "", "", ""]);
 eq("shapes only: no style, handler, link, script or text", ta.DRAWINGS.filter((d) => /style=|\son[a-z]+=|href|<script|<text|<image|url\(/i.test(d[2])).map((d) => d[0]), []);
 eq("the one switch is on or off", typeof sd.TEAM_ART, "boolean");
+// NFL: 32 helmets. The names are the ones TheSportsDB sent for league 4391 on 2027-01-02.
+const NFL = ["Arizona Cardinals", "Atlanta Falcons", "Baltimore Ravens", "Buffalo Bills", "Carolina Panthers", "Chicago Bears", "Cincinnati Bengals", "Cleveland Browns", "Dallas Cowboys", "Denver Broncos", "Detroit Lions", "Green Bay Packers", "Houston Texans", "Indianapolis Colts", "Jacksonville Jaguars", "Kansas City Chiefs", "Las Vegas Raiders", "Los Angeles Chargers", "Los Angeles Rams", "Miami Dolphins", "Minnesota Vikings", "New England Patriots", "New Orleans Saints", "New York Giants", "New York Jets", "Philadelphia Eagles", "Pittsburgh Steelers", "San Francisco 49ers", "Seattle Seahawks", "Tampa Bay Buccaneers", "Tennessee Titans", "Washington Commanders"];
+eq("32 teams, no two helmets alike", [nfl.DRAWINGS.map((d) => d[0]), new Set(nfl.DRAWINGS.map((d) => nfl.helmet(d))).size], [NFL, 32]);
+eq("a letter is the initial of the team name", nfl.DRAWINGS.filter((d) => d[1].startsWith("letter ") && d[1].slice(7) !== d[0].split(" ").pop()[0]).map((d) => d[0]), []);
+eq("no NFL drawing before its file is loaded", ta.art("4391", "Chicago Bears", 0), "");
+const loads = ta.load(["4328", "4391", "constructor"]);
+loads.then(() => {
+  eq("every NFL team has a helmet", NFL.filter((n) => !ta.art("4391", n, 0).includes("spt-helmet")), []);
+  eq("an unknown NFL team or an English club there has none", [ta.art("4391", "Northgate", 0), ta.art("4391", "Arsenal", 0)], ["", ""]);
+  eq("no style, handler, link, script, text, id or gradient", NFL.filter((n) => /style=|\son[a-z]+=|href|<script|<text|<image|url\(|\sid=|Gradient|undefined|%/i.test(ta.art("4391", n, 0))), []);
+});
+const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+eq("the helmet outline shows on the light and the dark card (3:1)", [ratio(nfl.EDGE, "#FFFFFF") >= 3, ratio(nfl.EDGE, "#1A2133") >= 3], [true, true]);
+eq("each emblem shows on its shell (3:1)", nfl.DRAWINGS.filter((d) => ratio(d[5], d[2]) < 3).map((d) => [d[0], ratio(d[5], d[2]).toFixed(2)]), []);
+await loads;
 print(failed ? `${failed} FAILED` : "all passed");
 if (failed) throw new Error("test failures");

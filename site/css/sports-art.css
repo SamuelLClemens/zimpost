@@ -4,4 +4,6 @@
 .spt-art .s { fill: currentColor; }
 .spt-a0 { color: var(--cal-sun); } .spt-a1 { color: var(--cal-navy); } .spt-a2 { color: var(--cal-sky); } .spt-a3 { color: var(--cal-purple); }
 .spt-a4 { color: var(--cal-green); } .spt-a5 { color: var(--cal-teal); } .spt-a6 { color: var(--cal-pink); } .spt-a7 { color: var(--cal-slate); }
+.spt-art.spt-helmet { width: 33px; height: 28px; }
 .wcard-sum .spt-art { display: inline-block; width: 16px; height: 16px; margin-inline-end: 3px; vertical-align: -3px; }
+.wcard-sum .spt-art.spt-helmet { width: 19px; height: 16px; }

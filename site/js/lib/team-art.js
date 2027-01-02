@@ -1,5 +1,5 @@
-// Team art: one small original drawing per team of the English Premier League (2026-27), hand-written for this
-// repo. Each is an everyday object picked to have NO link to the club's badge, mascot or nickname: no crest,
+// Team art: one small original drawing per team, hand-written for this repo. This file holds the English Premier
+// League (2026-27); other leagues live in js/art/ and load only when followed. Each English club's drawing is an everyday object picked to have NO link to the club's badge, mascot or nickname: no crest,
 // no letters, no animals or buildings a club uses. It is decoration only; the team name is always beside it.
 // Loaded with import() and only while sports-data.js TEAM_ART is true. A team with no drawing gets none.
 export const LEAGUE = "4328";
@@ -34,10 +34,24 @@ const SHORT = { brighton: "Brighton and Hove Albion", coventry: "Coventry City",
 const BY_NAME = new Map(DRAWINGS.map(([team, , shapes]) => [key(team), shapes]));
 for (const [short, team] of Object.entries(SHORT)) BY_NAME.set(short, BY_NAME.get(key(team)));
 
+// Further leagues, each in its own file. A failed load leaves that league with its colour marks.
+const MORE = { "4391": () => import("../art/nfl.js") };
+const leagues = new Map([[LEAGUE, { names: BY_NAME, box: "0 0 24 24", cls: "" }]]);
+
+export async function load(followed) {
+  await Promise.all((followed || []).filter((id) => Object.hasOwn(MORE, id) && !leagues.has(id)).map(async (id) => {
+    try {
+      const m = await MORE[id]();
+      leagues.set(id, { names: new Map(m.DRAWINGS.map((d) => [key(d[0]), m.helmet(d)])), box: "16 22 182 154", cls: " spt-helmet" });
+    } catch (err) { /* tried again at the next load */ }
+  }));
+}
+
 // The drawing as SVG text, or "" when there is none. colour is the row's colour number (sports-data teamColour).
 export function art(league, name, colour) {
-  const shapes = league === LEAGUE ? BY_NAME.get(key(name)) : undefined;
-  return shapes ? `<svg class="spt-art spt-a${Number(colour) || 0}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${shapes}</svg>` : "";
+  const set = leagues.get(league);
+  const shapes = set && set.names.get(key(name));
+  return shapes ? `<svg class="spt-art${set.cls} spt-a${Number(colour) || 0}" viewBox="${set.box}" aria-hidden="true" focusable="false">${shapes}</svg>` : "";
 }
 
 // Puts each team's drawing before its name inside a plain text line (the card's summary). teams holds
