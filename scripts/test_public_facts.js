@@ -40,6 +40,8 @@ for (const f of FILES) {
   }
 }
 
+ok("privacy page says Check the Archive works with lookup off", /Check the Archive[^\n]*even (when|if) [^\n]*off/.test(shown));
+ok("privacy page names Read my day speech", /Read my day[^\n]*over the internet/.test(shown));
 ok("privacy page keeps the Draft mark", /^Draft\./.test(en["privacy.draft"]));
 ok("no claim that the phone never contacts another company", !shown.includes("does not call other companies directly"));
 

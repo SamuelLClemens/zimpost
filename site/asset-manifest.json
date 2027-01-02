@@ -1,5 +1,5 @@
 {
- "version": "f037fdd061",
+ "version": "e0c5cb0f48",
  "files": {
   "index.html": "660343a9d06d",
   "sw.js": "4be8185d6140",
@@ -186,7 +186,7 @@
   "js/screens/news.js": "a8ed5138389b",
   "js/screens/not-found.js": "896776c2f263",
   "js/screens/pages.js": "e117e7f3f6d3",
-  "js/screens/privacy.js": "1afa5b97a4a1",
+  "js/screens/privacy.js": "1a7172fc1d44",
   "js/screens/quiz.js": "c29c8ec1c1b5",
   "js/screens/search.js": "41e987af08bd",
   "js/screens/settings-backup.js": "cf2776e9dc37",
@@ -459,7 +459,7 @@
   "fonts/OFL.txt": "bdf4c22802ea",
   "fonts/fraunces-latin-ext.woff2": "5a2abd49b2fa",
   "fonts/fraunces-latin.woff2": "a13be4a47809",
-  "strings/en.json": "e8b47a623f97",
+  "strings/en.json": "b1de8fbeaffa",
   "manifest.webmanifest": "f3f199ca2c91",
   "icons/apple-touch-icon.png": "cd1d27bfa74e",
   "icons/icon-192.png": "49c893662007",
