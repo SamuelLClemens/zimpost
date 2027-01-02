@@ -306,12 +306,13 @@ ok(old.private === null && parsedOld.private === undefined, "D4 old files still 
 
 // the vault itself, on a made-up in-memory database: a restore never replaces or removes what is there
 const kv = new Map();
+let lockAtEnd = false;   // the auto-lock lands as unlock writes its last record
 globalThis.indexedDB = { open() {
   const db = { objectStoreNames: { contains: () => true }, close() {}, transaction() {
     const t = {}, writes = [];
     let failed = false;
     t.objectStore = () => ({ get: (id) => ({ result: kv.get(id) }), put: (r) => { writes.push(r); }, add: (r) => { if (kv.has(r.id)) failed = true; writes.push(r); } });
-    setTimeout(() => { if (failed) { t.onabort(); return; } writes.forEach((r) => kv.set(r.id, r)); t.oncomplete(); });
+    setTimeout(() => { if (failed) { t.onabort(); return; } writes.forEach((r) => { kv.set(r.id, r); if (lockAtEnd && r.id === "meta" && r.fails === 0) vault.lock(); }); t.oncomplete(); });
     return t;
   } };
   const req = { result: db };
@@ -332,6 +333,11 @@ const added = await vault.bring("1234", { ...layers, entries: [...layers.entries
 eq([added.ok, added.added], [true, 1], "D4 one missing entry is added");
 const after = (await vault.copy("1234")).data;
 eq([after.hide, after.entries.map((e) => e.id).join(), after.entries[0].note], [true, "e1,e2,e3", "changed on this phone"], "D4 nothing on the phone is replaced or removed");
+lockAtEnd = true;
+eq(await code(() => vault.copy("1234")), "locked", "D4 a lock as the unlock finishes gives no empty copy");
+eq(await code(() => vault.bring("1234", layers)), "locked", "D4 and adds nothing");
+lockAtEnd = false;
+eq((await vault.copy("1234")).data.entries.length, 3, "D4 every entry is still there");
 eq(await code(() => vault.bring("12", layers)), "bad_pin", "D4 a PIN of the wrong shape is refused");
 
 print(bad === 0 ? "test_backup_lock: all passed (" + n + " checks)" : bad + " FAILED of " + n);

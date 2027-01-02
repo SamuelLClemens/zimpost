@@ -1,12 +1,13 @@
 // The private vault: device-only, encrypted at rest. IndexedDB database "zimpost-private", kept apart
-// from pieces, layout, config and the secrets store, so export and sync can never carry it.
+// from pieces, layout, config and the secrets store. Its entries leave only through copy(), for a locked backup the
+// person switches them into (MP-7, D4).
 // Key: PBKDF2-SHA256 of the PIN (310000 rounds, random salt), then an HMAC with a random,
 // NON-EXTRACTABLE device key held in this same browser profile, and the result is the AES-GCM key.
 // A copy of the stored bytes alone therefore cannot be guessed offline (a 4 digit PIN has only 10000
 // values); an attacker needs this browser profile too. A wrong PIN fails the GCM tag. The counter of
 // wrong tries is saved BEFORE each try, with a growing delay. The key lives in memory only and is
 // dropped on Lock, after the app has been hidden for 30 seconds, and on delete-all.
-// A forgotten PIN cannot be recovered: delete-all and start again. Nothing here is ever logged or sent.
+// A forgotten PIN cannot be recovered: delete-all and start again. Nothing here is ever logged or sent to a server.
 import { normalise, blankData, lockoutMs, pinOk, merge } from "./private-layers.js";
 
 const DB = "zimpost-private";
@@ -132,6 +133,8 @@ async function withPin(pin, work) {
   const wasOpen = isUnlocked();
   const r = await unlock(pin);
   if (!r.ok) return r;
+  // The auto-lock can fire while unlock is still finishing: never carry on with nothing.
+  if (!isUnlocked()) throw fail("locked");
   try { return { ok: true, ...(await work()) }; } finally { if (!wasOpen) lock(); }
 }
 

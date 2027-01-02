@@ -108,7 +108,7 @@ export function bindBackup(root) {
   let pending = null;     // checked data waiting for the confirm tap
   let undoId = "";
   let dropId = "";        // a kept copy that waits for the confirm tap
-  let held = null;        // { layers, exists, done }: private layers of a restored file, until added or left out
+  let held = null;        // { layers, exists, done, busy }: private layers of a restored file, until added or left out
 
   let turn = 0;           // goes up when a step ends, so a preview that was still reading stops there
   const showLines = () => { el("#bk-last").innerHTML = lastHtml(); el("#bk-checked").innerHTML = checkedHtml(); };
@@ -118,7 +118,7 @@ export function bindBackup(root) {
   // Away too long: decrypted private entries are dropped, as the vault itself does.
   const dropPrivate = () => {
     empty();
-    if (held) leaveOut();
+    if (held) { if (!held.busy) leaveOut(); }   // while they are being saved, the result says what happened
     else if (pending && pending.layers) { endPick(); say(t("backup.pvAway")); }
   };
   current = { empty: dropPrivate, reset: () => { empty(); endFlow(); endPick(); say(""); } };
@@ -189,7 +189,7 @@ export function bindBackup(root) {
       say("");
     } catch (err) {
       b.disabled = false;
-      say(err.why || t("backup.failed"));
+      say(err.why || t(err.code === "locked" ? "backup.pvLocked" : "backup.failed"));
     }
   }
 
@@ -289,7 +289,8 @@ export function bindBackup(root) {
     if (!res.ok) { say(res.why); await paintUndo(); return; }
     const missed = job ? [omittedLine(job.omitted), job.missing ? t("backup.emptyClips", { n: job.missing }) : ""] : [];
     const done = res.same ? t(id ? "backup.undoSame" : "backup.restoredSame") : t(id ? "backup.undone" : "backup.restored");
-    say([done, ...missed].filter(Boolean).join(" "));
+    // With private layers still to come, "nothing changed" would stop being true.
+    say([job && job.layers && res.same ? t("backup.restoredSameRest") : done, ...missed].filter(Boolean).join(" "));
     box.innerHTML = reloadRow();
     if (job && job.layers) await askPrivate(job.layers, status.textContent);
     showLines();
@@ -326,10 +327,12 @@ export function bindBackup(root) {
     if (again && again.value !== pin) { say(t("backup.pvDiffers")); return; }
     b.disabled = true;
     say(t("backup.working"));
-    let r;
-    try { r = await vault.bring(pin, job.layers); } catch (err) { r = null; }
+    let r, why = "backup.pvFailed";
+    job.busy = true;
+    try { r = await vault.bring(pin, job.layers); } catch (err) { if (err.code === "locked") why = "backup.pvLocked"; }
+    job.busy = false;
     if (held !== job) return;
-    if (!r || !r.ok) { b.disabled = false; say(r ? pinWhy(r) : t("backup.pvFailed")); return; }
+    if (!r || !r.ok) { b.disabled = false; say(r ? pinWhy(r) : t(why)); return; }
     endPick();
     box.innerHTML = reloadRow();
     say(`${job.done} ${t("backup.pvAdded", { n: r.added })}`);

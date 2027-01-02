@@ -45,4 +45,5 @@ Making, checking or restoring a backup calls no server. The file leaves the phon
 download that the person starts. It is locked with AES-256-GCM under a key made from the person's code or phrase
 (PBKDF2, SHA-256, 600,000 rounds). Without the code a reader still sees the size, the time the file system gives it,
 the number of parts (one more than the number of voice recordings), the size of each part (so the size of each voice
-note) and that it is a Zimpost backup.
+note) and that it is a Zimpost backup. Private calendar layers are inside only when the person turns that on while
+making the file, and then only under the code the app made; their PIN does not protect the file.

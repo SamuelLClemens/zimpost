@@ -270,6 +270,7 @@ button:not(:disabled):active, .btn:not([disabled]):active, a.btn:active, a.btn-q
 .bk-table td { font-variant-numeric: tabular-nums; }
 .bk-code { font-family: ui-monospace, monospace; font-size: 1.25rem; text-align: center; overflow-wrap: anywhere; user-select: text; }
 .bk-show { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; }
+.bk-show input { width: 24px; height: 24px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--accent); }
 #bk-undo .wl-tools { margin-block: var(--sp-3); }
 .wcard:is([data-type="calm"], [data-type="budget"], [data-type="habits"], [data-type="people"], [data-type="meals"]) .wcard-body .btn { min-height: 48px; border-radius: var(--sp-4); margin-block-end: var(--edge-press); box-shadow: 0 var(--edge-press) 0 var(--accent-edge); }
 .wcard:is([data-type="calm"], [data-type="budget"], [data-type="habits"], [data-type="people"], [data-type="meals"]) .wcard-body .btn:active { translate: 0 var(--edge-press); box-shadow: none; }
