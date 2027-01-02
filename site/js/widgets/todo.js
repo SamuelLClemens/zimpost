@@ -8,7 +8,7 @@ import * as tt from "../lib/todo-toast.js";
 import * as snack from "../lib/snack.js";
 import { listHtml, escapeMenu } from "../lib/list-row.js";
 import { whenText } from "../lib/when-text.js";
-import { t } from "../lib/i18n.js";
+import { t, d } from "../lib/i18n.js";
 
 export const manifest = {
   id: "todo",
@@ -27,6 +27,14 @@ const MAX = 120;
 let seq = 0;
 const today = () => log.todayYmd();
 const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
+
+// The repeat rule and the promise of an open task, in words ("" when it has neither).
+function marks(task) {
+  const r = task.repeat;
+  const again = !r ? "" : r.every === "day" ? t("td.everyDay") : r.every === "week" ? t("td.everyWeek", { day: d(new Date(2027, 0, 3 + r.day), { weekday: "long" }) }) : "";
+  const who = task.promise && task.promise.who ? t("td.promised", { who: task.promise.who }) : "";
+  return [again, who].filter(Boolean).join(" · ");
+}
 
 // Open tasks: overdue first, then by date, then undated; done tasks last.
 export function order(items) {
@@ -65,6 +73,13 @@ export async function render(host, ctx) {
     }
   };
 
+  // Every tick goes through lib/repeat.js, which loads on the first one (not with Today).
+  const tick = async (id, done) => {
+    let repeat;
+    try { repeat = await import("../lib/repeat.js"); } catch (err) { note = "Not saved. Check the phone's storage and try again."; return false; }
+    return change((cur) => repeat.tickLog(cur, id, done));
+  };
+
   function paint() {
     const text = root.querySelector("input[type='text']");
     const date = root.querySelector("input[type='date']");
@@ -75,7 +90,10 @@ export async function render(host, ctx) {
     const list = order(items);
     const open = items.filter((t) => !t.done);
     const dueNow = open.filter((t) => t.due && t.due <= now).length;
-    const extra = (x) => (x.due && !x.done ? `<span class="td-due">${esc(dueLabel(x, now))}</span>` : "");
+    const extra = (x) => {
+      const words = x.done ? "" : [dueLabel(x, now), marks(x)].filter(Boolean).join(" · ");
+      return words ? `<span class="td-due" dir="auto">${esc(words)}</span>` : "";
+    };
     const empty = !items.length ? "No tasks yet. Type one and tap Add." : open.length ? "" : "All done. Type a new task and tap Add.";
     const body = (empty ? `<p class="wcard-note">${empty}</p>` : "") + listHtml("td", list, extra, openId, foldOpen);
     const done = items.filter((t) => t.done).length;
@@ -171,7 +189,7 @@ export async function render(host, ctx) {
       return;
     }
     if (box.dataset.act !== "tick") return;
-    await change((cur) => log.append(cur, { op: "edit", id: box.dataset.id, patch: { done: box.checked } }));
+    await tick(box.dataset.id, box.checked);
     paint();
   });
 
@@ -207,7 +225,7 @@ export async function render(host, ctx) {
     if (btn.dataset.act === "toggle") {
       const t = items.find((x) => x.id === id);
       openId = null;
-      if (t) await change((cur) => log.append(cur, { op: "edit", id, patch: { done: !t.done } }));
+      if (t) await tick(id, !t.done);
     } else if (btn.dataset.act === "del") {
       const t = items.find((x) => x.id === id);
       openId = null;

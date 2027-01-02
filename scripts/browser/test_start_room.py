@@ -33,7 +33,7 @@ import check_budget as budget
 import harness as h
 import test_stocks_page as sp
 
-WARMED = ["quickadd-live.js", "quickadd-parse.js", "add-kinds.js", "drag.js", "shopping-add.js"]   # asked for when the page is quiet
+WARMED = ["quickadd-live.js", "quickadd-parse.js", "add-kinds.js", "drag.js", "shopping-add.js", "repeat.js"]   # asked for when the page is quiet
 MOVED = WARMED + ["update.js"]                                                        # update.js starts after the paint
 LOOK = "(async (look) => { const st = await import('/js/lib/store.js'); st.set('look', look); return true; })"
 # Runs before the page's own code: the moment the first card of Today is in the page.
@@ -128,7 +128,7 @@ def main():
         graph = {f.name for f in budget.boot_graph() if f.parent.name == "lib"}
         c.ok(not graph & set(MOVED), "no moved file is in the counted start set (static imports from app.js)", str(sorted(graph & set(MOVED))))
         listed = re.search(r"const LATER_FILES = (\[[^\]]*\]);", (h.ROOT / "site" / "js" / "screens" / "today.js").read_text())
-        c.ok(bool(listed) and sorted(json.loads(listed.group(1))) == sorted(WARMED), "today.js warms the five files that come with a first use", str(listed and listed.group(1)))
+        c.ok(bool(listed) and sorted(json.loads(listed.group(1))) == sorted(WARMED), "today.js warms the six files that come with a first use", str(listed and listed.group(1)))
         files = json.loads((Path(tmp) / "site" / "asset-manifest.json").read_text())["files"]
         c.ok(all(f"js/lib/{f}" in files for f in MOVED), "every moved file is in the release list", str([f for f in MOVED if f"js/lib/{f}" not in files]))
 

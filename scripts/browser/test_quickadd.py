@@ -9,7 +9,7 @@ in the date field wins over the words; the page does not scroll sideways. ZP-QUI
 chips (day, time, list) before saving; a part that was not read is named and stops the first Add, the title stays
 whole; a time set by hand answers the doubt; the saved time shows on Today, in the Calendar card (not "All day")
 and in Search. MP-5a: each of the five kinds is previewed, saved once, undone, binned and restored; a kind without
-its card is not offered; a save that does not reach the device keeps the line.
+its card is not offered; a save that does not reach the device keeps the line. MP-5b: repeats and promises.
 """
 import base64
 import os
@@ -219,6 +219,61 @@ def review(c, cdp):
     c.ok("Calendar" in said and "due" not in said and "Optician" in said, "an event is said to be on the Calendar", said)
 
 
+LOG = """(async () => { const log = await import('/js/lib/cal-log.js'), pieces = await import('/js/lib/pieces.js');
+  return log.fold((await pieces.handle('p-c-todo', 'todo', 'log').read()) || log.emptyLog()).filter((x) => x.text.startsWith('Bins')); })()"""
+
+
+def repeats(c, cdp, width):
+    """MP-5b: a repeat and a promise from the line, the next one on a tick, and back on an un-tick."""
+    cdp.call("Page.navigate", url=cdp.value("location.origin") + "/?rep=1#/")
+    h.wait_for(cdp, "!!document.querySelector('.page:not([hidden]) .qa-text')")
+    cdp.value("document.querySelector('.page:not([hidden]) .qa-text').focus(); true")
+    h.wait_for(cdp, "!!document.querySelector('.qa-promise') && !document.querySelector('.qa-kinds').hidden")
+    h.settle(cdp, 600, 8000)
+
+    def promise(name):
+        cdp.value("((v) => { const i = document.querySelector('.page:not([hidden]) .qa-promise'); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })(%r)" % name)
+
+    def items():
+        return cdp.value(LOG, wait=True)
+
+    cdp.value(TAP % "event")
+    cdp.value(TYPE + "('Bins every day')")
+    h.settle(cdp, 400, 8000)
+    cdp.value(SUBMIT)
+    h.settle(cdp, 600, 8000)
+    c.ok("cannot repeat" in cdp.value(SAID) and cdp.value("document.querySelector('.qa-text').value") == "Bins every day", "a repeating event is refused and the words stay", cdp.value(SAID))
+    cdp.value(TAP % "task")
+    cdp.value(TYPE + "('Bins every Monday')")
+    promise("Sam")
+    h.settle(cdp, 400, 8000)
+    chips = cdp.value("document.querySelector('.qa-chips').textContent")
+    box = cdp.value("(() => { const r = document.querySelector('.qa-promise').getBoundingClientRect(); return [Math.round(r.height), document.documentElement.scrollWidth <= innerWidth]; })()")
+    c.ok("Every Monday" in chips and "Promised to Sam" in chips and box[0] >= 44 and box[1], "the repeat and the promise show before saving, 44 px, no sideways scroll", str([chips, box]))
+    c.ok(cdp.value("document.querySelector('.qa').dataset.dirty === '1'"), "a typed name is unsaved input")
+    if os.environ.get("SHOTS"):
+        Path(os.environ["SHOTS"], f"quickadd-repeat-{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+    cdp.value(SUBMIT)
+    h.settle(cdp, 800, 8000)
+    got = items()
+    c.ok(len(got) == 1 and got[0]["repeat"] == {"every": "week", "day": 1} and got[0]["promise"] == {"who": "Sam"} and got[0]["text"] == "Bins" and cdp.value("document.querySelector('.qa-promise').value") == "", "saved once with both fields", str(got))
+    tick = "(() => { const b = [...document.querySelectorAll('[data-cid=c-todo] .td-row')].find((e) => e.textContent.includes('Bins') && %s e.classList.contains('is-done')).querySelector('.lr-box'); b.click(); return true; })()"
+    row = h.wait_for(cdp, "([...document.querySelectorAll('[data-cid=c-todo] .td-row')].find((e) => e.textContent.includes('Bins')) || {}).textContent", timeout=10)
+    c.ok(bool(row) and "Every Monday" in row and "Promised to Sam" in row, "the To-do row says both", str(row))
+    cdp.value(tick % "!")
+    h.settle(cdp, 800, 8000)
+    got = items()
+    c.ok(sorted(x["done"] for x in got) == [False, True] and len({x["due"] for x in got}) == 2, "one tick makes one next task", str(got))
+    cdp.value(tick % "")
+    h.settle(cdp, 800, 8000)
+    got = items()
+    c.ok(len(got) == 1 and got[0]["done"] is False, "the un-tick takes the untouched next one back", str(got))
+    today = cdp.value("""(async () => { const tp = await import('/js/lib/today-plan.js'), cards = tp.todoCards(), log = await import('/js/lib/cal-log.js'), pieces = await import('/js/lib/pieces.js');
+      const read = async () => log.fold(await pieces.handle(cards[0].pid, 'todo', 'log').read()).filter((x) => x.text === 'Bins');
+      const it = { id: (await read())[0].id, pid: cards[0].pid }; await tp.complete(it); const a = (await read()).length; await tp.reopen(it); return [a, (await read()).length]; })()""", wait=True)
+    c.ok(today == [2, 1], "Today's tick and its Undo do the same", str(today))
+
+
 def main():
     width = int(os.environ.get("WIDTH", "375"))
     c = h.Checks(f"quickadd-{width}")
@@ -322,6 +377,7 @@ def main():
         c.ok(cdp.value("document.activeElement.classList.contains('qa-text')"), "an empty add puts the focus back on the line")
         kinds(c, cdp, width)
         review(c, cdp)
+        repeats(c, cdp, width)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close() if hasattr(srv, "close") else None
