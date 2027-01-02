@@ -14,6 +14,8 @@ let v = nd.addClip(nd.emptyDoc(), "nt-v", clip("cl-1"), T);
 v = nd.addClip(v, "nt-v", clip("cl-2"), T);
 const binned = nd.removeClip(v, "nt-v", "cl-1", T);
 const note = (d) => nd.find(d, "nt-v");
+const bare = ns.setMeta(nd.emptyDoc(), "nt-n", { status: "ready", labels: "x" }, "fd-comedy", T);
+const typed = nd.save(bare, "nt-n", "Text", 0, T + 1);
 // Opens the card once on each of `days` (days after the deletion).
 const open = (doc, ...days) => days.reduce((x, n) => nd.expireClips(x, T + n * DAY), doc);
 const daily = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -32,9 +34,9 @@ let d = nd.save(nd.emptyDoc(), "nt-a", "Airline food", 0, T, "fd-comedy");
 d = nd.save(d, "nt-b", "Cats", 0, T + 1, "fd-comedy");
 d = nd.save(d, "nt-c", "Dogs", 0, T + 2, "fd-comedy");
 d = nd.save(d, "nt-p", "private", 0, T + 3, "fd-gone");
-d = ns.setLabels(d, "nt-a", " travel, Food, food, , a, b, c, d", T + 4);
-d = ns.setLabels(d, "nt-p", "secret", T + 4);
-d = ns.setStatus(d, "nt-a", "ready", T + 4);
+d = ns.setMeta(d, "nt-a", { labels: " travel, Food, food, , a, b, c, d" }, "", T + 4);
+d = ns.setMeta(d, "nt-p", { labels: "secret" }, "", T + 4);
+d = ns.setMeta(d, "nt-a", { status: "ready" }, "", T + 4);
 let s = ns.addToSet(ns.addToSet(ns.addToSet(d, "nt-a"), "nt-b"), "nt-c");
 s = ns.setMinutes(ns.setMinutes(s, "nt-a", "2,5"), "nt-b", "3");
 const order = (x) => ns.items(x).map((i) => i.id).join();
@@ -67,7 +69,12 @@ const checks = [
   ["restore keeps the set list and labels", merged(s, v).set.length === 3 && merged(s, v).notes[0].labels.length === 5],
   ["seven labels are not saved silently", ns.labelWarning("a,b,c,d,e,f,g").includes("f, g") && ns.labelWarning("a, b, A") === ""],
   ["five labels, no repeats", nd.find(d, "nt-a").labels.join() === "travel,Food,a,b,c"],
-  ["unknown status is none", nd.find(ns.setStatus(d, "nt-a", "done"), "nt-a").status === ""],
+  ["unknown status is none", nd.find(ns.setMeta(d, "nt-a", { status: "done" }), "nt-a").status === ""],
+  ["labels and status make a note that has no text yet", !nd.isEmpty(nd.find(bare, "nt-n")) && nd.find(bare, "nt-n").folder === "fd-comedy"],
+  ["typing its text then keeps them and makes no copy", typed.notes.length === 1 && typed.notes[0].labels[0] === "x" && typed.notes[0].status === "ready"],
+  ["nothing chosen makes no note", ns.setMeta(nd.emptyDoc(), "nt-n", { status: "", labels: " , " }).notes.length === 0],
+  ["a label change bumps no revision", nd.find(ns.setMeta(typed, "nt-n", { labels: "y" }), "nt-n").rev === typed.notes[0].rev],
+  ["700 minutes is said and changes nothing", ns.minutesWarning("700").includes("700 is not saved") && ns.minutesWarning("600") === "" && ns.minutesWarning("") === ""],
   ["private labels stay out of All", !ns.allLabels(nd.inView(d, "all")).includes("secret")],
   ["filter by status or label", ns.filter(nd.inView(d, "all"), { status: "ready" }).length === 1 && ns.filter(nd.inView(d, "all"), { label: "FOOD" }).length === 1],
   ["saving text keeps labels and status", nd.find(nd.save(d, "nt-a", "new", 3, T), "nt-a").status === "ready" && nd.find(nd.save(d, "nt-a", "new", 3, T), "nt-a").labels.length === 5],

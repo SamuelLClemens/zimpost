@@ -48,7 +48,7 @@ export function save(doc, id, text, baseRev, now = Date.now(), folder = "") {
   }
   const cur = notes[i];
   if (cur.text === text && !cur.deleted) return d;
-  if (cur.rev !== baseRev && !cur.deleted && cur.text !== text) {
+  if (cur.rev !== baseRev && !cur.deleted && cur.text !== text && cur.text.trim()) {
     notes.push({ id: newId(), text: cur.text, rev: 1, created: now, updated: cur.updated, copyOf: id });
   }
   notes[i] = { ...cur, text, rev: cur.rev + 1, updated: now, deleted: false };
@@ -107,9 +107,10 @@ export function binnedClips(n) {
   return allClips(n).filter((c) => c.deletedAt).sort((a, b) => b.deletedAt - a.deletedAt);
 }
 
-// A note with no text and no recording (deleted ones count until they expire) is empty and is dropped when the editor closes.
+// A note with no text, recording (deleted ones count until they expire), label or status is empty and is dropped
+// when the editor closes.
 export function isEmpty(n) {
-  return !n || (!String(n.text || "").trim() && allClips(n).length === 0);
+  return !n || (!String(n.text || "").trim() && allClips(n).length === 0 && !n.status && !(n.labels && n.labels.length));
 }
 
 // Adds a recording; creates the note when it does not exist yet. Bumps rev like any change.

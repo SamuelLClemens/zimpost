@@ -55,6 +55,13 @@ def main():
         cdp.value("(() => { const e = %s; e.focus(); e.value = %r; e.dispatchEvent(new Event(%r, {bubbles: true})); return true; })()" % (Q % sel, value, kind))
         h.settle(cdp, 300, 8000)
 
+    def leave(sel, value, tag):
+        """Types into `sel` and leaves the page in the same breath; returns the status line as it was then."""
+        h.wait_for(cdp, "!!" + Q % sel)
+        status = cdp.value("(() => { const e = %s; e.focus(); e.value = %r; e.dispatchEvent(new Event('input', {bubbles: true})); return %s.textContent; })()" % (Q % sel, value, Q % ".nts-status"))
+        open_card(tag)
+        return status
+
     def count(sel):
         return cdp.value(ALL % sel + ".length")
 
@@ -129,6 +136,37 @@ def main():
         cdp.value("(() => { const e = %s; e.focus(); e.value = '7'; e.dispatchEvent(new Event('input', {bubbles: true})); return true; })()" % (Q % ".nts-min"))
         open_card("typed")
         c.ok(doc()["set"][0] == {"id": "nt-b", "min": 7}, "typed minutes survive an immediate reload", str(doc()["set"]))
+        click("[data-act=view][data-view=fd-comedy]")
+        for value in ("6", "70", "700"):
+            cdp.value("(() => { const e = %s; e.focus(); e.value = %r; e.dispatchEvent(new Event('input', {bubbles: true})); return true; })()" % (Q % ".nts-min", value))
+        put(".nts-min", "700")
+        warn = cdp.value(Q % ".nts-minwarn" + ".textContent")
+        c.ok("700 is not saved" in warn and cdp.value(Q % ".nts-min" + ".value") == "700" and doc()["set"][0] == {"id": "nt-b", "min": 7},
+             "700 minutes: said, and the old value stays", warn + str(doc()["set"]))
+
+        for i in range(5):
+            click('[data-act=open][data-id=nt-a]')
+            status = leave(".nts-labels", f"run{i}, home", f"labels{i}")
+            c.ok("Saved" not in status and doc()["notes"]["nt-a"]["labels"] == [f"run{i}", "home"],
+                 f"labels typed then reloaded at once are kept ({i + 1}), never Saved before stored", status + str(doc()["notes"]["nt-a"]))
+        click('[data-act=open][data-id=nt-a]')
+        leave(".nts-state", "working", "state")
+        c.ok(doc()["notes"]["nt-a"]["status"] == "working", "a status chosen then reloaded at once is kept")
+
+        click("[data-act=new]")
+        put(".nts-state", "idea", "input")
+        put(".nts-labels", "later", "input")
+        click("[data-act=done]")
+        open_card("bare")
+        bare = [n for n in doc()["notes"].values() if n["labels"] == ["later"]]
+        c.ok(len(bare) == 1 and bare[0]["status"] == "idea" and not bare[0]["deleted"], "a new note without text keeps its labels and status", str(bare))
+        before = len(doc()["notes"])
+        click("[data-act=new]")
+        put(".nts-labels", "first", "input")
+        put("textarea", "Then the text", "input")
+        click("[data-act=done]")
+        made = [n for n in doc()["notes"].values() if n["labels"] == ["first"]]
+        c.ok(len(doc()["notes"]) == before + 1 and made[0]["text"] == "Then the text", "labels first, then text: one note", str(made))
         click("[data-act=view][data-view=fd-comedy]")
 
         click('[data-act=open][data-id=nt-a]')

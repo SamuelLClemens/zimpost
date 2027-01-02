@@ -33,22 +33,21 @@ export function labelWarning(text) {
   return `Only ${MAX_LABELS} labels of up to ${LABEL_LENGTH} letters are saved. Not saved as typed: ${lost.join(", ")}.`;
 }
 
-function change(doc, id, now, fn) {
-  const n = nd.find(doc, id);
-  if (!n) return doc;
-  const next = fn(n);
-  if (next === n) return doc;
-  return { ...doc, notes: doc.notes.map((x) => (x.id === id ? { ...next, rev: n.rev + 1, updated: now } : x)) };
-}
-
-export function setLabels(doc, id, text, now = Date.now()) {
-  const labels = parseLabels(text);
-  return change(doc, id, now, (n) => (JSON.stringify(labelsOf(n)) === JSON.stringify(labels) ? n : { ...n, labels }));
-}
-
-export function setStatus(doc, id, status, now = Date.now()) {
+// Status and labels (a field left out stays as it is). They can come before any text, so the note is made when it
+// has one of them. No revision bump: the revision guards the text only, and these are written while text is typed.
+export function setMeta(doc, id, { status, labels }, folder = "", now = Date.now()) {
+  const d = doc && Array.isArray(doc.notes) ? doc : nd.emptyDoc();
+  const n = nd.find(d, id);
+  if (n && n.deleted) return d;
+  const base = n || { id, text: "", rev: 1, created: now, updated: now, ...(folder ? { folder } : {}) };
+  const next = { ...base };
   const to = statusName(status) ? status : "";
-  return change(doc, id, now, (n) => ((n.status || "") === to ? n : { ...n, status: to }));
+  if (status !== undefined && (base.status || "") !== to) next.status = to;
+  const list = parseLabels(labels);
+  if (labels !== undefined && JSON.stringify(labelsOf(base)) !== JSON.stringify(list)) next.labels = list;
+  if (next.status === base.status && next.labels === base.labels) return d;
+  if (!n) return { ...d, notes: [...d.notes, next] };
+  return { ...d, notes: d.notes.map((x) => (x.id === id ? { ...next, updated: now } : x)) };
 }
 
 export function allLabels(notes) {
@@ -100,11 +99,21 @@ export function moveInSet(doc, id, step) {
   return { ...doc, set };
 }
 
+const minutesOf = (value) => {
+  const text = String(value).trim().replace(",", ".");
+  return { text, min: Math.round(Number(text) * 10) / 10 };
+};
+
+// What to say when typed minutes cannot be saved; "" when they can.
+export function minutesWarning(value) {
+  const { text, min } = minutesOf(value);
+  return !text || (min > 0 && min <= MAX_MINUTES) ? "" : `${text} is not saved: minutes go from 0.1 to ${MAX_MINUTES}.`;
+}
+
 // Empty takes the minutes off; anything that is not a number from 0.1 to 600 changes nothing.
 export function setMinutes(doc, id, value) {
-  const text = String(value).trim().replace(",", ".");
-  const min = Math.round(Number(text) * 10) / 10;
-  if (text && !(min > 0 && min <= MAX_MINUTES)) return doc;
+  const { text, min } = minutesOf(value);
+  if (minutesWarning(value)) return doc;
   if (!entries(doc).some((e) => e.id === id)) return doc;
   return { ...doc, set: entries(doc).map((e) => {
     if (e.id !== id) return e;
@@ -160,6 +169,6 @@ export function setHtml(doc, uid) {
   const add = rest.length ? `<label class="nts-fsel" for="${uid}-s">Add to the set list <select id="${uid}-s" data-set-add>${option("", "Choose a bit", "")}${rest.map((n) => option(n.id, name(n), "")).join("")}</select></label>` : "";
   return `<section class="nts-set" aria-label="Set list"><h3 class="nts-set-h">Set list</h3>
     ${rows ? `<ol class="nts-bits">${rows}</ol>` : '<p class="hint">No bits in the set list yet.</p>'}
-    <p class="hint nts-total" data-no-units>${esc(totalText(doc))}</p>${add}
+    <p class="hint nts-minwarn" role="status"></p><p class="hint nts-total" data-no-units>${esc(totalText(doc))}</p>${add}
     ${rows ? '<button class="btn-quiet" type="button" data-act="setexport">Export set list</button>' : ""}</section>`;
 }

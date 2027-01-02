@@ -1,5 +1,5 @@
 {
- "version": "203fe6f574",
+ "version": "09117f030c",
  "files": {
   "index.html": "36bec93951be",
   "sw.js": "4be8185d6140",
@@ -108,8 +108,8 @@
   "js/lib/news-sections.js": "da2bd347e9cc",
   "js/lib/news-sources.js": "595b6535db7a",
   "js/lib/news-ui.js": "9a505ed1d3eb",
-  "js/lib/note-doc.js": "679f97c5cbb0",
-  "js/lib/note-set.js": "a8046c11b2b5",
+  "js/lib/note-doc.js": "86375f49d707",
+  "js/lib/note-set.js": "7623512024ef",
   "js/lib/oauth-start.js": "88157099e0d3",
   "js/lib/open-item.js": "1f8b26516bfd",
   "js/lib/persist-request.js": "ec60421bc65b",
@@ -207,7 +207,7 @@
   "js/widgets/meals.js": "7d8d53c85428",
   "js/widgets/mycal.js": "6e1f9f6b4a42",
   "js/widgets/news.js": "61ef0c01058e",
-  "js/widgets/notes.js": "eec46d15a5cc",
+  "js/widgets/notes.js": "8e8e5afe4ece",
   "js/widgets/people.js": "0a999e6b5823",
   "js/widgets/shopping.js": "b91688603a84",
   "js/widgets/sports.js": "7abc684d0050",

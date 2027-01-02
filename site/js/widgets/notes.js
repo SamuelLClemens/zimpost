@@ -42,7 +42,7 @@ let seq = 0;
 export async function render(host, ctx) {
   loadStyles();
   const uid = `nts-${++seq}`;
-  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [], view: "all", newIn: "", adding: false, rmFolder: false, filter: { status: "", label: "" }, status: "", labels: "", warned: "" };
+  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [], view: "all", newIn: "", adding: false, rmFolder: false, filter: { status: "", label: "" }, status: "", labels: "", warned: "", pending: 0 };
   host.innerHTML = '<div class="nts"></div>';
   const root = host.firstChild;
 
@@ -60,48 +60,67 @@ export async function render(host, ctx) {
   // overwritten without a copy.
   const follow = (n) => { if (n && n.text === st.saved) st.baseRev = n.rev; };
 
-  // Status and labels, once the note exists.
-  async function saveMeta() {
-    const id = st.open;
-    const sel = root.querySelector(".nts-state");
-    const input = root.querySelector(".nts-labels");
-    if (!id || !sel || !input || !nd.find(st.doc, id)) return;
-    const status = sel.value;
-    const labels = input.value;
-    if (status === st.status && labels === st.labels) return;
-    const setS = status !== st.status;
-    const setL = labels !== st.labels;
-    st.doc = await ctx.piece.update((d) => {
-      const one = setS ? ns.setStatus(d, id, status) : d;
-      return setL ? ns.setLabels(one, id, labels) : one;
-    });
-    st.status = status;
-    st.labels = labels;
-    follow(nd.find(st.doc, id));
-    say(savedText());
-  }
-
   // Never only "Saved" while a typed label was left out.
   const savedText = () => ns.labelWarning((root.querySelector(".nts-labels") || {}).value) || "Saved on this phone";
 
-  // Minutes are saved as they are typed, so a reload right after cannot lose them. The list is not repainted, so a
-  // tap on another button is not lost.
-  function writeMinutes(input) {
-    const id = input.dataset.id;
-    const value = input.value;
-    st.chain = st.chain.then(async () => {
-      st.doc = await ctx.piece.update((d) => ns.setMinutes(d, id, value));
-      const total = root.querySelector(".nts-total");
-      if (total) total.textContent = ns.totalText(st.doc);
-    }).catch(() => {});
+  // "Saved" only when the text, status and labels on screen are all stored.
+  function report() {
+    const el = area();
+    if (el && !st.pending && el.value === st.saved) say(nd.find(st.doc, st.open) ? savedText() : "Saves as you type");
+  }
+
+  // Starts a write at once, so a reload right after cannot lose it; `st.chain` then waits for it too.
+  function write(fn, done, failed) {
+    const saving = ctx.piece.update(fn).then((d) => { st.doc = d; done(); }, failed);
+    st.chain = Promise.all([st.chain, saving]);
     return st.chain;
   }
 
-  // The field is left: it then shows what is saved (nothing typed that is not a number stays).
+  const failure = () => say("Not saved. Check the phone's storage and try again.");
+
+  // Status and labels, as they are chosen or typed. They make the note when it has no text yet.
+  function writeMeta() {
+    const id = st.open;
+    const sel = root.querySelector(".nts-state");
+    const input = root.querySelector(".nts-labels");
+    if (!id || !sel || !input) return;
+    const status = sel.value;
+    const labels = input.value;
+    const change = {};
+    if (status !== st.status) change.status = status;
+    if (labels !== st.labels) change.labels = labels;
+    if (!("status" in change) && !("labels" in change)) return;
+    st.status = status;
+    st.labels = labels;
+    const folder = st.newIn;
+    st.pending += 1;
+    say("Saving...");
+    write((d) => ns.setMeta(d, id, change, folder), () => { st.pending -= 1; summarise(); report(); },
+      () => { st.pending -= 1; st.status = st.labels = null; failure(); });
+  }
+
+  // Minutes are saved as they are typed. A value that cannot be saved is said, and what the field had before stays.
+  // The list is not repainted, so a tap on another button is not lost.
+  function writeMinutes(input) {
+    const id = input.dataset.id;
+    const warning = ns.minutesWarning(input.value);
+    const value = warning ? input.defaultValue : input.value;
+    const note = root.querySelector(".nts-minwarn");
+    if (note) note.textContent = warning;
+    input.setAttribute("aria-invalid", String(!!warning));
+    return write((d) => ns.setMinutes(d, id, value), () => {
+      const total = root.querySelector(".nts-total");
+      if (total) total.textContent = ns.totalText(st.doc);
+    }, () => {});
+  }
+
+  // The field is left: it shows what is saved. A rejected value stays on screen beside its warning.
   async function settleMinutes(input) {
     await writeMinutes(input);
-    const item = ns.items(st.doc).find((x) => x.id === input.dataset.id);
-    input.value = item && item.min ? String(item.min) : "";
+    if (!ns.minutesWarning(input.value)) {
+      const item = ns.items(st.doc).find((x) => x.id === input.dataset.id);
+      input.value = input.defaultValue = item && item.min ? String(item.min) : "";
+    }
     if (!st.open) dirty(false);
   }
 
@@ -122,7 +141,7 @@ export async function render(host, ctx) {
     const n = nd.find(st.doc, id);
     if (n) st.baseRev = n.rev;
     st.saved = text;
-    if (st.open === id && area() && area().value === text) say(savedText());
+    if (st.open === id) report();
     summarise();
   }
 
@@ -130,7 +149,8 @@ export async function render(host, ctx) {
   function flush() {
     clearTimeout(st.timer);
     st.timer = 0;
-    st.chain = st.chain.then(saveNow).then(saveMeta).catch(() => say("Not saved. Check the phone's storage and try again."));
+    writeMeta();
+    st.chain = st.chain.then(saveNow).catch(failure);
     return st.chain;
   }
 
@@ -244,7 +264,7 @@ export async function render(host, ctx) {
     st.chain = st.chain.then(async () => {
       st.doc = await ctx.piece.update((d) => nd.addClip(d, id, clip, Date.now(), st.newIn));
       const n = nd.find(st.doc, id);
-      if (n && st.open === id) { st.baseRev = n.rev; paintClips(); await saveMeta(); }
+      if (n && st.open === id) { st.baseRev = n.rev; paintClips(); }
       summarise();
     }).catch(() => rstat("The recording could not be saved. Check the phone's storage."));
     return st.chain;
@@ -367,7 +387,10 @@ export async function render(host, ctx) {
     }
   });
 
-  root.addEventListener("input", (event) => { const min = event.target.closest(".nts-min"); if (min) { dirty(true); writeMinutes(min); } });
+  root.addEventListener("input", (event) => {
+    const min = event.target.closest(".nts-min");
+    if (min) { dirty(true); writeMinutes(min); } else if (event.target.closest(".nts-state, .nts-labels")) writeMeta();
+  });
   root.addEventListener("change", async (event) => {
     const min = event.target.closest(".nts-min");
     if (min) { await settleMinutes(min); return; }
