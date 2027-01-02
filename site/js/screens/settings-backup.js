@@ -7,6 +7,8 @@
 import * as backup from "../lib/backup.js";
 import * as lock from "../lib/backup-lock.js";
 import * as safety from "../lib/safety-copy.js";
+import * as vault from "../lib/private-vault.js";
+import { pinOk } from "../lib/private-layers.js";
 import { saveText, stamp } from "../lib/download.js";
 import { esc } from "../lib/dom.js";
 import * as store from "../lib/store.js";
@@ -58,6 +60,8 @@ function table(columns) {
 const button = (label, attr, main) => `<button type="button" class="${main ? "btn" : "btn-quiet"}" ${attr}>${esc(label)}</button>`;
 const actions = (...buttons) => `<p class="cal-form-actions">${buttons.join(" ")}</p>`;
 const field = (attr, label, auto) => `<div class="field"><label>${esc(label)}<input type="password" ${attr} autocomplete="${auto}" autocapitalize="none" spellcheck="false"></label></div>`;
+const pinField = (attr, label) => `<div class="field"><label>${esc(label)}<input type="password" ${attr} inputmode="numeric" maxlength="8" autocomplete="off" autocapitalize="off"></label></div>`;
+const pinWhy = (r) => (r.waitMs > 0 ? t("backup.pvWait", { n: Math.ceil(r.waitMs / 1000) }) : t("backup.pvWrong"));
 const reveal = () => `<label class="bk-show"><input type="checkbox" data-bk-reveal> ${esc(t("backup.show"))}</label>`;
 
 // Text typed and not saved anywhere on a screen, this card's own steps and the Settings search aside.
@@ -104,13 +108,20 @@ export function bindBackup(root) {
   let pending = null;     // checked data waiting for the confirm tap
   let undoId = "";
   let dropId = "";        // a kept copy that waits for the confirm tap
+  let held = null;        // { layers, exists, done }: private layers of a restored file, until added or left out
 
   let turn = 0;           // goes up when a step ends, so a preview that was still reading stops there
   const showLines = () => { el("#bk-last").innerHTML = lastHtml(); el("#bk-checked").innerHTML = checkedHtml(); };
   const endFlow = () => { code = ""; ready = null; flow.innerHTML = ""; delete flow.dataset.dirty; };
-  const endPick = () => { turn += 1; picked = null; pending = null; undoId = ""; dropId = ""; box.innerHTML = ""; holdUpdate(false); };
-  const empty = () => sec.querySelectorAll("input[data-bk-a], input[data-bk-b], input[data-bk-pass]").forEach((i) => { i.value = ""; });
-  current = { empty, reset: () => { empty(); endFlow(); endPick(); say(""); } };
+  const endPick = () => { turn += 1; picked = null; pending = null; held = null; undoId = ""; dropId = ""; box.innerHTML = ""; holdUpdate(false); };
+  const empty = () => sec.querySelectorAll("input[data-bk-a], input[data-bk-b], input[data-bk-pass], input[data-bk-pin], input[data-bk-pin2]").forEach((i) => { i.value = ""; });
+  // Away too long: decrypted private entries are dropped, as the vault itself does.
+  const dropPrivate = () => {
+    empty();
+    if (held) leaveOut();
+    else if (pending && pending.layers) { endPick(); say(t("backup.pvAway")); }
+  };
+  current = { empty: dropPrivate, reset: () => { empty(); endFlow(); endPick(); say(""); } };
 
   const step = (html) => {
     flow.innerHTML = html;
@@ -126,8 +137,15 @@ export function bindBackup(root) {
       <p class="hint">${esc(t("backup.lost"))}</p>
       ${actions(button(t("backup.stored"), "data-bk-stored", true), button(t("backup.ownPhrase"), "data-bk-own"), cancel())}`);
   }
-  const typeBack = () => step(`${field("data-bk-a", t("backup.typeCode"), "current-password")}${reveal()}
-    ${actions(button(t("backup.lockIt"), "data-bk-lock", true), button(t("backup.seeCode"), "data-bk-again"), cancel())}`);
+  // The private layers switch (D4): offered only under the app's code, and off every time.
+  async function typeBack() {
+    const made = code;
+    const st = await vault.status();
+    if (!made || made !== code) return;   // cancelled or left meanwhile
+    step(`${field("data-bk-a", t("backup.typeCode"), "current-password")}${reveal()}
+      ${st.exists ? `<label class="bk-show"><input type="checkbox" data-bk-pv> ${esc(t("backup.pvSwitch"))}</label><div data-bk-pvbox></div>` : ""}
+      ${actions(button(t("backup.lockIt"), "data-bk-lock", true), button(t("backup.seeCode"), "data-bk-again"), cancel())}`);
+  }
   const ownPhrase = () => step(`<p class="hint">${esc(t("backup.phraseHow"))}</p>
     ${field("data-bk-a", t("backup.phrase"), "new-password")}${field("data-bk-b", t("backup.phraseAgain"), "new-password")}${reveal()}
     <p class="hint">${esc(t("backup.lost"))}</p>
@@ -143,11 +161,19 @@ export function bindBackup(root) {
       if (problem) { say(t(PHRASE_WHY[problem])); return; }
     }
     if (lock.prepare(first) !== lock.prepare(second)) { say(t(again ? "backup.phraseDiffers" : "backup.codeDiffers")); return; }
+    const pin = flow.querySelector("[data-bk-pin]");
     b.disabled = true;
     say(t("backup.locking"));
     try {
+      let layers = null;
+      if (pin) {
+        const got = await vault.copy(pin.value);
+        if (!flow.contains(b)) return;
+        if (!got.ok) { b.disabled = false; say(pinWhy(got)); return; }
+        layers = got.data;
+      }
       const version = (document.getElementById("version") || {}).textContent || "";
-      const made = await backup.buildLocked(first, second, {}, new Date(), version);
+      const made = await backup.buildLocked(first, second, layers ? { private: layers } : {}, new Date(), version);
       if (!flow.contains(b)) return;   // cancelled or left while it was working
       let out = { bytes: made.bytes, name: `zimpost-backup-${stamp()}.zplock`, type: BINARY };
       // A share sheet that refuses a binary file gets the same bytes as text in a .json file.
@@ -159,7 +185,7 @@ export function bindBackup(root) {
       code = "";
       ready = { ...out, leftOut: made.leftOut };
       const partly = made.leftWhy === "count" ? "backup.leftOutCount" : "backup.leftOut";
-      step(`<p class="hint">${esc(made.leftOut ? t(partly, { n: made.leftOut }) : t("backup.ready"))}</p>${actions(button(t("backup.share"), "data-bk-share", true), cancel())}`);
+      step(`<p class="hint">${esc(made.leftOut ? t(partly, { n: made.leftOut }) : t("backup.ready"))}</p>${layers ? `<p class="hint">${esc(t("backup.hasPrivate"))}</p>` : ""}${actions(button(t("backup.share"), "data-bk-share", true), cancel())}`);
       say("");
     } catch (err) {
       b.disabled = false;
@@ -204,7 +230,7 @@ export function bindBackup(root) {
     res.omitted ? `<p class="hint" data-bk-omitted>${esc(omittedLine(res.omitted))}</p>` : ""}`;
 
   function showCheck(res) {
-    box.innerHTML = `${fileFacts(res)}${table([[t("backup.inFile"), res.counts]])}<p class="hint">${esc(t("backup.noPrivate"))}</p>
+    box.innerHTML = `${fileFacts(res)}${table([[t("backup.inFile"), res.counts]])}<p class="hint">${esc(t(res.private ? "backup.hasPrivate" : "backup.noPrivate"))}</p>
       <p class="hint">${esc(res.locked ? t("backup.deleteOld") : t("backup.notLocked"))}</p>`;
     if (res.locked) { store.set("lastCheck", stamp()); showLines(); }
     say(t("backup.opens"));
@@ -222,13 +248,14 @@ export function bindBackup(root) {
     const missing = backup.emptyRecordings(res.data, records);
     const made = Date.parse(res.created);
     const older = records.some((r) => Number.isFinite(made) && r.updated > made);
-    pending = { data: res.data, missing, omitted: res.omitted };
+    pending = { data: res.data, missing, omitted: res.omitted, layers: res.private };
     holdUpdate(true);
     box.innerHTML = `<p class="hint" role="alert">${esc(t("backup.replaceAsk"))}</p>${fileFacts(res)}
       ${res.locked ? "" : `<p class="hint" data-bk-unlocked>${esc(t("backup.restoreNotLocked"))}</p>`}
       ${older ? `<p class="hint" data-bk-older>${esc(t("backup.older"))}</p>` : ""}
       ${missing ? `<p class="hint">${esc(t("backup.emptyClips", { n: missing }))}</p>` : ""}
       ${before ? `<p class="hint">${esc(t("backup.dropsBefore"))}</p>` : ""}
+      ${res.private ? `<p class="hint">${esc(t("backup.pvLater"))}</p>` : ""}
       ${table([[t("backup.now"), now], [t("backup.inFile"), res.counts]])}
       ${actions(button(t("backup.replace"), "data-bk-go", true), button(t("backup.cancel"), "data-bk-no"))}`;
     say(t("backup.nothingYet"));
@@ -263,9 +290,49 @@ export function bindBackup(root) {
     const missed = job ? [omittedLine(job.omitted), job.missing ? t("backup.emptyClips", { n: job.missing }) : ""] : [];
     const done = res.same ? t(id ? "backup.undoSame" : "backup.restoredSame") : t(id ? "backup.undone" : "backup.restored");
     say([done, ...missed].filter(Boolean).join(" "));
-    box.innerHTML = actions(button(t("backup.reload"), "data-bk-reload", true));
+    box.innerHTML = reloadRow();
+    if (job && job.layers) await askPrivate(job.layers, status.textContent);
     showLines();
     await paintUndo();
+  }
+
+  const reloadRow = () => actions(button(t("backup.reload"), "data-bk-reload", true));
+
+  // The last step of a restore: the file's private layers, written to the vault and nowhere else.
+  async function askPrivate(layers, done) {
+    const at = turn;
+    const st = await vault.status();
+    if (at !== turn) return;
+    if (st.unsupported) { say(`${done} ${t("backup.pvNoStore")}`); return; }
+    held = { layers, exists: st.exists, done };
+    holdUpdate(true);
+    box.innerHTML = `<p class="hint">${esc(t(st.exists ? "backup.pvHave" : "backup.pvNew"))}</p>
+      ${pinField("data-bk-pin", t(st.exists ? "backup.pvPin" : "backup.pvNewPin"))}${st.exists ? "" : pinField("data-bk-pin2", t("backup.pvPinAgain"))}
+      ${actions(button(t("backup.pvAdd"), "data-bk-pv-add", true), button(t("backup.pvSkip"), "data-bk-pv-skip"))}`;
+  }
+
+  function leaveOut() {
+    const { done } = held;
+    endPick();
+    box.innerHTML = reloadRow();
+    say(`${done} ${t("backup.pvSkipped")}`);
+  }
+
+  async function addPrivate(b) {
+    const job = held;
+    const pin = box.querySelector("[data-bk-pin]").value;
+    const again = box.querySelector("[data-bk-pin2]");
+    if (!pinOk(pin)) { say(t("backup.pvShape")); return; }
+    if (again && again.value !== pin) { say(t("backup.pvDiffers")); return; }
+    b.disabled = true;
+    say(t("backup.working"));
+    let r;
+    try { r = await vault.bring(pin, job.layers); } catch (err) { r = null; }
+    if (held !== job) return;
+    if (!r || !r.ok) { b.disabled = false; say(r ? pinWhy(r) : t("backup.pvFailed")); return; }
+    endPick();
+    box.innerHTML = reloadRow();
+    say(`${job.done} ${t("backup.pvAdded", { n: r.added })}`);
   }
 
   // The safety copies, named by the time each was made: the two usual ones, and any that had to give way.
@@ -341,7 +408,7 @@ export function bindBackup(root) {
     if (!b || !sec.contains(b)) return;
     const has = (name) => b.hasAttribute(name);
     if (has("data-bk-stop")) { endFlow(); say(t("backup.stopped")); }
-    else if (has("data-bk-stored")) { say(""); typeBack(); }
+    else if (has("data-bk-stored")) { say(""); await typeBack(); }
     else if (has("data-bk-again") || has("data-bk-code-back")) { say(""); showCode(); }
     else if (has("data-bk-own")) { code = ""; say(""); ownPhrase(); }
     else if (has("data-bk-lock")) await makeFile(b);
@@ -353,6 +420,8 @@ export function bindBackup(root) {
       b.disabled = false;
     } else if (has("data-bk-no")) { endPick(); say(t("backup.stopped")); }
     else if (has("data-bk-go")) await replace(b);
+    else if (has("data-bk-pv-add") && held) await addPrivate(b);
+    else if (has("data-bk-pv-skip") && held) leaveOut();
     else if (has("data-bk-reload")) location.reload();
     else if (has("data-bk-keep")) { store.remove("damaged"); await paintUndo(); }
     else if (has("data-bk-undo")) await askUndo(b.getAttribute("data-bk-undo"));
@@ -365,12 +434,13 @@ export function bindBackup(root) {
     }
   });
   sec.addEventListener("change", (e) => {
+    if (e.target.matches("[data-bk-pv]")) flow.querySelector("[data-bk-pvbox]").innerHTML = e.target.checked ? pinField("data-bk-pin", t("backup.pvPin")) : "";
     if (!e.target.matches("[data-bk-reveal]")) return;
     const type = e.target.checked ? "text" : "password";
     (flow.contains(e.target) ? flow : box).querySelectorAll("input[data-bk-a], input[data-bk-b], input[data-bk-pass]").forEach((i) => { i.type = type; });
   });
   sec.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || !e.target.matches("input[data-bk-a], input[data-bk-b], input[data-bk-pass]")) return;
+    if (e.key !== "Enter" || !e.target.matches("input[data-bk-a], input[data-bk-b], input[data-bk-pass], input[data-bk-pin], input[data-bk-pin2]")) return;
     e.preventDefault();
     const main = e.target.closest("#bk-flow, #bk-preview").querySelector("button.btn");
     if (main && !main.disabled) main.click();

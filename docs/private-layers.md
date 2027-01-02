@@ -33,5 +33,10 @@ taps; removes the database, the key and the memory copy). Marks are small purple
 with no text on a phone (layer names show only in wide month cells).
 
 ## Backups and safety copies (MP-7, 2026-12-30)
-Private layers are in no backup file and in neither safety copy: the switch of the design (D4) is not built yet.
-`backup.js` and `safety-copy.js` do not open the vault stores.
+Private layers are in no safety copy. A locked backup holds them only when the person turns the switch on while
+making it (D4): it is off every time, needs the vault's PIN, and is offered only under the app's code, never under an
+own phrase. Inside the locked file they are protected by that code alone, not by the PIN or the device key.
+`backup.js` and `safety-copy.js` do not open the vault stores; `settings-backup.js` hands the entries in. A restore
+adds them last, as its own step: on a phone without a vault the person chooses a new PIN; on a phone with one, its
+own PIN is needed and only missing entries are added. No entry or switch on the phone is replaced or removed.
+`safety-copy.js` undo does not cover them.

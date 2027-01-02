@@ -43,6 +43,16 @@ DROP_COPIES = "new Promise((res) => { const r = indexedDB.deleteDatabase('zimpos
 ADD_NOTE = """(async () => { const p = await import('/js/lib/pieces.js');
   await p.handle('p-later', 'notes', 'doc').write({text: 'Written after the backup'}); return true; })()"""
 STORED = "Object.values(localStorage).join(' ')"
+PV_SEED = """(async () => { const v = await import('/js/lib/private-vault.js');
+  await v.setup('2468');
+  await v.update((d) => ({...d, entries: [{id: 'e1', layer: 'mood', date: '2026-12-01', kind: 'Good', note: 'MARKERprivate'}]}));
+  return true; })()"""
+PV_MORE = """(async () => { const v = await import('/js/lib/private-vault.js');
+  await v.unlock('1357');
+  await v.update((d) => ({...d, entries: [{...d.entries[0], note: 'changed here'}, {id: 'e2', layer: 'habits', date: '2026-12-02', kind: 'Water', note: ''}]}));
+  v.lock(); return true; })()"""
+PV_READ = """(async () => { const v = await import('/js/lib/private-vault.js');
+  const r = await v.copy('1357'); return r.ok ? r.data.entries.map((e) => e.id + ':' + e.note).join() : 'locked out'; })()"""
 
 
 def status(cdp, pattern, timeout=40):
@@ -67,6 +77,70 @@ def settings(cdp, srv, tag):
     ok = h.wait_for(cdp, "location.search === '?%s' && !!document.querySelector('[data-bk-save]')" % tag, timeout=25)
     cdp.value(tb.HOOK)
     return ok
+
+
+def private_layers(c, srv, chrome, profile, cdp):
+    """D4: the switch, then a clean phone, then a phone that already has private layers."""
+    c.ok(cdp.value(PV_SEED, wait=True) is True, "made-up private entry on this phone")
+    c.ok(settings(cdp, srv, "p"), "Settings for the private layers file")
+    tb.click(cdp, "[data-bk-save]")
+    code = h.wait_for(cdp, "(document.querySelector('[data-bk-code]') || {}).textContent", timeout=10)
+    tb.click(cdp, "[data-bk-stored]")
+    c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-pv]') && !document.querySelector('[data-bk-pv]').checked", timeout=10), "the switch is there and off")
+    tb.fill(cdp, "[data-bk-a]", code)
+    cdp.value("document.querySelector('[data-bk-pv]').click(); true")
+    tb.fill(cdp, "[data-bk-pin]", "9999")
+    shot(c, cdp, "12-private-switch", "#bk-flow")
+    tb.click(cdp, "[data-bk-lock]")
+    c.ok(status(cdp, "That PIN did not work", 20) and cdp.value("!document.querySelector('[data-bk-share]')"), "a wrong PIN makes no file")
+    tb.fill(cdp, "[data-bk-pin]", "2468")
+    cdp.value("window.__saved = null; true")
+    tb.click(cdp, "[data-bk-lock]")
+    c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-share]')", timeout=60), "locked with the private layers")
+    tb.click(cdp, "[data-bk-share]")
+    saved = h.wait_for(cdp, "window.__saved", timeout=15)
+    tb.click(cdp, "[data-bk-save]")
+    h.wait_for(cdp, "!!document.querySelector('[data-bk-stored]')", timeout=10)
+    tb.click(cdp, "[data-bk-stored]")
+    c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-pv]') && !document.querySelector('[data-bk-pv]').checked", timeout=10), "the switch is off again next time")
+
+    h.stop_chrome(chrome, profile)
+    chrome, profile, cdp = h.start_chrome(375, 812)
+
+    def open_and_replace(tag):
+        c.ok(settings(cdp, srv, tag), "Settings on the other phone")
+        tb.open_locked(cdp, saved, code)
+        c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-go]')", timeout=40), "preview")
+        c.ok("also holds private layers" in cdp.value("document.querySelector('#bk-preview').textContent"), "the preview says what the file holds")
+        tb.click(cdp, "[data-bk-go]")
+        c.ok(h.wait_for(cdp, "!!document.querySelector('[data-bk-pv-add]')", timeout=40), "the private step follows the restore")
+
+    open_and_replace("q")
+    tb.fill(cdp, "[data-bk-pin]", "1357")
+    tb.fill(cdp, "[data-bk-pin2]", "1358")
+    tb.click(cdp, "[data-bk-pv-add]")
+    c.ok(status(cdp, "The two PINs differ", 10), "a typing slip in the new PIN is caught")
+    tb.fill(cdp, "[data-bk-pin2]", "1357")
+    shot(c, cdp, "13-private-new-pin", "#bk-preview")
+    tb.click(cdp, "[data-bk-pv-add]")
+    c.ok(status(cdp, "Private entries added: 1", 20), "added on the clean phone")
+    c.ok(cdp.value(PV_READ, wait=True) == "e1:MARKERprivate", "vault to vault under the new PIN")
+
+    c.ok(cdp.value(PV_MORE, wait=True) is True, "this phone's private layers change")
+    open_and_replace("r")
+    c.ok(cdp.value("!document.querySelector('[data-bk-pin2]')"), "an existing vault asks for its own PIN only")
+    tb.fill(cdp, "[data-bk-pin]", "9999")
+    tb.click(cdp, "[data-bk-pv-add]")
+    c.ok(status(cdp, "That PIN did not work", 20), "a wrong PIN adds nothing")
+    tb.fill(cdp, "[data-bk-pin]", "1357")
+    shot(c, cdp, "14-private-existing", "#bk-preview")
+    tb.click(cdp, "[data-bk-pv-add]")
+    c.ok(status(cdp, "Private entries added: 0", 20), "nothing was missing")
+    c.ok(cdp.value(PV_READ, wait=True) == "e1:changed here,e2:", "what was on the phone is neither replaced nor removed")
+    open_and_replace("s")
+    tb.click(cdp, "[data-bk-pv-skip]")
+    c.ok(status(cdp, "were left out", 10), "they can be left out")
+    return chrome, profile, cdp
 
 
 def main():
@@ -223,6 +297,7 @@ def main():
         h.settle(other, 500, 8000)
         c.ok(cdp.value(ALL, wait=True) == undone, "and the undone state stays")
         h.close_tab(chrome, other)
+        chrome, profile, cdp = private_layers(c, srv, chrome, profile, cdp)
     finally:
         h.stop_chrome(chrome, profile)
         srv.close()

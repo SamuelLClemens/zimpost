@@ -291,6 +291,49 @@ const ui = src("site/js/screens/settings-backup.js");
 ok(!/backup\.build\(/.test(ui), "T3 the screen never saves readable text");
 for (const file of ["site/js/screens/settings-backup.js", "site/js/lib/backup-lock.js", "site/js/lib/safety-copy.js"]) ok(!/console\.|localStorage|sessionStorage/.test(src(file)), "T5 no log and no direct storage in " + file);
 
+// ---------- D4: private layers, only when chosen and only under the app's code; a restore only ever adds
+const CODE = lock.newCode();
+const layers = { v: 1, hide: false, show: {}, entries: [{ id: "e1", layer: "mood", date: "2026-12-01", kind: "Good", note: "MARKERprivate" }] };
+const withPv = await backup.buildLocked(CODE, CODE, { ...deps, private: layers });
+ok(!Buffer.from(withPv.bytes).toString("latin1").includes("MARKERprivate"), "D4 private entries are not readable in the file");
+const pvRead = await backup.readFile(withPv.bytes, CODE);
+eq(pvRead.private.entries, layers.entries, "D4 the entries come back");
+ok(!JSON.stringify(pvRead.data).includes("MARKERprivate"), "D4 they are not part of what a restore writes");
+eq((await backup.readFile((await backup.buildLocked(CODE, CODE, deps)).bytes, CODE)).private, null, "D4 not chosen: no private part");
+ok(/app's code/.test(await code(() => backup.buildLocked(PHRASE, PHRASE, { ...deps, private: layers }))), "D4 an own phrase never carries private layers");
+ok(/in your private layers/.test(await code(() => backup.buildLocked(CODE, CODE, { ...deps, private: { ...layers, entries: [{ ...layers.entries[0], note: fake }] } }))), "T6 a link in a private note stops the save");
+ok(old.private === null && parsedOld.private === undefined, "D4 old files still open and hold no private part");
+
+// the vault itself, on a made-up in-memory database: a restore never replaces or removes what is there
+const kv = new Map();
+globalThis.indexedDB = { open() {
+  const db = { objectStoreNames: { contains: () => true }, close() {}, transaction() {
+    const t = {}, writes = [];
+    let failed = false;
+    t.objectStore = () => ({ get: (id) => ({ result: kv.get(id) }), put: (r) => { writes.push(r); }, add: (r) => { if (kv.has(r.id)) failed = true; writes.push(r); } });
+    setTimeout(() => { if (failed) { t.onabort(); return; } writes.forEach((r) => kv.set(r.id, r)); t.oncomplete(); });
+    return t;
+  } };
+  const req = { result: db };
+  setTimeout(() => req.onsuccess());
+  return req;
+} };
+const vault = await import("../site/js/lib/private-vault.js");
+eq((await vault.bring("1234", layers)).ok, true, "D4 a phone without private layers gets them under the new PIN");
+ok(vault.snapshot() === null, "D4 locked again afterwards");
+eq((await vault.copy("1234")).data.entries, layers.entries, "D4 vault to vault");
+await vault.unlock("1234");
+await vault.update((d) => ({ ...d, hide: true, entries: [{ ...d.entries[0], note: "changed on this phone" }, { id: "e2", layer: "habits", date: "2026-12-02", kind: "Water", note: "" }] }));
+vault.lock();
+const sealed = kv.get("blob");
+eq((await vault.bring("9999", layers)).ok, false, "D4 a wrong PIN adds nothing");
+ok(kv.get("blob") === sealed, "D4 and writes nothing to the entries");
+const added = await vault.bring("1234", { ...layers, entries: [...layers.entries, { id: "e3", layer: "cycle", date: "2026-11-01", kind: "Cramps", note: "" }] });
+eq([added.ok, added.added], [true, 1], "D4 one missing entry is added");
+const after = (await vault.copy("1234")).data;
+eq([after.hide, after.entries.map((e) => e.id).join(), after.entries[0].note], [true, "e1,e2,e3", "changed on this phone"], "D4 nothing on the phone is replaced or removed");
+eq(await code(() => vault.bring("12", layers)), "bad_pin", "D4 a PIN of the wrong shape is refused");
+
 print(bad === 0 ? "test_backup_lock: all passed (" + n + " checks)" : bad + " FAILED of " + n);
 if (bad) throw new Error("test_backup_lock failed");
 quit(0);

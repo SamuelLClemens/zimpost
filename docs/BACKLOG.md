@@ -550,7 +550,7 @@ Found while finishing ENG-2 (2026-12-27), not fixed there:
 - Open: batches 3 to 5 (team helmets and marks). Each needs the items under "Before team art" in the slice block; the rights question goes to Omer Hanegbi or Omri Siri first.
 
 ## Carried from the manager hand-over, 2027-01-01 (unbuilt, not listed above)
-- Backup and safety: the "No backup yet" message covers Replace and Cancel on restore at 375 px; MP-7's private layers switch (D4) is not built; a weak passphrase is accepted (low).
+- Backup and safety: the "No backup yet" message covers Replace and Cancel on restore at 375 px; MP-7's private layers switch (D4) is built on `feat/mp7-d4`, waiting for the security review and merge; a weak passphrase is accepted (low).
 - CAL-G: check 375x667 and real Hebrew text; narrow 12-hour blocks omit AM/PM; reminder notifications still use 24-hour times.
 - CLOSE-1: a very long title scrolls the closed page at 375 px; the closed page ignores a 200% root font.
 - DS-1B: the first group heading is hidden at 667 px high; the sun and moon start under the tab bar at 812 px; the step button is an icon only.

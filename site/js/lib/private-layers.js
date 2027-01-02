@@ -35,6 +35,12 @@ export function addEntry(data, entry, id) {
 
 export const removeEntry = (data, id) => ({ ...data, entries: data.entries.filter((e) => e.id !== id) });
 
+// A restore only adds: every entry and switch on the phone stays as it is (MP-7, D4).
+export function merge(have, incoming) {
+  const ids = new Set(have.entries.map((e) => e.id));
+  return { ...have, entries: [...have.entries, ...normalise(incoming).entries.filter((e) => !ids.has(e.id))] };
+}
+
 // Entries of the layers that are switched on, nothing at all while the layers are hidden.
 export function visible(data) {
   if (!data || data.hide) return [];

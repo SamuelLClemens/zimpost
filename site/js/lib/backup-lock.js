@@ -36,8 +36,12 @@ export function newCode() {
 export function prepare(text) {
   const s = String(text || "").normalize("NFKC").trim();
   const code = s.replace(/[\s-]/g, "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1");
-  return code.length === CODE_LENGTH && [...code].every((ch) => ALPHABET.includes(ch)) ? code : s;
+  return isCode(code) ? code : s;
 }
+
+// Whether the text is already in the shape of a prepared code.
+const isCode = (s) => s.length === CODE_LENGTH && [...s].every((ch) => ALPHABET.includes(ch));
+export const isAppCode = (text) => isCode(prepare(text));
 
 // Letters and keys that stand next to each other, in both directions.
 const RUNS = ["abcdefghijklmnopqrstuvwxyz", "01234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"]
