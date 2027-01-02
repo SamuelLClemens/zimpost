@@ -4,12 +4,17 @@
 // through /api/fx, and CSV export. Amounts are integer minor units plus an ISO currency
 // (lib/money.js). Entries and categories live in this card's `log` piece; the display currency,
 // the target and the rates are per device. A log of facts only: no advice, no bank connection.
-// Touches only host and ctx.
+// Touches only host and ctx, except to ask whether its piece reached the phone and to clear "Left" from
+// the safety copies (both need the piece id).
 import { esc } from "../lib/dom.js";
 import * as log from "../lib/cal-log.js";
 import * as money from "../lib/money.js";
 import * as bd from "../lib/budget-data.js";
 import { saveText, stamp } from "../lib/download.js";
+import { t, d as fmtDate } from "../lib/i18n.js";
+import * as layout from "../lib/layout.js";
+import { unsaved } from "../lib/row-swipe.js";
+import { three, monthEnd } from "../lib/money-three.js";
 
 export const manifest = {
   id: "budget",
@@ -64,7 +69,7 @@ export async function render(host, ctx) {
   const blankForm = (cur) => ({ amount: "", cur, cat: "food", note: "", date: today(), monthly: false });
   const draft = ctx.device.get("draft");
   const st = {
-    items: [], exps: [], cats: bd.allCats([]), ym: bd.monthOf(today()),
+    raw: log.emptyLog(), left: null, leftErr: "", items: [], exps: [], cats: bd.allCats([]), ym: bd.monthOf(today()),
     form: draft && (draft.amount || draft.note) ? { ...blankForm(cfg.home), ...draft } : blankForm((draft && draft.cur) || cfg.home),
     err: "", note: "", newCat: false, catName: "", edit: null, editForm: null, editErr: "",
     confirm: null, undo: null, all: false, addOpen: Boolean(draft && (draft.amount || draft.note)), open: new Set(), fxErr: "", fxBusy: false,
@@ -80,7 +85,8 @@ export async function render(host, ctx) {
   const catOf = (e) => bd.lookup(st.cats, e.cat);
 
   async function load() {
-    st.items = log.fold((await ctx.piece.read()) || log.emptyLog());
+    st.raw = (await ctx.piece.read()) || log.emptyLog();
+    st.items = log.fold(st.raw);
     const parts = bd.split(st.items);
     st.exps = parts.exps;
     st.cats = bd.allCats(parts.cats);
@@ -88,11 +94,12 @@ export async function render(host, ctx) {
 
   async function change(fn) {
     try {
-      st.items = log.fold(await ctx.piece.update((cur) => fn(cur || log.emptyLog())));
+      st.raw = await ctx.piece.update((cur) => fn(cur || log.emptyLog()));
+      st.items = log.fold(st.raw);
       const parts = bd.split(st.items);
       st.exps = parts.exps;
       st.cats = bd.allCats(parts.cats);
-      st.note = "";
+      st.note = unsaved(host) ? t("list.unsaved") : ""; // kept in memory only: never called saved
       return true;
     } catch (err) {
       st.note = SAVE_FAIL;
@@ -128,7 +135,7 @@ export async function render(host, ctx) {
   // Unsaved typing counts as unsaved input: an app update waits instead of reloading.
   function mark() {
     const f = st.form;
-    const busy = (f.amount || "").trim() || (f.note || "").trim() || st.edit || (st.newCat && st.catName.trim()) || (st.targetDraft && st.targetDraft.amount.trim());
+    const busy = (f.amount || "").trim() || (f.note || "").trim() || st.edit || (st.newCat && st.catName.trim()) || (st.targetDraft && st.targetDraft.amount.trim()) || (st.left && st.left.amount.trim());
     if (busy) root.dataset.dirty = "1"; else delete root.dataset.dirty;
   }
 
@@ -226,6 +233,74 @@ export async function render(host, ctx) {
       parts.push(`<p class="hint">Not in the total, no rate yet: ${esc(miss.map(([c, v]) => money.format(v, c)).join(", "))}. Open Currency and rates to fetch rates.</p>`);
     }
     return { html: parts.join(""), tot };
+  }
+
+  // Left and Left per day (lib/money-three.js), on the current month only. Facts, no advice.
+  function leftHtml() {
+    if (st.ym !== bd.monthOf(today())) return "";
+    const r = three(st.raw, st.exps, { today: today(), home: home(), rates: rates(), target: cfg.target });
+    const day = (s) => fmtDate(log.dateOf(s), { day: "numeric", month: "short" });
+    const fmt = (v) => money.format(v, r.cur);
+    const line = (key, vars) => `<p class="hint">${esc(t(key, vars))}</p>`;
+    const set = `<div class="bud-acts bud-addbar"><button class="btn-quiet" type="button" data-act="left">${esc(t("bud.left.set"))}</button></div>`;
+    const parts = [];
+    if (r.kind === "safe" || r.kind === "target") {
+      parts.push(`<div class="bud-total bud-pair">
+        <div class="bud-f"><button class="bud-cyc" type="button" data-act="left" aria-label="${esc(t("bud.left.change", { amount: fmt(r.left) }))}"><strong>${esc(fmt(r.left))}</strong></button>${esc(t("bud.left.until", { date: day(r.until) }))}</div>
+        <div class="bud-f"><strong>${esc(fmt(r.perDay))}</strong>${esc(t("bud.left.perDay", { n: r.days }))}</div></div>`);
+    }
+    parts.push(line(r.upTo ? "bud.left.upTo" : "bud.left.noEntries", r.upTo ? { date: day(r.upTo) } : {}));
+    if (r.kind === "passed") parts.push(line("bud.left.passed", { date: day(r.until) }), set);
+    else if (r.kind === "none") parts.push(set);
+    else {
+      const vars = { amount: fmt(r.amount), spent: fmt(r.spent), left: fmt(r.left), from: r.from && day(r.from) };
+      parts.push(line(r.kind === "safe" ? "bud.left.sum" : "bud.left.sumTarget", vars));
+      if (r.monthly) parts.push(line("bud.left.monthly", { amount: fmt(r.monthly), from: day(r.from) }));
+      const miss = Object.entries(r.missing);
+      if (miss.length) parts.push(line("bud.left.missing", { list: miss.map(([c, v]) => money.format(v, c)).join(", ") }));
+      if (r.kind === "safe") parts.push(line("bud.left.ahead"));
+      parts.push(line("bud.left.info"));
+    }
+    if (st.left) parts.push(leftForm(r.kind === "safe" || r.kind === "passed"));
+    return parts.join("");
+  }
+
+  function leftForm(has) {
+    const bad = st.leftErr ? ` aria-invalid="true" aria-describedby="${uid}-err-left"` : "";
+    return `<form class="bud-form" data-form="left" autocomplete="off" novalidate>
+      <p class="hint">${esc(t("bud.left.how"))}</p>
+      <div class="bud-pair"><label class="bud-f">${esc(t("bud.left.amount", { cur: home() }))}<input name="amount" type="text" inputmode="decimal" maxlength="20" value="${esc(st.left.amount)}"${bad}></label>
+      <label class="bud-f bud-date">${esc(t("bud.left.end"))}<input name="until" type="date" min="${today()}" value="${esc(st.left.until)}"${bad}></label></div>
+      ${st.leftErr ? `<p class="hint bud-err" id="${uid}-err-left" role="alert">${esc(st.leftErr)}</p>` : ""}
+      <div class="bud-acts"><button class="btn" type="submit">${esc(t("bud.left.save"))}</button><button class="btn-quiet" type="button" data-act="leftcancel">${esc(t("sheet.cancel"))}</button>
+      ${has ? `<button class="btn-quiet" type="button" data-act="leftclear">${esc(t("bud.left.clear"))}</button>` : ""}</div></form>`;
+  }
+
+  function closeLeft() { st.left = null; st.leftErr = ""; }
+
+  async function saveLeft() {
+    const p = money.parseAmount(st.left.amount, home());
+    const until = st.left.until || "";
+    st.leftErr = !p.minor ? AMOUNT_ERR[p.error](home(), p.digits) : !/^\d{4}-\d{2}-\d{2}$/.test(until) || until < today() ? t("bud.left.badDate") : "";
+    if (!st.leftErr && await change((cur) => bd.setSafe(cur, { minor: p.minor, cur: home(), from: today(), until })) && !unsaved(host)) closeLeft();
+    paint();
+  }
+
+  // For good, the safety copies too: today's copy is made first (as the bin does), and a failure stops here.
+  async function clearLeft() {
+    try {
+      const copies = await import("../lib/safety-copy.js");
+      const cid = host.closest(".wcard").dataset.cid;
+      const card = layout.cards().find((c) => c.cid === cid);
+      await copies.ensureDaily();
+      if (!(await copies.forget(card.pieceId || `p-${cid}`, [bd.SAFE_ID]))) throw new Error("copies");
+    } catch (err) {
+      st.leftErr = t("bud.left.notCleared");
+      paint();
+      return;
+    }
+    if (await change(bd.clearSafe) && !unsaved(host)) closeLeft();
+    paint();
   }
 
   function donutHtml(tot) {
@@ -350,7 +425,7 @@ export async function render(host, ctx) {
     const nav = `<div class="bud-month"><button class="btn-quiet" type="button" data-act="prev" aria-label="Previous month">Prev</button>
       <h3 class="bud-mh">${esc(monthName(st.ym))}</h3>
       <button class="btn-quiet" type="button" data-act="next" aria-label="Next month"${st.ym >= nowYm && !hasLater ? " disabled" : ""}>Next</button></div>`;
-    root.innerHTML = `${nav}${sum.html}${st.note ? `<p class="hint bud-err" role="alert">${esc(st.note)}</p>` : ""}
+    root.innerHTML = `${nav}${sum.html}${leftHtml()}${st.note ? `<p class="hint bud-err" role="alert">${esc(st.note)}</p>` : ""}
       ${full ? `${donutHtml(sum.tot)}${trendHtml()}` : ""}${addHtml()}
       ${full ? `${listHtml(monthExps)}${targetFold()}${currencyFold()}${catsFold()}` : ""}
       <div class="bud-acts bud-tools"><button class="btn-quiet" type="button" data-act="export"${st.exps.length ? "" : " disabled"}>Export CSV</button></div>
@@ -418,6 +493,7 @@ export async function render(host, ctx) {
       saveDraft();
     } else if (kind === "edit") st.editForm[el.name] = val;
     else if (kind === "target") st.targetDraft = { ...(st.targetDraft || { amount: cfg.target ? money.toDecimal(cfg.target.minor, cfg.target.cur) : "", per: (cfg.target && cfg.target.per) || "month" }), [el.name]: val };
+    else if (kind === "left") st.left[el.name] = val;
     else if (kind === "conv") {
       st.conv[el.name] = val;
       const out = root.querySelector(".bud-conv");
@@ -456,6 +532,8 @@ export async function render(host, ctx) {
     const kind = event.target.dataset.form;
     if (kind === "add") {
       if (document.activeElement && document.activeElement.name === "catname") await saveCat(); else await addExpense();
+    } else if (kind === "left") {
+      await saveLeft();
     } else if (kind === "edit") {
       const r = readForm(st.editForm);
       if (r.error) { st.editErr = r.error; paint(); const bf = root.querySelector('[data-form="edit"] [aria-invalid="true"]'); if (bf) bf.focus(); return; }
@@ -488,6 +566,14 @@ export async function render(host, ctx) {
       const first = st.addOpen && root.querySelector('[data-form="add"] [name="amount"]');
       if (first) first.focus(); else root.querySelector('[data-act="addtoggle"]').focus();
     } else if (act === "prev" || act === "next") { st.ym = bd.shiftMonth(st.ym, act === "prev" ? -1 : 1); st.all = false; paint(); }
+    else if (act === "left") {
+      const r = three(st.raw, st.exps, { today: today(), home: home(), rates: rates() });
+      // The amount starts empty: saving counts from now, so an old figure must not slip back in.
+      st.left = st.left || { amount: "", until: r.kind === "safe" ? r.until : monthEnd(today()) };
+      paint();
+      root.querySelector('[data-form="left"] [name="amount"]').focus();
+    } else if (act === "leftcancel") { closeLeft(); paint(); }
+    else if (act === "leftclear") await clearLeft();
     else if (act === "catsave") await saveCat();
     else if (act === "catcancel") { st.newCat = false; st.catName = ""; paint(); }
     else if (act === "all") { st.all = !st.all; paint(); }

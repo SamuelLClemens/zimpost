@@ -3,6 +3,8 @@
 // own categories too. Two kinds of item:
 //   expense:  { kind: "exp", date: "YYYY-MM-DD", minor, cur, cat, note, monthly }
 //   category: { kind: "cat", date: "", label, slot }   (custom, at most 6; slot picks the colour)
+//   Left:     { kind: "safe", date: "", minor, cur, from, until }, fixed id SAFE_ID, at most one. Its
+//             position in the log marks where counting starts (lib/money-three.js).
 // A monthly expense (rent, a phone plan) is dated the 1st of its month. Removing a category deletes
 // only the category; its expenses keep the id and read as Other, so old entries are never rewritten.
 // Pure functions, tested by scripts/test_money.js.
@@ -55,6 +57,12 @@ export function addCat(cur, label) {
   const id = log.newId().replace(/^ev-/, "bc-");
   return { log: log.append(cur, { op: "add", id, item: { kind: "cat", date: "", label: name, slot } }), id };
 }
+
+export const SAFE_ID = "bud-safe";
+// Saving purges the older one in the same change, so one amount exists and it sits at the end of the log.
+export const clearSafe = (cur) => log.purge(cur, [SAFE_ID]);
+export const setSafe = (cur, { minor, cur: code, from, until }) =>
+  log.append(clearSafe(cur), { op: "add", id: SAFE_ID, item: { kind: "safe", date: "", minor, cur: code, from, until } });
 
 // Mekonging's frequentExpenseTitles: titles typed before, most used first, then most recent; the
 // latest spelling wins; each remembers the category it was most often filed under.

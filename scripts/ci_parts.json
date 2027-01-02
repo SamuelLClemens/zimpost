@@ -8,6 +8,8 @@
    "run": ["python3 -I scripts/browser/test_lists.py"]},
   {"name": "Usual shop and swipe on rows (MP-13 A and B, real touch, Undo, failed save, 375 and 1440 px)",
    "run": ["python3 -I scripts/browser/test_usual_swipe.py", "WIDTH=1440 python3 -I scripts/browser/test_usual_swipe.py"]},
+  {"name": "Left to spend on the Budget card (MP-13 C, clear reaches the safety copy, failed save, 375 and 1440 px)",
+   "run": ["python3 -I scripts/browser/test_money_left.py", "WIDTH=1440 python3 -I scripts/browser/test_money_left.py"]},
   {"name": "Calendar month, week and day (CAL-G, 375 px, 0, 5 and 40 plans, whole names, long and overnight events, drag, nothing saved by looking; also right to left)",
    "run": ["python3 -I scripts/browser/test_cal_views.py", "RTL=1 python3 -I scripts/browser/test_cal_views.py"]},
   {"name": "Calendar colours on the ring (RING-1, 375 px, light, dark, none, 3, 12, overlapping and over-midnight plans, moon clear of the sun, why the Line stands in)",
