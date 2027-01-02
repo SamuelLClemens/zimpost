@@ -3,6 +3,7 @@
 import * as m from "../site/js/lib/money.js";
 import * as bd from "../site/js/lib/budget-data.js";
 import * as log from "../site/js/lib/cal-log.js";
+import { three } from "../site/js/lib/money-three.js";
 
 let failed = 0;
 function eq(label, got, want) {
@@ -138,6 +139,50 @@ eq("category formula is neutralised", rows[4][3], "'+Gifts");
 eq("JPY amount", rows[4][1], "1500");
 const back2 = rows.slice(1).map((r) => m.parseAmount(r[1], r[2]).minor);
 eq("amounts read back exactly", back2, tricky.map((r) => r.minor));
+
+// Left (MP-13 C). Hand sums, in ILS. Rent and an old lunch are typed before Left is set on 15 Jan.
+const exp = (date, minor, more = {}) => ({ kind: "exp", date, minor, cur: "ILS", cat: "food", note: "", monthly: false, ...more });
+const put = (l, id, item) => log.append(l, { op: "add", id, item });
+const setLeft = (l, minor, more = {}) => bd.setSafe(l, { minor, cur: "ILS", from: "2027-01-15", until: "2027-01-31", ...more });
+const at = (l, today = "2027-01-15", more = {}) => three(l, bd.split(log.fold(l)).exps, { today, home: "ILS", rates, ...more });
+let S = put(log.emptyLog(), "rent", exp("2027-01-01", 90000, { monthly: true }));
+S = put(S, "old", exp("2027-01-15", 5000));
+S = put(S, "ahead", exp("2027-01-20", 7000));
+eq("nothing set", at(S).kind, "none");
+S = setLeft(S, 100000);
+eq("entries made before saving are not subtracted", [at(S).left, at(S).days, at(S).perDay], [100000, 17, 5882]);
+S = log.append(S, { op: "edit", id: "old", patch: { minor: 6000 } });
+S = log.append(S, { op: "del", id: "old" });
+S = put(S, "old", exp("2027-01-15", 6000));
+eq("edit, delete and Undo do not make an old entry new", at(S).left, 100000);
+S = put(S, "new", exp("2027-01-16", 10000));
+S = put(S, "before", exp("2027-01-14", 500));
+S = put(S, "after", exp("2027-02-01", 600));
+eq("only dates from the start day to the end date", at(S, "2027-01-16").left, 90000);
+S = put(S, "gym", exp("2027-01-01", 20000, { monthly: true }));
+S = put(S, "febbill", exp("2027-02-01", 30000, { monthly: true }));
+eq("a monthly bill added mid-month counts", [at(S).left, at(S).monthly], [70000, 20000]);
+const feb = setLeft(log.emptyLog(), 100000, { until: "2027-02-10" });
+eq("a bill for next month counts when the end date is in it", at(put(feb, "b", exp("2027-02-01", 30000, { monthly: true }))).left, 70000);
+const clock = { ...S, ops: S.ops.map((o) => (o.id === "new" ? { ...o, at: 5 } : o)) };
+eq("a changed phone clock: position decides, not time", at(clock).left, 70000);
+eq("the last day", [at(S, "2027-01-31").days, at(S, "2027-01-31").perDay], [1, 70000]);
+eq("a passed end date", at(S, "2027-02-01").kind, "passed");
+const over = put(setLeft(log.emptyLog(), 1000), "x", exp("2027-01-15", 3000));
+eq("more spent than the amount", [at(over).left, at(over).perDay], [-2000, 0]);
+const gbp = at(put(S, "gbp", exp("2027-01-18", 500, { cur: "GBP" })));
+eq("a currency with no rate is named, not guessed", [gbp.left, gbp.missing], [70000, { GBP: 500 }]);
+const noHome = at(setLeft(log.emptyLog(), 1000, { cur: "GBP" }));
+eq("an amount with no rate stays in its own currency", [noHome.cur, noHome.left], ["GBP", 1000]);
+eq("saving again keeps one amount", setLeft(S, 5000).ops.filter((o) => o.id === "bud-safe").length, 1);
+eq("saving again starts counting again", at(setLeft(S, 5000)).left, 5000);
+eq("clear removes it for good", bd.clearSafe(S).ops.some((o) => o.id === "bud-safe"), false);
+eq("the amount is not read as an expense", bd.split(log.fold(S)).exps.some((e) => e.id === "bud-safe"), false);
+const tgt = at(bd.clearSafe(S), "2027-01-15", { target: { per: "month", minor: 300000, cur: "ILS" } });
+// January: 90000 rent, 20000 gym, 6000 old, 7000 ahead, 10000 new, 500 before = 133500.
+eq("monthly target gives Left and per day", [tgt.kind, tgt.left, tgt.days, tgt.perDay], ["target", 166500, 17, 9794]);
+eq("a daily target gives neither", at(S && bd.clearSafe(S), "2027-01-15", { target: { per: "day", minor: 100, cur: "ILS" } }).kind, "none");
+eq("entries up to the latest day that has come", at(S, "2027-01-15").upTo, "2027-01-15");
 
 if (failed) throw new Error(`${failed} failed`);
 print("all passed");
