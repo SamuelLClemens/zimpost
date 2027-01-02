@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "guards.yml"
 LIST = ROOT / "scripts" / "ci_parts.json"
 TESTS = ROOT / "scripts" / "browser"
-FILES, COMMANDS = 61, 89   # test files and test commands in the list; change them together with scripts/ci_parts.json
+FILES, COMMANDS = 62, 91   # test files and test commands in the list; change them together with scripts/ci_parts.json
 # Browser test files that no CI job runs. ENG-3 found five (2026-12-27); ENG-2 ran each and gave four their own step.
 # test_mp3.py stays here: it failed 2 of 10 local runs on the ENG-2 branch (one check, cause not found), and a test
 # that fails is not added. Nothing new may be added here without the owner's decision.
