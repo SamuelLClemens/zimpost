@@ -76,11 +76,15 @@ def drag(cdp, x, y, dx, dy, end=True):
         touch(cdp, "touchMove", x + dx * i / 8, y + dy * i / 8)
         cdp.sleep(16)
     if end:
-        # The finger rests before it lifts: a fast lift starts a fling, and Linux Chrome eats the next tap to stop it.
-        cdp.sleep(150)
-        touch(cdp, "touchMove", x + dx, y + dy)
-        touch(cdp, "touchEnd")
-        cdp.sleep(400)
+        lift(cdp, x + dx, y + dy)
+
+
+def lift(cdp, x, y):
+    # The finger rests before it lifts: a fast lift starts a fling, and Linux Chrome eats the next tap to stop it.
+    cdp.sleep(150)
+    touch(cdp, "touchMove", x, y)
+    touch(cdp, "touchEnd")
+    cdp.sleep(400)
 
 
 def row(card, word):
@@ -115,10 +119,11 @@ def main():
         c.ok(until(cdp, "document.body.dataset.route === '/lists' && !!%s.querySelector('.shp-add') && !!%s.querySelector('.td-add')" % (CARD % "shopping", CARD % "todo")), "the Lists page is drawn")
 
     def undo(card, before, label):
+        cdp.value("window.__seen = []; for (const t of ['pointerdown', 'pointercancel', 'click']) addEventListener(t, (e) => __seen.push(t + ':' + e.target.className), {capture: true}); true")
         tap(cdp, "document.querySelector('.snack-undo')")
         closed = until(cdp, "!document.querySelector('.snack')")
         now = stored(cdp, card)
-        c.ok(closed and now == before, label, f"closed {closed}; added since: {(now or '')[len(before or '') - 2:][:200]}")
+        c.ok(closed and now == before, label, f"closed {closed}; seen {cdp.value('__seen')}; added since: {(now or '')[len(before or '') - 2:][:200]}")
 
     try:
         cdp.call("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=1)
@@ -173,7 +178,7 @@ def main():
             hint = cdp.value("[document.querySelector('.lr-hint').textContent, getComputedStyle(document.querySelector('.is-sw .lr-main')).transform]")
             c.ok(hint[0] == "Done" and hint[1] != "none", f"[{card}] the row follows the finger and says Done", str(hint))
             shoot(f"swipe-{card}")
-            touch(cdp, "touchEnd")
+            lift(cdp, x + 170, y)
             c.ok(until(cdp, f"(document.querySelector('.snack-t') || {{}}).textContent === 'Done: \"{word}\"'") and word not in cdp.value(NAMES % card), f"[{card}] a swipe to the right ticks it", snack(cdp))
             undo(card, before, f"[{card}] Undo takes the tick back, nothing left behind")
             x, y = centre(cdp, row(card, word))
