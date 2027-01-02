@@ -1,6 +1,7 @@
-// Team art for the NFL: our own helmet drawing with an everyday object on the side, hand-written for this repo.
-// No object is linked to a club's logo, mascot or nickname, and no shell colour is meant to match the club's
-// real helmet. No letters, nothing traced. Loaded only through lib/team-art.js (switch: TEAM_ART).
+// Team art for the NFL: our own helmet in team colours, carrying either the initial of the team name in a plain
+// hand-drawn block letter or our own picture of the name (owner, 2027-01-02). Nothing is traced, and no letter
+// style, picture or shell arrangement is meant to resemble a club's logo or helmet. Loaded only through
+// lib/team-art.js (switch: TEAM_ART).
 export const LEAGUE = "4391";
 
 const SHELL = "M44 150C30 138 22 116 24 94C28 52 64 28 108 30C146 32 173 55 178 88L179 96L136 101L126 124L149 154L143 164L112 168L98 154L62 158Z";
@@ -11,43 +12,43 @@ export const EDGE = "#767d8c";
 export function helmet([, , shell, trim, mask, ink, emblem]) {
   return `<path d="${SHELL}" fill="${shell}" stroke="${EDGE}" stroke-width="8" stroke-linejoin="round"/>`
     + `<path d="M38 72C58 40 124 28 170 70" fill="none" stroke="${trim}" stroke-width="13"/>`
-    + `<g transform="translate(48 66) scale(3)" color="${ink}" fill="none" stroke="${ink}" stroke-width="2.2">${emblem}</g>`
+    + `<g transform="translate(48 66) scale(3)" color="${ink}" fill="none" stroke="${ink}" stroke-width="2.2">${emblem.replaceAll("%", shell)}</g>`
     + `<path d="${BARS}" fill="none" stroke="${EDGE}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`
     + `<path d="${BARS}" fill="none" stroke="${mask}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
-// [team, what it shows, shell, stripe, face mask, emblem colour, emblem shapes in a 24 x 24 box]
+// [team, what it shows, shell, stripe, face mask, emblem colour, emblem shapes in a 24 x 24 box; % in them is the shell colour]
 export const DRAWINGS = [
-  ["Arizona Cardinals", "mug", "#b3202f", "#ffffff", "#c3c7cf", "#ffffff", '<path class="f" d="M5 9h11v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M16 11h2a3 3 0 0 1 0 6h-2M8 6c-2-2 2-2 0-4M12 6c-2-2 2-2 0-4"/>'],
-  ["Atlanta Falcons", "ladder", "#b3202f", "#14161c", "#14161c", "#ffffff", '<path d="M7 2v20M17 2v20M7 6h10M7 11h10M7 16h10"/>'],
-  ["Baltimore Ravens", "umbrella", "#4b2a7b", "#f2b21b", "#f2b21b", "#ffffff", '<path class="f" d="M3 12a9 8 0 0 1 18 0q-3-2-6 0-3-2-6 0-3-2-6 0z"/><path d="M12 4V2M12 11v8a2 2 0 0 0 4 0"/>'],
-  ["Buffalo Bills", "table lamp", "#1f55b0", "#b3202f", "#ffffff", "#ffffff", '<path class="f" d="M8 3h8l4 9H4z"/><path d="M12 12v8M7 21h10"/>'],
-  ["Carolina Panthers", "key", "#1f55b0", "#14161c", "#c3c7cf", "#ffffff", '<circle class="f" cx="7" cy="12" r="5"/><path d="M12 12h10M18 12v5M22 12v4"/>'],
-  ["Chicago Bears", "pear", "#e4571b", "#1b2a4a", "#ffffff", "#1b2a4a", '<path class="f" d="M12 7c3 0 3 3 4 5s3 3 3 5c0 3-3 5-7 5s-7-2-7-5c0-2 2-3 3-5s1-5 4-5z"/><path d="M12 7c0-2 1-4 3-5M12.5 5c-2-3-5-2-5-2s1 3 5 2"/>'],
-  ["Cincinnati Bengals", "hot-air balloon", "#14161c", "#e4571b", "#e4571b", "#ffffff", '<path class="f" d="M12 2a7 7 0 0 1 7 7c0 3-3 6-5 7h-4c-2-1-5-4-5-7a7 7 0 0 1 7-7z"/><path d="M12 2c-4 4-3 11-2 14M12 2c4 4 3 11 2 14M10 16v3M14 16v3M9.5 19h5v3h-5z"/>'],
-  ["Cleveland Browns", "bicycle", "#4a2c1d", "#e4571b", "#e4571b", "#ffffff", '<circle class="f" cx="6" cy="16" r="4"/><circle class="f" cx="18" cy="16" r="4"/><path d="m6 16 4-7h6l2 7M10 9l3 7 3-7M8 7h4M16 9l-1-3h3"/>'],
-  ["Dallas Cowboys", "teapot", "#1b2a4a", "#c3c7cf", "#c3c7cf", "#ffffff", '<path class="f" d="M6 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M6 13 3 9M17 12c5-1 5 6-1 5M8 10c0-4 7-4 7 0M11.5 7V5"/>'],
-  ["Denver Broncos", "mushroom", "#ffffff", "#e4571b", "#1b2a4a", "#1b2a4a", '<path class="f" d="M3 12a9 8 0 0 1 18 0z"/><path d="M9 12v6a3 3 0 0 0 6 0v-6"/><circle class="s" cx="9" cy="8.5" r="1"/><circle class="s" cx="15" cy="9" r="1.3"/>'],
-  ["Detroit Lions", "open book", "#14161c", "#1f55b0", "#c3c7cf", "#ffffff", '<path class="f" d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v13"/>'],
-  ["Green Bay Packers", "kite", "#1f5c43", "#f2b21b", "#f2b21b", "#f2b21b", '<path class="f" d="m14 3 6 6-8 7-5-9z"/><path d="M14 3l-2 13M7 7l13 2M12 16c-1 3-5 1-8 5M7 18l2 3"/>'],
-  ["Houston Texans", "apple", "#ffffff", "#b3202f", "#1b2a4a", "#1b2a4a", '<path class="f" d="M12 8c3-3 8-1 8 4 0 4-3 9-5 9-1 0-2-1-3-1s-2 1-3 1c-2 0-5-5-5-9 0-5 5-7 8-4z"/><path d="M12 8c0-3 1-5 4-6"/>'],
-  ["Indianapolis Colts", "pencil", "#1f55b0", "#ffffff", "#ffffff", "#ffffff", '<path class="f" d="M16 3l5 5L9 20l-6 1 1-6z"/><path d="m4 15 5 5M13 6l5 5"/>'],
-  ["Jacksonville Jaguars", "snowflake", "#0a6e72", "#f2b21b", "#14161c", "#ffffff", '<path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 2 3-2M9 20l3-2 3 2M3 11l3-1-1-4M21 13l-3 1 1 4M5 18l1-4-3-1M19 6l-1 4 3 1"/>'],
-  ["Kansas City Chiefs", "anchor", "#f2b21b", "#b3202f", "#ffffff", "#14161c", '<circle cx="12" cy="5" r="2.5"/><path d="M12 7.500V21M8 11h8M4 14c0 4 4 7 8 7s8-3 8-7"/>'],
-  ["Las Vegas Raiders", "carrot", "#14161c", "#c3c7cf", "#c3c7cf", "#ffffff", '<path class="f" d="M14 7c2 1 4 3 3 5L4 21l6-13c1-2 3-2 4-1z"/><path d="M15 7l2-5M16 8l5-3M9 12l3 1M7 16l2 1"/>'],
-  ["Los Angeles Chargers", "turtle", "#8fc4ea", "#f2b21b", "#1b2a4a", "#1b2a4a", '<path class="f" d="M3 16c0-12 14-12 14 0z"/><circle class="f" cx="20" cy="13" r="2.5"/><path d="M17 16l1-1.500M6 16v4M14 16v4M3 16l-2 1M8 11h4l2 5M8 11l-2 5M10 7v4"/>'],
-  ["Los Angeles Rams", "spoon", "#f2b21b", "#1f55b0", "#1f55b0", "#1b2a4a", '<ellipse class="f" cx="12" cy="7" rx="5" ry="6"/><path d="M12 13v9"/>'],
-  ["Miami Dolphins", "mountains", "#0a6e72", "#e4571b", "#ffffff", "#ffffff", '<path class="f" d="m2 20 7-13 5 9 3-5 5 9z"/><path d="m6.5 11.5 2.5 2 2.5-2"/>'],
-  ["Minnesota Vikings", "scissors", "#f2b21b", "#4b2a7b", "#4b2a7b", "#4b2a7b", '<circle class="f" cx="6" cy="18" r="3"/><circle class="f" cx="18" cy="18" r="3"/><path d="M8 16 18 3M16 16 6 3"/>'],
-  ["New England Patriots", "sewing button", "#1b2a4a", "#b3202f", "#ffffff", "#ffffff", '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><circle class="s" cx="10" cy="10" r="1"/><circle class="s" cx="14" cy="10" r="1"/><circle class="s" cx="10" cy="14" r="1"/><circle class="s" cx="14" cy="14" r="1"/>'],
-  ["New Orleans Saints", "light bulb", "#14161c", "#f2b21b", "#f2b21b", "#f2b21b", '<path class="f" d="M12 2a7 7 0 0 1 4 12.500V17H8v-2.500A7 7 0 0 1 12 2z"/><path d="M9 20h6M10 23h4"/>'],
-  ["New York Giants", "envelope", "#b3202f", "#1f55b0", "#ffffff", "#ffffff", '<path class="f" d="M3 6h18v13H3z"/><path d="m3 7 9 7 9-7M3 19l6-7M21 19l-6-7"/>'],
-  ["New York Jets", "snail", "#ffffff", "#1f5c43", "#1f5c43", "#1f5c43", '<circle class="f" cx="10" cy="12" r="6"/><path d="M10 12a2 2 0 1 1 2 2 4 4 0 0 1-4-4M3 19h15c2 0 2-2 2-4V8M20 11l2-3"/>'],
-  ["Philadelphia Eagles", "eyeglasses", "#c3c7cf", "#1f5c43", "#1f5c43", "#14161c", '<circle class="f" cx="6" cy="14" r="4"/><circle class="f" cx="18" cy="14" r="4"/><path d="M10 13q2-2 4 0M2 14l2-7M22 14l-2-7"/>'],
-  ["Pittsburgh Steelers", "leaf", "#f2b21b", "#14161c", "#14161c", "#14161c", '<path class="f" d="M20 4C9 3 3 9 5 19c10 2 16-4 15-15z"/><path d="M3 21 15 9"/>'],
-  ["San Francisco 49ers", "crescent moon", "#b3202f", "#f2b21b", "#ffffff", "#ffffff", '<path class="f" d="M15 3a9 9 0 1 0 6 14A8 8 0 0 1 15 3z"/><path d="M19 6v4M17 8h4"/>'],
-  ["Seattle Seahawks", "hourglass", "#1f5c43", "#1b2a4a", "#c3c7cf", "#ffffff", '<path d="M5 3h14M5 21h14M7 3c0 5 5 7 5 9s-5 4-5 9M17 3c0 5-5 7-5 9s5 4 5 9"/><path class="s" d="M9 20c0-2 2-3 3-4 1 1 3 2 3 4zM10 7h4l-2 3z"/>'],
-  ["Tampa Bay Buccaneers", "magnet", "#b3202f", "#e4571b", "#14161c", "#ffffff", '<path class="f" d="M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0z"/><path d="M4 7h5M15 7h5"/>'],
-  ["Tennessee Titans", "paintbrush", "#b3202f", "#1b2a4a", "#ffffff", "#ffffff", '<path class="f" d="M9 13l-1 5c-1 3-3 3-5 3 2-2 1-6 5-8z"/><path d="M9 13 19 3l2 2-10 10z"/>'],
-  ["Washington Commanders", "sock", "#f2b21b", "#5a1414", "#5a1414", "#5a1414", '<path class="f" d="M8 2h8v11l-5 7a4 4 0 0 1-6-5l3-3z"/><path d="M8 6h8"/>'],
+  ["Arizona Cardinals", "perched bird", "#b3202f", "#ffffff", "#c3c7cf", "#ffffff", '<path class="s" d="M9 3l3 4c4 1 6 4 6 8l4 6-7-3c-6 2-10-2-9-8L2 9l5-2z"/><circle cx="9" cy="8" r="1" fill="%" stroke="none"/><path d="M10 18v4M14 18v4M4 22h15"/>'],
+  ["Atlanta Falcons", "letter F", "#b3202f", "#14161c", "#14161c", "#ffffff", '<path d="M17 4H8v16M8 12h7" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Baltimore Ravens", "standing raven", "#4b2a7b", "#f2b21b", "#f2b21b", "#ffffff", '<path class="s" d="M3 7l6-3c4-1 6 2 6 5l7 10-4 1-4-4c-5 2-9-2-8-7z"/><circle cx="10" cy="7" r="1" fill="%" stroke="none"/><path d="M10 17v5M13 16v6"/>'],
+  ["Buffalo Bills", "letter B", "#1f55b0", "#b3202f", "#ffffff", "#ffffff", '<path d="M7 4v16h7a4 4 0 0 0 0-8H7M7 4h6a4 4 0 0 1 0 8" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Carolina Panthers", "sitting cat", "#1f55b0", "#14161c", "#c3c7cf", "#ffffff", '<path class="s" d="M7 2l2 3h2l2-3v7c3 2 5 6 4 12H6c-1-5 0-9 2-12z"/><path d="M17 21c5 0 5-6 2-8"/>'],
+  ["Chicago Bears", "bear face", "#e4571b", "#1b2a4a", "#ffffff", "#1b2a4a", '<circle class="s" cx="6" cy="6" r="3"/><circle class="s" cx="18" cy="6" r="3"/><circle class="s" cx="12" cy="13" r="8.500"/><ellipse cx="12" cy="17" rx="4" ry="3" fill="%" stroke="none"/><g fill="%" stroke="none"><circle cx="8.500" cy="11" r="1.300"/><circle cx="15.500" cy="11" r="1.300"/></g><circle class="s" cx="12" cy="16" r="1.200"/>'],
+  ["Cincinnati Bengals", "tiger face", "#14161c", "#e4571b", "#e4571b", "#ffffff", '<path class="s" d="M3 3l6 3h6l6-3-1 9c0 6-4 10-8 10S4 18 4 12z"/><path d="M12 6v4M9 7l1 3M15 7l-1 3M4 13l4 1M20 13l-4 1" stroke="%" stroke-width="1.400"/><g fill="%" stroke="none"><circle cx="8.500" cy="11.500" r="1.200"/><circle cx="15.500" cy="11.500" r="1.200"/><path d="M10 16h4l-2 2.500z"/></g>'],
+  ["Cleveland Browns", "letter B", "#4a2c1d", "#e4571b", "#e4571b", "#ffffff", '<path d="M7 4v16h7a4 4 0 0 0 0-8H7M7 4h6a4 4 0 0 1 0 8" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Dallas Cowboys", "cowboy hat", "#1b2a4a", "#c3c7cf", "#c3c7cf", "#ffffff", '<path class="s" d="M7 15c0-6 1-10 3-10l2 2 2-2c2 0 3 4 3 10z"/><path d="M2 14c2 6 18 6 20 0"/><path d="M7 13h10" stroke="%" stroke-width="1.400"/>'],
+  ["Denver Broncos", "letter B", "#ffffff", "#e4571b", "#1b2a4a", "#1b2a4a", '<path d="M7 4v16h7a4 4 0 0 0 0-8H7M7 4h6a4 4 0 0 1 0 8" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Detroit Lions", "lion face", "#14161c", "#1f55b0", "#c3c7cf", "#ffffff", '<path class="s" d="M12 1l3 3 4 0 0 4 3 3-2 3 1 5-5 0-4 4-4-4-5 0 1-5-2-3 3-3 0-4 4 0z"/><circle cx="12" cy="12.500" r="5.500" fill="%" stroke="none"/><g class="s"><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/><path d="M10.500 14h3L12 16z"/></g>'],
+  ["Green Bay Packers", "packing crate", "#1f5c43", "#f2b21b", "#f2b21b", "#f2b21b", '<path class="f" d="M3 5h18v15H3z"/><path d="M3 9h18M3 16h18M7 9l10 7M7 5v4M17 5v4"/>'],
+  ["Houston Texans", "cowboy boot", "#ffffff", "#b3202f", "#1b2a4a", "#1b2a4a", '<path class="s" d="M7 2h9v11c0 2 6 3 6 6v3h-8v-2l-3 0v2H6c1-5 2-7 1-12z"/><path d="M9 6c1 2 4 2 5 0" stroke="%" stroke-width="1.400"/>'],
+  ["Indianapolis Colts", "letter C", "#1f55b0", "#ffffff", "#ffffff", "#ffffff", '<path d="M18 7a8 8 0 1 0 0 10" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Jacksonville Jaguars", "letter J", "#0a6e72", "#f2b21b", "#14161c", "#ffffff", '<path d="M10 4h6v11a5 5 0 0 1-10 1" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Kansas City Chiefs", "letter C", "#f2b21b", "#b3202f", "#ffffff", "#14161c", '<path d="M18 7a8 8 0 1 0 0 10" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Las Vegas Raiders", "letter R", "#14161c", "#c3c7cf", "#c3c7cf", "#ffffff", '<path d="M7 20V4h6a4.500 4.500 0 0 1 0 9H7M13 13l5 7" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Los Angeles Chargers", "phone charger", "#8fc4ea", "#f2b21b", "#1b2a4a", "#1b2a4a", '<path class="s" d="M6 7h12v6a6 6 0 0 1-12 0z"/><path d="M9 2v5M15 2v5M12 19v3"/>'],
+  ["Los Angeles Rams", "ram", "#f2b21b", "#1f55b0", "#1f55b0", "#1b2a4a", '<path class="s" d="M3 10c0-3 10-4 13-1l2-4 4 3-1 4-3 0c0 4-3 5-6 5H7c-3 0-4-3-4-7z"/><path d="M6 16v6M9 17v5M13 17v5M16 15v7M19 5c-4-3-6 3-2 3"/>'],
+  ["Miami Dolphins", "letter D", "#0a6e72", "#e4571b", "#ffffff", "#ffffff", '<path d="M7 4v16h4a8 8 0 0 0 0-16z" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Minnesota Vikings", "longship", "#f2b21b", "#4b2a7b", "#4b2a7b", "#4b2a7b", '<path class="s" d="M2 13c2 1 3 2 5 2h10c3 0 4-3 4-7l2 1c0 7-3 11-8 11H9c-4 0-6-3-7-7z"/><path d="M12 15V2M7 4h10v8H7z"/>'],
+  ["New England Patriots", "letter P", "#1b2a4a", "#b3202f", "#ffffff", "#ffffff", '<path d="M7 20V4h6a4.500 4.500 0 0 1 0 9H7" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["New Orleans Saints", "halo", "#14161c", "#f2b21b", "#f2b21b", "#f2b21b", '<ellipse cx="12" cy="5" rx="7" ry="2.500"/><circle class="s" cx="12" cy="12.500" r="3.500"/><path class="s" d="M5 22c0-8 14-8 14 0z"/>'],
+  ["New York Giants", "giant footprint", "#b3202f", "#1f55b0", "#ffffff", "#ffffff", '<path class="s" d="M8 9c4-2 9 0 8 4s-2 4-2 7-6 4-7 0 0-3-1-6 0-4 2-5z"/><g class="s"><circle cx="7" cy="5" r="2.200"/><circle cx="11.500" cy="3.500" r="1.700"/><circle cx="15" cy="4.500" r="1.500"/><circle cx="18" cy="7" r="1.300"/></g>'],
+  ["New York Jets", "jet plane", "#ffffff", "#1f5c43", "#1f5c43", "#1f5c43", '<path class="s" d="M12 1l2 3v5l9 6v2l-9-3v5l3 2v2l-5-1-5 1v-2l3-2v-5l-9 3v-2l9-6V4z"/>'],
+  ["Philadelphia Eagles", "letter E", "#c3c7cf", "#1f5c43", "#1f5c43", "#14161c", '<path d="M17 4H7v16h10M7 12h8" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Pittsburgh Steelers", "steel beam", "#f2b21b", "#14161c", "#14161c", "#14161c", '<path class="s" d="M3 3h18v4h-7v10h7v4H3v-4h7V7H3z"/>'],
+  ["San Francisco 49ers", "pickaxe", "#b3202f", "#f2b21b", "#ffffff", "#ffffff", '<path d="M3 10C8 2 17 2 22 9M13 5 7 22" stroke-width="3"/>'],
+  ["Seattle Seahawks", "letter S", "#1f5c43", "#1b2a4a", "#c3c7cf", "#ffffff", '<path d="M17 6c-2-3-10-3-10 2s10 3 10 8-8 5-11 2" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>'],
+  ["Tampa Bay Buccaneers", "treasure chest", "#b3202f", "#e4571b", "#14161c", "#ffffff", '<path class="s" d="M3 10c0-8 18-8 18 0zM3 12h18v9H3z"/><path d="M12 12v4" stroke="%" stroke-width="3"/>'],
+  ["Tennessee Titans", "stone column", "#b3202f", "#1b2a4a", "#ffffff", "#ffffff", '<path class="s" d="M4 2h16v3H4zM5 19h14v3H5z"/><path d="M8 6v12M12 6v12M16 6v12"/>'],
+  ["Washington Commanders", "officer cap", "#f2b21b", "#5a1414", "#5a1414", "#5a1414", '<path class="s" d="M3 8c2-6 16-6 18 0l-3 6H6z"/><path d="M6 17c3 3 9 3 12 0" stroke-width="3"/><circle cx="12" cy="9" r="2" fill="%" stroke="none"/>'],
 ];
