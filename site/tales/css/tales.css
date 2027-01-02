@@ -41,6 +41,9 @@ body {
   border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer;
 }
 .chip[hidden] { display: none; }
+a.chip { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.privacy { flex: 1; inline-size: min(100%, 34rem); margin-inline: auto; padding: var(--sp-5) var(--sp-4); }
+.privacy[hidden] { display: none; }
 #update-chip { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .stars { animation: twinkle 6s ease-in-out infinite alternate; } }
