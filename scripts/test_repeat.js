@@ -72,5 +72,14 @@ const plain = start();
 eq("the old log is never changed", [tickLog(plain, "ev-1", true, TODAY) !== plain, plain.ops.length], [true, 1]);
 eq("an unknown id changes nothing", tickLog(plain, "ev-9", true, TODAY).ops.length, 1);
 
+// ---------- a task moved earlier, then ticked, goes on: never its own id again
+const moved = (due, on) => open(tickLog(append(ticked, { op: "edit", id: NEXT, patch: { due } }), NEXT, true, on));
+eq("weekly, moved earlier (Now, Later, Tomorrow or by hand)", moved("2027-01-07", "2027-01-07"), ["ev-1-r20270118 2027-01-18"]);
+eq("moved to today, long before its day", moved("2027-01-05", "2027-01-05"), ["ev-1-r20270118 2027-01-18"]);
+const dailyNext = tickLog(start(task({ repeat: DAY })), "ev-1", true, TODAY);
+eq("daily, moved earlier", open(tickLog(append(dailyNext, { op: "edit", id: "ev-1-r20270105", patch: { due: TODAY } }), "ev-1-r20270105", true, TODAY)), ["ev-1-r20270106 2027-01-06"]);
+const gone = append(third, { op: "del", id: "ev-1-r20270118" });
+eq("a done later one is passed over", open(tickLog(tickLog(gone, "ev-1", false, TODAY), "ev-1", true, TODAY)), ["ev-1-r20270118 2027-01-18"]);
+
 if (failed) { print(`${failed} failed`); throw new Error("repeat tests failed"); }
 print("all passed");

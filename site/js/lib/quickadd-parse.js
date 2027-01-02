@@ -12,7 +12,9 @@
 // Times read: 9am, 9:30pm, 9 am, 7:00 pm, 7 p.m., 14:30, noon, midnight, "7 in the evening", "seven in the
 //   evening", "8 at night", and "at 7" only together with "tonight". "at" before a time goes.
 // Repeats (MP-5b): "every day", "every week" and "every <weekday>" give repeat { every, day? }, else null. With no day
-//   typed the first one is today, or for a weekday the coming one. Every other repeat wording is not read.
+//   typed the first one is today, or for a weekday the coming one. It is read only when the words end the line, with at
+//   most a time after them ("every week" may also name its weekday), and no word before them speaks of timing.
+//   Anything else is not read.
 // Not read on purpose: "at 7" alone (morning or evening?), 3/4 (March or April?), "every other Monday", "monthly".
 // Short weekdays that are also common words (mon, sat, sun) are not read.
 
@@ -170,15 +172,20 @@ function timeAt(tokens, i, tonight) {
   return { unsure: true, len: 1 + oclock, back: 1 };
 }
 
-// A word after "every Monday" that changes what it means ("and Thursday", "until May", "for 3 weeks").
-const MORE = /^(and|or|&|\+|-|to|until|till|except|but|of|through)$/;
+// Words before "every ..." that may change when it happens.
+const TIMING = /^(not|never|no|don't|dont|except|until|till|from|starting|after|before|once|twice|times|other|(mon|tues|wednes|thurs|fri|satur|sun)days?|days?|weeks?|months?|years?|weekends?|weekdays?)$/;
 function repeatAt(words, i) {
   const unit = words[i + 1];
-  const [a, b] = [words[i + 2] || "", words[i + 3] || ""];
   if (words[i] !== "every" || !(unit === "day" || unit === "week" || has(DAYS, unit))) return null;
   if (words.some((w, k) => k !== i && has(REPEAT, w))) return null;
-  if (has(DAYS, a) || (a === "for" && count(b)) || (MORE.test(a) && (a !== "to" || has(DAYS, b)))) return null;
   return unit === "day" ? { every: "day" } : unit === "week" ? { every: "week" } : { every: "week", day: DAYS[unit] };
+}
+// Nothing else about timing remains: no day read or hinted before the words, and after them only what was read as a
+// time, or for "every week" its weekday.
+function aloneAt(tokens, i) {
+  const week = tokens[i + 1].word === "week";
+  return tokens.slice(0, i).every((x) => !x.day && !TIMING.test(x.word) && !has(DAYS, x.word) && !has(MONTHS, x.word))
+    && tokens.slice(i + 2).every((x) => x.used && (!x.day || (week && (x.word === "on" || has(DAYS, x.word)))));
 }
 
 export function parse(text, now = new Date()) {
@@ -211,6 +218,7 @@ export function parse(text, now = new Date()) {
         date = hit.date;
         for (let k = 0; k < hit.len; k += 1) tokens[i + k].used = true;
         takeBack(i, hit.back);
+        for (let k = i + hit.len - 1; k >= 0 && tokens[k].used; k -= 1) if (k >= i || hit.back.includes(tokens[k].word)) tokens[k].day = true;
         found.push("date");
         i += hit.len - 1;
         continue;
@@ -235,11 +243,13 @@ export function parse(text, now = new Date()) {
       }
     }
   }
+  const doubt = time ? unsure.filter((u) => !/^at \S+( o'?clock)?$/i.test(u)) : unsure;
+  if (repeat && (doubt.length || !aloneAt(tokens, rep))) return { title: raw, date: "", time: "", found: [], unsure: [phrase(rep, 2)], repeat: null };
   // A repeat starts today, or on its weekday, when no day was typed.
   if (repeat && !date) date = plus(now, repeat.day === undefined ? 0 : ((repeat.day - now.getDay() + 6) % 7) + 1);
   const title = tokens.filter((x) => !x.used).map((x) => x.s).join(" ").trim();
   // Once a time is read, an earlier "at 7" is no longer a doubt about the time.
-  return { title: title || raw, date, time, found, unsure: time ? unsure.filter((u) => !/^at \S+( o'?clock)?$/i.test(u)) : unsure, repeat };
+  return { title: title || raw, date, time, found, unsure: doubt, repeat };
 }
 
 // Spending looks back (MP-5a): the day money was spent. Reads days only, never a time. A weekday or a date

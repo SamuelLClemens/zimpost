@@ -1,5 +1,5 @@
 {
- "version": "b9c8b1dcca",
+ "version": "f7ce7f7ba6",
  "files": {
   "index.html": "36bec93951be",
   "sw.js": "4be8185d6140",
@@ -120,14 +120,14 @@
   "js/lib/private-layers.js": "4716184350af",
   "js/lib/private-vault.js": "2515e255d674",
   "js/lib/quickadd-live.js": "12f9dc676fcf",
-  "js/lib/quickadd-parse.js": "158582e864c1",
+  "js/lib/quickadd-parse.js": "3ad6ee1a58c6",
   "js/lib/quickadd.js": "d2cf2fcd661e",
   "js/lib/quiz-plan.js": "096e87c0e694",
   "js/lib/recorder.js": "26db2a859aec",
   "js/lib/registry.js": "4812de8dd676",
   "js/lib/reminders.js": "9b54225125bf",
   "js/lib/repair-page.js": "a83179800a65",
-  "js/lib/repeat.js": "51e26fd740b4",
+  "js/lib/repeat.js": "f9deed2566f0",
   "js/lib/ring-calc.js": "e6cf2b00409e",
   "js/lib/ring-draw.js": "f6303da42f2d",
   "js/lib/ring-places.js": "c459d393daf1",

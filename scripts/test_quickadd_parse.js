@@ -106,10 +106,19 @@ eq("every day starts today", rp("Vitamins every day 8am"), ["Vitamins", "2026-12
 eq("every week", rp("Call mum every week"), ["Call mum", "2026-12-22", "", { every: "week" }, []]);
 eq("every week with its day typed", rp("Call mum every week on Friday"), ["Call mum", "2026-12-25", "", { every: "week" }, []]);
 eq("only the repeat keeps its words as the title", rp("every day")[0], "every day");
-eq("to, before a verb, is no range", rp("Remind Sam every Monday to pay")[3], { every: "week", day: 1 });
-for (const s of ["every other Monday", "every 2 weeks", "every month", "every second Friday", "every Monday and Thursday", "every Monday Thursday", "every Monday to Friday", "every day until May", "every day for 3 weeks", "every first of the month", "every weekday", "every day of May", "every day weekly", "each Monday"]) {
+eq("a time may come before", rp("Gym 7pm every Monday"), ["Gym", "2026-12-28", "19:00", { every: "week", day: 1 }, []]);
+eq("every week, weekday and time", rp("Gym every week on Friday 7pm"), ["Gym", "2026-12-25", "19:00", { every: "week" }, []]);
+eq("and in the title before is fine", rp("Call mum and dad every week")[3], { every: "week" });
+for (const s of ["every other Monday", "every 2 weeks", "every month", "every second Friday", "every Monday and Thursday", "every Monday Thursday", "every Monday to Friday", "every day until May", "every day for 3 weeks", "every first of the month", "every weekday", "every day of May", "every day weekly", "each Monday",
+  "every monday then thursday", "every monday, also thursday", "every monday thru friday", "every day 3 times", "every week twice",
+  "every monday in june", "every day this week", "every day at 7", "every day tomorrow", "every week next Friday", "every day 9am 5pm",
+  "every Monday to pay"]) {
   const p = parse(`Gym ${s}`, TUE);
   eq(`"${s}" still asks and keeps every word`, [p.title, p.repeat, p.unsure.length > 0], [`Gym ${s}`, null, true]);
+}
+for (const s of ["Gym not every day", "Gym never every Monday", "Gym Thursdays and every Monday", "In June gym every day", "Gym tomorrow every day", "Gym until Friday every day", "Gym 3 times a week every day"]) {
+  const p = parse(s, TUE);
+  eq(`"${s}" asks and keeps every word`, [p.title, p.date, p.repeat, p.unsure.length > 0], [s, "", null, true]);
 }
 eq("no repeat, no rule", parse("Milk", TUE).repeat, null);
 eq("daily says so", q("Vitamins daily 8am"), ["Vitamins daily 8am", "", "", ["daily"]]);

@@ -35,10 +35,18 @@ export function tickLog(log, id, done, today = todayYmd()) {
     const changed = next && (next.done || base.ops.some((o) => o.id === next.id && o.op === "edit"));
     return next && !changed ? append(out, { op: "del", id: next.id }) : out;
   }
-  const due = nextDay(task.repeat, task.due || "", today);
-  if (!due || later.some((x) => !x.done)) return out;
-  const nextId = `${series(id)}-r${due.replace(/-/g, "")}`;
-  if (items.some((x) => x.id === nextId)) return out;
+  if (later.some((x) => !x.done)) return out;
+  // Always after this one's own day in the series (it may have been moved earlier), and past any day already done.
+  const own = stamp(id).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3");
+  const taken = new Set([...items, ...binned(out).filter((x) => x.item.done)].map((x) => x.id));
+  let due = nextDay(task.repeat, own > (task.due || "") ? own : task.due || "", today);
+  let nextId = "";
+  while (due) {
+    nextId = `${series(id)}-r${due.replace(/-/g, "")}`;
+    if (!taken.has(nextId)) break;
+    due = nextDay(task.repeat, due, today);
+  }
+  if (!due) return out;
   if (binned(out).some((x) => x.id === nextId)) return restore(out, [nextId]);
   const { id: _, ...item } = task;
   return append(out, { op: "add", id: nextId, item: { ...item, due, done: false } });
