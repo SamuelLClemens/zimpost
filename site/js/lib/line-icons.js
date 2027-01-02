@@ -10,6 +10,8 @@ const PATHS = {
   chev: '<path d="M6 9l6 6 6-6"/>',
   bag: '<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
   note: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  coffin: '<path d="M9 3h6l3 5-2 13H8L6 8zM12 8v7M9.5 10.5h5"/>',
   coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9M12 7v10"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',

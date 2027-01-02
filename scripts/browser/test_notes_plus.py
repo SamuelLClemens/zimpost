@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Headless Chrome: Notes labels, status, set list and the 30 days of a deleted recording (MP-5c) at 375 x 812.
+
+Run: python3 -I scripts/browser/test_notes_plus.py   (needs Chrome; CHROME=path to override; SHOTS=dir saves screenshots)
+Seeds notes as the app stored them before (no new fields) with made-up audio bytes. The page clock is the test clock
+of harness.py: a recording deleted 31 days before it leaves, one deleted 5 days before it stays and comes back.
+"""
+import base64
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness as h
+
+SEED = """(async () => {
+  const st = await import('/js/lib/store.js'), p = await import('/js/lib/pieces.js'), nd = await import('/js/lib/note-doc.js');
+  const DAY = 86400000, now = Date.now();
+  const clip = (id, days) => ({id, type: 'audio/mp4', ms: 5000, created: 1, blob: new Blob([id.repeat(100)], {type: 'audio/mp4'}), ...(days ? {deletedAt: now - days * DAY} : {})});
+  let d = nd.save(nd.emptyDoc(), 'nt-a', 'Airline food', 0, now - 2000, 'fd-comedy');
+  d = nd.save(d, 'nt-b', 'Cats', 0, now - 1000, 'fd-comedy');
+  for (const c of [clip('cl-1', 31), clip('cl-2', 5), clip('cl-3', 0)]) d = nd.addClip(d, 'nt-b', c, now - 1000);
+  st.set('layout', {schema: 1, mode: 'stack', cards: [{cid: 'c-notes', pieceId: null, type: 'notes', collapsed: false, size: 'compact', span: 1, config: {}}]});
+  await p.handle('p-c-notes', 'notes', 'doc').write(d);
+  return true;
+})()"""
+DOC = """(async () => { const p = await import('/js/lib/pieces.js'); const d = await p.handle('p-c-notes', 'notes', 'doc').read();
+  return {set: d.set || [], notes: Object.fromEntries(d.notes.map((n) => [n.id, {text: n.text, labels: n.labels || [], status: n.status || '', deleted: !!n.deleted,
+    clips: (n.audio || []).map((c) => [c.id, !!c.deletedAt, c.blob instanceof Blob ? c.blob.size : 0])}]))}; })()"""
+Q = "document.querySelector('.page:not([hidden]) %s')"
+ALL = "document.querySelectorAll('.page:not([hidden]) %s')"
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix="zp-np-")
+    c = h.Checks("notes-plus")
+    h.build_release(Path(tmp) / "site")
+    srv = h.Server(Path(tmp) / "site")
+    chrome, profile, cdp = h.start_chrome(375, 812)
+
+    def doc():
+        return cdp.value(DOC, wait=True)
+
+    def click(sel):
+        h.wait_for(cdp, "!!" + Q % sel)
+        cdp.value(Q % sel + ".click(); true")
+        h.settle(cdp, 300, 8000)
+
+    def put(sel, value, kind="change"):
+        cdp.value("(() => { const e = %s; e.focus(); e.value = %r; e.dispatchEvent(new Event(%r, {bubbles: true})); return true; })()" % (Q % sel, value, kind))
+        h.settle(cdp, 300, 8000)
+
+    def count(sel):
+        return cdp.value(ALL % sel + ".length")
+
+    def shot(name):
+        if os.environ.get("SHOTS"):
+            cdp.value(Q % ".nts" + ".scrollIntoView(); true")
+            Path(os.environ["SHOTS"], f"notes-{name}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+
+    def open_card(tag):
+        cdp.call("Page.navigate", url=f"{srv.url}?{tag}#/c/c-notes")
+        c.ok(h.wait_for(cdp, "!!" + Q % ".nts-item", timeout=25), f"{tag}: the notes card draws")
+        h.settle(cdp, 500, 8000)
+
+    try:
+        cdp.call("Page.navigate", url=srv.url + "#/settings")
+        h.wait_for(cdp, "!!document.querySelector('[data-bk-save]')", timeout=25)
+        c.ok(cdp.value(SEED, wait=True) is True, "seeded old-style notes with recordings")
+        open_card("first")
+        ids = [x[0] for x in doc()["notes"]["nt-b"]["clips"]]
+        c.ok(ids == ["cl-2", "cl-3"], "the recording deleted 31 days ago left, the others stay", str(ids))
+
+        click('[data-act=open][data-id=nt-b]')
+        c.ok(count(".nts-clips audio") == 1 and count("[data-act=clipback]") == 1, "one live recording, one to restore")
+        click("[data-act=clipdel]")
+        c.ok(count(".nts-clips audio") == 0 and count("[data-act=clipback]") == 2, "a deleted recording moves to the list to restore")
+        c.ok([x[1:] for x in doc()["notes"]["nt-b"]["clips"]] == [[True, 400], [True, 400]], "its sound stays on the phone", str(doc()["notes"]["nt-b"]))
+        open_card("reload")
+        click('[data-act=open][data-id=nt-b]')
+        c.ok(count("[data-act=clipback]") == 2, "both can still be restored after a reload")
+        shot("deleted")
+        click("[data-act=clipback]")
+        c.ok(count(".nts-clips audio") == 1 and count("[data-act=clipback]") == 1, "Restore brings a recording back")
+
+        put(".nts-state", "ready")
+        put(".nts-labels", "travel, Pets")
+        n = doc()["notes"]["nt-b"]
+        c.ok(n["status"] == "ready" and n["labels"] == ["travel", "Pets"] and n["text"] == "Cats", "status and labels are saved", str(n))
+        click("[data-act=done]")
+        c.ok("Pets" in cdp.value(Q % ".nts-list" + ".textContent"), "the row shows them")
+        put("select[data-filter=status]", "ready")
+        c.ok(count(".nts-item") == 1, "filter by status")
+        put("select[data-filter=status]", "")
+        put("select[data-filter=label]", "travel")
+        c.ok(count(".nts-item") == 1, "filter by label")
+        put("select[data-filter=label]", "")
+
+        click("[data-act=view][data-view=fd-comedy]")
+        put("select[data-set-add]", "nt-a")
+        put("select[data-set-add]", "nt-b")
+        put(".nts-min", "2", "input")
+        c.ok(cdp.value("!!" + Q % ".nts[data-dirty]"), "typed minutes count as unsaved")
+        put(".nts-min", "2")
+        c.ok(not cdp.value("!!" + Q % ".nts[data-dirty]") and doc()["set"] == [{"id": "nt-a", "min": 2}, {"id": "nt-b"}], "minutes are saved", str(doc()["set"]))
+        c.ok("Total: 2 min" in cdp.value(Q % ".nts-total" + ".textContent"), "the total shows")
+        click("[data-act=setup][data-id=nt-b]")
+        c.ok([x["id"] for x in doc()["set"]] == ["nt-b", "nt-a"], "Up moves a bit", str(doc()["set"]))
+        small = cdp.value("[...%s].map((e) => e.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length" % (ALL % ".nts-set button, .nts-set input, .nts-set select, .nts-filter select"))
+        c.ok(small == 0, "set list targets are 44 px", str(small))
+        c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll")
+        shot("set")
+
+        click('[data-act=open][data-id=nt-a]')
+        click("[data-act=del]")
+        click("[data-act=del]")
+        c.ok(count(".nts-bit") == 1, "a deleted note leaves the set list")
+        click("[data-act=undo]")
+        c.ok(count(".nts-bit") == 2, "and returns on Undo")
+        kept = doc()["notes"]["nt-b"]["clips"]
+        c.ok(len(kept) == 2 and all(x[2] == 400 for x in kept), "every recording still has its sound", str(kept))
+    finally:
+        h.stop_chrome(chrome, profile)
+        srv.close()
+        shutil.rmtree(tmp, ignore_errors=True)
+    c.finish()
+
+
+if __name__ == "__main__":
+    main()

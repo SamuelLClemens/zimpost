@@ -94,6 +94,8 @@
    "run": ["python3 -I scripts/browser/test_strings_failure.py"]},
   {"name": "Start room (parts loaded on first use stay out of the start, are cached for offline, work on the first tap)",
    "run": ["python3 -I scripts/browser/test_start_room.py"]},
+  {"name": "Notes labels, status, set list and restoring a deleted recording (MP-5c, fixed clock, 375 px)",
+   "run": ["python3 -I scripts/browser/test_notes_plus.py"]},
   {"name": "Quick add bar on Today (reading, preview, add to To-do, unsaved text)",
    "run": ["python3 -I scripts/browser/test_quickadd.py", "WIDTH=1440 python3 -I scripts/browser/test_quickadd.py"]},
   {"name": "Postmark on Today (stamp, Undo with data restored after a reload, failed save keeps the task open, 375 and 1440 px)",

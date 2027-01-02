@@ -6,7 +6,9 @@ import { esc } from "../lib/dom.js";
 import * as nd from "../lib/note-doc.js";
 import { saveText, stamp } from "../lib/download.js";
 import * as rc from "../lib/recorder.js";
+import { line } from "../lib/line-icons.js";
 import { chipHtml } from "../lib/list-row.js";
+import * as ns from "../lib/note-set.js";
 
 export const manifest = {
   id: "notes",
@@ -23,11 +25,24 @@ export const manifest = {
 
 const SAVE_MS = 700;
 const SHORT = 5;
+const ICONS = { "fd-comedy": "mic", "fd-gone": "coffin" };
+const icon = (folder) => line(ICONS[folder] || "note");
+const chipFor = (folder) => chipHtml.replace(/<svg.*<\/svg>/, icon(folder));
+let styles = false; // css/notes-plus.css, asked for once
+function loadStyles() {
+  if (styles) return;
+  styles = true;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = new URL("../../css/notes-plus.css", import.meta.url).href;
+  document.head.append(link);
+}
 let seq = 0;
 
 export async function render(host, ctx) {
+  loadStyles();
   const uid = `nts-${++seq}`;
-  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [], view: "all", newIn: "", adding: false, rmFolder: false };
+  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [], view: "all", newIn: "", adding: false, rmFolder: false, filter: { status: "", label: "" }, status: "", labels: "" };
   host.innerHTML = '<div class="nts"></div>';
   const root = host.firstChild;
 
@@ -37,6 +52,48 @@ export async function render(host, ctx) {
 
   async function load() {
     st.doc = (await ctx.piece.read()) || nd.emptyDoc();
+    // Recordings deleted more than 30 days ago leave now.
+    if (st.doc !== nd.expireClips(st.doc)) st.doc = await ctx.piece.update((d) => nd.expireClips(d));
+  }
+
+  // The editor follows a newer revision only when its text is the text it knows, so another tab's words are never
+  // overwritten without a copy.
+  const follow = (n) => { if (n && n.text === st.saved) st.baseRev = n.rev; };
+
+  // Status and labels, once the note exists.
+  async function saveMeta() {
+    const id = st.open;
+    const sel = root.querySelector(".nts-state");
+    const input = root.querySelector(".nts-labels");
+    if (!id || !sel || !input || !nd.find(st.doc, id)) return;
+    const status = sel.value;
+    const labels = input.value;
+    if (status === st.status && labels === st.labels) return;
+    const setS = status !== st.status;
+    const setL = labels !== st.labels;
+    st.doc = await ctx.piece.update((d) => {
+      const one = setS ? ns.setStatus(d, id, status) : d;
+      return setL ? ns.setLabels(one, id, labels) : one;
+    });
+    st.status = status;
+    st.labels = labels;
+    follow(nd.find(st.doc, id));
+    say("Saved on this phone");
+  }
+
+  // Minutes typed in the set list. The list is not repainted, so a tap on another button is not lost.
+  async function saveMinutes() {
+    for (const input of root.querySelectorAll(".nts-min")) {
+      if (input.value === input.defaultValue) continue;
+      const id = input.dataset.id;
+      const value = input.value;
+      st.doc = await ctx.piece.update((d) => ns.setMinutes(d, id, value));
+      const item = ns.items(st.doc).find((x) => x.id === id);
+      input.value = input.defaultValue = item && item.min ? String(item.min) : "";
+    }
+    const total = root.querySelector(".nts-total");
+    if (total) total.textContent = ns.totalText(st.doc);
+    if (!st.open) dirty(false);
   }
 
   function summarise() {
@@ -64,14 +121,17 @@ export async function render(host, ctx) {
   function flush() {
     clearTimeout(st.timer);
     st.timer = 0;
-    st.chain = st.chain.then(saveNow).catch(() => say("Not saved. Check the phone's storage and try again."));
+    st.chain = st.chain.then(saveNow).then(saveMeta).catch(() => say("Not saved. Check the phone's storage and try again."));
     return st.chain;
   }
 
   function listView() {
     const fl = nd.folders(st.doc);
     if (st.view !== "all" && st.view !== "" && !fl.some((f) => f.id === st.view)) st.view = "all";
-    const notes = nd.inView(st.doc, st.view);
+    const inFolder = nd.inView(st.doc, st.view);
+    const names = ns.allLabels(inFolder);
+    if (st.filter.label && !names.includes(st.filter.label)) st.filter.label = "";
+    const notes = ns.filter(inFolder, st.filter);
     const shown = st.all ? notes : notes.slice(0, SHORT);
     const rows = shown.map((n) => {
       const copy = n.copyOf ? '<span class="nts-tag">Copy kept from another tab</span>' : "";
@@ -79,13 +139,14 @@ export async function render(host, ctx) {
       const nc = nd.clips(n).length;
       const voice = nc ? `<span class="nts-tag">${nc} voice note${nc === 1 ? "" : "s"}</span>` : "";
       const head = n.text.trim() ? nd.title(n.text) : (nc ? "Voice note" : "Empty note");
+      const tags = ns.tagsHtml(n);
       return `<li><button class="nts-item" type="button" data-act="open" data-id="${esc(n.id)}">
-        ${chipHtml}<span class="nts-main">${copy}${voice}<strong class="nts-t" dir="auto">${esc(head)}</strong>${pre ? `<span class="nts-p" dir="auto">${esc(pre)}</span>` : ""}
+        ${chipFor(n.folder)}<span class="nts-main">${copy}${voice}<strong class="nts-t" dir="auto">${esc(head)}</strong>${pre ? `<span class="nts-p" dir="auto">${esc(pre)}</span>` : ""}${tags}
         <span class="nts-when">${esc(nd.when(n.updated))}</span></span></button></li>`;
     }).join("");
     const more = notes.length > SHORT
       ? `<button class="btn-quiet nts-more" type="button" data-act="all">${st.all ? "Show fewer" : `Show all ${notes.length}`}</button>` : "";
-    const chip = (id, name, count) => `<button class="nts-chip" type="button" data-act="view" data-view="${esc(id)}" aria-pressed="${st.view === id}">${esc(name)} <span class="nts-n">${count}</span></button>`;
+    const chip = (id, name, count) => `<button class="nts-chip" type="button" data-act="view" data-view="${esc(id)}" aria-pressed="${st.view === id}">${id === "all" ? "" : icon(id)}${esc(name)} <span class="nts-n">${count}</span></button>`;
     const bar = `<div class="nts-folders" role="group" aria-label="Folders">${chip("all", "All", nd.inView(st.doc, "all").length)}${chip("", "Notes", nd.inView(st.doc, "").length)}${fl.map((f) => chip(f.id, f.name, nd.inView(st.doc, f.id).length)).join("")}
       <button class="nts-chip nts-add" type="button" data-act="addfolder">New folder</button></div>`;
     const form = st.adding ? `<form class="nts-fform" data-act-form="folder"><label class="lst-sr" for="${uid}-f">Folder name</label>
@@ -97,9 +158,11 @@ export async function render(host, ctx) {
       ? `<button class="btn-quiet" type="button" data-act="rmfolder">${st.rmFolder ? "Tap to remove (notes move to Notes)" : "Remove folder"}</button>` : "";
     const undo = st.undo ? `<p class="nts-undo" role="status">Note deleted. <button class="btn-quiet" type="button" data-act="undo">Undo</button></p>` : "";
     // New note leads; Export and the folder's remove button are the quiet tools under the list.
-    root.innerHTML = `<div class="nts-top"><button class="btn" type="button" data-act="new">New note</button></div>${bar}${form}${info}${undo}
-      ${rows ? `<div class="lr-sheet"><ul class="nts-list">${rows}</ul>${more}</div>` : '<p class="wcard-note">No notes here yet. Tap New note to write one.</p>'}
-      <div class="nts-tools"><button class="btn-quiet" type="button" data-act="export"${notes.length ? "" : " disabled"}>Export</button>${rm}</div>`;
+    const none = inFolder.length ? "No notes match this filter." : "No notes here yet. Tap New note to write one.";
+    const set = st.view === ns.COMEDY ? ns.setHtml(st.doc, uid) : "";
+    root.innerHTML = `<div class="nts-top"><button class="btn" type="button" data-act="new">New note</button></div>${bar}${form}${info}${undo}${ns.filterHtml(inFolder, st.filter)}
+      ${rows ? `<div class="lr-sheet"><ul class="nts-list">${rows}</ul>${more}</div>` : `<p class="wcard-note">${none}</p>`}${set}
+      <div class="nts-tools"><button class="btn-quiet" type="button" data-act="export"${inFolder.length ? "" : " disabled"}>Export</button>${rm}</div>`;
     dirty(false);
     if (st.adding) { const f = root.querySelector(".nts-fform input"); if (f) f.focus(); }
   }
@@ -110,16 +173,20 @@ export async function render(host, ctx) {
       <label class="lst-sr" for="${uid}">Note text</label>
       <textarea id="${uid}" rows="10" placeholder="Write here. The first line is the title."></textarea>
       <label class="nts-fsel">Folder <select data-act="move">${[{ id: "", name: "Notes" }, ...nd.folders(st.doc)].map((f) => `<option value="${esc(f.id)}"${(n ? n.folder || "" : st.newIn) === f.id ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
+      ${ns.metaHtml(n, uid)}
       <p class="hint nts-status" aria-live="polite">${n ? "Saved on this phone" : "Saves as you type"}</p>
       ${rc.supported() ? `<div class="nts-voice"><button class="btn-quiet nts-rec" type="button" data-act="rec">Record a voice note</button>
       <span class="hint nts-rstat" data-no-units role="status" aria-live="polite"></span></div>` : '<p class="hint">Voice notes need a browser that can record. Use the keyboard microphone to dictate text.</p>'}
       <ul class="nts-clips"></ul>
+      <div class="nts-binned"></div>
       <div class="nts-actions"><button class="btn" type="button" data-act="done">Done</button>
       <button class="btn-quiet nts-del" type="button" data-act="del">${st.confirm ? "Tap to delete" : "Delete"}</button></div></div>`;
     const el = area();
     el.value = n ? n.text : "";
     st.saved = el.value;
     st.baseRev = n ? n.rev : 0;
+    st.status = root.querySelector(".nts-state").value;
+    st.labels = root.querySelector(".nts-labels").value;
     el.addEventListener("input", () => {
       say("Saving...");
       clearTimeout(st.timer);
@@ -136,7 +203,7 @@ export async function render(host, ctx) {
   // The recordings of the open note, each a player and a delete button. Audio plays from a local
   // object URL made from the stored blob; nothing is fetched.
   function paintClips() {
-    const ul = root.querySelector(".nts-clips");
+    const ul = root.querySelector(".nts-clips"); // the first list: the live recordings
     if (!ul) return;
     dropUrls();
     const n = st.open ? nd.find(st.doc, st.open) : null;
@@ -147,6 +214,15 @@ export async function render(host, ctx) {
         <span class="hint" data-no-units>${esc(rc.fmtMs(c.ms))}</span>
         <button class="btn-quiet" type="button" data-act="clipdel" data-cid="${esc(c.id)}" aria-label="Delete this recording">Delete recording</button></li>`;
     }).join("");
+    paintBinned(n);
+  }
+
+  function paintBinned(n) {
+    const box = root.querySelector(".nts-binned");
+    if (!box) return;
+    const rows = nd.binnedClips(n).map((c) => `<li class="nts-clip"><span class="hint" data-no-units>${esc(rc.fmtMs(c.ms))}, deleted ${esc(nd.when(c.deletedAt))}</span>
+      <button class="btn-quiet" type="button" data-act="clipback" data-cid="${esc(c.id)}">Restore recording</button></li>`).join("");
+    box.innerHTML = rows ? `<p class="hint">Deleted recordings stay here for 30 days.</p><ul class="nts-clips">${rows}</ul>` : "";
   }
 
   const rstat = (text) => { const el = root.querySelector(".nts-rstat"); if (el) el.textContent = text; };
@@ -159,7 +235,7 @@ export async function render(host, ctx) {
     st.chain = st.chain.then(async () => {
       st.doc = await ctx.piece.update((d) => nd.addClip(d, id, clip, Date.now(), st.newIn));
       const n = nd.find(st.doc, id);
-      if (n && st.open === id) { st.baseRev = n.rev; paintClips(); }
+      if (n && st.open === id) { st.baseRev = n.rev; paintClips(); await saveMeta(); }
       summarise();
     }).catch(() => rstat("The recording could not be saved. Check the phone's storage."));
     return st.chain;
@@ -235,16 +311,26 @@ export async function render(host, ctx) {
     else if (act === "open") { st.open = btn.dataset.id; st.undo = null; paint(true); }
     else if (act === "done") await close();
     else if (act === "rec") await toggleRec();
-    else if (act === "clipdel") {
+    else if (act === "clipdel" || act === "clipback") {
       const id = st.open;
       const cid = btn.dataset.cid;
+      const change = act === "clipdel" ? nd.removeClip : nd.restoreClip;
       await st.chain;
-      st.doc = await ctx.piece.update((d) => nd.removeClip(d, id, cid));
-      const n = nd.find(st.doc, id);
-      if (n) st.baseRev = n.rev;
+      st.doc = await ctx.piece.update((d) => change(d, id, cid));
+      follow(nd.find(st.doc, id));
       paintClips();
       summarise();
+      say(act === "clipdel" ? "Recording deleted. You can restore it below for 30 days." : "Recording restored.");
     }
+    else if (act === "setup" || act === "setdown" || act === "setdrop") {
+      const id = btn.dataset.id;
+      await saveMinutes();
+      st.doc = await ctx.piece.update((d) => (act === "setdrop" ? ns.dropFromSet(d, id) : ns.moveInSet(d, id, act === "setup" ? -1 : 1)));
+      paint();
+      const same = [...root.querySelectorAll(`[data-act="${act}"]`)].find((b) => b.dataset.id === id);
+      if (same && !same.disabled) same.focus();
+    }
+    else if (act === "setexport") { await saveMinutes(); await saveText(`zimpost-set-list-${stamp()}.txt`, ns.setText(st.doc)); }
     else if (act === "all") { st.all = !st.all; paint(); }
     else if (act === "export") await saveText(`zimpost-notes-${stamp()}.md`, nd.toMarkdown(st.doc, Date.now(), st.view));
     else if (act === "del") {
@@ -266,7 +352,28 @@ export async function render(host, ctx) {
     }
   });
 
+  root.addEventListener("input", (event) => { if (event.target.closest(".nts-min")) dirty(true); });
   root.addEventListener("change", async (event) => {
+    if (event.target.closest(".nts-min")) { await saveMinutes(); return; }
+    if (event.target.closest(".nts-state, .nts-labels")) { await flush(); return; }
+    const pick = event.target.closest("select[data-filter]");
+    if (pick) {
+      const key = pick.dataset.filter;
+      st.filter[key] = pick.value;
+      st.all = false;
+      paint();
+      const again = root.querySelector(`select[data-filter="${key}"]`);
+      if (again) again.focus();
+      return;
+    }
+    const add = event.target.closest("select[data-set-add]");
+    if (add && add.value) {
+      const id = add.value;
+      await saveMinutes();
+      st.doc = await ctx.piece.update((d) => ns.addToSet(d, id));
+      paint();
+      return;
+    }
     const sel = event.target.closest('select[data-act="move"]');
     if (!sel || !st.open) return;
     const id = st.open;
@@ -274,8 +381,7 @@ export async function render(host, ctx) {
     await flush();
     if (nd.find(st.doc, id)) {
       st.doc = await ctx.piece.update((d) => nd.moveNote(d, id, to));
-      const n = nd.find(st.doc, id);
-      if (n) st.baseRev = n.rev;
+      follow(nd.find(st.doc, id));
       say(`Moved to ${to ? nd.folderName(st.doc, to) : "Notes"}`);
     } else { st.newIn = to; }
     summarise();
@@ -306,6 +412,7 @@ export async function render(host, ctx) {
       // The phone ends a recording when the app goes to the background: keep what was recorded.
       if (st.rec) st.rec.stop();
       flush();
+      saveMinutes();
     }
   }
   document.addEventListener("visibilitychange", onHide);
@@ -313,7 +420,7 @@ export async function render(host, ctx) {
   const stop = ctx.piece.onChange(async () => {
     if (!root.isConnected) { off(); return; }
     await load();
-    if (!st.open) { paint(); return; }
+    if (!st.open) { if (!root.dataset.dirty) paint(); else summarise(); return; }
     // The editor shows another tab's newer text only when nothing is waiting to be saved here.
     const el = area();
     const n = nd.find(st.doc, st.open);

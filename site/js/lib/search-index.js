@@ -31,7 +31,7 @@ export async function collect() {
     const page = pageOf(c.type);
     if (c.type === "notes") {
       for (const n of nd.inView(await read(c), "all")) {
-        items.push({ kind: "note", title: nd.title(n.text), body: clip(n.text, 4000), page, cid: c.cid, id: n.id, sort: -(n.updated || 0), when: n.updated || 0 });
+        items.push({ kind: "note", title: nd.title(n.text), body: clip(n.text, 4000), extra: clip([...(Array.isArray(n.labels) ? n.labels : []), n.status || ""].join(" "), 200), page, cid: c.cid, id: n.id, sort: -(n.updated || 0), when: n.updated || 0 });
       }
     } else if (c.type === "mycal") {
       // My days is a day log: only its written notes are searched, never moods, ticks or habit names.
