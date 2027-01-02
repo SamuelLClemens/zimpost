@@ -85,7 +85,7 @@ shows "Update ready" instead.
 
 ### Locked backups and a rollback (MP-7)
 A release older than MP-7 cannot open a locked `.zplock` file; it says the file is not a Zimpost backup and changes
-nothing. After a rollback, locked files stay usable only once MP-7 is live again. Keep `backup-lock.js` able to read
+nothing. A release older than D4 restores a file with private layers without them, and does not say so. After a rollback, locked files stay usable only once MP-7 is live again. Keep `backup-lock.js` able to read
 format version 1 in every later release (the fixed file `scripts/fixtures/backup-locked-v1.zplock` tests it). Safety
 copies live in the database `zimpost-safety`; an older release leaves it untouched.
 

@@ -1,13 +1,14 @@
 // The private vault: device-only, encrypted at rest. IndexedDB database "zimpost-private", kept apart
-// from pieces, layout, config and the secrets store, so export and sync can never carry it.
+// from pieces, layout, config and the secrets store. Its entries leave only through copy(), for a locked backup the
+// person switches them into (MP-7, D4).
 // Key: PBKDF2-SHA256 of the PIN (310000 rounds, random salt), then an HMAC with a random,
 // NON-EXTRACTABLE device key held in this same browser profile, and the result is the AES-GCM key.
 // A copy of the stored bytes alone therefore cannot be guessed offline (a 4 digit PIN has only 10000
 // values); an attacker needs this browser profile too. A wrong PIN fails the GCM tag. The counter of
 // wrong tries is saved BEFORE each try, with a growing delay. The key lives in memory only and is
 // dropped on Lock, after the app has been hidden for 30 seconds, and on delete-all.
-// A forgotten PIN cannot be recovered: delete-all and start again. Nothing here is ever logged or sent.
-import { normalise, blankData, lockoutMs, pinOk } from "./private-layers.js";
+// A forgotten PIN cannot be recovered: delete-all and start again. Nothing here is ever logged or sent to a server.
+import { normalise, blankData, lockoutMs, pinOk, merge } from "./private-layers.js";
 
 const DB = "zimpost-private";
 const ROUNDS = 310000;
@@ -81,17 +82,18 @@ export async function status() {
   } catch (err) { return { exists: false, unlocked: false, waitMs: 0, unsupported: true }; }
 }
 
-export async function setup(pin) {
+export const setup = (pin) => create(pin, blankData());
+
+async function create(pin, fresh) {
   if (!pinOk(pin)) throw fail("bad_pin");
   if (!supported()) throw fail("no_storage");
   if (await getRec("meta")) throw fail("exists");
   const deviceKey = await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await deriveKey(pin, salt, deviceKey);
-  const fresh = blankData();
-  await putRec({ id: "deviceKey", key: deviceKey });
-  await putRec(await seal(key, fresh));
-  await putRec({ id: "meta", salt, rounds: ROUNDS, fails: 0, until: 0 });
+  const blob = await seal(key, fresh);
+  // One transaction, and `add` fails when a vault appeared meanwhile, so none is ever written over.
+  await run("readwrite", (s) => { s.add({ id: "meta", salt, rounds: ROUNDS, fails: 0, until: 0 }); s.put({ id: "deviceKey", key: deviceKey }); s.put(blob); });
   aes = key; data = fresh;
   emit();
 }
@@ -124,6 +126,37 @@ export function lock() {
   if (!isUnlocked()) return;
   aes = null; data = null;
   emit();
+}
+
+// For a backup (MP-7, D4). Both need the PIN each time, and leave the vault locked or open as they found it.
+async function withPin(pin, work) {
+  const wasOpen = isUnlocked();
+  const r = await unlock(pin);
+  if (!r.ok) return r;
+  // The auto-lock can fire while unlock is still finishing: never carry on with nothing.
+  if (!isUnlocked()) throw fail("locked");
+  try { return { ok: true, ...(await work()) }; } finally { if (!wasOpen) lock(); }
+}
+
+export const copy = (pin) => withPin(pin, () => ({ data: normalise(JSON.parse(JSON.stringify(data))) }));
+
+// Puts the entries of a backup on this phone. Without a vault, `pin` becomes its new PIN; with one, `pin` is its
+// own PIN and only missing entries are added. Returns { ok:true, added } or what unlock returns.
+export async function bring(pin, incoming) {
+  const st = await status();
+  if (st.unsupported) throw fail("no_storage");
+  if (!st.exists) {
+    const fresh = normalise(incoming);
+    await create(pin, fresh);
+    lock();
+    return { ok: true, added: fresh.entries.length };
+  }
+  if (!pinOk(pin)) throw fail("bad_pin");
+  return withPin(pin, async () => {
+    let added = 0;
+    await update((d) => { const next = merge(d, incoming); added = next.entries.length - d.entries.length; return next; });
+    return { added };
+  });
 }
 
 // work(copy) returns the new data; it is saved encrypted before it replaces the memory copy.

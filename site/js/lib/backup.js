@@ -15,10 +15,14 @@
 //
 // Voice recordings (Blobs on notes) travel as { $blob: base64, type } in the same place; a restore
 // never removes a recording that is already on this device.
+//
+// Private layers (D4) are in a locked file only when the caller hands them in, and only under the app's code. This
+// module never opens the vault, and a restore never writes them: readFile returns them as `private`.
 import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
 import * as safety from "./safety-copy.js";
 import * as lock from "./backup-lock.js";
+import { normalise } from "./private-layers.js";
 import { isBlob, notesOf, clipsOf, recorded, keepRecordings, AUDIO, unpackClips, unpackKept } from "./safety-copy.js";
 
 export const FORMAT = "zimpost-backup";
@@ -280,6 +284,7 @@ function linkHolder(file) {
   const piece = file.pieces.find((p) => holds(p, []));
   if (piece) return `${piece.type} card`;
   if (holds([file.places, file.calendars], [CARD_LINK])) return "places or calendar list";
+  if (holds(file.private, [CARD_LINK])) return "private layers";
   return holds(file.settings, [CARD_LINK]) ? "settings" : "";
 }
 
@@ -298,6 +303,10 @@ export async function buildLocked(passphrase, second, deps = {}, now = new Date(
   const file = gather(store, records, now);
   file.version = 2;
   file.app = app;
+  if (deps.private) {
+    if (!lock.isAppCode(passphrase)) throw stop("Private layers go only into a file locked with the app's code. No file was saved.");
+    file.private = normalise(deps.private);
+  }
   const holder = linkHolder(file);
   if (holder) throw stop(`A private calendar link is written in your ${holder}. Remove it, then save again. No file was saved.`);
 
@@ -381,8 +390,9 @@ function whole(got) {
   try {
     const top = JSON.parse(got.main);
     attach(res.data, top.recordings || [], got.recordings);
+    if (top.private !== undefined && !(isObj(top.private) && Array.isArray(top.private.entries))) throw bad("private");
     const omitted = Number.isInteger(top.omitted) && top.omitted > 0 ? top.omitted : 0;
-    return { ...res, locked: true, created: String(top.created || ""), recordings: got.recordings.length, omitted };
+    return { ...res, locked: true, created: String(top.created || ""), recordings: got.recordings.length, omitted, private: top.private ? normalise(top.private) : null };
   } catch (err) {
     return { ok: false, why: "The backup file has something that cannot be read. Nothing was changed." };
   }

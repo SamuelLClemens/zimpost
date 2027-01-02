@@ -5,7 +5,8 @@ Layers: Mood and notes, Habits, Cycle and symptoms, Intimacy and pregnancy. A pe
 
 ## What is stored, and where
 - IndexedDB database `zimpost-private` (stores: one `kv` table: `deviceKey`, `meta`, `blob`). It is not a piece, not in
-  `myday.store`, not in `zimpost-secrets`, so export, sync and sharing (which read pieces) never carry it.
+  `myday.store`, not in `zimpost-secrets`, so export, sync and sharing (which read pieces) never carry it. The one
+  way out is a locked backup the person switches them into (below).
 - `blob` is one AES-256-GCM ciphertext of all entries. `meta` holds a random salt, the round count, the wrong-PIN
   counter and the wait-until time. Neither holds readable data.
 - Nothing private goes into a URL, a log, analytics, a server call or a function. There is no endpoint for it.
@@ -33,5 +34,10 @@ taps; removes the database, the key and the memory copy). Marks are small purple
 with no text on a phone (layer names show only in wide month cells).
 
 ## Backups and safety copies (MP-7, 2026-12-30)
-Private layers are in no backup file and in neither safety copy: the switch of the design (D4) is not built yet.
-`backup.js` and `safety-copy.js` do not open the vault stores.
+Private layers are in no safety copy. A locked backup holds them only when the person turns the switch on while
+making it (D4): it is off every time, needs the vault's PIN, and is offered only under the app's code, never under an
+own phrase. Inside the locked file they are protected by that code alone, not by the PIN or the device key.
+`backup.js` and `safety-copy.js` do not open the vault stores; `settings-backup.js` hands the entries in. A restore
+adds them last, as its own step: on a phone without a vault the person chooses a new PIN; on a phone with one, its
+own PIN is needed and only missing entries are added. No entry or switch on the phone is replaced or removed.
+`safety-copy.js` undo does not cover them.

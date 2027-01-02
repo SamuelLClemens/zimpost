@@ -39,12 +39,12 @@ export function createPrivate(hooks) {
         <div class="cal-chips"><button class="cal-chip" type="button" data-act="pv-hide">${d.hide ? "Show private layers" : "Hide private layers"}</button>
         <button class="cal-chip" type="button" data-act="pv-lock">Lock</button>
         ${s.wipeAsk ? '<button class="cal-chip cal-del" type="button" data-act="pv-wipeok">Tap to delete all private data</button><button class="cal-chip" type="button" data-act="pv-wipeno">Keep</button>' : '<button class="cal-chip" type="button" data-act="pv-wipe">Delete all private data</button>'}</div>
-        <p class="hint">Stays on this device, encrypted. Locks after 30 seconds away from the app. A personal log, not medical advice. A forgotten PIN cannot be recovered; deleting all data lets you start again.</p>`;
+        <p class="hint">Kept on this device, encrypted with your PIN. It leaves only inside a backup file you switch it into, locked with the code the app made. Locks after 30 seconds away from the app. A personal log, not medical advice. A forgotten PIN cannot be recovered; deleting all data lets you start again.</p>`;
     } else if (s.ui === "unlock" || s.ui === "setup") {
       const setup = s.ui === "setup";
       inner = `<form class="cal-pvform" data-pv="${setup ? "setup" : "unlock"}" novalidate>
         <div class="field"><label for="pv-pin">${setup ? "Choose a PIN (4 to 8 digits)" : "PIN"}</label><input id="pv-pin" name="pin" ${PIN_ATTRS}></div>
-        ${setup ? `<div class="field"><label for="pv-pin2">Repeat the PIN</label><input id="pv-pin2" name="pin2" ${PIN_ATTRS}></div><p class="hint">Six or more digits protect better than four. Private layers are never synced, shared or sent anywhere.</p>` : ""}
+        ${setup ? `<div class="field"><label for="pv-pin2">Repeat the PIN</label><input id="pv-pin2" name="pin2" ${PIN_ATTRS}></div><p class="hint">Six or more digits protect better than four. Private layers are never synced or sent to our server. They leave this phone only inside a backup file you switch them into, locked with the code the app made, not with your PIN.</p>` : ""}
         <p class="notice" role="status">${esc(s.msg)}</p>
         <div class="cal-form-actions"><button class="btn" type="submit"${s.busy ? " disabled" : ""}>${s.busy ? "Working" : setup ? "Create" : "Unlock"}</button><button class="btn-quiet" type="button" data-act="pv-cancel">Cancel</button></div></form>`;
     } else {
