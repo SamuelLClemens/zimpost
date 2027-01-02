@@ -16,5 +16,12 @@
   "stop": "Stop",
   "page_of": "Page {n} of {total}",
   "story_missing": "This story could not be opened.",
-  "made_up_times": "The word times here are made up, for a test. There is no recording yet."
+  "made_up_times": "The word times here are made up, for a test. There is no recording yet.",
+  "priv_title": "Privacy",
+  "priv_draft": "Draft. This page is not final. It describes what this section does today.",
+  "priv_files": "This section loads only its own files from zimpost.com: the app, its words and its stories. It calls no outside service and has no account, analytics or advertising code.",
+  "priv_stored": "Kept on this device: the language you pick with the language button, and a copy of the section's own files.",
+  "priv_typed": "What is typed in the box is not saved or sent.",
+  "priv_perm": "It does not ask for the microphone, the camera or your location.",
+  "priv_host": "Cloudflare hosts this website and sees your network address when your device connects."
 }
