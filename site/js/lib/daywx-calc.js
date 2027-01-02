@@ -2,6 +2,8 @@
 // feeds both the picture and the sentence (lib/daywx.js), so they cannot say different things.
 // The line is this phone's day, in minutes from midnight as on the Dayline. Open-Meteo gives the temperature at the
 // hour, and rain and snow as the sum of the hour BEFORE it: the 15:00 value is the bar from 14:00 to 15:00.
+// A place in a half-hour or quarter-hour zone has its rows between this phone's hours; as on the ring (ring-calc.js
+// hoursOf), the row inside an hour stands for it.
 import { LAST } from "./dayline-calc.js";
 
 const WET_MM = 0.2; // as the Weather card's rain strip: less than this in an hour stays dry
@@ -78,6 +80,22 @@ function byMinute(hourly, utcOffset, samePhone, today) {
   return rows;
 }
 
+const wetness = (r) => (finite(r.precip) ? r.precip : -1);
+// The temperature row of the hour that starts at `from`, and the row that sums up the hour ending at `end` (the
+// wettest, where there are two). Zone offsets are whole quarter hours.
+function rowAt(rows, from) {
+  for (let m = from; m < from + 60; m += 15) if (rows.has(m)) return rows.get(m);
+  return undefined;
+}
+function rowOver(rows, from, end) {
+  let best;
+  for (let m = from + 15; m <= end; m += 15) {
+    const r = rows.get(m);
+    if (r && (!best || wetness(r) > wetness(best))) best = r;
+  }
+  return best;
+}
+
 // { lo, now, temps: [{min, c}], slots: [{from, to, mm, snow}], sun: {rise, set, polar, night}, dryBefore, known }
 // dryBefore: every hour of this day up to now is known and dry.
 // c and mm are null when unknown (never zero). `hourly` rows already hold the chosen model's values.
@@ -92,18 +110,18 @@ export function dayWeather({ hourly, utcOffset, today, lo, now, sun }) {
   const slots = [];
   for (let min = lo; min < DAY; min += 60) {
     if (!real(min)) continue;
-    const r = rows.get(min);
+    const r = rowAt(rows, min);
     temps.push({ min, c: r && finite(r.temp) ? r.temp : null });
     let end = min + 60;
     while (end < DAY && !real(end)) end += 60;
-    const e = rows.get(end);
+    const e = rowOver(rows, min, end);
     slots.push({ from: min, to: end, mm: e && finite(e.precip) ? e.precip : null, snow: Boolean(e && snowy(e)) });
   }
   const nowMin = minuteOn(now, today);
   let dryBefore = true;
   for (let end = 60; end <= nowMin; end += 60) {
     if (!real(end - 60)) continue;
-    const e = rows.get(end);
+    const e = rowOver(rows, end - 60, end);
     if (!e || !finite(e.precip) || e.precip >= WET_MM) dryBefore = false;
   }
   return {

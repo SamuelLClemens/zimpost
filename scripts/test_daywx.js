@@ -174,6 +174,19 @@ const away = dayWeather({ hourly: rows((i) => ({ temp: 5, precip: i === 10 ? 1 :
 r = both(away);
 eq("another zone is drawn on this phone's clock", [r.words.includes("Rain from 15:00 to 16:00."), r.words.includes("Some temperatures are unknown."), r.bad], [true, false, ""]);
 
+// Half-hour and quarter-hour zones (SUN-3): the place's whole hours fall between this phone's whole hours. One hour of
+// rain on the place's clock, made to end at 14:15, 14:30 or 14:45 here, is the bar from 14:00, as on the ring.
+// A place hours behind has no row for this phone's first hours, so the day is not called dry so far.
+for (const hours of [3.5, -3.5, 5.75, -2.75, 0.25, -0.25]) {
+  const endsHere = 14 + (((-hours % 1) + 1) % 1); // 14.25, 14.5 or 14.75 on this phone
+  const m = build((i) => ({ temp: 5, precip: i === endsHere + hours ? 1 : 0, snow: 0 }), { utcOffset: off + hours * 3600 });
+  r = both(m);
+  eq(`a place ${hours} hours away has today's weather`, [m.known, m.temps.filter((p) => p.c === null).length, m.slots.filter((s) => s.mm === null).length, m.dryBefore, r.words, r.bad],
+    [true, 0, 0, hours > -1, "Stays at 5°C. Rain from 14:00 to 15:00.", ""]);
+}
+const wetBefore = build((i) => ({ temp: 5, precip: i === 11 ? 1 : 0, snow: 0 }), { utcOffset: off + 3.5 * 3600 }); // ended 07:30 here
+eq("a half-hour place remembers rain that is over", wetBefore.dryBefore, false);
+
 // Clock changes (only where the machine's zone has them): no hour is lost or invented.
 for (const [month, day, label] of [[2, 29, "spring"], [9, 25, "autumn"]]) {
   const o = -new Date(2026, month, day, 0).getTimezoneOffset() * 60;
