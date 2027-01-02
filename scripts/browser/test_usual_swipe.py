@@ -76,6 +76,9 @@ def drag(cdp, x, y, dx, dy, end=True):
         touch(cdp, "touchMove", x + dx * i / 8, y + dy * i / 8)
         cdp.sleep(16)
     if end:
+        # The finger rests before it lifts: a fast lift starts a fling, and Linux Chrome eats the next tap to stop it.
+        cdp.sleep(150)
+        touch(cdp, "touchMove", x + dx, y + dy)
         touch(cdp, "touchEnd")
         cdp.sleep(400)
 
@@ -113,7 +116,9 @@ def main():
 
     def undo(card, before, label):
         tap(cdp, "document.querySelector('.snack-undo')")
-        c.ok(until(cdp, "!document.querySelector('.snack')") and stored(cdp, card) == before, label)
+        closed = until(cdp, "!document.querySelector('.snack')")
+        now = stored(cdp, card)
+        c.ok(closed and now == before, label, f"closed {closed}; added since: {(now or '')[len(before or '') - 2:][:200]}")
 
     try:
         cdp.call("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=1)
