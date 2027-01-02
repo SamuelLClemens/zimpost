@@ -42,7 +42,7 @@ let seq = 0;
 export async function render(host, ctx) {
   loadStyles();
   const uid = `nts-${++seq}`;
-  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [], view: "all", newIn: "", adding: false, rmFolder: false, filter: { status: "", label: "" }, status: "", labels: "" };
+  const st = { doc: nd.emptyDoc(), open: null, baseRev: 0, saved: "", timer: 0, chain: Promise.resolve(), confirm: false, undo: null, all: false, rec: null, recDone: null, urls: [], view: "all", newIn: "", adding: false, rmFolder: false, filter: { status: "", label: "" }, status: "", labels: "", warned: "" };
   host.innerHTML = '<div class="nts"></div>';
   const root = host.firstChild;
 
@@ -52,7 +52,7 @@ export async function render(host, ctx) {
 
   async function load() {
     st.doc = (await ctx.piece.read()) || nd.emptyDoc();
-    // Recordings deleted more than 30 days ago leave now.
+    // Counts today for each deleted recording; those deleted long enough ago leave (note-doc.js).
     if (st.doc !== nd.expireClips(st.doc)) st.doc = await ctx.piece.update((d) => nd.expireClips(d));
   }
 
@@ -78,21 +78,30 @@ export async function render(host, ctx) {
     st.status = status;
     st.labels = labels;
     follow(nd.find(st.doc, id));
-    say("Saved on this phone");
+    say(savedText());
   }
 
-  // Minutes typed in the set list. The list is not repainted, so a tap on another button is not lost.
-  async function saveMinutes() {
-    for (const input of root.querySelectorAll(".nts-min")) {
-      if (input.value === input.defaultValue) continue;
-      const id = input.dataset.id;
-      const value = input.value;
+  // Never only "Saved" while a typed label was left out.
+  const savedText = () => ns.labelWarning((root.querySelector(".nts-labels") || {}).value) || "Saved on this phone";
+
+  // Minutes are saved as they are typed, so a reload right after cannot lose them. The list is not repainted, so a
+  // tap on another button is not lost.
+  function writeMinutes(input) {
+    const id = input.dataset.id;
+    const value = input.value;
+    st.chain = st.chain.then(async () => {
       st.doc = await ctx.piece.update((d) => ns.setMinutes(d, id, value));
-      const item = ns.items(st.doc).find((x) => x.id === id);
-      input.value = input.defaultValue = item && item.min ? String(item.min) : "";
-    }
-    const total = root.querySelector(".nts-total");
-    if (total) total.textContent = ns.totalText(st.doc);
+      const total = root.querySelector(".nts-total");
+      if (total) total.textContent = ns.totalText(st.doc);
+    }).catch(() => {});
+    return st.chain;
+  }
+
+  // The field is left: it then shows what is saved (nothing typed that is not a number stays).
+  async function settleMinutes(input) {
+    await writeMinutes(input);
+    const item = ns.items(st.doc).find((x) => x.id === input.dataset.id);
+    input.value = item && item.min ? String(item.min) : "";
     if (!st.open) dirty(false);
   }
 
@@ -113,7 +122,7 @@ export async function render(host, ctx) {
     const n = nd.find(st.doc, id);
     if (n) st.baseRev = n.rev;
     st.saved = text;
-    if (st.open === id && area() && area().value === text) say("Saved on this phone");
+    if (st.open === id && area() && area().value === text) say(savedText());
     summarise();
   }
 
@@ -222,7 +231,7 @@ export async function render(host, ctx) {
     if (!box) return;
     const rows = nd.binnedClips(n).map((c) => `<li class="nts-clip"><span class="hint" data-no-units>${esc(rc.fmtMs(c.ms))}, deleted ${esc(nd.when(c.deletedAt))}</span>
       <button class="btn-quiet" type="button" data-act="clipback" data-cid="${esc(c.id)}">Restore recording</button></li>`).join("");
-    box.innerHTML = rows ? `<p class="hint">Deleted recordings stay here for 30 days.</p><ul class="nts-clips">${rows}</ul>` : "";
+    box.innerHTML = rows ? `<p class="hint">Deleted recordings stay here for at least 30 days.</p><ul class="nts-clips">${rows}</ul>` : "";
   }
 
   const rstat = (text) => { const el = root.querySelector(".nts-rstat"); if (el) el.textContent = text; };
@@ -283,6 +292,10 @@ export async function render(host, ctx) {
   async function close() {
     await stopRec();
     await flush();
+    // Labels that will not be saved: say so and stay once; Done again closes.
+    const typed = (root.querySelector(".nts-labels") || {}).value;
+    const warning = ns.labelWarning(typed);
+    if (warning && st.warned !== typed) { st.warned = typed; say(warning); return; }
     const id = st.open;
     const n = id ? nd.find(st.doc, id) : null;
     if (n && nd.isEmpty(n)) st.doc = await ctx.piece.update((d) => nd.remove(d, id));
@@ -320,17 +333,19 @@ export async function render(host, ctx) {
       follow(nd.find(st.doc, id));
       paintClips();
       summarise();
-      say(act === "clipdel" ? "Recording deleted. You can restore it below for 30 days." : "Recording restored.");
+      say(act === "clipdel" ? "Recording deleted. You can restore it below for at least 30 days." : "Recording restored.");
     }
     else if (act === "setup" || act === "setdown" || act === "setdrop") {
       const id = btn.dataset.id;
-      await saveMinutes();
+      await st.chain;
       st.doc = await ctx.piece.update((d) => (act === "setdrop" ? ns.dropFromSet(d, id) : ns.moveInSet(d, id, act === "setup" ? -1 : 1)));
       paint();
-      const same = [...root.querySelectorAll(`[data-act="${act}"]`)].find((b) => b.dataset.id === id);
-      if (same && !same.disabled) same.focus();
+      // The same button again; at the top or bottom it is off, so the other arrow.
+      const own = [...root.querySelectorAll(".nts-bit button")].filter((b) => b.dataset.id === id && !b.disabled);
+      const next = own.find((b) => b.dataset.act === act) || own[0] || root.querySelector("[data-set-add], .nts-bit button:not([disabled])");
+      if (next) next.focus();
     }
-    else if (act === "setexport") { await saveMinutes(); await saveText(`zimpost-set-list-${stamp()}.txt`, ns.setText(st.doc)); }
+    else if (act === "setexport") { await st.chain; await saveText(`zimpost-set-list-${stamp()}.txt`, ns.setText(st.doc)); }
     else if (act === "all") { st.all = !st.all; paint(); }
     else if (act === "export") await saveText(`zimpost-notes-${stamp()}.md`, nd.toMarkdown(st.doc, Date.now(), st.view));
     else if (act === "del") {
@@ -352,9 +367,10 @@ export async function render(host, ctx) {
     }
   });
 
-  root.addEventListener("input", (event) => { if (event.target.closest(".nts-min")) dirty(true); });
+  root.addEventListener("input", (event) => { const min = event.target.closest(".nts-min"); if (min) { dirty(true); writeMinutes(min); } });
   root.addEventListener("change", async (event) => {
-    if (event.target.closest(".nts-min")) { await saveMinutes(); return; }
+    const min = event.target.closest(".nts-min");
+    if (min) { await settleMinutes(min); return; }
     if (event.target.closest(".nts-state, .nts-labels")) { await flush(); return; }
     const pick = event.target.closest("select[data-filter]");
     if (pick) {
@@ -369,9 +385,11 @@ export async function render(host, ctx) {
     const add = event.target.closest("select[data-set-add]");
     if (add && add.value) {
       const id = add.value;
-      await saveMinutes();
+      await st.chain;
       st.doc = await ctx.piece.update((d) => ns.addToSet(d, id));
       paint();
+      const next = root.querySelector("[data-set-add]") || [...root.querySelectorAll(".nts-min")].find((i) => i.dataset.id === id);
+      if (next) next.focus();
       return;
     }
     const sel = event.target.closest('select[data-act="move"]');
@@ -412,7 +430,6 @@ export async function render(host, ctx) {
       // The phone ends a recording when the app goes to the background: keep what was recorded.
       if (st.rec) st.rec.stop();
       flush();
-      saveMinutes();
     }
   }
   document.addEventListener("visibilitychange", onHide);

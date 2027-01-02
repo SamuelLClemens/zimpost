@@ -12,7 +12,7 @@
 import * as realStore from "./store.js";
 import * as realPieces from "./pieces.js";
 import { purge } from "./cal-log.js";
-import { purge as purgeNotes } from "./note-doc.js";
+import { purge as purgeNotes, unmarked } from "./note-doc.js";
 import { stamp } from "./download.js";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -25,9 +25,7 @@ export const recorded = (n) => clipsOf(n).filter((c) => c && isBlob(c.blob));
 
 // `deletedAt` marks a deleted recording (note-doc.js). One that is not deleted on either side stays not deleted.
 function eitherLive(mine, theirs) {
-  if (theirs.deletedAt || !mine.deletedAt) return mine;
-  const { deletedAt, ...live } = mine;
-  return live;
+  return theirs.deletedAt || !mine.deletedAt ? mine : unmarked(mine);
 }
 
 // The pieces to be written plus every recording on this device that they lack: the clip, and where needed

@@ -302,15 +302,22 @@ export async function buildLocked(passphrase, second, deps = {}, now = new Date(
   if (holder) throw stop(`A private calendar link is written in your ${holder}. Remove it, then save again. No file was saved.`);
 
   const clips = records.flatMap((rec) => notesOf(rec).flatMap(recorded));
-  const bytes = clips.reduce((sum, c) => sum + c.blob.size, 0);
-  const leftWhy = clips.length > MAX_CLIPS ? "count" : clips.length && bytes > max - 1024 * 1024 ? "size" : "";
-  const leftOut = leftWhy ? clips.length : 0;
+  const sizeOf = (list) => list.reduce((sum, c) => sum + c.blob.size, 0);
+  const over = (list, spare) => (list.length > MAX_CLIPS ? "count" : list.length && sizeOf(list) > max - 1024 * 1024 - spare ? "size" : "");
+  // Near a limit, deleted recordings (note-doc.js) are left out first, so they never push out a live one.
+  const live = clips.filter((c) => !c.deletedAt);
+  const dropDeleted = live.length < clips.length && over(clips, new Blob([JSON.stringify(file)]).size) !== "";
+  const wanted = dropDeleted ? live : clips;
+  const bytes = sizeOf(wanted);
+  const leftWhy = over(wanted, 0);
+  const leftOut = leftWhy ? wanted.length : 0;
   if (leftOut) file.omitted = leftOut;   // the restore says so
+  const excluded = new Set(leftOut ? clips : clips.filter((c) => !wanted.includes(c)));
   const blobs = [];
   file.recordings = [];
   for (const rec of records) {
     for (const n of notesOf(rec)) {
-      if (leftOut) { if (clipsOf(n).length) n.audio = clipsOf(n).filter((c) => !clips.includes(c)); continue; }
+      if (excluded.size && clipsOf(n).length) n.audio = clipsOf(n).filter((c) => !excluded.has(c));
       for (const c of recorded(n)) {
         const data = new Uint8Array(await c.blob.arrayBuffer());
         const part = blobs.push(data);

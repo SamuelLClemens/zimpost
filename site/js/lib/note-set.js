@@ -24,6 +24,15 @@ function parseLabels(text) {
   return [...seen.values()].slice(0, MAX_LABELS);
 }
 
+// What to say when typed labels will not all be saved as typed; "" when they will.
+export function labelWarning(text) {
+  const parts = String(text || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const kept = parseLabels(text).map((x) => x.toLowerCase());
+  const lost = [...new Set(parts.filter((x) => !kept.includes(x.toLowerCase())))];
+  if (!lost.length) return "";
+  return `Only ${MAX_LABELS} labels of up to ${LABEL_LENGTH} letters are saved. Not saved as typed: ${lost.join(", ")}.`;
+}
+
 function change(doc, id, now, fn) {
   const n = nd.find(doc, id);
   if (!n) return doc;
@@ -124,7 +133,7 @@ export function tagsHtml(n) {
 export function metaHtml(n, uid) {
   return `<div class="nts-meta"><label class="nts-fsel">Status <select class="nts-state">${option("", "None", (n && n.status) || "")}${STATUSES.map(([v, w]) => option(v, w, n && n.status)).join("")}</select></label>
     <label class="nts-lab" for="${uid}-l">Labels, up to ${MAX_LABELS}, with commas between</label>
-    <input id="${uid}-l" class="nts-labels" type="text" autocomplete="off" maxlength="140" value="${esc(labelsOf(n).join(", "))}"></div>`;
+    <input id="${uid}-l" class="nts-labels" type="text" autocomplete="off" value="${esc(labelsOf(n).join(", "))}"></div>`;
 }
 
 export function filterHtml(notes, now) {

@@ -3,7 +3,8 @@
 
 Run: python3 -I scripts/browser/test_notes_plus.py   (needs Chrome; CHROME=path to override; SHOTS=dir saves screenshots)
 Seeds notes as the app stored them before (no new fields) with made-up audio bytes. The page clock is the test clock
-of harness.py: a recording deleted 31 days before it leaves, one deleted 5 days before it stays and comes back.
+of harness.py: a recording deleted 31 days before it and seen on 30 days since leaves; one that only the clock calls
+old, and one deleted 5 days before it, stay.
 """
 import base64
 import os
@@ -19,9 +20,11 @@ SEED = """(async () => {
   const st = await import('/js/lib/store.js'), p = await import('/js/lib/pieces.js'), nd = await import('/js/lib/note-doc.js');
   const DAY = 86400000, now = Date.now();
   const clip = (id, days) => ({id, type: 'audio/mp4', ms: 5000, created: 1, blob: new Blob([id.repeat(100)], {type: 'audio/mp4'}), ...(days ? {deletedAt: now - days * DAY} : {})});
+  const seen = (c, n) => ({...c, seenDays: n, seenDay: Math.floor(now / DAY) - 1});
   let d = nd.save(nd.emptyDoc(), 'nt-a', 'Airline food', 0, now - 2000, 'fd-comedy');
   d = nd.save(d, 'nt-b', 'Cats', 0, now - 1000, 'fd-comedy');
-  for (const c of [clip('cl-1', 31), clip('cl-2', 5), clip('cl-3', 0)]) d = nd.addClip(d, 'nt-b', c, now - 1000);
+  d = nd.addClip(d, 'nt-a', clip('cl-0', 400), now - 2000);
+  for (const c of [seen(clip('cl-1', 31), 30), clip('cl-2', 5), clip('cl-3', 0)]) d = nd.addClip(d, 'nt-b', c, now - 1000);
   st.set('layout', {schema: 1, mode: 'stack', cards: [{cid: 'c-notes', pieceId: null, type: 'notes', collapsed: false, size: 'compact', span: 1, config: {}}]});
   await p.handle('p-c-notes', 'notes', 'doc').write(d);
   return true;
@@ -71,7 +74,8 @@ def main():
         c.ok(cdp.value(SEED, wait=True) is True, "seeded old-style notes with recordings")
         open_card("first")
         ids = [x[0] for x in doc()["notes"]["nt-b"]["clips"]]
-        c.ok(ids == ["cl-2", "cl-3"], "the recording deleted 31 days ago left, the others stay", str(ids))
+        c.ok(ids == ["cl-2", "cl-3"], "seen deleted on 31 days: it left, the others stay", str(ids))
+        c.ok([x[0] for x in doc()["notes"]["nt-a"]["clips"]] == ["cl-0"], "one clock reading, however late, removes nothing")
 
         click('[data-act=open][data-id=nt-b]')
         c.ok(count(".nts-clips audio") == 1 and count("[data-act=clipback]") == 1, "one live recording, one to restore")
@@ -85,6 +89,11 @@ def main():
         click("[data-act=clipback]")
         c.ok(count(".nts-clips audio") == 1 and count("[data-act=clipback]") == 1, "Restore brings a recording back")
 
+        put(".nts-labels", "a, b, c, d, e, f, g")
+        status = cdp.value(Q % ".nts" + ".textContent")
+        c.ok("Not saved as typed: f, g" in status and "Saved on this phone" not in status, "seven labels: says which are not saved")
+        click("[data-act=done]")
+        c.ok(count(".nts-labels") == 1, "the first Done stays, so the warning is seen")
         put(".nts-state", "ready")
         put(".nts-labels", "travel, Pets")
         n = doc()["notes"]["nt-b"]
@@ -100,7 +109,9 @@ def main():
 
         click("[data-act=view][data-view=fd-comedy]")
         put("select[data-set-add]", "nt-a")
+        c.ok(cdp.value("document.activeElement.matches('[data-set-add]')"), "focus stays on the list after adding a bit")
         put("select[data-set-add]", "nt-b")
+        c.ok(cdp.value("document.activeElement.matches('.nts-min')"), "after the last bit, focus goes to its minutes")
         put(".nts-min", "2", "input")
         c.ok(cdp.value("!!" + Q % ".nts[data-dirty]"), "typed minutes count as unsaved")
         put(".nts-min", "2")
@@ -111,7 +122,14 @@ def main():
         small = cdp.value("[...%s].map((e) => e.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length" % (ALL % ".nts-set button, .nts-set input, .nts-set select, .nts-filter select"))
         c.ok(small == 0, "set list targets are 44 px", str(small))
         c.ok(cdp.value("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll")
+        c.ok(cdp.value("document.activeElement.matches('[data-act=setdown][data-id=nt-b]')"), "at the top, focus moves to the other arrow")
+        rows = cdp.value("[...%s].map((r) => new Set([...r.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().top))).size)" % (ALL % ".nts-bit"))
+        c.ok(rows == [1, 1], "Up, Down and Remove share a row", str(rows))
         shot("set")
+        cdp.value("(() => { const e = %s; e.focus(); e.value = '7'; e.dispatchEvent(new Event('input', {bubbles: true})); return true; })()" % (Q % ".nts-min"))
+        open_card("typed")
+        c.ok(doc()["set"][0] == {"id": "nt-b", "min": 7}, "typed minutes survive an immediate reload", str(doc()["set"]))
+        click("[data-act=view][data-view=fd-comedy]")
 
         click('[data-act=open][data-id=nt-a]')
         click("[data-act=del]")

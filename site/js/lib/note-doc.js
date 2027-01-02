@@ -75,19 +75,36 @@ export function purge(doc, ids, now = Date.now()) {
 
 // Voice notes (slice 8b) hang on a note as `audio: [ { id, type, ms, created, blob } ]`. The blob is
 // stored in the piece on this device and leaves it only inside a backup file the person saves. `save` keeps them (it spreads the note).
-// A deleted recording stays in the same list with `deletedAt` for 30 days (MP-5c), so the backup, the safety
-// copies and an older copy of the app carry it without knowing the mark.
-const KEEP_MS = 30 * 24 * 3600 * 1000;
+// A deleted recording stays in the same list with `deletedAt` for at least 30 days (MP-5c), so the backup, the
+// safety copies and an older copy of the app carry it without knowing the mark.
+// One clock reading is never trusted: the Notes card also counts the separate days on which it saw the deleted
+// recording (`seenDay`, `seenDays`). A clock that jumps forward counts one day, one that goes back counts none.
+const DAY_MS = 24 * 3600 * 1000;
+const KEEP_MS = 30 * DAY_MS;
+const SEEN_DAYS = 31; // 31 different dates after the deletion are at least 30 whole days
+const dayOf = (ms) => Math.floor(ms / DAY_MS);
 const allClips = (n) => (n && Array.isArray(n.audio) ? n.audio : []);
-const expired = (c, now) => typeof c.deletedAt === "number" && now - c.deletedAt > KEEP_MS;
+const expired = (c, now) => typeof c.deletedAt === "number" && now - c.deletedAt > KEEP_MS && c.seenDays >= SEEN_DAYS;
+
+// The clip without its deletion mark.
+export function unmarked({ deletedAt, seenDay, seenDays, ...c }) {
+  return c;
+}
+
+function observed(c, now) {
+  const day = dayOf(now);
+  if (!c.deletedAt || c.seenDay === day) return c;
+  const count = Number.isInteger(c.seenDays) ? c.seenDays : 0;
+  return { ...c, seenDay: day, seenDays: day > c.seenDay ? count + 1 : count };
+}
 
 export function clips(n) {
   return allClips(n).filter((c) => !c.deletedAt);
 }
 
 // Deleted recordings that can still be restored, newest first.
-export function binnedClips(n, now = Date.now()) {
-  return allClips(n).filter((c) => c.deletedAt && !expired(c, now)).sort((a, b) => b.deletedAt - a.deletedAt);
+export function binnedClips(n) {
+  return allClips(n).filter((c) => c.deletedAt).sort((a, b) => b.deletedAt - a.deletedAt);
 }
 
 // A note with no text and no recording (deleted ones count until they expire) is empty and is dropped when the editor closes.
@@ -117,23 +134,28 @@ function changeClip(doc, id, clipId, now, fn) {
 
 // Deleting a recording only marks it; `restoreClip` takes the mark off.
 export function removeClip(doc, id, clipId, now = Date.now()) {
-  return changeClip(doc, id, clipId, now, (c) => (c.deletedAt ? c : { ...c, deletedAt: now }));
+  return changeClip(doc, id, clipId, now, (c) => (c.deletedAt ? c : { ...c, deletedAt: now, seenDay: dayOf(now), seenDays: 0 }));
 }
 
 export function restoreClip(doc, id, clipId, now = Date.now()) {
-  return changeClip(doc, id, clipId, now, ({ deletedAt, ...c }) => c);
+  return changeClip(doc, id, clipId, now, unmarked);
 }
 
-// The only place a recording leaves for good by itself: more than 30 days after it was deleted. Returns the same
-// doc when nothing is that old. The text does not change, so no revision is bumped (no false conflict copy).
+// The only place a recording leaves for good by itself: more than 30 days after it was deleted, and only once it
+// was seen deleted on enough separate days. Also records today's sighting; returns the same doc when there is
+// nothing to record. The text does not change, so no revision is bumped (no false conflict copy).
 export function expireClips(doc, now = Date.now()) {
   const d = norm(doc);
-  if (!d.notes.some((n) => allClips(n).some((c) => expired(c, now)))) return doc;
-  return { ...d, notes: d.notes.map((n) => {
-    if (!allClips(n).some((c) => expired(c, now))) return n;
-    const next = { ...n, audio: allClips(n).filter((c) => !expired(c, now)) };
+  let changed = false;
+  const notes = d.notes.map((n) => {
+    const seen = allClips(n).map((c) => observed(c, now));
+    const kept = seen.filter((c) => !expired(c, now));
+    if (kept.length === allClips(n).length && kept.every((c, i) => c === n.audio[i])) return n;
+    changed = true;
+    const next = { ...n, audio: kept };
     return isEmpty(next) ? { ...next, deleted: true } : next;
-  }) };
+  });
+  return changed ? { ...d, notes } : doc;
 }
 
 // Folders (additive, schema stays 1): `doc.folders: [ { id, name, deleted? } ]` and `note.folder` (an id;

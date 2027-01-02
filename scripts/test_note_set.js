@@ -14,11 +14,16 @@ let v = nd.addClip(nd.emptyDoc(), "nt-v", clip("cl-1"), T);
 v = nd.addClip(v, "nt-v", clip("cl-2"), T);
 const binned = nd.removeClip(v, "nt-v", "cl-1", T);
 const note = (d) => nd.find(d, "nt-v");
-const at = (ms) => nd.expireClips(binned, ms);
+// Opens the card once on each of `days` (days after the deletion).
+const open = (doc, ...days) => days.reduce((x, n) => nd.expireClips(x, T + n * DAY), doc);
+const daily = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const ids = (x) => note(x).audio.map((c) => c.id).join();
 const again = nd.removeClip(binned, "nt-v", "cl-1", T + DAY);
 const added = nd.addClip(binned, "nt-v", clip("cl-3"), T + DAY);
 const both = nd.removeClip(binned, "nt-v", "cl-2", T);
-const emptied = nd.expireClips(both, T + 31 * DAY);
+const emptied = open(both, ...daily(1, 31));
+// The clock is a year behind at the deletion, then corrected and the card opened daily.
+const slow = nd.removeClip(v, "nt-v", "cl-1", T - 365 * DAY);
 
 const dev = (data) => [{ pid: "p", type: "notes", data }];
 const merged = (file, device) => keepRecordings(dev(file), dev(device))[0].data;
@@ -37,13 +42,19 @@ const gone = nd.remove(s, "nt-b", T + 5);
 
 const checks = [
   ["a deleted recording leaves the live list", nd.clips(note(binned)).map((c) => c.id).join() === "cl-2"],
-  ["it can be restored for 30 days", nd.binnedClips(note(binned), T + 30 * DAY).length === 1],
+  ["it can be restored", nd.binnedClips(note(binned)).length === 1],
   ["its sound is kept", note(binned).audio[0].blob === note(v).audio[0].blob],
-  ["nothing is removed at day 30", at(T + 30 * DAY) === binned],
-  ["it leaves after day 30", note(at(T + 30 * DAY + 1)).audio.map((c) => c.id).join() === "cl-2"],
-  ["expiry bumps no revision", note(at(T + 31 * DAY)).rev === note(binned).rev],
-  ["an expired one is not offered", nd.binnedClips(note(binned), T + 31 * DAY).length === 0],
-  ["restore brings it back", nd.clips(note(nd.restoreClip(binned, "nt-v", "cl-1", T))).length === 2 && !("deletedAt" in note(nd.restoreClip(binned, "nt-v", "cl-1", T)).audio[0])],
+  ["daily use: kept through day 30", ids(open(binned, ...daily(1, 30))) === "cl-1,cl-2"],
+  ["daily use: gone on day 31", ids(open(binned, ...daily(1, 31))) === "cl-2"],
+  ["one reading 31 days ahead removes nothing", ids(open(binned, 31)) === "cl-1,cl-2"],
+  ["nor do many openings on that wrong day", ids(open(binned, 400, 400, 400)) === "cl-1,cl-2"],
+  ["a clock put forward and back counts no days", ids(open(binned, 400, 0, 400, 0, 400)) === "cl-1,cl-2"],
+  ["deleted under a year-behind clock: kept once corrected", ids(open(slow, 0)) === "cl-1,cl-2" && ids(open(slow, ...daily(0, 29))) === "cl-1,cl-2"],
+  ["and gone only after 31 days of use", ids(open(slow, ...daily(0, 31))) === "cl-2"],
+  ["a rare visitor keeps it", ids(open(binned, 40, 80, 120, 160)) === "cl-1,cl-2"],
+  ["a second opening the same day writes nothing", ((o) => o === nd.expireClips(o, T + DAY))(open(binned, 1))],
+  ["a sighting bumps no revision", note(open(binned, 1)).rev === note(binned).rev],
+  ["restore brings it back", nd.clips(note(nd.restoreClip(binned, "nt-v", "cl-1", T))).length === 2 && !("deletedAt" in note(nd.restoreClip(binned, "nt-v", "cl-1", T)).audio[0]) && !("seenDays" in note(nd.restoreClip(binned, "nt-v", "cl-1", T)).audio[0])],
   ["deleting twice keeps the first date", note(again).audio[0].deletedAt === T],
   ["a new recording keeps the deleted one", note(added).audio.length === 3],
   ["a note with only deleted recordings is not empty", !nd.isEmpty(note(both))],
@@ -54,6 +65,7 @@ const checks = [
   ["restore: deleted on both stays deleted", merged(binned, binned).notes[0].audio[0].deletedAt === T],
   ["restore: a file without it keeps the deleted one", merged(nd.emptyDoc(), binned).notes[0].audio[0].deletedAt === T],
   ["restore keeps the set list and labels", merged(s, v).set.length === 3 && merged(s, v).notes[0].labels.length === 5],
+  ["seven labels are not saved silently", ns.labelWarning("a,b,c,d,e,f,g").includes("f, g") && ns.labelWarning("a, b, A") === ""],
   ["five labels, no repeats", nd.find(d, "nt-a").labels.join() === "travel,Food,a,b,c"],
   ["unknown status is none", nd.find(ns.setStatus(d, "nt-a", "done"), "nt-a").status === ""],
   ["private labels stay out of All", !ns.allLabels(nd.inView(d, "all")).includes("secret")],

@@ -14,6 +14,6 @@
 .nts-bits { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); width: 100%; }
 .nts-bit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .nts-bit-t { flex: 1 0 100%; font-weight: 650; overflow-wrap: anywhere; }
-.nts-bit-m { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-s); }
+.nts-bit-m { flex: 1 0 100%; display: flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-s); }
 .nts-min { width: 5em; }
 .nts-bit button { min-width: 44px; min-height: 44px; }
